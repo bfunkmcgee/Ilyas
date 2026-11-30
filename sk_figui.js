@@ -9,10 +9,54 @@
 //   the same shape covers it.
 // Every shape made here carries its outline (o, outward normals worked out from its winding), the width of the shape at each point
 // of it (ow), and a test for whether a point is inside it, which is what the lighting works from.
+// ---------- the painters' scratch points (since V122) ----------
+// A point a painter works with lives for the frame it is made in: the figures are drawn afresh every frame, and every vector sum
+// on the way made a new {x,y} (two boxed numbers with it), about a megabyte a frame for the kit alone. FramePts.V hands out the
+// same points frame after frame: one made while a frame is drawn (between begin() and done(): render's first and last lines,
+// sk_ui.js) is good until that frame is done, then it is handed out again. So a point from V() is never kept past the frame it was
+// made in: what is kept (a strand's nodes, a shape worked out the first time it is asked for and used from then on) is made with
+// FramePts.keep(x,y), or inside FramePts.kept(fn), where V() makes fresh ones (a cache's maker runs in it: envx/beasts.js's P2).
+// What a kept shape is handed from outside is copied in: a centre given as V(4,-2) at the call is a frame's point.
+// Outside a frame (as the page loads, in a click) V() makes a fresh {x,y} as it always did, so a table built as a file loads is safe.
+// Past its 131,072 points a frame gets fresh ones.
+// The tools' way (?vpoison in the page's address): no point is handed out twice, and each knows its frame. One read after its
+// frame is done gives no number, so the picture goes wrong at once (uiwork/engine/ab.js names the frame, probes/draw_free.js the
+// drawing that took it), and FramePts.stale lists where it was read from and how often (?vpoison=2: where it was made, too;
+// uiwork/engine/stale.js prints the list), FramePts.hung where anything but x and y was set on one. A painter is moved onto
+// these points only with both lists empty, on the page the checks use and on the published one, at a phone's two pixels a
+// point as well as at one (a painter draws more at a finer scale), and then with every frame of uiwork/engine/ab.js's places
+// the same with the points pooled and with ?vplain (every point fresh, as before V122).
+const FramePts=(()=>{const A=[],CAP=1<<17;let n=0,on=false,fr=0;
+  // (A point on a figure's surface also carries h: the kit and the cast's painter mark it true where the body hides it, and a
+  // line is cut there (seen(), below). It is part of the pooled point and handed out false: left as it was, a point that had
+  // been hidden in the frame before came back hidden to a painter that never set it, and Ilyas's coat lost its piping on the
+  // highway (V122's look review found it; its first comparisons had not: they ran on the published page, where his skin
+  // draws him, and tracked points are new objects, which have no h).)
+  const V=(x,y)=>{if(on&&n<CAP){let o=A[n];if(o===undefined)o=A[n]={x:.5,y:.5,h:false};n++;o.x=x;o.y=y;o.h=false;return o;}return{x,y};};
+  const Q=typeof location!=='undefined'&&/[?&]vpoison(?:=(\d))?(?:&|$)/.exec(location.search||'');
+  const K={V,keep:(x,y)=>({x,y}),kept(fn){const o=on;on=false;try{return fn();}finally{on=o;}},poison:!!Q,peak:0,stale:null,
+    // (a frame that threw before its last line never said it was done: the next one starts the count again all the same)
+    begin(){on=true;n=0;},done(){on=false;if(n>K.peak)K.peak=n;n=0;}};
+  if(Q){const where=+(Q[1]||0)>=2,seen=K.stale={},hung=K.hung={},cut=st=>String(st||'').split('\n').slice(2,9).map(l=>l.trim().replace(/^at /,'').replace(/\(?[^()\s]*?:(\d+):\d+\)?$/,'@$1')).join(' < ');
+    const note=(T,key,m)=>{const e=T[key]||(Object.keys(T).length<40?T[key]={n:0,made:m?cut(m):null}:null);if(e)e.n++;};
+    const late=m=>{note(seen,cut(new Error().stack),m);return NaN;};
+    // (Each point is its own object behind a watcher. A read of x or y after its frame gives no number and is listed in
+    // FramePts.stale. Anything set on it but x, y and h is listed in FramePts.hung: a width or a mark hung on a scratch point
+    // is still on it when it is handed out again, to whoever asks next, which no late read shows. A point that carries more
+    // than those three is made as an object of its own, not with V().)
+    K.V=(x,y)=>{if(!on)return{x,y};n++;const f=fr,m=where?new Error().stack:null;
+      return new Proxy({x,y},{get(o,k){return(k==='x'||k==='y')&&f!==fr?late(m):o[k];},
+        set(o,k,v){if(k!=='x'&&k!=='y'&&k!=='h')note(hung,String(k)+' set: '+cut(new Error().stack),m);o[k]=v;return true;},
+        defineProperty(o,k,d){if(k!=='x'&&k!=='y'&&k!=='h')note(hung,String(k)+' defined: '+cut(new Error().stack),m);return Reflect.defineProperty(o,k,d);}});};
+    K.begin=()=>{if(on)fr++;on=true;n=0;};K.done=()=>{on=false;fr++;if(n>K.peak)K.peak=n;n=0;};}
+  // (?vplain: every point fresh, as before V122. The same build drawn with it and without is the test that the pooling changes
+  // no picture: uiwork/engine/ab.js)
+  else if(typeof location!=='undefined'&&/[?&]vplain(?:&|$)/.test(location.search||''))K.V=(x,y)=>({x,y});
+  return K;})();
 const FigKit=(()=>{
 // (KIT.fine: the finer figures, at the end of this file; off in the game's own page)
 const KIT={fine:typeof window!=='undefined'&&!!window.FINE_FIGURES};
-const V=(x,y)=>({x,y}),add=(a,b)=>V(a.x+b.x,a.y+b.y),sub=(a,b)=>V(a.x-b.x,a.y-b.y),mul=(a,k)=>V(a.x*k,a.y*k),
+const V=FramePts.V,add=(a,b)=>V(a.x+b.x,a.y+b.y),sub=(a,b)=>V(a.x-b.x,a.y-b.y),mul=(a,k)=>V(a.x*k,a.y*k),
   len=a=>Math.hypot(a.x,a.y),nrm=a=>{const l=Math.hypot(a.x,a.y)||1;return V(a.x/l,a.y/l);},perp=a=>V(-a.y,a.x),
   mix=(a,b,u)=>V(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u),dot=(a,b)=>a.x*b.x+a.y*b.y,cross=(a,b)=>a.x*b.y-a.y*b.x,
   cl=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,ss=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t);};

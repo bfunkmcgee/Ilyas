@@ -17,7 +17,7 @@ function revealStart(T){
   if(!deepOn())return null;
   const t0=S.t,D=S.secret={t0},hx=SECRET_DOOR.x,tp=GB-SECRET_ART.h-8,snd=(k,v,c)=>S.hooks.sound(k,v,c);
   // dust sifts out of the seams as the section moves
-  const puff=()=>dust(hx+(Math.random()-.5)*SECRET_ART.w,tp-(Math.random()*70|0),1,KITCHEN.far,'#cfd8d4');
+  const puff=()=>dust(hx+(simRand()-.5)*SECRET_ART.w,tp-(simRand()*70|0),1,KITCHEN.far,'#cfd8d4');
   const cues=[[0,()=>{snd('click',1,{s:'wall_latch'});S.shake=Math.max(S.shake,2.5);}],
     [SECRET_T.turn,()=>{for(const h of S.F)if(h.team===0&&!h.dead&&!h.carry)faceToward(h,hx);}],
     [SECRET_T.grind,()=>{snd('grind',1);puff();puff();}],[.7,puff],[1,()=>{puff();puff();}],[SECRET_T.slide1-.05,()=>{puff();S.shake=Math.max(S.shake,3);snd('thud',120,{skip:'wall_slide'});}],

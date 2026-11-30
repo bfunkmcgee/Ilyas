@@ -47,8 +47,8 @@ function tailSim(f){
   for(let i=1;i<=keep;i++){const p=q[i],g=f.gr(p.x)-tailW(f,i/N)*.45;if(p.y>g){p.y=g;p.px=lerp(p.px,p.x,.35);}}
   // the stump bleeds for a while after the cut
   if(f.tailBleed&&cut!=null&&S.t<f.tailBleed.until&&S.gore!=='off'&&!S.warming){const e=q[keep],b=q[keep-1],u=1-(f.tailBleed.until-S.t)/1.8;
-    if(Math.random()<(1-u)*.7){const a=Math.atan2(e.y-b.y,e.x-b.x)+(Math.random()-.5)*.7,sp=(1-u)*170+30;
-      S.blood.push({x:e.x,y:e.y,d:f.dep+(Math.random()-.5)*4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:.9+Math.random()*1.6,age:0});}}
+    if(simRand()<(1-u)*.7){const a=Math.atan2(e.y-b.y,e.x-b.x)+(simRand()-.5)*.7,sp=(1-u)*170+30;
+      S.blood.push({x:e.x,y:e.y,d:f.dep+(simRand()-.5)*4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:.9+simRand()*1.6,age:0});}}
 }
 // a point on the chain (i links out from the root), where it is now; before the chain has run, where it would rest
 function tailPt(f,i){const q=f.tail&&f.tail.q;if(q&&q[i])return q[i];
@@ -142,7 +142,7 @@ function launchTailCut(A,D,ex){
 // off it comes: the stump bleeds, the piece jumps away and goes on writhing on the floor, and he has no tail left to fight with
 function cutTail(D,fa){if(!tailIntact(D)||!D.tail)return null;const k=TAIL.cut,q=D.tail.q;if(q.length<=k+1)return null;
   // it jumps back off the stump toward the one who cut it, and a little toward us, so it is not lost behind his legs
-  const bit={F:D,q:q.slice(k).map(p=>({x:p.x,y:p.y,px:p.x+fa*(.5+Math.random()*.8),py:p.y+1.4+Math.random()*1.4})),i0:k,N:TAIL.N,t0:S.t,dep:Math.max(DEP_MIN-6,D.dep-16),ph:Math.random()*TAU};
+  const bit={F:D,q:q.slice(k).map(p=>({x:p.x,y:p.y,px:p.x+fa*(.5+simRand()*.8),py:p.y+1.4+simRand()*1.4})),i0:k,N:TAIL.N,t0:S.t,dep:Math.max(DEP_MIN-6,D.dep-16),ph:simRand()*TAU};
   (S.tailBits=S.tailBits||[]).push(bit);if(S.tailBits.length>4)S.tailBits.shift();
   D.tail.q=q.slice(0,k+1);D.tail.cut=k;D.tailBleed={until:S.t+1.8};D.overext=null;D.tailAct=null;D.tailNext=null;
   const e=q[k];if(S.gore!=='off'&&!S.warming){bleed(e,-fa,26,D.dep,1.15);bleed(e,fa,10,D.dep,.8);stain(e.x,D.dep,4,.7,18);}
@@ -159,11 +159,11 @@ function tailBitsStep(){const B=S.tailBits;if(!B||!B.length)return;
     // a wave runs down it, flicking it about; now and then it jumps
     if(amp>.02){for(let i=0;i<n;i++){const a=q[Math.max(0,i-1)],b=q[Math.min(n-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,s=Math.sin(age*TAU*(2+amp)+P.ph-i*1.3)*amp*2400*DT*DT;
         q[i].x+=-dy/l*s;q[i].y+=dx/l*s*.6;}
-      if(Math.random()<amp*.025){const j=1+Math.floor(Math.random()*Math.max(1,n-2));q[j].py+=2.2+Math.random()*2;q[j].px+=(Math.random()-.5)*2;}}
+      if(simRand()<amp*.025){const j=1+Math.floor(simRand()*Math.max(1,n-2));q[j].py+=2.2+simRand()*2;q[j].px+=(simRand()-.5)*2;}}
     for(let it=0;it<3;it++)for(let i=1;i<n;i++){const a=q[i-1],b=q[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1e-6,k=(d-seg)/d*.5;a.x+=dx*k;a.y+=dy*k;b.x-=dx*k;b.y-=dy*k;}
     for(let i=0;i<n;i++){const p=q[i],g=S.arena.ground(p.x,P.dep)-tailW(P.F,(P.i0+i)/TAIL.N)*.45;if(p.y>g){p.y=g;p.px=lerp(p.px,p.x,.22);}if(p.x<8)p.x=8;else if(p.x>W-8)p.x=W-8;}
-    if(age<1.3&&S.gore!=='off'&&!S.warming&&Math.random()<.35*(1-age/1.3)){const e=q[0],b2=q[1],a=Math.atan2(e.y-b2.y,e.x-b2.x)+(Math.random()-.5)*.8;
-      S.blood.push({x:e.x,y:e.y,d:P.dep,vx:Math.cos(a)*60,vy:Math.sin(a)*60,r:.8+Math.random()*1.2,age:0});}}}
+    if(age<1.3&&S.gore!=='off'&&!S.warming&&simRand()<.35*(1-age/1.3)){const e=q[0],b2=q[1],a=Math.atan2(e.y-b2.y,e.x-b2.x)+(simRand()-.5)*.8;
+      S.blood.push({x:e.x,y:e.y,d:P.dep,vx:Math.cos(a)*60,vy:Math.sin(a)*60,r:.8+simRand()*1.2,age:0});}}}
 
 // ---------- goblins cut in half ----------
 const GOB={knock:1.4,sweepFling:1.5};
@@ -181,8 +181,8 @@ function halve(D,fa,a){
   D.marks=(D.marks||[]).filter(m=>!((m.a===PEL&&m.b===CHE)||(m.a===CHE&&m.b===PEL)));
   D.motor=0;D.dyingUntil=0;D.action=null;D.impaled=null;D.fountain=null;
   // the top half flies on with the blow and turns over; the legs fold where they stand
-  const up=lerp(100,140,Math.random());
-  for(const i of [CHE,HEAD,ELF,HAF,ELB,HAB,TIP,iU]){const q=p[i];q.px-=fa*(80+Math.random()*40)*DT;q.py+=up*DT;}
+  const up=lerp(100,140,simRand());
+  for(const i of [CHE,HEAD,ELF,HAF,ELB,HAB,TIP,iU]){const q=p[i];q.px-=fa*(80+simRand()*40)*DT;q.py+=up*DT;}
   {const q=p[HEAD];q.px-=fa*70*DT;q.py+=40*DT;}U.px+=fa*50*DT;U.py-=30*DT;
   for(const i of [PEL,iU+1]){const q=p[i];q.px-=fa*30*DT;q.py-=20*DT;}
   for(const i of [KNF,KNB]){const q=p[i];q.px+=fa*40*DT;}
@@ -200,8 +200,8 @@ function halve(D,fa,a){
 {const bd=Fighter.prototype.build;Fighter.prototype.build=function(){this.half=null;return bd.call(this);};}
 function halvesStep(){if(S.gore==='off'||S.warming)return;
   for(const f of S.F){const h=f.half;if(!h)continue;const age=S.t-h.t0;if(age>1.7)continue;const u=age/1.7,pulse=.55+.45*Math.sin(age*13);
-    for(const [o,base] of [[h.U,f.p[CHE]],[h.L,f.p[PEL]]]){if(Math.random()>(1-u)*.45)continue;const a=Math.atan2(o.y-base.y,o.x-base.x)+(Math.random()-.5)*.65,sp=((1-u)*210+40)*pulse;
-      S.blood.push({x:o.x,y:o.y,d:f.dep+(Math.random()-.5)*4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:.9+Math.random()*1.7,age:0});}}}
+    for(const [o,base] of [[h.U,f.p[CHE]],[h.L,f.p[PEL]]]){if(simRand()>(1-u)*.45)continue;const a=Math.atan2(o.y-base.y,o.x-base.x)+(simRand()-.5)*.65,sp=((1-u)*210+40)*pulse;
+      S.blood.push({x:o.x,y:o.y,d:f.dep+(simRand()-.5)*4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:.9+simRand()*1.7,age:0});}}}
 
 // ---------- finishers: in half, and the tail's kills ----------
 {const pf=pickFinisher;pickFinisher=function(A,D,kind,T){
@@ -285,7 +285,7 @@ function planToss(A,D,tr,info){
 // the flight is higher and longer than a throw from a clinch, and it turns over in the air
 function startToss(A,D,info,air){if(D.dead||D.downed)return;startCarry(A,D,info,air);const c=D.carry;if(!c)return;info.started=true;
   const d=Math.abs(info.x-c.from.x);c.apex={x:lerp(c.from.x,info.x,.5),y:Math.min(A.p[HEAD].y-18,c.from.y)-(40+d*.32)};
-  c.spin=-(Math.sign(info.x-c.from.x)||1)*Math.PI*(1.4+Math.random()*.7);
+  c.spin=-(Math.sign(info.x-c.from.x)||1)*Math.PI*(1.4+simRand()*.7);
   S.hooks.sound('squeal',1);}
 
 // a Toss is also a command of its own: against a goblin in reach, the Advance key (which grabs a man at arm's length) picks the

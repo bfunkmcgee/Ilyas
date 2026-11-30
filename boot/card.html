@@ -1,0 +1,25 @@
+<!-- The loading card (since V122): what the published page shows while its scripts are read and run. It is the title menu's own
+     three lines in the menu's own styles (sk_css_story.css) and its own place (build.py puts it first in the stage's element,
+     where the menu will be made): the three buttons stand in it unseen, so the lines sit where the menu will put them and the
+     menu takes over without a jump. The bar's light slides by a transform alone, which
+     the browser moves off the main thread: it keeps moving while the scripts hold that thread. boot/loader.js shows and removes
+     the card; sk_boot_page.js checks it against the menu. The name is the hero's (HERO_NAME, sk_core.js: checked there too). -->
+<style>
+/* (the stage hides all it holds but its canvas until the game has set the HUD's mode, sk_css_hud.css: not this) */
+#bootCard{visibility:visible}
+.boot{position:fixed;inset:0;z-index:9999;background:radial-gradient(70% 80% at 50% 45%,rgba(5,5,10,.72),rgba(3,3,7,.94)),var(--noir,#05050a);transition:opacity .28s ease-out}
+.boot.boot-out{opacity:0;pointer-events:none}
+.boot .st-btns{position:relative}
+.boot .st-btn{visibility:hidden}
+.boot-bar{position:absolute;left:50%;top:20px;width:168px;height:2px;margin-left:-84px;overflow:hidden;border-radius:1px;background:rgba(226,182,90,.16)}
+.boot-bar i{position:absolute;inset:0;background:linear-gradient(90deg,rgba(226,182,90,0),var(--gold,#e2b65a) 50%,rgba(226,182,90,0));transform:translateX(-100%);animation:boot-run 1.5s linear infinite;will-change:transform}
+.boot-word{position:absolute;left:0;right:0;top:32px;margin:0;font:600 11px var(--ui,sans-serif);letter-spacing:.32em;text-transform:uppercase;color:var(--gold-lo,#8a6a2e);text-shadow:none}
+.boot-word.boot-fail{top:14px;letter-spacing:.06em;text-transform:none;font-size:14px;color:#cfc4a8}
+@keyframes boot-run{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.boot{transition:none}.boot-bar i{animation:none;transform:none;opacity:.55}}
+</style>
+<div class="boot st-menu" id="bootCard" role="status" aria-label="Loading">
+  <div class="st-menu-in"><p class="st-kick">A ragdoll noir</p><h2 class="st-title">Ilyas</h2><p class="st-sub">Prologue · The Long Night</p>
+    <div class="st-btns" aria-hidden="true"><button type="button" class="st-btn st-go" tabindex="-1" disabled>Begin</button><button type="button" class="st-btn" tabindex="-1" disabled>Chapters</button><button type="button" class="st-btn" tabindex="-1" disabled>Skirmish lab</button>
+      <div class="boot-bar"><i></i></div><p class="boot-word">Loading</p></div></div>
+</div>

@@ -107,12 +107,35 @@ LOOK_PARTS = ('skin_kit.js', 'skin_art_body.js', 'skin_art_head.js', 'skin_art_p
 # Options panel and the easing for a slow device (spike/layers/options.js). The yard's painter is open for the layers in its own
 # source (envx/env_yard.js, "THE LAYERS"; one line of sk_lightui.js): without the page's globalThis.__lyp it paints as before.
 MOVE_PARTS = (('spike', 'motion', 'motion.js'), ('spike', 'layers', 'layers.js'), ('spike', 'layers', 'options.js'))
+# Since V122 the page's scripts stand in it as text, and a loader ahead of them runs them (boot/loader.js): the browser has the
+# page's loading card painted (boot/card.html) before the first of them runs, where it used to show nothing until they had (about
+# five seconds with the CPU a quarter this machine's speed). A script element of a type the browser does not know is not run; its text is
+# the script, to the character. Each part has a name (data-sk-part) that its errors carry, and is followed by a script of one line
+# that hands it to the loader; the page ends with the loader's end(). The game's own script comes first and without the line break
+# after its tag, so its line numbers are sk_full.js's. Opened as a file the page runs each part as it is read, as it always did:
+# the tools and the checks find the game there as soon as the page is.
+PART_TYPE = 'text/x-sk-part'
+CARD_AT = '<div class="win stage" id="stageWrap">'
 def game_page(html):
     i = html.rfind('<script>')
+    j = html.rfind('</script>')
+    game = html[i + len('<script>'):j]
+    if not game.startswith('\n') or html[j:] != '</script>\n': sys.exit('the page does not end in its script as game_page expects')
+    names = ['phaser'] + [n[:-3] for n in LOOK_PARTS] + [n[-1][:-3] for n in MOVE_PARTS]
     extra = [read(os.path.join('vendor', 'phaser.min.js'))] + [read(os.path.join('spike', 'phaser', n)) for n in LOOK_PARTS] + [read(os.path.join(*n)) for n in MOVE_PARTS]
-    for s in extra:
+    loader = read(os.path.join('boot', 'loader.js'))
+    for s in extra + [game, loader]:
         if '</script' in s: sys.exit('a script for the published page holds a closing script tag')
-    return html[:i] + '<script>var FLOW_GAME=1;</script>\n' + html[i:] + ''.join('<script>\n' + s + '\n</script>\n' for s in extra)
+        # (inside a script element "<!--" followed by "<script" is read as text through the next "</script>": none may hold both)
+        if '<!--' in s and '<script' in s.split('<!--', 1)[1]: sys.exit('a script for the published page opens a comment and a script tag in its text')
+    part = lambda name, text: '<script type="%s" data-sk-part="%s">%s</script>\n<script>SKB.part()</script>\n' % (PART_TYPE, name, text)
+    # (the card goes in where the title menu will: the first thing in the stage's own element, so the page's styles reach its
+    # lines by the same path as the menu's and set them alike)
+    head = html[:i]
+    if head.count(CARD_AT) != 1: sys.exit('the page has no one place for its loading card (%s)' % CARD_AT)
+    head = head.replace(CARD_AT, CARD_AT + '\n' + read(os.path.join('boot', 'card.html')))
+    return (head + '<script>var FLOW_GAME=1;</script>\n<script>\n' + loader + '</script>\n' + part('game', game[1:])
+            + ''.join(part(n, '\n' + s + '\n') for n, s in zip(names, extra)) + '<script>SKB.end()</script>\n')
 
 def build(qa=False, scenes=False):
     regenerated = build_scenes(force=scenes)

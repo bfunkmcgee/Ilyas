@@ -127,7 +127,8 @@ function ragged(ctr,ax,rx,ry,jit,seed){const ay=perp(ax),Q=[],n=12;for(let i=0;i
 function stitch(c,a,b,col,lw,step,k){const d=sub(b,a),L=len(d)||1,u=mul(d,1/L),q=perp(u),n=Math.max(1,Math.floor(L/step));c.strokeStyle=col;c.lineWidth=lw;c.beginPath();
   for(let i=0;i<=n;i++){const m=add(a,mul(u,i*L/n));c.moveTo(m.x+q.x*k-u.x*k*.45,m.y+q.y*k-u.y*k*.45);c.lineTo(m.x-q.x*k+u.x*k*.45,m.y-q.y*k+u.y*k*.45);}c.stroke();}
 // paths in a head's own frame, built once from point lists
-const PC={};function P2(key,fn){return PC[key]||(PC[key]=fn());}
+// (what is made once and used from then on is made of points of its own, not a frame's: FramePts, sk_figui.js)
+const PC={};function P2(key,fn){return PC[key]||(PC[key]=FramePts.kept(fn));}
 const HP=a=>a.map(([x,y])=>V(x,y));
 
 // ---------- the bodies ----------
@@ -689,7 +690,7 @@ function rayW(O,N,cap){const n=O.length,out=new Float32Array(n);
     out[i]=best;}return out;}
 // a main shape round points (a skull, an ear, a cap), lit: its path, its outline and its thickness along it
 function litShape(p,O,c0,r){const N=FigKit.normals(O);return{p,c:c0,r,lit:true,o:O,on:N,ow:rayW(O,N,r*2),inside:q=>FigKit.inPoly(O,q.x,q.y)};}
-function headShape(key,pts,t,c0,r){return P2('o:'+key,()=>litShape(smooth(HP(pts),true,t),FigKit.curvePts(HP(pts),true,t,3).pts,c0,r));}
+function headShape(key,pts,t,c0,r){return P2('o:'+key,()=>litShape(smooth(HP(pts),true,t),FigKit.curvePts(HP(pts),true,t,3).pts,FramePts.keep(c0.x,c0.y),r));}
 // hj (a turned goblin): {h, C0: the head and the chest as seen, fa, hy: the head's own turn}. Near the profile the profile drawing, a
 // little narrower as it turns; further round, the head in the round (goblinHeadRound)
 function goblinHead(c,F,sp,o,env,hj){

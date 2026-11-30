@@ -69,6 +69,7 @@ SUITES = {
     'v12':        (['node', 'sk_v12test.js'], 'logic', 'the restaurant run on to the lobby and the office'),
     'team':       (['node', 'sk_teamtest.js'], 'logic', 'the ally and the off-hand dagger'),
     'brawl':      (['node', 'sk_brawltest.js'], 'logic', 'every brawl action and outcome'),
+    'dice':       (['node', 'sk_dice_test.js'], 'logic', 'the game\'s dice: the same seed the same fight, Math.random never asked, a check\'s own dice honoured'),
     'sktest':     (['node', 'sk_test.js'], 'logic', 'the core rules, balance runs'),
     'env':        (['node', 'sk_envtest.js'], 'logic', 'dividers, furniture, tableware, lamps'),
     'v12finale':  (['node', 'sk_v12finale_test.js'], 'logic', 'the executive and the last scene'),
@@ -97,6 +98,7 @@ SUITES = {
     'stnmotion':  (['node', 'sk_stnmotion_page.js'], 'page', 'the stances\' motion: the whip\'s and Close\'s variants and combos, the leads on the parry, each answer acted out, no game dice'),
     'beastpage':  (['node', 'sk_beast_page.js'], 'page', 'the goblins\' three kinds, and the toss and the cut in half on the smallest and the biggest of them'),
     'gorepage':   (['node', 'sk_gore_page.js'], 'page', 'the blood as it is drawn: a blade in a body out of sight inside it, the wounds, the wet blade, drops, stains and marks in each setting, the stump'),
+    'bootpage':   (['node', 'sk_boot_page.js'], 'page', 'the published page\'s loading card and loader: the card painted before the first script runs, the scripts in the page\'s order, the title menu in the card\'s place to the pixel, a file opened as ever'),
     'flowpage':   (['node', 'sk_flow_page.js'], 'page', 'the flow test (a trial, off in the game\'s own page): the page built as the test, its fight, the smaller HUD, the quick answers and follow-ups, the full card kept for the big ones, motion by build, the panel'),
     'live':       (['node', 'figwork/livecheck.js'], 'live', 'the published page runs its own loop without errors'),
     'perf':       (['node', 'sk_perf_page.js'], 'perf', 'what drawing costs a frame (timing: run alone)'),
@@ -108,7 +110,7 @@ PAGES = [n for n, s in SUITES.items() if s[1] == 'page']
 # (seconds each in a full run, the other lane busy: drawfree 205, arms 195, look 185, cast 185, dom 180, light 150, finale 130,
 # sktest 50, hud 35, v12 30, v12finale 20, brawl 10, team 10, arc 10, live 5, env 5)
 ORDER = ['drawfree', 'stnmotion', 'armspage', 'lookpage', 'castpage', 'dom', 'stances', 'lightpage', 'finalepage', 'sktest', 'act1page', 'hudpage', 'gorepage', 'v12',
-         'v12finale', 'anim', 'brawl', 'team', 'react', 'room', 'short', 'soundpage', 'savepage', 'growthpage', 'stylespage', 'beastpage', 'flowpage', 'arcpage', 'live', 'env', 'rules', 'growth', 'styles']
+         'v12finale', 'anim', 'brawl', 'dice', 'team', 'react', 'room', 'short', 'soundpage', 'savepage', 'growthpage', 'stylespage', 'beastpage', 'flowpage', 'arcpage', 'bootpage', 'live', 'env', 'rules', 'growth', 'styles']
 
 # ---------- what covers what ----------
 GAME = r'^sk_(core|rules|anim|brawl|fin|team|env|phase|arc|crew|chain|insure|style|secret|lobby|breach|office|finale|ctxmoves|cast|arms|guns|story|beast|elf|react|room|rise|stances|spells|stnmotion|explore|pit|pit2|gear|pit5|short|pit6|pit7|pit8|pit9|pitmenu|save|growth|styles|wire|order|vo)\.js$'
@@ -124,6 +126,8 @@ COVERS = [
     (r'^sk_(finaleui|officeui|breachui|secretui|lobbyui)\.js$', ['finalepage', 'hudpage', 'dom']),
     (r'^sk_(storyui|beastui|elfui|styleui|reactui|roomui|shortui)\.js$', ['finalepage', 'hudpage', 'dom', 'act1page']),
     (r'^sk_beastui\.js$', ['beastpage']),
+    # (the published page's own parts, its loader and card, and what sets the title menu the card stands in for)
+    (r'^boot/|^spike/(phaser|motion|layers)/[a-z_]+\.js$|^vendor/|^sk_storyui\.js$|^sk_css_.*\.css$|^sk_body\.html$|^sk_head\.txt$', ['bootpage']),
     (r'^sk_flowui\.js$|^sk_css_flow\.css$|^tools/flow_test\.py$', ['flowpage', 'hudpage', 'dom']),
     (r'^sk_storyui\.js$|^music/|^sfx/|^sk_voui\.js$|^vo/|^tools/vo/', ['soundpage']),
     (r'^sk_sfxui\.js$', ['soundpage', 'dom']),

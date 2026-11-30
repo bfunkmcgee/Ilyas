@@ -121,32 +121,32 @@ function brawlArm(f,o){
 // ---------- 5. blood ----------
 function bleed(C,dir,n,dep,force){
   if(S.gore==='off'||S.warming)return;
-  for(let i=0;i<n;i++){const sp=(60+Math.random()*260)*force,a=-.3-Math.random()*1.15,s=.4+Math.random()*.8;
-    S.blood.push({x:C.x,y:C.y,d:dep+(Math.random()-.5)*8,vx:dir*Math.cos(a)*sp*s+(Math.random()-.5)*60,vy:Math.sin(a)*sp,r:.9+Math.random()*2.1,age:0});}
+  for(let i=0;i<n;i++){const sp=(60+simRand()*260)*force,a=-.3-simRand()*1.15,s=.4+simRand()*.8;
+    S.blood.push({x:C.x,y:C.y,d:dep+(simRand()-.5)*8,vx:dir*Math.cos(a)*sp*s+(simRand()-.5)*60,vy:Math.sin(a)*sp,r:.9+simRand()*2.1,age:0});}
   if(S.blood.length>420)S.blood.splice(0,S.blood.length-420);
 }
-function stain(x,d,r,a,grow){S.stains.push({x,d,r,a,grow:grow||0,rot:Math.random()*Math.PI});if(S.stains.length>360)S.stains.shift();}
+function stain(x,d,r,a,grow){S.stains.push({x,d,r,a,grow:grow||0,rot:simRand()*Math.PI});if(S.stains.length>360)S.stains.shift();}
 function bloodStep(dt){
   for(const b of S.blood){b.age+=dt;b.vy+=G*.9*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
-    if(b.y>=S.arena.ground(b.x,b.d)-1){b.dead=true;stain(b.x,b.d,b.r*(1.4+Math.random()*1.3),.45+Math.random()*.35);}}
+    if(b.y>=S.arena.ground(b.x,b.d)-1){b.dead=true;stain(b.x,b.d,b.r*(1.4+simRand()*1.3),.45+simRand()*.35);}}
   if(S.blood.length)S.blood=S.blood.filter(b=>!b.dead&&b.age<3);
   for(const s of S.stains)if(s.grow&&s.r<s.grow)s.r+=dt*(s.grow-s.r)*.5;
 }
 const MARK_SEGS={head:[[CHE,HEAD]],arm:[[CHE,ELF],[ELF,HAF]],leg:[[PEL,KNF],[KNF,FTF],[PEL,KNB]],body:[[PEL,CHE]]};
 function addMark(D,zone,edge){
-  if(S.gore==='off')return null;const segs=MARK_SEGS[zone]||MARK_SEGS.body,sg=segs[Math.floor(Math.random()*segs.length)];
-  const m={a:sg[0],b:sg[1],u:.25+Math.random()*.5,ang:(Math.random()-.5)*1.2+(edge?0:Math.PI/2),len:edge?5+Math.random()*5:3,edge:!!edge};
+  if(S.gore==='off')return null;const segs=MARK_SEGS[zone]||MARK_SEGS.body,sg=segs[Math.floor(simRand()*segs.length)];
+  const m={a:sg[0],b:sg[1],u:.25+simRand()*.5,ang:(simRand()-.5)*1.2+(edge?0:Math.PI/2),len:edge?5+simRand()*5:3,edge:!!edge};
   D.marks.push(m);if(D.marks.length>16)D.marks.shift();
   return m;
 }
 function dripStep(f){
   if(S.gore==='off'||f.dead||S.warming)return;
   const ws=f.wounds.head+f.wounds.arm+f.wounds.leg+f.wounds.body,low=f.hp<f.maxHp*.4;if(ws<2&&!low)return;
-  f.dripT-=DT;if(f.dripT>0)return;f.dripT=(low?.35:.7)+Math.random()*.8;
-  const m=f.marks.length?f.marks[Math.floor(Math.random()*f.marks.length)]:null,a=f.p[m?m.a:CHE],b=f.p[m?m.b:PEL],u=m?m.u:.5;
+  f.dripT-=DT;if(f.dripT>0)return;f.dripT=(low?.35:.7)+simRand()*.8;
+  const m=f.marks.length?f.marks[Math.floor(simRand()*f.marks.length)]:null,a=f.p[m?m.a:CHE],b=f.p[m?m.b:PEL],u=m?m.u:.5;
   // from the mark itself, which may sit off the line of the bone (a tear on his flank)
   const o=m&&m.off||0,L=Math.hypot(b.x-a.x,b.y-a.y)||1;
-  S.blood.push({x:lerp(a.x,b.x,u)-(b.y-a.y)/L*f.facing*o,y:lerp(a.y,b.y,u)+(b.x-a.x)/L*f.facing*o,d:f.dep,vx:(Math.random()-.5)*20,vy:10,r:.8+Math.random()*.9,age:0});
+  S.blood.push({x:lerp(a.x,b.x,u)-(b.y-a.y)/L*f.facing*o,y:lerp(a.y,b.y,u)+(b.x-a.x)/L*f.facing*o,d:f.dep,vx:(simRand()-.5)*20,vy:10,r:.8+simRand()*.9,age:0});
 }
 // spatter, a cut mark and a wound for one landed blow
 function woundFx(A,D,res,C,fa,zone){
@@ -190,7 +190,7 @@ function planGetUp(A){
 function planRoll(A,info){
   const d=info.dir,pel=A.p[PEL],w=d*8.5;
   for(const q of A.p){const rx=q.x-pel.x,ry=q.y-pel.y,vx=d*230-ry*w,vy=-60+rx*w;q.px=q.x-vx*DT;q.py=q.y-vy*DT;}
-  A.vdep+=(Math.random()<.5?-1:1)*40;
+  A.vdep+=(simRand()<.5?-1:1)*40;
   const events=[{t:.45,fn:()=>{standUp(A);dust(A.p[PEL].x,A.gr(A.p[PEL].x),.8,A.dep);}}];
   dust(pel.x,A.gr(pel.x),.7,A.dep);
   return{att:null,Tend:1.45,events,dash:80,strikeX:info.x,Cfn:()=>({x:info.x,y:A.gr(info.x)-40})};
@@ -493,10 +493,10 @@ function planShield(A,info){
 function dropWeapon(D,dir,force){
   const wk=D.weaponKey,wp=WEAPONS[wk];if(!wp||wp.unarmed)return null;
   const h=D.p[HAF],t=D.p[TIP],L=Math.hypot(t.x-h.x,t.y-h.y)||1,ux=(t.x-h.x)/L,uy=(t.y-h.y)/L;
-  const vx=dir*(force?150+Math.random()*120:20),vy=force?-(210+Math.random()*140):-10,sp=(Math.random()<.5?-1:1)*(force?150+Math.random()*120:30+Math.random()*40);
+  const vx=dir*(force?150+simRand()*120:20),vy=force?-(210+simRand()*140):-10,sp=(simRand()<.5?-1:1)*(force?150+simRand()*120:30+simRand()*40);
   const a={x:h.x-ux*wp.butt,y:h.y-uy*wp.butt,r:2,im:1,vx0:0,vy0:0},b={x:t.x,y:t.y,r:2,im:1,vx0:0,vy0:0};
   a.px=a.x-(vx+uy*sp)*DT;a.py=a.y-(vy-ux*sp)*DT;b.px=b.x-(vx-uy*sp)*DT;b.py=b.y-(vy+ux*sp)*DT;
-  const it={key:wk,owner:D.idx,dep:clamp(D.dep+(Math.random()-.5)*(force?34:6),DEP_MIN,DEP_MAX),a,b,len:wp.len+wp.butt,wdes:D.wdes||null};
+  const it={key:wk,owner:D.idx,dep:clamp(D.dep+(simRand()-.5)*(force?34:6),DEP_MIN,DEP_MAX),a,b,len:wp.len+wp.butt,wdes:D.wdes||null};
   if(D.sidearm==='drawn'&&wk==='dagger'){it.sidearm=true;D.sidearm='lost';}
   S.items.push(it);if(realWeapon(wk)&&!D.ownWeapon&&!it.sidearm)D.ownWeapon=wk;D.setWeapon('fists');return it;
 }

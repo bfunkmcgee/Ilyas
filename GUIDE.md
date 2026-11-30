@@ -18,8 +18,8 @@ https://github.com/bfunkmcgee/Ilyas (since V63): work in a clone of it.
 | `npm install` | once, in a new clone: ESLint (the static check) and Playwright (the page suites). The suites use this machine's Chromium at /opt/pw-browsers/chromium where it is, else `SK_CHROMIUM`, else Playwright's own (`npx playwright install chromium`) | 30 s |
 | `python3 build.py` | builds the page and everything the checks load | 1 s |
 | `python3 build.py --qa` | the same into uiwork/qa_*.html, for screenshots while checks run on test_page.html | 1 s |
-| `python3 check.py` | build, then the static check: ESLint over the assembled script, the UI dice rule, CSS braces. Messages name the source file and line | 6 s |
-| `python3 test.py` | quick tier: the static check and the thirteen game-logic suites | 2 min |
+| `python3 check.py` | build, then the static check: ESLint over the assembled script, the two dice rules (no Math.random in a UI file, none in a game file), CSS braces. Messages name the source file and line | 6 s |
+| `python3 test.py` | quick tier: the static check and the fourteen game-logic suites (the dice with them since V122) | 2.5 min |
 | `python3 test.py affected` | the static check, then the suites that cover what changed since the last full pass (game rules: everything; drawing or page: the page suites it touches) | varies |
 | `python3 test.py github` | (since Nov 8) pushes the working tree, as it is, as a candidate to the branch try/candidate (nothing is committed here: a commit of its own, HEAD and the index untouched); GitHub's checks run every suite but the timing checks on it (below). `--wait` waits for that run and takes its passes. Push before every publish | seconds (12 to 18 min there) |
 | `python3 test.py full` | every suite whose last pass no longer stands (since V99: what a pass rests on, below), two at a time, then the timing checks alone if theirs does not stand either. First it takes the passes GitHub made on the last candidate where they rest on what is here (since Nov 8), waiting for that run while it goes on and the working tree is still the candidate's (documents aside); `--here` runs it all here; `--all` every suite, here. Run before every publish | 1 min after GitHub's run; 0 to 17 min here (17 when the page changed) |
@@ -1883,13 +1883,106 @@ checks use to set the two side by side.
   in the body, the beheading, the cut-down, the cleave, the throat cut, an ordinary cut, Kael run through, ink, the blood off, the
   plain page without the Phaser view. Not looked at: wide screens, a goblin on a blade, the story's own kills, a phone.
 
+**The engine's housekeeping (V122).** Asked for: four of the eight things an analysis of the engine listed ("Do 4, 5, 6, 7": the
+loading screen, uploads only of what changed, the painters' garbage, one seeded dice). What each came to:
+- **The dice (7).** Rule 2 has the mechanism. What a seed gives: the same fight from the same seed when the clock `S.t` at its
+  start and the schedule of steps are the same (`node sk_dice_test.js`, the `dice` suite: two a side on the street, stepped as a
+  60 Hz screen steps it, 29 turns, 204 stains, 21,053 dice; the same marks and the same count twice; another seed another fight;
+  a whole fight with `Math.random` poisoned and `SimDice.own` set never asks it). What it does not give: a live fight again. The
+  timed prompts run on the real clock (`tickOpening(rdt)`), and a slow frame changes how many steps the next takes, so the same
+  seed on a phone drifts at the first prompt. A replay needs the inputs and the steps per frame logged with the seed; that is
+  not built, and neither is a seed shown to the player. `?seed=<hex>` in the address sets `S.seedFixed` for a page opened as a
+  file (the artifact passes no query string to its page, so it is a tool's switch).
+- **The painters' scratch points (6).** `FramePts` (sk_figui.js, above the kit) hands the figure kit, the cast's painter and
+  Ilyas's the same `{x,y,h}` objects frame after frame; its comment has the rules. A point from `V()` is the frame's: what is
+  kept is made with `FramePts.keep` or inside `FramePts.kept(fn)`. Three things kept points and now make their own: the beasts'
+  cached shapes (`P2`, envx/beasts.js, and the centre handed to `headShape`) and the cast skin's bake
+  (spike/phaser/cast_skin.js, `make`). And a point carries nothing but x, y and h: h is the mark the kit and the cast's painter
+  set on a surface point the body hides (a line is cut there), and the pool hands every point out with it false. Left on, it
+  came back set to a painter that never sets it, and Ilyas's coat lost its piping on the highway: the look review found that
+  (his outline read 64% where two thirds are asked), after every comparison made before it had passed. They had run on the
+  published page, where his skin draws him and his own painter does little, at one pixel a point, where the painters leave the
+  fine lines out; and the tracked points of `?vpoison` are new objects, which have no h to leave on. So the test of the pooling
+  is the same build drawn twice, with the points pooled and with `?vplain` (every point fresh, as before V122), on both pages,
+  at the review's phone (`VIEW=412x714 DPR=2`): `node uiwork/engine/ab.js` for each and `compare.py` between them, every frame
+  the same. `node uiwork/engine/stale.js` says why when they are not: every read of a point after its frame (with where it was
+  made) and everything but x, y and h set on one. `?vpoison` in the address is that tool's mode; the drawfree suite plays the
+  whole game in it (since V122) and fails on a late read or on any number handed to a canvas that is no number.
+  Measured with the sampling heap profiler over a street fight: 4,673 KB a frame down to 3,918 on the plain page (16% less),
+  3,402 down to 2,914 on the page as published (14%). The rest is the kit's own structures (a Path2D, an object, a few arrays
+  and closures a piece, each frame: `tube` 200 KB, `light` 140, `piece` 130), `Math.hypot` (170: the builtin allocates), the
+  scenes' star field and ground (190) and colour strings (90); the game's own vectors (sk_core.js `add`, `mul`: 215) are kept
+  by the simulation and are not pooled.
+- **Uploads (5): the idea did not hold, and one small thing did.** The plan was to leave a sheet on the GPU when it had not
+  changed. `node uiwork/engine/uploads.js` (kept) counts every canvas Phaser sends up and hashes its pixels: in twelve states
+  (the street fighting and waiting for a tap, four rooms, the yard, the roof, the highway, the field) the page sends 4 to 9
+  canvases a frame, about 1.2 megapixels at a phone's width and one pixel a point (4.7 at two), and not one sheet was the same
+  picture twice running. The camera never rests (it follows the fighters, who sway while they wait: .02 units a frame), and with
+  the camera held the scenery sheet still changed across its whole height (rain, lamps, light on the ground: 12% of the street's
+  pixels between two frames, 56% of the dining room's). So nothing can be skipped without making the picture stiller, which is
+  a change to the look and was not made. What could be proved: a soft copy of the plate is shown through its mask, and over the
+  yard the heavy blur's mask is clear in every row, so its quarter-size copy was made, sent and blurred each frame for nothing.
+  spike/layers/layers.js now knows from the mask's own numbers (`softA`, `softB`, set in `focusNow`) and leaves such a copy out:
+  one upload fewer a frame in the yard (9 to 8 in its fight, 8 to 7 in its scene), the picture Phaser shows the same to the pixel
+  (hashed over four frames before and after). Not measured: what an upload costs on a phone; this machine has no GPU.
+- **The loading card (4).** The published page showed nothing until its scripts had run. build.py's `game_page` now puts the
+  page's scripts in as text (`<script type="text/x-sk-part" data-sk-part="game">`, the game's first, then Phaser and the view's
+  parts), each followed by `<script>SKB.part()</script>`, with boot/loader.js ahead of them and `SKB.end()` last. Served, the
+  loader holds the parts back until the browser has painted (its first-contentful-paint; two frames and .6 s more where it does
+  not say; at once in a tab nobody is looking at; 3 s at the latest), then runs what has been read and each later part as it is
+  read, as classic scripts of their own in the page's order, and takes the card away two frames after the last. Opened as a file
+  the page runs each part as it is read, as it always did: every tool and check finds the game as soon as the page is there
+  (`window.SK_BOOT='defer'` or `?boot=defer` asks for the served way; `window.SK_BOOTED` records what happened). Where a page's
+  rules refuse a script put in by script (the loader asks with one line), the parts run as one evaluated text at the page's end;
+  where that is refused too, the card says "The game could not start. Reload the page." boot/card.html
+  is the card: the title menu's three lines in the menu's own styles, put first in `#stageWrap` so the same rules reach it (a
+  button under `.wrap.hud` is set in another face than one outside it), its three buttons there unseen to hold the menu's room,
+  a 2 px bar whose light slides by a transform (the browser moves that off the main thread, so it runs while the scripts hold
+  it) and stands still under prefers-reduced-motion. The stage hides all it holds but its canvas until the game sets the HUD's
+  mode (sk_css_hud.css): the card overrides that for itself, or it would be there and unseen. Suite: `bootpage`
+  (sk_boot_page.js, about two minutes: at three screens the card painted before the first script, the parts in order, the menu's
+  lines where the card's stood to half a pixel and saying the same, the hero's name; a CPU a quarter as fast; less motion; the
+  two other roads; a file opened as ever). `node sk_boot_page.js <dir>` leaves card.png and menu.png. Measured here, old page
+  and new by turns, nine loads each with the CPU slowed four times: something on the screen at 4.6 to 6.2 s before (the menu,
+  when everything had run) and at .4 to 1.5 s now (the card); the page whole and Phaser's second frame shown at 11.6 s before
+  and 11.2 s now (medians; 4.2 and 4.3 s at full speed: no difference to speak of, and most of it is this machine's software
+  GL). So the load is no shorter; the player has the title and a moving bar through it. The first loader lost a part: it took
+  "the element before this script" for the part to hand over, and a part run while the page was still being read had been put
+  at the body's end, between the next part and its script. On the slowed CPU the card's paint fell in that gap every time and
+  the Phaser view never came up; at full speed it never did, and the suite passed. `SKB.part()` now hands over every part in
+  the page not yet handed over, and the suite loads once at a quarter speed. Not done: the scripts as files of their own beside
+  the page (the browser compiles a file off the main thread and keeps the result between visits), because whether the artifact
+  runs a page's own script files cannot be seen from here, and a page that failed there would be a blank one.
+- **Found on the way.** Six blades had no last point (`blade`, sk_armsui.js): a side that closes on the tip as a root of what is
+  left came out a hair under nothing at the tip itself, its root no number, and a path drops such a point. Sable's longsword, the
+  guards' swords and daggers, the champagne sabre, Orrin's cimeter and Odile's knife ended about two units short of their points. The tip is read a hair inside now. Only the lobby's frames changed among
+  the twelve scenes hashed.
+- Tools kept in uiwork/engine/: `ab.js` and `compare.py` (every frame of a list of moments as a number, two builds or two modes
+  of one side by side; a scene can come out different between two runs when the machine is busy with other work, so a
+  difference is run again alone before it is believed), `stale.js` (late reads of scratch points and what is hung on them),
+  `uploads.js` (what goes to the GPU).
+  Checked at its publishing (Nov 30): the look review failed once (the coat's piping, above) and was clean on its second run
+  (18.4 min); pooled against fresh points, 48 places, 30 frames each at the review's phone on both pages and 24 at a desk
+  screen on the checks' page, every frame the same (three scenes differed in the batch run and were the same run alone);
+  `test.py full` with 22 suites run here, all passing, the timing checks with them (20.8 min; 14 passes standing); `--status`
+  clean; GitHub's run of the candidate 34 of 35, lookpage failing there on the fall as since V118, the new bootpage and dice
+  passing in its Chromium; the wrapped page through the 26 checks of bootpage before it went up. Not seen: the page in the
+  artifact's own viewer, and any of it on a phone.
+
 ## Rules
 1. **The drawing never changes the game.** render() and everything it calls may not change anything the game or the page reads. Work
    that must happen every frame goes in `V11UI.tick`. Game-time code in UI files (hooks the game calls, like the suit-tear hook
    `S.hooks.rip`) must not decide anything from drawing caches (`f._coat`, `f._turn`, sprites): those exist only once a figure has
    been drawn. The drawfree suite proves it: the prologue, seven fights and the restaurant's four-room run drawn one frame in eight
    and never drawn must come out the same. The page suites rely on it to skip drawing.
-2. **Two sets of dice.** The game's dice are `Math.random` and its own handle to it, `S.rng` (the checks seed both). The UI's are
+2. **Two sets of dice.** The game's dice are one seeded stream (since V122): `simRand()` (sk_core.js, `SimDice`) for the physics
+   and the scenes, and `S.rng`, the rules' handle, which is `simRand` unless a check set it. No `Math.random` in a game file
+   (check.py enforces it; SimDice's own lines aside): until V122 the physics called it 154 times in 15 files, so no fight could be
+   had again. A fight takes its seed as it is set up (`initDuel`: `S.seed`, from `S.seedNext` once, `S.seedFixed` for the visit, or
+   fresh). Where `Math.random` is not the browser's own, a check has seeded it, and `simRand()` asks it: the checks seed as they
+   always did (`Math.random=...;S.rng=Math.random;`) and every seeded fight they play is the fight it was (uiwork/engine/ab.js:
+   1,440 frames the same as V121's). `SimDice.own=true` holds the game to its own stream whatever `Math.random` is; `SimDice.sub`
+   lends a stream for one job (`restPieces`, sk_breach.js, which used to swap `Math.random` itself). The UI's are
    `uiRand()` (sk_envui.js, its own seeded generator). No Math.random in a UI file (check.py enforces it), except the bench's "new body" seed line.
    The animation's choices (a blow's variant, a combo, the way a blow is taken) use neither: `animDice` (sk_anim.js) draws them from the
    seed the blow was thrown with, so they change nothing the rules read.
@@ -2259,8 +2352,8 @@ picture (roof_t16_w) differed from the published one though the rebuild had left
 file names (the page makes the rest from each frame's id), so the frames are what to count: every frame has three pictures
 (`<frame>.jpg`, `_s.jpg`, `_w.jpg`).
 Publish ragdoll-skirmish-lab.html with the Artifact tool to the same url (https://claude.ai/artifact/61wMNijJeCxJvsa3vWMbxJ) with a
-short label "V122 ..." (V121 was the last published; count on from it). Since V116 that page is the game with the flow test's parts,
-the skins and the Phaser view built in (build.py `game_page`: above, under the flow test); test_page.html is not. (V115's work went onto main the night before it was
+short label "V123 ..." (V122 was the last published; count on from it). Since V116 that page is the game with the flow test's parts,
+the skins and the Phaser view built in (build.py `game_page`: above, under the flow test); test_page.html is not. Since V122 its scripts stand in it as text behind a loading card and a loader runs them ("The engine's housekeeping": served, after the card is painted; opened as a file, at once): it is still one file, wrapped and published as before. (V115's work went onto main the night before it was
 published, at the user's word, as a merge of its branch: the commit under V115's own.) Where the Artifact tool is not offered, the artifacts
 server's `publish_files` publishes it (slug 289f303f-7e57-4646-ab76-3e919649925f, the live version as `base_version`): it wants a
 whole document, so the page goes as index.html wrapped as the Artifact tool wraps it, `python3 tools/wrap_page.py <out.html>` (V88). The wrapped page is written under the home folder: `publish_files` does not take a file under /tmp (V119). The song and the recorded sounds are published beside the page
@@ -2297,7 +2390,9 @@ was checked, and anything that did not work, plainly.
   line first used document.querySelector), and nothing there has parentNode or classList.contains: a part kept on the page is kept
   on the element it hangs from (V94's count on his plate, `fr._fm`) and shown or hidden with `hidden`.
 - Seed both of the game's dice handles in a check: `Math.random=...;S.rng=Math.random;`. The game keeps its own handle (S.rng, set
-  at load); a check that only replaces Math.random is not reproducible (the finale suite was like that until Oct 20).
+  at load); a check that only replaces Math.random is not reproducible (the finale suite was like that until Oct 20). (Since V122
+  the physics asks `simRand()`, which asks a seeded `Math.random`: rule 2. A check that wants the game's own stream sets
+  `SimDice.own=true` and `S.seedNext`, and sets `S.t` to the same reading before each fight: the simulation reads the clock.)
 - sk_dom.js plays at random on purpose (a fuzz run): its counts differ every run. Only its errors and problem counters matter.
   An empty intents panel counts as a problem only while Kael lives and a foe stands (on Oct 21 it tripped once in an ally fight that
   ran out of time mid-exchange, most likely with Kael dead and Mara fighting on, where the panel is empty by design); each empty
@@ -2589,3 +2684,23 @@ was checked, and anything that did not work, plainly.
   beheading with no head in it (the cast's look skipped a severed head; Kael's drew it) and a blade through a body drawn in front
   of the body. Keep the films of the last version under a name of their own: a second round of filming under the same name
   wrote over V119's.
+- A drawing's working point is the frame's (since V122: `FramePts`, sk_figui.js). A cache filled while a frame is drawn (a shape
+  worked out the first time it is asked for, a bake) keeps frame points unless its maker runs inside `FramePts.kept(fn)`: the
+  beasts' heads came out wrong in every frame of the Deep Station until theirs did, and the cast skin's bake read its geometry a frame
+  late. `node uiwork/engine/stale.js` names the reader and the maker.
+- A page element that should show before the game runs: look at it in the page with its scripts taken out. The stage hides all it
+  holds but its canvas until the HUD's mode is set, and the loading card was in the page, on top, and invisible; the browser's
+  first-contentful-paint (which sk_boot_page.js sets against the first script's start) said so, where a rectangle and
+  elementFromPoint had not.
+- A root of a quantity that ends at nothing can be no number at the end itself: `Math.pow(1-(t-.84)/.16,1.05)` at t=1 is the root
+  of -2e-16. A canvas path drops a point that is no number and says nothing (V122's six blades). The drawfree suite looks at
+  every number handed to a path or a canvas now.
+- Time a load to a milestone both pages reach in the same state. V122's loader looked a second slower than the page before it
+  by "the game's second frame": the parser yields between scripts where it likes, so that frame fell before Phaser's script in
+  one page and after it in the other. Timed to the page whole and Phaser's second frame shown, the two were the same.
+- Do not find a thing in the page by where it stands next to a running script while scripts are also being added to the page
+  (V122's loader: above, the loading card). Mark what has been handled and scan for the rest.
+- A change to how the figures are drawn is compared on both pages. test_page.html draws Ilyas and the cast with their own
+  painters; the published page draws them through their skins, and most of those painters' lines never run there. And at two
+  pixels a point: at one the painters leave their fine lines out. V122's pooled points passed 1,440 frames on the published
+  page at one pixel a point and were wrong on the other page at two (the coat's piping: above, the scratch points).

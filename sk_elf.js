@@ -143,8 +143,8 @@ function elfEvade(ex){const A=ex.A,D=ex.D,P=ex.plan,res=ex.res;
 // motes of light come off his runes; a dodge, a dash or a blink leaves them however fast he is going. Kael's tattoos shed a few
 // motes while he has Aether in him.
 S.afterimages=[];S.motes=[];S.bolts=[];S.gales=[];S.blinks=[];S.glyphs=[];S.streaks=[];
-function addMotes(x,y,d,n,o){o=o||{};for(let i=0;i<n;i++)S.motes.push({x:x+(Math.random()-.5)*(o.sx||8),y:y+(Math.random()-.5)*(o.sy||8),d:d+(Math.random()-.5)*6,vx:(o.vx||0)+(Math.random()-.5)*(o.spread||40),
-  vy:(o.vy??-30)+(Math.random()-.5)*(o.spread||40),g:o.g??-12,r:.7+Math.random()*(o.r||1.3),age:0,life:(o.life||.5)+Math.random()*.4,tint:Math.random()<(o.cyan??.25)?'#7ff3e3':'#ffe299',spin:Math.random()*TAU});
+function addMotes(x,y,d,n,o){o=o||{};for(let i=0;i<n;i++)S.motes.push({x:x+(simRand()-.5)*(o.sx||8),y:y+(simRand()-.5)*(o.sy||8),d:d+(simRand()-.5)*6,vx:(o.vx||0)+(simRand()-.5)*(o.spread||40),
+  vy:(o.vy??-30)+(simRand()-.5)*(o.spread||40),g:o.g??-12,r:.7+simRand()*(o.r||1.3),age:0,life:(o.life||.5)+simRand()*.4,tint:simRand()<(o.cyan??.25)?'#7ff3e3':'#ffe299',spin:simRand()*TAU});
   if(S.motes.length>260)S.motes.splice(0,S.motes.length-260);}
 function elfFxStep(){const t=S.t;
   for(const g of S.afterimages)g.age+=DT;if(S.afterimages.length)S.afterimages=S.afterimages.filter(g=>g.age<g.life);
@@ -161,9 +161,9 @@ function elfFxStep(){const t=S.t;
       S.afterimages.push({pts:f.p.slice(0,12).map(q=>[q.x,q.y]),fa:f.facing,body:f.body,tint:elfTint(f),kael:f===S.F[0],d:f.dep,age:0,life:blur?.3:.22,
         sx:typeof spinSx==='function'?spinSx(f):1,px:(P.x+C.x)/2});
       if(S.afterimages.length>30)S.afterimages.shift();}
-    if((v>170||blur)&&Math.random()<(blur?.5:.25)){const k=Math.random(),q=k<.45?f.p[ELF]:k<.8?f.p[ELB]:C;
+    if((v>170||blur)&&simRand()<(blur?.5:.25)){const k=simRand(),q=k<.45?f.p[ELF]:k<.8?f.p[ELB]:C;
       addMotes(q.x,q.y,f.dep,1,{vx:-(P.x-P.px)/DT*.12,vy:-25,spread:30,cyan:f===S.F[0]?.3:.6});}
-    else if(f===S.F[0]&&(f.aether||0)>0&&Math.random()<.005*f.aether){const q=Math.random()<.5?f.p[ELF]:f.p[ELB];addMotes(q.x,q.y,f.dep,1,{vy:-18,spread:14,life:.7,r:.9});}}}
+    else if(f===S.F[0]&&(f.aether||0)>0&&simRand()<.005*f.aether){const q=simRand()<.5?f.p[ELF]:f.p[ELB];addMotes(q.x,q.y,f.dep,1,{vy:-18,spread:14,life:.7,r:.9});}}}
 V11.step.push(elfFxStep);
 V11.duelStart.push(()=>{S.afterimages=[];S.motes=[];S.bolts=[];S.gales=[];S.blinks=[];S.glyphs=[];S.streaks=[];S.wowT=null;S.wowAt=null;
   for(const f of S.F){f.blur=0;f.flare=0;f.ghostT=0;f.ghostX=f.ghostY=f.ghostD=undefined;f.blinkBonus=0;f.agile=1;f.sceneAgile=false;}});
@@ -258,7 +258,7 @@ function boltStep(){const B0=S.bolts;if(!B0.length)return;
       else if(!B.passed&&(B.x-B.D.p[PEL].x)*B.sign>8){B.passed=true;boltMiss(B);}
       B.x+=B.vx*DT;B.y+=B.vy*DT;B.dep=lerp(B.dep0,B.dep1,clamp(age*BOLT.speed/Math.max(1,B.dist),0,1));B.spin+=DT*26;
       B.trail.push({x:prjX(B.x,B.dep),y:prjY(B.y,B.dep)});if(B.trail.length>16)B.trail.shift();
-      if(Math.random()<.5)addMotes(B.x,B.y,B.dep,1,{spread:20,vy:-10,life:.3,r:.8});
+      if(simRand()<.5)addMotes(B.x,B.y,B.dep,1,{spread:20,vy:-10,life:.3,r:.8});
       if(age>BOLT.life||B.x<-80||B.x>W+80||B.y>S.arena.ground(B.x,B.dep)){B.state='gone';B.goneT=S.t;if(!B.passed){B.passed=true;boltMiss(B);}}}
     else if(B.state==='glance'){B.x+=B.vx*DT;B.y+=B.vy*DT;B.vy+=600*DT;B.spin+=DT*30;B.trail.push({x:prjX(B.x,B.dep),y:prjY(B.y,B.dep)});if(B.trail.length>12)B.trail.shift();if(S.t-B.hitT>.35){B.state='gone';B.goneT=S.t;}}
     else if(B.state==='done'&&S.t-B.hitT>.02){B.state='gone';B.goneT=S.t;}}

@@ -90,7 +90,7 @@ function finisherImpact(ex,A,D,res,C,fa){
 function sever(D,fa,ground){
   if(D.severed)return;D.severed=true;
   for(const s of D.sticks)if(s[0]===CHE&&s[1]===HEAD)s[3]=1;
-  const h=D.p[HEAD],k=ground?.6:1,vx=fa*(150+Math.random()*90)*k,vy=-(230+Math.random()*120)*k;
+  const h=D.p[HEAD],k=ground?.6:1,vx=fa*(150+simRand()*90)*k,vy=-(230+simRand()*120)*k;
   h.px=h.x-vx*DT;h.py=h.y-vy*DT;
   D.fountain={t0:S.t,until:S.t+1.5,from:'stump',spread:.55};
   bleed(D.p[CHE],fa,26,D.dep,1.2);
@@ -151,8 +151,8 @@ function finTick(){
         let o,ang;
         if(ft.from==='stump'){o=C;ang=Math.atan2(C.y-P.y,C.x-P.x);}
         else{const h=f.p[HEAD];o={x:lerp(C.x,h.x,.45),y:lerp(C.y,h.y,.45)};ang=ft.ang;}
-        if(Math.random()<(1-u*.6)*.9){const sp=((1-u)*230+50)*pulse,a=ang+(Math.random()-.5)*ft.spread;
-          S.blood.push({x:o.x,y:o.y,d:f.dep+(Math.random()-.5)*4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:.9+Math.random()*1.7,age:0});}}}
+        if(simRand()<(1-u*.6)*.9){const sp=((1-u)*230+50)*pulse,a=ang+(simRand()-.5)*ft.spread;
+          S.blood.push({x:o.x,y:o.y,d:f.dep+(simRand()-.5)*4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:.9+simRand()*1.7,age:0});}}}
   }
 }
 // the blade comes out, or stays where it is

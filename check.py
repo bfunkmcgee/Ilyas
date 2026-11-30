@@ -9,6 +9,8 @@ What it checks:
     code after a return, and the like (tools/eslint.config.mjs). Messages name the source file and its own line (build_map.json).
   - the game's own rule that the drawing never rolls the game's dice: no Math.random in the UI files (the drawing has uiRand), save the
     bench's "new body" button, which picks a seed for the player.
+  - and that the game rolls none but its own (since V122): no Math.random in the game's files either, save in the dice themselves
+    (sk_core.js, the lines that name SimDice): everything else asks simRand() or S.rng.
   - each stylesheet's braces and comments are closed.
 Exit status 0 when clean, 1 when not.
 """
@@ -47,7 +49,15 @@ def ui_dice(mods):
     for f in files:
         for i, l in enumerate(open(path(f), encoding='utf-8').read().split('\n'), 1):
             if 'Math.random' in l and 'cfg.seed=seed' not in l and not l.lstrip().startswith('//'):
-                out.append('%s:%d Math.random in the UI: the drawing has its own dice (uiRand), the game\'s are Math.random' % (f, i))
+                out.append('%s:%d Math.random in the UI: the drawing has its own dice (uiRand), the game\'s are simRand and S.rng' % (f, i))
+    return out
+
+def sim_dice(mods):
+    out = []
+    for f in mods['core']:
+        for i, l in enumerate(open(path(f), encoding='utf-8').read().split('\n'), 1):
+            if 'Math.random' in l and 'SimDice' not in l and not l.lstrip().startswith('//'):
+                out.append('%s:%d Math.random in the game: its dice are seeded (simRand(), or S.rng for a roll of the rules)' % (f, i))
     return out
 
 def css_balance(mods):
@@ -73,7 +83,7 @@ def main():
         if r.returncode: print('build failed:\n' + r.stderr); return 1
     starts = json.load(open(path('build_map.json')))
     mods = json.load(open(path('build_modules.json')))
-    probs = eslint(starts) + ui_dice(mods) + css_balance(mods)
+    probs = eslint(starts) + ui_dice(mods) + sim_dice(mods) + css_balance(mods)
     for p in probs: print(p)
     print('static check: %s (%d script files, %d stylesheets, %.1f s)' % ('clean' if not probs else '%d problem%s' % (len(probs), 's' if len(probs) > 1 else ''),
           len(mods['core']) + len(mods['ui']), len(mods['css']), time.time() - t0))

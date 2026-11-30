@@ -604,7 +604,7 @@ function armV(f,p,o){
 
 // ---------- variety ----------
 // The animation's own dice, drawn from the seed the blow was thrown with (res.seed): picking a variant, a combo or a way of taking a
-// blow never touches the game's dice (Math.random, S.rng), so it changes nothing the rules or the AI read, and the same blow plays the
+// blow never touches the game's dice (simRand, S.rng), so it changes nothing the rules or the AI read, and the same blow plays the
 // same however it is watched. S.animForce {variant, combo} sets them for a check or a still (sk_anim_test.js, uiwork/anim/moves.js).
 function animDice(res,salt){return mulberry32((hash32(salt+'|'+((res&&res.seed)|0))^0x6a09e667)>>>0);}
 // a blow started this soon (seconds) after his last one ended goes on from where that one left the blade

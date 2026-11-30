@@ -232,7 +232,7 @@ V11.step.push(()=>{const W=S.wreck,T=S.story&&S.story.train;if(!W||!T)return;con
   T.tilt=BUF.tilt*sstep(clamp(u/.32,0,1))*(1+.12*Math.exp(-u*5)*Math.sin(u*30));T.carTilt=-.035*sstep(clamp((u-.05)/.3,0,1));T.carDrop=7*sstep(clamp((u-.05)/.3,0,1));
   // her lamp guttering and her core going in fits; now and then it spits
   T.lamp=u<.25?1:.12+.2*Math.max(0,Math.sin(S.t*23)*Math.sin(S.t*7.7));T.run=.25+.55*Math.max(0,Math.sin(S.t*5.3)*Math.sin(S.t*1.9+1));
-  if(!S.warming&&u>.6&&Math.random()<DT*2.2)sparks({x:T.x-170+Math.random()*60,y:T.gy-118},3,'#bff8ff',T.dep-30);});
+  if(!S.warming&&u>.6&&simRand()<DT*2.2)sparks({x:T.x-170+simRand()*60,y:T.gy-118},3,'#bff8ff',T.dep-30);});
 // his leap: down onto his legs on the car, out over the pit's edge toward us with his knees tucked, and down onto the platform's
 // mosaic on his feet and a hand, sliding with what the train gave him; then up
 function leapOff(K,land){const x=K.station,z=K.lane,L=K.leg*.55;

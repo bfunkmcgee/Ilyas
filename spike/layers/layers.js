@@ -101,6 +101,11 @@ function wipe(L){const g=L.g||L,c=g.canvas;g.setTransform(1,0,0,1,0,0);g.clearRe
 // phase: -1 outside a frame on the sheets, 0 the plate, 1 the stage, 2 the top. TR: the frame's world-to-canvas transform, read off
 // the plate's context where the stage begins (the camera's place, its scale and its shake, as render() set them).
 let phase=-1,G=null,TR={s:1,tx:0,ty:0,planes:false},tPrev=null,maskKey='',maskNew=false,lightOn=false,DPR=1;
+// (since V122: whether each of the two soft copies of the plate shows anywhere. A copy is shown through its mask (focusNow), and
+// a mask that is clear in every row shows none of it: the copy is then not made, not sent to the GPU and not blurred there. The
+// frame is the same to the pixel: what is left out was multiplied by nothing. Over the yard the heavy blur is never reached, so
+// its quarter-size copy went up and was blurred on every frame for nothing (uiwork/engine/uploads.js counts the frames))
+let softA=true,softB=true;
 function finishOf(){const k=envKey(),X=k&&EnvLook.S[k];if(!X)return null;if(X.post)return'post';
   return X.finish?(typeof X.finish==='function'?X.finish():X.finish):SCENE_FINISH[SCENE_WORLD[k]]||null;}
 // Three short scenes of the prologue are all fire (the fire on the lift in its shaft, the Lantern going up, the shaft alight): what
@@ -146,7 +151,8 @@ function toStage(){
   try{keepPlate();shapeFrame();if(LY.plateUnlit)normalsFrame();if(TR.planes){if(farN!==LY.n){farDraw(m);farT=null;}else if(BT.n!==LY.n)bandsT(m);if(PX.soft!==softNow())bandsFar();}
     focusNow();feet();softFrame();
     // (the plate is whole now: its two small copies for the blurs)
-    if(LY.focus&&focusHere()){SH.g.globalCompositeOperation='copy';SH.g.drawImage(A.cv,0,0,SH.cv.width,SH.cv.height);SQ.g.globalCompositeOperation='copy';SQ.g.drawImage(SH.cv,0,0,SQ.cv.width,SQ.cv.height);}}
+    if(LY.focus&&focusHere()&&(softA||softB)){SH.g.globalCompositeOperation='copy';SH.g.drawImage(A.cv,0,0,SH.cv.width,SH.cv.height);
+      if(softB){SQ.g.globalCompositeOperation='copy';SQ.g.drawImage(SH.cv,0,0,SQ.cv.width,SQ.cv.height);}}}
   catch(e){LY.err=String(e&&e.message||e);}}
 function toTop(){const a=ctx;wipe(MAIN);carry(a,MAIN);ctx=MAIN;phase=2;}
 {const f=envItems;envItems=function(){const r=f.apply(this,arguments);if(phase===0)toStage();return r;};}
@@ -233,6 +239,7 @@ function focusNow(){
   const K=cl(+LY.focusK||0,0,1);
   const key=[ek,s.toFixed(3),ty.toFixed(1),H,far,dF.toFixed(1),LY.f0,LY.f1,LY.fMax,LY.fTop,LY.fRoom,LY.fMid,K,TR.planes,PK.toFixed(3),LY.pullSpan].join('|');if(key===maskKey)return;maskKey=key;
   const i1=M1.g.createImageData(3,255),i2=M2.g.createImageData(3,255),soft=x=>softD(x,dF),yFar=(GB-PSY*far)*s+ty,mFar=soft(far),mid=cl(LY.fMid,.05,.95);
+  let s1=0,s2=0;
   for(let i=0;i<255;i++){const y=(i+.5)/255*H;let m;
     if(y>=yFar)m=soft((GB-(y-ty)/s)/PSY);
     else{const hgt=(yFar-y)/s,up=Math.min(P0&&P0.room!=null?P0.room:LY.fRoom,1-mFar);
@@ -241,9 +248,9 @@ function focusNow(){
       else{const u=cl((hgt-by.wall)/by.top,0,1),cap=Math.max(mFar+up,by.cap!=null?by.cap:1);m=mFar+up+(cap-mFar-up)*u*u*(3-2*u);}}
     m*=K;
     // (the light blur comes in up to fMid, and the heavy one over it from there)
-    const a1=Math.round(cl(m/mid,0,1)*255),a2=Math.round(cl((m-mid)/(1-mid),0,1)*255);
+    const a1=Math.round(cl(m/mid,0,1)*255),a2=Math.round(cl((m-mid)/(1-mid),0,1)*255);if(a1>s1)s1=a1;if(a2>s2)s2=a2;
     for(let x=0;x<3;x++){const o=(i*3+x)*4;i1.data[o]=i1.data[o+1]=i1.data[o+2]=i2.data[o]=i2.data[o+1]=i2.data[o+2]=255;i1.data[o+3]=a1;i2.data[o+3]=a2;}}
-  M1.g.putImageData(i1,0,0);M2.g.putImageData(i2,0,0);maskNew=true;}
+  M1.g.putImageData(i1,0,0);M2.g.putImageData(i2,0,0);maskNew=true;softA=s1>0;softB=s2>0;}
 
 // ---------- PARALLAX ----------
 // A place's far bands on sheets of their own. The game paints a place's still picture whole, back to front, onto one layer
@@ -759,7 +766,7 @@ function sync(){
   if(LY.need||(G&&G.sc!==sc)){LY.need=false;build(sc);}
   if(!G)return;
   const live=LY.live&&PHOST.mode>0&&!PHOST.err;
-  G.plate.setVisible(live);G.stage.setVisible(live);G.back.setVisible(live);G.front.setVisible(live);const foc=live&&LY.focus&&focusHere();G.soft1.setVisible(foc);G.soft2.setVisible(foc);
+  G.plate.setVisible(live);G.stage.setVisible(live);G.back.setVisible(live);G.front.setVisible(live);const foc=live&&LY.focus&&focusHere();G.soft1.setVisible(foc&&softA);G.soft2.setVisible(foc&&softB);
   G.bloom.setVisible(live&&lightOn);
   // (the dark at the edges, under the bloom: its picture is made again when the screen, the bars or the place's finish change)
   {const on=live&&evOn&&EV.cv.width>4,wh=EV.cv.width+'x'+EV.cv.height;
@@ -770,8 +777,8 @@ function sync(){
   bandsSync(sc,live,dpr);lamps(sc,live);
   if(!live)return;
   if(G.seen!==LY.n){G.seen=LY.n;const T=sc.textures,up=k=>T.get(k).source[0].update();up('ly0');up('ly1');if(lightOn)up('lyBloom');
-    if(foc){up('lyH');up('lyQ');if(maskNew){maskNew=false;up('lyM1');up('lyM2');}}
-    if(LY.plateUnlit)for(const k of foc?['ly0','lyH','lyQ']:['ly0']){const d=T.get(k).dataSource[0];if(d)d.update();}
+    if(foc){if(softA)up('lyH');if(softB)up('lyQ');if(maskNew){maskNew=false;up('lyM1');up('lyM2');}}
+    if(LY.plateUnlit)for(const k of foc?['ly0',softA&&'lyH',softB&&'lyQ']:['ly0']){const d=k&&T.get(k).dataSource[0];if(d)d.update();}
     if(nbNew){nbNew=false;const d=T.get('ly1').dataSource[0];if(d)d.update();}}
   // (a blur's reach is in points of the screen: the canvas holds more pixels than that where the screen is dense, and each small
   // copy fewer than the canvas. One pass of Phaser's medium blur spreads a picture about 1.9 of its own pixels at a setting of 1)
@@ -779,7 +786,7 @@ function sync(){
   dust();}
 PHOST.game.events.on('prestep',()=>{try{sync();}catch(e){LY.err=String(e&&e.message||e);}});
 LY.info=()=>({live:LY.live,why:LY.why,focus:LY.focus&&focusHere(),dust:LY.dust&&dusty(),parallax:LY.live&&(TR.planes||planes&&bake),baked:LY.live&&planes&&bake,leak:!!(PX&&PX.L&&PX.L.leak)&&p0At-frameN,pull:+LY.pullAt.toFixed(2),bands:TR.planes?['far','mid'].map(b=>[+BT[b].r.toFixed(3),+BT[b].tx.toFixed(1),+BT[b].ty.toFixed(1)]):null,bandsMs:PX?Math.round(PX.ms):0,far:[FAR.cv.width,FAR.cv.height],n:LY.n,ms:+LY.ms.toFixed(2),host:+(PHOST.hostMs||0).toFixed(2),focusAt:+LY.focusAt.toFixed(1),puffs:PUFFS.length,err:LY.err,
-  size:G?[G.w,G.h]:null,light:lightOn,soft:LY.softN,lamps:LY.lampsN,ground:LY.plateUnlit,shapes:LY.shapeN,shapeMs:Math.round(LY.shapeMs),lampErr:LY.lampErr});
+  size:G?[G.w,G.h]:null,softCopies:[softA,softB],light:lightOn,soft:LY.softN,lamps:LY.lampsN,ground:LY.plateUnlit,shapes:LY.shapeN,shapeMs:Math.round(LY.shapeMs),lampErr:LY.lampErr});
 // (for the checks: the sheets themselves)
 LY.puffs=()=>PUFFS.map(p=>({x:+p.x.toFixed(1),y:+p.y.toFixed(1),a:+p.a.toFixed(2),r:+p.r.toFixed(1),age:+(S.t-p.t0).toFixed(2),life:+p.life.toFixed(2)}));
 LY.sheets=()=>({far:FAR.cv,farStill:PX&&PX.far&&PX.far.cv,mid:PX&&PX.mid&&PX.mid.cv,plate:A.cv,stage:B.cv,plateN:NA.cv,stageN:NB.cv,top:cv,half:SH.cv,quarter:SQ.cv,mask1:M1.cv,mask2:M2.cv,bloom:BM.cv});

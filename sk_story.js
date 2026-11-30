@@ -196,7 +196,7 @@ function vehStep(){
     else if(B.ctl==='crash'){const u=S.t-B.crashT,rel=B.vx+gv;B.lie=Math.min(1,u/.38);B.run=Math.max(0,B.run-DT*1.5);B.light=Math.max(0,B.light-DT*.6);B.pitchT=0;
       // down on its side the road takes its speed off, until it lies still on the road and goes by with it
       if(B.lie>.4){B.vx-=Math.sign(rel)*Math.min(Math.abs(rel),640*DT);
-        if(Math.abs(rel)>70&&!S.warming&&Math.random()<.8){const q=bikeAt(B,-10+Math.random()*60,4);sparks(q,1,Math.random()<.5?'#ffd27a':'#fff3cf',B.dep);}}
+        if(Math.abs(rel)>70&&!S.warming&&simRand()<.8){const q=bikeAt(B,-10+simRand()*60,4);sparks(q,1,simRand()<.5?'#ffd27a':'#fff3cf',B.dep);}}
       else B.vx-=Math.sign(rel)*Math.min(Math.abs(rel),180*DT);
       if(roadGone(B.x,360)){S.veh.splice(i,1);continue;}}
     B.x+=B.vx*DT;B.wheel+=(B.vx+gv)*B.fa*DT/BIKE.R*(1-B.lie*.7);B.gy=S.arena.ground(B.x,B.dep);
@@ -670,7 +670,7 @@ function boom(x,y,dep,size,kind,o={}){const b={x,y,dep,t0:S.t,size,seed:(S.rng()
   // the living are knocked flat close in and staggered further out; the dead go where the blast sends them
   for(const f of S.F){if(f.gone||(o.spare||[]).includes(f))continue;const P0=f.p[PEL],dx=P0.x-x,dz=(f.dep-dep)*.8,d=Math.hypot(dx,dz,P0.y-y)||1,k=clamp(1-d/(260*size),0,1);if(k<=0)continue;
     const live=!f.dead,s=live?.45:1,vx=dx/d*700*k*s,vy=-(240+360*k)*k*s;
-    for(let i=0;i<f.p.length;i++){if(i===TIP)continue;const q=f.p[i];q.px-=vx*DT*(.7+Math.random()*.6);q.py-=vy*DT*(.7+Math.random()*.6);}
+    for(let i=0;i<f.p.length;i++){if(i===TIP)continue;const q=f.p[i];q.px-=vx*DT*(.7+simRand()*.6);q.py-=vy*DT*(.7+simRand()*.6);}
     f.vdep+=Math.sign(dz||1)*160*k*s;
     if(live){f.foot=Math.min(f.foot,2);if(k>.35&&!f.downed)knockDown(f);else f.motor=Math.min(f.motor,.35);}}
   return b;}
@@ -825,9 +825,9 @@ STAGES.push({key:'roadblock',num:'III',title:'The Checkpoint',sub:'The Tower Dis
     for(const f of cops){standEasy(f,false);f.facing=-1;}
     // the gun on the roof comes round onto him and opens up: rounds walking up the road toward the bike
     A.gunT=.06;
-    const mg=(function*(){let n=0;while(!B.wrecked&&n<14){const M=apcGun(A),T={x:B.x+(Math.random()-.3)*120,y:S.arena.ground(B.x,B.dep)};
+    const mg=(function*(){let n=0;while(!B.wrecked&&n<14){const M=apcGun(A),T={x:B.x+(simRand()-.3)*120,y:S.arena.ground(B.x,B.dep)};
       S.muzzles.push({x:M.x,y:M.y,dep:A.dep,ang:M.ang,kind:'mg',t0:S.t});S.tracers.push({a:{x:M.x,y:M.y,dep:A.dep},b:{x:T.x,y:T.y,dep:B.dep},dep:A.dep,dep1:B.dep,t0:S.t,kind:'mg',dur:.05});
-      S.impacts.push({x:T.x,y:T.y,dep:B.dep+(Math.random()-.5)*20,t0:S.t+.05,kind:'ground',ang:Math.PI-.3});A.muzzle=1;S.hooks.sound('shot','mg');S.hooks.sound('bullet_ground',.8,{delay:.05});n++;yield* wait(.085);}})();
+      S.impacts.push({x:T.x,y:T.y,dep:B.dep+(simRand()-.5)*20,t0:S.t+.05,kind:'ground',ang:Math.PI-.3});A.muzzle=1;S.hooks.sound('shot','mg');S.hooks.sound('bullet_ground',.8,{delay:.05});n++;yield* wait(.085);}})();
     let jumped=false;
     // when the bike is where it has to be, he goes: up off it with the rifle, and the bike goes on into the carrier
     const box=apcBox(A),x1=st.spawn[0][0],z1=st.spawn[0][1];
@@ -851,8 +851,8 @@ STAGES.push({key:'roadblock',num:'III',title:'The Checkpoint',sub:'The Tower Dis
       S.fires.push({x:bx.l+70,y:S.arena.ground(bx.l,A.dep),dep:A.dep-2,w:120,h:90,seed:11,k:1},{x:(bx.l+bx.r)/2+40,y:bx.t+10,dep:A.dep+2,w:90,h:70,seed:23,k:.8});
       G.perch=null;kill(G,-1);for(let i=0;i<G.p.length;i++){const q=G.p[i];q.px-=-170*DT;q.py-=-560*DT;}G.vdep=-300;G.offstage=true;
       B.x=-999;B.run=0;B.light=0;
-      for(let i=0;i<6;i++){const a={x:c.x+(Math.random()-.5)*30,y:c.y+(Math.random()-.5)*20},L=10+Math.random()*18,an=Math.random()*TAU,b={x:a.x+Math.cos(an)*L,y:a.y+Math.sin(an)*L},kx=(Math.random()-.6)*9,ky=-(4+Math.random()*7);
-        S.debris.push({a:{...a,px:a.x-kx,py:a.y-ky,r:2,im:.5,vx0:0,vy0:0},b:{...b,px:b.x-kx*1.1,py:b.y-ky*1.1,r:2,im:.5,vx0:0,vy0:0},len:L,w:3+Math.random()*3,dep:A.dep-10-Math.random()*60,col:'#16141a',club:false,scrap:true});}
+      for(let i=0;i<6;i++){const a={x:c.x+(simRand()-.5)*30,y:c.y+(simRand()-.5)*20},L=10+simRand()*18,an=simRand()*TAU,b={x:a.x+Math.cos(an)*L,y:a.y+Math.sin(an)*L},kx=(simRand()-.6)*9,ky=-(4+simRand()*7);
+        S.debris.push({a:{...a,px:a.x-kx,py:a.y-ky,r:2,im:.5,vx0:0,vy0:0},b:{...b,px:b.x-kx*1.1,py:b.y-ky*1.1,r:2,im:.5,vx0:0,vy0:0},len:L,w:3+simRand()*3,dep:A.dep-10-simRand()*60,col:'#16141a',club:false,scrap:true});}
       yield* until(()=>S.t>=K.action.t0+K.action.end,2);})();
     yield* all(mg,ride);
     K.offstage=false;K.facing=1;
@@ -1263,10 +1263,10 @@ STAGES.push({key:'lobby',num:'IX',title:'The Lobby',sub:'Hallowell Tower, the ex
     K.action={t0:S.t,end:4.2,body:[{t:0,v:()=>easyBody(K)},{t:.3,v:()=>({...easyBody(K),crouch:.84,lean:.28}),e:eOut},{t:4.2,v:()=>({...easyBody(K),crouch:.84,lean:.28})}],
       arm:[{t:0,v:easyArm(K)},{t:.3,v:{hand:{sh:[.62*a,-.18*a]},wAng:-1.2,off:{sh:[.5*a,.36*a]},tilt:.3},e:eOut},{t:4.2,v:{hand:{sh:[.6*a,-.16*a]},wAng:-1.2,off:{sh:[.48*a,.38*a]},tilt:.32}}]};
     const fire=(f,i)=>(function*(){yield* wait(.08+i*.11);let n=0;const N=22+i*3;
-      while(n<N){const T={x:K.p[CHE].x+K.facing*(14+Math.random()*10),y:lerp(K.p[CHE].y,K.p[PEL].y,Math.random()*1.4)};
+      while(n<N){const T={x:K.p[CHE].x+K.facing*(14+simRand()*10),y:lerp(K.p[CHE].y,K.p[PEL].y,simRand()*1.4)};
         if(!f.action||S.t>f.action.t0+f.action.end-.1)f.action={t0:S.t,end:4,body:[{t:0,v:()=>aimBody(f)}],arm:[{t:0,v:()=>aimArmAt(f,aimPoint(K),0)},{t:4,v:()=>aimArmAt(f,aimPoint(K),0)}]};
         fireAt(f,T,{dep:K.dep});S.impacts.push({x:T.x,y:T.y,dep:K.dep-2,t0:S.t+.03,kind:'metal',ang:Math.PI});if(!(n&1))S.hooks.sound('bullet_metal',1,{delay:.03});
-        K.coatShred=Math.min(1,K.coatShred+.016);n++;yield* wait(.07+Math.random()*.03);}
+        K.coatShred=Math.min(1,K.coatShred+.016);n++;yield* wait(.07+simRand()*.03);}
       // empty
       S.hooks.sound('click',1);yield* wait(.12);S.hooks.sound('click',1);})();
     yield* all(swing,...gs.map(fire));
@@ -1410,7 +1410,7 @@ function heliNew(o){const H=Object.assign({kind:'heli',x:1180,y:420,dep:150,fa:-
 function heliDoor(H){const L=heliLook();return L&&L.doorAt?L.doorAt(H):{x:H.x+H.fa*-10,y:H.gy-H.y-8};}
 V11.step.push(()=>{for(const H of S.veh)if(H.kind==='heli'){H.rotor+=DT*42;H.y+=((H.yT??H.y)-H.y)*Math.min(1,DT*1.6);H.x+=((H.xT??H.x)-H.x)*Math.min(1,DT*1.2);
   // the downwash: grit off the pad, thin and cold in the floodlight
-  if(!S.warming&&H.y<140&&Math.random()<.16)dust(H.x+(Math.random()-.5)*170,GB,.45,H.dep-40+Math.random()*60,'rgba(150,160,182,.42)');}
+  if(!S.warming&&H.y<140&&simRand()<.16)dust(H.x+(simRand()-.5)*170,GB,.45,H.dep-40+simRand()*60,'rgba(150,160,182,.42)');}
   // whoever rides in its door goes where the door goes, exactly
   for(const f of S.F){if(!f.inHeli)continue;const D=heliDoor(f.inHeli),L=f.heliAt;f.heliAt={x:D.x,y:D.y};if(!L)continue;const dx=D.x-L.x,dy=D.y-L.y;if(!dx&&!dy)continue;
     f.station+=dx;for(const q of f.p){q.x+=dx;q.px+=dx;q.y+=dy;q.py+=dy;}}});

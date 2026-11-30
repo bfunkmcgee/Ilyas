@@ -200,7 +200,7 @@ const PROP_BREAK={
     for(let i=0;i<10;i++)shard('wood',c,cy,D,dir,1);for(let i=0;i<5;i++)shard('terra',c,cy,D,dir,.8);},
   barrel(P,piece,dir,c,cy,D){const p=P.pts;for(const [a,b] of [[0,4],[4,2],[1,5],[5,3]])piece(p[a],p[b],5,'#5a3a24');piece(p[0],p[1],3,'#3a3f44');piece(p[2],p[3],3,'#3a3f44');
     for(let i=0;i<8;i++)shard('wood',c,cy,D,dir,1);spill(c,D,6,30,'rgba(92,12,32,.78)');},
-  sack(P,piece,dir,c,cy,D){for(let i=0;i<70;i++)shard('flour',c+(Math.random()-.5)*20,cy-6,D,dir*.4,.7);for(let i=0;i<5;i++)dust(c,cy-i*6,1.6,D,'#f6f1e4');
+  sack(P,piece,dir,c,cy,D){for(let i=0;i<70;i++)shard('flour',c+(simRand()-.5)*20,cy-6,D,dir*.4,.7);for(let i=0;i<5;i++)dust(c,cy-i*6,1.6,D,'#f6f1e4');
     spill(c,D,8,26,'rgba(246,241,228,.55)');piece(P.pts[2],P.pts[3],5,'#c9b48a');}};
 function hotRef(r){return!!(r&&r.type&&PROP[r.type]&&PROP[r.type].hot);}
 // anything that never breaks (the stove) takes the blow, and a hot one burns

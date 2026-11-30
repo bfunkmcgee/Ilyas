@@ -6,7 +6,8 @@
 // outfits and cuts from the art rounds stay here as settings. Everyone else is still drawn by drawFighter.
 const KaelLook=(()=>{
 const PEL=0,CHE=1,HEAD=2,ELF=3,HAF=4,ELB=5,HAB=6,KNF=7,FTF=8,KNB=9,FTB=10,TIP=11;
-const V=(x,y)=>({x,y}),add=(a,b)=>V(a.x+b.x,a.y+b.y),sub=(a,b)=>V(a.x-b.x,a.y-b.y),mul=(a,k)=>V(a.x*k,a.y*k),
+// (a frame's own points, handed out again the frame after: FramePts, sk_figui.js. What is kept is made with FramePts.keep)
+const V=FramePts.V,add=(a,b)=>V(a.x+b.x,a.y+b.y),sub=(a,b)=>V(a.x-b.x,a.y-b.y),mul=(a,k)=>V(a.x*k,a.y*k),
   len=a=>Math.hypot(a.x,a.y),nrm=a=>{const l=Math.hypot(a.x,a.y)||1;return V(a.x/l,a.y/l);},perp=a=>V(-a.y,a.x),
   mix=(a,b,u)=>V(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u),dot=(a,b)=>a.x*b.x+a.y*b.y,rot=(v,t)=>V(v.x*Math.cos(t)-v.y*Math.sin(t),v.x*Math.sin(t)+v.y*Math.cos(t)),
   cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp0=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;

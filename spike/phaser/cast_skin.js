@@ -163,7 +163,8 @@ const CastSkin = (() => {
     c.drawImage(t.ent.env.k < 2.7 ? t.hf : t.cv, t.hx, t.hy, t.hw, t.hh); }
   function make(job) {
     const e = job.e, F = job.F, spec = job.spec, part = e.todo[0], t0 = performance.now();
-    try { const t = bake(e, F, spec, part); if (part === 'head' && !t.none) { t.draw = headDraw; t.ent = e; } e.T[part] = t; e.todo.shift(); state.parts++; if (!e.todo.length) { state.men++; e.G = null; QUEUE.delete(job); } }
+    // (a bake is kept: the points the painter makes for it are its own, not the frame's. FramePts, sk_figui.js)
+    try { const t = FramePts.kept(() => bake(e, F, spec, part)); if (part === 'head' && !t.none) { t.draw = headDraw; t.ent = e; } e.T[part] = t; e.todo.shift(); state.parts++; if (!e.todo.length) { state.men++; e.G = null; QUEUE.delete(job); } }
     catch (err) { e.fail = true; e.todo.length = 0; state.failed++; state.last = part + ': ' + String(err && err.stack || err).slice(0, 300); HOOK.baking = false; QUEUE.delete(job); }
     const ms = performance.now() - t0; state.ms += ms; if (ms > state.worst) { state.worst = ms; }
   }

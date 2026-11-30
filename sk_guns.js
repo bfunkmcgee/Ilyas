@@ -124,7 +124,7 @@ function fireShot(A,D,s){const g=A.wp.gun;A.lastShot=S.t;
   s.to=s.out==='hit'||s.out==='crit'?zonePoint(D,s.zone):missPoint(A,D,s,M);
   if(!S.warming){S.muzzles.push({x:M.x,y:M.y,dep:A.dep,ang:M.ang,kind:g.kind,t0:S.t});
     S.tracers.push({a:{x:M.x,y:M.y,dep:A.dep},b:{x:s.to.x,y:s.to.y,dep:s.toDep??D.dep},dep:A.dep,dep1:s.toDep??D.dep,t0:S.t,kind:g.kind,dur:clamp(Math.hypot(s.to.x-M.x,s.to.y-M.y)/g.speed,.03,.09)});
-    S.casings.push({x:A.p[HAF].x,y:A.p[HAF].y-4,dep:A.dep,vx:-A.facing*(60+Math.random()*60),vy:-(140+Math.random()*80),ang:Math.random()*TAU,spin:(Math.random()-.5)*40,t0:S.t,kind:g.kind});}
+    S.casings.push({x:A.p[HAF].x,y:A.p[HAF].y-4,dep:A.dep,vx:-A.facing*(60+simRand()*60),vy:-(140+simRand()*80),ang:simRand()*TAU,spin:(simRand()-.5)*40,t0:S.t,kind:g.kind});}
   // the kick: back into the shoulder, up at the muzzle
   for(const i of [TIP,HAF]){const q=A.p[i];q.px+=A.facing*(i===TIP?110:60)*DT*(g.kind==='rifle'?1:.6);q.py+=(i===TIP?130:30)*DT;}
   S.hooks.sound('shot',g.kind);S.shake=Math.max(S.shake,g.kind==='rifle'?3.5:1.6);}
@@ -132,10 +132,10 @@ function fireShot(A,D,s){const g=A.wp.gun;A.lastShot=S.t;
 function fireAt(A,T,o){o=o||{};const g=A.wp.gun,M=gunMuzzle(A);A.lastShot=S.t;
   if(!S.warming){S.muzzles.push({x:M.x,y:M.y,dep:A.dep,ang:M.ang,kind:g.kind,t0:S.t});
     S.tracers.push({a:{x:M.x,y:M.y,dep:A.dep},b:{x:T.x,y:T.y,dep:o.dep??A.dep},dep:A.dep,dep1:o.dep??A.dep,t0:S.t,kind:g.kind,dur:g.kind==='hex'?.25:clamp(Math.hypot(T.x-M.x,T.y-M.y)/g.speed,.03,.09)});
-    S.casings.push({x:A.p[HAF].x,y:A.p[HAF].y-4,dep:A.dep,vx:-A.facing*(60+Math.random()*60),vy:-(140+Math.random()*80),ang:Math.random()*TAU,spin:(Math.random()-.5)*40,t0:S.t,kind:g.kind});}
+    S.casings.push({x:A.p[HAF].x,y:A.p[HAF].y-4,dep:A.dep,vx:-A.facing*(60+simRand()*60),vy:-(140+simRand()*80),ang:simRand()*TAU,spin:(simRand()-.5)*40,t0:S.t,kind:g.kind});}
   for(const i of [TIP,HAF]){const q=A.p[i];q.px+=A.facing*(i===TIP?110:60)*DT;q.py+=(i===TIP?130:30)*DT;}
   S.hooks.sound('shot',g.kind);S.shake=Math.max(S.shake,3);}
-function zonePoint(D,zone){const p=D.p,j=()=>(Math.random()-.5)*6;
+function zonePoint(D,zone){const p=D.p,j=()=>(simRand()-.5)*6;
   if(zone==='head')return{x:p[HEAD].x+j(),y:p[HEAD].y+j()};
   if(zone==='arm')return{x:lerp(p[ELF].x,p[HAF].x,.4)+j(),y:lerp(p[ELF].y,p[HAF].y,.4)+j()};
   if(zone==='leg')return{x:lerp(p[KNF].x,p[PEL].x,.5)+j(),y:lerp(p[KNF].y,p[PEL].y,.5)+j()};

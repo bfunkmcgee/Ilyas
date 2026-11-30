@@ -88,14 +88,14 @@ function startBreach(w,f,dir,delay,weapon){if(!divSolid(w))return;w.state='breac
 // a slam that doesn't go through: strength lost, a mark where the body hit, and the whole panel shudders
 function divSlam(w,f,struct){
   w.hp=Math.max(1,w.hp-struct);const s=divSide(f,w);
-  w.marks.push({d:clamp(f.dep,w.d0+5,w.d1-5),y:S.arena.ground(w.x,f.dep)-f.leg*.92-f.body.torso*.45+(Math.random()-.5)*16,k:struct,s:(Math.random()*1e6)|0,side:s});
+  w.marks.push({d:clamp(f.dep,w.d0+5,w.d1-5),y:S.arena.ground(w.x,f.dep)-f.leg*.92-f.body.torso*.45+(simRand()-.5)*16,k:struct,s:(simRand()*1e6)|0,side:s});
   if(w.marks.length>8)w.marks.shift();w.wobV+=-s*(2.2+struct);
 }
 // a blow from a weapon that lands on the divider itself
 function divStrike(w,A,C,fa,struct){
   if(!divSolid(w))return false;const M=DIV_MAT[w.mat];w.hitD=A.lane;w.hitY=C.y;
   if(w.hp-struct<=0){breakDivider(w,fa);return true;}
-  w.hp-=struct;w.marks.push({d:clamp(A.lane,w.d0+5,w.d1-5),y:C.y,k:struct,s:(Math.random()*1e6)|0,side:-fa,cut:true});if(w.marks.length>8)w.marks.shift();
+  w.hp-=struct;w.marks.push({d:clamp(A.lane,w.d0+5,w.d1-5),y:C.y,k:struct,s:(simRand()*1e6)|0,side:-fa,cut:true});if(w.marks.length>8)w.marks.shift();
   w.wobV+=fa*(1.6+struct);sparks(C,8,divChip(w),A.lane);dust(C.x,C.y,.7,A.lane);S.shake=Math.max(S.shake,4);S.hooks.sound(M.snd,.6);
   popAt(C.x,C.y-16,A.lane,w.hp<=1?'Cracked':'Struck','#ffc163',cap(divWord(w)),18,null);
   return false;}
@@ -165,9 +165,9 @@ function breakDivider(w,dir){
 
 // ---------- shards, scraps and spills ----------
 const SHARD_COL={glass:'rgba(214,243,245,.85)',china:'#efe4d6',terra:'#a8583c',paper:'#f3dcb0',plaster:'#cdb0a4',wood:'#6a4632',leaf:'#3f6b45',wax:'#f2e6c8',brass:'#c9a25a'};
-function shard(k,x,y,d,dir,pow,o){if(S.warming)return;const a=-Math.PI/2+(Math.random()-.5)*2.4,sp=(90+Math.random()*260)*(pow||1);
-  S.shards.push(Object.assign({k,x,y,d:clamp(d,DEP_MIN-10,DEP_MAX+12),vx:Math.cos(a)*sp*.55+(dir||0)*(60+Math.random()*170)*(pow||1),vy:Math.sin(a)*sp,a:Math.random()*TAU,va:(Math.random()-.5)*24,
-    s:k==='flour'?1.2+Math.random()*2.2:k==='paper'?4+Math.random()*6:k==='plaster'?2+Math.random()*3.5:k==='glass'?1.6+Math.random()*3.4:2+Math.random()*3,rest:false,age:0,ph:Math.random()*TAU},o||{}));
+function shard(k,x,y,d,dir,pow,o){if(S.warming)return;const a=-Math.PI/2+(simRand()-.5)*2.4,sp=(90+simRand()*260)*(pow||1);
+  S.shards.push(Object.assign({k,x,y,d:clamp(d,DEP_MIN-10,DEP_MAX+12),vx:Math.cos(a)*sp*.55+(dir||0)*(60+simRand()*170)*(pow||1),vy:Math.sin(a)*sp,a:simRand()*TAU,va:(simRand()-.5)*24,
+    s:k==='flour'?1.2+simRand()*2.2:k==='paper'?4+simRand()*6:k==='plaster'?2+simRand()*3.5:k==='glass'?1.6+simRand()*3.4:2+simRand()*3,rest:false,age:0,ph:simRand()*TAU},o||{}));
   if(S.shards.length>520){const i=S.shards.findIndex(s=>s.rest);S.shards.splice(i>=0?i:0,1);}}
 function spill(x,d,r,grow,c){if(S.warming)return;S.spills.push({x,d,r,grow,c});if(S.spills.length>60)S.spills.shift();}
 function shardsStep(dt){
@@ -244,7 +244,7 @@ function fighterEnv(final){
     for(const it of S.wares){if(it.gone||it.carry||it.fly||Math.abs(f.dep-it.dep)>12)continue;if(it.x<lo-12||it.x>hi+12||it.y<top-12)continue;
       for(let i=0;i<f.p.length;i++){const q=f.p[i],dx=it.x-q.x,dy=it.y-q.y,d=Math.hypot(dx,dy),R=q.r+it.r;if(d>=R||d<1e-6)continue;
         const nx=dx/d,ny=dy/d;it.x+=nx*(R-d);it.y+=ny*(R-d);it.rest=0;it.host=null;
-        if(final){const vn=((q.vx0-it.vx0)*nx+(q.vy0-it.vy0)*ny)/DT;if(vn>0){it.px=it.x-(q.vx0*.8+nx*vn*DT*.25);it.py=it.y-(q.vy0*.8+ny*vn*DT*.25)-.6;it.spin=(Math.random()-.5)*.6;
+        if(final){const vn=((q.vx0-it.vx0)*nx+(q.vy0-it.vy0)*ny)/DT;if(vn>0){it.px=it.x-(q.vx0*.8+nx*vn*DT*.25);it.py=it.y-(q.vy0*.8+ny*vn*DT*.25)-.6;it.spin=(simRand()-.5)*.6;
           if(vn>(i===TIP?260:420)){smashWare(it,Math.sign(q.vx0)||1);break;}}}}}
     for(const L of S.lamps){if(L.fallen||Math.abs(f.dep-L.dep)>15)continue;const p=L.p;if(p.x<lo-16||p.x>hi+16||p.y<top-16)continue;
       for(let i=0;i<f.p.length;i++){const q=f.p[i],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy),R=q.r+L.r;if(d>=R||d<1e-6)continue;
@@ -277,7 +277,7 @@ function breakProp(P,dir,force){
   else if(P.type==='rack'){piece(p[0],mid(p[0],p[3]),3,WD);piece(mid(p[0],p[3]),p[3],3,WD);piece(p[1],p[2],3,WD);}
   else if(P.type==='easel'){piece(p[0],p[1],6,'#20222a');piece(p[0],p[2],2.4,WD);for(let i=0;i<5;i++)shard('wood',c,cy,D,dir,1);}
   else if(PROP_BREAK[P.type])PROP_BREAK[P.type](P,piece,dir,c,cy,D);
-  for(const it of S.wares)if(it.host===P){it.host=null;it.rest=0;it.px-=dir*(.5+Math.random())*kick;it.py+=1.2*kick;}
+  for(const it of S.wares)if(it.host===P){it.host=null;it.rest=0;it.px-=dir*(.5+simRand())*kick;it.py+=1.2*kick;}
   dust(c,P.box.b,1.1,D);sparks({x:c,y:cy},10,'#d9a06a',D);S.shake=Math.max(S.shake,7);S.hooks.sound('crack',.7,{s:'prop_break'});S.hooks.sound('thud',300,{skip:'prop_break'});
   bill(P.type==='bistro'?'bistro':P.type);
 }
@@ -300,10 +300,10 @@ function smashWare(it,dir){
   sparks({x:it.x,y:it.y},4,'#e8f6f8',it.dep);S.hooks.sound(it.kind==='glass'||it.kind==='bottle'?'glass':'china',.45);bill(it.kind);
 }
 // a knock to a surface sends what's on it flying
-function kickWares(host,dir,pow){for(const it of S.wares){if(it.gone||it.host!==host)continue;it.rest=0;it.px=it.x-dir*(.6+Math.random()*2.2)*pow;it.py=it.y+(1.5+Math.random()*3)*pow;it.spin=(Math.random()-.5)*.5*pow;}}
+function kickWares(host,dir,pow){for(const it of S.wares){if(it.gone||it.host!==host)continue;it.rest=0;it.px=it.x-dir*(.6+simRand()*2.2)*pow;it.py=it.y+(1.5+simRand()*3)*pow;it.spin=(simRand()-.5)*.5*pow;}}
 
 // ---------- hanging lamps ----------
-function addLamp(x,dep,shadeY,kind){const ay=20+dep*PSY,p={x,y:shadeY,px:x,py:shadeY,im:1,vx0:0,vy0:0};const L={x,ay,dep,L:shadeY-ay,p,r:kind==='lantern'?8:10,kind:kind||'pendant',lit:true,fallen:false,flick:0,dead:0,ph:Math.random()*TAU};S.lamps.push(L);return L;}
+function addLamp(x,dep,shadeY,kind){const ay=20+dep*PSY,p={x,y:shadeY,px:x,py:shadeY,im:1,vx0:0,vy0:0};const L={x,ay,dep,L:shadeY-ay,p,r:kind==='lantern'?8:10,kind:kind||'pendant',lit:true,fallen:false,flick:0,dead:0,ph:simRand()*TAU};S.lamps.push(L);return L;}
 function lampHit(L,vn,f){
   if(vn>120&&S.t-(L.lastHit||-9)>.2){L.lastHit=S.t;S.hooks.sound('clang',.25,{s:'lamp_knock'});L.flick=.35;}
   if(L.lit&&vn>330){L.lit=false;L.dead=S.t;const p=L.p;flash(p,40,'#fff3cf',L.dep);sparks(p,16,'#fff3cf',L.dep);for(let i=0;i<10;i++)shard('glass',p.x,p.y+4,L.dep,Math.sign(f.p[PEL].vx0)||1,.6);

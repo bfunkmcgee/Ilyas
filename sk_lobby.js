@@ -43,7 +43,7 @@ Object.assign(PROP_BREAK,{
   lounger(P,piece,dir,c,cy,D){const p=P.pts;piece(p[0],p[1],8,'#5a1f2c');piece(p[2],p[3],7,'#34111a');piece(p[0],p[2],5,'#c9a25a',{loot:'chairleg'});piece(p[1],p[3],5,'#c9a25a',{loot:'chairleg'});
     for(let i=0;i<9;i++)shard('foam',c,cy,D,dir,1);for(let i=0;i<4;i++)shard('brass',c,cy,D,dir,.8);},
   sofa(P,piece,dir,c,cy,D){const p=P.pts,m=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,px:(a.px+b.px)/2,py:(a.py+b.py)/2});piece(p[0],m(p[0],p[1]),8,'#5a1f2c');piece(m(p[0],p[1]),p[1],8,'#5a1f2c');piece(p[2],p[3],7,'#34111a');
-    piece(p[0],p[2],5,'#c9a25a',{loot:'chairleg'});piece(p[1],p[3],5,'#c9a25a',{loot:'chairleg'});for(let i=0;i<14;i++)shard('foam',c+(Math.random()-.5)*60,cy,D,dir,1);for(let i=0;i<5;i++)shard('brass',c,cy,D,dir,.8);},
+    piece(p[0],p[2],5,'#c9a25a',{loot:'chairleg'});piece(p[1],p[3],5,'#c9a25a',{loot:'chairleg'});for(let i=0;i<14;i++)shard('foam',c+(simRand()-.5)*60,cy,D,dir,1);for(let i=0;i<5;i++)shard('brass',c,cy,D,dir,.8);},
   pouf(P,piece,dir,c,cy,D){const p=P.pts;piece(p[0],p[1],10,'#5a1f2c');piece(p[2],p[3],5,'#c9a25a');for(let i=0;i<8;i++)shard('foam',c,cy,D,dir,1);},
   sidetable(P,piece,dir,c,cy,D){const p=P.pts;piece(p[0],p[1],4,'#1c2233');piece(p[0],p[2],3,'#c9a25a');piece(p[1],p[3],3,'#c9a25a');for(let i=0;i<10;i++)shard('glass',c,cy,D,dir,1);for(let i=0;i<3;i++)shard('brass',c,cy,D,dir,.8);},
   planter(P,piece,dir,c,cy,D){const p=P.pts;for(let i=0;i<10;i++)shard('stone',c,P.box.b-16,D,dir,1);for(let i=0;i<12;i++)shard('leaf',p[4].x,p[4].y,D,dir,.8);
@@ -56,7 +56,7 @@ Object.assign(PROP_BREAK,{
     try{bd(w,dir);}finally{w.mat='frost';DIV_MAT.glass=g;}if(w.rem)w.rem.h=44;};
   breakTable=()=>{const T=S.table,was=T&&T.state;bt();if(S.room!=='lobby'||!T||was==='broken'||T.state!=='broken')return;
     const A=T.pts[0],B=T.pts[1],dir=T.breakDir||1,cx=(A.x+B.x)/2,cy=(A.y+B.y)/2;
-    for(let i=0;i<46;i++)shard('glass',cx+(Math.random()-.5)*TABLE_W*.9,cy+(Math.random()-.5)*4,T.dep+(Math.random()-.5)*TD*1.4,dir,1.1);
+    for(let i=0;i<46;i++)shard('glass',cx+(simRand()-.5)*TABLE_W*.9,cy+(simRand()-.5)*4,T.dep+(simRand()-.5)*TD*1.4,dir,1.1);
     for(let i=0;i<4;i++)shard('brass',cx,cy,T.dep,dir,.8);S.hooks.sound('glass',1.2);};}
 function lobbyTableWares(){const b=tableBox();
   for(const [k,u,dd] of [['decanter',.3,-4],['tumbler',.46,3],['tumbler',.56,-5],['orb',.78,-1]])addWare(k,'T',lerp(b.l+6,b.r-6,u),dd);}

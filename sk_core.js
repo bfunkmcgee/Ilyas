@@ -9,6 +9,23 @@ const eOut=t=>1-Math.pow(1-clamp(t,0,1),3);
 const eIn=t=>Math.pow(clamp(t,0,1),1.7);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1),lowFirst=s=>s.charAt(0).toLowerCase()+s.slice(1);
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// ---------- the dice (since V122) ----------
+// One seeded stream for everything the game rolls (S.rng, the rules' handle to it) and everything its physics scatters (simRand():
+// sparks, dust, blood, debris, a goblin's choice of leap). Until V122 these asked Math.random, 158 times in fifteen files, and
+// nothing the game did could be had again. A fight takes its seed as it is set up (initDuel: S.seed; S.seedNext once, or
+// S.seedFixed for the visit, to have one again), so the same seed and the same commands at the same steps are the same fight.
+// A check that has put its own Math.random in the page keeps its sequence: where Math.random is not the browser's own, simRand()
+// asks it, as the game did before (the checks seed Math.random and S.rng: GUIDE, rule 2). SimDice.own keeps simRand() to its own
+// stream whatever Math.random is (the dice check poisons Math.random with it set); SimDice.sub is a stream put in for a while
+// (the breach's resting pieces, the same every time); SimDice.n counts what has been drawn since the seed.
+const SimDice={seed:0,s:0,n:0,own:false,sub:null,mr:null,mrOwn:true};
+function simSeed(n){SimDice.seed=n>>>0;SimDice.s=SimDice.seed|0;SimDice.n=0;return SimDice.seed;}
+function simOwnDice(){const m=Math.random;if(m!==SimDice.mr){SimDice.mr=m;SimDice.mrOwn=/\[native code\]/.test(Function.prototype.toString.call(m));}return SimDice.own||SimDice.mrOwn;}
+function simRand(){const D=SimDice;if(D.sub)return D.sub();if(!simOwnDice())return Math.random();   // (SimDice: a check's own dice)
+  D.n++;const a=D.s=D.s+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+// a seed no fight has had (SimDice: the one place the browser's own dice and the clock are asked, and only where they are its own)
+function simFreshSeed(){return((Math.random()*4294967296)^Date.now())>>>0;}   // (SimDice's seed)
+if(simOwnDice())simSeed(simFreshSeed());
 
 // ---------- the floor ----------
 // Bodies stay flat, side-on ragdolls. Each one stands at a depth on the floor: deeper is drawn higher up and a little to the right.
@@ -220,7 +237,7 @@ const TEMPER_ORDER=['brute','keeper','rusher','plain'],DEFAULT_TEMPER=['brute','
 const FOE_HP={1:120,2:60,3:42};
 const S={arenaKey:'street',arena:null,t:0,F:[],flashes:[],sparks:[],dusts:[],popups:[],trails:[],ghosts:[],rings:[],callouts:[],punch:null,
   items:[],blood:[],stains:[],clinches:[],gore:'red',shakeDir:{x:0,y:0},camKick:null,
-  shake:0,freeze:0,slowT:0,userSlow:false,auto:false,allyAuto:false,debug:false,warming:false,rng:Math.random,pending:[],opening:null,
+  shake:0,freeze:0,slowT:0,userSlow:false,auto:false,allyAuto:false,debug:false,warming:false,rng:simRand,seed:null,seedNext:null,seedFixed:null,pending:[],opening:null,
   table:null,debris:[],rubble:[],tableOn:true,wall:null,target:1,
   divs:[],props:[],wares:[],lamps:[],shards:[],spills:[],bill:{total:0,items:{}},divOn:true,showcase:false,
   cfg:{n:2,ally:{on:false,seed:6427,weapon:'spear',skill:3},hero:{seed:2207,weapon:'sword',skill:4},foes:[{seed:5113,weapon:'axe',skill:3,temper:'brute'},{seed:7741,weapon:'spear',skill:2,temper:'keeper'},{seed:3190,weapon:'dagger',skill:2,temper:'rusher'}]},
@@ -532,12 +549,12 @@ function onTableContact(f,q,spd){
     if(ex&&ex.res&&ex.res.table==='slam'&&ex.D===f&&!ex.tableShown){ex.tableShown=true;popAt(q.x,q.y-14,f.dep,'+'+ex.res.tableDmg+' table','#ffc163',null,17,f);}}
 }
 function kickProps(dir,pow){const T=S.table;if(!T)return;const top=T.state!=='broken'?tableBox().t:1e9;
-  for(const q of T.props){if(q.y>top+8)continue;q.px=q.x-dir*(1+Math.random()*2.2)*pow;q.py=q.y+(2+Math.random()*3)*pow;q.spin=(Math.random()-.5)*.5*pow;}
+  for(const q of T.props){if(q.y>top+8)continue;q.px=q.x-dir*(1+simRand()*2.2)*pow;q.py=q.y+(2+simRand()*3)*pow;q.spin=(simRand()-.5)*.5*pow;}
   kickWares('T',dir,pow);}
 function breakTable(){
   const T=S.table;if(!T||T.state==='broken')return;T.state='broken';
   const P=T.pts,dir=T.breakDir||1,mid={x:(P[0].x+P[1].x)/2,y:(P[0].y+P[1].y)/2},lp=(a,b,u)=>({x:lerp(a.x,b.x,u),y:lerp(a.y,b.y,u)});
-  const piece=(a,b,w,kick,dd)=>{const k=()=>({x:dir*(.8+Math.random()*3)*kick,y:-(1.2+Math.random()*3)*kick}),ka=k(),kb=k();
+  const piece=(a,b,w,kick,dd)=>{const k=()=>({x:dir*(.8+simRand()*3)*kick,y:-(1.2+simRand()*3)*kick}),ka=k(),kb=k();
     S.debris.push({a:{x:a.x,y:a.y,px:a.x-ka.x,py:a.y-ka.y,r:2,im:.5,vx0:0,vy0:0},b:{x:b.x,y:b.y,px:b.x-kb.x,py:b.y-kb.y,r:2,im:.5,vx0:0,vy0:0},len:Math.hypot(b.x-a.x,b.y-a.y),w,dep:T.dep+dd,club:w<6});};
   piece(P[0],{x:mid.x-2,y:mid.y},7,1,-8);piece({x:mid.x+2,y:mid.y},P[1],7,1,8);
   piece(lp(P[0],P[1],.08),P[3],4.5,.6,-TD+4);piece(lp(P[0],P[1],.92),P[2],4.5,.6,TD-4);
@@ -552,7 +569,7 @@ function breachWall(){
   // the stretch comes down whole: stone round where he went through, and more from the top of the wall all along it (that from its
   // own generator, so the fight's dice roll as they always did)
   const R2=mulberry32(4711+(dz|0));
-  for(let i=0;i<22;i++){const rn=i<14?Math.random:R2,cy=g-10-rn()*(i<14?WALL_GAP-16:WALL_TOP-30),cx=wx+5+rn()*(WALL_T-10),l=7+rn()*9,a=rn()*Math.PI,kx=dir*(.8+rn()*4),ky=-rn()*3.5,ca=Math.cos(a)*l/2,sa=Math.sin(a)*l/2;
+  for(let i=0;i<22;i++){const rn=i<14?simRand:R2,cy=g-10-rn()*(i<14?WALL_GAP-16:WALL_TOP-30),cx=wx+5+rn()*(WALL_T-10),l=7+rn()*9,a=rn()*Math.PI,kx=dir*(.8+rn()*4),ky=-rn()*3.5,ca=Math.cos(a)*l/2,sa=Math.sin(a)*l/2;
     S.rubble.push({a:{x:cx-ca,y:cy-sa,px:cx-ca-kx,py:cy-sa-ky,r:3.5,im:.35,vx0:0,vy0:0},b:{x:cx+ca,y:cy+sa,px:cx+ca-kx*1.1,py:cy+sa-ky,r:3.5,im:.35,vx0:0,vy0:0},len:l,w:9+rn()*7,dep:clamp(i<14?dz+(rn()-.5)*70:DEP_MIN+rn()*(DEP_MAX-DEP_MIN),DEP_MIN-10,DEP_MAX+10)});}
   for(let i=0;i<4;i++)dust(wx+13,g-i*40,1.6,dz);
   sparks({x:wx+10,y:g-90},18,'#cdb7a0',dz);S.shake=Math.max(S.shake,16);S.freeze=Math.max(S.freeze,.07);S.hooks.sound('crack',1);S.hooks.sound('thud',400);
@@ -838,10 +855,10 @@ function popAt(x,y,d,text,color,sub,size,f){popRec({x,y,d,text,color,sub:sub||nu
 // a routine state, or what a result's second line said: to the log (sk_ui.js), never over the fighters
 function logNote(f,text,sub){if(f&&S.hooks.note)S.hooks.note(f,text,sub||null);}
 function flash(c,r,color,d){S.flashes.push({x:c.x,y:c.y,d:d||0,r,color,age:0,life:.24});}
-function sparks(c,n,color,d){for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.9,s=140+Math.random()*320;
-  S.sparks.push({x:c.x,y:c.y,d:d||0,vx:Math.cos(a)*s,vy:Math.sin(a)*s,age:0,life:.22+Math.random()*.3,color});}}
+function sparks(c,n,color,d){for(let i=0;i<n;i++){const a=-Math.PI/2+(simRand()-.5)*2.9,s=140+simRand()*320;
+  S.sparks.push({x:c.x,y:c.y,d:d||0,vx:Math.cos(a)*s,vy:Math.sin(a)*s,age:0,life:.22+simRand()*.3,color});}}
 function ring(x,d,r,color){S.rings.push({x,d,r,color,age:0,life:.5});}
-function dust(x,y,k,d,c){for(let i=0;i<5;i++)S.dusts.push({x:x+(Math.random()-.5)*14*k,y:y-2,d:(d||0)+(Math.random()-.5)*6*k,vx:(Math.random()-.5)*70*k,vy:-Math.random()*34*k,r:4+Math.random()*5*k,age:0,life:.5+Math.random()*.4,c:c||null});}
+function dust(x,y,k,d,c){for(let i=0;i<5;i++)S.dusts.push({x:x+(simRand()-.5)*14*k,y:y-2,d:(d||0)+(simRand()-.5)*6*k,vx:(simRand()-.5)*70*k,vy:-simRand()*34*k,r:4+simRand()*5*k,age:0,life:.5+simRand()*.4,c:c||null});}
 function fxStep(dt){
   for(const e of S.flashes)e.age+=dt;for(const e of S.popups)e.age+=dt;
   for(const e of S.ghosts)e.age+=dt;for(const e of S.rings)e.age+=dt;for(const e of S.callouts)e.age+=dt;
@@ -2470,6 +2487,8 @@ function initFighter(f,s,sp){
   f.scab=f.weaponKey==='sword'||f.weaponKey==='dagger'?f.weaponKey:null;
   f.side=f.team?s[2]:0;f.facing=f.team?-f.side:f.ally?allyFacing(sp,s):1;f.setup(f.seed,f.weaponKey,f.skill,s[0],s[1]);}
 function initDuel(){
+  // (the fight's seed: the one asked for, else one no fight has had; left alone where a check's own dice are in the page)
+  if(simOwnDice()){S.seed=simSeed(S.seedFixed!=null?S.seedFixed:S.seedNext!=null?S.seedNext:simFreshSeed());S.seedNext=null;}else S.seed=null;
   S.arena=ARENAS[S.arenaKey];S.opening=null;S.rubble=[];S.debris=[];S.items=[];S.blood=[];S.stains=[];S.clinches=[];
   S.wall=S.arena.wall?{hp:3,state:'standing',breakBy:0,breakFrom:null,dir:1}:null;
   S.room='dining';S.stage={phase:1,tr:null};

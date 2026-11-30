@@ -45,7 +45,7 @@ function coverAction(f,t0,tb){
 
 function breachStart(T){
   const t0=S.t,K=hero(),party=S.F.filter(f=>f.team===0&&!f.dead&&!f.gone),M=party.find(f=>f.ally)||null,side=K.station<EXEC_DOOR.x?-1:1,X=EXEC_DOOR.x;
-  const B=S.breach={t0,state:'walk',seen:['walk'],blown:false,side,charge:null,clickT:null,blastT:null,beeps:[],nb:0,pieces:[],smoke:[],acc:0,clack:-9,fl0:null,seed:(Math.random()*1e9)|0};
+  const B=S.breach={t0,state:'walk',seen:['walk'],blown:false,side,charge:null,clickT:null,blastT:null,beeps:[],nb:0,pieces:[],smoke:[],acc:0,clack:-9,fl0:null,seed:(simRand()*1e9)|0};
   K.zMax=LOBBY.far-12;K.action=null;
   // the way to the door, round anything in the lobby that stands in the way; a long way is walked a little faster
   const pts=walkPath(K,X+side*BREACH.stand,BREACH.standZ),len=pathLen(pts);
@@ -84,7 +84,7 @@ function breachStep(B,K,party){
 
 // ---------- the blast ----------
 function breachBlast(B,K,party){
-  const X=EXEC_DOOR.x,far=LOBBY.far,dd=far-4,R=Math.random;
+  const X=EXEC_DOOR.x,far=LOBBY.far,dd=far-4,R=simRand;
   B.blown=true;breachState(B,'blast');B.blastT=S.t;
   B.pieces=breachPieces();B.smoke=[];breachPuffs(B,24,true);
   S.shake=Math.max(S.shake,22);S.shakeDir={x:.35,y:1};S.freeze=Math.max(S.freeze,.08);S.slowT=Math.max(S.slowT,.45);S.punch={x:prjX(X,far),t:0};
@@ -97,7 +97,7 @@ function breachBlast(B,K,party){
   S.hooks.sound('boom',1);S.hooks.sound('rattle',1);S.hooks.log({type:'breach',stage:'blast',f:K});}
 // the shock wave: lamps swing, furniture is shoved, bodies slide, loose things scatter. Less with distance from the door.
 function breachShove(X,dd){
-  const push=(x,dep)=>{const rx=x-X;return{dir:Math.sign(rx)||1,k:Math.exp(-Math.hypot(rx,(dep-dd)*1.4)/230)};},R=Math.random,PW=BREACH.push;
+  const push=(x,dep)=>{const rx=x-X;return{dir:Math.sign(rx)||1,k:Math.exp(-Math.hypot(rx,(dep-dd)*1.4)/230)};},R=simRand,PW=BREACH.push;
   for(const L of S.lamps){const q=push(L.x,L.dep);L.p.px=L.p.x-q.dir*3*q.k;L.flick=Math.max(L.flick||0,.5);}
   for(const P of S.props){if(P.broken||P.fixed)continue;const q=push(P.box.cx,P.dep),v=PW*q.k;if(v<.15)continue;P.sleep=0;
     for(const t of P.pts){const hk=1+clamp((P.box.b-t.y)/80,0,1.2);t.px=t.x-q.dir*v*hk;t.py=t.y+v*.5*hk;}kickWares(P,q.dir,1.3*q.k);}
@@ -110,14 +110,14 @@ function breachShove(X,dd){
 // its turn in the plane it flies in, flip and fv a coin-like turn about its own height, th the tilt that lays it flat on the floor
 // (0 flying, PI/2 flat), w and h its size, out its torn outline (eight points around its middle, x right and y up), kind 'wood', 'brass'
 // or 'hinge', hot how much it still glows from the blast, rest when it lies still, tgt the angle it settles at.
-function brokenOutline(w,h,tough,keep){const R=Math.random,j=m=>(R()-.5)*m,m=Math.min(w,h)*(tough?.1:.45),hx=w/2,hy=h/2,k=keep||[0,0,0,0];
+function brokenOutline(w,h,tough,keep){const R=simRand,j=m=>(R()-.5)*m,m=Math.min(w,h)*(tough?.1:.45),hx=w/2,hy=h/2,k=keep||[0,0,0,0];
   return[[-hx+j(3),-hy+j(3)],[j(w*.5),-hy+(k[0]?0:R()*m)],[hx+j(3),-hy+j(3)],[hx-(k[1]?0:R()*m),j(h*.5)],[hx+j(3),hy+j(3)],[j(w*.5),hy-(k[2]?0:R()*m)],[-hx+j(3),hy+j(3)],[-hx+(k[3]?0:R()*m),j(h*.5)]];}
-function mkPiece(x,y,d,w,h,kind,o){return Object.assign({x,y,d,vx:0,vy:0,vd:0,ang:0,va:0,flip:0,fv:0,th:0,w,h,kind,hot:0,rest:false,bounce:0,age:0,seed:(Math.random()*1e6)|0,tgt:0,
-  out:brokenOutline(w,h,kind!=='wood',o&&o.keep),inlay:Math.random()<.4?Math.floor(Math.random()*4):-1},o||{});}
+function mkPiece(x,y,d,w,h,kind,o){return Object.assign({x,y,d,vx:0,vy:0,vd:0,ang:0,va:0,flip:0,fv:0,th:0,w,h,kind,hot:0,rest:false,bounce:0,age:0,seed:(simRand()*1e6)|0,tgt:0,
+  out:brokenOutline(w,h,kind!=='wood',o&&o.keep),inlay:simRand()<.4?Math.floor(simRand()*4):-1},o||{});}
 // the two leaves in pieces: wood in panels and strips, brass pulls, hinges and kickplates. Door coordinates: x from the seam, height
 // up from the foot. Each piece flies out from the middle of the door, toward the camera and up.
 function breachPieces(){
-  const R=Math.random,out=[],dh=EXEC_DOOR.h,hw=EXEC_DOOR.w/2,X=EXEC_DOOR.x,far=LOBBY.far-1.5;
+  const R=simRand,out=[],dh=EXEC_DOOR.h,hw=EXEC_DOOR.w/2,X=EXEC_DOOR.x,far=LOBBY.far-1.5;
   const add=(x0,x1,y0,y1,kind)=>{const w=x1-x0,h=y1-y0,mx=(x0+x1)/2,my=(y0+y1)/2,dir=Math.sign(mx)||(R()<.5?-1:1),big=Math.sqrt(w*h)/30,
     keep=kind==='wood'&&w>6?[y0<=0?1:0,x1>=hw-.1||Math.abs(x1)<.1?1:0,y1>=dh?1:0,x0<=-hw+.1||Math.abs(x0)<.1?1:0]:null;
     out.push(mkPiece(X+mx,GB-my,far,w,h,kind,{vx:mx*2.6+(R()-.5)*80+dir*20,vy:-(90+R()*200)-(my-62)*.7,vd:-(60+R()*150)/(1+big*.25),va:(R()-.5)*14/(1+big*.3),
@@ -132,13 +132,13 @@ function breachPieces(){
   return out;}
 // a few pieces of the door already lying on the floor (the office's doorway): x0..x1 and d0..d1 are where, n how many
 function restPieces(n,x0,x1,d0,d1,seed){
-  const r=mulberry32(seed|0),keep=Math.random;Math.random=r;const out=[];
+  const r=mulberry32(seed|0),keep=SimDice.sub;SimDice.sub=r;const out=[];   // (these pieces are the same every time: the dice are theirs while they are made)
   for(let i=0;i<n;i++){const k=r(),kind=k<.74?'wood':k<.9?'brass':'hinge',big=kind==='wood',w=big?12+r()*30:kind==='brass'?3+r()*20:9,h=big?10+r()*38:kind==='brass'?3+r()*6:9;
     out.push(mkPiece(x0+r()*(x1-x0),GB-2.2,d0+r()*(d1-d0),w,h,kind,{ang:r()*TAU,th:Math.PI/2,rest:true,bounce:2}));}
-  Math.random=keep;for(const p of out)p.tgt=p.ang;return out;}
+  SimDice.sub=keep;for(const p of out)p.tgt=p.ang;return out;}
 // smoke: n big puffs out of the doorway (hot ones for the fireball), or one thin wisp
 function breachPuffs(B,n,burst){
-  const R=Math.random,X=EXEC_DOOR.x;
+  const R=simRand,X=EXEC_DOOR.x;
   for(let i=0;i<n;i++){const roll=burst&&i<5;
     B.smoke.push({x:X+(R()-.5)*(burst?70:50),y:GB-(burst?18+R()*136:70+R()*90),d:LOBBY.far-3-R()*4,
       vx:(R()-.5)*(burst?130:40),vy:-R()*(burst?70:30),vd:-(roll?110+R()*90:burst?30+R()*85:12+R()*30),r:burst?15+R()*11:11+R()*8,r1:roll?80+R()*40:burst?52+R()*46:34+R()*24,age:0,

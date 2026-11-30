@@ -117,7 +117,7 @@ const DRUM={r:15,h:38};           // its radius and its length, world units (the
 S.drums=[];
 V11.duelStart.push(()=>{S.drums=[];});
 function throwDrum(M,T,dur,after){const h={x:(M.p[HAF].x+M.p[HAB].x)/2,y:Math.min(M.p[HAF].y,M.p[HAB].y)-6},g=G*.9,vx=(T.x-h.x)/dur,vdep=(T.dep-M.dep)/dur,vy=(T.y-h.y)/dur-.5*g*dur;
-  const d={x:h.x,y:h.y,dep:M.dep,vx,vy,vdep,ang:0,spin:-7-Math.random()*4,t0:S.t,after,landed:0,goAt:1e9,boom:null,size:.9,bounced:false};S.drums.push(d);return d;}
+  const d={x:h.x,y:h.y,dep:M.dep,vx,vy,vdep,ang:0,spin:-7-simRand()*4,t0:S.t,after,landed:0,goAt:1e9,boom:null,size:.9,bounced:false};S.drums.push(d);return d;}
 V11.step.push(()=>{if(!S.drums.length)return;if(S.arenaKey!=='highway'){S.drums=[];return;}const sv=S.scrollV||0;
   for(let i=S.drums.length-1;i>=0;i--){const o=S.drums[i];o.vy+=G*.9*DT;o.x+=o.vx*DT;o.y+=o.vy*DT;o.dep+=o.vdep*DT;o.ang+=o.spin*DT;const g=S.arena.ground(o.x,o.dep)-DRUM.r;
     if(o.y>=g){o.y=g;
@@ -152,7 +152,7 @@ V11.step.push(()=>{for(const H of S.veh){if(H.kind!=='heli'||H.gunAng==null)cont
 // a burst at what aim(i) gives for round i (a point and its depth): the gun swings onto it, tracers out of the muzzle, the strikes
 // where they land; each(i, point) for what a round does there
 function* hwyBurst(H,aim,n,o={}){
-  for(let i=0;i<n;i++){const T=aim(i),sp=o.spread??12,to={x:T.x+(Math.random()-.5)*sp,y:T.y+(Math.random()-.5)*sp*.5,dep:T.dep};
+  for(let i=0;i<n;i++){const T=aim(i),sp=o.spread??12,to={x:T.x+(simRand()-.5)*sp,y:T.y+(simRand()-.5)*sp*.5,dep:T.dep};
     H.gunAngT=hwyAimAng(H,to);if(i===0)yield* wait(.16);
     const G0=hwyGun(H),ang=Math.atan2(prjY(to.y,to.dep)-prjY(G0.muzzle.y,G0.dep),prjX(to.x,to.dep)-prjX(G0.muzzle.x,G0.dep));H.recoil=1;
     S.muzzles.push({x:G0.muzzle.x,y:G0.muzzle.y,dep:G0.dep,ang,kind:'mg',t0:S.t});
@@ -405,7 +405,7 @@ function* hwyHeli(last){const sv=S.story,K=hero(),T=sv.truck,M=sv.white,D0=sv.dr
     T.ctl='wreck';T.wreckT=S.t;T.burn=1;T.wreck=1;T.lamp=0;T.jolt=1;T.drums=0;
     S.fires.push({x:tb.x0+90,y:tb.y,dep:T.dep-3,w:170,h:120,seed:41,k:1,truck:T},{x:tb.x0-110,y:tb.y-20,dep:T.dep-2,w:120,h:90,seed:57,k:.9,truck:T});
     // the man in the bed thrown off it, back and up over the tail
-    if(D0&&!D0.dead){D0.offTruck=true;D0.crashed=true;D0.offstage=true;D0.hp=0;kill(D0,1);for(const q of D0.p){q.px-=(170+40*Math.random())*DT;q.py+=(300+60*Math.random())*DT;}}
+    if(D0&&!D0.dead){D0.offTruck=true;D0.crashed=true;D0.offstage=true;D0.hp=0;kill(D0,1);for(const q of D0.p){q.px-=(170+40*simRand())*DT;q.py+=(300+60*simRand())*DT;}}
     S.shake=Math.max(S.shake,14);}
   yield* wait(1);
   // its work done, it lifts away ahead of them over the city

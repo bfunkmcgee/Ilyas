@@ -608,7 +608,7 @@ function drawFighterItem(f,trails){
     drawSwirl(f,u,px,false);}
   else{trails();drawFighter(f);}}
 function render(){
-  const t0r=performance.now();
+  const t0r=performance.now();FramePts.begin();
   S._rf=(S._rf||0)+1;
   const s=cv.width/cam.viewW,viewH=cam.viewW/aspect,L=cam.x-cam.viewW/2,T=camTop();
   const sh=reduceMotion?0:S.shake,dir=S.shakeDir||{x:0,y:0},osc=Math.cos(performance.now()*.05);
@@ -666,6 +666,8 @@ function render(){
   drawWipe();
   if(V11UI.screen.length){ctx.setTransform(1,0,0,1,0,0);for(const fn of V11UI.screen)fn();}
   if(fxl)FXL.done(performance.now()-t0r);
+  // (the frame is drawn: the painters' scratch points are handed out again, sk_figui.js)
+  FramePts.done();
 }
 
 // ---------- DOM ----------
@@ -1368,6 +1370,8 @@ function uiTick(){for(const fn of V11UI.tick)fn();}
 // the rules' line under each exchange's roll (ruleLog): put on last, so it is under every entry the parts above write
 V11UI.init.push(()=>{const lg=S.hooks.log;S.hooks.log=function(e){lg.apply(this,arguments);ruleLog(e);};});
 for(const fn of V11UI.init)fn();
+// (?seed=<hex>: every fight of this visit is set up from that seed, to have one again; the dice are sk_core.js's SimDice)
+{const m=typeof location!=='undefined'&&/[?&]seed=([0-9a-fA-F]{1,8})(?:&|$)/.exec(location.search||'');if(m)S.seedFixed=parseInt(m[1],16)>>>0;}
 restart();
 {let lo=1e9,hi=-1e9;for(const f of S.F){const x=prjX(f.p[PEL].x,f.dep);lo=Math.min(lo,x);hi=Math.max(hi,x);}
   cam.viewW=camNarrow()?clamp(hi-lo+280,560,W):W;cam.x=clamp((lo+hi)/2,cam.viewW/2,W-cam.viewW/2);cam.tSet=false;camVert(0);}

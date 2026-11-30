@@ -60,7 +60,12 @@ function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Ma
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 // ---------- blades ----------
 // ye(t) and ys(t): the edge side and the spine side at t, 0 at the base and 1 at the tip (where they meet)
-function blade(x0,x1,ye,ys,n){n=n||26;const E=[],Sp=[];for(let i=0;i<=n;i++){const t=i/n,x=lerp(x0,x1,t);E.push([x,ye(t)]);Sp.push([x,ys(t)]);}
+// (A side that closes on the tip as a root of what is left (the root of a cosine, of 1 less t) can find a hair less than nothing
+// left at the tip itself, by the arithmetic's rounding, and the root of that is no number. A path drops a point that is no number,
+// so six blades were drawn without their last point, Sable's longsword cut square two units short of it, until V122's check of
+// every number handed to a drawing found them (probes/draw_free.js). The tip is then read a hair inside it.)
+function blade(x0,x1,ye,ys,n){n=n||26;const E=[],Sp=[],rd=(f,t)=>{const v=f(t);return v===v?v:f(t-1e-9);};
+  for(let i=0;i<=n;i++){const t=i/n,x=lerp(x0,x1,t);E.push([x,rd(ye,t)]);Sp.push([x,rd(ys,t)]);}
   return{E,Sp,n,x0,x1,out:pPoly([...Sp,...E.slice().reverse()])};}
 const at=(G,t)=>Math.round(clamp(t,0,1)*G.n);
 // the strip along one side (+1 the edge, -1 the spine), k of the way across, from t0 to t1
