@@ -59,22 +59,54 @@ function flowStart(i){
   restart();
   if(i===2)for(const f of S.F)if(f.team===1){f.maxHp=f.hp=30;}
   FLOW.stat={n:0,wait:0,big:0,t:performance.now()};flowApply();if(typeof updateStatus==='function')updateStatus();}
+// The panel is a dialog (since V123; a review of V122 found it was not: focus stayed on the button outside it, Shift+Tab went
+// behind it, Escape opened the pause drawer over it, and a second Escape set the fight going with the panel still up). While
+// it is open everything else in the page is inert (not to be clicked, tabbed to or read out: flowModal), focus is inside it and
+// Tab goes round inside it, Escape closes it and nothing else, no other key reaches the fight, and the fight stays paused
+// whatever else opens and shuts (hudMenu asks flowOpen). Shut, focus goes back to what had it, the Options button if nothing else.
+function flowOpen(){const p=FLOW.panel;return!!p&&!p.hidden;}
+function flowTabs(){const p=FLOW.panel;if(!p)return[];
+  return[...p.querySelectorAll('button,input,select,textarea,a[href],[tabindex]')].filter(e=>!e.disabled&&e.tabIndex>=0&&!e.hidden&&!(e.closest&&e.closest('[hidden]'))&&e.getClientRects().length>0);}
+// everything but the panel and what it stands in: each element beside it, and beside each thing that holds it, up to the body
+function flowModal(on){const p=FLOW.panel;
+  if(on){const L=[];for(let n=p;n&&n.parentElement&&n!==document.body;n=n.parentElement)for(const q of n.parentElement.children)
+      if(q!==n&&!q.inert&&!/^(SCRIPT|STYLE|LINK|META|TITLE)$/.test(q.tagName)){q.inert=true;L.push(q);}
+    FLOW.inert=L;}
+  else{for(const q of FLOW.inert||[])q.inert=false;FLOW.inert=null;}}
 function flowPanel(on){const p=FLOW.panel;if(!p)return;if(on===!p.hidden)return;
-  if(on){S.paused=true;flowPanelFill();p.hidden=false;}else{p.hidden=true;S.paused=typeof HUD!=='undefined'&&!!HUD.menu;}}
+  if(on){const a=document.activeElement;FLOW.back=a&&a!==document.body?a:null;
+    S.paused=true;flowPanelFill();p.hidden=false;flowModal(true);if(FLOW.btn)FLOW.btn.setAttribute('aria-expanded','true');
+    const T=flowTabs(),f=T[0]||p.querySelector('.fw-in');if(f&&f.focus)f.focus({preventScroll:true});}
+  else{p.hidden=true;flowModal(false);if(FLOW.btn)FLOW.btn.setAttribute('aria-expanded','false');S.paused=typeof HUD!=='undefined'&&!!HUD.menu;
+    const b=FLOW.back,ok=b&&b.isConnected&&b.focus&&!b.disabled&&!(b.closest&&b.closest('[inert],[hidden]'))&&b.getClientRects().length>0;FLOW.back=null;
+    const to=ok?b:FLOW.btn;if(to&&to.focus)to.focus({preventScroll:true});}}
+// the keys while it is open, taken before anything else in the page has them
+function flowKeys(e){if(!flowOpen())return false;
+  if(e.key==='Escape'){flowPanel(false);e.preventDefault();e.stopPropagation();return true;}
+  if(e.key==='Tab'){const T=flowTabs(),a=document.activeElement,i=T.indexOf(a);
+    if(!T.length){e.preventDefault();return true;}
+    if(e.shiftKey?i<=0:i<0||i===T.length-1){T[e.shiftKey?T.length-1:0].focus({preventScroll:true});e.preventDefault();}
+    e.stopPropagation();return true;}
+  // (a switch still takes its space bar and a slider its arrows: those are the controls' own doing, not a listener's)
+  if(!e.ctrlKey&&!e.metaKey&&!e.altKey)e.stopPropagation();
+  return true;}
 function flowPanelFill(){const p=FLOW.panel;if(!p)return;const s=FLOW.stat;
   p.querySelectorAll('input[data-k]').forEach(c=>{c.checked=!!FLOW[c.dataset.k];});
   p.querySelectorAll('button[data-r]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===FLOW.roster)));
   const el=p.querySelector('.fw-stat');if(el)el.textContent=`This fight so far: ${s.n} prompt${s.n===1?'':'s'} (${s.big} with the full card), ${s.wait.toFixed(1)} s waiting on you.`;}
 function flowBuild(){
   if(!FLOW.on||FLOW.btn)return;const W=document.getElementById('stageWrap')||document.getElementById('wrap');if(!W)return;
-  const b=document.createElement('button');b.type='button';b.id='flowBtn';b.className='fw-btn';b.textContent=FLOW.game?'Options':'Test';b.setAttribute('aria-label',FLOW.game?'Options':'Test options');W.appendChild(b);FLOW.btn=b;
+  const b=document.createElement('button');b.type='button';b.id='flowBtn';b.className='fw-btn';b.textContent=FLOW.game?'Options':'Test';b.setAttribute('aria-label',FLOW.game?'Options':'Test options');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');W.appendChild(b);FLOW.btn=b;
   const p=document.createElement('div');p.id='flowPanel';p.className='fw-panel';p.hidden=true;
-  p.innerHTML=`<div class="fw-in" role="dialog" aria-label="${FLOW.game?'Options':'Test options'}"><p class="fw-k">${FLOW.game?'Options':'Flow test'}</p>
+  p.innerHTML=`<div class="fw-in" role="dialog" aria-modal="true" tabindex="-1" aria-label="${FLOW.game?'Options':'Test options'}"><p class="fw-k">${FLOW.game?'Options':'Flow test'}</p>
     <p class="fw-t">${FLOW.game?'Switch a part off to play as before.':'A trial build. Switch a part off to feel the game as it is now.'}</p>
     <div class="fw-parts">${FLOW.parts.map(([k,n,d])=>`<label class="fw-part"><input type="checkbox" data-k="${k}"><span><b>${n}</b><small>${d}</small></span></label>`).join('')}</div>
     ${FLOW.game?'':`<p class="fw-h">Fight</p><div class="fw-ros">${FLOW.rosters.map(([n,d],i)=>`<button type="button" data-r="${i}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>`}
     <p class="fw-stat"${FLOW.game?' hidden':''}></p><div class="fw-foot">${FLOW.game?'':'<button type="button" class="fw-go" data-a="restart">Restart fight</button>'}<button type="button" class="fw-go" data-a="close">${FLOW.game?'Back to the game':'Back to the fight'}</button></div></div>`;
   W.appendChild(p);FLOW.panel=p;
+  // (on the window, as it goes down: before the HUD's own listener there, which leaves the keys alone while the panel is open,
+  // and before every listener on the document)
+  window.addEventListener('keydown',e=>{flowKeys(e);},true);
   b.addEventListener('click',()=>{if(typeof ensureAudio==='function')ensureAudio();flowPanel(p.hidden);});
   p.addEventListener('change',e=>{const c=e.target;if(c&&c.dataset&&c.dataset.k){FLOW[c.dataset.k]=!!c.checked;flowSave();flowApply();}});
   p.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('button');if(!r){if(e.target===p)flowPanel(false);return;}
