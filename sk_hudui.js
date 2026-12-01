@@ -111,7 +111,7 @@ function hudBuildDock(){
 
 // ---------- the drawers ----------
 function hudScrimSync(){const sc=hudEl('hudScrim');if(sc)sc.hidden=!(HUD.menu||(HUD.log&&HUD.mode!=='desk'));}
-function hudMenu(on){on=!!on;if(on===HUD.menu)return;HUD.menu=on;S.paused=on;
+function hudMenu(on){on=!!on;if(on===HUD.menu)return;HUD.menu=on;S.paused=on||(typeof flowOpen==='function'&&flowOpen());   // (the Options panel holds the pause too)
   const wr=hudEl('wrap'),side=hudEl('sideCol'),mb=hudEl('menuBtn');wr.dataset.menu=on?'1':'';side.inert=!on;hudEl('stageWrap').inert=on;
   mb.setAttribute('aria-expanded',String(on));
   if(on){if(HUD.log)hudLog(false);hudDrawerSync();const r=hudEl('resumeBtn');if(r&&r.focus)r.focus({preventScroll:true});}
@@ -204,6 +204,7 @@ V11UI.init.push(()=>{
   // Escape closes a drawer, or opens the menu (a scene that can be skipped keeps Escape for that); while the menu is up the
   // fight's keys wait with it
   window.addEventListener('keydown',e=>{
+    if(typeof flowOpen==='function'&&flowOpen())return;   // (the Options panel is open: the keys are its own, sk_flowui.js)
     if(e.key==='Escape'){
       if(HUD.menu||HUD.log){hudMenu(false);hudLog(false);e.preventDefault();e.stopPropagation();return;}
       if(HUD.state==='title'||HUD.state==='end'||(S.cut&&S.cut.skip)||typingIn(e.target))return;

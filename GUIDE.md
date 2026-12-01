@@ -1969,6 +1969,28 @@ loading screen, uploads only of what changed, the painters' garbage, one seeded 
   passing in its Chromium; the wrapped page through the 26 checks of bootpage before it went up. Not seen: the page in the
   artifact's own viewer, and any of it on a phone.
 
+**The Options panel is a dialog (V123).** A review of V122 from outside (its claims checked here one by one: two dozen, all but
+one held) found the panel was not one, and asked first of fifteen things: "Do 1". As it was: opened, focus stayed on the button
+outside it; Shift+Tab went behind it; Escape opened the pause drawer over it; a second Escape shut the drawer and set the fight
+going with the panel still up; and, found while checking, a fight's keys worked through it (a move was made behind the open
+panel). Now (sk_flowui.js, above `flowPanel`): opening it moves focus to its first switch and makes everything else in the page
+inert (`flowModal`: each element beside the panel and beside each thing that holds it, up to the body; only what was not inert
+already, so the HUD's own inert drawer and log are left as they were and come back as they were); Tab and Shift+Tab go round
+inside it; Escape closes it and nothing else; every other key stops at the window, so no listener in the page has it (a switch
+still takes its space bar: that is the control's own doing); shut, focus goes back to what had it, the Options button if that
+cannot take it. The keys are taken by a listener on the window as the event goes down, and the HUD's listener there (which
+opens the drawer on Escape) leaves them alone while `flowOpen()`. The pause is held by both: `hudMenu(false)` keeps the fight
+paused while the panel is open. The panel says what it is (`role="dialog"`, `aria-modal`, the button `aria-expanded`).
+Suite: `optionspage` (sk_options_page.js, 16 checks, about a minute, on the published page with real keys and taps: a fight at
+a laptop's size, the title screen, a phone by touch; on V122's page nine of them fail). A new panel over the game goes the
+same way: inert round it, focus in, Tab round, Escape its own, the pause held, focus back.
+Checked at its publishing (Dec 1): the look review clean (15.4 min); `test.py full` 19 suites run here, all passing, the timing
+checks with them (14.7 min; 18 passes standing); `--status` clean, 36 suites; GitHub's run of the candidate 35 of 36, the new
+optionspage passing in its Chromium, lookpage failing there on the fall as since V118; the wrapped page through optionspage
+and bootpage before it went up. Not seen: the page in the artifact's own viewer, a screen reader's reading of the dialog, a
+phone. The review's other fourteen suggestions are not started (the fall's ending, which differs between machines, is its
+second).
+
 ## Rules
 1. **The drawing never changes the game.** render() and everything it calls may not change anything the game or the page reads. Work
    that must happen every frame goes in `V11UI.tick`. Game-time code in UI files (hooks the game calls, like the suit-tear hook
@@ -2352,7 +2374,7 @@ picture (roof_t16_w) differed from the published one though the rebuild had left
 file names (the page makes the rest from each frame's id), so the frames are what to count: every frame has three pictures
 (`<frame>.jpg`, `_s.jpg`, `_w.jpg`).
 Publish ragdoll-skirmish-lab.html with the Artifact tool to the same url (https://claude.ai/artifact/61wMNijJeCxJvsa3vWMbxJ) with a
-short label "V123 ..." (V122 was the last published; count on from it). Since V116 that page is the game with the flow test's parts,
+short label "V124 ..." (V123 was the last published; count on from it). Since V116 that page is the game with the flow test's parts,
 the skins and the Phaser view built in (build.py `game_page`: above, under the flow test); test_page.html is not. Since V122 its scripts stand in it as text behind a loading card and a loader runs them ("The engine's housekeeping": served, after the card is painted; opened as a file, at once): it is still one file, wrapped and published as before. (V115's work went onto main the night before it was
 published, at the user's word, as a merge of its branch: the commit under V115's own.) Where the Artifact tool is not offered, the artifacts
 server's `publish_files` publishes it (slug 289f303f-7e57-4646-ab76-3e919649925f, the live version as `base_version`): it wants a
@@ -2704,3 +2726,6 @@ was checked, and anything that did not work, plainly.
   painters; the published page draws them through their skins, and most of those painters' lines never run there. And at two
   pixels a point: at one the painters leave their fine lines out. V122's pooled points passed 1,440 frames on the published
   page at one pixel a point and were wrong on the other page at two (the coat's piping: above, the scratch points).
+- A panel over the game is not modal because it covers it. V122's Options panel covered the stage and the keys went past it to
+  the fight: every key listener in the page is on the document or the window, not on what is covered. Take the keys at the
+  window on the way down, make the rest inert, and tell every other listener at the window (the HUD's) that the panel is open.
