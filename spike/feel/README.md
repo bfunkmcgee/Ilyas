@@ -6,7 +6,7 @@ game, its build and its checks are untouched. `python3 build.py && python3 spike
 "Ilyas: fight feel test" (slug eef059b0-c65d-4283-978e-86eb20bd634b, private). `feel.js` goes in as one more of the loader's
 parts, before `SKB.end()`: a script put after the page would run ahead of the game when the page is served.
 
-The parts (`FEEL`, kept in localStorage `sk_feel`; New / Old beside the Test button turns all four):
+The parts (`FEEL`, kept in localStorage `sk_feel`; New / Old beside the Test button turns all five):
 
 - `cam`: on an upright phone the camera keeps whoever is in the blow, wide again on his turn (`inIt`, `camPushW`, `camVert`). A kill
   pushes in, the last one harder and longer. Off with reduced motion. Sideways and on a desktop nothing changes.
@@ -16,15 +16,39 @@ The parts (`FEEL`, kept in localStorage `sk_feel`; New / Old beside the Test but
   way. A pick is honoured for any of the four blows, where the card would offer three: a small change to the rules.
 - `fresh`: a flourish waits for two other blows (a Moonwheel, a reap and a Whirlwind count as one kind; a Whirlwind itself is never
   held back, it takes two men), and a blow's variant never comes twice running. A flourish held back loses its bonus: a small change too.
+- `kills` (`kills.js`): a killing blow of his is acted out by both men. See below.
 
 The Next row shows for about half a second a blow (median .45 s). A tap in the 240 ms after the chips take its place is taken for the
 blow the row had there (`SLIP`).
 
 Measured over fifteen fights each (five stages, three seeds, the same simulated player): full cards 62 to 1; spins straight after a
 spin 11 to 0 (a Whirlwind can still follow one). The same moment costs less to draw close in than far off (14 to 22 ms against 25 to 32
-here). With all four off the page plays step for step as V123.
+here). With all of them off the page plays step for step as V123.
 
 If it is approved: the camera into sk_ui.js, the burst into sk_lightui.js, Flow into sk_flowui.js, the memory into sk_core.js and
 sk_anim.js (seeded fights move with it), then the suites and the look review.
 
-He played it on Dec 22 and said it looks good. Not in the game yet.
+He played the first four on Dec 22 and said it looks good. Not in the game yet.
+
+## Special kills (Dec 22, "do special kills next")
+
+Twelve, each written once in `KILLS` as short keys for him, for the man, and for the man's body after he dies (`dying`), in seconds
+as they are seen (his pace is multiplied back in, since `compressEx` divides it out). `planAttack` hands one over instead of the
+usual blow when that blow is going to kill; the hit, the damage, the dice and the balance are settled before it and are the game's own.
+
+- Which one: by the Flow count (x2 `open`, `two`; x3 `boot`, `knees`, `behind`, `own`; x5 `pass`, `over`, `throw`), then the blow
+  that was picked (`by`), then the one longest unseen. The last man standing gets one of x3 at the least. A man on the floor has his
+  own: `down` from x2, `haul` from x3, `glance` from x5. A first kill stays plain.
+- Not when two go down in one blow, on a stop-thrust, a kick, a throw or a bolt, across a table, or when his edge kills through a
+  block. Those are the game's own kills still.
+- They fit men, goblins and Ixet (`haul` and `throw` leave Ixet out); `own` wants an edged weapon in one hand.
+- New for the rules: where the two end up (`pass`, `over`, `behind` and `glance` leave him on the far side), and a man kicked off the
+  blade breaks the table or the furniture he lands on.
+- Flow waits for the kill to be done with (`Tfree`), then goes on.
+- To see them: Test, "Watch all 12", or a name. The bar under the fight has Again, Next and Back.
+
+Over 28 fights with a simulated player (five stages and the goblin pack), 61 of 103 enemy deaths were special kills; a fight took 48 s
+against 46 without them; no errors, nobody off the stage. Filmed at phone size: every one on a man, six on a goblin, one on Ixet, two with
+blood off.
+
+If it is approved: the kills into sk_fin.js and sk_anim.js (poses named in `POSE`), their choice beside `pickFinisher`.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The fight feel test: the built game with feel.js handed to its loader as one more part, after all the others. Not part of the
+"""The fight feel test: the built game with feel.js and kills.js handed to its loader as one more part, after all the others. Not part of the
 game's build.
 
     python3 build.py                     (the game, as always)
@@ -13,14 +13,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 END = '<script>SKB.end()</script>'
 ABOUT = ('A playable test fight for the Ilyas RPG, a turn-based melee game with ragdoll figures in black and gold. Pick a fight, choose '
-         'blows and answers, and switch four changes on or off: a closer camera, clearer impacts, Flow without stops, and no repeated flourishes.')
+         'blows and answers, and switch five changes on or off: a closer camera, clearer impacts, Flow without stops, no repeated flourishes, and special kills, '
+         'which can also be watched one by one.')
 
 
 def main():
     page = open(os.path.join(ROOT, 'ragdoll-skirmish-lab.html'), encoding='utf-8').read()
-    part = open(os.path.join(HERE, 'feel.js'), encoding='utf-8').read()
+    part = '\n'.join(open(os.path.join(HERE, n), encoding='utf-8').read() for n in ('feel.js', 'kills.js'))
     if '</script' in part:
-        sys.exit('feel.js holds a closing script tag: it cannot go in the page as it is')
+        sys.exit('feel.js or kills.js holds a closing script tag: it cannot go in the page as it is')
     if page.count(END) != 1:
         sys.exit('the page does not end in its loader (%s)' % END)
     kind = page.rsplit('data-sk-part=', 1)[0].rsplit('<script type="', 1)[1].split('"', 1)[0]
