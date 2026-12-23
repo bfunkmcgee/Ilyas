@@ -5,8 +5,8 @@
 // goes without the flourish's own numbers (flourish, sk_core.js).
 (function(){
 'use strict';
-const FEEL=window.FEEL={cam:true,flash:true,flow:true,fresh:true,kills:true,next:null,stat:{links:0,queued:0,cards:0,held:0,kills:0}};
-const KEYS=['cam','flash','flow','fresh','kills'];
+const FEEL=window.FEEL={cam:true,flash:true,flow:true,fresh:true,moves:true,kills:true,next:null,stat:{links:0,queued:0,cards:0,held:0,kills:0}};
+const KEYS=['cam','flash','flow','fresh','moves','kills'];
 try{const o=JSON.parse(localStorage.getItem('sk_feel')||'null');if(o)for(const k of KEYS)if(typeof o[k]==='boolean')FEEL[k]=o[k];}catch(e){/* no storage: as it opens */}
 const keep=()=>{try{localStorage.setItem('sk_feel',JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,FEEL[k]]))));}catch(e){/* not kept */}};
 const mine=f=>!!f&&f===hero()&&!isAI(f.idx);
@@ -155,13 +155,14 @@ body.feel-reel #commands,body.feel-reel #feelNext{visibility:hidden}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 const PARTS=[['cam','Closer camera','In on the two fighting, wide on your turn (upright phone)'],['flash','Clear impacts','The burst goes behind the man you hit'],
-  ['flow','Flow without the stop','Chips that play through, and a Next row to pick ahead'],['fresh','Nothing twice running','A flourish waits for two other blows'],['kills','Special kills','From the second takedown of a Flow, and on the last man standing']];
+  ['flow','Flow without the stop','Chips that play through, and a Next row to pick ahead'],['fresh','Nothing twice running','A flourish waits for two other blows'],
+  ['moves','Every blow its versions','Three or four ways for each flourish, and for blows that had one'],['kills','Special kills','By the Flow, a wall, a table, a turned back, your stance, or the last man standing']];
 const FIGHTS=[['kitchen','The Kitchen','Orrin, Hesk and Odile'],['dining','The Dining Room','Brask, Iyla and a waiter'],['vargo','Lamplight Street','Qadir, one on one'],['field','The Field','Three field hands: short, good for Flow'],
   ['deep','The Deep Station','Ixet and two goblins'],[2,'Goblin pack','A runt, a skulker and a brute, in the street']];
 let sec=null,btn=null,at='kitchen',skip=false,booted=false;
 function fill(){if(sec){sec.querySelectorAll('input[data-fl]').forEach(c=>{c.checked=FEEL[c.dataset.fl];});sec.querySelectorAll('button[data-ff]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ff===String(at))));
     const s=FEEL.stat,e=sec.querySelector('[data-fs]');e.textContent=`This fight: ${s.links} Flow link${s.links===1?'':'s'}, ${s.queued} blow${s.queued===1?'':'s'} picked ahead, ${s.kills||0} special kill${s.kills===1?'':'s'}, ${s.cards} full card${s.cards===1?'':'s'}.`;}
-  if(btn){const all=KEYS.every(k=>FEEL[k]),none=KEYS.every(k=>!FEEL[k]);btn.textContent=all?'New':none?'Old':'Mixed';btn.setAttribute('aria-pressed',String(all));btn.setAttribute('aria-label',all?'All five changes on. Tap to play as the game is now':'Tap to turn all five changes on');}}
+  if(btn){const all=KEYS.every(k=>FEEL[k]),none=KEYS.every(k=>!FEEL[k]);btn.textContent=all?'New':none?'Old':'Mixed';btn.setAttribute('aria-pressed',String(all));btn.setAttribute('aria-label',all?'All six changes on. Tap to play as the game is now':'Tap to turn all six changes on');}}
 function apply(){flowSync();if(!FEEL.flow)FEEL.next=null;if(!FEEL.cam)yS=null;keep();fill();paintRow();}
 function start(k){if(FEEL.reelOff)FEEL.reelOff(true);at=k;if(typeof k==='number'){flowStart(k);return;}
   if(S.story)storyQuit();storyMenu(false);S.auto=false;skip=true;storyGo(k);fill();}
@@ -173,14 +174,15 @@ function build(){if(sec||!FLOW.panel||!FLOW.btn)return;
   btn=Object.assign(document.createElement('button'),{type:'button',id:'feelBtn',className:'fw-btn'});FLOW.btn.after(btn);
   btn.addEventListener('click',()=>{ensureAudio();const to=!KEYS.every(k=>FEEL[k]);for(const k of KEYS)FEEL[k]=to;apply();});
   const host=FLOW.panel.querySelector('.fw-in');sec=document.createElement('div');
-  sec.innerHTML='<p class="fw-k">Fight feel test</p><p class="fw-t">Five changes to try. Switch one off to feel the game as it is now.</p><div class="fw-parts">'+
-    PARTS.map(([k,n,d])=>`<label class="fw-part"><input type="checkbox" data-fl="${k}"><span><b>${n}</b><small>${d}</small></span></label>`).join('')+'</div><button type="button" class="fw-go" data-fc style="width:100%;margin-top:8px">Back to the fight</button><p class="feel-h">Special kills</p><p class="fw-t">Watch them one by one, or tap a name.</p><button type="button" class="fw-go" data-fk="all" style="width:100%;margin:2px 0 8px">Watch all '+Object.keys(FEEL.KILLS||{}).length+'</button><div class="fw-ros feel-k">'+
-    Object.entries(FEEL.KILLS||{}).map(([k,q])=>`<button type="button" data-fk="${k}"><b>${q.n}</b><small>${q.down?'On the floor, ':''}Flow ×${[0,2,3,5][q.tier]}</small></button>`).join('')+'</div><p class="feel-h">Fight</p><div class="fw-ros">'+
+  sec.innerHTML='<p class="fw-k">Fight feel test</p><p class="fw-t">Six changes to try. Switch one off to feel the game as it is now.</p><div class="fw-parts">'+
+    PARTS.map(([k,n,d])=>`<label class="fw-part"><input type="checkbox" data-fl="${k}"><span><b>${n}</b><small>${d}</small></span></label>`).join('')+'</div><button type="button" class="fw-go" data-fc style="width:100%;margin-top:8px">Back to the fight</button><p class="feel-h">Watch</p><div class="feel-k"><button type="button" class="fw-go" data-fk="kills">All '+Object.keys(FEEL.KILLS).length+' special kills</button><button type="button" class="fw-go" data-fk="moves">All '+FEEL.items.ver().length+' versions</button></div><p class="feel-h">Special kills</p><div class="fw-ros feel-k">'+
+    FEEL.items.kill().map(q=>`<button type="button" data-fk="${q.kill}"><b>${q.t}</b><small>${q.s}</small></button>`).join('')+'</div><p class="feel-h">Blows</p><div class="fw-ros feel-k">'+
+    Object.entries(FEEL.VERS).filter(([k,V])=>V.n).map(([k,V])=>`<button type="button" data-fk="${k}"><b>${V.n}</b><small>${V.L.length} versions</small></button>`).join('')+'</div><p class="feel-h">Fight</p><div class="fw-ros">'+
     FIGHTS.map(([k,n,d])=>`<button type="button" data-ff="${k}"><b>${n}</b><small>${d}</small></button>`).join('')+'</div><p class="fw-t" data-fs style="margin-top:10px"></p>';
   host.insertBefore(sec,host.firstChild);
   sec.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.fl;if(!k)return;e.stopPropagation();FEEL[k]=!!e.target.checked;apply();});
   sec.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-fc]')){e.stopPropagation();if(FEEL.reelOff)FEEL.reelOff();flowPanel(false);return;}
-    const w=e.target.closest&&e.target.closest('button[data-fk]');if(w){e.stopPropagation();ensureAudio();flowPanel(false);FEEL.reel(w.dataset.fk==='all'?null:[w.dataset.fk]);return;}
+    const w=e.target.closest&&e.target.closest('button[data-fk]');if(w){e.stopPropagation();ensureAudio();flowPanel(false);FEEL.watch(w.dataset.fk);return;}
     const b=e.target.closest&&e.target.closest('button[data-ff]');if(!b)return;e.stopPropagation();ensureAudio();const f=FIGHTS.find(x=>String(x[0])===b.dataset.ff);flowPanel(false);start(f[0]);});
   {const pf=flowPanelFill;flowPanelFill=function(){pf.apply(this,arguments);fill();};}
   fill();}
