@@ -17,7 +17,7 @@ Say which mode each reply is in.
 
 **Finishing**, when he says it is right ("finish it", "ship it", "run the tests"):
 
-1. `python3 test.py github`: GitHub runs every suite on the working tree, 12 to 18 minutes there. Do not sit and poll it.
+1. `python3 test.py github`: GitHub runs every suite on the working tree, 12 to 18 minutes there. Do not sit and poll it. It ends red for `lookpage` alone until the fall's end is put right (`docs/open-sketches.md`); `full` runs that one here. Any other suite red there is real.
 2. If the picture changed, the look check that fits, with nothing beside it:
    - some places: `python3 test.py places <ids>` (about 5 minutes; the ids are in `uiwork/look/places.js`). On a few places it can fail a thin line that the whole review passes (`docs/how/pitfalls-checks.md`).
    - what every place or figure shares (the camera, the light, the finish, the figure kit, anyone's body): the whole review, `python3 test.py look` (about 21 minutes).
