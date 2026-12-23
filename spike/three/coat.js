@@ -1,0 +1,36 @@
+// The coat's skirt: a sheet of cloth in the round, hung from his waist, open down the front. It lags, swings and settles by itself,
+// lies on his legs, and stays off the floor. World places (x along the room, y up from the floor, z toward the viewer).
+import { Grid, TAU, cl, lerp } from './shape.js';
+import { ids } from './ink.js';
+const C = 27, R = 9, GAP = .30;            // columns, rows, how far round from his front each edge starts
+export const LEN = 62;
+export class Coat {
+  constructor() { this.g = new Grid(R, C, { id: ids.skirt, flip: true }); this.x = new Float64Array(C * R * 3); this.o = new Float64Array(C * R * 3); this.t = null; this.phi = Array.from({ length: C }, (_, c) => GAP + (TAU - 2 * GAP) * c / (C - 1)); this.row = LEN / (R - 1); this.wide = []; }
+  // pins: where each column hangs from and which way is out from him there; legs: capsules [a, b, ra, rb]
+  hang(pins) { const { x, o } = this; for (let c = 0; c < C; c++) for (let r = 0; r < R; r++) { const i = (r * C + c) * 3, P = pins[c], s = r * this.row; x[i] = o[i] = P.p[0] + P.n[0] * s * .16; x[i + 1] = o[i + 1] = P.p[1] - s * .985; x[i + 2] = o[i + 2] = P.p[2] + P.n[2] * s * .16; } }
+  step(now, pins, legs, wind) {
+    const { x, o } = this; let dt = this.t == null ? 0 : now - this.t; const jump = this.t == null || dt > .4 || dt < 0 || Math.hypot(x[0] - pins[0].p[0], x[1] - pins[0].p[1], x[2] - pins[0].p[2]) > 60; this.t = now;
+    if (!this.wide.length) for (let r = 0; r < R; r++) this.wide.push(r);
+    if (jump) { this.hang(pins); for (let i = 0; i < 40; i++) this.sub(1 / 120, pins, pins, 1, legs, 0, .9); }
+    else if (dt > 0) { dt = Math.min(dt, 1 / 15); const n = Math.max(1, Math.round(dt * 120)); for (let i = 1; i <= n; i++) this.sub(dt / n, this.last, pins, i / n, legs, wind, .974); }
+    this.last = pins.map(P => ({ p: P.p.slice(), n: P.n.slice() }));
+    // the sheet, its rows smoothed a touch across
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const i = (r * C + c) * 3, a = c && c < C - 1 && r ? .25 : 0, l = i - 3, q = i + 3; this.g.set(r, c, [0, 1, 2].map(k => x[i + k] * (1 - 2 * a) + (a ? (x[l + k] + x[q + k]) * a : 0))); }
+    this.g.done();
+  }
+  sub(h, A, B, u, legs, wind, damp) {
+    const { x, o } = this, G = -900 * h * h, W = (wind || 0) * h * h * 2.2;
+    for (let c = 0; c < C; c++) for (let k = 0; k < 3; k++) x[c * 3 + k] = lerp(A[c].p[k], B[c].p[k], u);
+    for (let i = C * 3; i < C * R * 3; i += 3) for (let k = 0; k < 3; k++) { const v = (x[i + k] - o[i + k]) * damp, p = x[i + k]; o[i + k] = p; x[i + k] = p + cl(v, -14, 14) + (k === 1 ? G : k === 0 ? W : 0); }
+    for (let it = 0; it < 4; it++) {
+      for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) { const i = (r * C + c) * 3, a = i - C * 3; this.pull(a, i, this.row, r === 1, 1, 1); }
+      for (let r = 1; r < R; r++) { const t = r / (R - 1); for (let c = 0; c < C - 1; c++) { const i = (r * C + c) * 3, w0 = Math.hypot(B[c].p[0] - B[c + 1].p[0], B[c].p[2] - B[c + 1].p[2]); this.pull(i, i + 3, w0 * (1 + 1.05 * t), false, .8, .30); } }
+      // stiffness down it: a point keeps off the one two above
+      for (let r = 2; r < R; r++) for (let c = 0; c < C; c++) { const i = (r * C + c) * 3; this.pull(i - 2 * C * 3, i, this.row * 2, r === 2, 0, .16); }
+      for (let i = C * 3; i < C * R * 3; i += 3) { for (const [a, b, ra, rb] of legs) { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = dx * dx + dy * dy + dz * dz || 1, t = cl(((x[i] - a[0]) * dx + (x[i + 1] - a[1]) * dy + (x[i + 2] - a[2]) * dz) / L, 0, 1), ex = x[i] - a[0] - dx * t, ey = x[i + 1] - a[1] - dy * t, ez = x[i + 2] - a[2] - dz * t, d = Math.hypot(ex, ey, ez), q = lerp(ra, rb, t); if (d < q && d > 1e-4) { const k = q / d; x[i] = a[0] + dx * t + ex * k; x[i + 1] = a[1] + dy * t + ey * k; x[i + 2] = a[2] + dz * t + ez * k; o[i] += (x[i] - o[i]) * .06; } }
+        if (x[i + 1] < 1.6) { x[i + 1] = 1.6; o[i] += (x[i] - o[i]) * .5; o[i + 2] += (x[i + 2] - o[i + 2]) * .5; } }
+    }
+  }
+  // two points brought to a length: over it by kO of the way, under it by kU
+  pull(i, j, L, pin, kO, kU) { const { x } = this, dx = x[j] - x[i], dy = x[j + 1] - x[i + 1], dz = x[j + 2] - x[i + 2], d = Math.hypot(dx, dy, dz) || 1, e = (d - L) / d * (d > L ? kO : kU); if (!e) return; if (pin) { x[j] -= dx * e; x[j + 1] -= dy * e; x[j + 2] -= dz * e; } else { const h = e / 2; x[i] += dx * h; x[i + 1] += dy * h; x[i + 2] += dz * h; x[j] -= dx * h; x[j + 1] -= dy * h; x[j + 2] -= dz * h; } }
+}

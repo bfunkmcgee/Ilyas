@@ -1,0 +1,128 @@
+// Ilyas as a 3D model: the parts that keep their shape (head, hair, hands, shoes, arc-blade) and the cloth painted once.
+import * as THREE from 'three';
+import { FACE, EAR } from './head_data.js';
+import { Solid, TAU, cl, lerp, ease, add, sub, mul, nrm, cross, dot, len, mix, madd, lin } from './shape.js';
+import { ids } from './ink.js';
+export const COL = { cloth: '#0d0c14', cloth2: '#14121d', vest: '#171522', trouser: '#100f18', lining: '#0c2a24', skin: '#3b2d3d', skinDk: '#130e18', gold: '#dcae54', goldLt: '#f0cd80', hair: '#dccfa6', hairDk: '#b3a47a', glove: '#0c0b12', eye: '#c9fff6', cyan: '#7ff3e3', blade: '#173a3c', bladeDk: '#0b1c20', edge: '#efe0b4' };
+const un = (s, T) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new T(a.buffer); };
+const HS = 86;    // units to a metre, for the head
+// (Far Verge's heads face z with x to their left: here x is forward and z to his right)
+const conv = (d, n = false) => { const o = new Float32Array(d.length); for (let i = 0; i < d.length; i += 3) { const k = n ? 1 / 127 : HS / 200000; o[i] = d[i + 2] * k; o[i + 1] = d[i + 1] * k; o[i + 2] = -d[i] * k; } return o; };
+const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+// ---------- the head ----------
+export function head() {
+  const S = new Solid(), P = conv(un(FACE.p, Int16Array)), N = conv(un(FACE.n, Int8Array), true), I = un(FACE.i, Uint16Array);
+  S.add(P, N, I, COL.skin, ids.face);
+  // brows and lips are painted on: vertices near them darkened. The rest of him is one skin, darker under the jaw
+  for (let i = 0; i < P.length / 3; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = Math.abs(P[i * 3 + 2]); let k = 1;
+    k *= 1 - .55 * ease((-7.6 - y) / 1.6) * (x < 6.6 ? 1 : 0);                                       // under the chin
+    const ey = (y - 1.1) / 1.25, ez = (z - 2.62) / 1.9; if (x > 4) k *= 1 - .62 * Math.exp(-(ey * ey + ez * ez));   // the sockets
+    if (x > 6.4 && Math.abs(y + 5.05) < .3 && z < 2.1) k *= .34;                                          // the line of the mouth
+    if (x > 7 && y > -3.1 && y < -2.3 && z > .35 && z < 1.05) k *= .4;                               // the nostrils
+    for (let j = 0; j < 3; j++) S.c[i * 3 + j] *= k; }
+  // the skull under his hair: the part of it behind the hairline, lifted a little, in the hair's own shade
+  const hairy = (x, y, z) => Math.min(y - (6.6 + .7 * Math.exp(-z * z / 5) - Math.max(0, 5.4 - x) * 1.5), y + 4.6 - Math.max(0, x + 2) * 1.5);
+  { const Q = P.slice(), J = []; for (let i = 0; i < Q.length; i++) Q[i] = P[i] + N[i] * .5; for (let t = 0; t < I.length; t += 3) if ([0, 1, 2].some(k => hairy(P[I[t + k] * 3], P[I[t + k] * 3 + 1], P[I[t + k] * 3 + 2]) > 0)) J.push(I[t], I[t + 1], I[t + 2]); const c0 = S.c.length / 3; S.add(Q, N, J, COL.hairDk, ids.scalp); for (let i = 0; i < P.length / 3; i++) S.u[(c0 + i) * 2 + 1] = hairy(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); }
+  // the ears: the elf's own, drawn out long and laid back, two gold bands round each
+  const eP = conv(un(EAR.p, Int16Array)), eN = conv(un(EAR.n, Int8Array), true), eI = un(EAR.i, Uint16Array);
+  for (const s of [1, -1]) { const root = [-1.2, -.3, -5.6], Q = new Float32Array(eP.length), M = new Float32Array(eN.length), J = Array.from(eI), T = [];
+    for (let i = 0; i < eP.length; i += 3) { let v = sub([eP[i], eP[i + 1], eP[i + 2]], root), n = [eN[i], eN[i + 1], eN[i + 2]]; const ax = nrm([-.62, .66, -.42]), t = dot(v, ax); v = madd(v, ax, Math.max(0, t) * 1.25, [-1, .15, -.62], Math.max(0, t) * .42); T.push(t);
+      const p = add(root, v); Q[i] = p[0]; Q[i + 1] = p[1]; Q[i + 2] = p[2] * (s > 0 ? -1 : 1); M[i] = n[0]; M[i + 1] = n[1]; M[i + 2] = n[2] * (s > 0 ? -1 : 1); }
+    if (s > 0) for (let i = 0; i < J.length; i += 3) [J[i], J[i + 1]] = [J[i + 1], J[i]];
+    const id = s > 0 ? ids.earR : ids.earL, c0 = S.c.length / 3; S.add(Q, M, J, COL.skin, id); T.forEach((t, i) => { S.u[(c0 + i) * 2] = t; });
+    S.egg([-.6, -3.6, 6.35 * s], [.75, 0, 0], [0, .75, 0], [0, 0, .5], COL.cyan, ids.gem, 1); }
+  // his eyes, lit from inside, and the brows over them
+  for (const s of [1, -1]) { const c = [5.62, 1.05, 2.68 * s], out = nrm([.93, .02, .36 * s]), up = nrm([-.05, 1, .20 * s]), al = nrm(cross(up, out));
+    S.egg(madd(c, out, .02), mul(al, 1.42), mul(up, .56), mul(out, .55), COL.eye, ids.eye, 1, 8, 14);
+    const B = [[7.85, 2.35, .7 * s], [7.65, 3.15, 2.0 * s], [6.75, 3.65, 3.5 * s], [5.0, 3.1, 4.9 * s]]; S.path(B, .5, .16, COL.skinDk, ids.brow); }
+  return S.geo();
+}
+
+// ---------- the hair: spikes swept back, each a blade of hair with a flat root and a point ----------
+export function hair() {
+  const S = new Solid(), r = rng(7); let n = 0;
+  const lock = (root, d0, d1, L, w, th, lift = 0) => { const rings = [], M = 9; let p = root.slice(), d = nrm(d0); const side0 = nrm(cross(d, nrm([root[0] * .5, root[1] + 1, root[2]])));
+    for (let i = 0; i <= M; i++) { const t = i / M, k = Math.pow(1 - t, .72) * (t < .22 ? lerp(.72, 1, t / .22) : 1); const sd = nrm(sub(side0, mul(d, dot(side0, d)))), nn = cross(sd, d), a = Math.max(.02, w * k), b = Math.max(.02, th * k), ring = [];
+      for (let j = 0; j < 8; j++) { const q = j / 8 * TAU, c = Math.cos(q), s = Math.sin(q); ring.push(madd(p, sd, a * Math.sign(c) * Math.abs(c) ** .8, nn, b * s * (s > 0 ? 1.15 : .7))); } rings.push(ring);
+      d = nrm(mix(d, nrm(d1), .2)); d = nrm(madd(d, [0, 1, 0], lift * .05)); p = madd(p, d, L / M); }
+    S.loft(rings, n % 3 === 1 ? '#cfc096' : n % 3 === 2 ? '#e6dcbc' : COL.hair, 25 + (n * 7) % 37); n++; };
+  // each sets out along the skull toward the back of his head and lifts off it to its point, so the hair lies back from his face
+  const Ce = [-.8, 2.5, 0], Ra = [8.3, 8.5, 6.0], on = (th, ps) => { const u = [Math.cos(th) * Math.cos(ps), Math.sin(th) * Math.cos(ps), Math.sin(ps)]; return [[Ce[0] + Ra[0] * u[0], Ce[1] + Ra[1] * u[1], Ce[2] + Ra[2] * u[2]], nrm([u[0] / Ra[0], u[1] / Ra[1], u[2] / Ra[2]])]; };
+  const D = Math.PI / 180, rows = [   // [round from his brow over the crown, how far out to each side, length, width, how far it lifts, where it points]
+    [47, [0, 27, 52], 15, 2.5, .62, [-.75, .80]], [70, [14, 40], 19, 2.9, .5, [-.85, .60]], [92, [0, 29, 56], 22, 3.1, .42, [-1, .46]], [114, [15, 43], 22, 3.1, .36, [-1, .26]],
+    [136, [0, 30, 58], 21, 3.0, .32, [-1, .06]], [158, [16, 45], 18, 2.8, .30, [-1, -.16]], [180, [0, 32], 14, 2.5, .26, [-.9, -.42]], [202, [15, 42], 10, 2.1, .2, [-.7, -.8]], [222, [0, 28], 7, 1.7, .12, [-.45, -1]]];
+  for (const [th, out, L, w, lift, to] of rows) for (const ps of out) for (const s of ps ? [1, -1] : [1]) { const j = k => (r() - .5) * k, [p, nn] = on((th + j(7)) * D, (ps + j(6)) * s * D), bk = nrm([to[0], to[1] * .8, 0]), t = nrm(sub(bk, mul(nn, dot(bk, nn)))), o = Math.sin(ps * D);
+    lock(madd(p, nn, -.6, t, -1.6), madd(t, nn, lift * 1.1), [to[0] + j(.16), to[1] + j(.26), s * o * .42 + j(.1)], L * (.86 + r() * .3), w * (1 - .16 * o), 1.15, 0); }
+  // the two that fall forward over his brow, and the ones before and behind his ears
+  lock([5.0, 7.6, 1.2], [.55, .9, .25], [.62, .55, .4], 7.4, 1.5, .7); lock([4.6, 7.9, -1.4], [.8, .7, -.3], [.75, -.35, -.35], 6.2, 1.5, .7);
+  for (const s of [1, -1]) { lock([3.2, 5.0, 4.9 * s], [.25, -.5, .3 * s], [.05, -1, .0], 6.4, 1.15, .5); }
+  return S.geo();
+}
+
+// ---------- hands ----------
+// Each is modelled at the wrist: x along the forearm's line out through the knuckles, y the back of the hand's side, z across it to the thumb
+export function fist(id) { const S = new Solid(), g = COL.glove; S.loft([[-2.6, 1.5, 1.7], [-.6, 1.75, 2.1], [1.6, 1.7, 2.35], [2.9, 1.25, 2.2]].map(([x, a, b]) => Array.from({ length: 12 }, (_, k) => { const q = k / 12 * TAU; return [x, a * Math.sin(q) + .3, b * Math.cos(q)]; })), g, id);
+  for (let f = 0; f < 4; f++) { const z = 1.75 - f * 1.12, L = [1, 1.05, 1, .85][f]; S.path([[2.5, .9, z], [4.1 * L + .3, -.2, z], [3.6 * L, -2.1, z], [1.5, -2.5, z], [.9, -1.6, z]], .72, .6, g, id, 0, 7); }
+  S.path([[-.8, -.2, 2.0], [1.0, -1.5, 2.9], [2.7, -2.5, 2.2], [3.3, -2.9, .9]], .82, .62, g, id); return S.geo(); }
+export function openHand(id) { const S = new Solid(), g = COL.glove; S.loft([[-2.4, 1.3, 1.6], [0, 1.25, 2.15], [2.4, 1.1, 2.35], [3.6, .75, 2.1]].map(([x, a, b]) => Array.from({ length: 12 }, (_, k) => { const q = k / 12 * TAU; return [x, a * Math.sin(q), b * Math.cos(q)]; })), g, id);
+  for (let f = 0; f < 4; f++) { const z = 1.75 - f * 1.15, L = [.93, 1.03, .97, .78][f], c = .35 + f * .16; S.path([[3.0, 0, z], [5.6 * L + .2, -.35 - c * .4, z * 1.02], [7.6 * L, -1.3 - c, z], [8.8 * L, -2.7 - c, z * .96]], .66, .46, g, id); }
+  S.path([[-.6, -.2, 1.9], [1.3, -1.1, 3.2], [3.2, -2.0, 3.6], [4.5, -2.6, 3.3]], .78, .5, g, id); return S.geo(); }
+
+// ---------- a shoe, its ankle at the origin, the floor 3 below ----------
+export function shoe(id) { const S = new Solid(), F = -3, ring = (x, w, h, y0 = 0) => Array.from({ length: 14 }, (_, k) => { const q = k / 14 * TAU, s = Math.sin(q), c = Math.cos(q); return [x, F + y0 + (s > 0 ? .7 + s * h : .7 * (1 + s)), c * w * (s < 0 ? 1 : 1 - .12 * s)]; });
+  S.loft([ring(-4.0, 1.2, 1.6, .1), ring(-3.4, 1.9, 4.6), ring(-1.2, 2.15, 5.6), ring(1.4, 2.1, 4.6), ring(4.4, 2.5, 3.5), ring(7.4, 2.45, 2.7), ring(9.8, 1.8, 1.9), ring(11.6, .7, .9, .15)], COL.cloth, id, 0, p => p[0] > 11 ? COL.gold : p[1] < F + .5 ? '#8a6b34' : null);
+  S.path([[-3.9, F + .9, 0], [-3.6, F + 1.6, 0]], .5, .5, COL.gold, id); return S.geo(); }
+
+// ---------- the arc-blade: along x from the hand, its curve toward +y, flat across z ----------
+export function blade() { const S = new Solid(), LEN = 58, g0 = 4.5, N = 9, bow = 5.4, half = s => s < .86 ? 2.5 + .9 * (1 - s / .86) : 2.5 * (1 - (s - .86) / .14) + .02;
+  const at = s => { const a = g0 + s * (LEN - g0); return [a, bow * 4 * s * (1 - s), 0]; }, nr = s => { const d = nrm(sub(at(Math.min(1, s + .01)), at(Math.max(0, s - .01)))); return [-d[1], d[0], 0]; };
+  for (let i = 0; i < N; i++) { const s0 = i / N + (i ? .010 : 0), s1 = (i + 1) / N - (i < N - 1 ? .010 : 0), rs = [], M = i === N - 1 ? 6 : 3;
+    for (let j = 0; j <= M; j++) { const s = lerp(s0, s1, j / M), c = at(s), n = nr(s), h = half(s); rs.push([madd(c, n, h), madd(c, n, h * .35, [0, 0, 1], .75), madd(c, n, -h * .9, [0, 0, 1], .55), madd(c, n, -h * .9, [0, 0, 1], -.55), madd(c, n, h * .35, [0, 0, 1], -.75)]); }
+    S.loft(rs, COL.blade, ids.blade, 0, p => { const s = cl((p[0] - g0) / (LEN - g0), 0, 1), q = dot(sub(p, at(s)), nr(s)) / Math.max(.4, half(s)); return q > .72 ? COL.edge : q < -.6 ? COL.bladeDk : null; });
+    // the thread of light that holds the pieces, and a gilt stud on the back of each
+    if (i) { const s = i / N, c = at(s), n = nr(s), h = half(s); S.path([madd(c, n, h * .8), madd(c, n, -h * .8)], .55, .55, COL.cyan, ids.gem, 1); S.egg(madd(c, n, -h * 1.15), [.95, 0, 0], [0, .95, 0], [0, 0, .95], COL.gold, ids.hilt); } }
+  { const Q = []; for (let k = 0; k <= 16; k++) { const s = .03 + k / 16 * .84; Q.push(madd(at(s), nr(s), -half(s) * .1)); } for (const z of [.8, -.8]) S.path(Q.map(q => [q[0], q[1], z]), .3, .22, COL.cyan, ids.gem, 1, 5); }
+  // grip, guard, ring and the stone that hangs from it
+  S.path([[-8.5, 0, 0], [3.5, 0, 0]], 1.25, 1.35, '#1a1520', ids.hilt); for (const x of [-7.4, -4.6, 3.2]) S.path([[x, 0, 0], [x + .6, 0, 0]], 1.65, 1.65, COL.gold, ids.hilt);
+  S.path([[4.6, 9.2, 0], [3.4, 5.4, 0], [4.2, 1.6, 0], [4.4, -2.4, 0], [6.6, -6.0, 0], [9.4, -7.6, 0]], .5, .55, COL.gold, ids.hilt); S.path([[3.4, 5.4, 0], [4.2, 1.6, 0], [4.4, -2.4, 0]], 1.05, 1.05, COL.gold, ids.hilt);
+  { const Q = []; for (let k = 0; k <= 12; k++) { const a = k / 12 * TAU; Q.push([-10.8 + Math.cos(a) * 1.9, Math.sin(a) * 1.9, 0]); } S.path(Q, .5, .5, COL.gold, ids.hilt); }
+  return S.geo(); }
+export function gem() { const S = new Solid(); S.path([[0, 0, 0], [0, -6, 0]], .24, .24, COL.gold, ids.hilt); S.egg([0, -8.0, 0], [1.7, 0, 0], [0, 2.1, 0], [0, 0, 1.1], COL.gold, ids.hilt); S.egg([0, -8.0, 0], [1.05, 0, 0], [0, 1.4, 0], [0, 0, 1.4], COL.cyan, ids.gem, 1); S.path([[0, -10.2, 0], [0, -12.6, 0]], .35, .12, COL.gold, ids.hilt); return S.geo(); }
+
+// ---------- the cloth, painted once: gold vines down every edge ----------
+function vine(c, Q, w, leaf, side = 0, gap = 1) { c.strokeStyle = COL.gold; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); Q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+  let k = 0, carry = leaf * .8; c.fillStyle = COL.goldLt; for (let i = 1; i < Q.length; i++) { const a = Q[i - 1], b = Q[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .01) continue; const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+    for (; carry < L; carry += leaf * 1.45 * gap) { const s = side || (k++ % 2 ? 1 : -1), x = a[0] + ux * carry, y = a[1] + uy * carry, dx = ux * .75 - uy * s * .85, dy = uy * .75 + ux * s * .85; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + dx * leaf * .35 - dy * leaf * .38, y + dy * leaf * .35 + dx * leaf * .38, x + dx * leaf, y + dy * leaf); c.quadraticCurveTo(x + dx * leaf * .5 + dy * leaf * .3, y + dy * leaf * .5 - dx * leaf * .3, x, y); c.fill(); } carry -= L; } }
+const tex = cv => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; };
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+// the coat's body: across, once round him from the middle of his front by his right side; down, from the neck to the hips
+export function bodyTex() { const W = 1024, H = 512, [cv, c] = mk(W, H); c.fillStyle = COL.cloth; c.fillRect(0, 0, W, H);
+  const ed = v => { const t = v / H; return 26 + 46 * ease((.62 - t) / .5) * (1 - .55 * ease((.12 - t) / .12)) + 24 * ease((t - .82) / .18); };   // how far from the middle its front edge stands
+  for (const s of [1, -1]) { const X = x => s > 0 ? x : W - x, Q = [], Lp = []; for (let v = 0; v <= H; v += 8) Q.push([X(ed(v)), v]);
+    c.fillStyle = COL.vest; c.beginPath(); c.moveTo(X(0), 0); for (const q of Q) c.lineTo(q[0], q[1]); c.lineTo(X(0), H); c.fill();
+    // the shirt's dark throat and the cravat, cyan at its pin
+    c.fillStyle = '#221c2c'; c.beginPath(); c.moveTo(X(0), 0); c.lineTo(X(40), 0); c.lineTo(X(0), 120); c.fill();
+    // the lapel
+    for (const [x, y] of [[0, 0], [58, 20], [92, 84], [70, 104], [84, 122], [20, 300]]) Lp.push([X(ed(y) + x), y]); c.fillStyle = COL.cloth2; c.beginPath(); c.moveTo(X(ed(0)), 0); for (const q of Lp) c.lineTo(q[0], q[1]); c.lineTo(X(ed(300)), 300); for (let v = 300; v >= 0; v -= 10) c.lineTo(X(ed(v)), v); c.fill();
+    c.strokeStyle = '#8a6b34'; c.lineWidth = 3; c.beginPath(); Lp.slice(1).forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke();
+    vine(c, Q, 7, 21, s > 0 ? -1 : 1);
+    // seams
+    c.strokeStyle = '#211e2c'; c.lineWidth = 4; for (const x of [205, 330]) { c.beginPath(); c.moveTo(X(x), 40); c.quadraticCurveTo(X(x - 14), 260, X(x + 6), H); c.stroke(); }
+    c.strokeStyle = '#2a2535'; c.lineWidth = 6; c.beginPath(); c.moveTo(X(128), 402); c.lineTo(X(206), 392); c.stroke(); }
+  for (let i = 0; i < 6; i++) { c.fillStyle = COL.gold; for (const x of [0, W]) { c.beginPath(); c.arc(x, 150 + i * 58, 9, 0, TAU); c.fill(); } }
+  c.fillStyle = COL.cyan; for (const x of [0, W]) { c.beginPath(); c.arc(x, 84, 7, 0, TAU); c.fill(); }
+  c.fillStyle = COL.cyan; c.beginPath(); c.moveTo(W - 150, 150); c.lineTo(W - 132, 128); c.lineTo(W - 118, 148); c.lineTo(W - 104, 130); c.lineTo(W - 100, 156); c.lineTo(W - 150, 162); c.fill();   // the square in his breast pocket, on his left
+  c.strokeStyle = '#211e2c'; c.lineWidth = 4; c.beginPath(); c.moveTo(W / 2, 30); c.lineTo(W / 2, H); c.stroke();
+  c.fillStyle = COL.cloth2; c.fillRect(W / 2 - 78, 372, 156, 26); for (const x of [-62, 62]) { c.fillStyle = COL.gold; c.beginPath(); c.arc(W / 2 + x, 385, 9, 0, TAU); c.fill(); }
+  return tex(cv); }
+// the skirt: across, from its right front edge round behind him to its left; down, from the waist to the hem
+export function skirtTex() { const W = 1024, H = 768, [cv, c] = mk(W, H); c.fillStyle = COL.cloth; c.fillRect(0, 0, W, H);
+  c.strokeStyle = '#211e2c'; c.lineWidth = 4; for (const x of [250, 512, 774]) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+  const r = rng(3); c.fillStyle = COL.gold; for (let i = 0; i < 46; i++) { const u = r(), y = H - 58 - r() * r() * 190, x = u * W, a = r() * 6.3; c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha = .85; c.beginPath(); c.ellipse(0, 0, 9, 3.6, 0, 0, TAU); c.fill(); c.restore(); }
+  for (const s of [1, -1]) { const X = x => s > 0 ? x : W - x, Q = [], Q2 = []; for (let v = 0; v <= H - 26; v += 12) { Q.push([X(12), v]); Q2.push([X(62 + 9 * Math.sin(v / 34)), v]); } vine(c, Q, 9, 24, s > 0 ? -1 : 1); c.globalAlpha = .9; vine(c, Q2.slice(14), 3.5, 19); c.globalAlpha = 1; }
+  { const Q = []; for (let x = 0; x <= W; x += 16) Q.push([x, 9]); vine(c, Q, 7, 22, 1); }
+  { const Q = []; for (let x = 0; x <= W; x += 16) Q.push([x, H - 16]); vine(c, Q, 10, 26, -1); }
+  return tex(cv); }
+// a sleeve: down, from the shoulder to the wrist
+export function sleeveTex() { const W = 256, H = 256, [cv, c] = mk(W, H); c.fillStyle = COL.cloth; c.fillRect(0, 0, W, H); c.strokeStyle = '#23202f'; c.lineWidth = 3; c.beginPath(); c.moveTo(150, 0); c.lineTo(150, H); c.stroke(); return tex(cv); }
