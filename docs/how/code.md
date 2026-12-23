@@ -16,7 +16,8 @@ Live sources (the only files to edit for the game):
 - Game (no DOM; node loads it through sk_src.js): sk_core.js, sk_rules.js, sk_anim.js, sk_brawl.js, sk_fin.js, sk_team.js, sk_env.js, sk_phase.js,
   sk_arc.js, then the features' game parts: crew chain insure style secret lobby breach office finale ctxmoves cast arms guns story
   beast elf (hud and light have UI parts only) react room rise stances spells stnmotion, the styles (styles, wire, order), then Act I's
-  (explore, the pit scenes, short), then the saves and the levels (save, growth).
+  (explore, the pit scenes, short), then the saves and the levels (save, growth), and last the feel of
+  a fight (feel).
 - UI: sk_envui.js, sk_phaseui.js, sk_arcui.js, the features' UI parts (crewui ... figui lookui castui sceneui armsui gunsui storyui
   beastui elfui hudui lightui reactui roomui stancesui spellsui stylesui orderui ... sfxui, in FEAT order), then sk_ui.js last (its frame loop starts
   the game).

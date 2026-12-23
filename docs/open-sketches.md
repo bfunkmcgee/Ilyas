@@ -4,7 +4,6 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 
 One line each: the date, the branch, what it is, what is still open.
 
-- 23 Dec, `claude/fight-feel`: the feel of a fight (V124): the closer camera, the burst behind the man struck, Flow as chips with the next blow picked ahead, no flourish twice running, every blow its versions, 22 special kills. Moved into the game's source and checked. Open: main and the live page.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
 - 11 Nov, `claude/fine-figures`: the finer figures (hands, boots, faces, plaited braids). Open: his verdict.

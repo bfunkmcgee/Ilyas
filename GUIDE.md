@@ -31,6 +31,7 @@ A branch started before then may carry changes to the old page. Keep this index 
 - [Stances, the free rise and the spells](docs/how/stances-and-spells.md): the arc-blade's stances, rising at his turn, the newer spells.
 - [Fighting styles](docs/how/styles.md): the registry, each style's rules and motion.
 - [The flow test's parts](docs/how/flow.md): quick answers, Flow, the compact phone HUD, intent labels, build in the motion.
+- [The feel of a fight](docs/how/feel.md): the special kills, the versions of his blows, no flourish twice running, the closer camera, the burst, Flow with the next blow picked ahead.
 - [The room](docs/how/room.md): bodies thrown into things, tables, walls and what they do.
 - [Levels and growth](docs/how/levels.md): XP, levels, each style's level.
 

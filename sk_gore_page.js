@@ -105,7 +105,8 @@ const OUT=process.argv[2]||null;if(OUT)fs.mkdirSync(OUT,{recursive:true});
   await save('marks','(()=>{const V=S.F[1];V.marks.push({a:PEL,b:CHE,u:.55,ang:.7,len:7,edge:true,off:1},{a:PEL,b:CHE,u:.3,ang:0,len:0,edge:false,off:-1});const u=png(sheet(()=>drawMarks(V)));V.marks.length=0;return u;})()');
 
   // ---------- a weapon left in the body ----------
-  r=await p.evaluate(()=>{duel('sword');S.forceStuck=true;blow('thrust',1);const V=S.F[1];const got=until(()=>S.items&&S.items.some(it=>it.stuck),900);S.forceStuck=false;if(!got)return{got};step(30);
+  // (the game's own finishers from here on: his special kills, sk_feel.js, would come in their place)
+  r=await p.evaluate(()=>{FEEL.kills=false;duel('sword');S.forceStuck=true;blow('thrust',1);const V=S.F[1];const got=until(()=>S.items&&S.items.some(it=>it.stuck),900);S.forceStuck=false;if(!got)return{got};step(30);
     const it=S.items.find(i=>i.stuck),io=GoreLook.probe.itemInside(it);if(!io)return{got,io:null};const inT=inCap(io.T,1.5),neu=read(sheet(()=>drawItem(it)),inT);
     const old=GoreLook.plain(()=>read(sheet(()=>drawItem(it)),inT));return{got,u0:+io.u0.toFixed(3),u1:+io.u1.toFixed(3),neu,old};});
   expect('a sword left in him stays in him',r.got&&r.u0!=null,JSON.stringify({got:r.got,u0:r.u0}));

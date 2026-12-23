@@ -140,10 +140,11 @@ expect('each variant came where its weapon has it',Object.keys(seen).length>=14,
   expect('a blow shakes a Novice longer than a Master',hitTime(nv)>1&&hitTime(ms)<1,hitTime(nv)+' '+hitTime(ms));}
 
 // ---------- the blow's context ----------
-{let shown=null;for(const kind of ['slash','overhead','thrust']){const r=blow(setup('sword',5,'sword',2,{hp:5}),kind,'hit',null,{variant:ATTACK.variant[kind][0].key,combo:[]});
+// (his own special kills aside, which end the way each is written: sk_feel_test.js)
+{let shown=null;FEEL.kills=false;for(const kind of ['slash','overhead','thrust']){const r=blow(setup('sword',5,'sword',2,{hp:5}),kind,'hit',null,{variant:ATTACK.variant[kind][0].key,combo:[]});
     const fin=r.ok&&r.res.tech.fin;if(!r.ok||(fin&&(fin.pierce||fin.bite||fin.hold)))continue;
     const K=attackTable(r.A);shown=!!r.plan.att.arm.find(x=>x.v&&x.v.wAng===K.flick.w);break;}
-  expect('a Master flicks the blade after a kill',shown===true,String(shown));}
+  FEEL.kills=true;expect('a Master flicks the blade after a kill',shown===true,String(shown));}
 {const r=blow(setup('sword',3,'sword',3,{back:true,human:true}),'thrust','hit',null,{variant:'line',combo:[]});
   const ik=r.plan.att.arm.find(x=>Math.abs(x.t-r.plan.Timp)<1e-9);
   expect('from behind, the free hand takes him by the shoulder as the blow goes in',r.ok&&r.res.back&&ik&&ik.v.off&&typeof ik.v.off.fn==='function');}

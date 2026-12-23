@@ -130,7 +130,8 @@ expect('where he starts each comes from the registry (growth reads it)',STYLE_GR
   const kb=knockBalance,knocks=[];knockBalance=function(f,n,by){if(f===D)knocks.push(n);return kb.apply(this,arguments);};
   K.meter={k:'wire',n:3,t:S.t};const a0=K.aether;let hp0=D.hp;base=mulberry32(5);lands(K,D,'slash');const dLong=hp0-D.hp;const kl=knocks.slice();
   const spent=a0-K.aether,after=wireCount(K);knocks.length=0;
-  K.meter={k:'wire',n:3,t:S.t};hp0=D.hp;base=mulberry32(5);without('style.wire.long',()=>lands(K,D,'slash'));const dNo=hp0-D.hp;knockBalance=kb;
+  // (the same blow again: the wait a flourish has before it comes twice is put by, sk_feel.js)
+  K._feelBlows=null;K.meter={k:'wire',n:3,t:S.t};hp0=D.hp;base=mulberry32(5);without('style.wire.long',()=>lands(K,D,'slash'));const dNo=hp0-D.hp;knockBalance=kb;
   expect('thrown: the Aether spent, the count gone, 2 harder and 2 more pips',spent===WIRE.long.aether&&after===0&&kl.includes(WIRE.long.pips)&&dLong-dNo===WIRE.long.dmg,JSON.stringify({spent,after,kl,dLong,dNo}));}
 
 // ---------- the drill's rules ----------

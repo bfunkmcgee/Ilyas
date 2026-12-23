@@ -98,6 +98,8 @@ const OUT=process.argv[2]||null;if(OUT)fs.mkdirSync(OUT,{recursive:true});
     await shot(`bowl_${a}_into_${c}`);}
 
   // 3. cut in half: the slash, the sweep and the blow from above, on each kind
+  // (his special kills aside, sk_feel.js: the last man standing gets one of those instead)
+  await p.evaluate(()=>{FEEL.kills=false;});
   for(const kind of ['runt','skulker','brute'])for(const [blow,cut] of [['slash',.5],['sweep',.24],['overhead',.62]]){
     r=await p.evaluate(([g,blow])=>{const [D]=fight([g]),K=hero();face(D);D.hp=1;
       // the blow lands (the dice are set for it, and for a blow from above the cut is the finish picked)

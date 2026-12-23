@@ -7,7 +7,7 @@
 | `python3 build.py` | builds the page and everything the checks load | 1 s |
 | `python3 build.py --qa` | the same into uiwork/qa_*.html, for screenshots while checks run on test_page.html | 1 s |
 | `python3 check.py` | build, then the static check: ESLint over the assembled script, the two dice rules (no Math.random in a UI file, none in a game file), CSS braces. Messages name the source file and line | 6 s |
-| `python3 test.py` | quick tier: the static check and the fourteen game-logic suites (the dice with them since V122) | 2.5 min |
+| `python3 test.py` | quick tier: the static check and the fifteen game-logic suites (the dice with them since V122, the feel of a fight since V124) | 2.5 min |
 | `python3 test.py affected` | the static check, then the suites that cover what changed since the last full pass (game rules: everything; drawing or page: the page suites it touches) | varies |
 | `python3 test.py github` | (since Nov 8) pushes the working tree, as it is, as a candidate to the branch try/candidate (nothing is committed here: a commit of its own, HEAD and the index untouched); GitHub's checks run every suite but the timing checks on it (below). `--wait` waits for that run and takes its passes. Push before every publish | seconds (12 to 18 min there) |
 | `python3 test.py full` | every suite whose last pass no longer stands (since V99: what a pass rests on, below), two at a time, then the timing checks alone if theirs does not stand either. First it takes the passes GitHub made on the last candidate where they rest on what is here (since Nov 8), waiting for that run while it goes on and the working tree is still the candidate's (documents aside); `--here` runs it all here; `--all` every suite, here. Run before every publish | 1 min after GitHub's run; 0 to 17 min here (17 when the page changed) |
@@ -25,7 +25,7 @@ what each held (test_out/passes.json), along with what it rests on without readi
 the machine's node, Chromium and Playwright. Scripts, styles and pages are compared by tools/canon.js, which leaves out comments and
 spacing (keeping where a line break can end a statement). A suite runs again when any of that differs, when it last failed, or when
 its kept output no longer meets the verdict; `live` always runs. So: a change to the game runs the suites that read it (the
-thirteen logic suites read only the rules' modules, so a change to the drawing, a scene or the page leaves them standing; the page
+logic suites read only the rules' modules, so a change to the drawing, a scene or the page leaves them standing; the page
 suites, anything the page is built from); a voice or sound file, the suites that load it (soundpage); a suite's own file, that suite;
 a document, a comment, the spacing, the build's own code where the page comes out the same, or a tool no suite uses, nothing; a run
 cut short or failed carries on with what had not passed. The look review rests on the page, the song and its own files: the page or
