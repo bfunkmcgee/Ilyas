@@ -2,7 +2,8 @@
 
 Asked for after an analysis of the fighting: "do the camera, flash, uninterrupted Flow and no-repeat rule". A page of its own; the
 game, its build and its checks are untouched. `python3 build.py && python3 spike/feel/build_feel.py` makes `out/feel-test.html` and
-`out/index.html` (wrapped for publishing, with `sfx/` beside it; no song or voices). `feel.js` goes in as one more of the loader's
+`out/index.html` (wrapped for publishing, with `sfx/` beside it; no song or voices). It is up as an artifact of its own,
+"Ilyas: fight feel test" (slug eef059b0-c65d-4283-978e-86eb20bd634b, private). `feel.js` goes in as one more of the loader's
 parts, before `SKB.end()`: a script put after the page would run ahead of the game when the page is served.
 
 The parts (`FEEL`, kept in localStorage `sk_feel`; New / Old beside the Test button turns all four):
@@ -25,3 +26,5 @@ here). With all four off the page plays step for step as V123.
 
 If it is approved: the camera into sk_ui.js, the burst into sk_lightui.js, Flow into sk_flowui.js, the memory into sk_core.js and
 sk_anim.js (seeded fights move with it), then the suites and the look review.
+
+He played it on Dec 22 and said it looks good. Not in the game yet.
