@@ -44,7 +44,7 @@ export function tube(g, A, B, C, side, rad, soft = .2) {
   // (the bend is a quadratic curve between a point before the joint and one after it)
   const at = t => { const s = t * L, q = s - L1; if (q <= -h) return [madd(A, d1, s), d1]; if (q >= h) return [madd(B, d2, q), d2]; const u = (q + h) / (2 * h), a = madd(B, d1, -h), c = madd(B, d2, h); return [mix(mix(a, B, u), mix(B, c, u), u), nrm(mix(d1, d2, u))]; };
   let w = nrm(sub(side, mul(d1, dot(side, d1))));
-  for (let r = 0; r < R; r++) { const t = r / (R - 1), [p, d] = at(t); w = nrm(sub(w, mul(d, dot(w, d)))); const f = cross(d, w), [a, b, o] = rad(t, tj);
+  for (let r = 0; r < R; r++) { const v = r / (R - 1), t = lerp(v, v * v, .55), [p, d] = at(t); w = nrm(sub(w, mul(d, dot(w, d)))); const f = cross(d, w), [a, b, o] = rad(t, tj);
     for (let k = 0; k < n; k++) { const ph = k / (n - 1) * TAU, c = Math.cos(ph), s = Math.sin(ph); g.set(r, k, madd(p, w, c * a, f, s * b + (o || 0))); } }
   g.done();
 }
@@ -79,7 +79,7 @@ export class Solid {
     for (const v of g.P) P.push(v); for (const v of g.N) N.push(v); const ix = g.geo.index.array; for (const v of ix) I.push(v);
     // (which way out is: away from the middle)
     const mid = rings.flat().reduce((a, p) => add(a, p), [0, 0, 0]).map(v => v / (rings.length * n)); let s = 0; for (let i = 0; i < P.length; i += 3) s += N[i] * (P[i] - mid[0]) + N[i + 1] * (P[i + 1] - mid[1]) + N[i + 2] * (P[i + 2] - mid[2]); if (s < 0) { for (let i = 0; i < N.length; i++) N[i] = -N[i]; for (let i = 0; i < I.length; i += 3) [I[i], I[i + 1]] = [I[i + 1], I[i]]; }
-    for (const [ring, rev] of [[rings[0], 0], [rings[rings.length - 1], 1]]) { const c = ring.reduce((a, p) => add(a, p), [0, 0, 0]).map(v => v / n), o = P.length / 3, nn = nrm(sub(c, mid)); P.push(...c); N.push(...nn); for (const p of ring) { P.push(...p); N.push(...nn); } for (let k = 0; k < n; k++) I.push(o, o + 1 + k, o + 1 + (k + 1) % n); void rev; }
+    for (const [ring, rev] of [[rings[0], 0], [rings[rings.length - 1], 1]]) { const c = ring.reduce((a, p) => add(a, p), [0, 0, 0]).map(v => v / n), o = P.length / 3, nn = nrm(sub(c, mid)); P.push(...c); N.push(...nn); for (const p of ring) { P.push(...p); N.push(...nn); } const wn = cross(sub(ring[0], c), sub(ring[1], c)), ok = dot(wn, nn) > 0; for (let k = 0; k < n; k++) ok ? I.push(o, o + 1 + k, o + 1 + (k + 1) % n) : I.push(o, o + 1 + (k + 1) % n, o + 1 + k); void rev; }
     const c0 = this.c.length / 3; this.add(P, N, I, color, id, em); if (col) for (let k = 0; k < P.length / 3; k++) { const q = col([P[k * 3], P[k * 3 + 1], P[k * 3 + 2]]); if (q) { const e = lin(q); for (let j = 0; j < 3; j++) this.c[(c0 + k) * 3 + j] = e[j]; } } return this; }
   geo() { const g = new THREE.BufferGeometry(), f = (a, n) => new THREE.BufferAttribute(new Float32Array(a), n); g.setAttribute('position', f(this.p, 3)); g.setAttribute('normal', f(this.n, 3)); g.setAttribute('color', f(this.c, 3)); g.setAttribute('idem', f(this.d, 2)); g.setAttribute('uv', f((() => { const a = new Array(this.p.length / 3 * 2).fill(0); for (const k in this.u) a[k] = this.u[k]; return a; })(), 2)); g.setIndex(this.i); return g; }
 }

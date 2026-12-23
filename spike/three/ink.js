@@ -31,8 +31,8 @@ void main(){vec4 a=texture(A,u),b=texture(B,u);float id=a.a<.1?0.:floor(b.z*63.+
  float d=dot(n,L);bool hair=hairId(id),skin=id>13.5&&id<16.5||id==19.,gold=c.r>.5&&c.r>c.b*1.5&&!hair&&!em;
  if(em){o=vec4(c,1.);return;}
  // the planes of light: a dark cloth takes the key's colour in one flat plane and a narrow brighter one; hair and gold have a shade
- if(hair){float s=smoothstep(.16,.20,d),h=smoothstep(.80,.83,d);c=mix(c*vec3(.70,.64,.50),c,s);c=mix(c,vec3(.95,.90,.74),h*.7);}
- else if(gold){c*=mix(.62,1.,smoothstep(.05,.12,d));c=mix(c,vec3(1.,.93,.72),smoothstep(.86,.9,d)*.6);}
+ if(hair){float s=smoothstep(.16,.20,d),h=smoothstep(.80,.83,d);c=mix(c*vec3(.70,.64,.50),c,s);c=mix(c,min(c*1.12+.012,vec3(1.)),h*.8);}
+ else if(gold){c*=mix(.62,1.,smoothstep(.05,.12,d));c=mix(c,min(c*1.2+.05,vec3(1.)),smoothstep(.86,.9,d)*.6);}
  else if(skin){float s=smoothstep(.10,.14,d),h=smoothstep(.70,.74,d);c=mix(c*.40,c,s);c=mix(c,c*1.3+key*.03,h);}
  else {float s=smoothstep(.40,.44,d),h=smoothstep(.78,.81,d);c+=key*(.052*s+.06*h)*rimK*(lum>.25?.6:1.);c*=mix(.72,1.,smoothstep(-.25,-.2,d));}
  // the far side of him
@@ -40,7 +40,7 @@ void main(){vec4 a=texture(A,u),b=texture(B,u);float id=a.a<.1?0.:floor(b.z*63.+
  // where the light's edge falls: look a line's width toward the light; if he ends there, or a part further off begins, this is the edge
  vec2 w=dir*px;float rw=1.12*unit,lit=0.,ink=0.;
  for(int i=1;i<=4;i++){float t=float(i)/4.;vec2 q=u+w*rw*t;float j=idAt(q);if(j!=id&&(j<.5||texture(B,q).w<b.w-gapOf(id,j))&&!(hair&&hairId(j))){lit=1.;break;}}
- if(lit>.5&&!gold){float k=smoothstep(.02,.34,dot(normalize(nx+1e-4),dir));vec3 r=hair?vec3(.97,.93,.80):key;c=mix(c,r,k*rimK*(hair?.7:mix(.92,.5,far)));}
+ if(lit>.5&&!gold){float k=smoothstep(.02,.34,dot(normalize(nx+1e-4),dir));vec3 r=hair?min(c*1.18+.04,vec3(1.)):key;c=mix(c,r,k*rimK*(hair?.7:mix(.92,.5,far)));}
  // ink: the further of two parts is dark along the line between them; hair is lined in its own shade
  if(inkOn>.5&&lit<.5){float iw=.7*unit;for(int i=0;i<8;i++){float t=float(i)*.785398;vec2 q=u+vec2(cos(t),sin(t))*iw*px;float j=idAt(q);if(j>.5&&j!=id&&texture(B,q).w>b.w+gapOf(id,j)*.5)ink=1.;}
   if(ink>.5){float j=id;c=hair?c*vec3(.66,.58,.42):mix(c,vec3(.012,.008,.02),.86);}}

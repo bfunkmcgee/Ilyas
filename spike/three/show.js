@@ -2,18 +2,20 @@
 // there and back, a slow turn on the spot, his guard and a cut; and the Kitchen's own fight, played with either. Not part of the game.
 import { cl, ease, TAU } from './shape.js';
 /* global S, STAGES, stageIx, hero, KaelLook, V11, V11UI, V11FX, wait, goTo, camTo, letter, standEasy, stowBlade, easyBody, easyArm, storyGo, pickTechnique, resolveForced, planAttack, prjX, prjY, cam, camTop, cv, camNarrow */
-const T3 = window.THREED, VW = { view: 'both', scene: null }, GAP = 128, Z = 112, X0 = 284, X1 = 366;
-let HC = null, twin = null, prox = null;   // the pose the 3D one was last drawn in, and the man who shows it painted
+const T3 = window.THREED, VW = { view: 'both', scene: null, who: 'Orrin' }, GAP = 128, Z = 112, X0 = 284, X1 = 366;
+let HC = null, twin = null, prox = null, act = null;   // the pose the 3D one was last drawn in, and the man who shows it painted
 const spin = { on: false, t0: 0, dur: 1 };
 const spinAt = () => { if (!spin.on) return 0; const u = cl((S.t - spin.t0) / spin.dur, 0, 1); return TAU * (u - Math.sin(TAU * u) * .07); };
 // his feet under a slow turn: each stays where it is until he has gone past it, then steps round
 const pivot = th => { if (!th) return null; const s = 1.15, end = ease(Math.min(th, TAU - th) / .5); return [0, 1].map(i => { const off = i * s / 2 + .1, q = (th + off) / s, n = Math.floor(q), f = cl((q - n - .5) / .5, 0, 1), af = s * (n + ease(f)) - off + s * .28; return { d: (af - th) * end, lift: Math.sin(f * Math.PI) * 4.5 * end }; }); };
-STAGES.push({ key: 'three', num: '', title: '', sub: '', arena: 'restaurant', room: 'kitchen', table: true, next: null, cardDur: 0, spawn: [[X0, Z], [X0 - GAP, Z, 1], [900, 40, 1]],
-  foes: [{ name: 'Hesk', seed: 7233, weapon: 'sword', skill: 1, temper: 'plain' }, { name: 'Odile', seed: 7261, weapon: 'dagger', skill: 1, temper: 'plain' }],
-  setup() { const K = hero(); S.fade = 0; stowBlade(K, false); standEasy(K); K.coatOff = false; K.scab = null; K.facing = 1; K.station = X0; K.lane = K.dep = K.stepDep = Z; K.build();
-    const A = S.F[1], D = S.F[2]; S.F.length = 1; D.station = X0 + 300; twin = A; A.twin = true; A.name = K.name; A.scab = null; A.weaponKey = K.weaponKey; S.F.push(A); prox = Object.create(K); prox._coat = null; prox._turn = null; this.air = D; HC = null; spin.on = false; },
-  *intro(st) { const K = hero(); letter(0); shot(0); const D = st.air;
-    const cut = function* (kind) { standEasy(K, false); yield* wait(.9); D.station = K.station + 118; D.lane = D.dep = Z; D.facing = -1; D.build(); const F0 = S.F; S.F = [K, D]; const T = pickTechnique(K, D, kind), res = resolveForced(K, D, kind, false, T, 'miss'), p = planAttack(K, D, kind, res, {}); S.F = F0; K.action = p.att; const x = K.station; const t = S.t + p.Tend; while (S.t < t) yield; void x; yield* wait(.7); };
+// (the one shown is S.F's first man for Ilyas; for Orrin it is an enemy, and Ilyas waits out of sight)
+STAGES.push({ key: 'three', num: '', title: '', sub: '', arena: 'restaurant', room: 'kitchen', table: true, next: null, cardDur: 0, spawn: [[X0, Z], [X0 - GAP, Z, 1], [900, 40, 1], [900, 60, 1]],
+  foes: [{ name: 'Orrin', seed: 7201, weapon: 'sword', skill: 3, temper: 'plain' }, { name: 'Hesk', seed: 7233, weapon: 'sword', skill: 1, temper: 'plain' }, { name: 'Odile', seed: 7261, weapon: 'dagger', skill: 1, temper: 'plain' }],
+  setup() { const K = hero(), O = S.F[1], A = S.F[2], D = S.F[3], il = VW.who === 'Ilyas'; act = il ? K : O; S.fade = 0; if (il) { stowBlade(K, false); K.coatOff = false; K.scab = null; } else { K.hidden = true; K.station = 900; K.build(); }
+    standEasy(act); act.facing = 1; act.station = X0; act.lane = act.dep = act.stepDep = Z; act.build(); S.F = il ? [K, A] : [K, O, A]; D.station = X0 + 300;
+    twin = A; A.twin = true; A.name = act.name; A.body = act.body; A.scab = null; A.weaponKey = act.weaponKey; prox = Object.create(act); prox._coat = null; prox._turn = null; this.air = D; HC = null; spin.on = false; },
+  *intro(st) { letter(0); shot(0); const D = st.air, K = act;
+    const cut = function* (kind) { standEasy(K, false); yield* wait(.9); D.station = K.station + 118; D.lane = D.dep = Z; D.facing = -1; D.build(); const F0 = S.F; S.F = [K, D]; const T = pickTechnique(K, D, kind), res = resolveForced(K, D, kind, false, T, 'miss'), p = planAttack(K, D, kind, res, {}); S.F = F0; K.action = p.att; const t = S.t + p.Tend; while (S.t < t) yield; yield* wait(.7); };
     for (;;) {
       say('Standing'); yield* wait(2.0);
       say('Walk'); yield* goTo(K, X1, Z, 78, { direct: true }); yield* wait(.7); yield* goTo(K, X0, Z, 78, { direct: true }); K.facing = 1; yield* wait(1.1);
@@ -25,22 +27,26 @@ let word = ''; const say = w => { word = w; };
 const shot = k => { const b = VW.view === 'both', x = (X0 + X1) / 2 - (b ? GAP / 2 : 0) ; S.camCut = { x, w: b ? 640 : 520, wn: b ? 336 : 236, k: k ?? 3, snap: k === 0 || undefined }; };
 
 // ---------- the drawing ----------
-{ const lo = lookOn; lookOn = function (f) { return !!(f && f.twin) || lo.apply(this, arguments); }; }   // eslint-disable-line no-global-assign, no-undef
+{ const lo = lookOn; lookOn = function (f) { return !!(f && f.twin && VW.who === 'Ilyas') || lo.apply(this, arguments); }; }   // eslint-disable-line no-global-assign, no-undef
 // (nothing in the room is broken by the show: the lamps over him swing and stay lit)
 if (typeof lampHit === 'function') { const lh = lampHit; lampHit = function (L, vn, f) { if (VW.scene === 'show') return; return lh.apply(this, arguments); }; }   // eslint-disable-line no-global-assign, no-undef
-T3.pre = (c, F, o) => {
-  if (F.twin) { if (!HC || VW.view === '3d') return true; const dx = -GAP; prox.p = HC.p.map(q => ({ x: q.x + dx, y: q.y, px: q.px + dx, py: q.py })); prox.facing = HC.fa; prox.dep = F.dep; const ph = HC.o.phys, off = q => ({ x: q.x + dx, y: q.y, px: (q.px ?? q.x) + dx, py: q.py ?? q.y }); T3.painted(c, prox, Object.assign({}, HC.o, { now: o.now }, ph ? { phys: Object.assign({}, ph, { p: ph.p.map(off), cx: ph.cx + dx }) } : {})); return true; }
-  if (F !== S.F[0] || VW.scene !== 'show') return false;
+// what is drawn of the two of them: true when it has been done here. paint: the game's own painter for this man
+const both = (c, F, o, paint) => {
+  if (VW.scene !== 'show') return false;
+  if (F.twin) { if (!HC || VW.view === '3d') return true; const dx = -GAP; prox.p = HC.p.map(q => ({ x: q.x + dx, y: q.y, px: q.px + dx, py: q.py })); prox.facing = HC.fa; prox.dep = F.dep; const ph = HC.o.phys, off = q => ({ x: q.x + dx, y: q.y, px: (q.px ?? q.x) + dx, py: q.py ?? q.y }); paint(prox, Object.assign({}, HC.o, { now: o.now }, ph ? { phys: Object.assign({}, ph, { p: ph.p.map(off), cx: ph.cx + dx }) } : {})); return true; }
+  if (F !== act) return false;
   const th = spinAt(); if (th) { o.yaw = (o.yaw || 0) - th; o.headYaw = o.yaw; o.spin = null; o.pivot = pivot(th); }
   HC = { p: F.p.map(q => ({ x: q.x, y: q.y, px: q.px ?? q.x, py: q.py ?? q.y })), fa: F.facing, o: Object.assign({}, o) };
   T3.on = VW.view !== 'today'; return false; };
-V11.step.push(() => { if (!twin || !S.F.includes(twin)) return; const K = S.F[0]; twin.facing = K.facing; twin.dep = twin.lane = twin.stepDep = K.dep; twin.station = K.station - GAP; twin.action = null; K.p.forEach((q, i) => { const t = twin.p[i]; t.x = q.x - GAP; t.px = q.px - GAP; t.y = q.y; t.py = q.py; }); });
+T3.pre = (c, F, o) => both(c, F, o, (P, q) => T3.painted(c, P, q));
+T3.preCast = (c, F, sp, o) => both(c, F, o, (P, q) => T3.castPainted(c, P, sp, q));
+V11.step.push(() => { if (!twin || !S.F.includes(twin)) return; const K = act; twin.facing = K.facing; twin.dep = twin.lane = twin.stepDep = K.dep; twin.station = K.station - GAP; twin.action = null; K.p.forEach((q, i) => { const t = twin.p[i]; t.x = q.x - GAP; t.px = q.px - GAP; t.y = q.y; t.py = q.py; }); });
 
 // ---------- the page's buttons ----------
 if (typeof saveWrite === 'function') saveWrite = function () { return false; };   // eslint-disable-line no-global-assign, no-undef
 const css = document.createElement('style'); css.textContent = `
 #t3{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 62px);z-index:2147483000;display:flex;gap:6px;font:600 13px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-#t3 button{appearance:none;-webkit-appearance:none;border:1px solid rgba(201,176,128,.55);background:rgba(12,10,12,.84);color:#eadfc6;border-radius:9px;min-width:62px;min-height:44px;padding:0 10px;font:inherit;cursor:pointer}
+#t3 button{appearance:none;-webkit-appearance:none;border:1px solid rgba(201,176,128,.55);background:rgba(12,10,12,.84);color:#eadfc6;border-radius:9px;min-width:56px;min-height:44px;padding:0 9px;font:inherit;cursor:pointer}
 #t3 button[aria-pressed=true]{background:#d8b566;color:#17130c;border-color:#d8b566}#t3 button:focus-visible{outline:2px solid #fff;outline-offset:2px}#t3 hr{width:0;margin:6px 3px;border:0;border-left:1px solid rgba(201,176,128,.4)}#t3 button[hidden]{display:none}
 .t3n{position:fixed;z-index:2147482999;transform:translate(-50%,0);font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#f3ead6;background:rgba(8,7,10,.72);border-radius:7px;padding:6px 10px;pointer-events:none;white-space:nowrap}
 #t3w{left:50%;top:max(14%,calc(env(safe-area-inset-top,0px) + 122px));color:#e9c46e}
@@ -49,12 +55,12 @@ body:not(.t3show) #t3{top:calc(env(safe-area-inset-top,0px) + 134px)}
 body.t3show #storySkip,body.t3show .storySkip{display:none!important}`; document.head.appendChild(css);
 const el = (t, p) => Object.assign(document.createElement(t), p), bar = el('div', { id: 't3' }), B = {}, tag = { today: el('div', { className: 't3n', textContent: 'Today' }), d3: el('div', { className: 't3n', textContent: '3D' }), word: el('div', { className: 't3n', id: 't3w' }) };
 const btn = (k, t, fn) => { const b = B[k] = el('button', { type: 'button', textContent: t }); b.addEventListener('click', fn); bar.appendChild(b); };
-btn('today', 'Today', () => view('today')); btn('both', 'Both', () => view('both')); btn('3d', '3D', () => view('3d')); bar.appendChild(el('hr')); btn('fight', 'Fight', () => go(VW.scene === 'fight' ? 'show' : 'fight'));
+btn('today', 'Today', () => view('today')); btn('both', 'Both', () => view('both')); btn('3d', '3D', () => view('3d')); bar.appendChild(el('hr')); btn('who', 'Ilyas', () => { VW.who = VW.who === 'Ilyas' ? 'Orrin' : 'Ilyas'; go('show'); }); btn('fight', 'Fight', () => go(VW.scene === 'fight' ? 'show' : 'fight'));
 function view(v) { VW.view = v; if (VW.scene === 'fight') T3.on = v !== 'today'; else shot(2.4); paint(); }
-function paint() { const F = VW.scene === 'fight'; B.both.hidden = F; for (const k of ['today', 'both', '3d']) B[k].setAttribute('aria-pressed', String(F ? (k === '3d' ? T3.on : k === 'today' && !T3.on) : VW.view === k)); B.fight.textContent = F ? 'Moves' : 'Fight'; document.body.classList.toggle('t3show', !F); }
+function paint() { const F = VW.scene === 'fight'; B.both.hidden = B.who.hidden = F; B.who.textContent = VW.who === 'Ilyas' ? 'Orrin' : 'Ilyas'; B.who.setAttribute('aria-label', 'Show ' + B.who.textContent + ' instead'); for (const k of ['today', 'both', '3d']) B[k].setAttribute('aria-pressed', String(F ? (k === '3d' ? T3.on : k === 'today' && !T3.on) : VW.view === k)); B.fight.textContent = F ? 'Moves' : 'Fight'; document.body.classList.toggle('t3show', !F); }
 function go(s) { VW.scene = s; if (s === 'fight') { twin = null; T3.on = VW.view !== 'today'; storyGo('kitchen'); } else { S.auto = false; storyGo('three'); } paint(); }
 T3.go = go; T3.view = view; T3.VW = VW;
 V11UI.tick.push(() => { const on = VW.scene === 'show' && S.story && S.story.key === 'three', r = on && cv.getBoundingClientRect(); for (const k in tag) tag[k].hidden = !on || (k === 'today' ? VW.view === '3d' : k === 'd3' ? VW.view === 'today' : !word); if (!on) return; S.callouts = []; S.popups = []; tag.word.textContent = word;
-  const K = S.F[0], s = r.width / cam.viewW, L = cam.x - cam.viewW / 2, T = camTop(), put = (e, x) => { e.style.left = (r.left + (prjX(x, K.dep) - L) * s) + 'px'; e.style.top = (r.top + (prjY(K.gr(x), K.dep) - T) * s + 14) + 'px'; }; put(tag.today, K.p[0].x - (VW.view === 'both' ? GAP : 0)); put(tag.d3, K.p[0].x); });
+  const K = act, s = r.width / cam.viewW, L = cam.x - cam.viewW / 2, T = camTop(), put = (e, x) => { e.style.left = (r.left + (prjX(x, K.dep) - L) * s) + 'px'; e.style.top = (r.top + (prjY(K.gr(x), K.dep) - T) * s + 14) + 'px'; }; put(tag.today, K.p[0].x - (VW.view === 'both' ? GAP : 0)); put(tag.d3, K.p[0].x); });
 V11.step.push(() => { if (VW.scene === 'fight' && S.story && S.story.key === 'kitchen') { const K = hero(); if (K) K.coatOff = false; } });
 export function start() { for (const k in tag) document.body.appendChild(tag[k]); document.body.appendChild(bar); go('show'); }
