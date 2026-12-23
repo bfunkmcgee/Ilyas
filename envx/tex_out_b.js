@@ -2,7 +2,7 @@
 // Surfaces for the old elven ground outside the city: dressed stone in courses, the terrace's paving with its brass inlay, turf and
 // earth. Built from EnvTex's primitives, pixel by pixel, once. Every noise runs a whole number of cycles across its tile so the tiles
 // repeat clean.
-const EnvTexB=(()=>{const T=EnvTex,{rng,clamp}=EnvLook,{noise2,fbm,pix,hex,lerp3}=T;const CACHE={},memo=(k,fn)=>CACHE[k]||(CACHE[k]=fn());
+const EnvTexB=(()=>{const T=EnvTex,{rng,clamp}=EnvLook,{noise2,fbm,pix,hex,lerp3}=T;const memo=T.memoOf();
 // ---------- ashlar: dressed stone in courses bh units high, blocks about bl long. A tooled face pitted by weather, the arrises worn round
 // and dark, the top arris catching the light, lichen in pale rosettes, moss in the joints ----------
 function ashlar(seed,o){o=o||{};return memo('ashlar'+seed+JSON.stringify(o),()=>{

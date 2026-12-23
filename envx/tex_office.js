@@ -2,7 +2,7 @@
 // Surfaces for Mr. Hallowell's office, made pixel by pixel once from EnvTex's primitives: moiré silk for the walls, gold leaf, pebbled
 // leather, travertine, and the canvas weave of a painting. Every noise runs at a whole number of cycles across its tile so it repeats clean.
 const OfficeTex=(()=>{const T=EnvTex,{noise2,fbm,pix,hex,lerp3}=T,{rng,clamp}=EnvLook,TAU=Math.PI*2;
-const CACHE={},memo=(k,f)=>CACHE[k]||(CACHE[k]=f());
+const memo=T.memoOf();
 // moiré silk: shot pale gold, the weft in fine lines, the watering in long wavy bands that catch the light
 function silk(seed,o){o=o||{};return memo('silk'+seed+JSON.stringify(o),()=>{const w=o.w||256,h=o.h||256,n=noise2(seed,8),n2=noise2(seed+3,64),n3=noise2(seed+5,16),b=hex(o.base||'#a89064'),hi=hex(o.hi||'#e6d4a4'),lo=hex(o.lo||'#5e4c30');
   return pix(w,h,(u,v,out)=>{const wv=fbm(n,u*8,v*8,3),band=Math.sin((v*20+wv*3.4+Math.sin(u*TAU*2)*.35)*TAU),band2=Math.sin((v*33+fbm(n3,u*16,v*16,2)*2.2)*TAU);

@@ -529,8 +529,14 @@ SLID.mid=function(c){if(planes&&phase===0&&PX&&BT.n===LY.n){const o=BT.mid;c.tra
 // (where a point of the middle band stands on the plate this frame)
 SLID.midAt=function(x,y){if(planes&&PX&&BT.n===LY.n){const o=BT.mid;return[o.r*x+o.tx,o.r*y+o.ty];}return[x,y];};
 {const f=camTop;camTop=function(){return farT!=null?farT:f.apply(this,arguments);};}
-{const f=sceneLayer;sceneLayer=function(k){const L=f.apply(this,arguments);
-  if(planes&&phase===0&&L&&!L.lyNear&&k===envKey()){try{bandsMake(k,L);}catch(e){LY.err='bands: '+String(e&&e.message||e);}}
+// (the game is told beforehand that it is about to be asked for bands, and paints the whole picture small, only to measure it: L.read.
+// Where the bands then cannot be made, the layer holds nothing, and it is painted again whole)
+let noSplit=false;const splits=k=>planes&&phase===0&&k===envKey();
+if(typeof SCENE_SPLIT!=='undefined')SCENE_SPLIT=k=>!noSplit&&LY.readSmall!==false&&splits(k);
+{const f=sceneLayer;sceneLayer=function(k){let L=f.apply(this,arguments);
+  if(splits(k)&&L&&!L.lyNear){try{bandsMake(k,L);}catch(e){LY.err='bands: '+String(e&&e.message||e);
+    if(L.read){noSplit=true;L.cv.width=L.cv.height=0;SCENE_LY=null;L=f.apply(this,arguments);L.lyNear=true;}}
+    if(L.read){L.read.width=L.read.height=0;L.read=null;}}
   return L;};}
 // the light that goes over a place's whole picture, on one band of it: the painter's own pass, and the place's key light as
 // sceneLayer lays it in
@@ -549,7 +555,7 @@ function bandsMake(k,L){
   // picture above the layer goes over that. Here that picture is on the far band's sheet, under the plate: no fill)
   // (is the game's whole picture solid everywhere? Where it is not, a room with a strip that holds only added light, the plate
   // has to keep the last frame under it as the game's canvas does: leak, and under() below)
-  if(BANDS[k].bake&&L.leak==null){L.leak=false;try{const n=512,m=mk(n,n);m.g.imageSmoothingEnabled=false;m.g.drawImage(L.cv,0,0,n,n);const d=m.g.getImageData(0,0,n,n).data;let q=0;for(let i=3;i<d.length;i+=4)if(d[i]>10&&d[i]<235)q++;L.leak=q>n*n*.0004;m.cv.width=m.cv.height=0;}catch(e){/* unread: taken for solid */}}
+  if(BANDS[k].bake&&L.leak==null){L.leak=false;try{const n=512,m=mk(n,n);m.g.imageSmoothingEnabled=false;m.g.drawImage(L.read||L.cv,0,0,n,n);const d=m.g.getImageData(0,0,n,n).data;let q=0;for(let i=3;i<d.length;i+=4)if(d[i]>10&&d[i]<235)q++;L.leak=q>n*n*.0004;m.cv.width=m.cv.height=0;}catch(e){/* unread: taken for solid */}}
   L.lyNear=true;L.row=null;
   // (a place whose bands go into the plate: nothing is filled over a view that looks above the layer. The layer's top rows hold
   // only what of the place itself reaches that high, the roof's crown and its mast, and run on up they are streaks; the far band's

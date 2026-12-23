@@ -7,7 +7,7 @@ function envKey(){if(!SCENE_OK||S.classicLook||S.sceneOff||!S.arena)return null;
 // upright phone, about 404 world units across at 412x714; 560 on a narrow screen held sideways; the whole width on a wider one; less a
 // tenth for the punch-in) at the screen's own resolution, up to 2.4 times the world's units as the rooms always were (about 2.3 pixels
 // a unit on a phone). It is painted again only for another scene or when the screen itself changes size.
-let SCENE_LY=null;
+let SCENE_LY=null,SCENE_SPLIT=null;const SCENE_READ=.5;
 function sceneScale(){return clamp(cv.width/(camCloseW()*.9)*1.12,1,2.4);}
 // How much of RC's height the layer keeps: all of it on an upright screen, where the push-in shows the ground in front of the fight
 // (RC runs on to y 870 for it); 700 units (to y 610) elsewhere, where the dock or the world's foot hides the rest. A place whose
@@ -18,10 +18,16 @@ function sceneLayerH(k){const X=k&&EnvLook.S[k],dp=X&&X.deep;return dp?(dp>1?dp:
 // paints the layer again.
 function sceneLayer(k){const need=sceneScale(),lh=sceneLayerH(k),v=EnvLook.S[k].key?EnvLook.S[k].key():'';let L=SCENE_LY;
   if(!L||L.k!==k||L.v!==v||L.lh!==lh||Math.abs(need/L.sc-1)>.15){if(L){L.cv.width=L.cv.height=0;SCENE_LY=null;}
-    const cn=document.createElement('canvas');cn.width=Math.ceil(RC.w*need);cn.height=Math.ceil(lh*need);
-    const c=cn.getContext('2d'),t0=performance.now();c.setTransform(need,0,0,need,-RC.x0*need,-RC.y0*need);EnvLook.S[k].paint(c);if(SCENE_NIGHT[k])sceneNightLift(c,cn);
+    // (a place about to be taken apart into bands, spike/layers/layers.js: the whole picture is only measured and never shown, so it is
+    // painted small, at SCENE_READ of the size, and the layer itself is left clear for the bands to be painted into)
+    const small=typeof SCENE_SPLIT==='function'&&SCENE_SPLIT(k),q=small?need*SCENE_READ:need,t0=performance.now();
+    const cn=document.createElement('canvas');cn.width=Math.ceil(RC.w*q);cn.height=Math.ceil(lh*q);
+    const c=cn.getContext('2d');c.setTransform(q,0,0,q,-RC.x0*q,-RC.y0*q);EnvLook.S[k].paint(c);if(SCENE_NIGHT[k])sceneNightLift(c,cn);
     if(!EnvLook.S[k].setLive){const G=setOf(k);if(G)setDraw(c,G,RC.x0,RC.w);}
-    const B=sceneBandOf(cn,lh);L=SCENE_LY={k,v,cv:cn,sc:need,lh,ms:performance.now()-t0,foot:B.foot,top:B.top,bot:B.bot,gnd:sceneGrid(cn,lh),row:sceneTopOf(cn)};SCENE_WARM.planned[k]=true;}
+    const B=sceneBandOf(cn,lh);L=SCENE_LY={k,v,cv:cn,sc:need,lh,ms:performance.now()-t0,foot:B.foot,top:B.top,bot:B.bot,gnd:sceneGrid(cn,lh),row:sceneTopOf(cn)};SCENE_WARM.planned[k]=true;
+    if(small){L.read=cn;L.cv=document.createElement('canvas');L.cv.width=Math.ceil(RC.w*need);L.cv.height=Math.ceil(lh*need);
+      // (the pen as the whole picture left it: the bands are painted after it on the same canvas otherwise, and take it up from there)
+      const d=L.cv.getContext('2d');for(const p of ['lineWidth','lineCap','lineJoin','miterLimit','lineDashOffset','font','textAlign','textBaseline','fillStyle','strokeStyle','imageSmoothingEnabled','imageSmoothingQuality'])d[p]=c[p];d.setLineDash(c.getLineDash());}}
   return L;}
 // How far a layer is painted (world y), read off a small copy of it: its foot, the lowest row painted across most of the floor's
 // width, where the black under the place starts (render(), sk_ui.js); and the part of it that is not flat black by the audit's test
@@ -239,19 +245,31 @@ function sceneTexNeeds(k){
   try{const cn=document.createElement('canvas');cn.width=32;cn.height=18;const c=cn.getContext('2d'),s=32/RC.w;c.setTransform(s,0,0,s,-RC.x0*s,-RC.y0*s);EnvLook.S[k].paint(c);}catch(e){}
   finally{for(const [L,nm,f] of undo)L[nm]=f;}
   return jobs;}
-// Only the rooms still to come in this run: a ground chosen for a new fight paints its own while the fight is set up. Nothing is made in
-// the first seconds after the page opens.
-const SCENE_WARM={q:[],planned:{},at:0,from:(typeof performance!=='undefined'?performance.now():0)+4000};
+// Which places are still to come: in the lab's run the rooms behind this one; in the story the stage after this one and the one after that;
+// on the title nothing (its first places take no time worth the name). Only the places whose textures are worth making ahead
+// (SCENE_SLOW): the others are nearly all painting, and finding out what they need costs as much as making it.
+const SCENE_SLOW={dining:1,kitchen:1,lobby:1,office:1,station:1,tunnel:1};
+function stageScene(st){return!st?null:st.arena==='restaurant'?st.room||'dining':st.arena;}
+function sceneToCome(){
+  if(S.story){const st=STAGES[stageIx(S.story.key)],a=st&&STAGES[stageIx(st.next)],b=a&&STAGES[stageIx(a.next)];return[stageScene(a),stageScene(b)];}
+  return S.arena.indoor&&backroomOn()?['kitchen'].concat(deepOn()?['lobby','office']:[]):[];}
+// Made in slices of a few milliseconds a frame, while he waits for a move and, in the story, through its scenes and its talk (never in an
+// exchange). Nothing is made in the first seconds after the page opens or after a place comes up.
+const SCENE_WARM={q:[],planned:{},cur:null,made:0,frames:0,worst:0,last:0,from:(typeof performance!=='undefined'?performance.now():0)+4000};
 function sceneWarmNext(){
-  if(!SCENE_OK||S.classicLook||S.sceneOff||!S.arena)return;
-  const g=S.game;if(!g||g.phase!=='input'||S.opening||(S.stage&&S.stage.tr))return;
-  const now=performance.now();if(now<SCENE_WARM.from||now-SCENE_WARM.at<400)return;SCENE_WARM.at=now;
+  if(!SCENE_OK||S.classicLook||S.sceneOff||!S.arena||document.hidden)return;
+  const g=S.game,cut=!!S.story&&!!g&&g.phase==='cut';if(!g||!(g.phase==='input'||cut)||S.opening||(S.stage&&S.stage.tr))return;
+  const now=performance.now(),dt=now-SCENE_WARM.last,cur=envKey();SCENE_WARM.last=now;if(cur!==SCENE_WARM.cur){SCENE_WARM.cur=cur;SCENE_WARM.from=Math.max(SCENE_WARM.from,now+1200);}
+  if(now<SCENE_WARM.from)return;
   if(!SCENE_WARM.q.length){
-    const cur=envKey(),run=S.arena.indoor&&backroomOn()?['kitchen'].concat(deepOn()?['lobby','office']:[]):[],
-      k=run.find(r=>!SCENE_WARM.planned[r]&&r!==cur&&EnvLook.S[r]);
-    if(k){SCENE_WARM.planned[k]=true;SCENE_WARM.q=sceneTexNeeds(k);}return;}
-  // a texture made already costs nothing to ask for again: keep going until one takes real time
-  while(SCENE_WARM.q.length){const t0=performance.now();try{SCENE_WARM.q.shift()();}catch(e){}if(performance.now()-t0>6)break;}}
+    const k=sceneToCome().find(r=>r&&SCENE_SLOW[r]&&!SCENE_WARM.planned[r]&&r!==cur&&EnvLook.S[r]);
+    if(k){SCENE_WARM.planned[k]=true;SCENE_WARM.q=sceneTexNeeds(k).map(job=>({job}));}return;}
+  // (a texture made already costs nothing to ask for again)
+  // (a quarter of a frame's time at 60 a second; a slower screen's longer frame gives a little more, never over 7 ms)
+  const end=now+clamp(dt*.2,cut?3:4,7);SCENE_WARM.frames++;
+  while(SCENE_WARM.q.length){const left=end-performance.now();if(left<=.3)break;let done=true;try{done=EnvTex.slice(SCENE_WARM.q[0],left);}catch(e){done=true;}
+    if(!done)break;SCENE_WARM.q.shift();SCENE_WARM.made++;}
+  SCENE_WARM.worst=Math.max(SCENE_WARM.worst,performance.now()-now);}
 
 V11UI.init.push(()=>{
   if(!SCENE_OK)return;

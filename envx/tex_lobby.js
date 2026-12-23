@@ -2,7 +2,7 @@
 // Stone and cloth for the Hallowell lobby, made pixel by pixel once from EnvTex's primitives: Nero Portoro (black marble veined in gold
 // and white), the grey floor marble, honey onyx to light from behind, black leather and gold velvet. Every noise runs at whole cycles of
 // its grid, so a tile repeats clean.
-const LobbyTex=(()=>{const T=EnvTex,{noise2,fbm,pix,hex,lerp3}=T,{clamp}=EnvLook;const CACHE={};const memo=(k,f)=>CACHE[k]||(CACHE[k]=f());
+const LobbyTex=(()=>{const T=EnvTex,{noise2,fbm,pix,hex,lerp3}=T,{clamp}=EnvLook;const memo=T.memoOf();
 const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 // a ridge: 1 on the line where the noise crosses its middle, falling away either side
 // a family of veins: thin lines where a warped wave crosses zero. a and b are whole numbers, so the wave repeats with the tile

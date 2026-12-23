@@ -1,7 +1,7 @@
 // ===== ENV OUTDOOR TEXTURES (field, hill) =====
 // Surfaces for the open grounds, made pixel by pixel once like EnvTex's: grazed grass seen from above, and weathered stone with lichen.
 // Every noise runs at a whole number of cycles across the tile so the patterns repeat clean.
-const OutTex=(()=>{const T=EnvTex,{noise2,fbm,pix,hex,lerp3}=T,{clamp}=EnvLook;const CACHE={};const memo=(k,fn)=>CACHE[k]||(CACHE[k]=fn());
+const OutTex=(()=>{const T=EnvTex,{noise2,fbm,pix,hex,lerp3}=T,{clamp}=EnvLook;const memo=T.memoOf();
 // grass seen from above: lusher and thinner patches, dry stalks, bare earth showing through; U plane units square at sc px a unit
 function meadow(seed,o){o=o||{};return memo('meadow'+seed+JSON.stringify(o),()=>{const U=o.U||128,sc=o.sc||3,N=Math.round(U*sc),n=noise2(seed,16),n2=noise2(seed+1,64),n3=noise2(seed+2,128);
   const g0=hex(o.g0||'#16241a'),g1=hex(o.g1||'#2a3a24'),dry=hex(o.dry||'#3a3a26'),earth=hex(o.earth||'#2a2018');

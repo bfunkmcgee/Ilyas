@@ -10,9 +10,28 @@ function fbm(n,x,y,oct,gain){let s=0,amp=.5,f=1,nm=0;for(let i=0;i<oct;i++){s+=a
 const hex=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255];};
 const lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 // a canvas w by h filled pixel by pixel: fn(u, v, out) writes r, g, b (and optionally a) into out
-function pix(w,h,fn){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d'),im=c.createImageData(w,h),d=im.data,o=[0,0,0,255];
+// Made a slice at a time, it is made while the game goes on (slice, below): the rows done so far are kept, and the making stops where its
+// time is up and is taken up again there. The picture is the same to the pixel either way.
+let SL=null;const PAUSE={pause:true};
+function pix(w,h,fn){if(SL)return pixSlice(w,h,fn);const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d'),im=c.createImageData(w,h),d=im.data,o=[0,0,0,255];
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){o[3]=255;fn(x/w,y/h,o);const i=(y*w+x)*4;d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2];d[i+3]=o[3];}c.putImageData(im,0,0);return cv;}
-const CACHE={};const memo=(k,fn)=>CACHE[k]||(CACHE[k]=fn());
+function pixSlice(w,h,fn){const J=SL,id=J.key+'#'+(J.n++);let P=J.parts.get(id);
+  if(!P){P={im:new ImageData(w,h),y:0,o:[0,0,0,255]};J.parts.set(id,P);}
+  const d=P.im.data,o=P.o;
+  for(let y=P.y;y<h;y++){if(performance.now()>=J.until&&J.rows){P.y=y;throw PAUSE;}J.rows++;
+    for(let x=0;x<w;x++){o[3]=255;fn(x/w,y/h,o);const i=(y*w+x)*4;d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2];d[i+3]=o[3];}}
+  P.y=h;const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').putImageData(P.im,0,0);return cv;}
+// A maker's work is a function (job) that asks for one texture. slice(J, ms) goes on with J={job} for about ms and says whether it is
+// finished. Each call starts the job again from its top: the rows and the textures already made are taken as they are, and the rest of a
+// maker (its noise, the lines it draws over its pixels) is the same each time, on its own dice. Each texture keeps its rows under its own
+// name (under), so one made and cached inside another does not move the count.
+function slice(J,ms){if(!J.parts){J.parts=new Map();}J.key='';J.n=0;J.rows=0;J.until=performance.now()+ms;SL=J;
+  try{J.job();return true;}catch(e){if(e===PAUSE)return false;throw e;}finally{SL=null;}}
+let MEMOS=0;
+function memoOf(){const C={},id='m'+(MEMOS++)+':';
+  const under=(k,fn)=>{if(!SL)return fn();const J=SL,k0=J.key,n0=J.n;J.key=id+k;J.n=0;try{return fn();}finally{J.key=k0;J.n=n0;}};
+  return(k,fn)=>C[k]||(C[k]=under(k,fn));}
+const memo=memoOf();
 // ---------- wood: the grain runs along x. rings wander with the noise, pores are fine dark dashes along the grain ----------
 function wood(seed,w,h,o){o=o||{};return memo('wood'+seed+w+h+JSON.stringify(o),()=>{const n=noise2(seed,32),n2=noise2(seed+7,64),dk=hex(o.dark||'#1a0d07'),md=hex(o.mid||'#3a1f10'),lt=hex(o.light||'#5e3518'),rings=o.rings||9,str=o.stretch||.18;
   return pix(w,h,(u,v,out)=>{const warp=fbm(n,u*4,v*4,4)*2.2,t=(v*rings+warp+fbm(n,u*str*8,v*2,3)*.6)%1,ring=Math.pow(Math.abs(Math.sin(t*Math.PI)),o.sharp||3);
@@ -168,6 +187,6 @@ function silver(seed,w,h){return memo('silver'+seed+w+h,()=>{const n=noise2(seed
   const base=lerp3([24,18,16],[64,52,44],t*k);out[0]=base[0];out[1]=base[1];out[2]=base[2];});const c=cv.getContext('2d');
   for(let i=0;i<120;i++){const x=r()*w,y=r()*h,rr=.5+r()*2.2;c.fillStyle=`rgba(${r()<.5?'20,14,10':'90,80,60'},${.2+r()*.4})`;c.beginPath();c.arc(x,y,rr,0,TAU);c.fill();}return cv;});}
 function pattern(c,cv,scale){const p=c.createPattern(cv,'repeat');if(p.setTransform)p.setTransform(new DOMMatrix().scale(scale));return p;}
-return{noise2,fbm,pix,hex,lerp3,wood,marble,damask,weave,rug,plaster,silver,herringbone,brick,setts,flagstones,granite,awningCloth,subwayTiles,quarryTiles,copper,castIron,pattern};
+return{noise2,fbm,pix,slice,memoOf,hex,lerp3,wood,marble,damask,weave,rug,plaster,silver,herringbone,brick,setts,flagstones,granite,awningCloth,subwayTiles,quarryTiles,copper,castIron,pattern};
 })();
 // ===== ENV TEX END =====
