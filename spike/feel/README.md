@@ -3,8 +3,12 @@
 Asked for after an analysis of the fighting: "do the camera, flash, uninterrupted Flow and no-repeat rule". A page of its own; the
 game, its build and its checks are untouched. `python3 build.py && python3 spike/feel/build_feel.py` makes `out/feel-test.html` and
 `out/index.html` (wrapped for publishing, with `sfx/` beside it; no song or voices). It is up as an artifact of its own,
-"Ilyas: fight feel test" (slug eef059b0-c65d-4283-978e-86eb20bd634b, private). `feel.js` goes in as one more of the loader's
-parts, before `SKB.end()`: a script put after the page would run ahead of the game when the page is served.
+"Ilyas: fight feel test" (slug eef059b0-c65d-4283-978e-86eb20bd634b, private). The panel goes in as one more of the
+loader's parts, before `SKB.end()`: a script put after the page would run ahead of the game when the page is served.
+
+**All of it is in the game's own source since V124** (sk_feel.js, sk_feelui.js; GUIDE.md, "The feel of a fight"). This folder keeps the page to
+watch it on: `panel.js` (a switch for each of the six, and the fights) and `watch.js` (any special kill or version by itself). What
+follows is how it was tried.
 
 The parts (`FEEL`, kept in localStorage `sk_feel`; New / Old beside the Test button turns all six):
 
@@ -28,10 +32,7 @@ Measured over fifteen fights each (five stages, three seeds, the same simulated 
 spin 11 to 0 (a Whirlwind can still follow one). The same moment costs less to draw close in than far off (14 to 22 ms against 25 to 32
 here). With all of them off the page plays step for step as V123.
 
-If it is approved: the camera into sk_ui.js, the burst into sk_lightui.js, Flow into sk_flowui.js, the memory into sk_core.js and
-sk_anim.js (seeded fights move with it), then the suites and the look review.
-
-He played the first four on Dec 22 and said it looks good. Not in the game yet.
+He played the first four on Dec 22 and said it looks good.
 
 ## Every blow its versions (Dec 22, "unlock what exists and add two person kills")
 
@@ -80,6 +81,3 @@ Measured on 48 fights with a simulated player (five stages and the goblin pack, 
 96 of 168 enemy deaths were special kills, 21 of the 22 kinds. No errors, nobody off the stage. With all six off the page still plays
 step for step as V123. Filmed at phone size: every kill and version on a man, the new kills and four versions on a goblin. Not
 filmed: the 17 short-cut versions one by one, the new kills on Ixet or with blood off (six fights with blood off ran clean).
-
-If it is approved: the versions into sk_anim.js beside `ATTACK.variant` (and `VARIANT_KEYS`), the kills into sk_fin.js and sk_anim.js
-(poses named in `POSE`), their choice beside `pickFinisher`.

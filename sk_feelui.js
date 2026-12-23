@@ -1,14 +1,13 @@
-// ===== THE FIGHT FEEL TEST (Dec 22; spike/feel/README.md). Not part of the game's build. =====
-// Asked for: the camera brought in on the men fighting, the flash of a blow kept off the man it lands on, Flow that is not stopped
-// by its card, and no flourish twice running. Four parts, each with its switch; with a part off the game plays as it does.
-// Nothing here throws the game's dice. One part touches the rules: a flourish that is held back is the plain blow instead, and
-// goes without the flourish's own numbers (flourish, sk_core.js).
-(function(){
-'use strict';
-const FEEL=window.FEEL={cam:true,flash:true,flow:true,fresh:true,moves:true,kills:true,next:null,stat:{links:0,queued:0,cards:0,held:0,kills:0}};
-const KEYS=['cam','flash','flow','fresh','moves','kills'];
-try{const o=JSON.parse(localStorage.getItem('sk_feel')||'null');if(o)for(const k of KEYS)if(typeof o[k]==='boolean')FEEL[k]=o[k];}catch(e){/* no storage: as it opens */}
-const keep=()=>{try{localStorage.setItem('sk_feel',JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,FEEL[k]]))));}catch(e){/* not kept */}};
+// ===== FEEL UI =====
+// (loaded after the other features' UI files and ahead of the main UI script; everything that touches the page runs once the UI is up)
+// The feel of a fight, the parts that are seen (since V124; the game's part: sk_feel.js):
+//   cam      on an upright phone the camera comes in on whoever is in the blow, and is wide again on his turn
+//   flash    the burst of a blow is painted behind the man it lands on, and runs on through the hit-stop
+//   flow     a Flow link and the free move on a man Broken are chips that play through, and the next blow can be picked ahead
+// On in the game's own page (FLOW.game, or the flow test); cam and flow have a row each in the Options panel (FLOW.parts, FLOW.cam and
+// FLOW.link). In test_page.html they are off, as Flow's own parts are: the checks there run the game's camera and cards as they were.
+Object.assign(FEEL,{cam:false,flash:false,flow:false,next:null});
+V11UI.init.push(()=>{
 const mine=f=>!!f&&f===hero()&&!isAI(f.idx);
 
 // ---------- 1. the camera ----------
@@ -65,8 +64,10 @@ function paintBurst(e){const u=clamp(e.age/e.life,0,1),a=1-u,q=P(e.x,e.y,e.d),bi
     for(let i=0;i<n;i++){const an=rot+i*TAU/n,l=l0*(i%2?.6:1),c=Math.cos(an),s=Math.sin(an);ctx.moveTo(q.x-s*w,q.y+c*w);ctx.lineTo(q.x+c*l,q.y+s*l);ctx.lineTo(q.x+s*w,q.y-c*w);ctx.closePath();}
     ctx.fill();}
   ctx.restore();}
-// (put in the draw list a step behind the man, so what stands farther off is under it and he is over it)
-{const ei=envItems;envItems=function(items){const r=ei.apply(this,arguments);if(FEEL.flash)for(const e of S.flashes)if(e.age<e.life)items.push({d:e.d+4,feel:e});return r;};}
+// (put in the draw list a step behind the man, so what stands farther off is under it and he is over it; a blow's flash can have the
+// depth of the one who struck, a step nearer than the man it is on)
+const behindOf=e=>{let d=e.d;for(const f of S.F)if(!f.gone&&f.dep>d&&f.dep-e.d<16&&Math.abs(f.p[CHE].x-e.x)<50)d=f.dep;return d+4;};
+{const ei=envItems;envItems=function(items){const r=ei.apply(this,arguments);if(FEEL.flash)for(const e of S.flashes)if(e.age<e.life)items.push({d:behindOf(e),feel:e});return r;};}
 {const de=drawEnvItem;drawEnvItem=function(it){if(it&&it.feel){paintBurst(it.feel);return true;}return de.apply(this,arguments);};}
 
 // ---------- 3. Flow without the stop ----------
@@ -85,7 +86,8 @@ let chips=false;
   if(o&&o.f&&mine(o.f)){if(FEEL.flow&&o.flow&&o.source!=='react'&&!o.feelRow&&spots&&performance.now()-spots.at<120)o.feelRow={at:performance.now(),L:spots.L};if(!o.flow)FEEL.stat.cards++;
     if(FEEL.flow&&o.flow&&BIG.includes(o.source)&&!o.feel){o.feel=true;o.flowScale=FLOWP.scale;o.dur=o.left=FLOWP.dur;}}
   return r;};}
-const goesOn=(ex,f)=>{if(FEEL.flow&&mine(f)&&ex.openFor===f&&ex.openAt!=null){S.slowT=Math.min(S.slowT,.18);ex.openAt+=LEAD;}};
+// (a special kill opens it when it is done with, sk_feel.js: nothing is added to that)
+const goesOn=(ex,f)=>{if(FEEL.flow&&mine(f)&&ex.openFor===f&&ex.openAt!=null){S.slowT=Math.min(S.slowT,.18);if(!(ex.plan&&ex.plan.feel))ex.openAt+=LEAD;}};
 {const c=considerFlow;considerFlow=function(ex,f){const r=c.apply(this,arguments);if(ex.openSource==='flow'){goesOn(ex,f);if(mine(f)&&ex.openAt!=null)FEEL.stat.links++;}return r;};}
 {const c=considerOpening;considerOpening=function(ex,f,opp,src){const was=ex.openAt,r=c.apply(this,arguments);if(ex.openAt!=null&&ex.openAt!==was&&(src==='broken'||FEEL.next))goesOn(ex,f);return r;};}
 // (what he picked ahead is what he does: any of the four blows can follow, where the card for the moment offers three of them; not
@@ -96,7 +98,7 @@ const goesOn=(ex,f)=>{if(FEEL.flow&&mine(f)&&ex.openFor===f&&ex.openAt!=null){S.
     if(openValid(o,k)){resolveOpening(k);$('opening').hidden=true;$('banner').hidden=false;FEEL.stat.queued++;}else{o.feelPick=null;FEEL.stat.held++;}}
   return r;};}
 V11.exchangeEnd.push(()=>{FEEL.next=null;});
-V11.duelStart.push(()=>{FEEL.next=null;FEEL.stat={links:0,queued:0,cards:0,held:0,kills:0};});
+V11.duelStart.push(()=>{FEEL.next=null;});
 // the row: while a blow of his is on its way, and after it lands only if something follows
 const NEXT=[['slash','Slash'],['overhead','Overhead'],['thrust','Thrust'],['sweep','Sweep']];
 let row=null;
@@ -121,74 +123,12 @@ function rowSpots(){spots=nextOn()?{at:performance.now(),L:[...row.querySelector
 // (keys 1 to 4, as they pick the blows on his turn)
 document.addEventListener('keydown',e=>{if(typingIn(e.target)||e.ctrlKey||e.metaKey||e.altKey||!nextOn())return;const n=+e.key;if(n>=1&&n<=4)pickNext(['slash','overhead','thrust','sweep'][n-1]);});
 
-// ---------- 4. nothing twice running ----------
-// A flourish waits for two other blows before it comes again, and one spin counts as another (the Moonwheel, the reap, the
-// whirlwind); a blow's plain variant never comes twice running where it has another. The motion's memory is each fighter's own.
-const GAP=2,famOf=T=>T&&T.flair?(T.flair==='whirl'?'spin':T.flair):null;
-const heldBack=(A,fam)=>FEEL.fresh&&!!fam&&(A._feelBlows||[]).slice(-GAP).includes(fam);
-{const f0=flourish;flourish=function(A,D,kind,c){const r=f0.apply(this,arguments);return r&&heldBack(A,famOf(r))?null:r;};}
-{const p=planAttack;planAttack=function(A,D,kind,res){const r=p.apply(this,arguments);if(!S.warming){const L=A._feelBlows||(A._feelBlows=[]);L.push(famOf(res&&res.tech)||'plain');if(L.length>6)L.shift();}return r;};}
-{const v0=variantWeight;variantWeight=function(A,kind,v,last){return FEEL.fresh&&last&&last.kind===kind&&last.key===v.key?0:v0.apply(this,arguments);};}
-V11.duelStart.push(()=>{for(const f of S.F)if(f)f._feelBlows=null;});
-
-// ---------- the page ----------
-// (its headings and its line of counts have names of their own: the Phaser view puts its rows ahead of the panel's first .fw-h)
-// the row's look, and the test's switches at the head of the Options panel (its button says Test here); New / Old beside it turns
-// all four at once
-const css=`
-#feelNext{position:absolute;z-index:5;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));align-items:stretch;
-  background:rgba(12,9,16,.86);border:1px solid rgba(226,182,90,.5);border-radius:2px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-#feelNext[hidden]{display:none}
-#feelNext span{align-self:center;padding:0 8px 0 10px;font:700 11px/1 "Barlow Semi Condensed","Arial Narrow",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#b9ae94}
-#feelNext button{appearance:none;margin:0;min-height:52px;padding:0 2px;background:none;border:0;border-left:1px solid rgba(226,182,90,.22);border-radius:0;color:#f3ead6;font:700 15px/1 "Barlow Semi Condensed","Arial Narrow",sans-serif;cursor:pointer}
-#feelNext button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(233,196,110,.34),rgba(233,196,110,.12));color:#ffe9b0;box-shadow:inset 0 -2px 0 #e2b65a}
-#feelReel{position:absolute;z-index:6;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr auto auto auto;align-items:stretch;background:rgba(12,9,16,.9);border:1px solid rgba(226,182,90,.5);border-radius:2px;touch-action:manipulation}
-#feelReel[hidden]{display:none}
-#feelReel span{align-self:center;padding:0 10px;font:700 15px/1.15 "Barlow Semi Condensed","Arial Narrow",sans-serif;color:#f3ead6}
-#feelReel small{display:block;font-weight:600;font-size:12px;color:#b9ae94}
-#feelReel button{appearance:none;margin:0;min-width:66px;min-height:52px;padding:0 10px;background:none;border:0;border-left:1px solid rgba(226,182,90,.22);color:#ffe9b0;font:700 15px/1 "Barlow Semi Condensed","Arial Narrow",sans-serif;cursor:pointer}
-body.feel-reel #commands,body.feel-reel #feelNext{visibility:hidden}
-.feel-k{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.feel-h{margin:12px 0 6px;font:700 11px/1 "Barlow Semi Condensed","Arial Narrow",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#8f866f}
-#feelBtn{left:calc(max(10px,env(safe-area-inset-left,0px)) + 66px)}
-#feelBtn[aria-pressed="true"]{background:#e2b65a;color:#17130c}
-`;
-document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
-const PARTS=[['cam','Closer camera','In on the two fighting, wide on your turn (upright phone)'],['flash','Clear impacts','The burst goes behind the man you hit'],
-  ['flow','Flow without the stop','Chips that play through, and a Next row to pick ahead'],['fresh','Nothing twice running','A flourish waits for two other blows'],
-  ['moves','Every blow its versions','Three or four ways for each flourish, and for blows that had one'],['kills','Special kills','By the Flow, a wall, a table, a turned back, your stance, or the last man standing']];
-const FIGHTS=[['kitchen','The Kitchen','Orrin, Hesk and Odile'],['dining','The Dining Room','Brask, Iyla and a waiter'],['vargo','Lamplight Street','Qadir, one on one'],['field','The Field','Three field hands: short, good for Flow'],
-  ['deep','The Deep Station','Ixet and two goblins'],[2,'Goblin pack','A runt, a skulker and a brute, in the street']];
-let sec=null,btn=null,at='kitchen',skip=false,booted=false;
-function fill(){if(sec){sec.querySelectorAll('input[data-fl]').forEach(c=>{c.checked=FEEL[c.dataset.fl];});sec.querySelectorAll('button[data-ff]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ff===String(at))));
-    const s=FEEL.stat,e=sec.querySelector('[data-fs]');e.textContent=`This fight: ${s.links} Flow link${s.links===1?'':'s'}, ${s.queued} blow${s.queued===1?'':'s'} picked ahead, ${s.kills||0} special kill${s.kills===1?'':'s'}, ${s.cards} full card${s.cards===1?'':'s'}.`;}
-  if(btn){const all=KEYS.every(k=>FEEL[k]),none=KEYS.every(k=>!FEEL[k]);btn.textContent=all?'New':none?'Old':'Mixed';btn.setAttribute('aria-pressed',String(all));btn.setAttribute('aria-label',all?'All six changes on. Tap to play as the game is now':'Tap to turn all six changes on');}}
-function apply(){flowSync();if(!FEEL.flow)FEEL.next=null;if(!FEEL.cam)yS=null;keep();fill();paintRow();}
-function start(k){if(FEEL.reelOff)FEEL.reelOff(true);at=k;if(typeof k==='number'){flowStart(k);return;}
-  if(S.story)storyQuit();storyMenu(false);S.auto=false;skip=true;storyGo(k);fill();}
-FEEL.start=start;FEEL.again=()=>start(at);FEEL.apply=apply;
-// (a test page keeps no night: its fights are started the way a chapter is picked, and Continue would point into one)
-if(typeof saveWrite==='function')saveWrite=function(){return false;};
-function build(){if(sec||!FLOW.panel||!FLOW.btn)return;
-  FLOW.btn.textContent='Test';FLOW.btn.setAttribute('aria-label','Test options');
-  btn=Object.assign(document.createElement('button'),{type:'button',id:'feelBtn',className:'fw-btn'});FLOW.btn.after(btn);
-  btn.addEventListener('click',()=>{ensureAudio();const to=!KEYS.every(k=>FEEL[k]);for(const k of KEYS)FEEL[k]=to;apply();});
-  const host=FLOW.panel.querySelector('.fw-in');sec=document.createElement('div');
-  sec.innerHTML='<p class="fw-k">Fight feel test</p><p class="fw-t">Six changes to try. Switch one off to feel the game as it is now.</p><div class="fw-parts">'+
-    PARTS.map(([k,n,d])=>`<label class="fw-part"><input type="checkbox" data-fl="${k}"><span><b>${n}</b><small>${d}</small></span></label>`).join('')+'</div><button type="button" class="fw-go" data-fc style="width:100%;margin-top:8px">Back to the fight</button><p class="feel-h">Watch</p><div class="feel-k"><button type="button" class="fw-go" data-fk="kills">All '+Object.keys(FEEL.KILLS).length+' special kills</button><button type="button" class="fw-go" data-fk="moves">All '+FEEL.items.ver().length+' versions</button></div><p class="feel-h">Special kills</p><div class="fw-ros feel-k">'+
-    FEEL.items.kill().map(q=>`<button type="button" data-fk="${q.kill}"><b>${q.t}</b><small>${q.s}</small></button>`).join('')+'</div><p class="feel-h">Blows</p><div class="fw-ros feel-k">'+
-    Object.entries(FEEL.VERS).filter(([k,V])=>V.n).map(([k,V])=>`<button type="button" data-fk="${k}"><b>${V.n}</b><small>${V.L.length} versions</small></button>`).join('')+'</div><p class="feel-h">Fight</p><div class="fw-ros">'+
-    FIGHTS.map(([k,n,d])=>`<button type="button" data-ff="${k}"><b>${n}</b><small>${d}</small></button>`).join('')+'</div><p class="fw-t" data-fs style="margin-top:10px"></p>';
-  host.insertBefore(sec,host.firstChild);
-  sec.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.fl;if(!k)return;e.stopPropagation();FEEL[k]=!!e.target.checked;apply();});
-  sec.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-fc]')){e.stopPropagation();if(FEEL.reelOff)FEEL.reelOff();flowPanel(false);return;}
-    const w=e.target.closest&&e.target.closest('button[data-fk]');if(w){e.stopPropagation();ensureAudio();flowPanel(false);FEEL.watch(w.dataset.fk);return;}
-    const b=e.target.closest&&e.target.closest('button[data-ff]');if(!b)return;e.stopPropagation();ensureAudio();const f=FIGHTS.find(x=>String(x[0])===b.dataset.ff);flowPanel(false);start(f[0]);});
-  {const pf=flowPanelFill;flowPanelFill=function(){pf.apply(this,arguments);fill();};}
-  fill();}
-V11UI.tick.push(()=>{const now=performance.now();if(FEEL.flash&&!S.paused)ageFlashes(now);FEEL.vw=cam.viewW;
-  build();buildRow();paintRow();
-  // the page opens on its fight, once the title is up to put away
-  if(!booted&&typeof ST_UI!=='undefined'&&ST_UI.menu&&!ST_UI.menu.hidden){booted=true;start(at);}
-  if(skip&&S.story){if(S.story.step==='fight')skip=false;else if(S.cut&&S.cut.skip)cutSkip();}});
-})();
+// (the chain is loose for the kills made with it, and locks again where one of them ends on the point)
+{const wr=whipRigid;whipRigid=function(f){const ex=S.game&&S.game.ex,P=ex&&ex.A===f&&ex.plan;return P&&P.rigidFrom!=null?S.t-ex.t0>=P.rigidFrom:wr.apply(this,arguments);};}
+// the switches as the Options panel has them, put into play
+FEEL.apply=()=>{flowSync();if(!FEEL.flow)FEEL.next=null;if(!FEEL.cam)yS=null;paintRow();};
+FEEL.sync=()=>{FEEL.cam=flowIs('cam');FEEL.flow=flowIs('link');FEEL.flash=FLOW.on;FEEL.apply();};
+FEEL.sync();
+V11UI.tick.push(()=>{if(FEEL.flash&&!S.paused)ageFlashes(performance.now());FEEL.vw=cam.viewW;if(FEEL.flow)buildRow();paintRow();});
+});
+// ===== FEEL UI END =====

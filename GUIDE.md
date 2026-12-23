@@ -19,7 +19,7 @@ https://github.com/bfunkmcgee/Ilyas (since V63): work in a clone of it.
 | `python3 build.py` | builds the page and everything the checks load | 1 s |
 | `python3 build.py --qa` | the same into uiwork/qa_*.html, for screenshots while checks run on test_page.html | 1 s |
 | `python3 check.py` | build, then the static check: ESLint over the assembled script, the two dice rules (no Math.random in a UI file, none in a game file), CSS braces. Messages name the source file and line | 6 s |
-| `python3 test.py` | quick tier: the static check and the fourteen game-logic suites (the dice with them since V122) | 2.5 min |
+| `python3 test.py` | quick tier: the static check and the fifteen game-logic suites (the dice with them since V122, the feel of a fight since V124) | 2.5 min |
 | `python3 test.py affected` | the static check, then the suites that cover what changed since the last full pass (game rules: everything; drawing or page: the page suites it touches) | varies |
 | `python3 test.py github` | (since Nov 8) pushes the working tree, as it is, as a candidate to the branch try/candidate (nothing is committed here: a commit of its own, HEAD and the index untouched); GitHub's checks run every suite but the timing checks on it (below). `--wait` waits for that run and takes its passes. Push before every publish | seconds (12 to 18 min there) |
 | `python3 test.py full` | every suite whose last pass no longer stands (since V99: what a pass rests on, below), two at a time, then the timing checks alone if theirs does not stand either. First it takes the passes GitHub made on the last candidate where they rest on what is here (since Nov 8), waiting for that run while it goes on and the working tree is still the candidate's (documents aside); `--here` runs it all here; `--all` every suite, here. Run before every publish | 1 min after GitHub's run; 0 to 17 min here (17 when the page changed) |
@@ -37,7 +37,7 @@ what each held (test_out/passes.json), along with what it rests on without readi
 the machine's node, Chromium and Playwright. Scripts, styles and pages are compared by tools/canon.js, which leaves out comments and
 spacing (keeping where a line break can end a statement). A suite runs again when any of that differs, when it last failed, or when
 its kept output no longer meets the verdict; `live` always runs. So: a change to the game runs the suites that read it (the
-thirteen logic suites read only the rules' modules, so a change to the drawing, a scene or the page leaves them standing; the page
+logic suites read only the rules' modules, so a change to the drawing, a scene or the page leaves them standing; the page
 suites, anything the page is built from); a voice or sound file, the suites that load it (soundpage); a suite's own file, that suite;
 a document, a comment, the spacing, the build's own code where the page comes out the same, or a tool no suite uses, nothing; a run
 cut short or failed carries on with what had not passed. The look review rests on the page, the song and its own files: the page or
@@ -68,7 +68,8 @@ Live sources (the only files to edit for the game):
 - Game (no DOM; node loads it through sk_src.js): sk_core.js, sk_rules.js, sk_anim.js, sk_brawl.js, sk_fin.js, sk_team.js, sk_env.js, sk_phase.js,
   sk_arc.js, then the features' game parts: crew chain insure style secret lobby breach office finale ctxmoves cast arms guns story
   beast elf (hud and light have UI parts only) react room rise stances spells stnmotion, the styles (styles, wire, order), then Act I's
-  (explore, the pit scenes, short), then the saves and the levels (save, growth).
+  (explore, the pit scenes, short), then the saves and the levels (save, growth), and last the feel of
+  a fight (feel).
 - UI: sk_envui.js, sk_phaseui.js, sk_arcui.js, the features' UI parts (crewui ... figui lookui castui sceneui armsui gunsui storyui
   beastui elfui hudui lightui reactui roomui stancesui spellsui stylesui orderui ... sfxui, in FEAT order), then sk_ui.js last (its frame loop starts
   the game).
@@ -1990,6 +1991,32 @@ optionspage passing in its Chromium, lookpage failing there on the fall as since
 and bootpage before it went up. Not seen: the page in the artifact's own viewer, a screen reader's reading of the dialog, a
 phone. The review's other fourteen suggestions are not started (the fall's ending, which differs between machines, is its
 second).
+
+**The feel of a fight (V124).** Asked for after an analysis of the fighting (Dec 21 and 22), a step at a time: "do the camera, flash,
+uninterrupted Flow and no-repeat rule", "Do special kills next", "Unlock what exists and add two person kills". Each was tried on a page
+of its own (spike/feel), and then moved in. The game's part is sk_feel.js (`FEEL`; it loads after every other game file), what is
+seen sk_feelui.js and sk_css_feel.css.
+- No flourish twice running (`FEEL.fresh`): one waits for two other blows, and a Moonwheel, a reap and a Whirlwind count as one kind (a
+  Whirlwind itself is never held back, it takes two men). Held back, the blow is the plain one, without the flourish's numbers: a
+  change to the rules, made by wrapping `flourish`. A plain variant never comes twice running where it has another.
+- Every blow its versions (`FEEL.moves`): `variantOK` lets only the plain blows into `ATTACK.variant`, so half of Ilyas's blows had
+  one shape each. `VERS` gives each technique a list by its key (58 versions of 17 blows). A version takes one of the game's
+  variants, where one suits it, and lays changes over the plan's keys (`layer`), and the blow lands inside its plan's moment. The
+  one longest unseen comes next. A body off the floor (`lift` over 2) has its legs tucked by the game, so a version in the air has to
+  differ above the waist.
+- The special kills (`FEEL.kills`, `KILLS`, 22): a killing blow of his acted out by both men, handed over by `planAttack` in place of the
+  usual plan once the hit, the damage and the dice are settled. The chain, a turned back, a wall, a table and Close give theirs at
+  any count (`ctx`); then the Flow count does (x2, x3, x5; the last man standing counts as x3). The game's own kill stays where two go
+  down in one blow, for a throw, a kick or a bolt, across a table, and where a scene has taken the finisher away (`fin:null`). New
+  for the rules: where the two end up, and that a man kicked into a table or a chair breaks it.
+- What all three remember is the fight's own, emptied as it starts, and each kill's leaning is drawn from the fight's seed beside its
+  dice: the same seed and the same commands are the same fight still (the dice suite).
+- The camera (`FEEL.cam`), the burst behind the man struck (`FEEL.flash`) and Flow as chips with the next blow picked ahead
+  (`FEEL.flow`) are on where Flow's parts are (`FLOW.on`): the published page, and not test_page.html. The camera and Flow have a row
+  each in the Options panel (`FLOW.cam`, `FLOW.link`). The burst's place in the draw list goes by the man it is on (`behindOf`).
+- With all six off a fight is V123's to the step (five stages compared with V123's build).
+Suites: `feel` (sk_feel_test.js, logic) and `feelpage` (sk_feel_page.js, a phone). `python3 spike/feel/build_feel.py` makes the watch page:
+the published page with a switch for each part and a list that shows any kill or version by itself.
 
 ## Rules
 1. **The drawing never changes the game.** render() and everything it calls may not change anything the game or the page reads. Work

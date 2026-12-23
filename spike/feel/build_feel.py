@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The fight feel test: the built game with feel.js, kills.js, moves.js and watch.js handed to its loader as one more part, after all the others. Not part of the
-game's build.
+"""The fight feel test: the built game with panel.js and watch.js handed to its loader as one more part, after all the others. Not part of
+the game's build (what it tries is, since V124: sk_feel.js, sk_feelui.js).
 
     python3 build.py                     (the game, as always)
     python3 spike/feel/build_feel.py     spike/feel/out/feel-test.html, and out/index.html wrapped for publishing
@@ -19,7 +19,7 @@ ABOUT = ('A playable test fight for the Ilyas RPG, a turn-based melee game with 
 
 def main():
     page = open(os.path.join(ROOT, 'ragdoll-skirmish-lab.html'), encoding='utf-8').read()
-    part = '\n'.join(open(os.path.join(HERE, n), encoding='utf-8').read() for n in ('feel.js', 'kills.js', 'moves.js', 'watch.js'))
+    part = '\n'.join(open(os.path.join(HERE, n), encoding='utf-8').read() for n in ('panel.js', 'watch.js'))
     if '</script' in part:
         sys.exit('one of the parts holds a closing script tag: it cannot go in the page as it is')
     if page.count(END) != 1:

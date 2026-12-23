@@ -68,9 +68,10 @@ cp.execFileSync('python3',[path.join(__dirname,'tools','flow_test.py'),TEST,path
   r=await p.evaluate(()=>{const o=toPrompt('fol');if(!o)return null;step(3);const op=S.opening,el=document.getElementById('opening');const out={...o,q:el.classList.contains('flowq'),scale:openScale(op),marked:[...document.querySelectorAll('#opBtns button.flow-pick')].map(x=>x.dataset.c)};
     const K=op.f;let n=0;while(S.opening===op&&n<400){step(1);n++;}return{...out,n,secs:+(n*.0167).toFixed(2),did:op.flowPick==='hold'?'hold':K.lastAct};});
   expect('a routine opening is the same row of chips, and let go he takes his own pick in about a second',!!r&&r.q&&FLOWR.includes(r.src)&&r.marked.length===1&&r.marked[0]===r.pick&&r.secs<1.3&&r.did===r.pick,JSON.stringify(r));
-  r=await p.evaluate(()=>{const o=toPrompt('big');if(!o)return null;step(3);const op=S.opening,el=document.getElementById('opening');
+  // (since V124 a link and a man Broken are chips too, by a switch of their own, checked in sk_feel_page.js: off for this and what follows)
+  r=await p.evaluate(()=>{FLOW.link=false;flowApply();const o=toPrompt('big');if(!o)return null;step(3);const op=S.opening,el=document.getElementById('opening');
     return{...o,q:el.classList.contains('flowq'),scale:openScale(op),reason:getComputedStyle(document.getElementById('opReason')).display,tq:getComputedStyle(document.querySelector('#opBtns button .tq')).display};});
-  expect('a man Broken, a Flow link or a hold keeps the full card and the slow time',!!r&&!r.q&&!FLOWR.includes(r.src)&&r.src!=='react'&&r.scale===.08&&r.dur>=2.6&&r.reason!=='none'&&r.tq!=='none',JSON.stringify(r));
+  expect('with that switch off a man Broken, a Flow link or a hold keeps the full card and the slow time',!!r&&!r.q&&!FLOWR.includes(r.src)&&r.src!=='react'&&r.scale===.08&&r.dur>=2.6&&r.reason!=='none'&&r.tq!=='none',JSON.stringify(r));
   await shot(p,'3_big');
   r=await p.evaluate(()=>({...FLOW.stat,wait:+FLOW.stat.wait.toFixed(1)}));
   expect('the panel\'s count has the prompts and the full cards among them',r.n>=4&&r.big>=1&&r.big<r.n&&r.wait>0,JSON.stringify(r));
@@ -89,7 +90,7 @@ cp.execFileSync('python3',[path.join(__dirname,'tools','flow_test.py'),TEST,path
     out.fine=[FigKit.fine];const fn=P.querySelector('input[data-k="fine"]');fn.click();out.fine.push(FigKit.fine);fn.click();out.fine.push(FigKit.fine);
     P.querySelector('button[data-a="close"]').click();out.hud=meas();
     const o=toPrompt('ans0');out.ans=o&&+o.dur.toFixed(2);out.q=document.getElementById('opening').classList.contains('flowq');return out;});
-  expect('the Test panel pauses the fight and has the six parts and the three fights',r.open&&r.paused&&r.parts===6&&r.ros===3&&/prompt/.test(r.stat)&&r.closed&&r.unpaused,JSON.stringify(r));
+  expect('the Test panel pauses the fight and has the eight parts and the three fights',r.open&&r.paused&&r.parts===8&&r.ros===3&&/prompt/.test(r.stat)&&r.closed&&r.unpaused,JSON.stringify(r));
   expect('the finer figures are on in the test, and their switch turns them off and on again',r.fine&&r.fine[0]===true&&r.fine[1]===false&&r.fine[2]===true,JSON.stringify(r.fine));
   expect('a part switched off is the game as it is: the dock and the top bar their old size, the answer the full card and its old length, the motion as it was',r.ds==='follow labels'&&!r.build&&r.hud[0]===old[0]&&r.hud[0]>r.on[0]+10&&r.hud[1]>r.on[1]+80&&r.ans>=2.2&&!r.q,JSON.stringify({ds:r.ds,on:r.on,hud:r.hud,old,ans:r.ans,q:r.q}));
   for(const [i,want] of [[1,/^Ilyas,Qadir,Brask,Iyla$/],[2,/^Ilyas,Goblin A,Goblin B,Goblin C$/]]){

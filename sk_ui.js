@@ -1146,7 +1146,7 @@ S.hooks.fin=(ex,i)=>{if(!ex||!ex.li)return;const d=document.createElement('div')
 S.hooks.stuck=(ex,i)=>{if(!ex||!ex.li)return;const d=document.createElement('div');d.className='lg-perf lg-hurt';d.textContent=`the ${WEAPONS[i.key].name.toLowerCase()} is stuck in ${i.D.name}: a turn to pull it free`;ex.li.appendChild(d);};
 const FIN_TXT={behead:i=>S.gore==='off'?'a crushing blow to the neck':'the head comes off',execution:i=>S.gore==='off'?'finished on the ground':'the head comes off',cutdown:i=>'cut down where they stood',
   runthrough:i=>'the blade goes clean through',impale:i=>'lifted on the point',heartstab:i=>'the blade goes in to the hilt',cleave:i=>'the blade bites deep and drops them to their knees',
-  throatcut:i=>'hands to the throat, then down',knockout:i=>'out cold before they hit the floor',pin:i=>'the point goes through into the ground'};
+  throatcut:i=>'hands to the throat, then down',knockout:i=>'out cold before they hit the floor',pin:i=>'the point goes through into the ground',feel:i=>i.F.say};
 const FIN_LINE={behead:n=>S.gore==='off'?`Struck down by ${n}`:`Beheaded by ${n}`,execution:n=>S.gore==='off'?`Finished on the ground by ${n}`:`Executed by ${n}`,cutdown:n=>`Cut down by ${n}`,
   runthrough:n=>`Run through by ${n}`,impale:n=>`Impaled on ${n}'s spear`,heartstab:n=>`Stabbed by ${n}`,cleave:n=>`Cleaved by ${n}`,throatcut:n=>S.gore==='off'?`Struck down by ${n}`:`Throat cut by ${n}`,
   knockout:n=>`Knocked out by ${n}`,pin:n=>`Pinned to the ground by ${n}`};

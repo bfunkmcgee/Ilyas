@@ -1,8 +1,8 @@
-// ===== THE FIGHT FEEL TEST, part 7: watching them (Dec 22; spike/feel/README.md). Not part of the game's build. =====
+// ===== THE FIGHT FEEL TEST: watching them (Dec 22; spike/feel/README.md). Not part of the game's build. =====
 // Any special kill, or every version of a blow, one after another: a man (or two) set down where it needs him, and the blow asked for.
 (function(){
 'use strict';
-const FEEL=window.FEEL,KILLS=FEEL.KILLS,VERS=FEEL.VERS;
+const KILLS=FEEL.KILLS,VERS=FEEL.VERS;
 const REEL={L:[],i:0,at:0,on:false,step:0,auto:false,shown:0,man:null,held:null};
 const MEN=[{name:'Orrin',seed:7201,weapon:'sword',skill:3,temper:'plain'},{name:'Hesk',seed:7233,weapon:'sword',skill:3,temper:'plain'},{name:'Odile',seed:7261,weapon:'dagger',skill:3,temper:'plain'},{seed:8133,weapon:'boneclub',skill:2,temper:'plain',beast:'goblin'},{seed:8101,weapon:'shiv',skill:2,temper:'plain',beast:'goblin'},{seed:6100,weapon:'glaive',skill:3,temper:'plain',beast:'lizard'}];
 const WHEN={wall:'A wall behind him',table:'A table behind him',back:'His back to you',unbound:'Unbound',close:'Close'},FLOWN=[0,2,3,5];
