@@ -9,15 +9,16 @@ in vec3 position,normal,color;in vec2 uv,idem;uniform mat4 modelViewMatrix,proje
 out vec3 vN,vC;out vec2 vU;flat out vec2 vI;out float vZ;
 void main(){vN=normalMatrix*normal;vC=color;vU=uv;vI=idem;vec4 p=modelViewMatrix*vec4(position,1.);vZ=p.z;gl_Position=projectionMatrix*p;}`;
 const FS = `precision highp float;precision highp int;
-in vec3 vN,vC;in vec2 vU;flat in vec2 vI;in float vZ;uniform sampler2D map;uniform float useMap,backId,zAt;uniform vec3 backCol;
+in vec3 vN,vC;in vec2 vU;flat in vec2 vI;in float vZ;uniform sampler2D map;uniform float useMap,backId,zAt,bare;uniform vec3 backCol,bareCol;
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
 void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y;
  if(useMap>.5)c=texture(map,vU).rgb;
+ if(bare>.01&&vU.y>bare){c=bareCol;id=19.;}
  if(id>14.5&&id<16.5&&(vU.x>3.5&&vU.x<4.5||vU.x>5.2&&vU.x<6.0))c=vec3(.863,.682,.329);
  if(id>23.5&&id<24.5&&vU.y<0.)discard;
  if(!gl_FrontFacing){n=-n;if(backId>.5){id=backId;c=backCol;}}
  o0=vec4(c,em>.5?.55:1.);o1=vec4(n.xy*.5+.5,id/63.,clamp((vZ-zAt)/150.+.5,0.,1.));}`;
-export function mat(o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { map: { value: o.map || null }, useMap: { value: o.map ? 1 : 0 }, backId: { value: o.back || 0 }, backCol: { value: new THREE.Vector3(...(o.backCol || [0, 0, 0])) }, zAt: { value: 0 } } }); }
+export function mat(o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { map: { value: o.map || null }, useMap: { value: o.map ? 1 : 0 }, backId: { value: o.back || 0 }, backCol: { value: new THREE.Vector3(...(o.backCol || [0, 0, 0])) }, zAt: { value: 0 }, bare: { value: o.bare || 0 }, bareCol: { value: new THREE.Vector3(...(o.bareCol || [0, 0, 0])) } } }); }
 const PV = `precision highp float;in vec3 position;out vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`;
 const PF = `precision highp float;in vec2 u;out vec4 o;uniform sampler2D A,B;uniform vec2 px;uniform float unit,rimK,inkOn;uniform vec3 key;uniform vec2 dir;uniform vec3 L;
 const vec3 VIOLET=vec3(.170,.128,.262);

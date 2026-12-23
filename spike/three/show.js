@@ -2,15 +2,16 @@
 // there and back, a slow turn on the spot, his guard and a cut; and the Kitchen's own fight, played with either. Not part of the game.
 import { cl, ease, TAU } from './shape.js';
 /* global S, STAGES, stageIx, hero, KaelLook, V11, V11UI, V11FX, wait, goTo, camTo, letter, standEasy, stowBlade, easyBody, easyArm, storyGo, pickTechnique, resolveForced, planAttack, prjX, prjY, cam, camTop, cv, camNarrow */
-const T3 = window.THREED, VW = { view: 'both', scene: null, who: 'Orrin' }, GAP = 128, Z = 112, X0 = 284, X1 = 366;
+const T3 = window.THREED, VW = { view: 'both', scene: null, who: 'Hesk' }, GAP = 128, Z = 112, X0 = 284, X1 = 366;
 let HC = null, twin = null, prox = null, act = null;   // the pose the 3D one was last drawn in, and the man who shows it painted
 const spin = { on: false, t0: 0, dur: 1 };
 const spinAt = () => { if (!spin.on) return 0; const u = cl((S.t - spin.t0) / spin.dur, 0, 1); return TAU * (u - Math.sin(TAU * u) * .07); };
 // his feet under a slow turn: each stays where it is until he has gone past it, then steps round
 const pivot = th => { if (!th) return null; const s = 1.15, end = ease(Math.min(th, TAU - th) / .5); return [0, 1].map(i => { const off = i * s / 2 + .1, q = (th + off) / s, n = Math.floor(q), f = cl((q - n - .5) / .5, 0, 1), af = s * (n + ease(f)) - off + s * .28; return { d: (af - th) * end, lift: Math.sin(f * Math.PI) * 4.5 * end }; }); };
+const CAST = { Orrin: { name: 'Orrin', seed: 7201, weapon: 'sword', skill: 3, temper: 'plain' }, Hesk: { name: 'Hesk', seed: 7233, weapon: 'sword', skill: 3, temper: 'plain' }, Odile: { name: 'Odile', seed: 7261, weapon: 'dagger', skill: 3, temper: 'plain' } }, WHO = ['Ilyas', 'Orrin', 'Hesk', 'Odile'];
 // (the one shown is S.F's first man for Ilyas; for Orrin it is an enemy, and Ilyas waits out of sight)
 STAGES.push({ key: 'three', num: '', title: '', sub: '', arena: 'restaurant', room: 'kitchen', table: true, next: null, cardDur: 0, spawn: [[X0, Z], [X0 - GAP, Z, 1], [900, 40, 1], [900, 60, 1]],
-  foes: [{ name: 'Orrin', seed: 7201, weapon: 'sword', skill: 3, temper: 'plain' }, { name: 'Hesk', seed: 7233, weapon: 'sword', skill: 1, temper: 'plain' }, { name: 'Odile', seed: 7261, weapon: 'dagger', skill: 1, temper: 'plain' }],
+  get foes() { const w = VW.who; return [CAST[w] || CAST.Orrin, w === 'Hesk' ? CAST.Orrin : CAST.Hesk, w === 'Odile' ? CAST.Orrin : CAST.Odile]; },
   setup() { const K = hero(), O = S.F[1], A = S.F[2], D = S.F[3], il = VW.who === 'Ilyas'; act = il ? K : O; S.fade = 0; if (il) { stowBlade(K, false); K.coatOff = false; K.scab = null; } else { K.hidden = true; K.station = 900; K.build(); }
     standEasy(act); act.facing = 1; act.station = X0; act.lane = act.dep = act.stepDep = Z; act.build(); S.F = il ? [K, A] : [K, O, A]; D.station = X0 + 300;
     twin = A; A.twin = true; A.name = act.name; A.body = act.body; A.scab = null; A.weaponKey = act.weaponKey; prox = Object.create(act); prox._coat = null; prox._turn = null; this.air = D; HC = null; spin.on = false; },
@@ -46,7 +47,7 @@ V11.step.push(() => { if (!twin || !S.F.includes(twin)) return; const K = act; t
 if (typeof saveWrite === 'function') saveWrite = function () { return false; };   // eslint-disable-line no-global-assign, no-undef
 const css = document.createElement('style'); css.textContent = `
 #t3{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 62px);z-index:2147483000;display:flex;gap:6px;font:600 13px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-#t3 button{appearance:none;-webkit-appearance:none;border:1px solid rgba(201,176,128,.55);background:rgba(12,10,12,.84);color:#eadfc6;border-radius:9px;min-width:56px;min-height:44px;padding:0 9px;font:inherit;cursor:pointer}
+#t3 button{appearance:none;-webkit-appearance:none;border:1px solid rgba(201,176,128,.55);background:rgba(12,10,12,.84);color:#eadfc6;border-radius:9px;min-width:56px;min-height:44px;padding:0 9px;font:inherit;white-space:nowrap;cursor:pointer}
 #t3 button[aria-pressed=true]{background:#d8b566;color:#17130c;border-color:#d8b566}#t3 button:focus-visible{outline:2px solid #fff;outline-offset:2px}#t3 hr{width:0;margin:6px 3px;border:0;border-left:1px solid rgba(201,176,128,.4)}#t3 button[hidden]{display:none}
 .t3n{position:fixed;z-index:2147482999;transform:translate(-50%,0);font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#f3ead6;background:rgba(8,7,10,.72);border-radius:7px;padding:6px 10px;pointer-events:none;white-space:nowrap}
 #t3w{left:50%;top:max(14%,calc(env(safe-area-inset-top,0px) + 122px));color:#e9c46e}
@@ -55,9 +56,9 @@ body:not(.t3show) #t3{top:calc(env(safe-area-inset-top,0px) + 134px)}
 body.t3show #storySkip,body.t3show .storySkip{display:none!important}`; document.head.appendChild(css);
 const el = (t, p) => Object.assign(document.createElement(t), p), bar = el('div', { id: 't3' }), B = {}, tag = { today: el('div', { className: 't3n', textContent: 'Today' }), d3: el('div', { className: 't3n', textContent: '3D' }), word: el('div', { className: 't3n', id: 't3w' }) };
 const btn = (k, t, fn) => { const b = B[k] = el('button', { type: 'button', textContent: t }); b.addEventListener('click', fn); bar.appendChild(b); };
-btn('today', 'Today', () => view('today')); btn('both', 'Both', () => view('both')); btn('3d', '3D', () => view('3d')); bar.appendChild(el('hr')); btn('who', 'Ilyas', () => { VW.who = VW.who === 'Ilyas' ? 'Orrin' : 'Ilyas'; go('show'); }); btn('fight', 'Fight', () => go(VW.scene === 'fight' ? 'show' : 'fight'));
+btn('today', 'Today', () => view('today')); btn('both', 'Both', () => view('both')); btn('3d', '3D', () => view('3d')); bar.appendChild(el('hr')); btn('who', 'Hesk', () => { VW.who = WHO[(WHO.indexOf(VW.who) + 1) % WHO.length]; go('show'); }); btn('fight', 'Fight', () => go(VW.scene === 'fight' ? 'show' : 'fight'));
 function view(v) { VW.view = v; if (VW.scene === 'fight') T3.on = v !== 'today'; else shot(2.4); paint(); }
-function paint() { const F = VW.scene === 'fight'; B.both.hidden = B.who.hidden = F; B.who.textContent = VW.who === 'Ilyas' ? 'Orrin' : 'Ilyas'; B.who.setAttribute('aria-label', 'Show ' + B.who.textContent + ' instead'); for (const k of ['today', 'both', '3d']) B[k].setAttribute('aria-pressed', String(F ? (k === '3d' ? T3.on : k === 'today' && !T3.on) : VW.view === k)); B.fight.textContent = F ? 'Moves' : 'Fight'; document.body.classList.toggle('t3show', !F); }
+function paint() { const F = VW.scene === 'fight'; B.both.hidden = B.who.hidden = F; B.who.textContent = VW.who + ' \u203a'; B.who.setAttribute('aria-label', 'Showing ' + VW.who + '. Show ' + WHO[(WHO.indexOf(VW.who) + 1) % WHO.length]); for (const k of ['today', 'both', '3d']) B[k].setAttribute('aria-pressed', String(F ? (k === '3d' ? T3.on : k === 'today' && !T3.on) : VW.view === k)); B.fight.textContent = F ? 'Moves' : 'Fight'; document.body.classList.toggle('t3show', !F); }
 function go(s) { VW.scene = s; if (s === 'fight') { twin = null; T3.on = VW.view !== 'today'; storyGo('kitchen'); } else { S.auto = false; storyGo('three'); } paint(); }
 T3.go = go; T3.view = view; T3.VW = VW;
 V11UI.tick.push(() => { const on = VW.scene === 'show' && S.story && S.story.key === 'three', r = on && cv.getBoundingClientRect(); for (const k in tag) tag[k].hidden = !on || (k === 'today' ? VW.view === '3d' : k === 'd3' ? VW.view === 'today' : !word); if (!on) return; S.callouts = []; S.popups = []; tag.word.textContent = word;

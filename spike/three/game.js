@@ -1,9 +1,11 @@
-// Into the game: where the game would paint Ilyas, the 3D figure is pictured and laid down in his place.
+// Into the game: where the game would paint one of them, the 3D figure is pictured and laid down in his place.
 import { Figure, Ink, TILT } from './figure.js';
 import { ILYAS } from './ilyas.js';
 import { ORRIN } from './orrin.js';
+import { HESK } from './hesk.js';
+import { ODILE } from './odile.js';
 // who has a 3D figure, by his name in the game
-const CAST3 = { Orrin: ORRIN };
+const CAST3 = { Orrin: ORRIN, Hesk: HESK, Odile: ODILE };
 const PEL = 0, HAF = 4, HAB = 6, TIP = 11;
 const T3 = window.THREED = { on: true, err: null, SS: 2, ms: 0, n: 0, lit: true };
 let ink = null, fig = null, painted = null; const FIGS = new WeakMap(), rgb = s => { const m = /^#(..)(..)(..)/.exec(s || ''); return m ? [1, 2, 3].map(i => parseInt(m[i], 16) / 255) : [1, .81, .53]; };
@@ -13,17 +15,19 @@ function figure(F, K) { if (!ink) ink = new Ink(); let f = FIGS.get(F); if (!f) 
 export function draw(c, F, o, K = ILYAS) {
   const t0 = performance.now(), p = F.p, fa = F.facing, b = F.body, f = fig = figure(F, K), gy = typeof F.gr === 'function' ? F.gr(p[PEL].x) : F.ground ?? Math.max(p[8].y, p[10].y) + 3, m = c.getTransform(), k = Math.hypot(m.a, m.b) || 1;
   const mode = o.arcSt === undefined ? (F.arcSt || null) : o.arcSt, elven = F.weaponKey === 'elven', own = F.weaponKey === K.weapon, armed = !!(F.weaponKey && F.weaponKey !== 'unarmed' && F.weaponKey !== 'fists') && !F.stow && o.bladeOK !== false, rigid = !mode || mode.mode === 'rigid' || mode.mode === 'pulse' || mode.mode === 'lock';
-  const h = p[HAB], a = p[HAF], q = p[TIP], ux = q.x - a.x, uy = q.y - a.y, l2 = ux * ux + uy * uy || 1, s = Math.max(-.2, Math.min(1, ((h.x - a.x) * ux + (h.y - a.y) * uy) / l2)), two = armed && !o.apart && Math.hypot(h.x - a.x - ux * s, h.y - a.y - uy * s) < 4.5;
+  const h = p[HAB], a = p[HAF], q = p[TIP], ux = q.x - a.x, uy = q.y - a.y, l2 = ux * ux + uy * uy || 1, s = Math.max(-.2, Math.min(1, ((h.x - a.x) * ux + (h.y - a.y) * uy) / l2)), two = armed && !o.apart && !Object.prototype.hasOwnProperty.call(F, 'guardArm') && Math.hypot(h.x - a.x - ux * s, h.y - a.y - uy * s) < 4.5;
   const easy = Object.prototype.hasOwnProperty.call(F, 'guardArm') || !!F.openHand;
+  const cleave = !!(K.off && S.cleaver && S.cleaver.state === 'hand' && S.F[S.cleaver.f] === F);
   const lying = p[1].y > p[0].y - Math.abs(p[1].x - p[0].x) * .5;
-  f.pose(p, fa, b, gy, o.yaw || 0, o.headYaw ?? (o.yaw && typeof FigKit !== 'undefined' && FigKit.headYaw && o.spin != null ? FigKit.headYaw(o.yaw) : o.yaw || 0), o, { armed, two, easy, blade: armed && own && rigid, scab: !!F.scab && !F.dead, openR: !armed, openL: !two && (easy || !!F.dead), lying, walking: !!F.cutWalk || Math.abs(F.velX || 0) > 30 });
+  f.pose(p, fa, b, gy, o.yaw || 0, o.headYaw ?? (o.yaw && typeof FigKit !== 'undefined' && FigKit.headYaw && o.spin != null ? FigKit.headYaw(o.yaw) : o.yaw || 0), o, { armed, two, easy, blade: armed && own && rigid, scab: !!F.scab && !F.dead, openR: !armed, openL: !two && (easy || !!F.dead) && !cleave, lying, walking: !!F.cutWalk || Math.abs(F.velX || 0) > 30 });
   // the picture: a square round him, at twice the canvas's pixels
   const half = K.half || 125, side = 2 * half, cy = gy - (p[PEL].y + p[1].y) / 2, box = [f.ax - half, f.ax + half, cy - half, cy + half], unit = Math.min(k * T3.SS, 1900 / side), px = Math.min(2048, Math.ceil(side * unit / 32) * 32), u = px / side; ink.size(px, px);
   const d = o.dir || (o.light ? { x: o.light.x - f.ax, y: o.light.y - p[1].y } : { x: .5, y: -1 }), dl = Math.hypot(d.x, d.y) || 1, face = Math.cos(f.a), D = [d.x / dl * .8 + face * .62, -d.y / dl * .74], n = Math.hypot(...D);
   for (const M of f.mats) M.uniforms.zAt.value = 0;
-  const cv = ink.draw(f.scene, box, u, { key: rgb(o.key || '#ffcf86'), dir: [D[0] / n, D[1] / n], L: (L => { const e = Math.hypot(...L); return L.map(v => v / e); })([D[0] / n * .72, D[1] / n * .62, .42]), k: Math.min(1, o.rimK ?? 1) });
-  const Y = v => gy - v; if (o.afterFarArm) o.afterFarArm(F);
-  c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'medium'; c.drawImage(cv, 0, 0, px, px, box[0], Y(box[3]), side, side); c.restore();
+  const light = { key: rgb(o.key || '#ffcf86'), dir: [D[0] / n, D[1] / n], L: (L => { const e = Math.hypot(...L); return L.map(v => v / e); })([D[0] / n * .72, D[1] / n * .62, .42]), k: Math.min(1, o.rimK ?? 1) }; f.last = { px, u, light }; const cv = ink.draw(f.scene, box, u, light);
+  const Y = v => gy - v; f.gy = gy; f.dep = F.dep; f.at = o.now || 0; f.box = box; f.shown = armed && own && rigid; f.K0 = K; sweep(f, F, o); snap(f, F, cv, px, o);
+  band(c, f, false); if (o.afterFarArm) o.afterFarArm(F);
+  c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'medium'; c.drawImage(cv, 0, 0, px, px, box[0], Y(box[3]), side, side); c.restore(); band(c, f, true);
   // the light of his eyes, spilling a little past them
   c.save(); c.globalCompositeOperation = 'lighter'; for (const e of f.eyes) { if (e.n < .12) continue; const x = e.p[0], y = Y(e.p[1] - TILT * e.p[2]), r = 5.2 * (o.opening ? 1.4 : 1); c.globalAlpha *= 1; const al = Math.min(1, e.n * 1.5) * .5; c.save(); c.globalAlpha *= al; c.drawImage(glow(K), x - r, y - r, 2 * r, 2 * r); c.restore(); } c.restore();
   // a weapon the model does not have (the blade coiled or thrown as a chain, another weapon) is the game's own drawing of it
@@ -32,6 +36,46 @@ export function draw(c, F, o, K = ILYAS) {
   if (K === ILYAS) KaelLook.seen.set(F, { haf: { x: a.x, y: a.y }, pel: { x: p[PEL].x, y: p[PEL].y }, turned: Math.abs(Math.sin(o.yaw || 0)) > .015 || Math.cos(o.yaw || 0) < 0 });
   T3.ms += (performance.now() - t0 - T3.ms) * .1; T3.n++; return true;
 }
+// ---------- what follows his blade and his body, taken from the figure as it is drawn ----------
+// a point in the room, where it falls in the painter's own frame
+const flat = (f, p) => ({ x: p[0], y: f.gy - (p[1] - TILT * p[2]), z: p[2] });
+const on3 = (f, F, now) => !!f && T3.on && !T3.err && now - f.at < .12 && f.at <= now + 1e-6;
+// the blur of a quick blade: the band it swept in the round, by the game's own rule for one (recordTrail, sk_core.js: how fast, how
+// bright, how long it stays), in steps between where the blade was drawn last and where it is now
+function sweep(f, F, o) { const now = o.now || 0, tr = f.trail || (f.trail = []), L = f.was, dt = L ? now - L.t : 0; if (dt > 0) { for (const e of tr) e.age += dt; while (tr.length && tr[0].age > tr[0].life) tr.shift(); }
+  if (!f.shown || dt > .2 || dt < 0) { tr.length = 0; f.was = null; if (!f.shown) return; }
+  const R = f.K.reach, h = f.hold, d = f.along, tip = [0, 1, 2].map(i => h[i] + d[i] * R[1]);
+  if (L && f.was && dt > 0 && (F.motor == null || F.motor > .3)) { const v = Math.hypot(...tip.map((q, i) => q - L.tip[i])) / dt, fl = F.flair && now >= F.flair.from && F.flair.trail !== false, rel = Math.hypot(...tip.map((q, i) => q - L.tip[i] - (f.mid[i] - L.mid[i]))) / dt;
+    if (fl ? rel > 240 : v > 330) { const n = Math.max(1, Math.min(9, Math.ceil(Math.acos(Math.max(-1, Math.min(1, d[0] * L.d[0] + d[1] * L.d[1] + d[2] * L.d[2]))) / .14))), k = fl ? .12 : .3; let first = !tr.length || tr[tr.length - 1].gap;
+      for (let j = first ? 0 : 1; j <= n; j++) { const u = j / n, dd = d.map((q, i) => L.d[i] + (q - L.d[i]) * u), m = Math.hypot(...dd) || 1, hh = h.map((q, i) => L.h[i] + (q - L.h[i]) * u), P = r => flat(f, hh.map((q, i) => q + dd[i] / m * r)), a = P(R[1] * k), b = P(R[1]); tr.push({ hx: a.x, hy: a.y, tx: b.x, ty: b.y, z: (a.z + b.z) / 2 - f.mid[2], age: (1 - u) * dt, life: fl ? .24 : .1, c: fl ? F.color : null }); } }
+    else if (tr.length) tr[tr.length - 1].gap = true; }
+  f.was = { t: now, h: h.slice(), d: d.slice(), tip, mid: f.mid.slice() }; }
+// the part of the band that is behind him, or before him
+function band(c, f, front) { const tr = f.trail; if (!tr || tr.length < 2) return; const w = p => { const u = Math.min(1, p.age / p.life); return 1 - u * u; }, mx = (a, b, t) => a + (b - a) * t; c.save(); const A0 = c.globalAlpha;
+  for (let i = 1; i < tr.length; i++) { const a = tr[i - 1], b = tr[i]; if (a.gap || (b.z > -1) !== front) continue; const u = Math.min(1, b.age / b.life), al = (1 - u) * (1 - u) * (b.c ? .42 : .34); if (al <= .004) continue; const wa = w(a), wb = w(b);
+    c.globalAlpha = A0 * al; c.globalCompositeOperation = b.c ? 'lighter' : 'source-over'; c.fillStyle = b.c || '#ffecd0'; c.beginPath(); c.moveTo(mx(a.tx, a.hx, wa), mx(a.ty, a.hy, wa)); c.lineTo(a.tx, a.ty); c.lineTo(b.tx, b.ty); c.lineTo(mx(b.tx, b.hx, wb), mx(b.ty, b.hy, wb)); c.closePath(); c.fill();
+    if (b.c && u < .5) { c.globalAlpha = A0 * al * .9 * (1 - u * 2); c.strokeStyle = '#fff6e0'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(a.tx, a.ty); c.lineTo(b.tx, b.ty); c.stroke(); } } c.restore(); }
+// an afterimage of a quick man is a picture of him as he was drawn then, in his own colour (the game keeps the joints; these are kept
+// beside them, the last few, and found again by when they were taken)
+const POOL = []; let pi = 0;
+function snap(f, F, cv, px, o) { const now = o.now || 0, L = f.snapped; if (L && now >= L.t && (now - L.t < .04 || (now - L.t < .5 && Math.hypot(f.mid[0] - L.m[0], f.mid[1] - L.m[1], F.dep - L.d) < 5))) return; f.snapped = { t: now, m: f.mid.slice(), d: F.dep };
+  const g = POOL[pi] || (POOL[pi] = { cv: document.createElement('canvas') }), n = 208; pi = (pi + 1) % 40; if (g.cv.width !== n) g.cv.width = g.cv.height = n; const x = g.cv.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(cv, 0, 0, px, px, 0, 0, n, n); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .72; x.fillStyle = (typeof elfTint === 'function' && elfTint(F)) || F.color || '#9ff'; x.fillRect(0, 0, n, n); x.globalAlpha = 1; g.t = now; g.F = F; g.box = f.box; g.gy = f.gy; }   /* global elfTint */
+// the picture of him that was the last one taken at a time, drawn as light, a of it
+function past(F, t, d, a) { let b = null; for (const q of POOL) if (q && q.F === F && q.t <= t + .03 && t - q.t < .56 && (!b || q.t > b.t)) b = q; if (!b || a <= 0) return; ctx.save(); ctx.translate(d * PSX, -d * PSY); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(b.cv, b.box[0], b.gy - b.box[3], b.box[1] - b.box[0], b.box[3] - b.box[2]); ctx.restore(); }
+const who3 = F => { const f = FIGS.get(F); return on3(f, F, S.t) ? f : null; };
+function effects() {   /* global drawTrail, drawGhost, drawSwirl, sp2BladePts, cleaverDraw, ctx, P, PSX, PSY */
+  // the game's own blur and swirl are for the painted man: not drawn for one whose blade is the model's
+  const dt = drawTrail; drawTrail = function (tr) { if (tr && T3.on) { const i = S.trails.indexOf(tr), F = i >= 0 && S.F.find(q => q.idx === i), f = F && who3(F); if (f && f.shown) return; } return dt.apply(this, arguments); };   // eslint-disable-line no-global-assign
+  const ds = drawSwirl; drawSwirl = function (F) { const f = who3(F); if (f && f.shown) return; return ds.apply(this, arguments); };   // eslint-disable-line no-global-assign
+  const dg = drawGhost; drawGhost = function (g) { if (T3.on && !T3.err) { const F = S.F.find(q => q.color === g.color && q.weaponKey === g.wk && who3(q)) || S.F.find(q => q.color === g.color && who3(q)); if (F) { past(F, S.t - g.age, g.d, (1 - g.age / g.life) * .34); return; } } return dg.apply(this, arguments); };   // eslint-disable-line no-global-assign
+  if (typeof drawElfGhost === 'function') { const de = drawElfGhost; drawElfGhost = function (g) { const F = S.F.find(q => q.body === g.body); if (F && who3(F)) { past(F, S.t - g.age, g.d, (1 - g.age / g.life) * .34); return; } return de.apply(this, arguments); }; }   /* global drawElfGhost */   // eslint-disable-line no-global-assign
+  // the lit edge runs along the model's blade
+  if (typeof sp2BladePts === 'function') { const bp = sp2BladePts; sp2BladePts = function (F) { const f = who3(F); if (!f || !f.shown) return bp.apply(this, arguments); const [a, b] = f.K.reach, bow = f.K.bow || 0, out = []; for (let i = 0; i <= 12; i++) { const s = i / 12, r = a + s * (b - a), q = bow * 4 * s * (1 - s) + (s < .86 ? 2.2 : 2.2 * (1 - (s - .86) / .14)), p = flat(f, f.hold.map((h, j) => h + f.along[j] * r + f.belly[j] * q)); out.push(P(p.x, p.y, F.dep)); } return out; }; }   // eslint-disable-line no-global-assign
+  // the cleaver, in his hand and in front of the block, where the game's list of things to draw has it: the figure's hand and cleaver alone
+  if (typeof cleaverDraw === 'function') { const cd = cleaverDraw; cleaverDraw = function (F) { const f = who3(F); if (!f || !f.off || !f.last) return cd.apply(this, arguments);
+    const vis = [], keep = new Set([f.off, f.fist[1]]); f.scene.traverse(m => { if (m.isMesh) { vis.push([m, m.visible]); m.visible = keep.has(m); } }); const { px, u, light } = f.last, b = f.box; ink.size(px, px); const cv = ink.draw(f.scene, b, u, light); for (const [m, v] of vis) m.visible = v;
+    ctx.save(); ctx.translate(F.dep * PSX, -F.dep * PSY); ctx.drawImage(cv, 0, 0, px, px, b[0], f.gy - b[3], b[1] - b[0], b[3] - b[2]); ctx.restore(); }; }   // eslint-disable-line no-global-assign
+}
 const GLOW = {}; function glow(K) { if (GLOW[K.name]) return GLOW[K.name]; const cv = GLOW[K.name] = document.createElement('canvas'), [r, g, b] = K.glow; cv.width = cv.height = 64; const x = cv.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, `rgba(${r},${g},${b},.95)`); q.addColorStop(.3, `rgba(${r},${g},${b},.40)`); q.addColorStop(1, `rgba(${r},${g},${b},0)`); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return cv; }
 function bladeBy(c, F, o, mode) { const L = KaelLook.LOOKS[KaelLook.cfg.look], C = L.col, t = (x, i) => Array.isArray(x) ? x[i] : x, P = { blade: t(C.blade, 0) || '#16302f', bladeEdge: t(C.bladeEdge, 1) || '#efe0b4', glow: C.glow || '#7ff3e3', glow2: C.glow2 || '#d9fffa', goldDim: t(C.gold, 0) || '#a07a34', gold: t(C.gold, 1) || '#dcae54' }; const m = c.getTransform(); KaelLook.blade(c, F.p[HAF], F.p[TIP], F.facing, mode, P, null, 1, o.now || 0, { x: .2, y: -1 }, Math.hypot(m.a, m.b), 0); }
 export function install() { if (painted) return; painted = KaelLook.draw; T3.painted = (c, F, o) => painted.call(KaelLook, c, F, o);
@@ -39,4 +83,4 @@ export function install() { if (painted) return; painted = KaelLook.draw; T3.pai
   // the cast: only a man on the stage, whole, as he fights (not the painter's own baking of his parts, nor a picture of him elsewhere)
   const cast = CastLook.draw; T3.castPainted = (c, F, sp, o) => cast.call(CastLook, c, F, sp, o);
   CastLook.draw = function (c, F, spec, o) { o = o || {}; const K = CAST3[F.name]; if (K && T3.preCast && T3.preCast(c, F, spec, o)) return; if (K && T3.on && !T3.err && !o.only && S.F.includes(F) && !F.severed && !F.armOff) { c.save(); try { draw(c, F, o, K); c.restore(); return; } catch (e) { c.restore(); T3.err = String(e && e.stack || e); console.error(T3.err); } } return cast.apply(this, arguments); };   /* global CastLook, S */
-  T3.draw = draw; T3.K = { ILYAS, ORRIN }; T3.fig = () => fig; }
+  T3.draw = draw; T3.K = { ILYAS, ORRIN, HESK, ODILE }; effects(); T3.fig = () => fig; }

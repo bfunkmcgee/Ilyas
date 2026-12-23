@@ -1,6 +1,7 @@
 // Ilyas as a 3D model: the parts that keep their shape (head, hair, hands, shoes, arc-blade) and the cloth painted once.
 import * as THREE from 'three';
-import { FACE, FACE_ORRIN, EAR } from './head_data.js';
+import * as HD from './head_data.js';
+const { FACE, EAR } = HD;
 import { Solid, TAU, cl, lerp, ease, add, sub, mul, nrm, cross, dot, len, mix, madd, lin } from './shape.js';
 import { ids } from './ink.js';
 export const COL = { cloth: '#0d0c14', cloth2: '#14121d', vest: '#171522', trouser: '#100f18', lining: '#0c2a24', skin: '#3b2d3d', skinDk: '#130e18', gold: '#dcae54', goldLt: '#f0cd80', hair: '#dccfa6', hairDk: '#b3a47a', glove: '#0c0b12', eye: '#c9fff6', cyan: '#7ff3e3', blade: '#173a3c', bladeDk: '#0b1c20', edge: '#efe0b4' };
@@ -13,17 +14,17 @@ export const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a 
 // ---------- the head ----------
 // (o: whose face, his skin, his eyes' light, the shade of his cropped hair, how far his ears are drawn out, gold bands and a stone in them)
 export function head(o) {
-  const S = new Solid(), Fc = o.face === 'orrin' ? FACE_ORRIN : FACE, P = conv(un(Fc.p, Int16Array)), N = conv(un(Fc.n, Int8Array), true), I = un(FACE.i, Uint16Array);
+  const S = new Solid(), Fc = o.face ? HD['FACE_' + o.face.toUpperCase()] : FACE, P = conv(un(Fc.p, Int16Array)), N = conv(un(Fc.n, Int8Array), true), I = un(FACE.i, Uint16Array);
   S.add(P, N, I, o.skin, ids.face);
   // brows and lips are painted on: vertices near them darkened. The rest of him is one skin, darker under the jaw
   for (let i = 0; i < P.length / 3; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = Math.abs(P[i * 3 + 2]); let k = 1;
     k *= 1 - .55 * ease((-7.6 - y) / 1.6) * (x < 6.6 ? 1 : 0);                                       // under the chin
     const ey = (y - 1.1) / 1.25, ez = (z - 2.62) / 1.9; if (x > 4) k *= 1 - .62 * Math.exp(-(ey * ey + ez * ez));   // the sockets
-    if (x > 6.4 && Math.abs(y + 5.05) < .3 && z < 2.1) k *= .34;                                          // the line of the mouth
+    if (x > 6.2 && Math.abs(y - (o.mouth ?? -5.05)) < .3 && z < 2.1) k *= .34;                                          // the line of the mouth
     if (x > 7 && y > -3.1 && y < -2.3 && z > .35 && z < 1.05) k *= .4;                               // the nostrils
     for (let j = 0; j < 3; j++) S.c[i * 3 + j] *= k; }
   // the skull under his hair: the part of it behind the hairline, lifted a little, in the hair's own shade
-  const hairy = (x, y, z) => Math.min(y - (6.6 + .7 * Math.exp(-z * z / 5) - Math.max(0, 5.4 - x) * 1.5), y + 4.6 - Math.max(0, x + 2) * 1.5);
+  const hairy = o.hairline || ((x, y, z) => Math.min(y - (6.6 + .7 * Math.exp(-z * z / 5) - Math.max(0, 5.4 - x) * 1.5), y + 4.6 - Math.max(0, x + 2) * 1.5));
   { const Q = P.slice(), J = []; for (let i = 0; i < Q.length; i++) Q[i] = P[i] + N[i] * .5; for (let t = 0; t < I.length; t += 3) if ([0, 1, 2].some(k => hairy(P[I[t + k] * 3], P[I[t + k] * 3 + 1], P[I[t + k] * 3 + 2]) > 0)) J.push(I[t], I[t + 1], I[t + 2]); const c0 = S.c.length / 3; S.add(Q, N, J, o.scalp, ids.scalp); for (let i = 0; i < P.length / 3; i++) S.u[(c0 + i) * 2 + 1] = hairy(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); }
   // the ears: the elf's own, drawn out long and laid back, two gold bands round each
   const eP = conv(un(EAR.p, Int16Array)), eN = conv(un(EAR.n, Int8Array), true), eI = un(EAR.i, Uint16Array);
@@ -35,7 +36,7 @@ export function head(o) {
     if (o.bands) S.egg([-.6, -3.6, 6.35 * s], [.75, 0, 0], [0, .75, 0], [0, 0, .5], COL.cyan, ids.gem, 1); }
   // his eyes, lit from inside, and the brows over them
   for (const s of [1, -1]) { const c = [5.62, 1.05, 2.68 * s], out = nrm([.93, .02, .36 * s]), up = nrm([-.05, 1, .20 * s]), al = nrm(cross(up, out));
-    S.egg(madd(c, out, .02), mul(al, 1.42), mul(up, .56), mul(out, .55), o.eye, ids.eye, 1, 8, 14);
+    S.egg(madd(c, out, .02), mul(al, 1.42 * (o.eyeK || 1)), mul(up, .56 * (o.eyeK || 1) ** 2), mul(out, .55 * (o.eyeK || 1)), o.eye, ids.eye, 1, 8, 14);
     const bx = o.brow[3] || 0, B = [[7.85 + bx, 2.35 + bx * .6, .7 * s], [7.65 + bx, 3.15, 2.0 * s], [6.75 + bx * .8, 3.65, 3.5 * s], [5.0, 3.1, 4.9 * s]]; S.path(B, o.brow[0], o.brow[1], o.brow[2], ids.brow); }
   if (o.more) o.more(S, P, N, I);
   return S.geo();
