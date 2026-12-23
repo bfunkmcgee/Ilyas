@@ -2015,7 +2015,7 @@ seen sk_feelui.js and sk_css_feel.css.
   (`FEEL.flow`) are on where Flow's parts are (`FLOW.on`): the published page, and not test_page.html. The camera and Flow have a row
   each in the Options panel (`FLOW.cam`, `FLOW.link`). The burst's place in the draw list goes by the man it is on (`behindOf`).
 - With all six off a fight is V123's to the step (five stages compared with V123's build).
-Suites: `feel` (sk_feel_test.js, logic) and `feelpage` (sk_feel_page.js, a phone). Checked here on Dec 23, before publishing: 37 of 38
+Suites: `feel` (sk_feel_test.js, logic) and `feelpage` (sk_feel_page.js, a phone). Checked here on Dec 23, before it was published that day: 37 of 38
 suites passing and the look review clean (37.7 min). `bootpage` ran out of its 30 s to open the page beside another suite, twice, and
 passed alone. The timing checks miss four limits on that day's machine, and V123's build, timed by turns beside it, misses the same
 four by about as much. `lookpage` missed the eye's light once (the count that sits at its limit, below) and passed the next run. Not
@@ -2405,7 +2405,7 @@ picture (roof_t16_w) differed from the published one though the rebuild had left
 file names (the page makes the rest from each frame's id), so the frames are what to count: every frame has three pictures
 (`<frame>.jpg`, `_s.jpg`, `_w.jpg`).
 Publish ragdoll-skirmish-lab.html with the Artifact tool to the same url (https://claude.ai/artifact/61wMNijJeCxJvsa3vWMbxJ) with a
-short label "V124 ..." (V123 was the last published; count on from it). Since V116 that page is the game with the flow test's parts,
+short label "V125 ..." (V124 was the last published; count on from it). Since V116 that page is the game with the flow test's parts,
 the skins and the Phaser view built in (build.py `game_page`: above, under the flow test); test_page.html is not. Since V122 its scripts stand in it as text behind a loading card and a loader runs them ("The engine's housekeeping": served, after the card is painted; opened as a file, at once): it is still one file, wrapped and published as before. (V115's work went onto main the night before it was
 published, at the user's word, as a merge of its branch: the commit under V115's own.) Where the Artifact tool is not offered, the artifacts
 server's `publish_files` publishes it (slug 289f303f-7e57-4646-ab76-3e919649925f, the live version as `base_version`): it wants a
