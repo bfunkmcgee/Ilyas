@@ -12,6 +12,9 @@ export class Coat {
   hang(pins) { const { x, o, C } = this; for (let c = 0; c < C; c++) for (let r = 0; r < R; r++) { const i = (r * C + c) * 3, P = pins[c], s = r * this.row; x[i] = o[i] = P.p[0] + P.n[0] * s * .16; x[i + 1] = o[i + 1] = P.p[1] - s * .985; x[i + 2] = o[i + 2] = P.p[2] + P.n[2] * s * .16; } }
   step(now, pins, legs, wind) {
     const { x, o, C } = this; let dt = this.t == null ? 0 : now - this.t; const jump = this.t == null || dt > .4 || dt < 0 || Math.hypot(x[0] - pins[0].p[0], x[1] - pins[0].p[1], x[2] - pins[0].p[2]) > 60; this.t = now;
+    // a snap turn (he faces the other way from one picture to the next) takes the cloth round with him; only a real turn swings it
+    if (!jump) { let S = 0, K = 0; const L = this.last, cx = (Q, k) => Q.reduce((t, P) => t + P.p[k], 0) / C; for (let c = 0; c < C; c++) { const a = L[c].n, b = pins[c].n; S += a[2] * b[0] - a[0] * b[2]; K += a[0] * b[0] + a[2] * b[2]; } const th = Math.atan2(S, K);
+      if (Math.abs(th) > .3) { const s = Math.sin(th), k = Math.cos(th), ax = cx(L, 0), az = cx(L, 2), bx = cx(pins, 0), bz = cx(pins, 2); for (const q of [x, o]) for (let i = 0; i < q.length; i += 3) { const u = q[i] - ax, w = q[i + 2] - az; q[i] = bx + u * k + w * s; q[i + 2] = bz + w * k - u * s; } this.last = pins; } }
     if (jump) { this.hang(pins); for (let i = 0; i < 40; i++) this.sub(1 / 120, pins, pins, 1, legs, 0, .9); }
     else if (dt > 0) { dt = Math.min(dt, 1 / 15); const n = Math.max(1, Math.round(dt * 120)); for (let i = 1; i <= n; i++) this.sub(dt / n, this.last, pins, i / n, legs, wind, .974); }
     this.last = pins.map(P => ({ p: P.p.slice(), n: P.n.slice() }));

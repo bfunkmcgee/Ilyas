@@ -34,7 +34,7 @@ if (typeof lampHit === 'function') { const lh = lampHit; lampHit = function (L, 
 // what is drawn of the two of them: true when it has been done here. paint: the game's own painter for this man
 const both = (c, F, o, paint) => {
   if (VW.scene !== 'show') return false;
-  if (F.twin) { if (!HC || VW.view === '3d') return true; const dx = -GAP; prox.p = HC.p.map(q => ({ x: q.x + dx, y: q.y, px: q.px + dx, py: q.py })); prox.facing = HC.fa; prox.dep = F.dep; const ph = HC.o.phys, off = q => ({ x: q.x + dx, y: q.y, px: (q.px ?? q.x) + dx, py: q.py ?? q.y }); paint(prox, Object.assign({}, HC.o, { now: o.now }, ph ? { phys: Object.assign({}, ph, { p: ph.p.map(off), cx: ph.cx + dx }) } : {})); return true; }
+  if (F.twin) { if (!HC || VW.view === '3d') return true; const dx = -GAP; prox.p = HC.p.map(q => ({ x: q.x + dx, y: q.y, px: q.px + dx, py: q.py })); prox.facing = HC.fa; prox.dep = F.dep; if (act.scarf) prox.scarf = act.scarf.map(q => Object.assign({}, q, { x: q.x + dx, px: (q.px ?? q.x) + dx })); const ph = HC.o.phys, off = q => ({ x: q.x + dx, y: q.y, px: (q.px ?? q.x) + dx, py: q.py ?? q.y }); paint(prox, Object.assign({}, HC.o, { now: o.now }, ph ? { phys: Object.assign({}, ph, { p: ph.p.map(off), cx: ph.cx + dx }) } : {})); return true; }
   if (F !== act) return false;
   const th = spinAt(); if (th) { o.yaw = (o.yaw || 0) - th; o.headYaw = o.yaw; o.spin = null; o.pivot = pivot(th); }
   HC = { p: F.p.map(q => ({ x: q.x, y: q.y, px: q.px ?? q.x, py: q.py ?? q.y })), fa: F.facing, o: Object.assign({}, o) };
