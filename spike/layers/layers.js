@@ -712,13 +712,17 @@ function dust(){
 // (the road at sundown: its one light is the sun behind him, and he stands dark against it. And only the places that have been
 // looked at with their seen lamps on: those with a focus set, PLACES. Act I's rooms and the lab's grounds are not among them yet)
 const NOSEE={outskirts:1};
-const LM={cv:document.createElement('canvas'),g:null},SEEN=[];let seenKey='',seenN=0,seenT=null;
+const LS=mk(),LM={cv:document.createElement('canvas'),g:null},SEEN=[];let seenKey='',seenN=0,seenT=null;
 function seeLamps(){
   const k=envKey()||'',X=k&&EnvLook.S[k];if(k!==seenKey){seenKey=k;SEEN.length=0;seenN=0;}
   if(!LY.lamps||!LY.lampSee||!X||typeof X.lampsAt==='function'||NOSEE[k]||!focusHere()||Math.abs(S.scrollV||0)>LY.seeFast){SEEN.length=0;return;}
-  if(seenN++%Math.max(1,LY.seeEvery|0))return;
+  // (often at first, then seldom: a lamp is kept by its place in the world, so once found it wants no more than a look now and then)
+  {const n=seenN++,e=Math.max(1,LY.seeEvery|0);if(n%(n<e*6?e:e*8))return;}
   const w=Math.max(16,Math.round(cv.width/16)),h=Math.max(16,Math.round(cv.height/16)),c=LM.cv;if(c.width!==w||c.height!==h||!LM.g){c.width=w;c.height=h;LM.g=c.getContext('2d',{willReadFrequently:true});}
-  const g=LM.g;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.imageSmoothingEnabled=true;g.drawImage(A.cv,0,0,w,h);
+  const g=LM.g;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.imageSmoothingEnabled=true;
+  // (made small first, on a canvas big enough for a browser to keep on the GPU: what is read back is that, not the whole plate)
+  if(LS.cv.width<264){LS.cv.width=LS.cv.height=264;}
+  if(w<=264&&h<=264){const t=LS.g;t.globalCompositeOperation='copy';t.imageSmoothingEnabled=true;t.drawImage(A.cv,0,0,w,h);g.drawImage(LS.cv,0,0,w,h,0,0,w,h);}else g.drawImage(A.cv,0,0,w,h);
   const d=g.getImageData(0,0,w,h).data,n=w*h,v=new Float32Array(n);let lit=0;
   // (a cell's light: how far its lightness stands over a middling one; a picture an eighth of which is light, a day or a sunset,
   // has no lamps to find: its light is the sky's, and the figures already stand against it)

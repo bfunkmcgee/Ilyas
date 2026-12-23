@@ -19,7 +19,7 @@ void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y;
  if(!gl_FrontFacing){n=-n;if(backId>.5){id=backId;c=backCol;}}
  o0=vec4(c,em>.5?.55:1.);o1=vec4(n.xy*.5+.5,id/63.,clamp((vZ-zAt)/150.+.5,0.,1.));}`;
 export function mat(o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { map: { value: o.map || null }, useMap: { value: o.map ? 1 : 0 }, backId: { value: o.back || 0 }, backCol: { value: new THREE.Vector3(...(o.backCol || [0, 0, 0])) }, zAt: { value: 0 }, bare: { value: o.bare || 0 }, bareCol: { value: new THREE.Vector3(...(o.bareCol || [0, 0, 0])) } } }); }
-const PV = `precision highp float;in vec3 position;out vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`;
+const PV = `precision highp float;in vec3 position;out vec2 u;uniform vec2 part;void main(){u=(position.xy*.5+.5)*part;gl_Position=vec4(position.xy,0.,1.);}`;
 const PF = `precision highp float;in vec2 u;out vec4 o;uniform sampler2D A,B;uniform vec2 px;uniform float unit,rimK,inkOn;uniform vec3 key;uniform vec2 dir;uniform vec3 L;
 const vec3 VIOLET=vec3(.170,.128,.262);
 float idAt(vec2 q){return texture(A,q).a<.1?0.:floor(texture(B,q).z*63.+.5);}
@@ -48,16 +48,23 @@ void main(){vec4 a=texture(A,u),b=texture(B,u);float id=a.a<.1?0.:floor(b.z*63.+
  // creases in the face: a hard change of facing toward the dark
  if(skin&&id==14.){vec2 q=u-dir*px*unit*.9;vec4 e=texture(B,q);if(floor(e.z*63.+.5)==id){float k=dot(b.xy-e.xy,b.xy-e.xy);c=mix(c,c*.45,smoothstep(.05,.09,k)*.8);}}
  o=vec4(c,1.);}`;
+// the most a figure's picture can be, in pixels: how fine it is drawn gives way to this, never the other way about
+export const MAXW = 1024, MAXH = 1280;
 export class Ink {
   constructor() {
-    this.cv = document.createElement('canvas'); const r = this.r = new THREE.WebGLRenderer({ canvas: this.cv, alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    this.cv = document.createElement('canvas'); const r = this.r = new THREE.WebGLRenderer({ canvas: this.cv, alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
     r.setPixelRatio(1); r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.setClearColor(0, 0); this.w = this.h = 0;
+    // one canvas and one target, made once: making them again for a figure of another size cost more than drawing all four of them
+    r.setSize(MAXW, MAXH, false); this.rt = new THREE.WebGLRenderTarget(MAXW, MAXH, { count: 2, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, stencilBuffer: false, colorSpace: THREE.NoColorSpace });
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -400, 400); this.pc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.u = { A: { value: null }, B: { value: null }, px: { value: new THREE.Vector2() }, unit: { value: 1 }, rimK: { value: 1 }, inkOn: { value: 1 }, key: { value: new THREE.Vector3(1, .81, .53) }, dir: { value: new THREE.Vector2(.5, .8) }, L: { value: new THREE.Vector3(.4, .6, .6) } };
+    this.u = { part: { value: new THREE.Vector2(1, 1) }, A: { value: null }, B: { value: null }, px: { value: new THREE.Vector2() }, unit: { value: 1 }, rimK: { value: 1 }, inkOn: { value: 1 }, key: { value: new THREE.Vector3(1, .81, .53) }, dir: { value: new THREE.Vector2(.5, .8) }, L: { value: new THREE.Vector3(.4, .6, .6) } };
     this.post = new THREE.Scene(); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const m = new THREE.Mesh(q, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: PV, fragmentShader: PF, uniforms: this.u, depthTest: false, depthWrite: false })); m.frustumCulled = false; this.post.add(m);
   }
-  size(w, h) { if (w === this.w && h === this.h) return; this.w = w; this.h = h; this.r.setSize(w, h, false); if (this.rt) this.rt.dispose(); this.rt = new THREE.WebGLRenderTarget(w, h, { count: 2, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, stencilBuffer: false, colorSpace: THREE.NoColorSpace }); }
+  // how much of the canvas the next picture takes, from its lower left corner
+  size(w, h) { this.w = w; this.h = h; this.rt.viewport.set(0, 0, w, h); this.r.setViewport(0, 0, w, h); }
+  // the last picture, set down on another canvas
+  put(c, x, y, w, h) { c.drawImage(this.cv, 0, MAXH - this.h, this.w, this.h, x, y, w, h); }
   // the box of the world it pictures (x0, x1, y0, y1), unit: pixels to one of the game's units
   draw(scene, box, unit, light) { const { r, cam, u } = this; cam.left = box[0]; cam.right = box[1]; cam.bottom = box[2]; cam.top = box[3]; cam.updateProjectionMatrix();
-    r.setRenderTarget(this.rt); r.clear(); r.render(scene, cam); r.setRenderTarget(null); u.A.value = this.rt.textures[0]; u.B.value = this.rt.textures[1]; u.px.value.set(1 / this.w, 1 / this.h); u.unit.value = unit; u.key.value.set(...light.key); u.dir.value.set(...light.dir); u.L.value.set(...light.L); u.rimK.value = light.k; r.clear(); r.render(this.post, this.pc); return this.cv; }
+    r.setRenderTarget(this.rt); r.clear(); r.render(scene, cam); r.setRenderTarget(null); u.A.value = this.rt.textures[0]; u.B.value = this.rt.textures[1]; u.px.value.set(1 / MAXW, 1 / MAXH); u.part.value.set(this.w / MAXW, this.h / MAXH); u.unit.value = unit; u.key.value.set(...light.key); u.dir.value.set(...light.dir); u.L.value.set(...light.L); u.rimK.value = light.k; r.clear(); r.render(this.post, this.pc); return this.cv; }
 }

@@ -27,6 +27,9 @@ A new character is a file like `orrin.js` and a line in `game.js` (`CAST3`).
 What it covers: Ilyas in the long coat with both arms, and Orrin, Hesk and Odile whole, each with their own blade. The cut's blur and
 the lit edge lie on the blade as it is drawn, and an afterimage is a tinted picture of the figure itself.
 
+How it is drawn: one WebGL canvas, made once and never made again for a figure of another size, and of it only the box the game keeps of a
+man's drawing (`MAXW`, `MAXH` in `ink.js`; `T3.fine` in `game.js`).
+
 What is still 2D: another weapon in a hand, the arc-blade coiled or thrown as a chain, the cleaver standing in the block, and the sparks
 off the lit edge (they rise from the ragdoll's blade tip). Coat off, the coat's shield and tears, the lost arm, Act I's clothes and the
 bike go to the painted figure.
