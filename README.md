@@ -34,8 +34,8 @@ Each suite's output goes to `test_out/`. GitHub runs the quick tier on every pus
 
 ## How it is put together
 
-`GUIDE.md` is the working guide: which files are live, how the modules load, the rules that keep the game and its checks working,
-and notes on every system. Read it before changing anything. In short:
+`CLAUDE.md` says how to work on it: what to run and the rules every change keeps. `GUIDE.md` is the index of `docs/how/`, which says
+how each part works, a file a part. In short:
 
 - `build.py` lists every module in load order, and joins them into one classic script inside one page.
 - `sk_*.js` are the modules: the game's rules (no DOM, so the logic suites run them in Node) and each feature's UI part (`sk_*ui.js`).
@@ -47,4 +47,4 @@ and notes on every system. Read it before changing anything. In short:
 ## Versions
 
 Each published version is one commit whose message starts with its number ("V63: ..."). This repository starts at V63, and the
-guide's notes say what changed in each version.
+notes in `docs/how/` say what changed in each version.

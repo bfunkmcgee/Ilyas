@@ -1,0 +1,130 @@
+# Lamplight Street, the Lantern and the kitchen
+
+- Lamplight Street, `vargo` (since V75): the street is drawn to the size of the people on it, so a shop's door stands a head taller
+  than a man on the flags and the bistro's higher still. envx/env_street.js lays the houses out on screen and draws them `SK` (1.6)
+  times the size of their own numbers about their feet (`big()`, `inX`, `inY`, `outX`; `facade()` draws its body there and the lamps'
+  light on it on screen; `shopAt` the shopfronts, `o.doorAt` and `o.doorW` placing a door); the lamps are `LK` (1.4) times their old
+  size. The Lantern Bistro's front is drawn at full size from `BG` (its ends, the fascia, the two arched windows `W1` `W2`, the door
+  `DR`, the piers and their lanterns, the steps), and everything that touches it reads `BG`: the aftermath, the blast (`liveBlast`,
+  three seconds: the front lit, a ring over the flags, fire out of the door and both windows, the glass and the door's pieces thrown
+  out to where they lie, dust off the cornice, embers, the smoke; Lite throws half the pieces) and the story's door (`doorAt`, read
+  by `bistroDoor()`). The two steps are the street's own ground (`BISTRO_STEPS` in sk_core.js; past DEP_MAX, so no fight stands on
+  them). The fight is on the bistro's flags (spawn depths 150 and 160); Qadir waits at the foot of his steps (`V.zMax` lets him stand
+  deeper than DEP_MAX). A scene painter's `lookUp` (here the bistro's fascia) is how high the camera keeps the picture in view in a
+  fight where the screen has room (`camBand`, never in the push-in). The outro: his near hand sweeps the coat back (`K.coatOpen`,
+  drawn by KaelLook's `flapDraw`: its lining quilted, a leather loop on it and the grenade strapped in it while `K.grenade==='coat'`),
+  takes the grenade, the other hand pulls the pin (`K.nadePin`; the ring is a `S.thrown` of kind `'pin'`), a toss and a catch
+  (`K.nadeUp`, `K.nadeAng`), then he turns his back on the door and sends it back over his shoulder and walks away as it goes; the
+  blast's wind lifts his coat (`kaelWind`); the fire in the hole lights the street (a light of the moment, `FXL.lights`).
+  `node uiwork/look/vargo.js <page> <outprefix> w h dpr` shoots the stage at its moments. The dining room behind the two windows
+  is drawn live (since V83, asked for): the layer paints the room without its people (`bistroInside`'s `o.live`) and the street's
+  `live()` draws the diners and the waiter behind the glass every frame (`liveDining`, the sash's middle bar and the sheen laid on
+  again over them, cut off at the curtain's rod). Over supper they eat, talk and glance out; when the fight starts they turn to the
+  window, stand to see it and flinch at its flashes; one in each window goes to the back a few seconds in, the waiter a while after,
+  and the rest one by one once Qadir is down, so the room is empty when the grenade comes. It reads `S.story.fightT0` and `outroT0`
+  (storyFight and storyCleared set them) and `S.flashes`, and keeps nothing; with reduced motion nobody bobs or flinches; in the
+  lab they watch and stay. Since V85 (asked for) they are the game's own people: each diner (`dinerSpec`: an elf or a human, a man
+  or a woman, dressed for supper) and the waiter (the dining room's crew) is drawn by CastLook into sprites once (`dinerSprites`,
+  at `DS_R` pixels a unit, the figure `DS_K` times a diner's size), one for each way he is seen (`DPOSE`: at supper, a glass on the
+  way up and at his lips, half turned to the window, on his feet facing it; the waiter with his tray up, and facing the window),
+  lit from the candle on the table, and `liveDiner` and `liveWaiter` set them down (`dPut`), mirrored for whoever faces left.
+  Without CastLook the old silhouettes stand in.
+- The Lantern's set pieces (since V103, asked for: a blade-lock and a felled lamp on Lamplight Street, the cleaver on the butcher
+  block in the kitchen, a fish tank in the dining room that breaks and floods the floor): sk_lantern.js (the scenes and what they leave
+  in the world) and sk_lanternui.js (what only the page draws). A set piece plays between two turns of a fight (`setPiece({stage, key,
+  due, run, skip})`: startTurn is wrapped as the Tower Road's is; `due(sv)` is asked at each turn's start and each plays once a stage,
+  `sv.pieces`), and the turn then goes to whoever's it is; `setPieceFree` (on their feet, no clinch, not carried or held) and
+  `shiftTo` (a man put somewhere at once, his footing with him: the skips) are for them. A scene's poses are the fighters' own actions
+  with their `station` and `lane` set to where each pose ends, so the fight's stance takes over from there; a pose that must hold for a
+  line on the screen is given a long `end` (the line waits for the player). Lamplight Street: once Qadir is at half his health, the
+  lock (`lockPose`, `lockHold`: blade and haft crossed between their faces, a line each) by the lamp nearest them with room beyond it
+  (`lockLamp`; the street's lamps are `STREET_LAMPS` at depth `STREET_LAMP_D`, the painter's `LAMPX` and `LAMPD`), the shove, the
+  reap he goes up over, and the axe in the foot of the post: `S.lampCut` (its x: the painter draws the stump, `lampStump`, takes the
+  lamp out of its light and its streaks, and its key paints the layer again) and `S.lampFall` (the bite, when it falls and which way,
+  `pin`: the axe's point held in the iron while it is there, a step hook). The page lays the painter's own picture of the post
+  (`postSprite`) down along its fall in six lengths, each in the draw list at its own depth (`lampPoseAt`, `lampSegDraw`), its width
+  kept square to its length on the screen; the lantern burns as it goes over and flares on the road (`lampDown`). The kitchen now has
+  its prep table (`table:true`: the old lab's butcher block, drawn by the kitchen painter): before Orrin goes down (hurt, or by the
+  fourth turn) Ilyas is bent over the block's end with his sword arm pulled out across it, Orrin's sword hand on the wrist and his
+  other hand pulling the cleaver out of the block, a line, and the chop the arm comes out from under (the front arm, the one the fall
+  takes); `S.cleaver` is where the cleaver is (in the block where it bit, `deep`; or in his hand, drawn by `cleaverDraw` in front of
+  him and the block). The dining room has its tank in the back wall between the kitchen door and the bar (envx/env_dining.js: `TANK`,
+  `tankPaint`, `liveTank`: deep green water lit from the lid, carp and koi, weed, a drowned temple; the bar moved along past it). It
+  plays in every dining room fight (since V109, asked for: before, it waited for a foe to stand in front of the tank when a turn came,
+  and a fight in three went by without it): at the third turn, or once one foe is left, Ilyas picks his man (`tankVictim`: a crew man
+  first, then whoever stands nearest the tank, `tankGap`); one not in front of it is driven there first (`tankDrive`: Ilyas comes
+  round to the far side of him from the tank, the man gives ground with his guard up along a scene's walking path round the screens
+  and the table, `walkPath` and `backTo`, to `TANK_DRIVE`'s spot behind the glass partition's end, while Ilyas comes after him beating
+  on his guard, `beatAction`, `guardTake`; the desk's camera takes in the two of them and the tank and a phone's follows the two,
+  `tankCam`; the others turn to watch), then Ilyas kicks him back into the glass, it stars (`S.tank.state`
+  'cracked', `hit`), the cracks run, and it bursts ('burst': the layer paints the empty tank and its teeth of glass); the fight's
+  sides are taken again from where everyone stands (`resyncSides`), and a skip puts the two of them where the scene leaves them
+  (`sv.tankEnd`). `S.flood`
+  (its start): the water's front comes across the floor at `FLOOD_V` and takes each man as it reaches his depth (`slipAction`); after
+  it a foot put down slides on (`updateSteps` wrapped: the step's end a little further), and every strike costs a pip more (the rule
+  `lantern.wet`, 'Wet floor'). The page draws the water over the boards with the room's own live parts (`floodDraw`: the crest and its
+  spray, the lights standing in it, rings off every moving foot) and the fish among the feet (`fishDraw`, flopping on the drawing's
+  dice). A man a scene itself puts down (`sceneKill`: the crew man through the glass) is no exchange's kill, whatever exchange is on
+  the books, so no share of him goes to the style Ilyas fights in (the growth suite counts a blow's XP to the point).
+- The way out of the kitchen (since V104, asked for: leaving the kitchen Ilyas cuts the gas line, a spark from the arc-blade sets it
+  off as the lift drops, the Lantern goes up and a fireball chases the lift down the shaft): sk_lantern.js. The kitchen's closing
+  scene is `kitchenExit`: the wall opens on the lift (`revealStart`), and on his way to it he stops at the range and cuts the gas line
+  where it comes down the back wall to it (`GAS`: its x, the cut's height, the wall's depth; `gasCut`, the blade through `gasPoint`,
+  the cut in his own depth); `S.gas` is the cut (the kitchen painter draws the pipe with what moves, `gasPipe`, the two ends apart and
+  the gas shivering out of the top one, and starves the burners by `gasK`). He walks into the lift (his depth past the wall's, so he
+  shows only inside its opening: `K.clipRect`, `liftOpening`), turns, and the doors close on him with the blade still out
+  (`S.secret.shut`, `SECRET_T.shut`: the page closes the leaves and the clip closes with them; the lift is 150 high since V104, 138
+  before, and he stoops a little in it). The reveal is the lab's back room's (`revealStart` wants `deepOn()`), which the story's
+  stages switch off: the scene lets it on for the moment it starts (before V104 the story's kitchen never opened the wall at all).
+  The shaft's car has its roof over whoever stands in it (`carTop`, drawn with its front by depth). Three scenes follow, each a hard cut
+  and each a stage of the kitchen's chapter with no card of its own (`part:'kitchen'`, noFight, cardDur 0; spliced in after the
+  kitchen; they give no XP of their own, sk_growth.js, and keep his strength as it was: `sceneKeep`): `shaft` (the car going down
+  the shaft, the gas come down after it; he rolls the blade up standing upright before him, `shaftRoll`, and at its last turn it arcs
+  into the car's roof and the sparks go up through its vent; the gas catches and goes away up the shaft in a sheet of flame),
+  `lanternup` (Lamplight Street: a knock in the house, then every window blown out with the fire after the glass and a fireball up
+  through the roof, `lanternUp`; the fallen lamp lies where the axe felled it, `S.story.flags.lamp`) and `shaftfire` (the fireball
+  coming down after the car, a pan off the range ahead of it; the car brakes at the foot with the fire a few feet over its roof). The
+  platform's own scene now opens on the doors at the foot, without the fade: he walks out and the fire comes out of the lift behind
+  him (`liftFire`: a boom and the car left burning in its doorway; the doors stay open). The shaft is its own place (`storyArena
+  ('shaft')`, envx/env_shaft.js): the car stands where it is and the shaft goes up past it (`S.shaft`: y how far it has come down,
+  v and acc, the run `SHAFT.run`, its landings `SHAFT.lands`; the gas, the spark, the flame going up `lit`, the fireball's front over
+  the roof `ballH` from `ball`, the pan, the brakes), seen with its near wall cut away: the clay and the cut brickwork either side and
+  each landing's slab, the back wall's brick going by with a lamp and a brass plate at each landing, the car's rails on their brackets,
+  the hoist's sheave at the head, the counterweight passing the car half way, the car in brushed steel lit by its strip (its face and
+  the glass doors he shows through are in the draw list in front of him: `frontItem`, sk_lanternui.js), the fire over all of it
+  (`fore`). The street's painter draws the house going up (`liveInferno`, `S.lanternUp`, `openings`: the windows below and upstairs,
+  the door, and the roof the fireball goes up through; the game's fires burn in the two windows and the door below, and upstairs the
+  painter's own rooms burn behind their frames), the ground floor's blast with it (fire rolling out of its windows and its door). Its
+  puffs of fire and smoke are made sprites (`infSpr`), stamped into soft layers since V114 (`infStamp` without the effects kit): at V104's first review the frame at the blast's height
+  cost a phone twice the fall's dearest, with a gradient made for each of a hundred puffs, the grenade's blast drawn again
+  (`S.bistroBlast`), a second fireball out of the door and a fire in every window upstairs; it is about one and a half times it now
+  (kept.json, `lanternup_x1.4`). The car's floor is a lit steel plate so his boots and legs read on it. The page makes their sounds
+  (the gas's hiss, the arc's crackle, the whump, the knock in the house, the fire's roar: sk_lanternui.js); the recorded lift, brakes,
+  boom, glass and fire are the stages' own (sk_sfxui.js). The look tools shoot these short stages on their times (`'x1.4'`: seconds
+  from the stage's start, the frames drawn until it comes, places.js and lines.js; a `'t'` moment's shot comes about a third of a
+  second past it, and a moment under two seconds or one too close after the one before lands later still: V104's first review shot
+  `lanternup_t2.6` and `shaftfire_t2.5` in the stages after them).
+- The way out of the kitchen in more detail (since V114, asked for: more detail and effects in the restaurant's explosion and the
+  lift). All of it is drawing (the scenes' times, the game's records and the dice are V104's): the effects library lends its sprites and
+  its soft layer to the painters (`FxLook.kit`: glowSpr, puffSpr, tongueSpr, heatOps, stamp, soft, SMOKE, SOOT, HEAT; envx/fx_guns.js).
+  The gas cut (env_kitchen.js `gasPipe`): sparks off the iron thrown on the way the blade went and bouncing on the floor, the ends
+  white and then red and cooling, the lower piece knocked aside at the elbow, a pale jet of gas roaring down out of the top end with a
+  burst of rust and dust off it, drifts of gas hanging in the room after; the burners go out pot by pot along the range, each flame
+  jumping once first (`gasKj`, `gasOut`), each leaving a wisp of smoke. The shaft (env_shaft.js): the gas pale wisps rolling over the
+  car (a soft layer); the arc forking on its way up to the roof, the spot it strikes white then red, its sparks some up through the vent
+  and the rest bouncing on the roof's plate and off its edges (`sparkStrokes`, one stroke a colour); the ignition a blue flash and a ring
+  of blue flame off the vent (`blueSpr`), the front a rolling band of flame with a blue edge eating into the gas, its light on down the
+  walls either side of the car, tongues left on the walls, the gas pooled on the roof burning on and guttering out (one `FxLook.fire`),
+  its smoke, soot and embers coming back down. The fireball down the shaft: a rolling mass of puffs born white-hot at its front that
+  roll back up through it as they cool to red and then soot (oldest first, the hottest last: a soft layer at a third of the screen's
+  resolution), its middle leading, its dark fire warm right down into its front and fading out there (two straight edges at the first
+  try), burning scraps and embers ahead of it, the fire spilling over the roof as it arrives; the pan strikes sparks as it lands; the
+  brakes' shoes glow and stream sparks. The Lantern (env_street.js `liveInferno`): the windows flicker and dust sifts off the cornices
+  in the knock; a shock ring over the flags and (not with reduced motion) one through the air; jets of flame out of every window upstairs
+  in the first moment, then flames licking out of their tops; the burning windows standing in the wet as trembling streaks down the
+  flags; frames and shutters thrown out turning, menus and bills coming down slowly, burning; the puffs of fire and smoke stamped into
+  soft layers (cheaper than the sprites stamped at full size). The roof's fire, its glow on the smoke and its embers are drawn over the
+  fireball's smoke in the world's pass (sk_lanternui.js: drawn by the street's painter they lay under the smoke and did not show), its
+  foot clipped behind the roof's top. At the platform the burning car pours smoke out of the top of its doorway (`FxLook.smoke`, lit),
+  with a gout of flame over the doorway's head in the first moment and embers (sk_lanternui.js). Costs by turns against V110's build (412x714):
+  the fireball's x2.6 about 45 ms (59.7 before), the Lantern's x1.4 a ms or two over, its x3.2 four to six over.

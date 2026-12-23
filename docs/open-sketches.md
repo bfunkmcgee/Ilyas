@@ -1,0 +1,14 @@
+# Open sketches
+
+What is made and not finished. Several sessions work on the repo at once, so this is how each sees what the others have left open. A session that pushes a sketch adds a line; the commit that finishes or drops it takes the line out. If the area you are asked to work in has one here, tell him and ask whether to finish that first.
+
+One line each: the date, the branch, what it is, what is still open.
+
+- 23 Dec, `claude/fight-feel`: the feel of a fight (V124): the closer camera, the burst behind the man struck, Flow as chips with the next blow picked ahead, no flourish twice running, every blow its versions, 22 special kills. Moved into the game's source and checked. Open: main and the live page.
+- 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
+- 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
+- 11 Nov, `claude/fine-figures`: the finer figures (hands, boots, faces, plaited braids). Open: his verdict.
+
+## Faults seen, not started
+
+- 23 Dec: elbows and knees snap from one bend to the other in a single frame in a fight, about 60 times in six one-minute scenes (a rough count; some may be meant). Seen by eye once: Brask's far arm as he goes into Corkscrew in the dining room. Most likely in the drawn movement (`spike/motion/motion.js`), which finds elbows and knees apart from the ragdoll.
