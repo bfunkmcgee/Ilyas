@@ -80,7 +80,8 @@ if(!S.hooks.wire)S.hooks.wire=()=>{};
   if(long&&(res.out==='hit'||res.out==='crit')&&D&&!D.dead&&A&&A.team!==D.team)knockBalance(D,WIRE.long.pips,A);
   return r;};}
 // a blow that lands on him, a hold on him, a fall or a break ends it
-V11.step.push(()=>{for(const f of S.F){if(!f||!f.meter||f.meter.k!=='wire')continue;
+// (what he had when he last held a count in it goes with the count: hurt since in another style, he does not lose his next one for it)
+V11.step.push(()=>{for(const f of S.F){if(!f)continue;if(!f.meter||f.meter.k!=='wire'){f._wireHp=null;continue;}
   const hp=f._wireHp;f._wireHp=f.hp;if(hp!=null&&f.hp<hp){meterClear(f,'a blow landed on him');continue;}
   if(f.downed||f.clinch||f.broken)meterClear(f,f.downed?'down':f.clinch?'held':'broken');}});
 V11.duelStart.push(()=>{for(const f of S.F)if(f){f._wireLast=null;f._wireHp=null;}});
