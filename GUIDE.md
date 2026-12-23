@@ -2015,7 +2015,11 @@ seen sk_feelui.js and sk_css_feel.css.
   (`FEEL.flow`) are on where Flow's parts are (`FLOW.on`): the published page, and not test_page.html. The camera and Flow have a row
   each in the Options panel (`FLOW.cam`, `FLOW.link`). The burst's place in the draw list goes by the man it is on (`behindOf`).
 - With all six off a fight is V123's to the step (five stages compared with V123's build).
-Suites: `feel` (sk_feel_test.js, logic) and `feelpage` (sk_feel_page.js, a phone). `python3 spike/feel/build_feel.py` makes the watch page:
+Suites: `feel` (sk_feel_test.js, logic) and `feelpage` (sk_feel_page.js, a phone). Checked here on Dec 23, before publishing: 37 of 38
+suites passing and the look review clean (37.7 min). `bootpage` ran out of its 30 s to open the page beside another suite, twice, and
+passed alone. The timing checks miss four limits on that day's machine, and V123's build, timed by turns beside it, misses the same
+four by about as much. `lookpage` missed the eye's light once (the count that sits at its limit, below) and passed the next run. Not
+seen: a real phone. `python3 spike/feel/build_feel.py` makes the watch page:
 the published page with a switch for each part and a list that shows any kill or version by itself.
 
 ## Rules
