@@ -60,7 +60,7 @@ const LY=window.LayerTest={
   fireMax:32000,
   // lampSee: a place that lists no lamps has them read off its picture (seeLamps, below): seeEvery frames apart, seeMax of them at
   // most, each reaching seeR units at seeK of a lamp's strength (seeNow: at once, for a tool's still: they are eased in otherwise)
-  lampSee:true,seeEvery:4,seeMax:4,seeR:200,seeK:.2,seeNow:false,
+  lampSee:true,seeEvery:4,seeMax:4,seeFast:300,seeR:200,seeK:.2,seeNow:false,
   // lampRoom (since V119): a room's own hanging lamps (S.lamps: the dining room's, the kitchen's, the lobby's, the office's) light
   // the people and the things under them, each where it swings, flickering as it flickers and gone when it is put out (roomK: a
   // lit lamp's strength; roomR: its reach in units)
@@ -707,13 +707,15 @@ function dust(){
 // lights, kept by their place in the world (so a lamp is the same lamp as the camera moves) and eased in and out over half a
 // second. They light the stage alone: the plate keeps the light its painter gave it. seeK: their strength; seeR: their reach, in
 // units; seeMax: how many. What is seen is the picture's own, never the dice, and the game reads none of it.
+// (and not from a moving road (seeFast: units a second): a lamp there has gone further between two looks than the distance within
+// which it is the same lamp, so each was lost and found anew, and a look reads the plate back from the GPU, which can hold a frame up)
 // (the road at sundown: its one light is the sun behind him, and he stands dark against it. And only the places that have been
 // looked at with their seen lamps on: those with a focus set, PLACES. Act I's rooms and the lab's grounds are not among them yet)
 const NOSEE={outskirts:1};
 const LM={cv:document.createElement('canvas'),g:null},SEEN=[];let seenKey='',seenN=0,seenT=null;
 function seeLamps(){
   const k=envKey()||'',X=k&&EnvLook.S[k];if(k!==seenKey){seenKey=k;SEEN.length=0;seenN=0;}
-  if(!LY.lamps||!LY.lampSee||!X||typeof X.lampsAt==='function'||NOSEE[k]||!focusHere()){SEEN.length=0;return;}
+  if(!LY.lamps||!LY.lampSee||!X||typeof X.lampsAt==='function'||NOSEE[k]||!focusHere()||Math.abs(S.scrollV||0)>LY.seeFast){SEEN.length=0;return;}
   if(seenN++%Math.max(1,LY.seeEvery|0))return;
   const w=Math.max(16,Math.round(cv.width/16)),h=Math.max(16,Math.round(cv.height/16)),c=LM.cv;if(c.width!==w||c.height!==h||!LM.g){c.width=w;c.height=h;LM.g=c.getContext('2d',{willReadFrequently:true});}
   const g=LM.g;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.imageSmoothingEnabled=true;g.drawImage(A.cv,0,0,w,h);

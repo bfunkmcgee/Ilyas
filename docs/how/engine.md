@@ -107,3 +107,15 @@ optionspage passing in its Chromium, lookpage failing there on the fall as since
 and bootpage before it went up. Not seen: the page in the artifact's own viewer, a screen reader's reading of the dialog, a
 phone. The review's other fourteen suggestions are not started (the fall's ending, which differs between machines, is its
 second).
+
+**Between two steps (Dec 23).** Asked for: on the motorbike sequences the background moved in a slow, choppy way. The game moves in
+steps of 1/120 s and a frame showed the last of them. The road goes by 8.75 units a step, so uneven frames took it one, two or three
+steps on (2.3 to 4 units off an even pace at 60 and 90 frames a second), and while a prompt was up (the clock at .08: ten steps a
+second) it stood still on 86 to 93% of the frames and then jumped. Now `twPut` (sk_ui.js, `TWEEN`) draws a frame part of the way from
+the step before the last to the last, by what is left in `acc`: the road, the bikes and riders, a scene's camera, and what lies on the
+road or flies over it. `twBack` puts every number back before anything else reads it, so the game plays step for step as it did. It is
+on where the arena scrolls or somebody rides a bike, and only there (`twWant`): a fight on foot has the same ten steps a second under a
+prompt, but the drawn movement keeps its own time by `S.t` and was not looked at. On the same stages a frame may stand for up to .09 s
+of the game (.05 elsewhere), so the road keeps its pace down to eleven frames a second. A new list of things that move with the road
+goes in `twMark`. And the layers no longer look for lamps in the picture of a moving road (`seeFast`, spike/layers/layers.js).
+No phone's frame time has been read.

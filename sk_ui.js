@@ -1351,18 +1351,44 @@ function restart(){
 let last=performance.now(),acc=0,tagClock=0;
 // how fast the game runs while a prompt is up (the flow trial runs its quick prompts faster: sk_flowui.js)
 function openScale(o){return .08;}
+// ---------- between two steps (since Dec 23) ----------
+// The game moves in steps of 1/120 s and a frame shows the last of them. On the bike stages that was seen: the road goes by 8.75 units
+// a step, so a frame that came a little late took it three steps on and the next one step, and in slow time (a prompt runs the clock at
+// .08, ten steps a second) the whole street stood still and jumped. So there a frame is drawn part of the way from the step before the
+// last to the last, by how much of the next step's time has gone (acc): the road, the bikes, their riders, and what lies on the road or
+// flies over it. The places are put on for the camera and for the drawing and taken off again to the last digit, so the game reads its
+// own (rule 1), and its steps, its dice and its clock are untouched.
+const TWEEN={on:true,max:60,o:[],k:[],a:[],b:[],n:0,scroll:null};
+const twWant=()=>TWEEN.on&&!!S.arena&&(!!S.arena.scroll||S.veh.some(B=>B.kind==='bike'&&B.rider));
+const TW_XY=['x','y'],TW_VEH=['x','y','dep','gy','pitch','wheel','air','vk','vyaw','lie','tilt','rotor','gunAng'],TW_CAM=['x','xn','w','wn','y'],TW_THING=['x','y','dep','d','ang'];
+function twKeep(o,ks){if(!o)return;for(const k of ks){const v=o[k];if(typeof v!=='number')continue;const i=TWEEN.n++;TWEEN.o[i]=o;TWEEN.k[i]=k;TWEEN.a[i]=v;}}
+// before a frame's last step: where everything that moves stands
+function twMark(){const T=TWEEN;for(let i=T.n;i<T.o.length;i++)T.o[i]=null;T.n=0;T.scroll=null;if(!twWant())return;T.scroll=S.scroll;
+  // (in the tunnel nobody rides: the men on the deck are the drawn movement's, which keeps its own time)
+  if(S.arenaKey!=='tunnel')for(const f of S.F){if(f.gone||f.hidden)continue;for(const q of f.p)twKeep(q,TW_XY);if(f.scarf)for(const q of f.scarf)twKeep(q,TW_XY);twKeep(f,['dep']);}
+  for(const B of S.veh)twKeep(B,TW_VEH);for(const it of S.items){twKeep(it.a,TW_XY);twKeep(it.b,TW_XY);}twKeep(S.camCut,TW_CAM);
+  for(const L of [S.stains,S.sparks,S.dusts,S.blood,S.drums,S.fires,S.booms])if(L)for(const q of L)twKeep(q,TW_THING);}
+// put on, and taken off, the last first (a thing that went further than a thing goes in a step was put there: it is not drawn on the way)
+let twOn=false,twScroll=0;
+function twPut(){const T=TWEEN;if(T.scroll==null||twOn)return;const u=1-clamp(acc/DT,0,1);twOn=true;twScroll=S.scroll;
+  if(Math.abs(S.scroll-T.scroll)<=T.max)S.scroll+=(T.scroll-S.scroll)*u;
+  for(let i=0;i<T.n;i++){const o=T.o[i],k=T.k[i],v=T.b[i]=o[k],d=T.a[i]-v;if(d!==0&&d<T.max&&d>-T.max)o[k]=v+d*u;}}
+function twBack(){const T=TWEEN;if(!twOn)return;twOn=false;S.scroll=twScroll;for(let i=T.n-1;i>=0;i--)T.o[i][T.k[i]]=T.b[i];}
+function showFrame(rdt){twPut();try{updateCamera(rdt);camVert(rdt);}finally{twBack();}uiTick();twPut();try{render();}finally{twBack();}}
 function frame(now){
   requestAnimationFrame(frame);
-  const rdt=Math.min(.05,(now-last)/1000);last=now;
-  if(S.paused){updateCamera(rdt);camVert(rdt);uiTick();render();return;}
+  // (a phone that draws fewer than twenty frames a second runs slow rather than leap; on the road, where that is seen as the road
+  // slowing down, down to eleven)
+  const rdt=Math.min(twWant()?.09:.05,(now-last)/1000);last=now;
+  if(S.paused){showFrame(rdt);return;}
   if(S.freeze>0)S.freeze-=rdt;
-  else{const sc=(S.opening?openScale(S.opening):1)*(S.userSlow?.35:1)*(S.slowT>0?.3:1);if(S.slowT>0)S.slowT-=rdt;acc+=rdt*sc;let n=0;while(acc>=DT&&n<12){simStep();acc-=DT;n++;}if(n>=12)acc=0;}
+  else{const sc=(S.opening?openScale(S.opening):1)*(S.userSlow?.35:1)*(S.slowT>0?.3:1);if(S.slowT>0)S.slowT-=rdt;acc+=rdt*sc;let n=0;while(acc>=DT&&n<12){if(acc<2*DT||n===11)twMark();simStep();acc-=DT;n++;}if(n>=12)acc=0;}
   if(S.opening){tickOpening(rdt);if(S.opening)$('opBar').style.width=(clamp(S.opening.left/S.opening.dur,0,1)*100)+'%';}
   S.shake*=Math.exp(-rdt*10);if(S.shake<.05)S.shake=0;
   if(S.punch){S.punch.t=(S.punch.t||0)+rdt;if(S.punch.t>1)S.punch=null;}
   if(S.camKick){S.camKick.t+=rdt;if(S.camKick.t>.3)S.camKick=null;}
   tagClock+=rdt;if(tagClock>.25){tagClock=0;updateTags();}
-  updateCamera(rdt);camVert(rdt);uiTick();render();
+  showFrame(rdt);
 }
 // What the page does each frame whether or not the frame is drawn: the HUD's state, the panels, the sounds that follow the scene, a
 // scene's textures made ahead (V11UI.tick). The drawing (render) changes nothing the game or the page reads, so the checks can skip it.
