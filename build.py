@@ -18,7 +18,7 @@ import os, sys, json, subprocess
 CORE = ['core', 'rules', 'anim', 'brawl', 'fin', 'team', 'env', 'phase', 'arc']
 # the features, each with a game part (sk_<f>.js) and a UI part (sk_<f>ui.js) where it has one
 FEAT = ['crew', 'chain', 'insure', 'style', 'secret', 'lobby', 'breach', 'office', 'finale', 'ctxmoves', 'fig', 'look', 'cast',
-        'scene', 'arms', 'guns', 'story', 'highway', 'lantern', 'under', 'gondola', 'beast', 'elf', 'hud', 'light', 'react', 'room', 'rise', 'stances', 'spells', 'stnmotion', 'styles', 'wire', 'order', 'explore', 'pit',
+        'scene', 'arms', 'guns', 'story', 'highway', 'ride', 'lantern', 'under', 'gondola', 'beast', 'elf', 'hud', 'light', 'react', 'room', 'rise', 'stances', 'spells', 'stnmotion', 'styles', 'wire', 'order', 'explore', 'pit',
         'pitcast', 'gear', 'pit2', 'pit5', 'short', 'pit6', 'pit7', 'pit8', 'pit9', 'pitmenu', 'fallcut', 'save', 'growth', 'vo', 'sfx', 'flow', 'gore', 'feel']
 # the UI parts that come before the features' UI parts, and the main UI script that comes last (its frame loop starts the game)
 UI_FIRST = ['envui', 'phaseui', 'arcui']
@@ -28,7 +28,7 @@ CSS = ['base', 'extra', 'crew', 'chain', 'insure', 'style', 'secret', 'lobby', '
        'elf', 'hud', 'light', 'react', 'room', 'stances', 'spells', 'explore', 'pit', 'pit2', 'pit5', 'pit6', 'pit7', 'pit8', 'pit9', 'pitmenu', 'gear', 'growth', 'styles', 'flow', 'feel']
 # the scene painters (envx/) that make sk_sceneui.js, with the glue that puts them in the game last
 SCENES = ['env_look', 'env_tex', 'env_props', 'tex_lobby', 'tex_office', 'tex_out_a', 'tex_out_b', 'env_street', 'env_dining', 'env_kitchen',
-          'env_lobby', 'env_office', 'env_field', 'env_hill', 'env_ledge', 'env_wall', 'env_crops', 'env_outskirts', 'env_chase', 'env_highway', 'env_roadblock', 'env_roof',
+          'env_lobby', 'env_office', 'env_field', 'env_hill', 'env_ledge', 'env_wall', 'env_crops', 'env_outskirts', 'env_chase', 'env_highway', 'env_viaduct', 'env_roadblock', 'env_roof',
           'env_fall', 'veh_bike', 'veh_apc', 'veh_truck', 'env_station', 'env_tunnel', 'env_shaft', 'env_gondola', 'veh_heli', 'veh_train', 'fx_guns', 'beasts', 'fx_elven',
           'env_sumproof', 'env_sumpkitchen', 'env_backroom', 'env_yard', 'env_stairs', 'env_shelf']
 SCENE_GLUE = 'sk_scene_glue.js'
