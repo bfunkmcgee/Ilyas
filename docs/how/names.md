@@ -12,6 +12,11 @@ on is the Sump, its sign THE SUMP). The lines in play order: `node uiwork/names_
 against shown names too (logs, popups, hooks that record `f.name`, the Fighters panel, sorted name lists): a rename touches
 sk_react_test.js, sk_teamtest_body.js, sk_cast_page.js, sk_arms_page.js, sk_v12finale_test.js and others; grep them all.
 
+**Iyla and Brask (since V127).** They had been each other until 24 December 2026, when the user put it right: Iyla is the tall woman in
+the violet coat with the spear Reservation, Qadir's second; Brask the small man with the dagger Corkscrew. Their lines and voices stayed
+with their names. Each named fighter in the story carries `color`, the accent of their own clothes (sk_castui.js, `elfCol`), so a name
+on a plate, in the turn order or over a line is in the colour its owner wears; a fighter without one takes FOE_COLORS by his place.
+
 **Money (since V96).** The Pit's prices, the purse and Nim's line are in copper bits, the Crown's small money (the lore's coins are
 chimes gold, rings silver, bits copper, Book XI.6; the user's lore repo filed this game as rulings LN1 to LN11 on Nov 6). The code
 keeps coin as its word for them (STALLS' `coin:`, PURSE.coin, the errand's `E.coin`, the shop's pay `'coin'`), so a save goes on
