@@ -216,35 +216,54 @@ function hwyDrumDraw(x,y,dep,ang){const q=P(x,y,dep),r=DRUM.r,h=DRUM.h;ctx.save(
   for(const o of S.drums||[])items.push({d:o.dep-.02,hwyDrum:o});
   for(const f of S.F)if(f.hold==='drum'&&!f.dead&&!f.hidden)items.push({d:f.dep-1,hwyHeld:f});
   for(const H of S.veh)if(H.kind==='heli'&&H.gunAng!=null&&(H.door||0)>.3)items.push({d:H.dep-HWY_GUN.dep,hwyGun:H});
+  // the lance's light: over everything as far off as what it is laid on; and what it has burned into the road, under everything on it
+  {const L=S.lance;if(L){if(L.to&&(L.mode||S.t-(L.t1||-9)<.16)){
+      // (in lengths, parted where it passes whoever rides between: behind him as far as his own depth, over him from there)
+      const z0=L.H.dep-HWY_GUN.dep,z1=L.to.dep,C=S.F.filter(f=>f.mount&&!f.hidden&&f.dep<z0-4&&f.dep>z1+6).map(f=>f.dep+3).sort((a,b)=>b-a),U=[0,...C.map(z=>(z0-z)/(z0-z1)),1];
+      for(let i=1;i<U.length;i++)items.push({d:i<U.length-1?C[i-1]:z1-1.5,hwyLance:L,u0:U[i-1],u1:U[i]});}if(L.scar.length)items.push({d:DEP_MAX+2,hwyScar:L});}}
   // the garage's parapet: in front of the riders still on its top deck, behind those in the air; and the flyover over the ramp's top,
   // in front of a rider still under it (since V111: X.fly, while the stage runs; the place leaves it out of its own layer then)
   const X=envKey()==='highway'&&EnvLook.S.highway;if(X&&X.frontOn&&X.frontOn()){items.push({d:GARAGE.dep-.4,hwyGarage:X});if(S.hwy&&X.fly)items.push({d:X.flyD,hwyFly:X});}};}
 {const de=drawEnvItem;drawEnvItem=function(it){if(it.hwyDrum){const o=it.hwyDrum;hwyDrumDraw(o.x,o.y,o.dep,o.ang);return true;}
   if(it.hwyHeld){const f=it.hwyHeld,a=f.p[HAF],b=f.p[HAB];hwyDrumDraw((a.x+b.x)/2,(a.y+b.y)/2-6,f.dep,Math.atan2(b.y-a.y,b.x-a.x));return true;}
-  if(it.hwyGun){hwyDoorGun(it.hwyGun);return true;}if(it.hwyGarage){it.hwyGarage.front(ctx);return true;}if(it.hwyFly){it.hwyFly.fly();return true;}return de(it);};}
+  if(it.hwyGun){hwyDoorGun(it.hwyGun);return true;}if(it.hwyLance){hwyLanceDraw(it.hwyLance,it.u0,it.u1);return true;}if(it.hwyScar){hwyScarDraw(it.hwyScar);return true;}if(it.hwyGarage){it.hwyGarage.front(ctx);return true;}if(it.hwyFly){it.hwyFly.fly();return true;}return de(it);};}
 
-// ---------- the door gun ----------
-// A machine gun on a pintle in the helicopter's door: the post up from the sill, the cradle, the receiver with its feed and the belt
-// out of the can hung on its side, the barrel in its cooling jacket and the flash hider; it turns on its pivot as the game lays it
-// (H.gunAng: its heading in the picture) and kicks back at each round
-function hwyDoorGun(H){const G0=hwyGun(H),d=G0.dep,pv=P(G0.piv.x,G0.piv.y,d),D=heliDoor(H),sill=P(D.x,D.y,d),a=H.gunAng,kick=(H.recoil||0)*4;
-  ctx.save();
-  // the pintle: straight up from the sill under the cradle, at the doorway's front edge (since V107)
-  ctx.strokeStyle='#0c0d11';ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(pv.x,sill.y);ctx.lineTo(pv.x,pv.y+4);ctx.stroke();ctx.strokeStyle='rgba(200,204,212,.25)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(pv.x+1,sill.y);ctx.lineTo(pv.x+1,pv.y+4);ctx.stroke();
-  ctx.translate(pv.x,pv.y);ctx.rotate(a);ctx.translate(-kick,0);
-  const dk='#0b0c10',md='#1d2029',hi='#4a5060';
-  // the spade grips back toward him, the receiver, the sights
-  ctx.strokeStyle=dk;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-22,0);ctx.lineTo(-34,0);ctx.moveTo(-31,-6);ctx.lineTo(-33,6);ctx.stroke();
-  let g=ctx.createLinearGradient(0,-7,0,7);g.addColorStop(0,hi);g.addColorStop(.45,md);g.addColorStop(1,dk);ctx.fillStyle=g;ctx.fillRect(-24,-7,40,13);
-  ctx.fillStyle='#030304';for(let x=-20;x<12;x+=4)ctx.fillRect(x,-2.5,2,5);ctx.fillStyle=dk;ctx.fillRect(-2,-11,2.4,4);
-  // the can of belted rounds on its side, the belt running up into the feed, its brass
-  ctx.fillStyle='#16180f';ctx.fillRect(-14,6,18,14);ctx.fillStyle='rgba(200,208,184,.2)';ctx.fillRect(-14,6,18,.8);
-  ctx.fillStyle='#8a6a2e';for(let k=0;k<5;k++)ctx.fillRect(-12+k*3.4,4,1.8,3.4);
-  // the barrel in its perforated jacket, the flash hider
-  g=ctx.createLinearGradient(0,-4,0,4);g.addColorStop(0,dk);g.addColorStop(.4,hi);g.addColorStop(1,md);ctx.fillStyle=g;ctx.fillRect(16,-4,34,8);
-  ctx.fillStyle='#030304';for(let x=19;x<48;x+=5)ctx.fillRect(x,-1.6,2.6,3.2);
-  ctx.fillStyle=md;ctx.fillRect(50,-2.2,30,4.4);ctx.fillStyle=dk;ctx.fillRect(78,-3.6,12,7.2);ctx.fillStyle='#000';ctx.fillRect(84,-1.6,1.4,3.2);
-  // the edge of the cabin's light along its top
-  ctx.fillStyle='rgba(255,201,138,.35)';ctx.fillRect(-24,-7,40,.8);ctx.fillRect(16,-4,34,.7);
-  ctx.restore();}
+// ---------- the lance in the door ----------
+// The Sunfall as the painter has it (the 3D one is spike/three/guns.js): the ring it hangs in on its arm from the door's jamb, the slim
+// body with the cell under it, the leaves that let its heat out, and the two rails its light runs between, closing to a leaf's point. It
+// turns on its pivot as the game lays it (H.gunAng) and starts back a little at each shot
+function hwyDoorGun(H){const G0=hwyGun(H),d=G0.dep,pv=P(G0.piv.x,G0.piv.y,d),fa=H.fa<0?-1:1,c=ctx,cl=clamp(1-(H.drain||0),0,1),ht=clamp(H.heat||0,0,1);
+  c.save();c.lineCap='round';c.strokeStyle='#e2b65a';c.lineWidth=2;c.beginPath();c.moveTo(pv.x+fa*10,pv.y-12);c.lineTo(pv.x+fa*3,pv.y-9);c.stroke();
+  c.translate(pv.x,pv.y);c.rotate(H.gunAng);if(Math.cos(H.gunAng)<0)c.scale(1,-1);c.translate(-(H.recoil||0)*3,0);
+  c.fillStyle='#1a1921';c.beginPath();c.moveTo(-34,0);c.quadraticCurveTo(-10,-8,24,-4);c.lineTo(52,-2);c.lineTo(52,2);c.lineTo(24,4);c.quadraticCurveTo(-10,6,-34,0);c.fill();
+  c.fillStyle=cl>.5?'#5fe0d2':'#175f60';c.fillRect(-20,5,22,5);
+  for(let k=0;k<6;k++){const x=20+k*6,h=(9-k*.8)*(.55+.45*ht);c.fillStyle=ht>.35?'#e8742c':'#24232f';for(const s of [-1,1]){c.beginPath();c.moveTo(x+4,s*2);c.quadraticCurveTo(x,s*h,x-5,s*h);c.quadraticCurveTo(x-3,s*4,x+4,s*2);c.fill();}}
+  c.strokeStyle='#e2b65a';c.lineWidth=1.8;for(const s of [-1,1]){c.beginPath();c.moveTo(50,s*2);c.quadraticCurveTo(70,s*9,HWY_GUN.len,s*1);c.stroke();}
+  c.strokeStyle='#7ff3e3';c.lineWidth=1;c.beginPath();c.moveTo(26,0);c.lineTo(HWY_GUN.len-6,0);c.stroke();
+  c.strokeStyle='#e2b65a';c.lineWidth=2;c.beginPath();c.ellipse(0,0,3.4,10,0,0,TAU);c.stroke();c.restore();}
+// a soft spot of light in a colour, made once
+const LANCE_SPR={};
+function lanceSpr(r,g,b){const k=r+','+g+','+b;if(LANCE_SPR[k])return LANCE_SPR[k];const v=document.createElement('canvas');v.width=v.height=64;const x=v.getContext('2d'),q=x.createRadialGradient(32,32,0,32,32,32);
+  for(const [t,a] of [[0,1],[.18,.62],[.42,.24],[.72,.06],[1,0]])q.addColorStop(t,`rgba(${k},${a})`);x.fillStyle=q;x.fillRect(0,0,64,64);return LANCE_SPR[k]=v;}
+// and a bar of it, seen across: soft in elven light to a hard white middle, made once and laid along the way it goes
+let LANCE_BAR=null;
+function lanceBar(c,A,B,h,a){if(!LANCE_BAR){const v=LANCE_BAR=document.createElement('canvas');v.width=4;v.height=128;const x=v.getContext('2d'),q=x.createLinearGradient(0,0,0,128);
+    for(const [t,k,o] of [[0,'31,168,156',0],[.16,'31,168,156',.05],[.3,'60,214,200',.2],[.4,'110,240,226',.55],[.455,'214,255,250',.95],[.5,'255,255,255',1]]){q.addColorStop(t,`rgba(${k},${o})`);q.addColorStop(1-t,`rgba(${k},${o})`);}x.fillStyle=q;x.fillRect(0,0,4,128);}
+  c.save();c.globalAlpha=a;c.translate(A.x,A.y);c.rotate(Math.atan2(B.y-A.y,B.x-A.x));c.drawImage(LANCE_BAR,1,0,2,128,0,-h/2,Math.hypot(B.x-A.x,B.y-A.y),h);c.restore();}
+// its light, from between its rails to where it is laid: laid (sight), a thread with a small leaf of light at its end; fired, a bar of
+// white in elven light with a pool of it where it lands, and a moment of it left after
+function hwyLanceDraw(L,u0,u1){const G0=hwyGun(L.H),M=P(G0.muzzle.x,G0.muzzle.y,G0.dep),T=P(L.to.x,L.to.y,L.to.dep),A={x:lerp(M.x,T.x,u0),y:lerp(M.y,T.y,u0)},B={x:lerp(M.x,T.x,u1),y:lerp(M.y,T.y,u1)},first=u0<=0,end=u1>=1,c=ctx,fire=L.mode==='fire',after=!L.mode?1-(S.t-L.t1)/.16:0,calm=typeof reduceMotion!=='undefined'&&reduceMotion;
+  if(L.dark&&fire)return;c.save();c.globalCompositeOperation='lighter';c.lineCap='butt';
+  const line=(col,w,a)=>{c.globalAlpha=a;c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.stroke();},dot=(s,p,rx,ry,a)=>{c.globalAlpha=a;c.drawImage(s,p.x-rx,p.y-ry,2*rx,2*ry);},cy=lanceSpr(110,240,226),wh=lanceSpr(255,255,255);
+  if(L.mode==='sight'){const b=calm?1:.86+.14*Math.sin(S.t*9);line('#7ff3e3',4,.15*b);line('#d9fffa',1.2,.7*b);if(!end){c.restore();return;}dot(cy,T,20,20,.6*b);
+    c.lineCap='round';c.globalAlpha=.95*b;c.strokeStyle='#d9fffa';c.lineWidth=1.5;const r=7;c.beginPath();for(const s of [-1,1]){c.moveTo(T.x,T.y-r*1.25);c.quadraticCurveTo(T.x+s*r*1.1,T.y,T.x,T.y+r*1.25);}c.stroke();dot(wh,T,3.4,3.4,1);}
+  else{const k=fire?1:after,w=fire&&!calm?1+.12*Math.sin(S.t*170):1;lanceBar(c,A,B,(40*w)*k+1,k);
+    if(first){dot(cy,M,34,34,.8*k);dot(wh,M,11,11,.9*k);}if(fire&&end){dot(cy,T,96,40,.5);dot(cy,T,42,42,.7);dot(wh,T,15,15,1);}}
+  c.restore();}
+// the line it has burned along the road: white, then gold, then ember, then out
+function hwyScarDraw(L){const c=ctx,Q=L.scar;c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
+  for(let i=1;i<Q.length;i++){const a=Q[i-1],b=Q[i];if(b.cut)continue;const u=(S.t-b.t0)/LANCE.scar;if(u>=1)continue;const A=P(a.x,a.y,a.dep),B=P(b.x,b.y,b.dep);
+    c.globalAlpha=.34*(1-u);c.strokeStyle='#ff7a2c';c.lineWidth=9*(1-u*.6);c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.stroke();
+    c.globalAlpha=1-u;c.strokeStyle=u<.12?'#f4fffd':u<.4?'#ffd98a':'#e8742c';c.lineWidth=2.6*(1-u*.7);c.stroke();}
+  c.restore();}
 // ===== THE TOWER ROAD ON THE PAGE END =====

@@ -9,8 +9,8 @@
 // joins the highway and the road straightens out: he rides west now, to the left of the picture, the road going by under the riders
 // the other way (S.scrollV under 0). Ahead of them a truck: in its open bed a man heaves fuel drums off a stack and throws them down
 // the road at him, between the turns of the fight (a scene of its own), and each goes up where it rolls to. Two of the riders down,
-// the family's helicopter comes in over the road with the man in white in its door behind a machine gun on its pintle: he cuts down
-// the riders left and walks his fire up the truck into its drums. The family wants the job done, not the man doing it stopped. The
+// the family's helicopter comes in over the road with the man in white in its door at a Veskar beam-lance: its first shot
+// cuts down the riders left, its sight rests on Kael while its cells come back, and its second goes up the truck through its drums. The family wants the job done, not the man doing it stopped. The
 // road is clear, and on he goes to the checkpoint.
 // Everything here moves in the game's own world: the ramp is a curve on the floor (where its middle runs in the picture), the bikes
 // go along it, the jumpers' bikes fly (B.air: their height over the line they fly along), the drums are thrown (S.drums), the blasts
@@ -53,8 +53,8 @@ const JUMP_OF=[2,3,0,1];
 const hwyJump=f=>GARAGE.jump[JUMP_OF[f.idx-1]];
 // the truck: where it settles ahead of the riders (its tail's x, in the far lane) and how high its bed stands
 const TRUCK={x:400,dep:200,bed:70,len:430};
-// the helicopter's place over the road while the man in white fires (its x, its height, its depth: beyond the median)
-const HWY_HELI={x:640,y:86,dep:262};
+// the helicopter's place over the road while the man in white works (its x, its height, its depth: beyond the median)
+const HWY_HELI={x:700,y:86,dep:262};
 
 // ---------- the ramp's bikes ----------
 // Driven along the ramp a bike goes where the ramp puts it (vehStep moves it at B.vx and carries its rider: B.carry), at the road's
@@ -133,37 +133,41 @@ V11.step.push(()=>{if(S.arenaKey!=='highway')return;const dx=S.scrollV<0?-S.scro
   for(const b of S.booms)b.x+=dx*clamp((S.t-b.t0-.25)/.9,.12,1);
   for(let i=S.fires.length-1;i>=0;i--){const F=S.fires[i];if(F.truck){F.x+=F.truck.vx*DT;F.dep+=F.truck.vdep*DT;}else if(F.road)F.x+=dx;if(F.x>W+700)S.fires.splice(i,1);}});
 
-// ---------- the door gun ----------
-// The family's helicopter, its door open and a machine gun on a pintle in the doorway, the man in white on its grips. The gun turns on
-// its pivot in the picture (H.gunAng: its heading as drawn, 0 to the right, down positive), quickly but not at once, and kicks at
-// each round. hwyGun gives its pivot, muzzle and grips as points of the game's world at the gun's depth (a little nearer than him).
-// The pintle stands at the doorway's front edge (the helicopter's x 46, the door's front at 56) and he behind it in the door's middle
-// (heliDoor, x 9), the gun laid forward and down at the road, so its grips come back to his hands in front of him at his chest
-// (since V107, asked for: the pintle stood where he stood, at x 10, and the grips came out behind him, his arms back behind his back)
-const HWY_GUN={piv:[46,104],len:92,grip:30,dep:6,rest:2.05};
+// ---------- the lance in the door ----------
+// The family's helicopter, its door open and a Sunfall in the doorway (the lore's: Veskar's beam-lance, made against armour, Overdrive, "a
+// two-shot conscience": Veil_lore VII.4.3), the man in white upright behind it with one hand on it. It hangs in a gold ring off the door's
+// front jamb and is fed from the helicopter's own cells, so each of its two shots drains them: their light sinks, the machine dips, and the
+// lance's leaves stand open and glow while it lets its heat out (H.drain, H.heat, 1 to 0). It turns on its pivot in the picture (H.gunAng: its
+// heading as drawn, 0 to the right, down positive). hwyGun gives its pivot, muzzle and handle as points of the game's world at its depth (a
+// little nearer than him). S.lance is its light: mode 'sight' (a thread that shows where it is laid) or 'fire', and where it ends (to). It was
+// a machine gun on a pintle until this; the checkpoint's carrier, the scene after, has one of those.
+const HWY_GUN={piv:[47,108],len:104,grip:25,dep:6,rest:2.2};
+S.lance=null;V11.duelStart.push(()=>{S.lance=null;});
 function hwyGun(H){const L=heliLook(),dz=H.dep-HWY_GUN.dep,pv=L&&L.at?L.at(H,HWY_GUN.piv[0],HWY_GUN.piv[1]):{x:H.x,y:H.gy-H.y-HWY_GUN.piv[1]};
-  const a=H.gunAng??1.1,c=Math.cos(a),s=Math.sin(a),k=(H.recoil||0)*4;
-  return{dep:dz,piv:pv,ang:a,muzzle:{x:pv.x+c*(HWY_GUN.len-k),y:pv.y+s*(HWY_GUN.len-k)},grip:{x:pv.x-c*(HWY_GUN.grip+k),y:pv.y-s*(HWY_GUN.grip+k)},
-    grip2:{x:pv.x-c*(HWY_GUN.grip-10+k)+s*7,y:pv.y-s*(HWY_GUN.grip-10+k)-c*7}};}
+  const a=H.gunAng??HWY_GUN.rest,c=Math.cos(a),s=Math.sin(a),k=(H.recoil||0)*3;
+  return{dep:dz,piv:pv,ang:a,muzzle:{x:pv.x+c*(HWY_GUN.len-k),y:pv.y+s*(HWY_GUN.len-k)},grip:{x:pv.x-c*(HWY_GUN.grip+k),y:pv.y-s*(HWY_GUN.grip+k)}};}
 // the heading in the picture from the gun's pivot to a point at another depth
 function hwyAimAng(H,T){const G0=hwyGun(H);return Math.atan2(prjY(T.y,T.dep)-prjY(G0.piv.y,G0.dep),prjX(T.x,T.dep)-prjX(G0.piv.x,G0.dep));}
 V11.step.push(()=>{for(const H of S.veh){if(H.kind!=='heli'||H.gunAng==null)continue;H.gunAng+=((H.gunAngT??H.gunAng)-H.gunAng)*Math.min(1,DT*10);
-  if(H.recoil>0)H.recoil=Math.max(0,H.recoil-DT*16);}});
-// a burst at what aim(i) gives for round i (a point and its depth): the gun swings onto it, tracers out of the muzzle, the strikes
-// where they land; each(i, point) for what a round does there
-function* hwyBurst(H,aim,n,o={}){
-  for(let i=0;i<n;i++){const T=aim(i),sp=o.spread??12,to={x:T.x+(simRand()-.5)*sp,y:T.y+(simRand()-.5)*sp*.5,dep:T.dep};
-    H.gunAngT=hwyAimAng(H,to);if(i===0)yield* wait(.16);
-    const G0=hwyGun(H),ang=Math.atan2(prjY(to.y,to.dep)-prjY(G0.muzzle.y,G0.dep),prjX(to.x,to.dep)-prjX(G0.muzzle.x,G0.dep));H.recoil=1;
-    S.muzzles.push({x:G0.muzzle.x,y:G0.muzzle.y,dep:G0.dep,ang,kind:'mg',t0:S.t});
-    S.tracers.push({a:{x:G0.muzzle.x,y:G0.muzzle.y,dep:G0.dep},b:{x:to.x,y:to.y,dep:to.dep},dep:G0.dep,dep1:to.dep,t0:S.t,kind:'mg',dur:.06});
-    S.impacts.push({x:to.x,y:to.y,dep:to.dep,t0:S.t+.04,kind:o.kind||'ground',ang});
-    S.hooks.sound('shot','mg');if(i%2===0)S.hooks.sound(o.kind==='metal'?'bullet_metal':o.kind==='flesh'?'hit_bullet':'bullet_ground',.7,{delay:.05});
-    if(o.each)o.each(i,to);
-    yield* wait(o.gap??.075);}}
-// the man in white on the gun: his hands on its grips, leaning into it
-function hwyGunArm(M){const H=M.inHeli;if(!H||!H.gunOn)return null;const Gn=hwyGun(H),toW=p=>({x:prjX(p.x,Gn.dep)-M.dep*PSX,y:prjY(p.y,Gn.dep)+M.dep*PSY});
-  return{hand:{w:toW(Gn.grip)},wAng:1.2,off:{w:toW(Gn.grip2)},tilt:.12};}
+  if(H.recoil>0)H.recoil=Math.max(0,H.recoil-DT*5);if(H.drain>0)H.drain=Math.max(0,H.drain-DT/LANCE.refill);if(H.heat>0)H.heat=Math.max(0,H.heat-DT/LANCE.cool);}
+  // what it has burned into the road goes by with the road, and cools
+  const L=S.lance;if(L&&L.scar.length){const dx=S.scrollV<0?-S.scrollV*DT:0;for(const q of L.scar)if(!q.off)q.x+=dx;L.scar=L.scar.filter(q=>S.t-q.t0<LANCE.scar);}});
+// how long its cells take to come back, its leaves to cool, and the line it burns to go dark
+const LANCE={refill:2.6,cool:3.6,scar:1.1};
+function lanceOn(H){return S.lance=S.lance&&S.lance.H===H?S.lance:{H,mode:null,to:null,t0:S.t,scar:[]};}
+// laid on a point: the gun swings onto it (at once: it is firing and must point where its light goes)
+function lanceLay(H,T,now){const L=lanceOn(H);L.to={x:T.x,y:T.y,dep:T.dep};H.gunAngT=hwyAimAng(H,T);if(now)H.gunAng=H.gunAngT;}
+// along a run of points ({x,y,dep,t}, t from 0 to 1) over dur seconds, as its sight or its fire; o.at(u, T) for what it does as it goes by; a
+// point marked skip is where its light is out until the next one
+function* lanceRun(H,mode,Q,dur,o={}){const L=lanceOn(H),t0=S.t;L.mode=mode;L.t0=S.t;if(mode==='fire'){H.recoil=1;H.drain=1;H.heat=1;S.shake=Math.max(S.shake,6);S.hooks.sound('bolt');}
+  while(true){const u=clamp((S.t+DT-t0)/dur,0,1),e=(o.ease||lin)(u);let i=1;while(i<Q.length-1&&Q[i].t<e)i++;const A=Q[i-1],B=Q[i],w=clamp((e-A.t)/((B.t-A.t)||1),0,1),T={x:lerp(A.x,B.x,w),y:lerp(A.y,B.y,w),dep:lerp(A.dep,B.dep,w)};
+    lanceLay(H,T,mode==='fire');L.dark=!!A.skip;if(mode==='fire'){H.drain=1;H.heat=1;if(!A.skip){const g=S.arena.ground(T.x,T.dep);if(!o.off)L.scar.push({x:T.x,y:Math.max(T.y,g-2),dep:T.dep,t0:S.t,cut:!!(L.last&&L.last.skip)});
+        if(simRand()<.6)sparks({x:T.x,y:T.y},2,simRand()<.5?'#c9fbf3':'#ffd98a',T.dep);}L.last=A;}
+    if(o.at)o.at(e,T);if(u>=1)break;yield;}
+  if(mode==='fire'){L.mode=null;L.t1=S.t;}}
+// the man in white at the lance: upright, one hand on its handle, the other behind his back
+function hwyGunArm(M){const H=M.inHeli;if(!H||!H.gunOn)return null;const Gn=hwyGun(H),a=M.arm,toW=p=>({x:prjX(p.x,Gn.dep)-M.dep*PSX,y:prjY(p.y,Gn.dep)+M.dep*PSY});
+  return{hand:{w:toW(Gn.grip)},wAng:1.2,off:{sh:[-.34*a,.58*a]},tilt:.04};}
 
 // ---------- the stage ----------
 STAGES.splice(stageIx('chase')+1,0,{key:'highway',num:'',title:'',part:'chase',sub:'',arena:'highway',next:'roadblock',cardDur:0,scrollV:0,
@@ -232,10 +236,12 @@ STAGES[stageIx('chase')].next='highway';
 // a new fight's ground: whatever the last stage left of the highway is not this one's
 V11.duelStart.push(()=>{S.hwy=null;});
 // the fight's start sets every fighter's own guard: the two who are not in it keep theirs (the man in the bed standing among his drums,
-// the man in white on his gun, leaning into it)
+// the man in white at his lance)
 function hwyHands(){const sv=S.story;if(!sv||sv.key!=='highway')return;
   if(sv.drummer&&!sv.drummer.dead)standEasy(sv.drummer);
-  const M=sv.white;if(M&&!M.dead){standEasy(M);M.guardArm=()=>hwyGunArm(M)||easyArm(M);M.guardBody=()=>{const b=easyBody(M);return M.inHeli&&M.inHeli.gunOn?{...b,crouch:.9,lean:.3}:b;};}}
+  // (the fight's start puts everyone inside the stage's edges, f.offstage off: held there, the man in white was left hanging in the sky as his
+  // helicopter flew off out of the picture)
+  const M=sv.white;if(M&&!M.dead){M.offstage=true;standEasy(M);M.guardArm=()=>hwyGunArm(M)||easyArm(M);M.guardBody=()=>{const b=easyBody(M);return M.inHeli&&M.inHeli.gunOn?{...b,crouch:.985,lean:.03}:b;};}}
 {const sf=storyFight;storyFight=function(l){sf(l);hwyHands();};}
 
 // ---------- the camera ----------
@@ -247,7 +253,7 @@ const HWY_SHOTS={top:{x:650,w:900,band:{top:-104,foot:296},n:{x:740,w:440,top:-1
   road:{x:450,w:900,band:null,n:{x:450,w:520}},
   drum:{x:420,w:820,band:null,n:{x:400,w:440,top:150,foot:500}},
   heli:{x:560,w:900,band:{top:-80,foot:320},n:{x:560,w:620,top:-150,foot:470}},
-  guns:{x:520,w:900,band:{top:-2,foot:398},n:{x:520,w:620,top:-110,foot:480}}};
+  guns:{x:520,w:900,band:{top:-2,foot:398},n:{x:505,w:650,top:-120,foot:485}}};
 function hwyShot(k,rate,o){const C=HWY_SHOTS[k],x=o&&o.x!=null?o.x:C.x;camTo(x,C.w,rate);const c=S.camCut;if(C.band)c.band={...C.band};
   c.xn=o&&o.xn!=null?o.xn:C.n.x;c.wn=C.n.w;if(C.n.top!=null)c.bandN={top:C.n.top,foot:C.n.foot};}
 // A glide from the shot the camera is on to another (k) over dur seconds: where it looks, how wide and how fast it follows going
@@ -371,35 +377,53 @@ function* hwyDrum(){const sv=S.story,K=hero(),KB=K.mount,T=sv.truck,M=sv.drummer
   S.hooks.status();
   yield* wait(.75);camFree();}
 
-// The helicopter: in low over the road from behind them, its door coming open with the man in white on the gun; a burst into each
-// rider still up, then the fire walked along the truck into its drums; and away over the city. last: the riders are all down
-// already, and it comes for the truck alone.
+// The helicopter: in low over the road from behind them, its door coming open on the man in white and his lance. Its first shot is one stroke
+// along the road through the riders still up; its light goes out as it comes to Kael and on again past him. Then the wait while its cells
+// come back, its sight laid on Kael's chest: he says what he knows. The sight goes off him to the truck, and the second shot runs along its
+// bed through the drums. last: the riders are all down already, and it comes for the truck alone.
 function* hwyHeli(last){const sv=S.story,K=hero(),T=sv.truck,M=sv.white,D0=sv.drummer;sv.heliDone=true;
   letter(1);hwyShot('heli',1.4);
-  const H=heliNew({x:W+760,y:200,xT:W+760,yT:200,dep:HWY_HELI.dep,fa:-1,lamp:1,spin:1,door:0});sv.heli=H;H.gunAng=HWY_GUN.rest;H.gunAngT=HWY_GUN.rest;
-  M.inHeli=H;M.station=heliDoor(H).x;M.lane=M.dep=M.stepDep=H.dep-2;M.build();M.heliAt=null;
+  const H=heliNew({x:W+760,y:200,xT:W+760,yT:200,dep:HWY_HELI.dep,fa:-1,lamp:1,spin:1,door:0});sv.heli=H;H.gunAng=HWY_GUN.rest;H.gunAngT=HWY_GUN.rest;H.drain=0;H.heat=0;
+  M.inHeli=H;M.offstage=true;M.station=heliDoor(H).x;M.lane=M.dep=M.stepDep=H.dep-2;M.build();M.heliAt=null;
   S.hooks.sound('heli',1);
   // in over them from behind, low; Kael looks back and up at it
   H.xT=HWY_HELI.x;H.yT=HWY_HELI.y;
+  // (and rides on to where the lance can be laid on him from the door, ahead of it, clear of whoever is left)
+  const KB=K.mount,free=x=>!S.F.some(f=>f!==K&&f.team===1&&!f.npc&&!f.dead&&f.mount&&Math.abs(f.mount.x-SEAT_DX-x)<120&&Math.abs(f.dep-96)<34),kx1=[470,420,520,370].find(free)??470;
+  const ride=KB?rideTo(KB,kx1+SEAT_DX,96,2.6,sstep):null,on=function*(g){let a=true;while(a){a=!g.next().done;if(ride)ride.next();if(a)yield;}};
   yield* wait(.5);lookAt(K,1,2.4);
-  yield* until(()=>Math.abs(H.x-HWY_HELI.x)<60,2.2);
-  // the door slides back: the man in white, behind the gun
+  yield* on(until(()=>Math.abs(H.x-HWY_HELI.x)<60,2.2));
+  // the door slides back: the man in white, one hand on the lance
   M.hidden=false;H.gunOn=true;S.hooks.sound('heli_door',1);
-  yield* until(()=>{H.door=Math.min(1,H.door+DT*1.8);return H.door>=1;},1);
+  yield* on(until(()=>{H.door=Math.min(1,H.door+DT*1.8);return H.door>=1;},1));
+  if(ride)for(let i=0;i<200&&!ride.next().done;i++)yield;
   hwyShot('guns',1.6);
-  // Kael knows the helicopter, and not the man on its gun (since V107, asked for; its words since V108)
-  yield* wait(.35);
-  yield* speak(HERO_NAME,'The family’s helicopter. I know every face they keep. Not his.',{dur:3.2});
-  // the riders still up, a burst into each
-  for(const f of S.F){if(f.team!==1||f.npc||f.dead||!f.mount)continue;
-    yield* hwyBurst(H,()=>({x:f.p[CHE].x,y:f.p[CHE].y,dep:f.dep}),8,{kind:'flesh',spread:18,each:(i,to)=>{
-      if(i===2||i===5)bleed(to,Math.sign(to.x-H.x)||-1,6,f.dep,.9);
-      if(i===4&&!f.dead){f.hp=0;kill(f,Math.sign(f.p[CHE].x-hwyGun(H).piv.x)||-1);logNote(f,'Cut down from the helicopter');}}});
-    yield* wait(.2);}
-  // then the truck: along its flank into the drums
-  if(T&&T.ctl==='run'){const tb=truckBed(T);
-    yield* hwyBurst(H,i=>({x:lerp(tb.x1+20,tb.x0+50,i/13),y:tb.y-14-(i%3)*12,dep:T.dep-4}),14,{kind:'metal',spread:20,gap:.06});
-    // the drums go up, and the truck with them
+  const chest=()=>({x:K.p[CHE].x,y:K.p[CHE].y+4,dep:K.dep}),road=(x,d)=>({x,y:S.arena.ground(x,d)-2,dep:d});
+  // the first: one stroke, over the riders still up, from the nearest it to the farthest
+  const up=S.F.filter(f=>f.team===1&&!f.npc&&!f.dead&&f.mount).sort((a,b)=>prjX(b.p[CHE].x,b.dep)-prjX(a.p[CHE].x,a.dep));
+  if(up.length){const Q=[],f0=up[0],z0=f0.dep,g=f=>S.arena.ground(f.p[CHE].x,f.dep);Q.push(road(f0.p[CHE].x+120,z0));
+    const kx=prjX(K.p[CHE].x,K.dep),put=q=>Q.push(q);
+    up.forEach((f,i)=>{const x=f.p[CHE].x,d=f.dep;if(i){const q=Q[Q.length-1],a=prjX(q.x,q.dep),b=prjX(x+34,d);if(a>kx&&b<kx){const e=u=>lerp(q.x,x+34,u);const u0=clamp((a-kx-58)/(a-b),0,1),u1=clamp((a-kx+58)/(a-b),0,1),zz=u=>lerp(q.dep,d,u);put({...road(e(u0),zz(u0)),skip:1});put(road(e(u1),zz(u1)));}}
+      put(road(x+34,d));put({x,y:g(f)-62,dep:d,f});put(road(x-34,d));});
+    {const f=up[up.length-1];put(road(f.p[CHE].x-110,f.dep));}
+    let L=0;const l=Q.map((q,i)=>i?L+=Math.hypot(q.x-Q[i-1].x,(q.y-Q[i-1].y)*1.2,(q.dep-Q[i-1].dep)*.6)*(Q[i-1].skip?.35:1):0);Q.forEach((q,i)=>q.t=l[i]/L);
+    // (the thread first, down on the road behind them)
+    yield* lanceRun(H,'sight',[{...road(Q[0].x+190,z0-10),t:0},{...Q[0],t:1}],.5,{ease:eOut});
+    yield* lanceRun(H,'fire',Q,.42+.2*up.length,{at:e=>{for(const q of Q)if(q.f&&!q.hit&&e>=q.t){q.hit=1;const f=q.f;sparks({x:f.p[CHE].x,y:f.p[CHE].y},16,'#c9fbf3',f.dep);S.hooks.sound('bolt_hit');
+      if(!f.dead){f.hp=0;kill(f,-1);logNote(f,'Cut down from the helicopter');}}}});
+    H.yT=HWY_HELI.y-20;yield* wait(.4);H.yT=HWY_HELI.y;}
+  // the cells come back, the note of it climbing, and its sight comes along the road and up onto him
+  S.hooks.sound('charge');
+  yield* lanceRun(H,'sight',[{...road(K.p[CHE].x+210,K.dep),t:0},{...road(K.p[CHE].x+46,K.dep),t:.62},{...chest(),t:1}],.85,{ease:sstep});
+  // Kael knows the helicopter, and not the man at its lance (since V107, asked for; its words since V108)
+  lookAt(K,1,3.6);let said=false;
+  yield* all((function*(){yield* speak(HERO_NAME,'The family’s helicopter. I know every face they keep. Not his.',{dur:3.2});said=true;})(),(function*(){while(!said){lanceLay(H,chest());yield;}})());
+  // then off him, and up the road to the truck
+  if(T&&T.ctl==='run'){const tb=truckBed(T),bed=(u,k)=>({x:lerp(tb.x1+16,tb.x0+44,u),y:tb.y-k,dep:T.dep-4}),c0=chest();
+    yield* lanceRun(H,'sight',[{...c0,t:0},{...bed(.62,30),t:.55},{...bed(0,30),t:1}],.55,{ease:sstep});yield* wait(.12);
+    // the second: along its bed, cab to tail, and the drums go up behind it
+    let n=0;const go=[.3,.62];
+    yield* lanceRun(H,'fire',[{...bed(0,34),t:0},{...bed(.5,24),t:.5},{...bed(1,32),t:1}],.5,{off:1,at:(e,q)=>{while(n<go.length&&e>=go[n]){n++;sparks({x:q.x+30,y:q.y},14,'#ffd98a',T.dep-5);S.hooks.sound('bullet_metal',.7);}}});
     const c={x:(tb.x0+tb.x1)/2,y:tb.y-26};boom(c.x,c.y,T.dep-6,2,'fuel',{spare:S.F.slice()});
     yield* wait(.16);boom(tb.x0-80,c.y+12,T.dep-4,1.3,'fuel',{spare:S.F.slice()});
     T.ctl='wreck';T.wreckT=S.t;T.burn=1;T.wreck=1;T.lamp=0;T.jolt=1;T.drums=0;
@@ -407,9 +431,10 @@ function* hwyHeli(last){const sv=S.story,K=hero(),T=sv.truck,M=sv.white,D0=sv.dr
     // the man in the bed thrown off it, back and up over the tail
     if(D0&&!D0.dead){D0.offTruck=true;D0.crashed=true;D0.offstage=true;D0.hp=0;kill(D0,1);for(const q of D0.p){q.px-=(170+40*simRand())*DT;q.py+=(300+60*simRand())*DT;}}
     S.shake=Math.max(S.shake,14);}
-  yield* wait(1);
-  // its work done, it lifts away ahead of them over the city
-  H.gunOn=false;H.gunAngT=HWY_GUN.rest;H.xT=-760;H.yT=430;S.hooks.sound('heli',.6);
+  if(S.lance)S.lance.mode=null;H.gunAngT=HWY_GUN.rest;
+  yield* wait(.9);
+  // two shots, and it is done: it lifts away ahead of them over the city
+  H.gunOn=false;H.xT=-760;H.yT=430;S.hooks.sound('heli',.6);
   yield* wait(.8);
   if(!last)camFree();}
 // the helicopter gone from the picture: the man in its door with it

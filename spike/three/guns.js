@@ -1,9 +1,9 @@
 // The guns of the prologue, in the round: Ilyas's rifle, the police pistol, the lobby's submachine gun, the old pistol of the man in white, and
-// the machine gun on the carrier's roof and in the helicopter's door. Each is made in the frame its painter drew it in (envx/fx_guns.js,
+// the machine gun on the carrier's roof; and the lance in the helicopter's door, which is made here. Each is made in the frame its painter drew it in (envx/fx_guns.js,
 // GunLook: along the bore, up from it, and here out to its right), and handed over in the frame every weapon has in a hand (armoury.js): from
 // the grip, x along the gun, y down, z to the left of whoever holds it. What moves on one (a slide, a bolt, a hammer) is a piece of its own.
 import * as THREE from 'three';
-import { Solid, TAU, lerp, add, mul } from './shape.js';
+import { Solid, TAU, lerp, add, mul, lin } from './shape.js';
 import { mat, ids, machine as M0 } from './ink.js';
 import { lathe, disc, crv, pipe, slab, box, both } from './bike.js';
 /* global GunLook */
@@ -71,6 +71,29 @@ function mg() { const S = new Solid(), B = new Solid(), P = new Solid();
   // the cradle it turns in (the post under it stands on its own)
   both(s => slab(S, [[-6, -3], [6, -3], [3.4, -12], [-3.4, -12]], s * 5 - .7, s * 5 + .7, .3, '#1a1c23', ID.guard)); slab(S, box(-3.6, -13.4, 3.6, -11), -5.8, 5.8, .5, '#1a1c23', ID.guard); lathe(P, [0, 0, 0], [[2.4, -1], [2.4, 0], [1.9, .04], [1.9, .92], [3, .96], [3, 1]], 12, '#20232c', ID.guard, { ax: [0, 1, 0] }); return { S, B, P }; }
 
+// ---------- the lance ----------
+// The Sunfall (the lore's: Veskar's beam-lance, VII.4.3): its light runs between two rails that bow out and close again to a leaf's point,
+// lacquer outside and gold within; a slim body like an instrument's; the cell under it; a sandglass on its top that shows its heat; and six
+// pairs of leaves down its throat, which stand open and glow while the heat goes out of it. It is held in a gold ring, on an arm from the
+// door's jamb, by one handle. S the body, V0 the leaves cold and V1 hot, C1 the cell full and C0 spent, P the arm (which does not turn with it)
+function sunfall() { const S = new Solid(), V0 = new Solid(), V1 = new Solid(), C0 = new Solid(), C1 = new Solid(), P = new Solid(), R = (x, y, z, c = 0) => Array.from({ length: 18 }, (_, k) => { const a = k / 18 * TAU; return [x, c + Math.sin(a) * y, Math.cos(a) * z]; });
+  S.loft([R(-27, .7, .7), R(-24, 2.6, 2.2), R(-15, 4.6, 3.6), R(-4, 5.3, 4.1), R(8, 4.7, 3.8), R(18, 3.5, 3), R(28, 2.7, 2.4), R(47, 2.2, 2), R(50, 2.6, 2.4), R(52, 2, 1.8)], LAC, ID.body); vine(S, -20, 14, .6, 1.5, 4.0, 5); for (const [x, r] of [[-24, 2.9], [17.4, 3.9], [48.6, 3]]) lathe(S, [0, 0, 0], [[r - .7, x - 1.2], [r, x - .8], [r, x + .8], [r - .7, x + 1.2]], 16, GOLD, ID.ring, AX);
+  // the rails, and what holds them apart where they are widest
+  both(s => { const Q = crv([[48, 1.6 * s], [56, 4.4 * s], [67, 7.4 * s], [77, 7.2 * s], [85, 4.2 * s], [91.6, .9 * s]], false, 6); const n = Q.length; S.loft(Q.map((q, i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = -(b[1] - a[1]) / l * s, uy = (b[0] - a[0]) / l * s, t = i / (n - 1), w = lerp(1.5, .5, t ** 2), h = lerp(1.5, .6, t ** 2); return [[1, 0], [.5, .9], [-.6, .9], [-1, 0], [-.6, -.9], [.5, -.9]].map(([u, v]) => [q[0] + ux * w * u, q[1] + uy * w * u, h * v]); }), LAC2, ID.fore); pipe(S, Q.map((q, i) => [q[0], q[1] - s * lerp(1.7, .5, (i / (n - 1)) ** 2), 0]), .62, .34, GOLD, ID.trim, 0, 6); both(z => pipe(S, Q.map((q, i) => [q[0], q[1] + s * .2, z * lerp(1.45, .5, (i / (n - 1)) ** 2)]), .22, .16, GOLD, ID.trim, 0, 4)); });
+  // the thread between them, always a little alight; the lens it leaves by
+  pipe(S, [[50, 0, 0], [90, 0, 0]], .5, .34, '#d9fffa', ID.light, 1, 6); for (const [x, r] of [[56, 2.6], [70, 4.2]]) lathe(S, [0, 0, 0], [[r - .5, x - .4], [r, x], [r - .5, x + .4]], 16, GOLDD, ID.ring, AX);
+  // the sandglass on its top: two drops of glass in a gold frame, the sand in them
+  { const c = [-6, 5, 0]; for (const [y0, k, f] of [[1.2, 1, '#ffb45c'], [6.4, -1, '#ffe2a3']]) lathe(S, [c[0], c[1] + y0 + (k > 0 ? 0 : 0), 0], (k > 0 ? [[1.9, 0], [1.9, .8], [.4, 2.6]] : [[.4, -2.6], [1.9, -.8], [1.9, 0]]), 12, f, ID.light, { ax: [0, 1, 0], em: 1 }); for (const y of [.8, 6.8]) lathe(S, [c[0], c[1] + y, 0], [[.01, -.4], [2.6, -.4], [2.6, .4], [.01, .4]], 12, GOLD, ID.ring, { ax: [0, 1, 0] }); for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + .5; pipe(S, [[c[0] + 2.2 * Math.cos(a), c[1] + .8, 2.2 * Math.sin(a)], [c[0] + 2.2 * Math.cos(a), c[1] + 6.8, 2.2 * Math.sin(a)]], .28, .28, GOLD, ID.ring, 0, 5); } }
+  // the cell under it, in two gold caps
+  const cell = (Q, lit) => { const from = Q.c.length / 3; lathe(Q, [0, -8, 0], [[3, -17], [3, 5]], 16, '#ffffff', ID.light, { ax: [1, 0, 0], em: 1 }); for (let i = from; i < Q.c.length / 3; i++) { const n = Q.n[i * 3 + 1], e = lit ? (n > .6 ? [.62, .97, .92] : n > .05 ? [.19, .74, .66] : [.05, .34, .32]) : (n > .5 ? [.07, .20, .20] : [.015, .06, .065]); for (let j = 0; j < 3; j++) Q.c[i * 3 + j] = e[j]; } }; cell(C1, 1); cell(C0, 0);
+  for (const x of [-17.6, 5.6]) lathe(S, [0, -8, 0], [[.01, x - 1.8], [2.4, x - 1.6], [3.7, x - .8], [3.7, x + .8], [2.4, x + 1.6], [.01, x + 1.8]], 16, GOLD, ID.ring, AX); for (const x of [-14, 2]) slab(S, box(x - 1, -6, x + 1, -2.4), -1, 1, .3, GOLDD, ID.trim); both(s => pipe(S, [[-6, -11.2, 0], [-6, -8, 3.3 * s], [-6, -4.6, 2.2 * s]], .4, .4, GOLD, ID.trim, 0, 5));
+  // the leaves
+  for (let k = 0; k < 5; k++) { const x = 23.4 + k * 5.2, h = 11.4 - k * 1.1; both(s => { const Q = crv([[x + 2.6, 1.6 * s], [x + 1.2, h * .5 * s], [x - 3.6, h * s], [x - 2.4, h * .52 * s], [x - .2, 1.6 * s]], true, 3); slab(V0, Q, -.8, .8, .3, LAC2, ID.slide); const from = V1.c.length / 3; slab(V1, Q, -.8, .8, .3, '#ffffff', ID.slide, 1); for (let i = from; i < V1.c.length / 3; i++) { const t = Math.min(1, Math.abs(V1.p[i * 3 + 1]) / h), e = lin(t < .34 ? '#ffd98a' : t < .66 ? '#f08a3a' : '#c8501c'); for (let j = 0; j < 3; j++) V1.c[i * 3 + j] = e[j]; } const e = crv([[x + 2.6, 1.6 * s], [x + 1.2, h * .5 * s], [x - 3.6, h * s]], false, 4).map(q => [q[0], q[1], 0]); pipe(V0, e, .55, .4, GOLD, ID.trim, 0, 5); pipe(V1, e, .55, .4, '#ffe9b8', ID.trim, 1, 5); }); }
+  // the ring it hangs in, and its handle
+  { const Q = Array.from({ length: 33 }, (_, i) => [0, Math.sin(i / 32 * TAU) * 9.6 - 1.4, Math.cos(i / 32 * TAU) * 8]); pipe(S, Q, 1.15, 1.15, GOLD, ID.ring, 0, 8); for (const [y, z] of [[8.6, 0], [0, 8], [0, -8]]) S.egg([0, y, z], [1.9, 0, 0], [0, 1.9, 0], [0, 0, 1.9], '#ffdf98', ID.ring, 0, 6, 9); }
+  pipe(S, crv([[-19, -2.4, 0], [-22.4, -6, 0], [-25, -11.6, 0], [-24.4, -16, 0]], false, 5), 1.9, 1.5, '#3a2017', ID.grip, 0, 9); S.egg([-24.3, -17, 0], [2.1, 0, 0], [0, 1.7, 0], [0, 0, 2.1], GOLD, ID.trim, 0, 6, 9);
+  pipe(P, crv([[11, 15, -3], [7, 14.4, -2], [2.4, 11.6, -.6], [0, 8.8, 0]], false, 5), 1.5, 1.2, GOLD, ID.ring, 0, 8); P.egg([11.4, 15, -3], [1.4, 0, 0], [0, 4, 0], [0, 0, 3], GOLDD, ID.ring, 0, 6, 9); return { S, V0, V1, C0, C1, P }; }
+
 // ---------- handed over ----------
 const HOLD = { rifle: { stock: 1, butt: [-26.6, 4], rake: .36, kick: .05, slip: 1.8 }, pistol: { rake: .12, kick: .11, slip: .9 }, smg: { stock: 1, butt: [-17.4, 4.6], rake: .2, kick: .05, slip: .9, fore: 'post' }, hexpistol: { rake: .62, kick: .16, slip: .9 } }, MAKE = { rifle, pistol, smg, hexpistol }, BUILT = new Map();
 // a solid's points moved out of the painter's frame into the hand's
@@ -82,4 +105,5 @@ export function gunParts(e, group) { group.userData.gun = e.parts.map(p => { con
 export function gunMove(e, group, rc, charge, now) { const Q = group.userData.gun; if (!Q) return; e.parts.forEach((p, i) => { const q = Q[i]; if (p.pin) { const a = rc > 0 ? -p.turn : 0, c = Math.cos(a), s = Math.sin(a); q.matrix.set(c, s, 0, p.pin[0], -s, c, 0, p.pin[1], 0, 0, 1, 0, 0, 0, 0, 1); } else q.matrix.makeTranslation(-p.back * rc, 0, 0); q.matrixWorldNeedsUpdate = true; if (p.rune) { const v = q.material.uniforms.tint.value, g = .75 + .25 * Math.sin(now * 14); charge > 0 ? v.set(lerp(.55, .96, charge * g), lerp(.42, .90, charge * g), lerp(.62, 1, charge)) : v.set(.62, .49, .24); } }); }
 
 // the machine gun, stood alone: its pivot at the origin, aimed along d (the way it is seen), its post down to foot
+let LN = null; export function sunLance() { if (LN) return LN; const g = sunfall(), S = new THREE.Scene(), root = new THREE.Group(), m = mat(), mesh = s => { const q = s.geo(); q.userData.keep = true; const e = new THREE.Mesh(q, m); e.matrixAutoUpdate = false; e.frustumCulled = false; root.add(e); return e; }; root.matrixAutoUpdate = false; S.add(root); LN = { scene: S, root, m, body: mesh(g.S), cold: mesh(g.V0), hot: mesh(g.V1), spent: mesh(g.C0), full: mesh(g.C1), arm: mesh(g.P) }; return LN; }
 let MG = null; export function machineGun() { if (MG) return MG; const g = mg(), k = s => { const q = s.geo(); q.userData.keep = true; return q; }, S = new THREE.Scene(), root = new THREE.Group(), m = mat(), mesh = q => { const e = new THREE.Mesh(q, m); e.matrixAutoUpdate = false; e.frustumCulled = false; root.add(e); return e; }; root.matrixAutoUpdate = false; S.add(root); MG = { scene: S, root, m, body: mesh(k(g.S)), barrel: mesh(k(g.B)), post: mesh(k(g.P)) }; return MG; }
