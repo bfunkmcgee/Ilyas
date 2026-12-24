@@ -50,7 +50,7 @@ void main(){vec4 a=texture(A,u),b=texture(B,u);float id=a.a<.1?0.:floor(b.z*63.+
  else if(skin){float s=smoothstep(.10,.14,d),h=smoothstep(.70,.74,d);c=mix(c*.40,c,s);c=mix(c,c*1.3+key*.03,h);}
  else {float s=smoothstep(.40,.44,d),h=smoothstep(.78,.81,d);c+=key*(.052*s+.06*h)*rimK*(lum>.25?.6:1.);c*=mix(.72,1.,smoothstep(-.25,-.2,d));}
  // the far side of him
- float far=smoothstep(.485,.43,b.w);if(!hair&&!gold&&!skin&&id!=3.)c=mix(c,VIOLET,far*(lum>.35?.40:.62));
+ float far=smoothstep(.485,.43,b.w);if(!hair&&!gold&&!skin&&id!=3.)c=mix(c,VIOLET,far*(id>20.5&&id<23.5?.26:lum>.35?.40:.62));
  // where the light's edge falls: look a line's width toward the light; if he ends there, or a part further off begins, this is the edge
  vec2 w=dir*px;float rw=1.12*unit,lit=0.,ink=0.;
  for(int i=1;i<=4;i++){float t=float(i)/4.;vec2 q=u+w*rw*t;float j=idAt(q);if(j!=id&&(j<.5||texture(B,q).w<b.w-gapOf(id,j))&&!(hair&&hairId(j))){lit=1.;break;}}

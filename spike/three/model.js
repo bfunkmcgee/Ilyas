@@ -13,15 +13,21 @@ export const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a 
 
 // ---------- the head ----------
 // (o: whose face, his skin, his eyes' light, the shade of his cropped hair, how far his ears are drawn out, gold bands and a stone in them)
+// how far forward a face stands at a height and a distance from its middle line: for what is laid on it (brows, lashes, a fringe)
+const SURF = new Map(); export function surf(face) { if (!SURF.has(face)) { const P = conv(un((face ? HD['FACE_' + face.toUpperCase()] : FACE).p, Int16Array)); SURF.set(face, (y, z) => { z = Math.abs(z); let w = 0, x = 0; for (let i = 0; i < P.length; i += 3) { if (P[i] < 1.5 || P[i + 2] < -.4) continue; const d = (P[i + 1] - y) ** 2 + (P[i + 2] - z) ** 2; if (d > .5) continue; const k = Math.exp(-d * 9); w += k; x += P[i] * k; } return w > 1e-6 ? x / w : 2; }); } return SURF.get(face); }
 export function head(o) {
   const S = new Solid(), Fc = o.face ? HD['FACE_' + o.face.toUpperCase()] : FACE, P = conv(un(Fc.p, Int16Array)), N = conv(un(Fc.n, Int8Array), true), I = un(FACE.i, Uint16Array);
+  // (a woman's face is lit as one soft form: what the light falls on is part her own shape, part a smooth one)
+  if (o.soft) for (let i = 0; i < N.length; i += 3) { const e = nrm([(P[i] + .5) / 64, (P[i + 1] + .3) / 88 * (P[i + 1] < 0 && P[i] > 1 ? .28 : 1), P[i + 2] / 40]), m = Math.max(o.soft, .92 * ease((-5.3 - P[i + 1]) / .8)), n = nrm([0, 1, 2].map(j => N[i + j] * (1 - m) + e[j] * m)); N[i] = n[0]; N[i + 1] = n[1]; N[i + 2] = n[2]; }
   S.add(P, N, I, o.skin, ids.face);
   // brows and lips are painted on: vertices near them darkened. The rest of him is one skin, darker under the jaw
   for (let i = 0; i < P.length / 3; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = Math.abs(P[i * 3 + 2]); let k = 1;
-    k *= 1 - .55 * ease((-7.6 - y) / 1.6) * (x < 6.6 ? 1 : 0);                                       // under the chin
-    const ey = (y - 1.1) / 1.25, ez = (z - 2.62) / 1.9; if (x > 4) k *= 1 - .62 * Math.exp(-(ey * ey + ez * ez));   // the sockets
+    k *= 1 - .55 * ease((-7.6 - y) / 1.6) * (x < (o.soft ? 3 : 6.6) ? 1 : 0);                                       // under the chin
+    const ey = (y - 1.1) / 1.25, ez = (z - 2.62) / 1.9; if (x > 4) k *= 1 - (o.soft ? .34 : .62) * Math.exp(-(ey * ey + ez * ez));   // the sockets
     if (x > 6.2 && Math.abs(y - (o.mouth ?? -5.05)) < .3 && z < 2.1) k *= .34;                                          // the line of the mouth
-    if (x > 7 && y > -3.1 && y < -2.3 && z > .35 && z < 1.05) k *= .4;                               // the nostrils
+    const lc = o.lips && x > 5.8 && z < 1.85 ? ease((.86 - .30 * z - Math.abs(y - (o.mouth ?? -5.05) + .08)) / .28) : 0;   // (her lips)
+    if (x > 7 && y > -3.1 && y < -2.3 && z > .35 && z < 1.05) k *= o.soft ? .7 : .4;                               // the nostrils
+    if (lc > 0) { const L = [1, 3, 5].map(q => parseInt(o.lips.slice(q, q + 2), 16) / 255); for (let j = 0; j < 3; j++) S.c[i * 3 + j] += (L[j] - S.c[i * 3 + j]) * lc; }
     for (let j = 0; j < 3; j++) S.c[i * 3 + j] *= k; }
   // the skull under his hair: the part of it behind the hairline, lifted a little, in the hair's own shade
   const hairy = o.hairline || ((x, y, z) => Math.min(y - (6.6 + .7 * Math.exp(-z * z / 5) - Math.max(0, 5.4 - x) * 1.5), y + 4.6 - Math.max(0, x + 2) * 1.5));
@@ -36,8 +42,10 @@ export function head(o) {
     if (o.bands) S.egg([-.6, -3.6, 6.35 * s], [.75, 0, 0], [0, .75, 0], [0, 0, .5], COL.cyan, ids.gem, 1); }
   // his eyes, lit from inside, and the brows over them
   for (const s of [1, -1]) { const c = [5.62, 1.05, 2.68 * s], out = nrm([.93, .02, .36 * s]), up = nrm([-.05, 1, .20 * s]), al = nrm(cross(up, out));
-    S.egg(madd(c, out, .02), mul(al, 1.42 * (o.eyeK || 1)), mul(up, .56 * (o.eyeK || 1) ** 2), mul(out, .55 * (o.eyeK || 1)), o.eye, ids.eye, o.man ? 0 : 1, 8, 14); if (o.man) S.egg(madd(c, out, .26, al, -.05 * s), mul(al, .5), mul(up, .5), mul(out, .3), '#15100d', ids.eye, 0, 6, 10);
-    const bx = o.brow[3] || 0, B = [[7.85 + bx, 2.35 + bx * .6, .7 * s], [7.65 + bx, 3.15, 2.0 * s], [6.75 + bx * .8, 3.65, 3.5 * s], [5.0, 3.1, 4.9 * s]]; S.path(B, o.brow[0], o.brow[1], o.brow[2], ids.brow); }
+    S.egg(madd(c, out, .02), mul(al, 1.42 * (o.eyeK || 1)), mul(up, .56 * (o.eyeK || 1) ** 2 * (o.eyeH || 1)), mul(out, .55 * (o.eyeK || 1)), o.eye, ids.eye, o.man ? 0 : 1, 8, 14); if (o.man) S.egg(madd(c, out, .26, al, -.05 * s), mul(al, .5), mul(up, .5), mul(out, .3), '#15100d', ids.eye, 0, 6, 10);
+    const bx = o.brow[3] || 0, B = [[7.85 + bx, 2.35 + bx * .6, .7 * s], [7.65 + bx, 3.15, 2.0 * s], [6.75 + bx * .8, 3.65, 3.5 * s], [5.0, 3.1, 4.9 * s]]; if (o.soft) { const F = surf(o.face); B.length = 0; for (const [y, z] of [[3.15, .95], [3.5, 1.7], [3.85, 2.6], [3.95, 3.5], [3.6, 4.4], [3.0, 5.0]]) B.push([F(y, z) + .10, y, z * s]); } S.path(B, o.brow[0], o.brow[1], o.brow[2], ids.brow); }
+  // her lashes: dark along the upper lid, thickest at the outer corner and past it
+  if (o.lash) for (const s of [1, -1]) { const F = surf(o.face), e = (o.eyeK || 1) ** 2 * (o.eyeH || 1) * .56; S.loft([[.55, 1.2, .10], [.92, 2.0, .22], [1.02, 3.0, .30], [.72, 4.0, .34], [.95, 4.75, .24], [1.35, 5.3, .05]].map(([q, z, w]) => { const y = 1.05 + e * q + (z - 2.68) * .1; return [Math.max(F(y, z) + .16, z < 4 ? 6.02 - (z - 2.4) ** 2 * .12 : 0), y, z, w]; }).map(([x, y, z, w]) => Array.from({ length: 6 }, (_, k) => { const q = k / 6 * TAU; return [x + Math.cos(q) * w, y + Math.sin(q) * w, z * s]; })), o.lash, ids.brow); }
   if (o.more) o.more(S, P, N, I);
   return S.geo();
 }
