@@ -58,9 +58,9 @@ const LY=window.LayerTest={
   lamps:true,lampK:1,lampsN:0,lampErr:null,
   // fireMax: with more fire than this in play (square units) the frame is painted flat (why(), FIRE)
   fireMax:32000,
-  // lampSee: a place that lists no lamps has them read off its picture (seeLamps, below): seeEvery frames apart, seeMax of them at
-  // most, each reaching seeR units at seeK of a lamp's strength (seeNow: at once, for a tool's still: they are eased in otherwise)
-  lampSee:true,seeEvery:4,seeMax:4,seeFast:300,seeR:200,seeK:.2,seeNow:false,
+  // lampSee: a place that lists no lamps has them read off its picture (seeLamps, below): seeEvery frames apart (seeRest
+  // times that once they are found and the camera is where it was), seeMax of them at most, each reaching seeR units at seeK of a lamp's strength (seeNow: at once, for a tool's still: they are eased in otherwise)
+  lampSee:true,seeEvery:4,seeRest:8,seeMax:4,seeFast:300,seeR:200,seeK:.2,seeNow:false,
   // lampRoom (since V119): a room's own hanging lamps (S.lamps: the dining room's, the kitchen's, the lobby's, the office's) light
   // the people and the things under them, each where it swings, flickering as it flickers and gone when it is put out (roomK: a
   // lit lamp's strength; roomR: its reach in units)
@@ -702,7 +702,7 @@ function dust(){
 // from the pieces' outlines (shapeFrame). A lamp's flicker is the game's clock's, never the dice, and with motion reduced it
 // burns steady. (README, "The lamps".)
 // THE LAMPS OF A PLACE THAT LISTS NONE (since V118): read off its own picture. Every place but the yard paints its lamplight
-// into its picture and says nothing of where its lamps are. So the plate is looked at, a sixteenth the size, every seeEvery frames:
+// into its picture and says nothing of where its lamps are. So the plate is looked at, a sixteenth the size, every few frames:
 // its brightest spots that are small enough to be a lamp, a fire or a low sun, and not a lit sky or a pale wall, are taken for
 // lights, kept by their place in the world (so a lamp is the same lamp as the camera moves) and eased in and out over half a
 // second. They light the stage alone: the plate keeps the light its painter gave it. seeK: their strength; seeR: their reach, in
@@ -712,12 +712,14 @@ function dust(){
 // (the road at sundown: its one light is the sun behind him, and he stands dark against it. And only the places that have been
 // looked at with their seen lamps on: those with a focus set, PLACES. Act I's rooms and the lab's grounds are not among them yet)
 const NOSEE={outskirts:1};
-const LS=mk(),LM={cv:document.createElement('canvas'),g:null},SEEN=[];let seenKey='',seenN=0,seenT=null;
+const LS=mk(),LM={cv:document.createElement('canvas'),g:null},SEEN=[];let seenKey='',seenN=0,seenT=null,seenX=1e9,seenY=1e9;
 function seeLamps(){
   const k=envKey()||'',X=k&&EnvLook.S[k];if(k!==seenKey){seenKey=k;SEEN.length=0;seenN=0;}
   if(!LY.lamps||!LY.lampSee||!X||typeof X.lampsAt==='function'||NOSEE[k]||!focusHere()||Math.abs(S.scrollV||0)>LY.seeFast){SEEN.length=0;return;}
-  // (often at first, then seldom: a lamp is kept by its place in the world, so once found it wants no more than a look now and then)
-  {const n=seenN++,e=Math.max(1,LY.seeEvery|0);if(n%(n<e*6?e:e*8))return;}
+  // (often at first and after the camera has moved on, then seldom: a lamp is kept by its place in the world, so once found it wants
+  // no more than a look now and then (seeRest). A tool's still, seeNow, looks as often as it is told)
+  {const n=seenN++,e=Math.max(1,LY.seeEvery|0),x=TR.tx/TR.s,y=TR.ty/TR.s;if(n%e)return;
+    if(!LY.seeNow&&n>=e*6&&n%(e*LY.seeRest)&&Math.abs(x-seenX)<80&&Math.abs(y-seenY)<80)return;seenX=x;seenY=y;}
   const w=Math.max(16,Math.round(cv.width/16)),h=Math.max(16,Math.round(cv.height/16)),c=LM.cv;if(c.width!==w||c.height!==h||!LM.g){c.width=w;c.height=h;LM.g=c.getContext('2d',{willReadFrequently:true});}
   const g=LM.g;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.imageSmoothingEnabled=true;
   // (made small first, on a canvas big enough for a browser to keep on the GPU: what is read back is that, not the whole plate)
