@@ -16,7 +16,7 @@ const CAST = { Orrin: el3('Orrin', 'sword', 7201), Hesk: el3('Hesk', 'sword', 72
   Ixet: el3('Ixet', 'glaive', 8501, { beast: 'lizard', temper: 'brute' }) };
 const WHO = ['Ilyas', ...Object.keys(CAST)];
 // the story's fights, played with the 3D figures
-const FIGHTS = { field: 'The Field', chase: 'The Avenue', highway: 'The Tower Road', roadblock: 'The Checkpoint', line: 'The Line', deep: 'The Deep Station', kitchen: 'The Kitchen', dining: 'The Dining Room', vargo: 'Lamplight Street', lobby: 'The Lobby', office: 'The Office' };
+const FIGHTS = { sundown: 'The road at sundown', field: 'The Field', chase: 'The Avenue', highway: 'The Tower Road', roadblock: 'The Checkpoint', line: 'The Line', deep: 'The Deep Station', kitchen: 'The Kitchen', dining: 'The Dining Room', vargo: 'Lamplight Street', lobby: 'The Lobby', office: 'The Office' };
 // (the one shown is S.F's first man for Ilyas; for Orrin it is an enemy, and Ilyas waits out of sight)
 STAGES.push({ key: 'three', num: '', title: '', sub: '', arena: 'restaurant', room: 'kitchen', table: true, next: null, cardDur: 0, spawn: [[X0, Z], [X0 - GAP, Z, 1], [900, 40, 1], [900, 60, 1]],
   get foes() { const w = VW.who; return [CAST[w] || CAST.Orrin, w === 'Hesk' ? CAST.Orrin : CAST.Hesk, w === 'Odile' ? CAST.Orrin : CAST.Odile]; },

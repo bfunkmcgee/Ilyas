@@ -5,12 +5,13 @@
 import * as THREE from 'three';
 export const ids = { torso: 1, skirt: 2, lining: 3, armR: 4, armL: 5, cuffR: 6, cuffL: 7, handR: 8, handL: 9, legR: 10, legL: 11, shoeR: 12, shoeL: 13, face: 14, earR: 15, earL: 16, eye: 17, collar: 18, neck: 19, brow: 20, blade: 21, hilt: 22, gem: 23, scalp: 24, hair: 25 };   // (hair takes the numbers from 25 up)
 export const machine = 64;   // from here up a part is a machine's: lacquer and chrome, not cloth (127 at most)
+export const CUTS = 10;       // the most cuts one body shows
 const VS = `precision highp float;precision highp int;
 in vec3 position,normal,color;in vec2 uv,idem;uniform mat4 modelViewMatrix,projectionMatrix;uniform mat3 normalMatrix;
-out vec3 vN,vC;out vec2 vU;flat out vec2 vI;out float vZ;
-void main(){vN=normalMatrix*normal;vC=color;vU=uv;vI=idem;vec4 p=modelViewMatrix*vec4(position,1.);vZ=p.z;gl_Position=projectionMatrix*p;}`;
+out vec3 vN,vC,vW;out vec2 vU;flat out vec2 vI;out float vZ;
+void main(){vN=normalMatrix*normal;vC=color;vU=uv;vI=idem;vec4 p=modelViewMatrix*vec4(position,1.);vZ=p.z;vW=vec3(p.x,p.y+.16*p.z,p.z);gl_Position=projectionMatrix*p;}`;
 const FS = `precision highp float;precision highp int;
-in vec3 vN,vC;in vec2 vU;flat in vec2 vI;in float vZ;uniform sampler2D map;uniform float useMap,backId,zAt,bare,wet,seed;uniform vec2 cut;uniform vec3 backCol,bareCol,bl0,bl1,under,dull;uniform vec4 card;uniform sampler2D dmg;uniform float useDmg,thru,skin,ink,drain,eyeDr,soot,tintK,zR;uniform vec3 tint;
+in vec3 vN,vC,vW;in vec2 vU;flat in vec2 vI;in float vZ;uniform sampler2D map;uniform float useMap,backId,zAt,bare,wet,seed;uniform vec2 cut;uniform vec3 backCol,bareCol,bl0,bl1,under,dull;uniform vec4 card;uniform sampler2D dmg;uniform float useDmg,thru,skin,ink,drain,eyeDr,soot,tintK,zR,nCut;uniform vec3 tint,g0,g1,g2;uniform mat4 cuts[${CUTS}];
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
 void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y;
  if(card.x>0.){vec4 t=texture(map,vU*card.xz+card.yw);if(t.a<.5)discard;c=t.rgb;}   // (a weapon wearing its own picture)
@@ -31,9 +32,22 @@ void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y;
  if(id>20.5&&id<23.5&&vU.x>.001){float s=vU.x;if(s>cut.x&&s<cut.y)discard;
   if(id<21.5){float w=0.;if(s>=cut.y)w=.92;else if(wet>.02){float r=sin(s*31.+seed)+.7*sin(s*67.+seed*2.3+vU.y*2.)+.5*sin(s*13.+seed*.7);w=max(smoothstep(.15,.4,r+s*.9-.55+vU.y*.35),smoothstep(.80,.84,s+.04*sin(vU.y*7.+seed)))*smoothstep(.16,.3,s)*smoothstep(0.,.35,wet)*(.55+.4*wet);}
    c=mix(c,mix(bl0,bl1,smoothstep(.2,.8,.5+.5*sin(s*44.+vU.y*3.+seed))*.8),w);}}
+ // cuts and bruises (cuts.js): each a place on a bone of his, which way out of it, which way the cut runs and which way its blood does
+ for(int i=0;i<${CUTS};i++){if(float(i)>=nCut)break;mat4 M=cuts[i];float g=M[3].w;
+  if(id>20.5&&id<23.5||(g<.5?id>3.5&&id<17.5:g<1.5?id<3.5||id>9.5&&id<18.5:g<2.5?id>3.5&&id<9.5||id>13.5&&id<20.5:id<13.5))continue;
+  vec3 r=vW-M[0].xyz,N=M[1].xyz,D=M[2].xyz,Y=M[3].xyz;float dp=dot(r,N);if(dp<1.||dp>M[1].w)continue;
+  float al=dot(r,D),ac=dot(r,cross(N,D)),h=M[0].w,s=M[0].x*0.+M[2].w*7.3;
+  if(h<.1){float d=length(vec2(al,ac*1.15))+.35*sin(atan(ac,al)*3.+s);if(d<3.1)c=mix(c,g0,d<1.7?.62:.34);continue;}
+  float yy=dot(r-D*h*sign(dot(D,Y))*.8,Y),xx=dot(r-D*h*sign(dot(D,Y))*.8,cross(N,Y));
+  if(yy>-.4&&yy<M[2].w&&abs(xx)<.95-.4*yy/M[2].w+.12*sin(yy*2.1+s))c=mix(c,g1,.9);
+  float w=1.6*sqrt(max(0.,1.-al*al/(h*h)))*(1.+.22*sin(al*2.7+s)+.14*sin(al*6.1+s*2.));
+  if(w>.1&&abs(ac)<w){c=abs(ac)<w*.46?g2:g0;em=0.;}else if(w>.1&&abs(ac)<w+.5)c*=.45;}
  if(!gl_FrontFacing){n=-n;if(backId>.5){id=backId;c=backCol;}}
  o0=vec4(c,em>.5?.55:sk>.5?.82:1.);o1=vec4(n.xy*.5+.5,id/127.,clamp((vZ-zAt)/zR+.5,0.,1.));}`;
-export function mat(o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { map: { value: o.map || null }, useMap: { value: o.map ? 1 : 0 }, backId: { value: o.back || 0 }, backCol: { value: new THREE.Vector3(...(o.backCol || [0, 0, 0])) }, zAt: { value: 0 }, bare: { value: o.bare || 0 }, wet: { value: 0 }, seed: { value: 0 }, cut: { value: new THREE.Vector2(9, 9) }, bl0: { value: new THREE.Vector3(.36, .035, .086) }, bl1: { value: new THREE.Vector3(.65, .075, .17) }, bareCol: { value: new THREE.Vector3(...(o.bareCol || [0, 0, 0])) }, card: { value: new THREE.Vector4(0, 0, 0, 0) }, dmg: { value: o.dmg || null }, useDmg: { value: 0 }, thru: { value: o.thru || 0 }, under: { value: new THREE.Vector3(...(o.under || [.012, .010, .016])) }, skin: { value: 0 }, ink: { value: 0 }, drain: { value: 0 }, eyeDr: { value: 0 }, soot: { value: 0 }, tintK: { value: 0 }, zR: { value: 150 }, tint: { value: new THREE.Vector3(1, 1, 1) }, dull: { value: new THREE.Vector3(.373, .298, .337) } } }); }
+const NOCUT = new Float32Array(16 * CUTS);
+// the blood's colours, everyone's: dark, middling, and the open cut's
+export const G0 = new THREE.Vector3(.2, .02, .05), G1 = new THREE.Vector3(.45, .05, .11), G2 = new THREE.Vector3(.8, .1, .2);
+export function mat(o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { map: { value: o.map || null }, useMap: { value: o.map ? 1 : 0 }, backId: { value: o.back || 0 }, backCol: { value: new THREE.Vector3(...(o.backCol || [0, 0, 0])) }, zAt: { value: 0 }, bare: { value: o.bare || 0 }, wet: { value: 0 }, seed: { value: 0 }, cut: { value: new THREE.Vector2(9, 9) }, bl0: { value: new THREE.Vector3(.36, .035, .086) }, bl1: { value: new THREE.Vector3(.65, .075, .17) }, bareCol: { value: new THREE.Vector3(...(o.bareCol || [0, 0, 0])) }, card: { value: new THREE.Vector4(0, 0, 0, 0) }, dmg: { value: o.dmg || null }, useDmg: { value: 0 }, thru: { value: o.thru || 0 }, under: { value: new THREE.Vector3(...(o.under || [.012, .010, .016])) }, skin: { value: 0 }, ink: { value: 0 }, drain: { value: 0 }, eyeDr: { value: 0 }, soot: { value: 0 }, tintK: { value: 0 }, zR: { value: 150 }, nCut: { value: 0 }, cuts: { value: NOCUT }, g0: { value: G0 }, g1: { value: G1 }, g2: { value: G2 }, tint: { value: new THREE.Vector3(1, 1, 1) }, dull: { value: new THREE.Vector3(.373, .298, .337) } } }); }
 const PV = `precision highp float;in vec3 position;out vec2 u;uniform vec2 part;void main(){u=(position.xy*.5+.5)*part;gl_Position=vec4(position.xy,0.,1.);}`;
 const PF = `precision highp float;in vec2 u;out vec4 o;uniform sampler2D A,B;uniform vec2 px;uniform float unit,rimK,inkOn,sleeve,gapK;uniform vec3 key;uniform vec2 dir;uniform vec3 L;
 const vec3 VIOLET=vec3(.170,.128,.262);

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Figure, TILT } from './figure.js';
 import { figure, figOf, inkOf, later, tidy, free, count } from './figs.js';
-import { MAXW, MAXH } from './ink.js';
+import { MAXW, MAXH, G0, G1, G2 } from './ink.js';
 import { LooseArm } from './loose.js';
 import { ILYAS } from './ilyas.js';
 import { ORRIN } from './orrin.js';
@@ -15,12 +15,14 @@ import { QADIR, BRASK, IYLA, DORAN, KESSA, KADE, HALLOWELL, WHITE, AMRI } from '
 import { crewKit, crewOK } from './crew.js';
 import { weaponOf, scabOf } from './armoury.js';
 import { bikeOf } from './bike.js';
+import { Cuts } from './cuts.js';
+import { drawFallen } from './fallen.js';
 // who has a 3D figure, by his name in the game
 const CAST3 = { Orrin: ORRIN, Hesk: HESK, Odile: ODILE, Sable: SABLE, Qadir: QADIR, Brask: BRASK, Iyla: IYLA, Doran: DORAN, Kessa: KESSA, Kade: KADE, Hallowell: HALLOWELL, 'The man in white': WHITE, Amri: AMRI };
 // (a named one by the look the game has for him; an ordinary man by what the game rolled for him, sk_castui.js crewSpec)
 const WHO = new Map(), who = spec => { if (!spec) return null; if (!WHO.has(spec)) WHO.set(spec, Object.keys(CastLook.CAST).find(k => CastLook.CAST[k] === spec) || null); return WHO.get(spec); };
 const kitOf = (F, spec) => CAST3[who(spec)] || (crewOK(spec) && !F.pitCast && !F.beast ? crewKit(spec, F) : null);
-const PEL = 0, HAF = 4, HAB = 6, TIP = 11, DEEP = 230, RODE = new WeakMap();   // (DEEP: how far before and behind him the picture reaches with a machine in it. RODE: the bikes in their riders' pictures, by the picture)
+const PEL = 0, HAF = 4, HAB = 6, TIP = 11, DEEP = 230, RODE = new WeakMap(), NONE = [];   // (DEEP: how far before and behind him the picture reaches with a machine in it. RODE: the bikes in their riders' pictures, by the picture)
 const T3 = window.THREED = { on: true, err: null, lost: false, fell: {}, SS: 2, fine: 4.4, ms: 0, n: 0, lit: true };
 let ink = null, fig = null, painted = null; const rgb = s => { const m = /^#(..)(..)(..)/.exec(s || ''); return m ? [1, 2, 3].map(i => parseInt(m[i], 16) / 255) : [1, .81, .53]; };
 // what he can be drawn as here: the prologue's Ilyas, in the long coat or out of it, whole or not
@@ -44,6 +46,8 @@ export function draw(c, F, o, K = ILYAS) {
   // (the bike under him is in the same picture, so each is before or behind the other as it is in the round)
   const V = F.mount && F.mount.kind === 'bike' && !F.mount.hide ? F.mount : null, bike = V ? bikeOf(V) : null, ride = V ? { B: V, bike, dep: F.dep, u: F.mountU ?? 1, v: Math.max(-900, Math.min(900, V.spd || ((V.vx || 0) + (S.scrollV || 0)) * V.fa)), yaw: o.yaw || 0 } : null; if (f.bike !== bike) { if (f.bike && f.bike.g.parent === f.body) f.bike.g.removeFromParent(); f.bike = bike; } if (bike && bike.g.parent !== f.body) f.body.add(bike.g);
   f.other = other; const chain = chainOf(gy); f.pose(p, fa, b, gy, o.yaw || 0, o.headYaw ?? (o.yaw && typeof FigKit !== 'undefined' && FigKit.headYaw && o.spin != null ? FigKit.headYaw(o.yaw) : o.yaw || 0), o, { armed, two, easy, severed: !!F.severed, gore: typeof GoreLook !== 'undefined' && GoreLook.PAL && GoreLook.PAL[S.gore] ? GoreLook.PAL[S.gore].mid : '#1c1420', blade: mine, stow, other, sheath, wear, ride, arc: mode, chain, scab: !!F.scab && !F.dead, openR: !armed, openL: !two && (easy || !!F.dead) && !cleave, lying, walking: !!F.cutWalk || Math.abs(F.velX || 0) > 30 });
+  // (what has been done to him: the tears in Ilyas's coat are its own, wear.js)
+  { const C = f.cuts || (f.cuts = new Cuts()), pal = typeof GoreLook !== 'undefined' && GoreLook.PAL && GoreLook.PAL[S.gore], had = C.n; C.set(f, pal && F.marks || NONE, K === ILYAS ? m => m.rip : null); if (pal && C.n) { G0.set(...rgb(pal.deep)); G1.set(...rgb(pal.mid)); G2.set(...rgb(pal.cut)); } if (C.n || had) for (const M of f.mats) { M.uniforms.nCut.value = C.n; M.uniforms.cuts.value = C.v; } }
   // the picture: what the game keeps of a man's drawing (sk_lightui.js, prepass: 70 past his joints to the sides, 48 up, 28 down; their
   // mirror too where he is turned), and of that what falls on the canvas it is for, with a little round it so no edge is found at the cut
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const see = (x, y) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }; for (const j of p) { see(j.x, j.y); see(2 * f.ax - j.x, j.y); }
@@ -126,6 +130,8 @@ function effects() {   /* global drawTrail, drawGhost, drawSwirl, sp2BladePts, c
   const ds = drawSwirl; drawSwirl = function (F) { const f = who3(F); if (f && (f.shown || f.coil) && !F.tailAct) return; return ds.apply(this, arguments); };   // eslint-disable-line no-global-assign
   const dg = drawGhost; drawGhost = function (g) { if (on()) { const F = S.F.find(q => q.color === g.color && q.weaponKey === g.wk && had3(q)) || S.F.find(q => q.color === g.color && had3(q)); if (F) { past(F, S.t - g.age, g.d, (1 - g.age / g.life) * .34); return; } } return dg.apply(this, arguments); };   // eslint-disable-line no-global-assign
   if (typeof drawElfGhost === 'function') { const de = drawElfGhost; drawElfGhost = function (g) { const F = S.F.find(q => q.body === g.body); if (F && had3(F)) { past(F, S.t - g.age, g.d, (1 - g.age / g.life) * .34); return; } return de.apply(this, arguments); }; }   /* global drawElfGhost */   // eslint-disable-line no-global-assign
+  // the cuts are in his clothes (cuts.js): the painter's marks over him stand down, the rest of what it draws there does not
+  const dm = drawMarks; drawMarks = function (F) { if (!who3(F)) return dm.apply(this, arguments); const M = F.marks; F.marks = NONE; try { return dm.apply(this, arguments); } finally { F.marks = M; } };   /* global drawMarks */   // eslint-disable-line no-global-assign
   // the lit edge runs along the model's blade
   if (typeof sp2BladePts === 'function') { const bp = sp2BladePts; sp2BladePts = function (F) { const f = who3(F); if (!f || !f.shown) return bp.apply(this, arguments); const [a, b] = f.reach, bow = f.bow, out = []; for (let i = 0; i <= 12; i++) { const s = i / 12, r = a + s * (b - a), q = bow * 4 * s * (1 - s) + (s < .86 ? 2.2 : 2.2 * (1 - (s - .86) / .14)), p = flat(f, f.hold.map((h, j) => h + f.along[j] * r + f.belly[j] * q)); out.push(P(p.x, p.y, F.dep)); } return out; }; }   // eslint-disable-line no-global-assign
   // the cleaver, in his hand and in front of the block, where the game's list of things to draw has it: the figure's hand and cleaver alone
@@ -142,6 +148,11 @@ const SPOT = {}; const spot = (r, g, b) => SPOT[r + g + b] || (SPOT[r + g + b] =
 function lamp(c, B, bike, at, to, now) { const l = bike.lit, st = bike.style === 'street', run = cl01(B.run) * (B.wreck ? 0 : 1), put = (p, r, a, col) => { if (a <= .01) return; const q = at(bike.at(p)); c.globalAlpha = A0 * a; c.drawImage(spot(...col), q.x - r, q.y - r, 2 * r, 2 * r); }; c.save(); const A0 = c.globalAlpha; c.globalCompositeOperation = 'lighter'; const warm = st ? [255, 214, 140] : [150, 246, 234];
   if (to > -.3) put([61, 79, 0], 24, .62 * l, warm); const k = cl01(to * 1.35 - .25) * l; if (k > .03) { put([61, 79, 0], 34 + 46 * k, .85 * k, st ? [255, 232, 186] : [214, 255, 250]); const q = at(bike.at([61, 79, 0])), r = 60 * k + 20, g = c.createLinearGradient(q.x - r, 0, q.x + r, 0); g.addColorStop(0, 'rgba(255,240,214,0)'); g.addColorStop(.5, `rgba(255,240,214,${(.34 * k).toFixed(3)})`); g.addColorStop(1, 'rgba(255,240,214,0)'); c.globalAlpha = A0; c.fillStyle = g; c.fillRect(q.x - r, q.y - .8, 2 * r, 1.6); }
   if (to < .5) put([-67, 67, 0], 9, .5 * run, [255, 74, 42]); if (!st) put([12, 26, 13], 11, (.30 + .10 * Math.sin(now * 3)) * (.35 + .65 * run) * (B.wreck ? 0 : 1), [127, 243, 227]); c.restore(); }
+// a dropped weapon (fallen.js): a picture taken of a box about it
+function take(c, scene, [x0, x1, y0, y1], at) { if (!ink) ink = watch(inkOf()); const m = c.getTransform(), k = Math.hypot(m.a, m.b) || 1, u = Math.min(k * T3.SS, Math.max(k * 1.4, T3.fine), (MAXW - 1) / (x1 - x0), (MAXH - 1) / (y1 - y0)), pw = Math.ceil((x1 - x0) * u), ph = Math.ceil((y1 - y0) * u), box = [x0, x0 + pw / u, y1 - ph / u, y1]; ink.size(pw, ph);
+  ink.draw(scene, box, u, { key: rgb(at.key || '#ffcf86'), dir: [.35, .93], L: [.27, .58, .77], k: .8 }); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low'; ink.put(c, at.x + box[0], at.g - y1, pw / u, ph / u); return { pw, ph, box, copy: g => ink.put(g, 0, 0, pw, ph) }; }
+function fallen() { const di = drawItem; drawItem = function (it) { if (!on() || S.classicLook || it.stuck || it.key === 'elven') return di.apply(this, arguments); const F = S.F[it.owner], K = F ? (F.beast ? null : lookOn(F) ? ILYAS : castOn(F) ? kitOf(F, castSpec(F)) : null) : null, x = (it.a.x + it.b.x) / 2, g = S.arena.ground(x, it.dep), at = P(x, g, it.dep);   /* global drawItem */   // eslint-disable-line no-global-assign
+  ctx.save(); try { if (drawFallen(ctx, it, K, { x: at.x, g: at.y, key: kaelLight({ p: [{ x, y: g - 40 }], dep: it.dep, facing: 1, station: x }).col }, take)) return; } catch (e) { T3.err = String(e && e.stack || e); console.error(T3.err); } finally { ctx.restore(); } return di.apply(this, arguments); }; }
 // is he one the 3D draws in the saddle?
 const cov = F => lookOn(F) ? covers(F, {}) : castOn(F) && !!kitOf(F, castSpec(F)) && !F.armOff;   /* global lookOn, castOn, castSpec, hwyTurn, hwyApply, drawVehicle, drawFighterItem, kaelLight, prjX, prjY */
 const bike3 = B => on() && !!B && B.kind === 'bike' && !S.classicLook && (!B.rider || B.rider.mount !== B || cov(B.rider));
@@ -178,4 +189,4 @@ export function install() { if (painted) return; painted = KaelLook.draw; T3.pai
   // (the station and the tunnels: what every goblin's head is carved from is made as the scene opens, one piece to a picture)
   V11UI.tick.push(tidy);
   { let done = false; V11UI.tick.push(() => { if (done || !on() || !S.story || !['platform', 'line', 'deep'].includes(S.story.key)) return; done = carveAhead() && ixetAhead(); }); }   /* global V11UI */
-  T3.carveAhead = carveAhead; T3.goblinKit = goblinKit; T3.mk = K => new (K.make || Figure)(null, K); T3.draw = draw; T3.K = { ILYAS, ORRIN, HESK, ODILE, SABLE, QADIR, BRASK, IYLA, DORAN, KESSA, KADE, HALLOWELL, WHITE, AMRI }; T3.kitOf = F => kitOf(F, castSpec(F)); T3.kitFor = (sp, F) => crewOK(sp) ? crewKit(sp, F) : null; T3.figOf = figOf; T3.count = count; T3.gl = () => ink && ink.r.getContext(); effects(); bikes(); T3.fig = () => fig; T3.figOf = figOf; }
+  T3.carveAhead = carveAhead; T3.goblinKit = goblinKit; T3.mk = K => new (K.make || Figure)(null, K); T3.draw = draw; T3.K = { ILYAS, ORRIN, HESK, ODILE, SABLE, QADIR, BRASK, IYLA, DORAN, KESSA, KADE, HALLOWELL, WHITE, AMRI }; T3.kitOf = F => kitOf(F, castSpec(F)); T3.kitFor = (sp, F) => crewOK(sp) ? crewKit(sp, F) : null; T3.figOf = figOf; T3.count = count; T3.gl = () => ink && ink.r.getContext(); effects(); bikes(); fallen(); T3.fig = () => fig; T3.figOf = figOf; }
