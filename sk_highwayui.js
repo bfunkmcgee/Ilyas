@@ -12,8 +12,8 @@
 // in his sprite). Within HWY_TURN[0] of a profile it is the side drawing, narrowed by the turn; out to HWY_TURN[1] the side drawing
 // fades into the round one.
 const HWY_TURN=[.7,.95];
-function hwyApply(px,py,X){ctx.translate(px,py);if(X.roll)ctx.rotate(X.roll);ctx.scale(X.k*X.sx,X.k);ctx.translate(-px,-py);}
-function hwyTurn(B){if(!B||B.kind!=='bike'||S.arenaKey!=='highway')return null;const y=B.vyaw||0,k=B.vk??1;if(Math.abs(y)<.003&&Math.abs(k-1)<.003)return null;
+function hwyApply(px,py,X){ctx.translate(px,py);if(X.roll)ctx.rotate(X.roll*(X.f??1));ctx.scale(X.k*X.sx,X.k);ctx.translate(-px,-py);}
+function hwyTurn(B){if(!B||B.kind!=='bike'||S.arenaKey!=='highway')return null;const y=B.vyaw||0,k=B.vk??1;if(Math.abs(y)<.003&&Math.abs(k-1)<.003&&Math.abs(B.vroll||0)<.003)return null;
   const ph=Math.min(Math.abs(y),Math.abs(Math.PI-Math.abs(y)));return{yaw:y,k,roll:B.vroll||0,c:Math.cos(y),s:Math.sin(y),side:1-sstep((ph-HWY_TURN[0])/(HWY_TURN[1]-HWY_TURN[0]))};}
 // Each kind's parts in the bike's own frame (x forward and y up, as VehLook's; l across it, + its near side at yaw 0): the tyres
 // (radius and half width, rear and front), the rims' radius, how far out the fork legs stand, the tank's and the seat's half widths,
@@ -178,14 +178,14 @@ function hwyShadowT(B,T){const fa=B.fa<0?-1:1,th=T.yaw+Math.PI/2,hx=fa*Math.sin(
 // his profile without a jump; coming round from the profile heading east he turns at once, as he is in the air off the garage then)
 const hwySx=c=>Math.abs(c)<.07?(c<0?-.07:.07):c;
 {const dfi=drawFighterItem;drawFighterItem=function(f,tr){const B=f.mount,T=B&&!B.hide&&!f.hidden&&hwyTurn(B);if(!T)return dfi(f,tr);
-  if(T.side>=1||S.classicLook){ctx.save();hwyApply(B.x,B.gy,{k:T.k,roll:T.roll,sx:hwySx(T.c)});try{return dfi(f,tr);}finally{ctx.restore();}}
+  if(T.side>=1||S.classicLook){ctx.save();hwyApply(B.x,B.gy,{k:T.k,roll:T.roll,f:Math.abs(T.s),sx:hwySx(T.c)});try{return dfi(f,tr);}finally{ctx.restore();}}
   const fold=T.side>0&&T.c>0,y=fold?T.yaw*(1-T.side):T.yaw;
-  ctx.save();hwyApply(B.x,B.gy,{k:T.k,roll:T.roll,sx:1});const keep=hwyRiderTurn(f,B,T,y);
+  ctx.save();hwyApply(B.x,B.gy,{k:T.k,roll:T.roll,f:Math.abs(T.s),sx:1});const keep=hwyRiderTurn(f,B,T,y);
   try{if(fold){ctx.save();hwyApply(B.x,B.gy,{k:1,sx:T.c/Math.cos(y)});try{dfi(f,tr);}finally{ctx.restore();}}else dfi(f,tr);
     if(T.side>0)ctx.globalAlpha=1-T.side;hwyBikeParts(B,f,T,'near');}finally{hwyRiderBack(f,keep);ctx.restore();}};}
 {const dv=drawVehicle;drawVehicle=function(B){if(B.hide)return;if(B.kind==='truck'){hwyTruck(B);return;}const T=hwyTurn(B);if(!T){dv(B);return;}
-  const px=prjX(B.x,B.dep),py=prjY(B.gy,B.dep),round=T.side<1&&!S.classicLook,X={k:T.k,roll:T.roll,sx:round?T.c:hwySx(T.c)};
-  if(round){ctx.save();hwyApply(px,py,{k:T.k,roll:T.roll,sx:1});ctx.translate(B.dep*PSX,-B.dep*PSY);try{hwyBikeParts(B,B.rider,T,'far');}finally{ctx.restore();}}
+  const px=prjX(B.x,B.dep),py=prjY(B.gy,B.dep),round=T.side<1&&!S.classicLook,X={k:T.k,roll:T.roll,f:Math.abs(T.s),sx:round?T.c:hwySx(T.c)};
+  if(round){ctx.save();hwyApply(px,py,{k:T.k,roll:T.roll,f:Math.abs(T.s),sx:1});ctx.translate(B.dep*PSX,-B.dep*PSY);try{hwyBikeParts(B,B.rider,T,'far');}finally{ctx.restore();}}
   if(!round){ctx.save();hwyApply(px,py,X);try{dv(B);}finally{ctx.restore();}}else if(T.side>0)hwyCardFaded(dv,B,X,T.side);};}
 {const ds=drawVehShadow;drawVehShadow=function(B){if(B.hide)return;
   if(B.kind==='truck'){if(typeof TruckLook!=='undefined'&&!S.classicLook){ctx.save();TruckLook.shadow(ctx,B);ctx.restore();}return;}

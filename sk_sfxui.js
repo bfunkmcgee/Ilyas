@@ -45,9 +45,9 @@ const SFX_ROOMKIT=['glass_small','glass_large','glass_crunch','china','paper','p
 const SFX_STAGE={
   sundown:['amb_sundown_loop','bike_start','bike_loop_low','bike_loop_high','bike_rev_dirt'],
   field:['amb_field_loop','maize_push','thud_dirt','step_dirt','bike_start','bike_loop_low','bike_loop_high','bike_rev_dirt'],
-  chase:['amb_avenue_loop','bike_loop_low','bike_loop_high','bike_rival_loop','bike_rev','bike_crash','road_tumble'],
+  chase:['sizzle','swing_mid','amb_avenue_loop','bike_loop_low','bike_loop_high','bike_rival_loop','bike_rev','bike_crash','road_tumble'],
   highway:['amb_avenue_loop','bike_loop_low','bike_loop_high','bike_rival_loop','bike_rev','bike_crash','road_tumble','debris_rattle','thud_metal','swing_heavy',
-    'boom_fuel','fire_loop','heli_approach','heli_loop','heli_door','hex_charge','bullet_metal'],
+    'boom_fuel','fire_loop','heli_approach','heli_loop','heli_door','hex_charge','bullet_metal','brake','paper'],
   roadblock:['amb_checkpoint_loop','apc_idle_loop','shot_mg','bullet_ground','rifle_draw','bike_into_apc','shot_rifle','boom_fuel','fire_loop','shot_pistol','ricochet',
     'hit_bullet','casing','bullet_whiz','gun_dryfire','concrete_slam','drop_gun','grenade_unclip','coat_sweep','step_wet_stone','bike_rev','bike_loop_low','bike_loop_high'],
   vargo:['amb_street_loop','grenade_unclip','grenade_pin','grenade_bounce','boom_grenade','step_wet_stone','coat_sweep','glass_large','debris_rattle',

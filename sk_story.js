@@ -624,7 +624,6 @@ STAGES.push({key:'chase',num:'II',title:'The Avenue',sub:'Into the city, a quart
     letter(1);
     // the pack leader breaks off and runs (sk_ride.js), and the blade rolls back up into its hilt, his free hand on the bars
     yield* leadRuns(st);
-    camTo(560,900,1.4);S.camCut.xn=600;S.camCut.wn=560;
     // then he opens it up: the front lifts, and he is away up the avenue toward the tower, and the camera whips round after him as he
     // goes out of the picture and on into the Tower Road (since V111, asked for: he rode out of the picture and it went to black):
     // it turns after him, the road going by ever faster as it does, the picture smeared along the way it turns (S.whip.amt, drawn by
