@@ -1413,7 +1413,9 @@ V11.step.push(()=>{for(const H of S.veh)if(H.kind==='heli'){H.rotor+=DT*42;H.y+=
   if(!S.warming&&H.y<140&&simRand()<.16)dust(H.x+(simRand()-.5)*170,GB,.45,H.dep-40+simRand()*60,'rgba(150,160,182,.42)');}
   // whoever rides in its door goes where the door goes, exactly
   for(const f of S.F){if(!f.inHeli)continue;const D=heliDoor(f.inHeli),L=f.heliAt;f.heliAt={x:D.x,y:D.y};if(!L)continue;const dx=D.x-L.x,dy=D.y-L.y;if(!dx&&!dy)continue;
-    f.station+=dx;for(const q of f.p){q.x+=dx;q.px+=dx;q.y+=dy;q.py+=dy;}}});
+    f.station+=dx;for(const q of f.p){q.x+=dx;q.px+=dx;q.y+=dy;q.py+=dy;}
+    // (and where his feet are set down, or he is dragged out of it by them)
+    for(const s of f.steps||[])for(const q of new Set([s.plant,s.from,s.to]))if(q){q.x+=dx;if(q.y!=null)q.y+=dy;}}});
 // the man in white stands in the door: his feet on its sill, wherever the helicopter is
 {const gr=Fighter.prototype.gr;Fighter.prototype.gr=function(x){if(this.inHeli){const D=heliDoor(this.inHeli);return D.y;}return gr.call(this,x);};}
 // where he comes down on the roof, out of the light, by the edge he came up over

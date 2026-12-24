@@ -214,6 +214,8 @@ function wreckOver(c,L){const P=paths(),r=rng(17);
 
 // ---------- the gun, live: it turns on its pivot; a heavy machine gun on a cradle, the ammunition can, the spade grips ----------
 function gun(c,A,L,wr,o){const ang=wr?lerp(A.gun||0,-.34,wr):(A.gun||0),[px,py]=DIM.pivot;c.save();c.translate(px,py);c.rotate(ang);
+  // (in the round where there is a card to draw it: spike/three/game.js; a wreck's is painted)
+  if(wr||!API.gun3||!API.gun3(c,A,o)){
   const dk=wr?'#0c0908':'#0b0d12',md=wr?'#1a1410':'#1c2029',hi=wr?'#3a2e26':'#4a5266';
   // the cradle and the grips at the back, toward the gunner
   c.fillStyle=dk;c.fillRect(-7,-11,14,7);stroke(c,[[-26,1],[-37,-1]],dk,3.2);stroke(c,[[-33,5],[-37,-10]],dk,2.6);stroke(c,[[-28,4],[-31,-10]],dk,2.6);
@@ -227,12 +229,11 @@ function gun(c,A,L,wr,o){const ang=wr?lerp(A.gun||0,-.34,wr):(A.gun||0),[px,py]=
   // the barrel in its perforated jacket, the flash hider; a wreck's is bent where the heat took it
   if(wr){c.save();c.translate(40,0);c.rotate(-.22*wr);c.translate(-40,0);}
   c.fillStyle=lg(c,0,-4,0,4,[[0,dk],[.6,hi],[1,md]]);c.fillRect(16,-4,32,8);c.fillStyle='#030304';for(let x=19;x<46;x+=5)c.fillRect(x,-1.8,2.6,3.2);
-  c.fillStyle=lg(c,0,-2.2,0,2.2,[[0,dk],[.6,hi],[1,dk]]);c.fillRect(48,-2.2,24,4.4);c.fillStyle=dk;c.fillRect(70,-3.6,10,7.2);c.fillStyle='#000000';c.fillRect(73,-1.6,1.4,3.2);c.fillRect(76,-1.6,1.4,3.2);
+  c.fillStyle=lg(c,0,-2.2,0,2.2,[[0,dk],[.6,hi],[1,dk]]);c.fillRect(48,-2.2,24,4.4);c.fillStyle=dk;c.fillRect(70,-3.6,10,7.2);c.fillStyle='#000000';c.fillRect(73,-1.6,1.4,3.2);c.fillRect(76,-1.6,1.4,3.2);if(wr)c.restore();}
   if(!wr&&o.muzzle>0){const f=clamp(o.muzzle,0,1),x=80;c.save();c.globalCompositeOperation='lighter';
     c.fillStyle=rg(c,x+6,0,0,30*f,[[0,rgba('#ffffff',.95*f)],[.25,rgba('#ffe2a0',.7*f)],[.6,rgba('#ff9a3a',.25*f)],[1,rgba('#ff9a3a',0)]]);c.beginPath();c.arc(x+6,0,30*f,0,TAU);c.fill();
     c.fillStyle=rgba('#fff3c8',.9*f);const sp=(Math.sin(o.now*97)*.5+.5)*.3;for(const [a,l,w] of [[0,34,3],[.6+sp,15,1.6],[-.6-sp,15,1.6],[1.4,8,1],[-1.4,8,1]]){c.save();c.translate(x,0);c.rotate(a);c.beginPath();c.moveTo(0,-w);c.lineTo(l*f,0);c.lineTo(0,w);c.closePath();c.fill();c.restore();}
     c.restore();}
-  if(wr)c.restore();
   c.restore();}
 // the gun shield, live, in front of the gun: its front plate and its wing; a wreck's wing hangs torn
 function shield(c,L,wr){const P=paths();
@@ -298,6 +299,6 @@ function gunAt(A){const wr=clamp(A.wreck||0,0,1),ang=wr>.5?lerp(A.gun||0,-.34,wr
   return{x:m.x,y:m.y,ang:Math.atan2(m.y-b.y,m.x-b.x)};}
 function box(A){const pts=[[DIM.x0,DIM.belly],[DIM.x1,DIM.belly],[DIM.x0,DIM.roof],[DIM.x1,DIM.roof]].map(p=>framePt(A,p[0],p[1]));
   return{l:Math.min(...pts.map(p=>p.x)),r:Math.max(...pts.map(p=>p.x)),t:Math.min(...pts.map(p=>p.y)),b:A.gy};}
-return{draw,shadow,hatchAt,gunAt,box,DIM};
+const API={draw,shadow,hatchAt,gunAt,box,DIM,gun3:null};return API;
 })();
 // ===== VEH APC END =====

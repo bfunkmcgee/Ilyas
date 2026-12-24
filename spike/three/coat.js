@@ -11,6 +11,8 @@ export class Coat {
   // pins: where each column hangs from and which way is out from him there (s: which side of his legs it lies on, in the saddle); legs: capsules
   // [a, b, ra, rb, hard]: hard, a machine's: it lies on it whichever way is nearest
   hang(pins) { const { x, o, C } = this; for (let c = 0; c < C; c++) for (let r = 0; r < R; r++) { const i = (r * C + c) * 3, P = pins[c], s = r * this.row; const n = P.s || P.n, k = P.s ? .34 : .16; x[i] = o[i] = P.p[0] + n[0] * s * k; x[i + 1] = o[i + 1] = P.p[1] - s * Math.sqrt(1 - k * k); x[i + 2] = o[i + 2] = P.p[2] + n[2] * s * k; } }
+  // all of it carried along with what he stands in
+  carry(dx, dy) { for (const q of [this.x, this.o]) for (let i = 0; i < q.length; i += 3) { q[i] += dx; q[i + 1] += dy; } if (this.last) for (const P of this.last) { P.p[0] += dx; P.p[1] += dy; } }
   step(now, pins, legs, wind, ride = 0, windZ = 0) {
     this.ride = ride; this.wz = windZ; this.now = now;
     const { x, o, C } = this; let dt = this.t == null ? 0 : now - this.t; const jump = this.t == null || dt > .4 || dt < 0 || Math.hypot(x[0] - pins[0].p[0], x[1] - pins[0].p[1], x[2] - pins[0].p[2]) > 60; this.t = now;

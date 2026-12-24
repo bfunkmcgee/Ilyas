@@ -117,3 +117,4 @@ export class Bike {
 const HAVE = new WeakMap();
 export function bikeOf(B) { let b = HAVE.get(B); if (!b || b.style !== (B.style === 'street' ? 'street' : 'elven') || b.paint !== B.paint) HAVE.set(B, b = new Bike(B)); return b; }
 void ease; void dot; void lin;
+export { put, lathe, disc, crv, pipe, puff, slab, box, inlay, leaf, both };

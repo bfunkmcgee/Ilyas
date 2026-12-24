@@ -5,13 +5,14 @@ import { TILT, steel } from './figure.js';
 import { cl, lerp, ease, sub, mul, nrm, cross, dot, madd } from './shape.js';
 import { mat } from './ink.js';
 import { arm, weaponOf } from './armoury.js';
+import { gunParts, gunMove } from './guns.js';
 /* global S, WEAPONS, PSX, PSY */
 const OWN = new WeakMap(), STAND = new Map(), PIC = new WeakMap(), fr = v => v - Math.floor(v);
 // the solid for it: its owner's own where he has one of his own making, else what the armoury has for him
 function solidOf(it, kit) { const K = kit && kit.weapon === it.key && kit.blade ? kit : null, F = S.F[it.owner];
   if (K) { if (!OWN.has(K)) { const g = steel(K.blade(), K.reach); g.userData.keep = true; OWN.set(K, { geo: g, own: true }); } return OWN.get(K); }
   return weaponOf({ weaponKey: it.key, wp: WEAPONS[it.key], wdes: it.wdes, beast: F && F.beast, seed: F && F.seed }); }
-function stand(e) { let s = STAND.get(e); if (!s) { const scene = new THREE.Scene(), root = new THREE.Group(), m = e.own ? mat() : arm(e), mesh = new THREE.Mesh(e.geo, m); root.matrixAutoUpdate = mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; m.uniforms.zAt.value = -45; root.add(mesh); scene.add(root); STAND.set(e, s = { scene, root, mesh }); } return s; }
+function stand(e) { let s = STAND.get(e); if (!s) { const scene = new THREE.Scene(), root = new THREE.Group(), m = e.own ? mat() : arm(e), mesh = new THREE.Mesh(e.geo, m); root.matrixAutoUpdate = mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; if (e.gun) { gunParts(e, mesh); gunMove(e, mesh, 0, 0, 0); } m.uniforms.zAt.value = -45; root.add(mesh); scene.add(root); STAND.set(e, s = { scene, root, mesh }); } return s; }
 // c: the canvas; at: where its middle is on it; stage(scene, box): a picture taken of a box of the room round it; put: the last one set down
 export function drawFallen(c, it, kit, at, take) { const wp = WEAPONS[it.key], e = wp && solidOf(it, kit); if (!e) return false;
   const g = S.arena.ground((it.a.x + it.b.x) / 2, it.dep), ha = Math.max(0, g - it.a.y - 2), hb = Math.max(0, g - it.b.y - 2), H = Math.max(ha, hb), k = ease(cl(1 - (H - 2) / 18, 0, 1)), seed = fr(it.owner * .37 + wp.len * .113 + .21), sg = seed > .5 ? 1 : -1, yaw = k * (fr(seed * 7.7) - .5) * .95;

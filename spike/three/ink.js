@@ -64,6 +64,9 @@ void main(){vec4 a=texture(A,u),b=texture(B,u);float id=a.a<.1?0.:floor(b.z*127.
  if(hair){float s=smoothstep(.16,.20,d),h=smoothstep(.80,.83,d);c=mix(c*(lum>.6&&c.b>=c.r*.88?vec3(.64,.67,.75):vec3(.70,.64,.50)),c,s);c=mix(c,min(c*1.12+.012,vec3(1.)),h*.8);}
  else if(gold){c*=mix(.62,1.,smoothstep(.05,.12,d));c=mix(c,min(c*1.2+.05,vec3(1.)),smoothstep(.86,.9,d)*.6);}
  else if(skin){float s=smoothstep(.10,.14,d),h=smoothstep(.70,.74,d);c=mix(c*.40,c,s);c=mix(c,c*1.3+key*.03,h);}
+ // the deep lacquer of the helicopter: a mirror for the night, so by which way each place on it throws the eye: up into the sky in two flat steps, along
+ // the horizon in one bright line, or down into the dark
+ else if(id>119.5){float rv=2.*n.z*n.y;c*=mix(.60,1.,smoothstep(-.40,-.34,rv));c+=vec3(.018,.020,.040)*smoothstep(.17,.20,rv)+vec3(.036,.042,.078)*smoothstep(.56,.59,rv);c+=(key*.045+vec3(.02,.02,.032))*smoothstep(.0,.02,rv)*(1.-smoothstep(.07,.09,rv));c=mix(c,c*1.25+key*.09,smoothstep(.91,.925,d));}
  // a machine: chrome holds the sky, the dark of the road and the light on it in hard bands; lacquer is dark with one clean light along it
  else if(mach){if(lum>.42&&max(c.r,c.b)-min(c.r,c.b)<.16){float y=n.y;c*=y>.62?1.34:y>.18?1.04:y>-.22?.42:y>-.62?.74:.5;}else{float s=smoothstep(.06,.10,d),h=smoothstep(.76,.79,d);c=mix(c*.58,c,s);c=mix(c,c*1.45+key*.045,h);}}
  else {float s=smoothstep(.40,.44,d),h=smoothstep(.78,.81,d);c+=key*(.052*s+.06*h)*rimK*(lum>.25?.6:1.);c*=mix(.72,1.,smoothstep(-.25,-.2,d));}
