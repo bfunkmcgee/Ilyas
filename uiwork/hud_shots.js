@@ -1,4 +1,4 @@
-// The HUD as a player sees it: a street fight (Kael and Mara against Vargo and Brask) at a phone held sideways, a phone held upright and
+// The HUD as a player sees it: a street fight (Kael and Mara against Vargo and Iyla) at a phone held sideways, a phone held upright and
 // a desktop, with a state to show (input: Kael's turn; menu: the drawer open; log: the log open; riposte: an opening).
 // usage: node uiwork/hud_shots.js <outdir> [states, comma separated] [sizes: land,port,desk,tab] [arena]
 const {chromium}=require('playwright');const fs=require('fs');

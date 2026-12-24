@@ -57,7 +57,7 @@ function check(label,extra){const K=S.F[0];
 const st=()=>S.F.map(f=>(f.dead?'X':f.downed?'D':'')+(f.clinch?(f.clinch.a===f?'H':'h'):'')+f.weaponKey+':'+f.hp).join(' ');
 const OUTS=['hit','crit','block','dodge','fumble'];
 
-// --- grabs: Kael on Qadir, Qadir on Kael, Qadir from behind with Brask in reach (free gang-up)
+// --- grabs: Kael on Qadir, Qadir on Kael, Qadir from behind with Iyla in reach (free gang-up)
 for(const r of ['ok','crush','fail']){
   setup('field',['sword',3],[['axe',2]],[[330,92],[420,92,1]]);ROLLS=[r];PICKS=['knee'];FORCE=['hit'];
   act(0,'grab','grab K '+r);run();check('grab K '+r,st()+' opened '+opened.splice(0).join(','));

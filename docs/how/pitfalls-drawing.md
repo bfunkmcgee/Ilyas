@@ -206,7 +206,7 @@
 - In a log line (`.lg-l`, a flex row with a gap), a list of names joined with ", " and " and " opens a gap before each comma: put
   the whole list in one span (V95's "Guard A, Guard B and Guard C fight in the Order drill").
 - A weapon's point under the floor lifts the man who holds it: the floor pushes the point up and the point pushes him. Standing
-  easy with the weapon hanging at 1.25 rad, a spear (92 units, from a hand about 70 up) rode Brask's and Amri's hips some 8% of
+  easy with the weapon hanging at 1.25 rad, a spear (92 units, from a hand about 70 up) rode Iyla's and Amri's hips some 8% of
   a leg too high, and an axe did it to a field hand; nobody noticed while everyone stood on bent knees. A stand now raises a long
   weapon until its point clears the floor (`easyArm`, Nov 9). A pose that hangs a weapon from a hand should check its length
   against the hand's height. And in a row of figures, a weapon reaches the next one: the line-up stands them 190 units apart.

@@ -554,7 +554,7 @@ function torso(c,spec,g){
     c.fillStyle=C.button;for(const a of [T*.8,T*.6,T*.4,T*.2])for(const s of [3.6,6.8])dot0(at(a,s),.75*sz);
     if(C.trim&&out.piping){line(c,resample(P([[T*.93,8.6],[T*.6,8.8],[T*.3,8.2],[-T*.13,7.6]]),3),C.trim,trimW);line(c,resample(P([[-T*.15,7.4],[-T*.16,-2],[-T*.14,-8]]),2),C.trim,trimW);}
   }else if(top==='vestTop'){
-    // a fitted sleeveless top cinched with a sash (Iyla)
+    // a fitted sleeveless top cinched with a sash (Brask)
     if(C.trim&&out.piping)line(c,resample(P([[T+.6,4.2],[T*.8,7.8],[T*.55,7.4],[T*.3,6.4]]),3),C.trim,trimW);
   }
   if(out.sash){pt([piece(P([[T*.06,-7.4],[T*.07,7.2],[-T*.02,7.5],[-T*.03,-7.6]]),.3)],'sashC');
@@ -774,14 +774,14 @@ const CAST={
     build:{cm:192,bulk:1.26},
     // a barrel: deep through the chest and the middle, a bull's neck, heavy shoulders
     shape:shapeOf({chest:1.16,waist:1.12,belly:1.1,neck:1.2,shoulder:1.2,arms:1.12,hands:1.15}),heft:HEFT},
-  Brask:{race:'elf',room:'dining',role:'Qadir\u2019s second. Keeps his distance and his reach',temper:'keeper',
+  Iyla:{race:'elf',room:'dining',role:'Qadir\u2019s second. Keeps her distance and her reach',temper:'keeper',
     col:elfCol('#b591ff',{hair:'#d9dce6',hairShade:'#8d90a3',hairHi:'#ffffff',dark:'#0e0c16'}),
     head:{skull:'long',ear:'swept',hair:'longfall',scale:.94},
     outfit:{top:'coat',sleeves:'jacket',neck:'collar',tie:'cravat',coat:{len:40},piping:1},trail:null,
     build:{cm:194,bulk:0.95},
-    // a narrow column: nothing wide on him, a long thin neck
+    // a narrow column: nothing wide on her, a long thin neck
     shape:shapeOf({chest:.92,waist:.88,hips:.92,neck:.86,shoulder:.9,arms:.9,legs:.92}),heft:HEFT},
-  Iyla:{race:'elf',room:'dining',role:'Gets inside a guard and grabs',temper:'rusher',
+  Brask:{race:'elf',room:'dining',role:'Gets inside a guard and grabs',temper:'rusher',
     col:elfCol('#ff7eb6',{hair:'#f6dbe8',hairShade:'#b08ea0',hairHi:'#ffffff',dark:'#120c11'}),
     head:{skull:'soft',ear:'short',hair:'pixie',scale:1.08},
     outfit:{top:'vestTop',sleeves:'bare',neck:'collar',piping:1,sash:1},trail:{kind:'scarf',w:3.8},

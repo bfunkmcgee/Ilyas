@@ -226,7 +226,7 @@ function describeBody(b){
 }
 
 // (the hero's name is who he is to the code too: his look, his elven speed and his magic go by it)
-const FOE_NAMES=['Qadir','Brask','Iyla'],FOE_COLORS=['#ff6b5b','#b591ff','#ff7eb6'],HERO_COLOR='#45d8c8',HERO_NAME='Ilyas';
+const FOE_NAMES=['Qadir','Iyla','Brask'],FOE_COLORS=['#ff6b5b','#b591ff','#ff7eb6'],HERO_COLOR='#45d8c8',HERO_NAME='Ilyas';
 // how each enemy likes to fight
 const TEMPERS={
   brute:{name:'Brute',tip:'Charges in, answers a raised guard with an Overhead, shoves people into things, and only stops to recover when spent.'},

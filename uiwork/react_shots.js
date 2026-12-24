@@ -1,4 +1,4 @@
-// The answer window and a break, as a player sees them: a street fight (Kael and Mara against Vargo and Brask, or Kael against a
+// The answer window and a break, as a player sees them: a street fight (Kael and Mara against Vargo and Iyla, or Kael against a
 // crew) at a phone held sideways, a phone held upright and a desktop. States: react (the first blow at Kael: the answer window),
 // broken (the first time Kael breaks an enemy: his free move), flow (a link of his flow two or more into the run), input (Kael's turn a
 // few exchanges in).

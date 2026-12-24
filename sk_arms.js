@@ -7,7 +7,7 @@
 // else. The designs are drawn by sk_armsui.js; here they are only ids and names.
 const ARMS={
   // each named elf's own weapon: the kind it is, and its name
-  sig:{Qadir:{key:'axe',name:'Last Orders'},Brask:{key:'spear',name:'Reservation'},Iyla:{key:'dagger',name:'Corkscrew'},
+  sig:{Qadir:{key:'axe',name:'Last Orders'},Iyla:{key:'spear',name:'Reservation'},Brask:{key:'dagger',name:'Corkscrew'},
     Orrin:{key:'sword',name:"Butcher's Bill"},Hesk:{key:'sword',name:'Cold Cut'},Odile:{key:'dagger',name:'Eighty-Six'},
     Sable:{key:'sword',name:'Clearance'},Doran:{key:'spear',name:'Doorman'},Kessa:{key:'dagger',name:'Skeleton Key'},
     Kade:{key:'sword',name:'Severance'},'Mr. Hallowell':{key:null,name:'Fine Print'}},

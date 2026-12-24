@@ -93,7 +93,7 @@ cp.execFileSync('python3',[path.join(__dirname,'tools','flow_test.py'),TEST,path
   expect('the Test panel pauses the fight and has the eight parts and the three fights',r.open&&r.paused&&r.parts===8&&r.ros===3&&/prompt/.test(r.stat)&&r.closed&&r.unpaused,JSON.stringify(r));
   expect('the finer figures are on in the test, and their switch turns them off and on again',r.fine&&r.fine[0]===true&&r.fine[1]===false&&r.fine[2]===true,JSON.stringify(r.fine));
   expect('a part switched off is the game as it is: the dock and the top bar their old size, the answer the full card and its old length, the motion as it was',r.ds==='follow labels'&&!r.build&&r.hud[0]===old[0]&&r.hud[0]>r.on[0]+10&&r.hud[1]>r.on[1]+80&&r.ans>=2.2&&!r.q,JSON.stringify({ds:r.ds,on:r.on,hud:r.hud,old,ans:r.ans,q:r.q}));
-  for(const [i,want] of [[1,/^Ilyas,Qadir,Brask,Iyla$/],[2,/^Ilyas,Goblin A,Goblin B,Goblin C$/]]){
+  for(const [i,want] of [[1,/^Ilyas,Qadir,Iyla,Brask$/],[2,/^Ilyas,Goblin A,Goblin B,Goblin C$/]]){
     r=await p.evaluate(i=>{document.getElementById('flowBtn').click();step(2);document.querySelector('#flowPanel button[data-r="'+i+'"]').click();const n=toMine();
       return{F:S.F.map(f=>f.name).join(),kinds:S.F.map(f=>f.body.gob||'').join(),hp:S.F[1].maxHp,mine:mine(),roster:FLOW.roster,paused:S.paused,stat:FLOW.stat.n};},i);
     expect(`the fight picked in the panel starts: ${FLOW_NAMES[i]}`,want.test(r.F)&&r.mine&&r.roster===i&&!r.paused&&r.stat===0&&(i!==2||(/runt/.test(r.kinds)&&/brute/.test(r.kinds)&&r.hp===30)),JSON.stringify(r));}
