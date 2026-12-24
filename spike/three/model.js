@@ -81,7 +81,7 @@ export function shoe(id, tip = COL.gold) { const S = new Solid(), F = -3, ring =
 export function gem() { const S = new Solid(); S.path([[0, 0, 0], [0, -6, 0]], .24, .24, COL.gold, ids.hilt); S.egg([0, -8.0, 0], [1.7, 0, 0], [0, 2.1, 0], [0, 0, 1.1], COL.gold, ids.hilt); S.egg([0, -8.0, 0], [1.05, 0, 0], [0, 1.4, 0], [0, 0, 1.4], COL.cyan, ids.gem, 1); S.path([[0, -10.2, 0], [0, -12.6, 0]], .35, .12, COL.gold, ids.hilt); return S.geo(); }
 
 // ---------- the cloth, painted once: gold vines down every edge ----------
-function vine(c, Q, w, leaf, side = 0, gap = 1) { c.strokeStyle = COL.gold; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); Q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+export function vine(c, Q, w, leaf, side = 0, gap = 1) { c.strokeStyle = COL.gold; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); Q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
   let k = 0, carry = leaf * .8; c.fillStyle = COL.goldLt; for (let i = 1; i < Q.length; i++) { const a = Q[i - 1], b = Q[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .01) continue; const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
     for (; carry < L; carry += leaf * 1.45 * gap) { const s = side || (k++ % 2 ? 1 : -1), x = a[0] + ux * carry, y = a[1] + uy * carry, dx = ux * .75 - uy * s * .85, dy = uy * .75 + ux * s * .85; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + dx * leaf * .35 - dy * leaf * .38, y + dy * leaf * .35 + dx * leaf * .38, x + dx * leaf, y + dy * leaf); c.quadraticCurveTo(x + dx * leaf * .5 + dy * leaf * .3, y + dy * leaf * .5 - dx * leaf * .3, x, y); c.fill(); } carry -= L; } }
 export const tex = cv => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; };
@@ -116,3 +116,21 @@ export function skirtTex() { const W = 1024, H = 768, [cv, c] = mk(W, H); c.fill
   return tex(cv); }
 // a sleeve: down, from the shoulder to the wrist
 export function sleeveTex() { const W = 256, H = 256, [cv, c] = mk(W, H); c.fillStyle = COL.cloth; c.fillRect(0, 0, W, H); c.strokeStyle = '#23202f'; c.lineWidth = 3; c.beginPath(); c.moveTo(150, 0); c.lineTo(150, H); c.stroke(); return tex(cv); }
+
+// ---------- what he carries under the coat, and what is left of an arm ----------
+// a dagger across the small of his back: along x its hilt, the sheath the other way. full: it is in it
+export function sheathedDagger(full) { const S = new Solid(); S.loft([[-15, .7, .5], [-13.5, 1.0, .7], [-1, 2.0, 1.1], [0, 2.1, 1.2]].map(([x, h, w]) => [[x, h, 0], [x, 0, w], [x, -h, 0], [x, 0, -w]]), '#1f1712', ids.hilt);
+  S.path([[-1.6, 0, 0], [0, 0, 0]], 2.2, 2.3, COL.gold, ids.hilt); S.path([[-15.4, 0, 0], [-13.8, 0, 0]], .7, 1.1, COL.gold, ids.hilt); S.path([[-12.6, 1.1, .8], [-2, 2.0, 1.15]], .28, .28, COL.gold, ids.hilt);
+  if (full) { S.path([[.6, 0, 0], [7.4, 0, 0]], 1.15, 1.2, '#0d0a10', ids.gem); S.path([[1.1, -3.6, 0], [1.1, 3.6, 0]], .6, .6, COL.gold, ids.hilt); S.egg([8.4, 0, 0], [1.4, 0, 0], [0, 1.4, 0], [0, 0, 1.4], COL.gold, ids.hilt); } return S.geo(); }
+// the breaching charge on his belt: a flat box bound in brass, its core alight behind three bars, the pull ring at its corner. z out from him
+export function beltCharge() { const S = new Solid(), box = (a, z0, z1) => [[z0, a], [(z0 + z1) / 2, a * 1.04], [z1, a * .92]].map(([z, h]) => [[-h, -h, z], [h, -h, z], [h, h, z], [-h, h, z]]); S.loft(box(3.7, -1, 2.4), '#15131a', ids.hilt); for (const s of [-1, 1]) { S.path([[-3.7, 3.7 * s, 2.0], [3.7, 3.7 * s, 2.0]], .5, .5, '#b28d3d', ids.hilt); S.path([[3.7 * s, -3.7, 2.0], [3.7 * s, 3.7, 2.0]], .5, .5, '#b28d3d', ids.hilt); }
+  S.egg([0, 0, 2.2], [1.9, 0, 0], [0, 1.9, 0], [0, 0, .9], COL.eye, ids.gem, 1); for (const y of [-1.2, 0, 1.2]) S.path([[-2, y, 3.0], [2, y, 3.0]], .26, .26, '#0a090e', ids.hilt); S.path([[2.4, 3.4, 2], [4.6, 5.4, 2.2]], .35, .35, COL.gold, ids.hilt); return S.geo(); }
+// where his arm was: along x out from the shoulder. seared: closed with hot iron
+export function stump(C, seared) { const S = new Solid(), n = 14, ring = (x, r, jag) => Array.from({ length: n }, (_, k) => { const a = k / n * TAU; return [x + (jag ? (k % 2 ? 1.5 : -.3) + (k % 3) * .3 : 0), Math.cos(a) * r, Math.sin(a) * r]; });
+  S.loft([ring(-2.6, 3.2), ring(-1, 4.7), ring(1.4, 5.0), ring(3.6, 4.5, true)], COL.skin, ids.face);
+  if (seared) { S.egg([3.5, 0, 0], [1.5, 0, 0], [0, 4.0, 0], [0, 0, 4.0], '#22110b', ids.hilt); S.egg([4.4, 1.2, 1.2], [.7, 0, 0], [0, 1.6, 0], [0, 0, .9], '#6a2e16', ids.hilt); }
+  else { S.egg([3.5, 0, 0], [1.7, 0, 0], [0, 4.0, 0], [0, 0, 4.0], '#a5132b', ids.hilt); S.egg([4.4, -.4, .3], [1.0, 0, 0], [0, 2.3, 0], [0, 0, 2.3], '#560a16', ids.gem); S.path([[3.4, 0, 0], [6.0, 0, 0]], 1.35, 1.2, '#e9ddc6', ids.brow); } void C; return S.geo(); }
+// the grenade in the coat's loop: along y, its lever up. z out
+export function grenade() { const S = new Solid(); S.egg([0, 0, 0], [3.3, 0, 0], [0, 4.3, 0], [0, 0, 3.0], '#465238', ids.hilt); for (const y of [-1.7, 0, 1.7]) { const r = 3.35 * Math.sqrt(1 - (y / 4.3) ** 2), Q = []; for (let k = 0; k <= 10; k++) { const a = k / 10 * TAU; Q.push([Math.cos(a) * r, y, Math.sin(a) * r * .92]); } S.path(Q, .28, .28, '#1c2216', ids.hilt); }
+  S.path([[0, 4, 0], [0, 6, 0]], 1.4, 1.3, '#8e95a3', ids.gem); S.path([[1.2, 6, .6], [3.0, 4.4, 1.6], [3.3, .4, 2.0]], .55, .5, '#8e95a3', ids.gem); { const Q = []; for (let k = 0; k <= 9; k++) { const a = k / 9 * TAU; Q.push([-2.4 + Math.cos(a) * 1.5, 5.6 + Math.sin(a) * 1.5, .4]); } S.path(Q, .32, .32, '#c8ccd4', ids.gem); }
+  S.path([[-3.6, -.6, 2.0], [0, -1.0, 3.5], [3.6, -.6, 2.0]], .9, .9, '#2a1b10', ids.brow); return S.geo(); }

@@ -1,6 +1,7 @@
 // Into the game: where the game would paint one of them, the 3D figure is pictured and laid down in his place.
 import { Figure, Ink, TILT } from './figure.js';
 import { MAXW, MAXH } from './ink.js';
+import { LooseArm } from './loose.js';
 import { ILYAS } from './ilyas.js';
 import { ORRIN } from './orrin.js';
 import { HESK } from './hesk.js';
@@ -10,17 +11,20 @@ const CAST3 = { Orrin: ORRIN, Hesk: HESK, Odile: ODILE };
 const PEL = 0, HAF = 4, HAB = 6, TIP = 11;
 const T3 = window.THREED = { on: true, err: null, SS: 2, fine: 4.4, ms: 0, n: 0, lit: true };
 let ink = null, fig = null, painted = null; const FIGS = new WeakMap(), rgb = s => { const m = /^#(..)(..)(..)/.exec(s || ''); return m ? [1, 2, 3].map(i => parseInt(m[i], 16) / 255) : [1, .81, .53]; };
-// what he can be drawn as here: the long coat and both arms, the prologue's Ilyas
-const covers = (F, o) => !F.wear && !F.oneArm && !F.armOff && !(F.armTear > 0) && !F.coatOff && !(F.coatShield > .02) && !(F.coatOpen > .02) && !(F.coatShred > .02) && !F.mount && !o.measure && !o.outfit && !o.look && !o.hair;
+// what he can be drawn as here: the prologue's Ilyas, in the long coat or out of it, whole or not
+const covers = (F, o) => !F.wear && !F.oneArm && !F.mount && !o.measure && !o.outfit && !o.look && !o.hair;
+const cl01 = v => Math.max(0, Math.min(1, v || 0));
 function figure(F, K) { if (!ink) ink = new Ink(); let f = FIGS.get(F); if (!f) { f = new Figure(ink, K); FIGS.set(F, f); } return f; }
 export function draw(c, F, o, K = ILYAS) {
   const t0 = performance.now(), p = F.p, fa = F.facing, b = F.body, f = fig = figure(F, K), gy = typeof F.gr === 'function' ? F.gr(p[PEL].x) : F.ground ?? Math.max(p[8].y, p[10].y) + 3, m = c.getTransform(), k = Math.hypot(m.a, m.b) || 1;
-  const mode = o.arcSt === undefined ? (F.arcSt || null) : o.arcSt, elven = F.weaponKey === 'elven', own = F.weaponKey === K.weapon, armed = !!(F.weaponKey && F.weaponKey !== 'unarmed' && F.weaponKey !== 'fists') && !F.stow && o.bladeOK !== false, rigid = !mode || mode.mode === 'rigid' || mode.mode === 'pulse' || mode.mode === 'lock', stow = K.arc && elven && !!F.stow, mine = armed && own && (rigid || K.arc) || stow;
+  const mode = o.arcSt === undefined ? (F.arcSt || null) : o.arcSt, elven = F.weaponKey === 'elven', own = F.weaponKey === K.weapon, armed = !!(F.weaponKey && F.weaponKey !== 'unarmed' && F.weaponKey !== 'fists') && !F.stow && !F.armOff && o.bladeOK !== false, rigid = !mode || mode.mode === 'rigid' || mode.mode === 'pulse' || mode.mode === 'lock', stow = K.arc && elven && !!F.stow, mine = armed && own && (rigid || K.arc) || stow;
   const h = p[HAB], a = p[HAF], q = p[TIP], ux = q.x - a.x, uy = q.y - a.y, l2 = ux * ux + uy * uy || 1, s = Math.max(-.2, Math.min(1, ((h.x - a.x) * ux + (h.y - a.y) * uy) / l2)), two = armed && !o.apart && !Object.prototype.hasOwnProperty.call(F, 'guardArm') && Math.hypot(h.x - a.x - ux * s, h.y - a.y - uy * s) < 4.5;
   const easy = Object.prototype.hasOwnProperty.call(F, 'guardArm') || !!F.openHand;
   const cleave = !!(K.off && S.cleaver && S.cleaver.state === 'hand' && S.F[S.cleaver.f] === F);
   const lying = p[1].y > p[0].y - Math.abs(p[1].x - p[0].x) * .5;
-  const chain = chainOf(gy); f.pose(p, fa, b, gy, o.yaw || 0, o.headYaw ?? (o.yaw && typeof FigKit !== 'undefined' && FigKit.headYaw && o.spin != null ? FigKit.headYaw(o.yaw) : o.yaw || 0), o, { armed, two, easy, blade: mine, stow, arc: mode, chain, scab: !!F.scab && !F.dead, openR: !armed, openL: !two && (easy || !!F.dead) && !cleave, lying, walking: !!F.cutWalk || Math.abs(F.velX || 0) > 30 });
+  // what he has on and what he has lost
+  const wear = K.wears ? { off: !!F.coatOff, shield: F.coatShield || 0, open: F.coatOpen || 0, nade: F.grenade === 'coat', shred: F.coatShred || 0, drain: cl01(F.drain), eyeDr: cl01(F.drain) * (1 - cl01(F.eyeLit)), lost: !!F.armOff, pull: F.armTear > 0 || !!(S.pit && S.pit.pin && F === S.F[0]), seared: !!F.seared, dagger: F.sidearm === 'sheathed', charge: F.charge === 'belt' } : null; if (wear) f.wear3.step(F, Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y), b.ua / (b.ua + b.fa), b.th / (b.th + b.sh));
+  const chain = chainOf(gy); f.pose(p, fa, b, gy, o.yaw || 0, o.headYaw ?? (o.yaw && typeof FigKit !== 'undefined' && FigKit.headYaw && o.spin != null ? FigKit.headYaw(o.yaw) : o.yaw || 0), o, { armed, two, easy, blade: mine, stow, wear, arc: mode, chain, scab: !!F.scab && !F.dead, openR: !armed, openL: !two && (easy || !!F.dead) && !cleave, lying, walking: !!F.cutWalk || Math.abs(F.velX || 0) > 30 });
   // the picture: what the game keeps of a man's drawing (sk_lightui.js, prepass: 70 past his joints to the sides, 48 up, 28 down; their
   // mirror too where he is turned), and of that what falls on the canvas it is for, with a little round it so no edge is found at the cut
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const see = (x, y) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }; for (const j of p) { see(j.x, j.y); see(2 * f.ax - j.x, j.y); }
@@ -30,19 +34,24 @@ export function draw(c, F, o, K = ILYAS) {
   const u = Math.min(k * T3.SS, Math.max(k * 1.4, T3.fine), (MAXW - 1) / (x1 - x0), (MAXH - 1) / (y1 - y0)), pw = Math.ceil((x1 - x0) * u), ph = Math.ceil((y1 - y0) * u), box = [x0, x0 + pw / u, gy - y0 - ph / u, gy - y0]; ink.size(pw, ph);
   const d = o.dir || (o.light ? { x: o.light.x - f.ax, y: o.light.y - p[1].y } : { x: .5, y: -1 }), dl = Math.hypot(d.x, d.y) || 1, face = Math.cos(f.a), D = [d.x / dl * .8 + face * .62, -d.y / dl * .74], n = Math.hypot(...D);
   for (const M of f.mats) M.uniforms.zAt.value = 0;
-  if (mine && !stow) blood(f, F, K, mode);
+  if (mine && !stow) blood(f, F, K, mode); if (wear) { const pal = typeof GoreLook !== 'undefined' && GoreLook.PAL && GoreLook.PAL[S.gore]; for (const M of [f.bt, f.sl, ...f.legM]) { M.uniforms.bl0.value.set(...(pal ? rgb(pal.deep) : [.05, .03, .05])); M.uniforms.bl1.value.set(...(pal ? rgb(pal.mid) : [.08, .05, .08])); } } ink.u.sleeve.value = wear && wear.off ? 0 : 1;
   const light = { key: rgb(o.key || '#ffcf86'), dir: [D[0] / n, D[1] / n], L: (L => { const e = Math.hypot(...L); return L.map(v => v / e); })([D[0] / n * .72, D[1] / n * .62, .42]), k: Math.min(1, o.rimK ?? 1) }; f.last = { pw, ph, u, light }; ink.draw(f.scene, box, u, light);
   const Y = v => gy - v; f.gy = gy; f.coil = !!(K.arc && mine && mode && (mode.mode === 'rolled' || mode.mode === 'unroll')) || stow; f.dep = F.dep; f.at = o.now || 0; f.box = box; f.shown = armed && own && rigid; f.K0 = K; sweep(f, F, o); snap(f, F, o);
   band(c, f, false); if (K.arc && mine) threadLight(c, f, mode, true); if (o.afterFarArm) o.afterFarArm(F);
   c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low'; ink.put(c, box[0], Y(box[3]), box[1] - box[0], box[3] - box[2]); c.restore(); band(c, f, true); if (K.arc && mine) threadLight(c, f, mode, false);
+  if (wear) smoke(c, f, F, o.now || 0);
   // the light of his eyes, spilling a little past them
-  c.save(); c.globalCompositeOperation = 'lighter'; for (const e of f.eyes) { if (e.n < .12) continue; const x = e.p[0], y = Y(e.p[1] - TILT * e.p[2]), r = 5.2 * (o.opening ? 1.4 : 1); c.globalAlpha *= 1; const al = Math.min(1, e.n * 1.5) * .5; c.save(); c.globalAlpha *= al; c.drawImage(glow(K), x - r, y - r, 2 * r, 2 * r); c.restore(); } c.restore();
+  c.save(); c.globalCompositeOperation = 'lighter'; for (const e of f.eyes) { if (e.n < .12) continue; const x = e.p[0], y = Y(e.p[1] - TILT * e.p[2]), r = 5.2 * (o.opening ? 1.4 : 1); c.globalAlpha *= 1; const al = Math.min(1, e.n * 1.5) * .5 * (wear ? 1 - wear.eyeDr : 1); c.save(); c.globalAlpha *= al; c.drawImage(glow(K), x - r, y - r, 2 * r, 2 * r); c.restore(); } c.restore();
   // a weapon the model does not have is the game's own drawing of it
   if (armed && !mine) { if (elven && typeof KaelLook !== 'undefined') bladeBy(c, F, o, mode); else if (o.drawOther) o.drawOther(F); }
   if (o.afterTorso && !K.scab && !stow) o.afterTorso(F);
   if (K === ILYAS) KaelLook.seen.set(F, { haf: { x: a.x, y: a.y }, pel: { x: p[PEL].x, y: p[PEL].y }, turned: Math.abs(Math.sin(o.yaw || 0)) > .015 || Math.cos(o.yaw || 0) < 0 });
   T3.ms += (performance.now() - t0 - T3.ms) * .1; T3.n++; return true;
 }
+// the newest holes in a coat under fire glow at the edge and smoke
+function smoke(c, f, F, now) { const w = f.wear3; if (F.coatOff || !w.hot.length) return; const G = f.torso, K = f.coat.g, at = []; for (const m of w.hot) { const r = Math.round((.06 + m.v * .92) * 18), k = Math.round((.03 + m.u * .47) * 32), rk = Math.max(1, Math.round(m.v * 8)), kk = Math.round(m.u * .5 * 26); for (const [g, i, j, b] of [[G, r, F.facing > 0 ? k : 32 - k, 1], [K, rk, F.facing > 0 ? kk : 26 - kk, 0]]) at.push({ p: flat(f, b ? f.W(g.get(i, j)) : g.get(i, j)), a: 1 - (F.coatShred - m.th) / .2, r: m.s, s: m.seed % 13 }); }
+  c.save(); c.globalCompositeOperation = 'lighter'; for (const h of at) { const g = c.createRadialGradient(h.p.x, h.p.y, h.r * .4, h.p.x, h.p.y, h.r * 1.8); g.addColorStop(0, `rgba(255,140,50,${(.42 * h.a).toFixed(3)})`); g.addColorStop(1, 'rgba(255,90,30,0)'); c.fillStyle = g; c.fillRect(h.p.x - h.r * 2, h.p.y - h.r * 2, h.r * 4, h.r * 4); } c.restore();
+  c.save(); c.lineCap = 'round'; for (const h of at) { c.beginPath(); for (let i = 0; i <= 8; i++) { const t = i / 8, x = h.p.x + Math.sin(now * 2.6 + h.s + t * 5) * 2.2 * t, y = h.p.y - t * 16; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.strokeStyle = `rgba(178,173,180,${(.24 * h.a).toFixed(3)})`; c.lineWidth = 1.4 + h.a; c.stroke(); } c.restore(); }
 // ---------- the arc-blade let loose, its light, and blood on any blade ----------
 // the whip's nodes (sk_stancesui.js, the painter's own flat ones), stood in the room: from his hand's depth out to the depth he fights at
 // as it is thrown; hanging, they stay at his side. The first of them leave the hilt where the model holds it.
@@ -105,8 +114,14 @@ function effects() {   /* global drawTrail, drawGhost, drawSwirl, sp2BladePts, c
 }
 const GLOW = {}; function glow(K) { if (GLOW[K.name]) return GLOW[K.name]; const cv = GLOW[K.name] = document.createElement('canvas'), [r, g, b] = K.glow; cv.width = cv.height = 64; const x = cv.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, `rgba(${r},${g},${b},.95)`); q.addColorStop(.3, `rgba(${r},${g},${b},.40)`); q.addColorStop(1, `rgba(${r},${g},${b},0)`); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return cv; }
 function bladeBy(c, F, o, mode) { const L = KaelLook.LOOKS[KaelLook.cfg.look], C = L.col, t = (x, i) => Array.isArray(x) ? x[i] : x, P = { blade: t(C.blade, 0) || '#16302f', bladeEdge: t(C.bladeEdge, 1) || '#efe0b4', glow: C.glow || '#7ff3e3', glow2: C.glow2 || '#d9fffa', goldDim: t(C.gold, 0) || '#a07a34', gold: t(C.gold, 1) || '#dcae54' }; const m = c.getTransform(); KaelLook.blade(c, F.p[HAF], F.p[TIP], F.facing, mode, P, null, 1, o.now || 0, { x: .2, y: -1 }, Math.hypot(m.a, m.b), 0); }
+// his arm once it is off him, where the game paints it hanging (sk_storyui.js)
+let spare = null; function looseArm(c, A, o) { if (!ink) ink = new Ink(); spare = spare || new LooseArm(ILYAS); const P = [A.S, A.E, A.H].map(q => [q.x, -q.y, 0]), m = c.getTransform(), k = Math.hypot(m.a, m.b) || 1, e = 14 * (o.sz || 1), X = P.map(q => q[0]), Y = P.map(q => q[1]), x0 = Math.min(...X) - e, x1 = Math.max(...X) + e, y0 = Math.min(...Y) - e, y1 = Math.max(...Y) + e;
+  spare.pose(...P, o.fa < 0 ? -1 : 1, { sz: o.sz || 1, bare: !!o.coatOff, drain: cl01(o.drain ?? 1) }); const u = Math.min(k * T3.SS, Math.max(k * 1.4, T3.fine), (MAXW - 1) / (x1 - x0), (MAXH - 1) / (y1 - y0)), pw = Math.ceil((x1 - x0) * u), ph = Math.ceil((y1 - y0) * u); ink.size(pw, ph); ink.u.sleeve.value = 0;
+  const d = o.light ? { x: o.light.x - A.E.x, y: o.light.y - A.E.y } : { x: .5, y: -1 }, dl = Math.hypot(d.x, d.y) || 1, D = [d.x / dl * .8, -d.y / dl * .74], n = Math.hypot(...D) || 1, L = [D[0] / n * .72, D[1] / n * .62, .42], ln = Math.hypot(...L);
+  ink.draw(spare.scene, [x0, x0 + pw / u, y1 - ph / u, y1], u, { key: rgb(o.key || '#ffcf86'), dir: [D[0] / n, D[1] / n], L: L.map(v => v / ln), k: Math.min(1, o.rimK ?? 1) }); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low'; ink.put(c, x0, -y1, pw / u, ph / u); }
 export function install() { if (painted) return; painted = KaelLook.draw; T3.painted = (c, F, o) => painted.call(KaelLook, c, F, o);
   KaelLook.draw = function (c, F, o) { o = o || {}; T3.last = { p: F.p, F }; if (T3.pre && T3.pre(c, F, o)) return; if (T3.on && !T3.err && covers(F, o)) { c.save(); try { draw(c, F, o); c.restore(); return; } catch (e) { c.restore(); T3.err = String(e && e.stack || e); console.error(T3.err); } } return painted.apply(this, arguments); };
+  const piece = KaelLook.armPiece; KaelLook.armPiece = function (c, A, o) { if (T3.on && !T3.err && !(o && o.look)) { c.save(); try { looseArm(c, A, o || {}); c.restore(); return; } catch (e) { c.restore(); T3.err = String(e && e.stack || e); console.error(T3.err); } } return piece.apply(this, arguments); };
   // the cast: only a man on the stage, whole, as he fights (not the painter's own baking of his parts, nor a picture of him elsewhere)
   const cast = CastLook.draw; T3.castPainted = (c, F, sp, o) => cast.call(CastLook, c, F, sp, o);
   CastLook.draw = function (c, F, spec, o) { o = o || {}; const K = CAST3[F.name]; if (K && T3.preCast && T3.preCast(c, F, spec, o)) return; if (K && T3.on && !T3.err && !o.only && S.F.includes(F) && !F.severed && !F.armOff) { c.save(); try { draw(c, F, o, K); c.restore(); return; } catch (e) { c.restore(); T3.err = String(e && e.stack || e); console.error(T3.err); } } return cast.apply(this, arguments); };   /* global CastLook, S */

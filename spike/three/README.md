@@ -20,12 +20,15 @@ in for `KaelLook.draw` and `CastLook.draw` while it is on. The rules, the ragdol
 | `model.js` | the parts any of them can use (head, hands, shoes), and Ilyas's own hair, arc-blade and painted cloth |
 | `head_data.js` | their heads, made with Far Verge's face generator |
 | `coat.js` | a coat's skirt or an apron, a sheet of cloth on springs |
+| `wear.js` | what has been done to his clothes (cuts, shot, the shoulder giving), kept as a small picture for each piece of cloth, and what is under them: the vest, the bare arms and their ink, the coat's lining |
+| `loose.js` | his arm once it is off him |
 | `game.js` | where the game's drawing of them is replaced, and of what their blades and speed leave behind: the blur of a cut, the lit edge, the afterimages, Orrin's cleaver in his hand |
 | `show.js` | the page: the two side by side in the Kitchen, the Kitchen's fight, the buttons |
 
 A new character is a file like `orrin.js` and a line in `game.js` (`CAST3`).
 
-What it covers: Ilyas in the long coat with both arms, his arc-blade in every state (on his belt too: it has no scabbard), and Orrin, Hesk
+What it covers: Ilyas in the long coat (cut, shot to rags, held up as a shield, swept open on the grenade) and out of it, his shoulder
+giving and his arm gone (and the arm itself, left hanging), his arc-blade in every state (on his belt too: it has no scabbard), and Orrin, Hesk
 and Odile whole, each with their own blade. The cut's blur and the lit edge lie on the blade as it is drawn, and an afterimage is a
 tinted picture of the figure itself. A blade that has cut carries the blood, and what of it is inside a body is not drawn (`blood` in
 `game.js`: how wet it is and where it is in him are GoreLook's, sk_goreui.js).
@@ -34,4 +37,5 @@ How it is drawn: one WebGL canvas, made once and never made again for a figure o
 man's drawing (`MAXW`, `MAXH` in `ink.js`; `T3.fine` in `game.js`).
 
 What is still 2D: another weapon in a hand, the cleaver standing in the block, and the sparks off the lit edge (they rise from the
-ragdoll's blade tip). Coat off, the coat's shield and tears, the lost arm, Act I's clothes and the bike go to the painted figure.
+ragdoll's blade tip). The coat as it flies off him, the
+dream pictures in the fall, the far view of his arm from the roof, Act I's clothes and the bike are painted.

@@ -9,6 +9,7 @@ import { Coat } from './coat.js';
 import * as M from './model.js';
 import { ILYAS } from './ilyas.js';
 import { ArcBlade } from './arcblade.js';
+import { Wear, vestTex, armTex, flapTex, MUS } from './wear.js';
 const PEL = 0, CHE = 1, HEAD = 2, ELF = 3, HAF = 4, ELB = 5, HAB = 6, KNF = 7, FTF = 8, KNB = 9, FTB = 10, TIP = 11, PI = Math.PI;
 // how far along a blade each of its points is, for the blood on it
 const steel = (g, [a, b]) => { const p = g.getAttribute('position'), u = g.getAttribute('uv'), d = g.getAttribute('idem'); for (let i = 0; i < p.count; i++) if (d.getX(i) === ids.blade) u.setXY(i, cl((p.getX(i) - a) / (b - a), .004, 1), p.getY(i) / 5); return g; };
@@ -19,19 +20,51 @@ export class Figure {
     this.ink = ink; this.K = K; const S = this.scene = new THREE.Scene(), root = this.root = new THREE.Group(), B = this.body = new THREE.Group(); root.matrixAutoUpdate = false; root.matrix.set(1, 0, 0, 0, 0, 1, -TILT, 0, 0, 0, 1, 0, 0, 0, 0, 1); S.add(root); root.add(B);
     const C0 = K.col, hid = s => K.bare ? ids.neck : ids['hand' + s];
     const plain = mat(), sk = K.skirt && mat({ map: K.skirt.tex(), back: ids.lining, backCol: K.skirt.lining }), bt = mat({ map: K.bodyTex() }), sl = mat({ map: K.sleeveTex(), bare: K.bare ? .66 : 0, bareCol: K.bare ? lin(C0.glove) : null }); this.mats = [plain, bt, sl]; if (sk) this.mats.push(sk);
+    if (K.wears) this.dress(K, plain, bt, sl, sk);
     const mesh = (g, m = plain, p = B) => { const q = new THREE.Mesh(g, m); q.frustumCulled = false; p.add(q); return q; }, stiff = (g, m) => { const q = mesh(g, m); q.matrixAutoUpdate = false; return q; };
     const G = (r, c, o) => new Grid(r, c, Object.assign({ wrap: true }, o)), C = K.col;
     this.torso = G(19, 33, { id: ids.torso }); mesh(this.torso.geo, bt);
     this.neck = G(5, 15, { id: ids.neck, color: C.neck }); mesh(this.neck.geo);
     if (K.collar) { const c = this.collar = new Grid(5, 21, { id: ids.collar, color: C.cloth }); c.tint(0, 0, 0, 20, C.trim); c.tint(0, 4, 0, 0, C.trim); c.tint(0, 4, 20, 20, C.trim); mesh(c.geo); }
-    this.arm = ['R', 'L'].map(s => { const g = G(15, 15, { id: ids['arm' + s] }), c = G(5, 15, { id: ids['cuff' + s], color: C.cuff }); c.tint(0, 0, 0, 14, C.trim); if (K.cuffEdge) c.tint(4, 4, 0, 14, C.trim); mesh(g.geo, sl); mesh(c.geo); return { g, c }; });
-    this.leg = ['R', 'L'].map(s => { const g = G(15, 15, { id: ids['leg' + s], color: C.trouser }); mesh(g.geo); return g; });
-    if (K.skirt) { this.coat = new Coat(K.skirt); mesh(this.coat.g.geo, sk, root); }
+    this.arm = ['R', 'L'].map(s => { const g = G(15, 15, { id: ids['arm' + s] }), c = G(5, 15, { id: ids['cuff' + s], color: C.cuff }); c.tint(0, 0, 0, 14, C.trim); if (K.cuffEdge) c.tint(4, 4, 0, 14, C.trim); const mg = mesh(g.geo, K.wears && s === 'L' ? this.slL : sl), mc = mesh(c.geo); return { g, c, mg, mc }; });
+    this.leg = ['R', 'L'].map(s => { const g = G(15, 15, { id: ids['leg' + s], color: C.trouser }); mesh(g.geo, K.wears ? this.legM[s === 'R' ? 0 : 1] : plain); return g; });
+    if (K.skirt) { this.coat = new Coat(K.skirt); this.coatM = mesh(this.coat.g.geo, sk, root); }
     this.head = stiff(K.head()); this.hair = stiff(K.hair());
     this.fist = ['R', 'L'].map(s => stiff(M.fist(hid(s), C.glove))); this.open = ['R', 'L'].map(s => stiff(M.openHand(hid(s), C.glove))); this.shoe = ['R', 'L'].map(s => stiff(M.shoe(ids['shoe' + s], C.toe)));
     this.blade = K.arc ? new ArcBlade(g => mesh(g, plain, root), stiff, M.COL) : stiff(steel(K.blade(), K.reach)); this.steel = plain; if (K.off) { this.off = stiff(K.off()); this.off.visible = false; } if (K.gem) this.gem = stiff(K.gem()); if (K.scab) this.scab = stiff(K.scab()); if (K.neckwear) this.wear = stiff(K.neckwear());
+    if (K.wears) this.extras(mesh, stiff, C);
     this.m = { t: null };
   }
+  // the materials of a man whose clothes can be cut, shot and taken off him: a picture of the damage to each piece
+  dress(K, plain, bt, sl, sk) { const w = this.wear3 = new Wear(), lining = [.16, .60, .55], hurt = (m, p, o = {}) => { m.uniforms.dmg.value = p.tex; m.uniforms.useDmg.value = 1; if (o.thru) m.uniforms.thru.value = 1; if (o.under) m.uniforms.under.value.set(...o.under); return m; };
+    hurt(bt, w.body, { under: lining }); hurt(sl, w.arm, { under: lining }); if (sk) hurt(sk, w.skirt, { thru: 1, under: lining }); this.slL = mat({ map: sl.uniforms.map.value }); this.legM = w.legs.map(p => hurt(mat(), p, { under: [.10, .075, .105] })); this.mats.push(this.slL, ...this.legM); this.bt = bt; this.sl = sl; this.sk = sk; this.coatTex = [bt.uniforms.map.value, sl.uniforms.map.value]; this.off3 = null; }
+  // the coat held round in front of him, what he carries under it, and what is left of an arm
+  extras(mesh, stiff, C) { this.shield = new Grid(11, 21, { id: ids.skirt }); this.shieldM = mesh(this.shield.geo, this.sk); this.shieldM.visible = false; const fm = mat({ map: flapTex(), back: ids.skirt, backCol: lin(C.cloth) }); this.mats.push(fm); this.flap = new Grid(9, 8, { id: ids.lining, flip: true }); this.flapM = mesh(this.flap.geo, fm); this.flapM.visible = false; const one = g => { const m = stiff(g); m.visible = false; return m; };
+    this.dagger = one(M.sheathedDagger(true)); this.sheath = one(M.sheathedDagger(false)); this.charge = one(M.beltCharge()); this.nade = one(M.grenade()); this.stump = one(M.stump(C, false)); this.stumpS = one(M.stump(C, true)); }
+  // w: what the game says he has on and has lost; Q: where his trunk is
+  worn(w, Q) { const off = !!w.off, vis = (m, v) => { m.visible = v; return v; }, U = m => m.uniforms, lost = !!w.lost, { P, up, T, th, F, Zz, sz } = Q;
+    if (this.off3 !== off) { this.off3 = off; if (off && !this.vestT) { this.vestT = vestTex(); this.armT = [armTex(7), armTex(3)]; } U(this.bt).map.value = off ? this.vestT : this.coatTex[0]; [this.sl, this.slL].forEach((m, i) => { U(m).map.value = off ? this.armT[i] : this.coatTex[1]; U(m).skin.value = off ? 1 : 0; U(m).ink.value = off ? 1 : 0; }); U(this.bt).ink.value = off ? 1 : 0; U(this.bt).dull.value.set(.204, .255, .247); U(this.bt).under.value.set(...(off ? [.12, .09, .12] : [.114, .384, .361])); U(this.sl).under.value.set(...(off ? [.12, .09, .12] : [.114, .384, .361]));
+      for (const a of this.arm) { a.c.tint(1, 4, 0, 14, off ? '#1f1712' : this.K.col.cuff); a.c.tint(4, 4, 0, 14, this.K.col.trim); a.c.geo.getAttribute('color').needsUpdate = true; } }
+    for (const m of this.mats) { U(m).drain.value = w.drain; U(m).eyeDr.value = w.eyeDr; }
+    if (this.coatM) this.coatM.visible = !off;
+    this.arm[0].mg.visible = this.arm[0].mc.visible = !lost; if (lost) this.fist[0].visible = this.open[0].visible = false;
+    for (const m of [this.stump, this.stumpS]) m.visible = false;
+    if (lost) { const { S, d: d0 } = this.stumpAt, d = nrm(madd([0, 0, 0], Zz(Q.ts), .82, up, -.42, d0, .25)), y = nrm(cross(d, F(Q.ts))), m = w.seared ? this.stumpS : this.stump; m.visible = true; this.put(m, d, y, cross(d, y), madd(S, d, .9 * sz), sz); }
+    { const k = cl(w.shred * 1.6, 0, 1), dk = [.022, .030, .034], ln = [.16, .60, .55]; if (!off) for (const m of [this.bt, this.sl]) U(m).under.value.set(...ln.map((v, i) => lerp(v, dk[i], k))); }
+    // on his belt: the dagger across the small of his back, the charge at his hip
+    const back = madd(P, up, .02 * T, F(th), -10.4 * sz), dg = nrm(madd([0, 0, 0], Zz(th), .84, up, .52, F(th), -.06)), bz = mul(F(th), -1);
+    for (const [m, v] of [[this.dagger, off && w.dagger], [this.sheath, off && !w.dagger]]) if (vis(m, v)) { const y = nrm(cross(bz, dg)); this.put(m, dg, y, cross(dg, y), back, sz); }
+    if (vis(this.charge, off && w.charge)) { const s = Q.fa > 0 ? 1 : -1, n = nrm(madd([0, 0, 0], F(th), .55, Zz(th), .84 * s)), x = nrm(cross(up, n)); this.put(this.charge, x, up, n, madd(P, up, .03 * T, F(th), 5.2 * sz, Zz(th), 9.6 * s * sz), sz); }
+    // the front of the coat swept back by the hand that holds it: it turns over on the line of his side and shows its lining, and the grenade in its loop
+    const op = off || lost ? 0 : ease(w.open); this.nade.visible = false; if (vis(this.flapM, op > .02)) { const H = Q.HH[0], z = Zz(th), f = F(th), G = this.flap, sn = Math.sin(op * Math.PI) * 9, O = v => v < .4 ? mix(madd(mix(Q.sec(.88 * T, 2.0, 1.1), H, .22), up, 1.5), madd(H, f, 1.4, up, 1.2, z, 1.5), v / .4) : mix(madd(H, f, 1.4, up, 1.2, z, 1.5), madd(H, f, -2.4 + Math.sin(Q.now * 3.1) * .8, up, -21, z, .5), (v - .4) / .6);
+      for (let r = 0; r < 9; r++) { const v = r / 8, u = lerp(.86 * T, -.12 * T, v), h = Q.sec(u, 1.35, 1.03), e = mix(Q.sec(u, .2, 1.05), O(v), op); for (let c = 0; c < 8; c++) { const t = c / 7; G.set(r, c, madd(mix(h, e, t), z, (sn * t + 2.2 * Math.sin(t * Math.PI) * op + .5) * sz)); } } G.done();
+      if (vis(this.nade, w.nade && op > .3)) { const a = G.get(2, 4), b = G.get(3, 4), y = nrm(sub(a, b)), n = nrm(madd(z, y, -dot(z, y))); this.put(this.nade, cross(y, n), y, n, madd(a, n, 1.6), sz); } }
+    // the coat swept round as a shield: a sheet from his near flank round in front of him, its top edge at his hands, its hem at his shins
+    const e = off ? 0 : ease(w.shield); if (vis(this.shieldM, e > .02)) { const s = Q.fa > 0 ? 1 : -1, fw = F(th), hf = Math.max(14, ...Q.HH.map(h => dot(sub(h, P), fw))), hu = Math.max(...Q.HH.map(h => h[1])), R = 11, C = 21, now = Q.now;
+      for (let c = 0; c < C; c++) { const u = c / (C - 1), ph = lerp(1.78, -1.25, u) * s, cf = Math.max(0, Math.cos(ph)), top = lerp(P[1] + .17 * T, lerp(P[1] + .86 * T, hu + 4.5, cf ** .7), e), bot = lerp(P[1] - 44, 17 + 3 * Math.sin(u * 9), e);
+        for (let r = 0; r < R; r++) { const v = r / (R - 1), y = lerp(top, bot, v), lean = y > P[1] ? up[0] / Math.max(.4, up[1]) * (y - P[1]) : 0, rad = lerp(9.9, 10.2 + (hf - 6.5) * cf ** .75, e) * sz * (1 + .16 * v) + (Math.sin(now * 7.1 + ph * 2.4 + v * 3) * 1.3 + Math.sin(u * 23) * .9) * e * v + Math.sin(u * 23 + 1) * .5 * e, z = Math.sin(ph) * rad * (1 - .12 * e * cf);
+          this.shield.set(r, c, [P[0] + lean + Math.cos(ph) * rad, y, z]); } }
+      this.shield.done(); } }
   // a stiff piece set down: its x, y, z axes and where its origin goes
   put(m, x, y, z, p, k = 1) { m.matrix.set(x[0] * k, y[0] * k, z[0] * k, p[0], x[1] * k, y[1] * k, z[1] * k, p[1], x[2] * k, y[2] * k, z[2] * k, p[2], 0, 0, 0, 1); }
   // J: joints; fa: the way the pose faces; yaw: how far he is turned from it; o: what the painter was handed
@@ -50,7 +83,7 @@ export class Figure {
     const P = at(PEL, 0), Ch = at(CHE, 0), up = nrm(sub(Ch, P)), fw = nrm([up[1], -up[0], 0]), Z = [0, 0, 1];
     const stride = (at(FTF, 0)[0] - at(FTB, 0)[0]), th = sm('th', cl(stride / 80, -1, 1) * .34, .05), hr = at(HAF, 0), hl = at(HAB, 0), ts = sm('ts', cl((dot(sub(hr, Ch), fw) - dot(sub(hl, Ch), fw)) / 46, -1.2, 1) * (q.two ? .2 : .52), .05);
     const tw = u => lerp(th, ts, ease(u / T)), F = t => madd([0, 0, 0], fw, Math.cos(t), Z, -Math.sin(t)), Zz = t => madd([0, 0, 0], Z, Math.cos(t), fw, Math.sin(t));
-    const D = 1.05, form = (u, front) => { const t = u / T; let f = t <= .05 ? B.hips : t < .4 ? lerp(B.hips, B.waist, (t - .05) / .35) : t < .8 ? lerp(B.waist, B.chest, (t - .4) / .4) : lerp(B.chest, B.neck / B.wide, cl((t - .93) / .12, 0, 1)); f *= B.wide; if (front > 0) f *= 1 + (B.belly - 1) * Math.max(0, 1 - Math.abs(t - .3) / .34) * front; else f *= 1 + (B.back - 1) * Math.max(0, 1 - Math.abs(t - .78) / .3) * -front; return f; }, body = [[-.17 * T, -8.4, 6.0, 10.6], [-.1 * T, -9.0 * D, 6.6 * D, 11.8], [0, -9.0 * D, 7.0 * D, 11.6 * D], [.2 * T, -7.2 * D, 7.0 * D, 10.1 * D], [.36 * T, -6.4 * D, 7.2 * D, 9.3 * D], [.55 * T, -7.4 * D, 8.4 * D, 10.7 * D], [.72 * T, -8.6 * D, 9.2 * D, 12.4 * D], [.86 * T, -8.4 * D, 8.4 * D, 13.6 * D], [.95 * T, -7.0, 6.8, 13.0], [T, -5.6, 5.3, 9.2], [T + 1.8, -4.4, 3.6, 5.6], [T + 3.4, -3.9, 3.0, 4.4]];
+    const wo = q.wear, D = wo && wo.off ? .98 : 1.05, form = (u, front) => { const t = u / T; let f = t <= .05 ? B.hips : t < .4 ? lerp(B.hips, B.waist, (t - .05) / .35) : t < .8 ? lerp(B.waist, B.chest, (t - .4) / .4) : lerp(B.chest, B.neck / B.wide, cl((t - .93) / .12, 0, 1)); f *= B.wide; if (front > 0) f *= 1 + (B.belly - 1) * Math.max(0, 1 - Math.abs(t - .3) / .34) * front; else f *= 1 + (B.back - 1) * Math.max(0, 1 - Math.abs(t - .78) / .3) * -front; return f; }, body = [[-.17 * T, -8.4, 6.0, 10.6], [-.1 * T, -9.0 * D, 6.6 * D, 11.8], [0, -9.0 * D, 7.0 * D, 11.6 * D], [.2 * T, -7.2 * D, 7.0 * D, 10.1 * D], [.36 * T, -6.4 * D, 7.2 * D, 9.3 * D], [.55 * T, -7.4 * D, 8.4 * D, 10.7 * D], [.72 * T, -8.6 * D, 9.2 * D, 12.4 * D], [.86 * T, -8.4 * D, 8.4 * D, 13.6 * D], [.95 * T, -7.0, 6.8, 13.0], [T, -5.6, 5.3, 9.2], [T + 1.8, -4.4, 3.6, 5.6], [T + 3.4, -3.9, 3.0, 4.4]];
     const bend = u => { const t = cl(u / T, 0, 1); return Math.sin(t * PI) * -.9; };   // (the small of his back)
     const sec = (u, ph, k = 1) => { const [s0, s1, w] = tab(body, u), t = tw(u), c = Math.cos(ph), s = Math.sin(ph), fm = form(u, c), fw0 = form(u, 0), pw = v => Math.sign(v) * Math.abs(v) ** .86; return madd(P, up, u, F(t), ((s0 + s1) / 2 * fw0 + (s1 - s0) / 2 * pw(c) * k * fm + bend(u) + (B.bust ? B.bust * 11 * Math.exp(-(((u / T - .68) / .13) ** 2)) * (Math.exp(-(((Math.abs(Math.atan2(s, c)) - .50) / .36) ** 2))) : 0)) * sz, Zz(t), w * pw(s) * k * sz * fw0); };
     for (let r = 0; r < 19; r++) { const u = lerp(this.K.hem * T, T + 3.2, r / 18); for (let c = 0; c < 33; c++) this.torso.set(18 - r, c, sec(u, c / 32 * TAU)); } this.torso.done();
@@ -69,9 +102,9 @@ export class Figure {
     if (!q.two) for (const [H, s] of [[HR, 1], [HL, -1]]) { const f = dot(sub(H, P), fw), u = dot(sub(H, P), up), by = ease((13 - f) / 9) * ease((u + 26) / 14) * ease((T + 8 - u) / 10); H[2] = s * Math.max(s * H[2], lerp(-9, (13.6 * B.wide * Math.max(B.waist, B.hips * .92) + 4) * sz, by)); }
     // ----- the arms -----
     const SHu = T - (3.4 + 4.9 * .62 * (B.arms * B.shoulder - 1)) * sz, sh = [1, -1].map(s => madd(P, up, SHu, F(ts), -.4 * sz, Zz(ts), s * (LS - .6))), HH = [HR, HL], EL = [at(ELF, LS * 1.5 + 4), at(ELB, -LS * 1.5 - 4)], easyH = [q.openR, q.openL];
-    [0, 1].forEach(i => { const s = i ? -1 : 1, d = nrm(sub(HH[i], sh[i])), raise = cl(dot(d, up), 0, 1), S0 = madd(sh[i], up, raise * 2.2 * sz, d, .4), pole = i ? EL[1] : EL[0]; const [E, H] = reach(S0, HH[i], b.ua, b.fa, pole), fd = nrm(sub(H, E)), wr = madd(H, fd, -2.6 * sz);
-      tube(this.arm[i].g, madd(S0, d, -1.2), E, wr, Zz(ts), (t, tj) => { const dm = .075 * B.arms * B.shoulder, dome = Math.sqrt(1 - (1 - cl(t / dm, 0, 1)) ** 2), k = (t < tj ? lerp(4.9 * B.shoulder, 3.55, ease(t / tj)) : lerp(3.55, 2.75, ease((t - tj) / (1 - tj)))) * B.arms, el = 1 + .07 * Math.exp(-(((t - tj) / .06) ** 2)); return [k * el * sz * dome, k * el * sz * dome * 1.02]; }, .13);
-      const roll = this.K.bare, rk = roll ? 1.13 : 1, c0 = roll ? madd(E, fd, 1.2 * sz) : madd(wr, fd, -5.2 * sz), ci = this.arm[i].c, w0 = nrm(sub([0, 1, 0], mul(fd, fd[1]))), w1 = cross(fd, w0); for (let r = 0; r < 5; r++) for (let k = 0; k < 15; k++) { const h = k / 14 * TAU, w = [3.5, 3.6, 3.7, 3.8, 3.75][r] * sz * B.arms * .98 * rk, p = madd(c0, fd, [0, .8, 2.6, 4.6, 5.5][r] * sz, w0, Math.cos(h) * w, w1, Math.sin(h) * w); ci.set(r, k, p); } ci.done();
+    [0, 1].forEach(i => { const s = i ? -1 : 1, d = nrm(sub(HH[i], sh[i])), raise = cl(dot(d, up), 0, 1), S0 = madd(sh[i], up, raise * 2.2 * sz, d, .4), pole = i ? EL[1] : EL[0], pull = !i && wo && wo.pull ? cl(len(sub(HH[i], S0)) / (b.ua + b.fa) * 1.005, 1, 1.5) : 1; const [E, H] = reach(S0, HH[i], b.ua * pull, b.fa * pull, pole), fd = nrm(sub(H, E)), wr = madd(H, fd, -2.6 * sz);
+      const bareA = wo && wo.off; if (!i) this.stumpAt = { S: S0, d }; tube(this.arm[i].g, madd(S0, d, -1.2), E, wr, Zz(ts), bareA ? (t, tj) => { const up = t < tj, x = up ? t / tj : (t - tj) / (1 - tj), [f, b] = tab(MUS[up ? 0 : 1], x), r = (up ? lerp(5.0, 3.55, x) : lerp(3.55, 2.65, x)) * sz, dm = .075, dome = Math.sqrt(1 - (1 - cl(t / dm, 0, 1)) ** 2); return [r * (f + b) / 2 * .93 * dome, r * (f + b) / 2 * dome, r * (b - f) / 2]; } : (t, tj) => { const dm = .075 * B.arms * B.shoulder, dome = Math.sqrt(1 - (1 - cl(t / dm, 0, 1)) ** 2), k = (t < tj ? lerp(4.9 * B.shoulder, 3.55, ease(t / tj)) : lerp(3.55, 2.75, ease((t - tj) / (1 - tj)))) * B.arms, el = 1 + .07 * Math.exp(-(((t - tj) / .06) ** 2)); return [k * el * sz * dome, k * el * sz * dome * 1.02]; }, .13);
+      const roll = this.K.bare, rk = roll ? 1.13 : bareA ? .80 : 1, c0 = roll ? madd(E, fd, 1.2 * sz) : madd(wr, fd, (bareA ? -3.4 : -5.2) * sz), ci = this.arm[i].c, w0 = nrm(sub([0, 1, 0], mul(fd, fd[1]))), w1 = cross(fd, w0); for (let r = 0; r < 5; r++) for (let k = 0; k < 15; k++) { const h = k / 14 * TAU, w = [3.5, 3.6, 3.7, 3.8, 3.75][r] * sz * B.arms * .98 * rk, p = madd(c0, fd, [0, .8, 2.6, 4.6, 5.5][r] * sz, w0, Math.cos(h) * w, w1, Math.sin(h) * w); ci.set(r, k, p); } ci.done();
       // the hand: a fist round the grip, or at his side with the fingers a little curled
       const grip = i ? q.two : q.armed, z = grip ? bd : nrm(madd([0, 0, 0], F(ts), .9, up, .25, Zz(ts), -.3 * s)), y = nrm(cross(z, sub(fd, mul(z, dot(fd, z) * .999)))), x = cross(y, z), k = 1.12 * sz * B.hands, op = easyH[i];
       this.fist[i].visible = !op; this.open[i].visible = !!op; if (op) this.put(this.open[i], fd, nrm(cross(z, fd)), nrm(cross(fd, cross(z, fd))), madd(H, fd, -1.6 * sz), k); else this.put(this.fist[i], x, y, z, madd(H, x, -2.1 * k, y, 1.0 * k), k);
@@ -85,6 +118,7 @@ export class Figure {
     if (this.off) { this.off.visible = false; const e = this.offAt; if (e) { const d = e.d; let y = sub([.4, -1, 0], mul(d, dot([.4, -1, 0], d))); y = nrm(y); this.put(this.off, d, y, cross(d, y), e.p); } }
     // (the scabbard at his left hip, its mouth forward)
     if (this.scab) { this.scab.visible = !!q.scab; if (q.scab) { const sd = this.K.scabDir || [-.76, -.62, -.10], d = nrm(madd([0, 0, 0], F(th), sd[0], up, sd[1], Zz(th), sd[2])), z = nrm(cross(d, up)); this.put(this.scab, d, cross(z, d), z, madd(P, up, .13 * T, F(th), 6 * sz, Zz(th), -(12.2 * B.wide * B.hips + 2.6) * sz)); } }
+    if (wo) this.worn(wo, { P, up, T, th, ts, F, Zz, sz, sec, sh, now, HH, fa, wind: o.wind || 0 });
     // ----- the legs: his feet where the game has them, the toes turned out, the back foot more -----
     const legs = [], ft = [at(FTF, 0), at(FTB, 0)], kn = [at(KNF, 0), at(KNB, 0)], stand = 1 - sm('walk', q.walking ? 1 : 0, .12);
     [0, 1].forEach(i => { const s = i ? -1 : 1, hip = madd(P, up, -1.2, Zz(th), s * LH), spread = Math.abs(stride), rear = cl((ft[1 - i][0] - ft[i][0]) / 40, 0, 1), lat = s * (LH * (1.02 + .28 * stand)), A = [ft[i][0], ft[i][1], lat], pv = o.pivot && o.pivot[i]; void spread; if (pv) { const c = Math.cos(pv.d), n = Math.sin(pv.d), x = A[0]; A[0] = x * c - A[2] * n; A[2] = x * n + A[2] * c; A[1] += pv.lift; }
@@ -94,7 +128,7 @@ export class Figure {
       tube(this.leg[i], madd(hip, up, 3), K, an, Zz(th), (t, tj) => { const w = B.legs * lerp(Math.min(1, B.wide * B.hips / B.legs * .94), 1, ease(t / .34)) * (t < tj ? lerp(7.0, 4.5, ease(t / tj) ** .9) : lerp(4.5, 3.35, ease((t - tj) / (1 - tj)))), calf = t > tj ? .9 * Math.sin(cl((t - tj) / (1 - tj) * 1.5, 0, 1) * PI) : 0, brk = ease((t - .93) / .07) * .55; return [(w + brk) * sz * .96, (w + brk + calf * .5) * sz, -calf * .4 * sz]; }, .10);
       legs.push([W(madd(hip, up, 2)), W(K), 8.4 * sz * B.legs, 6.0 * sz * B.legs], [W(K), W(an), 6.0 * sz * B.legs, 5.0 * sz * B.legs]); });
     // ----- what hangs from his waist -----
-    if (this.coat) {
+    if (this.coat && !(wo && wo.off)) {
     legs.push([W(madd(P, up, 3, F(th), -1)), W(madd(P, up, -7, F(th), -1)), 10.4 * sz * B.wide * B.hips, 10.6 * sz * B.wide * B.hips]);
     for (const s of [1, -1]) legs.push([W(madd(P, up, .10 * T, Zz(th), s * 4.2)), W(madd(P, up, -6, Zz(th), s * 4.4)), 8.6 * sz * B.wide * B.hips, 9.4 * sz * B.wide * B.hips]);
     const pins = this.coat.phi.map(ph => { const u = this.K.skirt.at * T, p = W(sec(u, ph, this.K.skirt.out)), c = W(madd(P, up, u)), n = sub(p, c); return { p, n: nrm([n[0], 0, n[2]]) }; });
