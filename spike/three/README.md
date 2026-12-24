@@ -1,14 +1,15 @@
-# 3D figure test
+# The 3D figures
 
-A test, not part of the game. It answers one question: what do Ilyas and the Kitchen's cooks look like, and how do they move, as 3D models inked to look
-drawn, over the game's own 2D places?
+The people of the prologue as 3D models inked to look drawn, over the game's own 2D places. Since V128 this is in the game: `python3 build.py`
+bundles `main.js` and what it imports into the published page. How it works in the game, what it covers and its check:
+`docs/how/figures-3d.md`.
 
-Nothing under `sk_*.js`, `envx/` or the build is touched. The page is the built game with one more part after the others, which stands
-in for `KaelLook.draw` and `CastLook.draw` while it is on. The rules, the ragdoll, the poses and the camera are the game's own.
+Nothing under `sk_*.js` or `envx/` is touched: it stands in for the painters' `draw` while it is on. The rules, the ragdoll, the poses and
+the camera are the game's own.
 
-    python3 build.py
-    (cd spike/three && npm install)       once: three.js and esbuild
-    python3 spike/three/build_three.py    out/three-test.html, and out/index.html wrapped for publishing
+    npm install                           once in a clone: three.js and esbuild with the rest
+    python3 build.py                      the game, with them in it
+    python3 spike/three/build_three.py    the test page: out/three-test.html, and out/index.html wrapped for publishing
 
 | File | What it holds |
 |---|---|
@@ -29,7 +30,9 @@ in for `KaelLook.draw` and `CastLook.draw` while it is on. The rules, the ragdol
 | `ixet.js` | Ixet, on the goblins' tools: a crocodile's head carved in one piece, a plated barrel of a trunk, one mesh of hooked spines placed each frame from his nape to the end of his tail, his gear, and the tail laid along the game's chain (`F.tail.q`), on him or cut off (`TailBit`, drawn for `BeastLook.tailPiece`) |
 | `armoury.js` | any weapon, gun or scabbard the game can paint, made solid from its own picture; it is what a man holds when his kit has no blade of its own |
 | `game.js` | where the game's drawing of them is replaced, and of what their blades and speed leave behind: the blur of a cut, the lit edge, the afterimages, Orrin's cleaver in his hand |
-| `show.js` | the page: the two side by side in the Kitchen, the Kitchen's fight, the buttons |
+| `figs.js` | the figures there are: making one, keeping it for the next man of the same look, letting go of the rest |
+| `dice.js` | the bundle's own dice, in place of `Math.random` |
+| `show.js`, `show_main.js` | not in the game: the test page, one of them at a time beside his painting, any fight, the buttons |
 
 A new character is a file like `orrin.js` and a line in `game.js` (`CAST3`).
 
@@ -44,8 +47,4 @@ man's drawing (`MAXW`, `MAXH` in `ink.js`; `T3.fine` in `game.js`).
 
 A man whose head is taken loses it in 3D too: it goes where the game's joint goes, and his neck is left short.
 
-What is still 2D: the cleaver standing in the block, and the sparks off the lit edge (they rise from the ragdoll's blade tip). The coat
-as it flies off Ilyas, the dream pictures in the fall, the far view of his arm from the roof, Act I's clothes and the bike are painted. So
-are the diners in the restaurant's windows, weapons lying on the floor, and the cuts on the cast
-(`drawMarks`, laid over the figure, not in its cloth). A new man's figure is made the first time he is drawn (some 60 to 130 ms here): one
-who comes in by a door in the middle of a fight will want his made ahead.
+What is still 2D: `docs/how/figures-3d.md`, "Who is covered". The sparks off the lit edge rise from the ragdoll's blade tip.

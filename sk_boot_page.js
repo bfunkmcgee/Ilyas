@@ -34,7 +34,7 @@ const PAGE='file://'+path.join(__dirname,process.env.PAGE||'ragdoll-skirmish-lab
         hero:typeof HERO_NAME==='string'?HERO_NAME:null,game:typeof S==='object'&&!!S.game,render:typeof window.render,word:(document.querySelector('#bootCard .boot-word')||{}).textContent||null,
         barShown:(()=>{const e=document.querySelector('#bootCard .boot-bar');return e?getComputedStyle(e).display!=='none':null;})(),host:typeof PHOST==='object'?PHOST.mode:null,frames:typeof PHOST==='object'?PHOST.frames:null};});
     return{p,c,r,pe};};
-  const ORDER=['game','phaser','skin_kit','skin_art_body','skin_art_head','skin_art_pit','skin','cast_skin','host','motion','layers','options'];
+  const ORDER=['game','phaser','skin_kit','skin_art_body','skin_art_head','skin_art_pit','skin','cast_skin','host','motion','layers','three','options'];
   const near=(a,b)=>!!a&&!!b&&a.every((v,i)=>Math.abs(v-b[i])<=.5);
 
   // served: the card first, then the scripts, then the menu in the card's place
