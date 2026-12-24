@@ -935,7 +935,7 @@ function bistroDoor(){const L=typeof EnvLook!=='undefined'&&EnvLook.S&&EnvLook.S
 function bistroCam(x,w,k,top,foot,wn,topN,footN){camTo(x,w,k);Object.assign(S.camCut,{band:{top,foot},bandN:{top:topN??top-40,foot:footN??foot+30},wn:wn||null});}
 const flagsY=d=>prjY(GB-KERB_H,d);
 STAGES.push({key:'vargo',num:'IV',title:'Lamplight Street',sub:'Outside the Lantern Bistro, five to midnight',arena:'street',next:'dining',flagsOut:{grenade:false,blown:true},
-  foes:[{name:'Qadir',seed:7001,weapon:'axe',skill:3,temper:'brute',hp:96}],
+  foes:[{name:'Qadir',seed:7001,weapon:'axe',skill:3,temper:'brute',hp:96,color:'#ff6b5b'}],
   spawn:[[150,150],[380,160,1]],
   setup(st){const K=hero(),V=S.F[1],D=bistroDoor();
     standEasy(K);stowBlade(K);K.station=-70;K.lane=K.dep=K.stepDep=st.spawn[0][1];K.facing=1;K.offstage=true;K.build();
@@ -1014,9 +1014,9 @@ STAGES.push({key:'vargo',num:'IV',title:'Lamplight Street',sub:'Outside the Lant
 // In through the wreck of the front door: Iyla, Qadir's second, and Brask, his knife, with two of the floor's men.
 function diningDoor(){const L=typeof EnvLook!=='undefined'&&EnvLook.S&&EnvLook.S.dining;return L&&L.doorAt?L.doorAt():{x:29,dep:230};}
 STAGES.push({key:'dining',num:'V',title:'The Dining Room',sub:'The Lantern Bistro, midnight',arena:'restaurant',room:'dining',table:true,divs:true,next:'kitchen',
-  foes:[{name:'Iyla',seed:7101,weapon:'spear',skill:3,temper:'keeper',hp:60},
-        {name:'Brask',seed:7133,weapon:'dagger',skill:3,temper:'rusher',hp:54},
-        {name:'Waiter',human:true,ward:'dining',arms:'dining',seed:7171,weapon:'club',skill:1,temper:'rusher',hp:26}],
+  foes:[{name:'Iyla',seed:7101,weapon:'spear',skill:3,temper:'keeper',hp:60,color:'#b591ff'},
+        {name:'Brask',seed:7133,weapon:'dagger',skill:3,temper:'rusher',hp:54,color:'#ff7eb6'},
+        {name:'Waiter',human:true,ward:'dining',arms:'dining',seed:7171,weapon:'club',skill:1,temper:'rusher',hp:26,color:'#c9b48a'}],
   spawn:[[250,104],[600,70,1],[650,130,1],[470,46,1]],
   setup(st){const K=hero(),D=diningDoor();standEasy(K);stowBlade(K);K.zMax=D.dep+8;K.station=D.x;K.lane=K.dep=K.stepDep=D.dep;K.facing=1;K.offstage=true;K.build();
     for(const f of S.F)if(f.team===1){standEasy(f);f.facing=-1;f.build();}},
@@ -1045,9 +1045,9 @@ STAGES.push({key:'dining',num:'V',title:'The Dining Room',sub:'The Lantern Bistr
 // aside on the family's private lift, and it goes down (since V104 the way out is sk_lantern.js's: he cuts the gas line on his way to
 // the lift, and the shaft, the Lantern going up and the shaft again come between the kitchen and the platform).
 STAGES.push({key:'kitchen',num:'VI',title:'The Kitchen',sub:'Behind the swing door',arena:'restaurant',room:'kitchen',table:true,next:'shaft',
-  foes:[{name:'Orrin',seed:7201,weapon:'sword',skill:3,temper:'brute',hp:64},
-        {name:'Hesk',seed:7233,weapon:'sword',skill:3,temper:'keeper',hp:56},
-        {name:'Odile',seed:7261,weapon:'dagger',skill:3,temper:'rusher',hp:50}],
+  foes:[{name:'Orrin',seed:7201,weapon:'sword',skill:3,temper:'brute',hp:64,color:'#ff9a3c'},
+        {name:'Hesk',seed:7233,weapon:'sword',skill:3,temper:'keeper',hp:56,color:'#62b6ff'},
+        {name:'Odile',seed:7261,weapon:'dagger',skill:3,temper:'rusher',hp:50,color:'#ffe066'}],
   spawn:[[260,104],[580,64,1],[650,108,1],[720,146,1]],
   setup(st){const K=hero();standEasy(K);stowBlade(K);K.station=KITCHEN_DOOR.x;K.lane=K.dep=K.stepDep=KITCHEN_DOOR.slots[0][1];K.facing=1;K.offstage=true;K.build();
     for(const f of S.F)if(f.team===1){standEasy(f);f.facing=-1;f.build();}},
@@ -1236,7 +1236,7 @@ STAGES.push({key:'deep',num:'VIII',title:'The Deep Station',sub:'Under Hallowell
 // the executive's door. The guards' batons come out when the guns run dry, and with them the course every licensed guard in the city
 // has sat (since V95: the Order drill, sk_order.js).
 STAGES.push({key:'lobby',num:'IX',title:'The Lobby',sub:'Hallowell Tower, the executive floor',arena:'restaurant',room:'lobby',next:'office',flagsOut:{coatOff:true,charged:true},
-  foes:[{name:'Sable',seed:9001,weapon:'sword',skill:3,temper:'keeper',hp:80},
+  foes:[{name:'Sable',seed:9001,weapon:'sword',skill:3,temper:'keeper',hp:80,color:'#e3e6f2'},
         {name:'Guard',human:true,ward:'lobby',arms:'lobby',seed:9033,weapon:'smg',skill:1,temper:'plain',hp:26,style:'order'},
         {name:'Guard',human:true,ward:'lobby',arms:'lobby',seed:9061,weapon:'smg',skill:1,temper:'plain',hp:26,style:'order'},
         {name:'Guard',human:true,ward:'lobby',arms:'lobby',seed:9097,weapon:'smg',skill:2,temper:'rusher',hp:28,style:'order'}],
@@ -1308,7 +1308,7 @@ V11.step.push(()=>{if(!S.cloths.length||typeof KaelLook==='undefined'||!KaelLook
 // Through the smoke of the doorway: Kade, Hallowell's head of security, and behind his desk the executive himself, who never fights.
 // When Kade is down the game's own last scene plays with Hallowell, and the player decides what becomes of him.
 STAGES.push({key:'office',num:'X',title:'The Office',sub:'The top of Hallowell Tower',arena:'restaurant',room:'office',next:'roof',
-  foes:[{name:'Kade',seed:9301,weapon:'sword',skill:3,temper:'keeper',hp:104}],
+  foes:[{name:'Kade',seed:9301,weapon:'sword',skill:3,temper:'keeper',hp:104,color:'#ff4d6d'}],
   spawn:[[300,96],[560,96,1]],
   setup(st){const K=hero();officeSetup(st.spawn,[K]);S.finaleDone=false;
     standEasy(K);stowBlade(K);K.station=OFFICE_ENTRY.x;K.lane=K.dep=K.stepDep=OFFICE_ENTRY.slots[0][1];K.facing=1;K.offstage=true;K.build();
