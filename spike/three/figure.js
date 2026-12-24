@@ -125,7 +125,7 @@ export class Figure {
     const f01 = x => cl(dot(sub(x, P), fw) / (.55 * T), 0, 1), low = cl((Ch[1] - 6 - A0[1]) / 40, -.6, 1);
     const HR = [A0[0], A0[1], q.two ? 3.5 : LS * (1 - .46 * f01(A0)) - (q.armed ? 5.5 * low * f01(A0) : 0) + 1.5 + 5.5 * (1 - fast) * ease((P[1] + 12 - A0[1]) / 12)], B0 = at(HAB, 0), HL = [B0[0], B0[1], q.two ? 1.2 : -LS * (1 - .40 * f01(B0)) - 1.5 - 4 * ease((P[1] + 12 - B0[1]) / 12)];
     // (the hand the game has near the front of it is on it; by a pistol's grip, round the one that holds it)
-    if (G && !G.fore3 && !q.two && Math.hypot(HL[0] - HR[0], HL[1] - HR[1]) < 9) { q.two = true; HL[0] = HR[0]; HL[1] = HR[1]; }
+    if (G && !G.fore3 && !q.two) { const w = ease(1 - (Math.hypot(HL[0] - HR[0], HL[1] - HR[1]) - 11) / 9); if (w > .5) q.two = true; HL[0] = lerp(HL[0], HR[0], w); HL[1] = lerp(HL[1], HR[1], w); }
     if (G && G.fore3) { const e = madd(HR, bd, G.fore3), w = ease(1 - (Math.hypot(HL[0] - e[0], HL[1] - e[1]) - 10) / 10); if (w > .5) q.two = true; HL[0] = lerp(HL[0], e[0], w); HL[1] = lerp(HL[1], e[1], w); }
     if (G && G.stock) { HR[2] = 7.4 * sz; if (q.two) HL[2] = HR[2] - .09 * len(sub(B0, A0));
       // (its butt in the pocket at the front of his shoulder, not over the top of it: the whole gun and both hands go where that puts them)
