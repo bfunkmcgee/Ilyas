@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""The 3D figure test: the built game with the bundle of this folder handed to its loader as one more part, after all the others. Not
-part of the game's build.
+"""The 3D figures' test page: the built game, 3D figures and all, with the show (show.js: one of them at a time beside his painting,
+standing, walking, turning, cutting) handed to its loader as one more part. The figures themselves are the game's own build's (build.py).
 
     python3 build.py                      (the game, as always)
-    (cd spike/three && npm install)       (once: three.js and esbuild)
     python3 spike/three/build_three.py    spike/three/out/three-test.html, and out/index.html wrapped for publishing
 """
 import os
@@ -18,16 +17,16 @@ ABOUT = ('A test page for the Ilyas RPG: its hero as a 3D model inked to look dr
 
 
 def main():
-    subprocess.check_call(['npx', 'esbuild', 'main.js', '--bundle', '--minify-syntax', '--minify-whitespace', '--format=iife', '--legal-comments=eof',
-                           '--outfile=out/three.js', '--log-level=error'], cwd=HERE)
+    subprocess.check_call([os.path.join(ROOT, 'node_modules', '.bin', 'esbuild'), 'show_main.js', '--bundle', '--minify', '--format=iife', '--outfile=out/show.js',
+                           '--log-level=error'], cwd=HERE)
     page = open(os.path.join(ROOT, 'ragdoll-skirmish-lab.html'), encoding='utf-8').read()
-    part = open(os.path.join(HERE, 'out', 'three.js'), encoding='utf-8').read()
+    part = open(os.path.join(HERE, 'out', 'show.js'), encoding='utf-8').read()
     if '</script' in part or '<!--' in part:
         sys.exit('the bundle holds a script tag or an opening comment: it cannot go in the page as it is')
     if page.count(END) != 1:
         sys.exit('the page does not end in its loader (%s)' % END)
     kind = page.rsplit('data-sk-part=', 1)[0].rsplit('<script type="', 1)[1].split('"', 1)[0]
-    page = page.replace(END, '<script type="%s" data-sk-part="three">\n%s\n</script>\n<script>SKB.part()</script>\n%s' % (kind, part, END))
+    page = page.replace(END, '<script type="%s" data-sk-part="show">\n%s\n</script>\n<script>SKB.part()</script>\n%s' % (kind, part, END))
     title = '<title>Ragdoll Skirmish Lab</title>'
     if page.count(title) == 1:
         page = page.replace(title, '<title>Ilyas in 3D: test</title>\n<meta name="claude:search" content="' + ABOUT + '">')

@@ -117,7 +117,7 @@ export const cutCap = () => { const S = new Solid(), R = (r, y) => Array.from({ 
 // ---------- who it is ----------
 const KITS = new WeakMap();
 export function goblinKit(F) { let K = KITS.get(F.body); if (K && K.seed === (F.seed || F.idx || 1)) return K; const sp = BeastLook.specOf(F), c = sp.col, L = k => mid(c.skin, '#9aa889', k), C = { skin: L(.27), hi: L(.62), mottle: mid(c.skin, c.mottle, .6), deep: '#0c100d', flesh: '#7a3b34', gum: '#5c1e22', tooth: '#d3c8a4', claw: '#1b1713', eye: c.eye, thread: '#a8946a', patch: c.patch, top: mid(c.top, '#c8ab74', .13), britches: mid(c.britches, '#c8ab74', .12), rag: mid(c.rag, '#c8ab74', .12), cap: c.cap, capShade: c.capShade, hood: c.hood, col: c };
-  K = { name: 'goblin' + c.eye, make: Goblin, seed: F.seed || F.idx || 1, sp, C, sz: BeastLook.size(F), glow: hx(c.eye), scab: true, reach: [3, 40], build: {}, col: {} }; KITS.set(F.body, K); return K; }
+  K = { name: 'goblin' + c.eye, sig: ['goblin', F.seed || F.idx || 1, F.temper, BeastLook.size(F).toFixed(3)].join('|'), make: Goblin, seed: F.seed || F.idx || 1, sp, C, sz: BeastLook.size(F), glow: hx(c.eye), scab: true, reach: [3, 40], build: {}, col: {} }; KITS.set(F.body, K); return K; }
 
 // its limbs, down each bone: how far in, how far out to the front and to the back, of the width there
 const MUS = { up: [[0, 1.0, 1.0], [.06, 1.3, 1.22], [.22, 1.02, 1.12], [.45, 1.18, .98], [.7, .9, .9], [1, .86, .98]], lo: [[0, .9, 1.02], [.08, 1.12, 1.24], [.24, 1.46, 1.16], [.45, 1.24, .96], [.68, .8, .74], [1, .60, .60]], th: [[0, 1, 1.05], [.08, 1.12, 1.18], [.32, 1.18, 1.06], [.62, 1.0, .9], [1, .9, .8]], sh: [[0, 1.05, .9], [.1, .96, 1.06], [.28, .9, 1.34], [.52, .8, 1.08], [1, .72, .80]], mt: [[0, .8, .95], [.25, .86, .92], [.6, .78, .8], [1, .9, .9]] };

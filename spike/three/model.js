@@ -9,14 +9,16 @@ const un = (s, T) => { const b = atob(s), a = new Uint8Array(b.length); for (let
 const HS = 86;    // units to a metre, for the head
 // (Far Verge's heads face z with x to their left: here x is forward and z to his right)
 const conv = (d, n = false) => { const o = new Float32Array(d.length); for (let i = 0; i < d.length; i += 3) { const k = n ? 1 / 127 : HS / 200000; o[i] = d[i + 2] * k; o[i + 1] = d[i + 1] * k; o[i + 2] = -d[i] * k; } return o; };
+// a face's points: its own, or how far each is from the plain face's (head_data.js, packed)
+const pts = d => { if (d.p) return un(d.p, Int16Array); const b = un(HD.FACE_PLAIN.p, Int16Array), q = un(d.d, Int8Array), o = new Float32Array(b.length); for (let i = 0; i < o.length; i++) o[i] = b[i] + q[i] * d.k; return o; };
 export const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 // ---------- the head ----------
 // (o: whose face, his skin, his eyes' light, the shade of his cropped hair, how far his ears are drawn out, gold bands and a stone in them)
 // how far forward a face stands at a height and a distance from its middle line: for what is laid on it (brows, lashes, a fringe)
-const SURF = new Map(); export function surf(face) { if (!SURF.has(face)) { const P = conv(un((face ? HD['FACE_' + face.toUpperCase()] : FACE).p, Int16Array)); SURF.set(face, (y, z) => { z = Math.abs(z); let w = 0, x = 0; for (let i = 0; i < P.length; i += 3) { if (P[i] < 1.5 || P[i + 2] < -.4) continue; const d = (P[i + 1] - y) ** 2 + (P[i + 2] - z) ** 2; if (d > .5) continue; const k = Math.exp(-d * 9); w += k; x += P[i] * k; } return w > 1e-6 ? x / w : 2; }); } return SURF.get(face); }
+const SURF = new Map(); export function surf(face) { if (!SURF.has(face)) { const P = conv(pts(face ? HD['FACE_' + face.toUpperCase()] : FACE)); SURF.set(face, (y, z) => { z = Math.abs(z); let w = 0, x = 0; for (let i = 0; i < P.length; i += 3) { if (P[i] < 1.5 || P[i + 2] < -.4) continue; const d = (P[i + 1] - y) ** 2 + (P[i + 2] - z) ** 2; if (d > .5) continue; const k = Math.exp(-d * 9); w += k; x += P[i] * k; } return w > 1e-6 ? x / w : 2; }); } return SURF.get(face); }
 export function head(o) {
-  const S = new Solid(), Fc = o.face ? HD['FACE_' + o.face.toUpperCase()] : FACE, P = conv(un(Fc.p, Int16Array)), N = conv(un(Fc.n, Int8Array), true), I = un(FACE.i, Uint16Array);
+  const S = new Solid(), Fc = o.face ? HD['FACE_' + o.face.toUpperCase()] : FACE, P = conv(pts(Fc)), N = conv(un(Fc.n, Int8Array), true), I = un(FACE.i, Uint16Array);
   // (a woman's face is lit as one soft form: what the light falls on is part her own shape, part a smooth one)
   if (o.soft) for (let i = 0; i < N.length; i += 3) { const e = nrm([(P[i] + .5) / 64, (P[i + 1] + .3) / 88 * (P[i + 1] < 0 && P[i] > 1 ? .28 : 1), P[i + 2] / 40]), m = Math.max(o.soft, .92 * ease((-5.3 - P[i + 1]) / .8)), n = nrm([0, 1, 2].map(j => N[i + j] * (1 - m) + e[j] * m)); N[i] = n[0]; N[i + 1] = n[1]; N[i + 2] = n[2]; }
   S.add(P, N, I, o.skin, ids.face);

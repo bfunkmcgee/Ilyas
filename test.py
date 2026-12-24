@@ -101,6 +101,7 @@ SUITES = {
     'gorepage':   (['node', 'sk_gore_page.js'], 'page', 'the blood as it is drawn: a blade in a body out of sight inside it, the wounds, the wet blade, drops, stains and marks in each setting, the stump'),
     'bootpage':   (['node', 'sk_boot_page.js'], 'page', 'the published page\'s loading card and loader: the card painted before the first script runs, the scripts in the page\'s order, the title menu in the card\'s place to the pixel, a file opened as ever'),
     'optionspage': (['node', 'sk_options_page.js'], 'page', 'the Options panel as a dialog on the published page, with real keys and taps: focus inside it and Tab round it, the rest inert, a fight\'s keys stopped, Escape its own, the pause held; the title screen; a phone by touch'),
+    'threepage':  (['node', 'sk_three_page.js'], 'page', 'the 3D figures on the published page: the prologue\'s fights with nobody painted, the same fight in 3D and painted, the row in Options, the graphics card taken away, no WebGL'),
     'flowpage':   (['node', 'sk_flow_page.js'], 'page', 'the flow test (a trial, off in the game\'s own page): the page built as the test, its fight, the smaller HUD, the quick answers and follow-ups, the full card kept for the big ones, motion by build, the panel'),
     'feelpage':   (['node', 'sk_feel_page.js'], 'page', 'the feel of a fight on a phone: the camera close in a blow and wide on his turn, the burst behind the man, Flow as chips with the next blow picked ahead, their rows in the panel, a special kill\'s name and line; none of it in the page without Flow\'s parts'),
     'live':       (['node', 'figwork/livecheck.js'], 'live', 'the published page runs its own loop without errors'),
@@ -113,7 +114,7 @@ PAGES = [n for n, s in SUITES.items() if s[1] == 'page']
 # (seconds each in a full run, the other lane busy: drawfree 205, arms 195, look 185, cast 185, dom 180, light 150, finale 130,
 # sktest 50, hud 35, v12 30, v12finale 20, brawl 10, team 10, arc 10, live 5, env 5)
 ORDER = ['drawfree', 'stnmotion', 'armspage', 'lookpage', 'castpage', 'dom', 'stances', 'lightpage', 'finalepage', 'sktest', 'act1page', 'hudpage', 'gorepage', 'v12',
-         'v12finale', 'anim', 'brawl', 'dice', 'team', 'react', 'room', 'short', 'soundpage', 'savepage', 'growthpage', 'stylespage', 'beastpage', 'flowpage', 'optionspage', 'arcpage', 'bootpage', 'live', 'feel', 'feelpage', 'env', 'rules', 'growth', 'styles']
+         'v12finale', 'anim', 'brawl', 'dice', 'team', 'react', 'room', 'short', 'soundpage', 'savepage', 'growthpage', 'stylespage', 'beastpage', 'flowpage', 'optionspage', 'threepage', 'arcpage', 'bootpage', 'live', 'feel', 'feelpage', 'env', 'rules', 'growth', 'styles']
 
 # ---------- what covers what ----------
 GAME = r'^sk_(core|rules|anim|brawl|fin|team|env|phase|arc|crew|chain|insure|style|secret|lobby|breach|office|finale|ctxmoves|cast|arms|guns|story|beast|elf|react|room|rise|stances|spells|stnmotion|explore|pit|pit2|gear|pit5|short|pit6|pit7|pit8|pit9|pitmenu|save|growth|styles|wire|order|vo|feel)\.js$'
@@ -132,7 +133,9 @@ COVERS = [
     # (the Options panel and what its keys and its pause meet: the HUD's listener and drawer)
     (r'^sk_flowui\.js$|^sk_hudui\.js$|^sk_css_flow\.css$|^sk_storyui\.js$|^spike/(phaser/host|layers/options)\.js$', ['optionspage']),
     # (the published page's own parts, its loader and card, and what sets the title menu the card stands in for)
-    (r'^boot/|^spike/(phaser|motion|layers)/[a-z_]+\.js$|^vendor/|^sk_storyui\.js$|^sk_css_.*\.css$|^sk_body\.html$|^sk_head\.txt$', ['bootpage']),
+    (r'^boot/|^spike/(phaser|motion|layers|three)/[a-z_]+\.js$|^vendor/|^sk_storyui\.js$|^sk_css_.*\.css$|^sk_body\.html$|^sk_head\.txt$', ['bootpage']),
+    # (the 3D figures: their own files, and the painters and poses they stand in for)
+    (r'^spike/(three|layers/options|motion/motion).*\.js$|^sk_(lookui|castui|beastui|figui|lightui|goreui|storyui)\.js$|^envx/beasts\.js$', ['threepage']),
     (r'^sk_flowui\.js$|^sk_css_flow\.css$|^tools/flow_test\.py$', ['flowpage', 'hudpage', 'dom']),
     (r'^sk_(feelui|flowui|ui|lightui)\.js$|^sk_css_(feel|flow)\.css$|^tools/flow_test\.py$', ['feelpage']),
     (r'^sk_feelui\.js$', ['flowpage', 'optionspage', 'dom']),

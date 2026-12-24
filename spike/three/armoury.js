@@ -22,7 +22,7 @@ function solid(paint, [x0, x1, y0, y1], reach, form) {
   for (let r = 0; r < N - 1; r++) for (let k = 0; k < C - 1; k++) if (near(r, k) && near(r + 1, k + 1)) for (const s of [0, 1]) { const q = [vert(s, r, k), vert(s, r, k + 1), vert(s, r + 1, k), vert(s, r + 1, k + 1)]; s ? I.push(q[0], q[2], q[1], q[1], q[2], q[3]) : I.push(q[0], q[1], q[2], q[1], q[3], q[2]); }
   const g = new THREE.BufferGeometry(), f = (v, n) => new THREE.BufferAttribute(new Float32Array(v), n); g.setAttribute('position', f(P, 3)); g.setAttribute('normal', f(Nn, 3)); g.setAttribute('uv', f(U, 2)); g.setAttribute('idem', f(ID, 2)); g.setAttribute('color', f(new Array(P.length).fill(0), 3)); g.setIndex(I);
   // (where a point of it is on the picture, from how far along it is)
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  g.userData.keep = true; const t = new THREE.CanvasTexture(cv); t.userData.keep = true; t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
   return { geo: g, tex: t, card: [(b - a) * PX / W, (a - x0) * PX / W, 5 * PX / H, -y0 * PX / H], reach }; }
 const BUILT = new Map();
 const keep = (k, make) => { if (!BUILT.has(k)) { let v = null; try { v = make(); } catch (e) { console.warn('armoury', k, e); } BUILT.set(k, v); } return BUILT.get(k); };
