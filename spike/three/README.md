@@ -25,6 +25,7 @@ in for `KaelLook.draw` and `CastLook.draw` while it is on. The rules, the ragdol
 | `sable.js`, `elves.js` | the rest of the named cast: Sable; Qadir, Brask, Iyla, Doran, Kessa, Kade, Hallowell, the man in white, Amri |
 | `crew.js` | every ordinary man of the dining room, the kitchen, the street, the lobby and the road (field hands, bikers, police), put together from what the game rolls for him (`crewSpec`, sk_castui.js): five faces, hair, beards, caps, clothes, builds |
 | (women) | `build.fem` in a kit gives a woman's trunk, shoulders and legs (figure.js); `soft`, `lash`, `lips` and `eyeH` on her head a softer lit face, lashes, lips and larger eyes (model.js) |
+| `goblin.js` | the goblins, runt, skulker and brute, from the game's own roll (`BeastLook.specOf`, envx/beasts.js): a body of their own on the game's skeleton (hocked legs, clawed hands and feet), a head carved from a distance field (`carve`), what they wear, and the two halves of one cut in two; the heads are carved as the station's scene opens (`carveAhead`) |
 | `armoury.js` | any weapon, gun or scabbard the game can paint, made solid from its own picture; it is what a man holds when his kit has no blade of its own |
 | `game.js` | where the game's drawing of them is replaced, and of what their blades and speed leave behind: the blur of a cut, the lit edge, the afterimages, Orrin's cleaver in his hand |
 | `show.js` | the page: the two side by side in the Kitchen, the Kitchen's fight, the buttons |

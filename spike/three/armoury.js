@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { cl } from './shape.js';
 import { mat, ids } from './ink.js';
 import { mk } from './model.js';
-/* global ArmsLook, drawWeaponAt, gunPaint, isGun, WEAPONS, ctx */
+/* global BeastLook, ArmsLook, drawWeaponAt, gunPaint, isGun, WEAPONS, ctx */
 const PX = 6, STEP = 3;     // pixels to a unit of the picture; pixels to a square of the sheet
 // paint(c): draws it on c with its grip at the origin, pointing along x, its edge toward +y (down the picture). box: x0, x1, y0, y1.
 // form(x): how round it is at x: how far in from its outline it goes on swelling, and how thick it is there
@@ -31,6 +31,8 @@ const lend = (c, fn) => { const o = ctx; ctx = c; try { fn(); } finally { ctx = 
 const FORM = { sword: x => x < 4.5 ? [1.5, 1.35] : [2.3, .85], dagger: x => x < 3.2 ? [1.4, 1.3] : [1.9, .75], axe: x => x < 6 ? [1.3, 1.3] : [2.2, 1.25], spear: () => [1.3, 1.25], club: () => [2.2, 2.1], gun: () => [1.1, 1.75] };
 // the weapon a man has in his hand, or null where there is no picture to be had
 export function weaponOf(F) { const key = F.weaponKey, wp = F.wp, id = F.wdes; if (!wp || wp.unarmed) return null; const D = { x: 1, y: 0 }, T = { x: wp.len, y: 0 }, O = { x: 0, y: 0 }, butt = wp.butt || 10;
+  // (a goblin's: which of a kind it is goes by who has it)
+  if (F.beast && typeof BeastLook !== 'undefined' && BeastLook.WEAPONS[key]) { const sd = F.seed || 0, k = BeastLook.WEAPONS[key].kind; return keep('beast|' + key + '|' + sd, () => solid(c => BeastLook.weapon(c, key, O, T, 1, { dir: { x: 0, y: -1 }, now: 0, seed: sd }), [-(wp.butt || 6) - 10, wp.len + 14, -26, 30], [k === 'club' ? 6 : k === 'axe' ? 30 : 4, wp.len], FORM[k] || FORM.club)); }
   if (typeof isGun === 'function' && isGun(F)) return keep('gun|' + key, () => solid(c => lend(c, () => gunPaint(key, O, T, 1, { dir: { x: 0, y: -1 }, light: null, now: 0, recoil: 0, charge: 0 })), [-butt - 12, wp.len + 8, -20, 26], [4, wp.len], FORM.gun));
   const W = id && typeof ArmsLook !== 'undefined' && ArmsLook.ok ? ArmsLook.get(id) : null, box = [-Math.max(butt, 16) - 8, wp.len + 8, -20, 20], kind = W ? W.kind : key, form = FORM[kind] || (kind === 'baton' || wp.fam === 'blunt' ? FORM.club : FORM.sword), r = [kind === 'dagger' ? 3 : kind === 'spear' || form === FORM.club ? 6 : 4.5, wp.len];
   if (W) return keep(id + '|' + wp.len, () => solid(c => ArmsLook.draw(c, id, O, T, 1, { dir: D, glint: false }), box, r, form));

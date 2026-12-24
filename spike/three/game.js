@@ -7,6 +7,7 @@ import { ORRIN } from './orrin.js';
 import { HESK } from './hesk.js';
 import { ODILE } from './odile.js';
 import { SABLE } from './sable.js';
+import { goblinKit, carveAhead } from './goblin.js';
 import { QADIR, BRASK, IYLA, DORAN, KESSA, KADE, HALLOWELL, WHITE, AMRI } from './elves.js';
 import { crewKit, crewOK } from './crew.js';
 import { weaponOf, scabOf } from './armoury.js';
@@ -21,7 +22,7 @@ let ink = null, fig = null, painted = null; const FIGS = new WeakMap(), rgb = s 
 // what he can be drawn as here: the prologue's Ilyas, in the long coat or out of it, whole or not
 const covers = (F, o) => !F.wear && !F.oneArm && !F.mount && !o.measure && !o.outfit && !o.look && !o.hair;
 const cl01 = v => Math.max(0, Math.min(1, v || 0));
-function figure(F, K) { if (!ink) ink = new Ink(); let f = FIGS.get(F); if (!f || f.K !== K) { f = new Figure(ink, K); FIGS.set(F, f); } return f; }
+function figure(F, K) { if (!ink) ink = new Ink(); let f = FIGS.get(F); if (!f || f.K !== K) { f = new (K.make || Figure)(ink, K); FIGS.set(F, f); } return f; }
 export function draw(c, F, o, K = ILYAS) {
   const t0 = performance.now(), p = F.p, fa = F.facing, b = F.body, f = fig = figure(F, K), gy = typeof F.gr === 'function' ? F.gr(p[PEL].x) : F.ground ?? Math.max(p[8].y, p[10].y) + 3, m = c.getTransform(), k = Math.hypot(m.a, m.b) || 1;
   const mode = o.arcSt === undefined ? (F.arcSt || null) : o.arcSt, elven = F.weaponKey === 'elven', own = !!K.weapon && F.weaponKey === K.weapon, armed = !!(F.weaponKey && F.weaponKey !== 'unarmed' && F.weaponKey !== 'fists') && !F.stow && !F.armOff && o.bladeOK !== false, rigid = !mode || mode.mode === 'rigid' || mode.mode === 'pulse' || mode.mode === 'lock', stow = K.arc && elven && !!F.stow, mine = armed && own && (rigid || K.arc) || stow, other = armed && !mine && !elven && F.weaponKey !== 'rifle' ? weaponOf(F) : null, sheath = K.scab || stow || F.dead ? null : scabOf(F); f.reach = mine || !other ? K.reach : other.reach; f.bow = mine ? K.bow || 0 : 0;
@@ -134,4 +135,8 @@ export function install() { if (painted) return; painted = KaelLook.draw; T3.pai
   // the cast: only a man on the stage, whole, as he fights (not the painter's own baking of his parts, nor a picture of him elsewhere)
   const cast = CastLook.draw; T3.castPainted = (c, F, sp, o) => cast.call(CastLook, c, F, sp, o);
   CastLook.draw = function (c, F, spec, o) { o = o || {}; const K = kitOf(F, spec); if (K && T3.preCast && T3.preCast(c, F, spec, o)) return; if (K && T3.on && !T3.err && !o.only && S.F.includes(F) && !F.armOff) { c.save(); try { draw(c, F, o, K); c.restore(); return; } catch (e) { c.restore(); T3.err = String(e && e.stack || e); console.error(T3.err); } } return cast.apply(this, arguments); };   /* global CastLook, S */
-  T3.draw = draw; T3.K = { ILYAS, ORRIN, HESK, ODILE, SABLE, QADIR, BRASK, IYLA, DORAN, KESSA, KADE, HALLOWELL, WHITE, AMRI }; T3.kitOf = F => kitOf(F, castSpec(F)); T3.kitFor = (sp, F) => crewOK(sp) ? crewKit(sp, F) : null; T3.figOf = F => FIGS.get(F); effects(); T3.fig = () => fig; }
+  // the goblins (envx/beasts.js), whole or in two
+  if (typeof BeastLook !== 'undefined') { const bd = BeastLook.draw; T3.beastPainted = (c, F, o) => bd.call(BeastLook, c, F, o); BeastLook.draw = function (c, F, o) { o = o || {}; const K = F.beast === 'goblin' && !F.pitCast ? goblinKit(F) : null; if (K && T3.preBeast && T3.preBeast(c, F, o)) return; if (K && T3.on && !T3.err && (S.F.includes(F) || o.any)) { c.save(); try { draw(c, F, Object.assign({}, o, { who: F, yaw: o.yaw ?? F._yaw ?? 0 }), K); c.restore(); return; } catch (e) { c.restore(); T3.err = String(e && e.stack || e); console.error(T3.err); } } return bd.apply(this, arguments); }; }   /* global BeastLook */
+  // (the station and the tunnels: what every goblin's head is carved from is made as the scene opens, one piece to a picture)
+  { let done = false; V11UI.tick.push(() => { if (done || !T3.on || !S.story || !['platform', 'line', 'deep'].includes(S.story.key)) return; done = carveAhead(); }); }   /* global V11UI */
+  T3.carveAhead = carveAhead; T3.goblinKit = goblinKit; T3.mk = K => new (K.make || Figure)(null, K); T3.draw = draw; T3.K = { ILYAS, ORRIN, HESK, ODILE, SABLE, QADIR, BRASK, IYLA, DORAN, KESSA, KADE, HALLOWELL, WHITE, AMRI }; T3.kitOf = F => kitOf(F, castSpec(F)); T3.kitFor = (sp, F) => crewOK(sp) ? crewKit(sp, F) : null; T3.figOf = F => FIGS.get(F); effects(); T3.fig = () => fig; }

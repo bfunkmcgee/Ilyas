@@ -8,19 +8,20 @@ const spin = { on: false, t0: 0, dur: 1 };
 const spinAt = () => { if (!spin.on) return 0; const u = cl((S.t - spin.t0) / spin.dur, 0, 1); return TAU * (u - Math.sin(TAU * u) * .07); };
 // his feet under a slow turn: each stays where it is until he has gone past it, then steps round
 const pivot = th => { if (!th) return null; const s = 1.15, end = ease(Math.min(th, TAU - th) / .5); return [0, 1].map(i => { const off = i * s / 2 + .1, q = (th + off) / s, n = Math.floor(q), f = cl((q - n - .5) / .5, 0, 1), af = s * (n + ease(f)) - off + s * .28; return { d: (af - th) * end, lift: Math.sin(f * Math.PI) * 4.5 * end }; }); };
-const el3 = (name, weapon, seed, more) => ({ name, seed, weapon, skill: 3, temper: 'plain', ...more }), man = (ward, seed, weapon, more) => el3('Man', weapon, seed, { human: true, ward, ...more });
+const el3 = (name, weapon, seed, more) => ({ name, seed, weapon, skill: 3, temper: 'plain', ...more }), gob = (seed, temper, weapon) => el3('Goblin', weapon, seed, { beast: 'goblin', temper }), man = (ward, seed, weapon, more) => el3('Man', weapon, seed, { human: true, ward, ...more });
 const CAST = { Orrin: el3('Orrin', 'sword', 7201), Hesk: el3('Hesk', 'sword', 7233), Odile: el3('Odile', 'dagger', 7261), Sable: el3('Sable', 'sword', 9001), Qadir: el3('Qadir', 'axe', 7301), Iyla: el3('Iyla', 'spear', 7311), Brask: el3('Brask', 'dagger', 7321), Doran: el3('Doran', 'spear', 7331), Kessa: el3('Kessa', 'dagger', 7341), Kade: el3('Kade', 'sword', 7351), Hallowell: el3('Mr. Hallowell', 'fists', 7361), Amri: el3('Amri', 'sword', 7371),
   'A guard': man('lobby', 9061, 'baton', { style: 'order' }), 'Another guard': man('lobby', 9097, 'baton', { style: 'order' }), 'A waiter': man('dining', 122, 'club'), 'A cook': man('kitchen', 159, 'dagger'), 'A street hand': man('street', 122, 'axe'),
-  'A field hand': man('field', 4101, 'axe'), 'A lookout': man('field', 4231, 'spear'), 'A biker': man('bikers', 5103, 'club'), 'Another biker': man('bikers', 5227, 'dagger'), 'A policeman': man('police', 6113, 'baton'), 'Another policeman': man('police', 6151, 'baton') };
+  'A field hand': man('field', 4101, 'axe'), 'A lookout': man('field', 4231, 'spear'), 'A biker': man('bikers', 5103, 'club'), 'Another biker': man('bikers', 5227, 'dagger'), 'A policeman': man('police', 6113, 'baton'), 'Another policeman': man('police', 6151, 'baton'),
+  'A goblin': gob(8533, 'plain', 'hook'), 'A goblin runt': gob(8101, 'rusher', 'shiv'), 'A goblin brute': gob(8133, 'brute', 'boneclub'), 'A hooded goblin': gob(8561, 'rusher', 'boneclub') };
 const WHO = ['Ilyas', ...Object.keys(CAST)];
 // the story's fights, played with the 3D figures
-const FIGHTS = { field: 'The Field', chase: 'The Avenue', highway: 'The Tower Road', roadblock: 'The Checkpoint', kitchen: 'The Kitchen', dining: 'The Dining Room', vargo: 'Lamplight Street', lobby: 'The Lobby', office: 'The Office' };
+const FIGHTS = { field: 'The Field', chase: 'The Avenue', highway: 'The Tower Road', roadblock: 'The Checkpoint', line: 'The Line', deep: 'The Deep Station', kitchen: 'The Kitchen', dining: 'The Dining Room', vargo: 'Lamplight Street', lobby: 'The Lobby', office: 'The Office' };
 // (the one shown is S.F's first man for Ilyas; for Orrin it is an enemy, and Ilyas waits out of sight)
 STAGES.push({ key: 'three', num: '', title: '', sub: '', arena: 'restaurant', room: 'kitchen', table: true, next: null, cardDur: 0, spawn: [[X0, Z], [X0 - GAP, Z, 1], [900, 40, 1], [900, 60, 1]],
   get foes() { const w = VW.who; return [CAST[w] || CAST.Orrin, w === 'Hesk' ? CAST.Orrin : CAST.Hesk, w === 'Odile' ? CAST.Orrin : CAST.Odile]; },
   setup() { VW.lash = 0; VW.up = 0; const K = hero(), O = S.F[1], A = S.F[2], D = S.F[3], il = VW.who === 'Ilyas'; act = il ? K : O; S.fade = 0; if (il) { stowBlade(K, true); K.stance = 'bound'; K.scab = null; dressed(K); } else { K.hidden = true; K.station = 900; K.build(); }
     if (VW.who === 'Amri') for (const F of [O, A]) { F.ally = true; F.team = 0; }
-    A.human = act.human; A.hench = act.hench; A.ward = act.ward; A.seed = act.seed; A._cspec = null; if (VW.who === 'Amri') { O.name = 'Amri'; O.setup(O.seed, 'sword', 3, X0, Z); }
+    A.human = act.human; A.hench = act.hench; A.ward = act.ward; A.seed = act.seed; A._cspec = null; A.beast = act.beast; A._bspec = null; if (VW.who === 'Amri') { O.name = 'Amri'; O.setup(O.seed, 'sword', 3, X0, Z); }
     standEasy(act); act.facing = 1; act.station = X0; act.lane = act.dep = act.stepDep = Z; act.build(); S.F = il ? [K, A] : [K, O, A]; D.station = X0 + 300;
     twin = A; A.twin = true; A.name = act.name; A.body = act.body; A.scab = null; A.weaponKey = act.weaponKey; A.wdes = act.wdes; act.scab = null; prox = Object.create(act); prox._coat = null; prox._turn = null; this.air = D; HC = null; spin.on = false; },
   *intro(st) { letter(0); shot(0); const D = st.air, K = act;
@@ -66,6 +67,7 @@ const both = (c, F, o, paint) => {
   HC = { p: F.p.map(q => ({ x: q.x, y: q.y, px: q.px ?? q.x, py: q.py ?? q.y })), fa: F.facing, o: Object.assign({}, o) };
   T3.on = VW.view !== 'today'; return false; };
 T3.pre = (c, F, o) => both(c, F, o, (P, q) => T3.painted(c, P, q));
+T3.preBeast = (c, F, o) => both(c, F, o, (P, q) => T3.beastPainted(c, P, q));
 T3.preCast = (c, F, sp, o) => both(c, F, o, (P, q) => T3.castPainted(c, P, sp, q));
 V11.step.push(() => { if (!twin || !S.F.includes(twin)) return; const K = act; if (K === hero()) dressed(K); twin.facing = K.facing; twin.dep = twin.lane = twin.stepDep = K.dep; twin.station = K.station - GAP; twin.action = null; K.p.forEach((q, i) => { const t = twin.p[i]; t.x = q.x - GAP; t.px = q.px - GAP; t.y = q.y; t.py = q.py; }); });
 
