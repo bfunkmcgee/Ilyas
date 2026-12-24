@@ -4,6 +4,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 
 One line each: the date, the branch, what it is, what is still open.
 
+- 24 Dec, `claude/tank-glass` (on top of `claude/three-road`): the dining room's tank with its glass as a solid pane that cracks from where the body hits, gives under the water and falls in pieces, and the water out of it, all worked out as it happens (`spike/three/fracture.js`, `shards.js`, `glass.js`; drawing only, the game's timing is as it was). On the private test page. Open: his verdict, and how the moment it breaks runs on a phone.
 - 24 Dec, `claude/three-road`: the bikes in 3D (his and the gangs'), Ilyas on his in 3D with his coat streaming, cuts in everyone's own clothes and hides, dropped weapons as solid things (`spike/three/bike.js`, `cuts.js`, `fallen.js`). On the private test page. Open: his verdict, and how the Tower Road runs on a phone; `threepage` still expects Ilyas painted on his bike.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.

@@ -17,6 +17,7 @@ import { weaponOf, scabOf } from './armoury.js';
 import { bikeOf } from './bike.js';
 import { Cuts } from './cuts.js';
 import { drawFallen } from './fallen.js';
+import { install as tankGlass } from './glass.js';
 // who has a 3D figure, by his name in the game
 const CAST3 = { Orrin: ORRIN, Hesk: HESK, Odile: ODILE, Sable: SABLE, Qadir: QADIR, Brask: BRASK, Iyla: IYLA, Doran: DORAN, Kessa: KESSA, Kade: KADE, Hallowell: HALLOWELL, 'The man in white': WHITE, Amri: AMRI };
 // (a named one by the look the game has for him; an ordinary man by what the game rolled for him, sk_castui.js crewSpec)
@@ -189,4 +190,4 @@ export function install() { if (painted) return; painted = KaelLook.draw; T3.pai
   // (the station and the tunnels: what every goblin's head is carved from is made as the scene opens, one piece to a picture)
   V11UI.tick.push(tidy);
   { let done = false; V11UI.tick.push(() => { if (done || !on() || !S.story || !['platform', 'line', 'deep'].includes(S.story.key)) return; done = carveAhead() && ixetAhead(); }); }   /* global V11UI */
-  T3.carveAhead = carveAhead; T3.goblinKit = goblinKit; T3.mk = K => new (K.make || Figure)(null, K); T3.draw = draw; T3.K = { ILYAS, ORRIN, HESK, ODILE, SABLE, QADIR, BRASK, IYLA, DORAN, KESSA, KADE, HALLOWELL, WHITE, AMRI }; T3.kitOf = F => kitOf(F, castSpec(F)); T3.kitFor = (sp, F) => crewOK(sp) ? crewKit(sp, F) : null; T3.figOf = figOf; T3.count = count; T3.gl = () => ink && ink.r.getContext(); effects(); bikes(); fallen(); T3.fig = () => fig; T3.figOf = figOf; }
+  T3.carveAhead = carveAhead; T3.goblinKit = goblinKit; T3.mk = K => new (K.make || Figure)(null, K); T3.draw = draw; T3.K = { ILYAS, ORRIN, HESK, ODILE, SABLE, QADIR, BRASK, IYLA, DORAN, KESSA, KADE, HALLOWELL, WHITE, AMRI }; T3.kitOf = F => kitOf(F, castSpec(F)); T3.kitFor = (sp, F) => crewOK(sp) ? crewKit(sp, F) : null; T3.figOf = figOf; T3.count = count; T3.gl = () => ink && ink.r.getContext(); effects(); bikes(); fallen(); tankGlass(T3, () => on() && !S.classicLook); T3.fig = () => fig; T3.figOf = figOf; }
