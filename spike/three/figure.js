@@ -8,7 +8,10 @@ import { Ink, mat, ids } from './ink.js';
 import { Coat } from './coat.js';
 import * as M from './model.js';
 import { ILYAS } from './ilyas.js';
+import { ArcBlade } from './arcblade.js';
 const PEL = 0, CHE = 1, HEAD = 2, ELF = 3, HAF = 4, ELB = 5, HAB = 6, KNF = 7, FTF = 8, KNB = 9, FTB = 10, TIP = 11, PI = Math.PI;
+// how far along a blade each of its points is, for the blood on it
+const steel = (g, [a, b]) => { const p = g.getAttribute('position'), u = g.getAttribute('uv'), d = g.getAttribute('idem'); for (let i = 0; i < p.count; i++) if (d.getX(i) === ids.blade) u.setXY(i, cl((p.getX(i) - a) / (b - a), .004, 1), p.getY(i) / 5); return g; };
 export const TILT = .16;    // the floor is seen from a little above: what is nearer the viewer sits lower
 export class Figure {
   // K: who he is (ilyas.js, orrin.js): his build, his colours and his own parts, put on the one body everyone shares
@@ -26,7 +29,7 @@ export class Figure {
     if (K.skirt) { this.coat = new Coat(K.skirt); mesh(this.coat.g.geo, sk, root); }
     this.head = stiff(K.head()); this.hair = stiff(K.hair());
     this.fist = ['R', 'L'].map(s => stiff(M.fist(hid(s), C.glove))); this.open = ['R', 'L'].map(s => stiff(M.openHand(hid(s), C.glove))); this.shoe = ['R', 'L'].map(s => stiff(M.shoe(ids['shoe' + s], C.toe)));
-    this.blade = stiff(K.blade()); if (K.off) { this.off = stiff(K.off()); this.off.visible = false; } if (K.gem) this.gem = stiff(K.gem()); if (K.scab) this.scab = stiff(K.scab()); if (K.neckwear) this.wear = stiff(K.neckwear());
+    this.blade = K.arc ? new ArcBlade(g => mesh(g, plain, root), stiff, M.COL) : stiff(steel(K.blade(), K.reach)); this.steel = plain; if (K.off) { this.off = stiff(K.off()); this.off.visible = false; } if (K.gem) this.gem = stiff(K.gem()); if (K.scab) this.scab = stiff(K.scab()); if (K.neckwear) this.wear = stiff(K.neckwear());
     this.m = { t: null };
   }
   // a stiff piece set down: its x, y, z axes and where its origin goes
@@ -73,8 +76,12 @@ export class Figure {
       const grip = i ? q.two : q.armed, z = grip ? bd : nrm(madd([0, 0, 0], F(ts), .9, up, .25, Zz(ts), -.3 * s)), y = nrm(cross(z, sub(fd, mul(z, dot(fd, z) * .999)))), x = cross(y, z), k = 1.12 * sz * B.hands, op = easyH[i];
       this.fist[i].visible = !op; this.open[i].visible = !!op; if (op) this.put(this.open[i], fd, nrm(cross(z, fd)), nrm(cross(fd, cross(z, fd))), madd(H, fd, -1.6 * sz), k); else this.put(this.fist[i], x, y, z, madd(H, x, -2.1 * k, y, 1.0 * k), k);
       if (!i) this.hand = H; else this.offAt = { p: H, d: fd }; });
-    this.blade.visible = !!q.blade; if (this.gem) this.gem.visible = !!q.blade; if (q.blade) { const y = nrm(cross(bd, [0, 0, 1])), z = cross(bd, y); this.put(this.blade, bd, y, z, this.hand); const g = madd(this.hand, bd, -12.6); if (this.gem) this.put(this.gem, [1, 0, 0], [0, 1, 0], [0, 0, 1], g); }
+    this.blade.visible = !!q.blade; if (this.gem) this.gem.visible = !!q.blade && !q.stow; if (q.blade) { const y = nrm(cross(bd, [0, 0, 1])), z = cross(bd, y); if (!this.K.arc) this.put(this.blade, bd, y, z, this.hand); const g = madd(this.hand, bd, -12.6); if (this.gem) this.put(this.gem, [1, 0, 0], [0, 1, 0], [0, 0, 1], g); }
     this.bd = bd; this.hold = W(this.hand); { const t = W(add(this.hand, bd)); this.along = sub(t, this.hold); const y = nrm(cross(bd, [0, 0, 1])), t2 = W(add(this.hand, y)); this.belly = sub(t2, this.hold); } this.mid = W(mix(P, Ch, .6));
+    if (this.K.arc && q.blade) {
+      // stowed: rolled up in its hilt, hung from his belt at the right hip, the coil at the belt and the ring down
+      if (q.stow) { const d = nrm(madd([0, 0, 0], up, .96, F(th), .20, Zz(th), .16)), y = nrm(cross(d, Zz(th))), z = cross(d, y), O = madd(P, up, .17 * T - 7, F(th), 2.5 * sz, Zz(th), 14.6 * sz * B.wide * B.hips); this.put(this.blade.hilt, d, y, z, O); const o0 = W(O), dir = v => sub(W(add(O, v)), o0); this.blade.pose(o0, dir(d), dir(y), { mode: 'rolled' }, now); }
+      else { const y = nrm(cross(bd, [0, 0, 1])), h = this.hold; this.put(this.blade.hilt, bd, y, cross(bd, y), this.hand); this.blade.pose(h, this.along, this.belly, q.arc, now, q.arc && q.arc.pts && q.chain(q.arc, h, this.along), q.arc && q.arc.wrap && q.chain.wrap(q.arc.wrap)); } }
     if (this.off) { this.off.visible = false; const e = this.offAt; if (e) { const d = e.d; let y = sub([.4, -1, 0], mul(d, dot([.4, -1, 0], d))); y = nrm(y); this.put(this.off, d, y, cross(d, y), e.p); } }
     // (the scabbard at his left hip, its mouth forward)
     if (this.scab) { this.scab.visible = !!q.scab; if (q.scab) { const sd = this.K.scabDir || [-.76, -.62, -.10], d = nrm(madd([0, 0, 0], F(th), sd[0], up, sd[1], Zz(th), sd[2])), z = nrm(cross(d, up)); this.put(this.scab, d, cross(z, d), z, madd(P, up, .13 * T, F(th), 6 * sz, Zz(th), -(12.2 * B.wide * B.hips + 2.6) * sz)); } }

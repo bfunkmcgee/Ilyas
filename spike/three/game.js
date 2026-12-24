@@ -15,12 +15,12 @@ const covers = (F, o) => !F.wear && !F.oneArm && !F.armOff && !(F.armTear > 0) &
 function figure(F, K) { if (!ink) ink = new Ink(); let f = FIGS.get(F); if (!f) { f = new Figure(ink, K); FIGS.set(F, f); } return f; }
 export function draw(c, F, o, K = ILYAS) {
   const t0 = performance.now(), p = F.p, fa = F.facing, b = F.body, f = fig = figure(F, K), gy = typeof F.gr === 'function' ? F.gr(p[PEL].x) : F.ground ?? Math.max(p[8].y, p[10].y) + 3, m = c.getTransform(), k = Math.hypot(m.a, m.b) || 1;
-  const mode = o.arcSt === undefined ? (F.arcSt || null) : o.arcSt, elven = F.weaponKey === 'elven', own = F.weaponKey === K.weapon, armed = !!(F.weaponKey && F.weaponKey !== 'unarmed' && F.weaponKey !== 'fists') && !F.stow && o.bladeOK !== false, rigid = !mode || mode.mode === 'rigid' || mode.mode === 'pulse' || mode.mode === 'lock';
+  const mode = o.arcSt === undefined ? (F.arcSt || null) : o.arcSt, elven = F.weaponKey === 'elven', own = F.weaponKey === K.weapon, armed = !!(F.weaponKey && F.weaponKey !== 'unarmed' && F.weaponKey !== 'fists') && !F.stow && o.bladeOK !== false, rigid = !mode || mode.mode === 'rigid' || mode.mode === 'pulse' || mode.mode === 'lock', stow = K.arc && elven && !!F.stow, mine = armed && own && (rigid || K.arc) || stow;
   const h = p[HAB], a = p[HAF], q = p[TIP], ux = q.x - a.x, uy = q.y - a.y, l2 = ux * ux + uy * uy || 1, s = Math.max(-.2, Math.min(1, ((h.x - a.x) * ux + (h.y - a.y) * uy) / l2)), two = armed && !o.apart && !Object.prototype.hasOwnProperty.call(F, 'guardArm') && Math.hypot(h.x - a.x - ux * s, h.y - a.y - uy * s) < 4.5;
   const easy = Object.prototype.hasOwnProperty.call(F, 'guardArm') || !!F.openHand;
   const cleave = !!(K.off && S.cleaver && S.cleaver.state === 'hand' && S.F[S.cleaver.f] === F);
   const lying = p[1].y > p[0].y - Math.abs(p[1].x - p[0].x) * .5;
-  f.pose(p, fa, b, gy, o.yaw || 0, o.headYaw ?? (o.yaw && typeof FigKit !== 'undefined' && FigKit.headYaw && o.spin != null ? FigKit.headYaw(o.yaw) : o.yaw || 0), o, { armed, two, easy, blade: armed && own && rigid, scab: !!F.scab && !F.dead, openR: !armed, openL: !two && (easy || !!F.dead) && !cleave, lying, walking: !!F.cutWalk || Math.abs(F.velX || 0) > 30 });
+  const chain = chainOf(gy); f.pose(p, fa, b, gy, o.yaw || 0, o.headYaw ?? (o.yaw && typeof FigKit !== 'undefined' && FigKit.headYaw && o.spin != null ? FigKit.headYaw(o.yaw) : o.yaw || 0), o, { armed, two, easy, blade: mine, stow, arc: mode, chain, scab: !!F.scab && !F.dead, openR: !armed, openL: !two && (easy || !!F.dead) && !cleave, lying, walking: !!F.cutWalk || Math.abs(F.velX || 0) > 30 });
   // the picture: what the game keeps of a man's drawing (sk_lightui.js, prepass: 70 past his joints to the sides, 48 up, 28 down; their
   // mirror too where he is turned), and of that what falls on the canvas it is for, with a little round it so no edge is found at the cut
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const see = (x, y) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }; for (const j of p) { see(j.x, j.y); see(2 * f.ax - j.x, j.y); }
@@ -30,18 +30,37 @@ export function draw(c, F, o, K = ILYAS) {
   const u = Math.min(k * T3.SS, Math.max(k * 1.4, T3.fine), (MAXW - 1) / (x1 - x0), (MAXH - 1) / (y1 - y0)), pw = Math.ceil((x1 - x0) * u), ph = Math.ceil((y1 - y0) * u), box = [x0, x0 + pw / u, gy - y0 - ph / u, gy - y0]; ink.size(pw, ph);
   const d = o.dir || (o.light ? { x: o.light.x - f.ax, y: o.light.y - p[1].y } : { x: .5, y: -1 }), dl = Math.hypot(d.x, d.y) || 1, face = Math.cos(f.a), D = [d.x / dl * .8 + face * .62, -d.y / dl * .74], n = Math.hypot(...D);
   for (const M of f.mats) M.uniforms.zAt.value = 0;
+  if (mine && !stow) blood(f, F, K, mode);
   const light = { key: rgb(o.key || '#ffcf86'), dir: [D[0] / n, D[1] / n], L: (L => { const e = Math.hypot(...L); return L.map(v => v / e); })([D[0] / n * .72, D[1] / n * .62, .42]), k: Math.min(1, o.rimK ?? 1) }; f.last = { pw, ph, u, light }; ink.draw(f.scene, box, u, light);
-  const Y = v => gy - v; f.gy = gy; f.dep = F.dep; f.at = o.now || 0; f.box = box; f.shown = armed && own && rigid; f.K0 = K; sweep(f, F, o); snap(f, F, o);
-  band(c, f, false); if (o.afterFarArm) o.afterFarArm(F);
-  c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low'; ink.put(c, box[0], Y(box[3]), box[1] - box[0], box[3] - box[2]); c.restore(); band(c, f, true);
+  const Y = v => gy - v; f.gy = gy; f.coil = !!(K.arc && mine && mode && (mode.mode === 'rolled' || mode.mode === 'unroll')) || stow; f.dep = F.dep; f.at = o.now || 0; f.box = box; f.shown = armed && own && rigid; f.K0 = K; sweep(f, F, o); snap(f, F, o);
+  band(c, f, false); if (K.arc && mine) threadLight(c, f, mode, true); if (o.afterFarArm) o.afterFarArm(F);
+  c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low'; ink.put(c, box[0], Y(box[3]), box[1] - box[0], box[3] - box[2]); c.restore(); band(c, f, true); if (K.arc && mine) threadLight(c, f, mode, false);
   // the light of his eyes, spilling a little past them
   c.save(); c.globalCompositeOperation = 'lighter'; for (const e of f.eyes) { if (e.n < .12) continue; const x = e.p[0], y = Y(e.p[1] - TILT * e.p[2]), r = 5.2 * (o.opening ? 1.4 : 1); c.globalAlpha *= 1; const al = Math.min(1, e.n * 1.5) * .5; c.save(); c.globalAlpha *= al; c.drawImage(glow(K), x - r, y - r, 2 * r, 2 * r); c.restore(); } c.restore();
-  // a weapon the model does not have (the blade coiled or thrown as a chain, another weapon) is the game's own drawing of it
-  if (armed && !(own && rigid)) { if (elven && typeof KaelLook !== 'undefined') bladeBy(c, F, o, mode); else if (o.drawOther) o.drawOther(F); }
-  if (o.afterTorso && !K.scab) o.afterTorso(F);
+  // a weapon the model does not have is the game's own drawing of it
+  if (armed && !mine) { if (elven && typeof KaelLook !== 'undefined') bladeBy(c, F, o, mode); else if (o.drawOther) o.drawOther(F); }
+  if (o.afterTorso && !K.scab && !stow) o.afterTorso(F);
   if (K === ILYAS) KaelLook.seen.set(F, { haf: { x: a.x, y: a.y }, pel: { x: p[PEL].x, y: p[PEL].y }, turned: Math.abs(Math.sin(o.yaw || 0)) > .015 || Math.cos(o.yaw || 0) < 0 });
   T3.ms += (performance.now() - t0 - T3.ms) * .1; T3.n++; return true;
 }
+// ---------- the arc-blade let loose, its light, and blood on any blade ----------
+// the whip's nodes (sk_stancesui.js, the painter's own flat ones), stood in the room: from his hand's depth out to the depth he fights at
+// as it is thrown; hanging, they stay at his side. The first of them leave the hilt where the model holds it.
+function chainOf(gy) { const up = (x, y, z) => [x, gy - y + TILT * z, z], chain = (st, O, X) => { const n = st.pts.length, t = [0, 1, 2].map(i => O[i] + X[i] * 4.5), hot = st.hot || 0, zf = (O[2] + 5) * (1 - hot), a = up(st.pts[0].x, st.pts[0].y, t[2]), d = [t[0] - a[0], t[1] - a[1]]; return st.pts.map((q, i) => { const k = i / (n - 1), z = t[2] + (zf - t[2]) * k, p = up(q.x, q.y, z), w = (1 - k) * (1 - k); p[0] += d[0] * w; p[1] += d[1] * w; return p; }); };
+  chain.wrap = w => ({ p: up(w.x, w.y, 0), d: [w.dx, -w.dy, 0], k: w.k }); return chain; }
+// the thread's light: a soft line behind the loose plates, and the bright point that runs up the blade as it locks
+const LIT = ['rgba(127,243,227,', 'rgba(217,255,250,'];
+function threadLight(c, f, st, back) { const B = f.blade, Q = p => flat(f, p); if (!B.nodes) return; c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = c.lineJoin = 'round';
+  if (back) { if (B.free) { const h = .55 + .45 * (st && st.hot || 0); c.beginPath(); B.nodes.forEach((p, i) => { const q = Q(p); i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); }); for (const [w, a] of [[5, .08], [2.2, .16]]) { c.lineWidth = w; c.strokeStyle = LIT[0] + a * h + ')'; c.stroke(); } } }
+  else if (B.front) { const q = Q(B.front), r = st.mode === 'pulse' ? 8 : 11, g = c.createRadialGradient(q.x, q.y, 0, q.x, q.y, r); g.addColorStop(0, LIT[1] + '.6)'); g.addColorStop(.12, LIT[0] + '.34)'); g.addColorStop(.45, LIT[0] + '.10)'); g.addColorStop(1, LIT[0] + '0)'); c.fillStyle = g; c.fillRect(q.x - r, q.y - r, 2 * r, 2 * r); }
+  c.restore(); }
+// blood: how wet his blade is and what of it is inside someone are the game's drawing's to know (GoreLook, sk_goreui.js). It is asked to
+// draw nothing, so that the wound and the drops off the point are still made; the steel itself is the model's
+const hex3 = s => rgb(s);
+function blood(f, F, K, mode) { const U = f.steel.uniforms; U.wet.value = 0; U.cut.value.set(9, 9); if (typeof GoreLook === 'undefined' || !GoreLook.ok()) return;   /* global GoreLook */
+  GoreLook.weapon(() => {}, F); const pal = GoreLook.PAL[S.gore], io = GoreLook.probe.inside(F), wp = F.wp, [a, b] = K.reach, s = u => (u * wp.len - a) / (b - a);
+  if (pal) { U.bl0.value.set(...hex3(pal.deep)); U.bl1.value.set(...hex3(pal.mid)); U.wet.value = GoreLook.probe.wet(F); U.seed.value = (F.idx + 1) * 2.7; }
+  if (io && (!mode || mode.mode !== 'whip' && mode.mode !== 'lash')) U.cut.value.set(s(io.u0), io.u1 < .985 && pal ? s(io.u1) : 9); }
 // ---------- what follows his blade and his body, taken from the figure as it is drawn ----------
 // a point in the room, where it falls in the painter's own frame
 const flat = (f, p) => ({ x: p[0], y: f.gy - (p[1] - TILT * p[2]), z: p[2] });
@@ -73,8 +92,8 @@ const had3 = F => { const f = FIGS.get(F); return !!f && T3.on && !T3.err && Mat
 const who3 = F => { const f = FIGS.get(F); return on3(f, F, S.t) ? f : null; };
 function effects() {   /* global drawTrail, drawGhost, drawSwirl, sp2BladePts, cleaverDraw, ctx, P, PSX, PSY */
   // the game's own blur and swirl are for the painted man: not drawn for one whose blade is the model's
-  const dt = drawTrail; drawTrail = function (tr) { if (tr && T3.on) { const i = S.trails.indexOf(tr), F = i >= 0 && S.F.find(q => q.idx === i), f = F && who3(F); if (f && f.shown) return; } return dt.apply(this, arguments); };   // eslint-disable-line no-global-assign
-  const ds = drawSwirl; drawSwirl = function (F) { const f = who3(F); if (f && f.shown) return; return ds.apply(this, arguments); };   // eslint-disable-line no-global-assign
+  const dt = drawTrail; drawTrail = function (tr) { if (tr && T3.on) { const i = S.trails.indexOf(tr), F = i >= 0 && S.F.find(q => q.idx === i), f = F && who3(F); if (f && (f.shown || f.coil)) return; } return dt.apply(this, arguments); };   // eslint-disable-line no-global-assign
+  const ds = drawSwirl; drawSwirl = function (F) { const f = who3(F); if (f && (f.shown || f.coil)) return; return ds.apply(this, arguments); };   // eslint-disable-line no-global-assign
   const dg = drawGhost; drawGhost = function (g) { if (T3.on && !T3.err) { const F = S.F.find(q => q.color === g.color && q.weaponKey === g.wk && had3(q)) || S.F.find(q => q.color === g.color && had3(q)); if (F) { past(F, S.t - g.age, g.d, (1 - g.age / g.life) * .34); return; } } return dg.apply(this, arguments); };   // eslint-disable-line no-global-assign
   if (typeof drawElfGhost === 'function') { const de = drawElfGhost; drawElfGhost = function (g) { const F = S.F.find(q => q.body === g.body); if (F && had3(F)) { past(F, S.t - g.age, g.d, (1 - g.age / g.life) * .34); return; } return de.apply(this, arguments); }; }   /* global drawElfGhost */   // eslint-disable-line no-global-assign
   // the lit edge runs along the model's blade

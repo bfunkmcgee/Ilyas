@@ -77,20 +77,7 @@ export function shoe(id, tip = COL.gold) { const S = new Solid(), F = -3, ring =
   S.loft([ring(-4.0, 1.2, 1.6, .1), ring(-3.4, 1.9, 4.6), ring(-1.2, 2.15, 5.6), ring(1.4, 2.1, 4.6), ring(4.4, 2.5, 3.5), ring(7.4, 2.45, 2.7), ring(9.8, 1.8, 1.9), ring(11.6, .7, .9, .15)], COL.cloth, id, 0, p => p[0] > 11 ? tip : p[1] < F + .5 ? '#8a6b34' : null);
   S.path([[-3.9, F + .9, 0], [-3.6, F + 1.6, 0]], .5, .5, tip, id); return S.geo(); }
 
-// ---------- the arc-blade: along x from the hand, its curve toward +y, flat across z ----------
-export function blade() { const S = new Solid(), LEN = 58, g0 = 4.5, N = 9, bow = 5.4, half = s => s < .86 ? 2.5 + .9 * (1 - s / .86) : 2.5 * (1 - (s - .86) / .14) + .02;
-  const at = s => { const a = g0 + s * (LEN - g0); return [a, bow * 4 * s * (1 - s), 0]; }, nr = s => { const d = nrm(sub(at(Math.min(1, s + .01)), at(Math.max(0, s - .01)))); return [-d[1], d[0], 0]; };
-  for (let i = 0; i < N; i++) { const s0 = i / N + (i ? .010 : 0), s1 = (i + 1) / N - (i < N - 1 ? .010 : 0), rs = [], M = i === N - 1 ? 6 : 3;
-    for (let j = 0; j <= M; j++) { const s = lerp(s0, s1, j / M), c = at(s), n = nr(s), h = half(s); rs.push([madd(c, n, h), madd(c, n, h * .35, [0, 0, 1], .75), madd(c, n, -h * .9, [0, 0, 1], .55), madd(c, n, -h * .9, [0, 0, 1], -.55), madd(c, n, h * .35, [0, 0, 1], -.75)]); }
-    S.loft(rs, COL.blade, ids.blade, 0, p => { const s = cl((p[0] - g0) / (LEN - g0), 0, 1), q = dot(sub(p, at(s)), nr(s)) / Math.max(.4, half(s)); return q > .72 ? COL.edge : q < -.6 ? COL.bladeDk : null; });
-    // the thread of light that holds the pieces, and a gilt stud on the back of each
-    if (i) { const s = i / N, c = at(s), n = nr(s), h = half(s); S.path([madd(c, n, h * .8), madd(c, n, -h * .8)], .55, .55, COL.cyan, ids.gem, 1); S.egg(madd(c, n, -h * 1.15), [.95, 0, 0], [0, .95, 0], [0, 0, .95], COL.gold, ids.hilt); } }
-  { const Q = []; for (let k = 0; k <= 16; k++) { const s = .03 + k / 16 * .84; Q.push(madd(at(s), nr(s), -half(s) * .1)); } for (const z of [.8, -.8]) S.path(Q.map(q => [q[0], q[1], z]), .3, .22, COL.cyan, ids.gem, 1, 5); }
-  // grip, guard, ring and the stone that hangs from it
-  S.path([[-8.5, 0, 0], [3.5, 0, 0]], 1.25, 1.35, '#1a1520', ids.hilt); for (const x of [-7.4, -4.6, 3.2]) S.path([[x, 0, 0], [x + .6, 0, 0]], 1.65, 1.65, COL.gold, ids.hilt);
-  S.path([[4.6, 9.2, 0], [3.4, 5.4, 0], [4.2, 1.6, 0], [4.4, -2.4, 0], [6.6, -6.0, 0], [9.4, -7.6, 0]], .5, .55, COL.gold, ids.hilt); S.path([[3.4, 5.4, 0], [4.2, 1.6, 0], [4.4, -2.4, 0]], 1.05, 1.05, COL.gold, ids.hilt);
-  { const Q = []; for (let k = 0; k <= 12; k++) { const a = k / 12 * TAU; Q.push([-10.8 + Math.cos(a) * 1.9, Math.sin(a) * 1.9, 0]); } S.path(Q, .5, .5, COL.gold, ids.hilt); }
-  return S.geo(); }
+// what hangs from the arc-blade's ring (the blade itself: arcblade.js)
 export function gem() { const S = new Solid(); S.path([[0, 0, 0], [0, -6, 0]], .24, .24, COL.gold, ids.hilt); S.egg([0, -8.0, 0], [1.7, 0, 0], [0, 2.1, 0], [0, 0, 1.1], COL.gold, ids.hilt); S.egg([0, -8.0, 0], [1.05, 0, 0], [0, 1.4, 0], [0, 0, 1.4], COL.cyan, ids.gem, 1); S.path([[0, -10.2, 0], [0, -12.6, 0]], .35, .12, COL.gold, ids.hilt); return S.geo(); }
 
 // ---------- the cloth, painted once: gold vines down every edge ----------

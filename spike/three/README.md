@@ -15,6 +15,7 @@ in for `KaelLook.draw` and `CastLook.draw` while it is on. The rules, the ragdol
 | `figure.js` | the body everyone shares: the game's twelve joints set back in the round, a man's build, and his parts put on them |
 | `ilyas.js`, `orrin.js`, `hesk.js`, `odile.js` | who each is: his build, colours, head, clothes, what hangs from his waist, his weapon and its scabbard |
 | `wardrobe.js` | what more than one of them wears: hair in locks, a kerchief, an apron's cloth, a scabbard, a single-edged blade |
+| `arcblade.js` | Ilyas's blade: nine plates on a thread, put where each belongs as it is rolled up, unrolling, locking, locked, or let loose as a whip |
 | `ink.js` | how he is made to look drawn: flat planes of light, the gilt edge and the ink line, found on the picture |
 | `model.js` | the parts any of them can use (head, hands, shoes), and Ilyas's own hair, arc-blade and painted cloth |
 | `head_data.js` | their heads, made with Far Verge's face generator |
@@ -24,14 +25,13 @@ in for `KaelLook.draw` and `CastLook.draw` while it is on. The rules, the ragdol
 
 A new character is a file like `orrin.js` and a line in `game.js` (`CAST3`).
 
-What it covers: Ilyas in the long coat with both arms, and Orrin, Hesk and Odile whole, each with their own blade. The cut's blur and
-the lit edge lie on the blade as it is drawn, and an afterimage is a tinted picture of the figure itself.
+What it covers: Ilyas in the long coat with both arms, his arc-blade in every state (on his belt too: it has no scabbard), and Orrin, Hesk
+and Odile whole, each with their own blade. The cut's blur and the lit edge lie on the blade as it is drawn, and an afterimage is a
+tinted picture of the figure itself. A blade that has cut carries the blood, and what of it is inside a body is not drawn (`blood` in
+`game.js`: how wet it is and where it is in him are GoreLook's, sk_goreui.js).
 
 How it is drawn: one WebGL canvas, made once and never made again for a figure of another size, and of it only the box the game keeps of a
 man's drawing (`MAXW`, `MAXH` in `ink.js`; `T3.fine` in `game.js`).
 
-What is still 2D: another weapon in a hand, the arc-blade coiled or thrown as a chain, the cleaver standing in the block, and the sparks
-off the lit edge (they rise from the ragdoll's blade tip). Coat off, the coat's shield and tears, the lost arm, Act I's clothes and the
-bike go to the painted figure.
-
-What is missing: Ilyas's scabbard, blood on a blade, and a blade sinking into a body.
+What is still 2D: another weapon in a hand, the cleaver standing in the block, and the sparks off the lit edge (they rise from the
+ragdoll's blade tip). Coat off, the coat's shield and tears, the lost arm, Act I's clothes and the bike go to the painted figure.

@@ -4,7 +4,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 
 One line each: the date, the branch, what it is, what is still open.
 
-- 23 Dec, `claude/three-figure`: Ilyas, Orrin, Hesk and Odile as 3D models inked to look drawn, over the 2D places, moved by the game's own ragdoll, so the Kitchen's fight is all 3D (`spike/three/`; its page is "Ilyas in 3D: test", artifact `69f1e307-8de7-48c9-8102-b52aab2da819`). He says it looks and feels much better, and that Orrin looks great. Open: his word on Hesk, Odile, the blade trails and the cleaver, (four of them run smoothly on his phone since V126's lighter scene); then Ilyas's scabbard, blood on blades, coat off, torn coat and lost arm; then the rest of the cast.
+- 23 Dec, `claude/three-figure`: Ilyas, Orrin, Hesk and Odile as 3D models inked to look drawn, over the 2D places, moved by the game's own ragdoll, so the Kitchen's fight is all 3D (`spike/three/`; its page is "Ilyas in 3D: test", artifact `69f1e307-8de7-48c9-8102-b52aab2da819`). He says it looks and feels much better, and that Orrin looks great. The arc-blade is in 3D in all its states (rolled on his belt, unrolling, locking, a sword, a whip) and blades take blood and go into bodies. Open: his word on that; then his coat off, torn coat and lost arm; then the rest of the cast.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
 - 11 Nov, `claude/fine-figures`: the finer figures (hands, boots, faces, plaited braids). Open: his verdict.

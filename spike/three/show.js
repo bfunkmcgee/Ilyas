@@ -1,8 +1,8 @@
 // The test's page: the Kitchen with today's Ilyas and the 3D one side by side, both moved by the one body, going through a stand, a walk
 // there and back, a slow turn on the spot, his guard and a cut; and the Kitchen's own fight, played with either. Not part of the game.
 import { cl, ease, TAU } from './shape.js';
-/* global S, STAGES, stageIx, hero, KaelLook, V11, V11UI, V11FX, wait, goTo, camTo, letter, standEasy, stowBlade, easyBody, easyArm, storyGo, pickTechnique, resolveForced, planAttack, prjX, prjY, cam, camTop, cv, camNarrow */
-const T3 = window.THREED, VW = { view: 'both', scene: null, who: 'Hesk' }, GAP = 128, Z = 112, X0 = 284, X1 = 366;
+/* global readyAction, rollUpAction, S, STAGES, stageIx, hero, KaelLook, V11, V11UI, V11FX, wait, goTo, camTo, letter, standEasy, stowBlade, easyBody, easyArm, storyGo, pickTechnique, resolveForced, planAttack, prjX, prjY, cam, camTop, cv, camNarrow */
+const T3 = window.THREED, VW = { view: 'both', scene: null, who: 'Ilyas' }, GAP = 128, Z = 112, X0 = 284, X1 = 366;
 let HC = null, twin = null, prox = null, act = null;   // the pose the 3D one was last drawn in, and the man who shows it painted
 const spin = { on: false, t0: 0, dur: 1 };
 const spinAt = () => { if (!spin.on) return 0; const u = cl((S.t - spin.t0) / spin.dur, 0, 1); return TAU * (u - Math.sin(TAU * u) * .07); };
@@ -12,20 +12,27 @@ const CAST = { Orrin: { name: 'Orrin', seed: 7201, weapon: 'sword', skill: 3, te
 // (the one shown is S.F's first man for Ilyas; for Orrin it is an enemy, and Ilyas waits out of sight)
 STAGES.push({ key: 'three', num: '', title: '', sub: '', arena: 'restaurant', room: 'kitchen', table: true, next: null, cardDur: 0, spawn: [[X0, Z], [X0 - GAP, Z, 1], [900, 40, 1], [900, 60, 1]],
   get foes() { const w = VW.who; return [CAST[w] || CAST.Orrin, w === 'Hesk' ? CAST.Orrin : CAST.Hesk, w === 'Odile' ? CAST.Orrin : CAST.Odile]; },
-  setup() { const K = hero(), O = S.F[1], A = S.F[2], D = S.F[3], il = VW.who === 'Ilyas'; act = il ? K : O; S.fade = 0; if (il) { stowBlade(K, false); K.coatOff = false; K.scab = null; } else { K.hidden = true; K.station = 900; K.build(); }
+  setup() { VW.lash = 0; const K = hero(), O = S.F[1], A = S.F[2], D = S.F[3], il = VW.who === 'Ilyas'; act = il ? K : O; S.fade = 0; if (il) { stowBlade(K, true); K.stance = 'bound'; K.coatOff = false; K.scab = null; } else { K.hidden = true; K.station = 900; K.build(); }
     standEasy(act); act.facing = 1; act.station = X0; act.lane = act.dep = act.stepDep = Z; act.build(); S.F = il ? [K, A] : [K, O, A]; D.station = X0 + 300;
     twin = A; A.twin = true; A.name = act.name; A.body = act.body; A.scab = null; A.weaponKey = act.weaponKey; prox = Object.create(act); prox._coat = null; prox._turn = null; this.air = D; HC = null; spin.on = false; },
   *intro(st) { letter(0); shot(0); const D = st.air, K = act;
-    const cut = function* (kind) { standEasy(K, false); yield* wait(.9); D.station = K.station + 118; D.lane = D.dep = Z; D.facing = -1; D.build(); const F0 = S.F; S.F = [K, D]; const T = pickTechnique(K, D, kind), res = resolveForced(K, D, kind, false, T, 'miss'), p = planAttack(K, D, kind, res, {}); S.F = F0; K.action = p.att; const t = S.t + p.Tend; while (S.t < t) yield; yield* wait(.7); };
+    const cut = function* (kind, far) { standEasy(K, false); yield* wait(.9); D.station = K.station + (far || 118); D.lane = D.dep = Z; D.facing = -1; D.build(); const F0 = S.F; S.F = [K, D]; const T = pickTechnique(K, D, kind), res = resolveForced(K, D, kind, false, T, 'miss'), p = planAttack(K, D, kind, res, {}); S.F = F0; K.action = p.att; const t = S.t + p.Tend; while (S.t < t) yield; yield* wait(.7); };
     for (;;) {
       say('Standing'); yield* wait(2.0);
       say('Walk'); yield* goTo(K, X1, Z, 78, { direct: true }); yield* wait(.7); yield* goTo(K, X0, Z, 78, { direct: true }); K.facing = 1; yield* wait(1.1);
       say('Full turn'); spin.on = true; spin.t0 = S.t; spin.dur = 4.4; while (S.t < spin.t0 + spin.dur) yield; spin.on = false; yield* wait(.5);
-      say('Guard, then a cut'); yield* cut('slash'); say('A second cut'); yield* cut('overhead');
+      if (K === hero()) {
+        // the blade's own round: off his belt rolled up, unrolled, locked, two cuts; let loose, two lashes; hauled in, rolled up, back on his belt
+        say('The blade unrolls and locks'); standEasy(K, false); K.stow = false; { const ev = [], end = S.t + readyAction(K, S.t, ev); while (S.t < end) { for (const e of ev) if (!e.done && S.t >= e.t) { e.done = true; e.fn(); } yield; } stowBlade(K, false); } yield* wait(.5);
+        say('A sword'); yield* cut('slash'); yield* cut('overhead');
+        say('A whip'); K.stance = 'unbound'; VW.lash = 1; shot(2); yield* wait(1.0); yield* cut('slash', 168); yield* cut('overhead', 168); K.stance = 'bound'; VW.lash = 0; shot(2); yield* wait(.6);
+        say('Rolled up again'); yield* act2(K, rollUpAction(K, S.t)); stowBlade(K, true); standEasy(K, true); yield* wait(1.2);
+      } else { say('Guard, then a cut'); yield* cut('slash'); say('A second cut'); yield* cut('overhead'); }
       say('Walk'); yield* goTo(K, X0, Z, 78, { direct: true }); K.facing = 1; standEasy(K, true); yield* wait(1);
     } } });
+const act2 = function* (K, A) { K.action = A && A.end ? A : K.action; const t = K.action ? K.action.t0 + K.action.end : S.t; while (S.t < t) yield; };
 let word = ''; const say = w => { word = w; };
-const shot = k => { const b = VW.view === 'both', x = (X0 + X1) / 2 - (b ? GAP / 2 : 0) ; S.camCut = { x, w: b ? 640 : 520, wn: b ? 336 : 236, k: k ?? 3, snap: k === 0 || undefined }; };
+const shot = k => { const b = VW.view === 'both', l = VW.lash ? 1 : 0, x = (X0 + X1) / 2 - (b ? GAP / 2 : 0) + l * (b ? 40 : 62); S.camCut = { x, w: b ? 640 : 520, wn: b ? 336 + 130 * l : 236 + 150 * l, k: k ?? 3, snap: k === 0 || undefined }; };
 
 // ---------- the drawing ----------
 { const lo = lookOn; lookOn = function (f) { return !!(f && f.twin && VW.who === 'Ilyas') || lo.apply(this, arguments); }; }   // eslint-disable-line no-global-assign, no-undef
@@ -34,7 +41,7 @@ if (typeof lampHit === 'function') { const lh = lampHit; lampHit = function (L, 
 // what is drawn of the two of them: true when it has been done here. paint: the game's own painter for this man
 const both = (c, F, o, paint) => {
   if (VW.scene !== 'show') return false;
-  if (F.twin) { if (!HC || VW.view === '3d') return true; const dx = -GAP; prox.p = HC.p.map(q => ({ x: q.x + dx, y: q.y, px: q.px + dx, py: q.py })); prox.facing = HC.fa; prox.dep = F.dep; if (act.scarf) prox.scarf = act.scarf.map(q => Object.assign({}, q, { x: q.x + dx, px: (q.px ?? q.x) + dx })); const ph = HC.o.phys, off = q => ({ x: q.x + dx, y: q.y, px: (q.px ?? q.x) + dx, py: q.py ?? q.y }); paint(prox, Object.assign({}, HC.o, { now: o.now }, ph ? { phys: Object.assign({}, ph, { p: ph.p.map(off), cx: ph.cx + dx }) } : {})); return true; }
+  if (F.twin) { if (!HC || VW.view === '3d') return true; const dx = -GAP; prox.p = HC.p.map(q => ({ x: q.x + dx, y: q.y, px: q.px + dx, py: q.py })); prox.facing = HC.fa; prox.dep = F.dep; if (act.scarf) prox.scarf = act.scarf.map(q => Object.assign({}, q, { x: q.x + dx, px: (q.px ?? q.x) + dx })); const ph = HC.o.phys, off = q => ({ x: q.x + dx, y: q.y, px: (q.px ?? q.x) + dx, py: q.py ?? q.y }); paint(prox, Object.assign({}, HC.o, { now: o.now }, HC.o.arcSt && HC.o.arcSt.pts ? { arcSt: Object.assign({}, HC.o.arcSt, { pts: HC.o.arcSt.pts.map(q => ({ x: q.x + dx, y: q.y })) }) } : {}, ph ? { phys: Object.assign({}, ph, { p: ph.p.map(off), cx: ph.cx + dx }) } : {})); return true; }
   if (F !== act) return false;
   const th = spinAt(); if (th) { o.yaw = (o.yaw || 0) - th; o.headYaw = o.yaw; o.spin = null; o.pivot = pivot(th); }
   HC = { p: F.p.map(q => ({ x: q.x, y: q.y, px: q.px ?? q.x, py: q.py ?? q.y })), fa: F.facing, o: Object.assign({}, o) };
@@ -56,7 +63,7 @@ body:not(.t3show) #t3{top:calc(env(safe-area-inset-top,0px) + 134px)}
 body.t3show #storySkip,body.t3show .storySkip{display:none!important}`; document.head.appendChild(css);
 const el = (t, p) => Object.assign(document.createElement(t), p), bar = el('div', { id: 't3' }), B = {}, tag = { today: el('div', { className: 't3n', textContent: 'Today' }), d3: el('div', { className: 't3n', textContent: '3D' }), word: el('div', { className: 't3n', id: 't3w' }) };
 const btn = (k, t, fn) => { const b = B[k] = el('button', { type: 'button', textContent: t }); b.addEventListener('click', fn); bar.appendChild(b); };
-btn('today', 'Today', () => view('today')); btn('both', 'Both', () => view('both')); btn('3d', '3D', () => view('3d')); bar.appendChild(el('hr')); btn('who', 'Hesk', () => { VW.who = WHO[(WHO.indexOf(VW.who) + 1) % WHO.length]; go('show'); }); btn('fight', 'Fight', () => go(VW.scene === 'fight' ? 'show' : 'fight'));
+btn('today', 'Today', () => view('today')); btn('both', 'Both', () => view('both')); btn('3d', '3D', () => view('3d')); bar.appendChild(el('hr')); btn('who', 'Ilyas', () => { VW.who = WHO[(WHO.indexOf(VW.who) + 1) % WHO.length]; go('show'); }); btn('fight', 'Fight', () => go(VW.scene === 'fight' ? 'show' : 'fight'));
 function view(v) { VW.view = v; if (VW.scene === 'fight') T3.on = v !== 'today'; else shot(2.4); paint(); }
 function paint() { const F = VW.scene === 'fight'; B.both.hidden = B.who.hidden = F; B.who.textContent = VW.who + ' \u203a'; B.who.setAttribute('aria-label', 'Showing ' + VW.who + '. Show ' + WHO[(WHO.indexOf(VW.who) + 1) % WHO.length]); for (const k of ['today', 'both', '3d']) B[k].setAttribute('aria-pressed', String(F ? (k === '3d' ? T3.on : k === 'today' && !T3.on) : VW.view === k)); B.fight.textContent = F ? 'Moves' : 'Fight'; document.body.classList.toggle('t3show', !F); }
 function go(s) { VW.scene = s; if (s === 'fight') { twin = null; T3.on = VW.view !== 'today'; storyGo('kitchen'); } else { S.auto = false; storyGo('three'); } paint(); }
