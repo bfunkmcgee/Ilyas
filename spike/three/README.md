@@ -26,6 +26,7 @@ in for `KaelLook.draw` and `CastLook.draw` while it is on. The rules, the ragdol
 | `crew.js` | every ordinary man of the dining room, the kitchen, the street, the lobby and the road (field hands, bikers, police), put together from what the game rolls for him (`crewSpec`, sk_castui.js): five faces, hair, beards, caps, clothes, builds |
 | (women) | `build.fem` in a kit gives a woman's trunk, shoulders and legs (figure.js); `soft`, `lash`, `lips` and `eyeH` on her head a softer lit face, lashes, lips and larger eyes (model.js) |
 | `goblin.js` | the goblins, runt, skulker and brute, from the game's own roll (`BeastLook.specOf`, envx/beasts.js): a body of their own on the game's skeleton (hocked legs, clawed hands and feet), a head carved from a distance field (`carve`), what they wear, and the two halves of one cut in two; the heads are carved as the station's scene opens (`carveAhead`) |
+| `ixet.js` | Ixet, on the goblins' tools: a crocodile's head carved in one piece, a plated barrel of a trunk, one mesh of hooked spines placed each frame from his nape to the end of his tail, his gear, and the tail laid along the game's chain (`F.tail.q`), on him or cut off (`TailBit`, drawn for `BeastLook.tailPiece`) |
 | `armoury.js` | any weapon, gun or scabbard the game can paint, made solid from its own picture; it is what a man holds when his kit has no blade of its own |
 | `game.js` | where the game's drawing of them is replaced, and of what their blades and speed leave behind: the blur of a cut, the lit edge, the afterimages, Orrin's cleaver in his hand |
 | `show.js` | the page: the two side by side in the Kitchen, the Kitchen's fight, the buttons |
@@ -45,6 +46,6 @@ A man whose head is taken loses it in 3D too: it goes where the game's joint goe
 
 What is still 2D: the cleaver standing in the block, and the sparks off the lit edge (they rise from the ragdoll's blade tip). The coat
 as it flies off Ilyas, the dream pictures in the fall, the far view of his arm from the roof, Act I's clothes and the bike are painted. So
-are the road's people (field hands, bikers, police), the goblins and Ixet, weapons lying on the floor, and the cuts on the cast
+are the diners in the restaurant's windows, weapons lying on the floor, and the cuts on the cast
 (`drawMarks`, laid over the figure, not in its cloth). A new man's figure is made the first time he is drawn (some 60 to 130 ms here): one
 who comes in by a door in the middle of a fight will want his made ahead.
