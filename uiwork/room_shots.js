@@ -19,7 +19,7 @@ fs.mkdirSync(OUT,{recursive:true});
         S.arenaKey='restaurant';S.introOn=false;S.cfg.n=2;S.cfg.crew=false;S.cfg.ally.on=false;S.auto=false;S.tableOn=true;S.divOn=true;S.F=[];rosterBuild();restart();step(30);
         const K=S.F[0],V=S.F[1],B=S.F[2];
         const put=(f,x,z,fa)=>{f.station=x;f.lane=f.dep=f.stepDep=z;f.facing=fa;f.dsd={};if(f.team)f.side=Math.sign(x-S.F[0].station)||1;f.build();};
-        // the places: Kael on the left facing right, Vargo in reach, Brask where the scene wants him
+        // the places: Kael on the left facing right, Vargo in reach, Iyla where the scene wants him
         if(sc==='offer'||sc==='hurl'||sc==='roomtab'||sc==='log'){put(K,380,140,1);put(V,380+engageGap(K,V)+4,140,-1);put(B,V.station+86,136,-1);}
         else if(sc==='pane'){const w=S.divs.find(d=>d.mat==='glass');put(K,w.x-w.t/2-30-engageGap(K,V)-4,90,1);put(V,w.x-w.t/2-30,90,-1);put(B,240,150,1);}
         else if(sc==='flip'){const bx=tableBox(),T=S.table;put(K,bx.r+92,T.dep,-1);put(V,bx.l-62,T.dep,1);put(B,640,150,-1);}
@@ -40,7 +40,7 @@ fs.mkdirSync(OUT,{recursive:true});
           // the dice: the move goes in or fails, as asked
           const want=OK,save=S.rng;let first=true;S.rng=()=>{if(first){first=false;return want?.97:.02;}return save();};
           const ms0=roomMoves(K),want0=sc==='ontable'?'flip':sc;const ok=ms0.length?command(0,ms0[0].cmd===want0?'room1':'room2'):false;S.rng=save;frames.push(ok?'cmd ok':'cmd refused');}
-        else if(sc==='bowl'){// Vargo knocked flying into Brask: as a heavy blow would send him
+        else if(sc==='bowl'){// Vargo knocked flying into Iyla: as a heavy blow would send him
           V.motor=.1;V.knockUntil=S.t+1;for(const q of V.p){q.px=q.x-620*DT;q.py=q.y+40*DT;}g.phase='exchange';g.ex={A:K,D:V,t0:S.t,cmd:'slash',perf:{},depth:0,plan:null,dur:1.4};}
         else if(sc==='tip'){V.motor=.1;V.knockUntil=S.t+1;for(const q of V.p){q.px=q.x+560*DT;q.py=q.y+20*DT;}g.phase='exchange';g.ex={A:K,D:V,t0:S.t,cmd:'slash',perf:{},depth:0,plan:null,dur:1.4};}
         window.__step=step;

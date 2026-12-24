@@ -50,7 +50,7 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
   expect('the dining room\'s, kitchen\'s and lobby\'s elves, Kade and Mr. Hallowell are all drawn as the cast',
     rooms.dining.drawn==='Brask,Iyla,Qadir'&&rooms.kitchen.drawn==='Hesk,Odile,Orrin'&&rooms.lobby.drawn==='Doran,Kessa,Sable'&&/Kade/.test(rooms.office.drawn)&&/Hallowell/.test(rooms.office.drawn),
     JSON.stringify(['dining','kitchen','lobby','office'].map(r=>rooms[r].drawn)));
-  const want={Qadir:192,Brask:194,Iyla:180,Orrin:204,Hesk:195,Odile:178,Sable:196,Doran:190,Kessa:182,Kade:208,'Mr. Hallowell':185};
+  const want={Qadir:192,Iyla:194,Brask:180,Orrin:204,Hesk:195,Odile:178,Sable:196,Doran:190,Kessa:182,Kade:208,'Mr. Hallowell':185};
   const got=Object.assign({},rooms.dining.cm,rooms.kitchen.cm,rooms.lobby.cm,rooms.office.cm);
   expect('each elf stands at his or her designed height',Object.keys(want).every(n=>Math.abs(got[n]-want[n])<=1),JSON.stringify(got));
   const ex=rooms.office.exec;
@@ -89,7 +89,7 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
     const [a,b2,c,d]=JSON.parse(save);S.cfg.foes=a;S.cfg.foes2=b2;S.cfg.foes3=c;S.cfg.boss=d;
     out.defaults=[...S.cfg.foes,...S.cfg.foes2,...S.cfg.foes3,S.cfg.boss].map(x=>x.skill).join('');return out;});
   expect('set to Novice, the elves still fight at their floor: Trained, and Veteran for each room\'s leader',
-    ranks.Qadir===3&&ranks.Brask===2&&ranks.Iyla===2&&ranks.Orrin===3&&ranks.Hesk===2&&ranks.Odile===2&&ranks.Sable===3&&ranks.Doran===2&&ranks.Kessa===2&&ranks.Kade===3,JSON.stringify(ranks));
+    ranks.Qadir===3&&ranks.Iyla===2&&ranks.Brask===2&&ranks.Orrin===3&&ranks.Hesk===2&&ranks.Odile===2&&ranks.Sable===3&&ranks.Doran===2&&ranks.Kessa===2&&ranks.Kade===3,JSON.stringify(ranks));
   expect('the crews can still be Novices, and the defaults start the elves where the proposal put them',ranks.crewNovices&&ranks.defaults==='3223223224',JSON.stringify([ranks.crewNovices,ranks.defaults]));
 
   // ---- the bench ----
@@ -100,7 +100,7 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
     return{mins,h0,h1:cm(S.F[1]),seedChanged:S.F[1].seed!==5113,desc:document.querySelector('.fcfg .bdesc')?.textContent||''};});
   const minOf=n=>{const e=bench.mins.find(s=>s.startsWith(n+':'));return e?+e.split(':')[1]:null;};
   expect('the bench\'s skill sliders stop at each elf\'s floor and still start at Novice for Kael',
-    minOf('Ilyas')===1&&minOf('Qadir')===3&&minOf('Brask')===2&&minOf('Iyla')===2&&minOf('Orrin')===3&&minOf('Hesk')===2&&minOf('Sable')===3&&minOf('Kade')===3,bench.mins.join(' '));
+    minOf('Ilyas')===1&&minOf('Qadir')===3&&minOf('Iyla')===2&&minOf('Brask')===2&&minOf('Orrin')===3&&minOf('Hesk')===2&&minOf('Sable')===3&&minOf('Kade')===3,bench.mins.join(' '));
   expect('a new body for a named elf keeps his height',bench.seedChanged&&Math.abs(bench.h1-bench.h0)<=1,JSON.stringify([bench.h0,bench.h1]));
 
   // ---- the help ----
@@ -111,7 +111,7 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
 
   // ---- the open arenas ----
   const outdoors=await ev(()=>{const out={};for(const a of ['street','field','ledge','hill','wall']){fight({arena:a,n:3});reset();step(30);out[a]=Object.keys(DRAWN.cast).sort().join(',');}return out;});
-  expect('outside the restaurant, Qadir, Brask and Iyla are drawn as themselves in every arena',Object.values(outdoors).every(v=>v==='Brask,Iyla,Qadir'),JSON.stringify(outdoors));
+  expect('outside the restaurant, Qadir, Iyla and Brask are drawn as themselves in every arena',Object.values(outdoors).every(v=>v==='Brask,Iyla,Qadir'),JSON.stringify(outdoors));
 
   // ---- the old figures ----
   const classic=await ev(()=>drawAll(()=>{fight({crew:true,ally:true});S.classicLook=true;reset();step(20);const n=DRAWN.n+DRAWN.kael;S.classicLook=false;reset();step(5);return{off:n,on:DRAWN.n};}));

@@ -6,9 +6,9 @@
 // one size). Kael and Amri are not part of this.
 // cm: height; bulk: build; min: the lowest rank they fight at (Mr. Hallowell never fights). Since Nov 9 the heights run from 178 to
 // 208 (they ran to 198): Orrin and Kade stand taller, Doran and Kessa a little shorter, so that a height is something to tell them
-// by. (Brask was tried at 200 and put back: the seeded dining-room fights two suites are built on went another way.) How much of a build shows in the outline, and each one's own shape, are the look's (sk_castui.js: HEFT, shape).
+// by. (Iyla was tried at 200 and put back: the seeded dining-room fights two suites are built on went another way.) How much of a build shows in the outline, and each one's own shape, are the look's (sk_castui.js: HEFT, shape).
 const ELVES={
-  Qadir:{cm:192,bulk:1.26,min:3},Brask:{cm:194,bulk:.95,min:2},Iyla:{cm:180,bulk:.92,min:2},
+  Qadir:{cm:192,bulk:1.26,min:3},Iyla:{cm:194,bulk:.95,min:2},Brask:{cm:180,bulk:.92,min:2},
   Orrin:{cm:204,bulk:1.36,min:3},Hesk:{cm:195,bulk:.86,min:2},Odile:{cm:178,bulk:.88,min:2},
   Sable:{cm:196,bulk:1,min:3},Doran:{cm:190,bulk:1.38,min:2},Kessa:{cm:182,bulk:.92,min:2},
   Kade:{cm:208,bulk:1.18,min:3},'Mr. Hallowell':{cm:185,bulk:1.08,min:1}};
@@ -58,9 +58,9 @@ const STANDS={
   // runs the floor: planted wide, chest out, a fist on his hip
   Qadir:{...STAND_ELF,lean:-.07,feet:[.17,-.17],chin:-.1,off:ON_HIP},
   // keeps his distance: heels together, leaning away, chin high, a hand at his cravat
-  Brask:{...STAND_ELF,lean:-.05,feet:[.03,-.04],chin:-.16,off:[.15,.22]},
+  Iyla:{...STAND_ELF,lean:-.05,feet:[.03,-.04],chin:-.16,off:[.15,.22]},
   // gets inside a guard: knees bent, head low, the free hand already out
-  Iyla:{...STAND_ELF,hip:1,lean:.15,feet:[.16,-.1],chin:.14,off:[.3,.62],sway:.6},
+  Brask:{...STAND_ELF,hip:1,lean:.15,feet:[.16,-.1],chin:.14,off:[.3,.62],sway:.6},
   // the head chef: leaning back behind his own weight, an arm across his chest
   Orrin:{...STAND_ELF,lean:-.1,feet:[.16,-.18],chin:-.04,off:[.22,.36]},
   // cold and exact: at attention, both arms straight down

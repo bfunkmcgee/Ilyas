@@ -1011,11 +1011,11 @@ STAGES.push({key:'vargo',num:'IV',title:'Lamplight Street',sub:'Outside the Lant
   outroSkip(st){}});
 
 // ===== STAGE V: THE DINING ROOM =====
-// In through the wreck of the front door: Brask and Iyla, Qadir's second and his knife, with two of the floor's men.
+// In through the wreck of the front door: Iyla, Qadir's second, and Brask, his knife, with two of the floor's men.
 function diningDoor(){const L=typeof EnvLook!=='undefined'&&EnvLook.S&&EnvLook.S.dining;return L&&L.doorAt?L.doorAt():{x:29,dep:230};}
 STAGES.push({key:'dining',num:'V',title:'The Dining Room',sub:'The Lantern Bistro, midnight',arena:'restaurant',room:'dining',table:true,divs:true,next:'kitchen',
-  foes:[{name:'Brask',seed:7101,weapon:'spear',skill:3,temper:'keeper',hp:60},
-        {name:'Iyla',seed:7133,weapon:'dagger',skill:3,temper:'rusher',hp:54},
+  foes:[{name:'Iyla',seed:7101,weapon:'spear',skill:3,temper:'keeper',hp:60},
+        {name:'Brask',seed:7133,weapon:'dagger',skill:3,temper:'rusher',hp:54},
         {name:'Waiter',human:true,ward:'dining',arms:'dining',seed:7171,weapon:'club',skill:1,temper:'rusher',hp:26}],
   spawn:[[250,104],[600,70,1],[650,130,1],[470,46,1]],
   setup(st){const K=hero(),D=diningDoor();standEasy(K);stowBlade(K);K.zMax=D.dep+8;K.station=D.x;K.lane=K.dep=K.stepDep=D.dep;K.facing=1;K.offstage=true;K.build();

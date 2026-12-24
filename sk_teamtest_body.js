@@ -148,9 +148,9 @@ for(const out of ['hit','block']){
 // ---- enemies choose between Kael and Amri
 {setup(['sword',4],[['axe',2],['spear',2]],['spear',3],[[440,92],[690,80,1],[190,106,-1],[322,142,-1]],{});
  for(const f of foes())retargetFoe(f);rep.push('foe targets: '+foes().map(f=>f.name+'->'+S.F[f.tgt].name).join(', '));
- const B=S.F[2];if(S.F[B.tgt]!==S.F[3])errs.push('Brask should take Amri on his side');
- // Amri holding Brask: Qadir goes to free him
- makeClinch(S.F[3],B,false);resolveStations();retargetFoe(S.F[1]);rep.push('with Amri holding Brask, Qadir -> '+S.F[S.F[1].tgt].name);}
+ const B=S.F[2];if(S.F[B.tgt]!==S.F[3])errs.push('Iyla should take Amri on her side');
+ // Amri holding Iyla: Qadir goes to free her
+ makeClinch(S.F[3],B,false);resolveStations();retargetFoe(S.F[1]);rep.push('with Amri holding Iyla, Qadir -> '+S.F[S.F[1].tgt].name);}
 
 // ---- Amri dies: the fight goes on; Kael dies: it ends
 {setup(['sword',4],[['axe',2]],['spear',3],[[300,92],[420,92,1],[200,140,1]],{});const M=S.F[2];M.hp=1;S.F[1].tgt=2;S.F[1].station=M.station+100;S.F[1].lane=M.lane;settle(40);FORCE=['hit'];act(1,'thrust','kill Amri');run();settle(40);

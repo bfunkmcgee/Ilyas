@@ -153,8 +153,8 @@ def('vargo','axe','Last Orders','a bearded greataxe in blackened steel, its chee
   B.part(pRound(67.2,-1.9,71.6,1.9,.9),M.iron);
   B.rimE=el;B.rimS=pCmd([['M',59.4,-3.2],['Q',58.6,-7.8,54.8,-11.2]]);B.rimCol=hd.e;B.glintAt(50,75,22);
 });
-// Brask: Reservation. A tall winged spear: a long leaf blade in pale steel over two crescent wings, a lavender ribbon, silver wire.
-def('brask','spear','Reservation','a winged spear with a long leaf blade and a lavender ribbon',B=>{
+// Iyla: Reservation. A tall winged spear: a long leaf blade in pale steel over two crescent wings, a lavender ribbon, silver wire.
+def('iyla','spear','Reservation','a winged spear with a long leaf blade and a lavender ribbon',B=>{
   const ac='#b591ff',sv=M.silver;
   B.part(pPoly([[-38,-1.7],[-38,1.7],[-41,1.2],[-43.4,0],[-41,-1.2]]),sv);
   B.turned(-38.4,71,x=>1.52,M.ash,{grain:6});
@@ -170,8 +170,8 @@ def('brask','spear','Reservation','a winged spear with a long leaf blade and a l
   B.line(lineAt(G,.5,.06,.95),'#5f6774',.3,.5);
   B.ribbon(69.6,0,{n:2,len:[14,10],w:1.7,col:ac,shade:'#5c4a8c'});
 });
-// Iyla: Corkscrew. A wavy kris-like dagger, the blade's pattern following its waves, a ring pommel to hook a finger through.
-def('iyla','dagger','Corkscrew','a wavy-bladed dagger with a ring pommel, its grip wrapped in pink silk',B=>{
+// Brask: Corkscrew. A wavy kris-like dagger, the blade's pattern following its waves, a ring pommel to hook a finger through.
+def('brask','dagger','Corkscrew','a wavy-bladed dagger with a ring pommel, its grip wrapped in pink silk',B=>{
   const ac='#ff7eb6',rg=M.rosegold,wv=t=>.95*Math.sin(t*5*Math.PI)*(1-t*.55);
   const G=blade(3.2,27.6,t=>wv(t)+2.05*Math.pow(1-t,.72)+(t<.14?1.5*(1-t/.14):0),t=>wv(t)-1.95*Math.pow(1-t,.72));
   paintBlade(B,G,{...M.steel,l:'#e9d2dc',e:'#fff0f6'},{two:true,k:.26});
@@ -326,7 +326,7 @@ def('broom','spear','Broom',"Tamm's yard broom, its straw worn down on one side"
 
 // ===== an elf's weapon of another kind: elven work in his or her colours =====
 const HOUSE={
-  Qadir:{metal:'dark',fit:'gold',grip:'#4a1813',acc:'#ff6b5b'},Brask:{metal:'bright',fit:'silver',grip:'#2a2040',acc:'#b591ff'},Iyla:{metal:'steel',fit:'rosegold',grip:'#521a35',acc:'#ff7eb6'},
+  Qadir:{metal:'dark',fit:'gold',grip:'#4a1813',acc:'#ff6b5b'},Iyla:{metal:'bright',fit:'silver',grip:'#2a2040',acc:'#b591ff'},Brask:{metal:'steel',fit:'rosegold',grip:'#521a35',acc:'#ff7eb6'},
   Orrin:{metal:'steel',fit:'brass',grip:'#4b2219',acc:'#ff9a3c'},Hesk:{metal:'bright',fit:'silver',grip:'#5b513f',acc:'#62b6ff'},Odile:{metal:'steel',fit:'brass',grip:'#17161a',acc:'#ffe066'},
   Sable:{metal:'bright',fit:'silver',grip:'#7f8590',acc:'#e3e6f2'},Doran:{metal:'dark',fit:'iron',grip:'#1f1b17',acc:'#e0464f'},Kessa:{metal:'black',fit:'silver',grip:'#0c0b0e',acc:'#ff5fc0'},
   Kade:{metal:'black',fit:'black',grip:'#120f15',acc:'#ff4d6d'},'Mr. Hallowell':{metal:'bright',fit:'champagne',grip:'#141216',acc:'#d8cfa8'},
@@ -732,7 +732,7 @@ function arcTassel(c,h,ux,uy,nx,ny,P,o,k){ribbons(c,{ribbons:[{x:-12.5,y:0,n:1,l
 const BUILT={};
 // design ids: 'sig:Qadir' (the elf's own), 'house:Qadir:sword' (elven work of another kind), 'crew:sabre' (the crews'); the hero's
 // are 'sig:Kael' and 'house:Kael:sword' whatever he is called on the screen
-const SIGKEY={Kael:'kaeldagger',Qadir:'vargo',Brask:'brask',Iyla:'iyla',Orrin:'orrin',Hesk:'hesk',Odile:'odile',Sable:'sable',Doran:'varn',Kessa:'kessa',Kade:'kade','Mr. Hallowell':'halloran'};
+const SIGKEY={Kael:'kaeldagger',Qadir:'vargo',Iyla:'iyla',Brask:'brask',Orrin:'orrin',Hesk:'hesk',Odile:'odile',Sable:'sable',Doran:'varn',Kessa:'kessa',Kade:'kade','Mr. Hallowell':'halloran'};
 function spec(id){if(!id)return null;const p=id.split(':');
   if(p[0]==='sig'){const k=SIGKEY[p[1]];return k?D[k]:null;}
   if(p[0]==='crew')return D[p[1]]||null;

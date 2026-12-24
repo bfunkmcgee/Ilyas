@@ -24,7 +24,7 @@ const FLOW={on:!!(typeof window!=='undefined'&&(window.FLOW_TEST||window.FLOW_GA
     ['dock','Compact HUD','Smaller dock and top bar (upright phone)'],['labels','Short enemy labels','The blow and how many moves away'],
     ['build','Motion by build','Heavy men slower and bigger, slight men quicker'],['fine','Finer figures','Hands, boots and faces drawn finer'],
     ['cam','Closer camera','In on the two fighting (upright phone)'],['link','Flow plays through','Chips, and a row to pick the next blow ahead']],
-  rosters:[['Elf and his crew','Qadir, a Veteran with an axe, and his crew as they come'],['Three elves','Qadir, Brask and Iyla'],['Goblin pack','A runt, a skulker and a brute']],
+  rosters:[['Elf and his crew','Qadir, a Veteran with an axe, and his crew as they come'],['Three elves','Qadir, Iyla and Brask'],['Goblin pack','A runt, a skulker and a brute']],
   roster:0,booted:false,stat:{n:0,wait:0,big:0,t:0},panel:null,btn:null};
 function flowIs(k){return FLOW.on&&!!FLOW[k];}
 // a prompt that plays through: the answer to a blow, or a routine opening; only the player's own hero's

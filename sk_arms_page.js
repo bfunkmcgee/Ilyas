@@ -48,15 +48,15 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
   expect('each room\'s elves are drawn with their own weapons, and Mr. Hallowell\'s cane leans on his desk',
     rooms.dining.ids==='sig:Brask,sig:Iyla,sig:Qadir'&&rooms.kitchen.ids==='sig:Hesk,sig:Odile,sig:Orrin'&&rooms.lobby.ids==='sig:Doran,sig:Kessa,sig:Sable'&&rooms.office.ids==='sig:Kade,sig:Mr. Hallowell',
     JSON.stringify(['dining','kitchen','lobby','office'].map(r=>rooms[r].ids)));
-  expect('the elves with swords and daggers wear scabbards to match',rooms.dining.scab==='sig:Iyla'&&rooms.kitchen.scab==='sig:Hesk,sig:Odile,sig:Orrin'&&rooms.lobby.scab==='sig:Kessa,sig:Sable'&&rooms.office.scab==='sig:Kade',
+  expect('the elves with swords and daggers wear scabbards to match',rooms.dining.scab==='sig:Brask'&&rooms.kitchen.scab==='sig:Hesk,sig:Odile,sig:Orrin'&&rooms.lobby.scab==='sig:Kessa,sig:Sable'&&rooms.office.scab==='sig:Kade',
     JSON.stringify(['dining','kitchen','lobby','office'].map(r=>rooms[r].scab)));
   const crews=await ev(()=>{const out={};fight({back:true,deep:true,crew:true});const look=r=>{reset();drawAll(()=>step(20));out[r]=S.F.filter(f=>f.hench).every(f=>DR.ids[f.wdes]>=20&&f.wdes&&f.wdes.startsWith('crew:'))&&S.F.filter(f=>f.hench).length>=2;};
     look('dining');for(const r of ['kitchen','lobby']){clearNow();inRoom(r);look(r);}fight({arena:'street',crew:true});look('street');return out;});
   expect('every crew is drawn with its room\'s weapons, in the restaurant and on the street',Object.values(crews).every(Boolean)&&Object.keys(crews).length===4,JSON.stringify(crews));
 
   // ---- out of the scabbard ----
-  const draw=await ev(()=>drawAll(()=>{fight({n:3,intro:true});reset();step(150);return{cut:{...DR.cut},iyla:DR.ids['sig:Iyla']||0};}));
-  expect('as the fight opens Iyla draws Corkscrew out of its scabbard, the blade showing only as far as its mouth',(draw.cut['sig:Iyla']||0)>=3,JSON.stringify(draw));
+  const draw=await ev(()=>drawAll(()=>{fight({n:3,intro:true});reset();step(150);return{cut:{...DR.cut},brask:DR.ids['sig:Brask']||0};}));
+  expect('as the fight opens Brask draws Corkscrew out of its scabbard, the blade showing only as far as its mouth',(draw.cut['sig:Brask']||0)>=3,JSON.stringify(draw));
 
   // ---- on the floor ----
   const floor=await ev(()=>drawAll(()=>{fight({n:1});const V=S.F[1];const it=dropWeapon(V,1,true);reset();step(30);const lying=DR.ids['sig:Qadir']||0;
@@ -74,7 +74,7 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
   // ---- the bench ----
   const bench=await ev(()=>{S.arenaKey='restaurant';S.backroom=true;S.deep=true;S.cfg.n=3;S.cfg.crew=false;S.F=[];rosterBuild();restart();buildBench();
     const cap=n=>{const d=[...document.querySelectorAll('.fcfg')].find(x=>x.querySelector('b').textContent===n);return d?(d.querySelector('.wsig')||{}).textContent||'':'';};
-    const caps={};for(const n of ['Qadir','Brask','Iyla','Orrin','Hesk','Odile','Sable','Doran','Kessa','Kade'])caps[n]=cap(n);
+    const caps={};for(const n of ['Qadir','Iyla','Brask','Orrin','Hesk','Odile','Sable','Doran','Kessa','Kade'])caps[n]=cap(n);
     const d=[...document.querySelectorAll('.fcfg')].find(x=>x.querySelector('b').textContent==='Qadir');d.querySelector('[data-w="sword"]').click();step(2);const after=cap('Qadir'),des=S.F[1].wdes;
     d.querySelector('[data-w="axe"]').click();step(2);return{caps,after,des,back:S.F[1].wdes,kael:cap('Ilyas')};});
   expect('the Fighters panel names each elf\'s own weapon',bench.caps.Qadir.startsWith('Last Orders')&&bench.caps.Kade.startsWith('Severance')&&Object.values(bench.caps).every(c=>c.length>12)&&bench.kael==='',JSON.stringify(bench.caps));
