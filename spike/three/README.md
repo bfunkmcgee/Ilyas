@@ -22,6 +22,9 @@ in for `KaelLook.draw` and `CastLook.draw` while it is on. The rules, the ragdol
 | `coat.js` | a coat's skirt or an apron, a sheet of cloth on springs |
 | `wear.js` | what has been done to his clothes (cuts, shot, the shoulder giving), kept as a small picture for each piece of cloth, and what is under them: the vest, the bare arms and their ink, the coat's lining |
 | `loose.js` | his arm once it is off him |
+| `sable.js`, `elves.js` | the rest of the named cast: Sable; Qadir, Brask, Iyla, Doran, Kessa, Kade, Hallowell, the man in white, Amri |
+| `crew.js` | every ordinary man of the dining room, the kitchen, the street and the lobby, put together from what the game rolls for him (`crewSpec`, sk_castui.js): five faces, hair, beards, caps, clothes, builds |
+| `armoury.js` | any weapon, gun or scabbard the game can paint, made solid from its own picture; it is what a man holds when his kit has no blade of its own |
 | `game.js` | where the game's drawing of them is replaced, and of what their blades and speed leave behind: the blur of a cut, the lit edge, the afterimages, Orrin's cleaver in his hand |
 | `show.js` | the page: the two side by side in the Kitchen, the Kitchen's fight, the buttons |
 
@@ -36,6 +39,10 @@ tinted picture of the figure itself. A blade that has cut carries the blood, and
 How it is drawn: one WebGL canvas, made once and never made again for a figure of another size, and of it only the box the game keeps of a
 man's drawing (`MAXW`, `MAXH` in `ink.js`; `T3.fine` in `game.js`).
 
-What is still 2D: another weapon in a hand, the cleaver standing in the block, and the sparks off the lit edge (they rise from the
-ragdoll's blade tip). The coat as it flies off him, the
-dream pictures in the fall, the far view of his arm from the roof, Act I's clothes and the bike are painted.
+A man whose head is taken loses it in 3D too: it goes where the game's joint goes, and his neck is left short.
+
+What is still 2D: the cleaver standing in the block, and the sparks off the lit edge (they rise from the ragdoll's blade tip). The coat
+as it flies off Ilyas, the dream pictures in the fall, the far view of his arm from the roof, Act I's clothes and the bike are painted. So
+are the road's people (field hands, bikers, police), the goblins and Ixet, weapons lying on the floor, and the cuts on the cast
+(`drawMarks`, laid over the figure, not in its cloth). A new man's figure is made the first time he is drawn (some 60 to 130 ms here): one
+who comes in by a door in the middle of a fight will want his made ahead.

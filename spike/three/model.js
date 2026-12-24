@@ -27,7 +27,7 @@ export function head(o) {
   const hairy = o.hairline || ((x, y, z) => Math.min(y - (6.6 + .7 * Math.exp(-z * z / 5) - Math.max(0, 5.4 - x) * 1.5), y + 4.6 - Math.max(0, x + 2) * 1.5));
   { const Q = P.slice(), J = []; for (let i = 0; i < Q.length; i++) Q[i] = P[i] + N[i] * .5; for (let t = 0; t < I.length; t += 3) if ([0, 1, 2].some(k => hairy(P[I[t + k] * 3], P[I[t + k] * 3 + 1], P[I[t + k] * 3 + 2]) > 0)) J.push(I[t], I[t + 1], I[t + 2]); const c0 = S.c.length / 3; S.add(Q, N, J, o.scalp, ids.scalp); for (let i = 0; i < P.length / 3; i++) S.u[(c0 + i) * 2 + 1] = hairy(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); }
   // the ears: the elf's own, drawn out long and laid back, two gold bands round each
-  const eP = conv(un(EAR.p, Int16Array)), eN = conv(un(EAR.n, Int8Array), true), eI = un(EAR.i, Uint16Array);
+  const Er = o.man ? HD.EAR_MAN : EAR, eP = conv(un(Er.p, Int16Array)), eN = conv(un(Er.n, Int8Array), true), eI = un(Er.i, Uint16Array);
   for (const s of [1, -1]) { const root = [-1.2, -.3, -5.6], Q = new Float32Array(eP.length), M = new Float32Array(eN.length), J = Array.from(eI), T = [];
     for (let i = 0; i < eP.length; i += 3) { let v = sub([eP[i], eP[i + 1], eP[i + 2]], root), n = [eN[i], eN[i + 1], eN[i + 2]]; const ax = nrm([-.62, .66, -.42]), t = dot(v, ax); v = madd(v, ax, Math.max(0, t) * o.ear[0], [-1, .15, -.62], Math.max(0, t) * o.ear[1]); T.push(t);
       const p = add(root, v); Q[i] = p[0]; Q[i + 1] = p[1]; Q[i + 2] = p[2] * (s > 0 ? -1 : 1); M[i] = n[0]; M[i + 1] = n[1]; M[i + 2] = n[2] * (s > 0 ? -1 : 1); }
@@ -36,7 +36,7 @@ export function head(o) {
     if (o.bands) S.egg([-.6, -3.6, 6.35 * s], [.75, 0, 0], [0, .75, 0], [0, 0, .5], COL.cyan, ids.gem, 1); }
   // his eyes, lit from inside, and the brows over them
   for (const s of [1, -1]) { const c = [5.62, 1.05, 2.68 * s], out = nrm([.93, .02, .36 * s]), up = nrm([-.05, 1, .20 * s]), al = nrm(cross(up, out));
-    S.egg(madd(c, out, .02), mul(al, 1.42 * (o.eyeK || 1)), mul(up, .56 * (o.eyeK || 1) ** 2), mul(out, .55 * (o.eyeK || 1)), o.eye, ids.eye, 1, 8, 14);
+    S.egg(madd(c, out, .02), mul(al, 1.42 * (o.eyeK || 1)), mul(up, .56 * (o.eyeK || 1) ** 2), mul(out, .55 * (o.eyeK || 1)), o.eye, ids.eye, o.man ? 0 : 1, 8, 14); if (o.man) S.egg(madd(c, out, .26, al, -.05 * s), mul(al, .5), mul(up, .5), mul(out, .3), '#15100d', ids.eye, 0, 6, 10);
     const bx = o.brow[3] || 0, B = [[7.85 + bx, 2.35 + bx * .6, .7 * s], [7.65 + bx, 3.15, 2.0 * s], [6.75 + bx * .8, 3.65, 3.5 * s], [5.0, 3.1, 4.9 * s]]; S.path(B, o.brow[0], o.brow[1], o.brow[2], ids.brow); }
   if (o.more) o.more(S, P, N, I);
   return S.geo();
