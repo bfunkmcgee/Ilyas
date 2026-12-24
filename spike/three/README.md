@@ -23,7 +23,7 @@ in for `KaelLook.draw` and `CastLook.draw` while it is on. The rules, the ragdol
 | `wear.js` | what has been done to his clothes (cuts, shot, the shoulder giving), kept as a small picture for each piece of cloth, and what is under them: the vest, the bare arms and their ink, the coat's lining |
 | `loose.js` | his arm once it is off him |
 | `sable.js`, `elves.js` | the rest of the named cast: Sable; Qadir, Brask, Iyla, Doran, Kessa, Kade, Hallowell, the man in white, Amri |
-| `crew.js` | every ordinary man of the dining room, the kitchen, the street and the lobby, put together from what the game rolls for him (`crewSpec`, sk_castui.js): five faces, hair, beards, caps, clothes, builds |
+| `crew.js` | every ordinary man of the dining room, the kitchen, the street, the lobby and the road (field hands, bikers, police), put together from what the game rolls for him (`crewSpec`, sk_castui.js): five faces, hair, beards, caps, clothes, builds |
 | (women) | `build.fem` in a kit gives a woman's trunk, shoulders and legs (figure.js); `soft`, `lash`, `lips` and `eyeH` on her head a softer lit face, lashes, lips and larger eyes (model.js) |
 | `armoury.js` | any weapon, gun or scabbard the game can paint, made solid from its own picture; it is what a man holds when his kit has no blade of its own |
 | `game.js` | where the game's drawing of them is replaced, and of what their blades and speed leave behind: the blur of a cut, the lit edge, the afterimages, Orrin's cleaver in his hand |
