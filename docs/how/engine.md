@@ -119,3 +119,21 @@ prompt, but the drawn movement keeps its own time by `S.t` and was not looked at
 of the game (.05 elsewhere), so the road keeps its pace down to eleven frames a second. A new list of things that move with the road
 goes in `twMark`. And the layers no longer look for lamps in the picture of a moving road (`seeFast`, spike/layers/layers.js).
 No phone's frame time has been read.
+
+**The finish in one filter (V126).** Asked for: the Kitchen's fight was slow on his phone, and he thought it was how the scene is drawn.
+It was. Timed pass by pass in the page's own view (each draw waited for, on this machine's software GL, so only the proportions mean
+anything), the bloom, grade and vignette over the picture (host.js) were about 440 of 750 ms a frame: thirteen passes over the whole
+screen, eight of them the bloom's blur (350 ms). `oneFinish` takes the bloom's light at a quarter the size, blurs it there once each way
+to the same spread (`LOOK.spread`: the variance of the eight passes, in canvas pixels), and lays it on in one pass with the grade and
+the vignette: about 45 ms. It is not to the pixel: see the README's `?oldfx`, which shows the old filters on the same page, and which
+the page also falls back to where the one filter cannot be made (`PHOST.fxErr`). And the look for a place's lamps (`seeLamps`,
+layers.js) drew the whole plate into a canvas the CPU holds every fourth frame, which reads all of it back from the GPU and holds the
+frame up while it does: it is made small on the GPU first now, and once the lamps are found and the camera rests it is done every
+thirty-second frame. The look review does not see either (it shoots test_page.html, which has no Phaser view): what was compared is
+the published page with itself, the old filters against the new on the same frozen frame. He played it on his phone with four 3D
+figures on the test page: smooth, where it had stuttered.
+Checked at its publishing (Dec 23): on the published page, the old filters against the new on the same frame, at the look review's 91
+moments on an upright phone and six of them sideways: .34 of 255 apart on average at the most (the street before Vargo), no pixel
+over 27. The lamps at the old pace against the new, over 62 frames in six places: .25 at the most (the deep station). `test.py full`
+here, all 39 suites and the timing checks passing (lookpage with them; GitHub's run of the candidate failing there alone, on the
+fall, as since V116). Not measured: a frame's time on a phone.

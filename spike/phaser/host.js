@@ -77,11 +77,42 @@
   state.game = game;
 
   // ---------- the effects: what a GPU renderer adds that the 2D canvas cannot afford on a phone ----------
+  // One filter for all of it. As Phaser's own filters it was thirteen passes over the whole screen, eight of them the bloom's blur,
+  // and nearly half of what a frame asked of the GPU. A glow has no fine detail: its light is taken at a quarter the size, blurred
+  // there once each way as wide as before, and laid on in the same pass as the grade and the dark corners.
+  const LOOK = { lo: .62, hi: .95, amount: .55, spread: 84, contrast: .12, colour: -.12, vr: 1.2, vk: .5 };   // (spread: the blur's variance, in canvas pixels squared)
+  const HEAD = '#pragma phaserTemplate(shaderName)\nprecision mediump float;\nuniform sampler2D uMainSampler;\nvarying vec2 outTexCoord;\n#pragma phaserTemplate(fragmentHeader)\n';
+  const DOWN = HEAD + `uniform vec2 px;uniform vec2 edge;
+void main(){vec4 s=vec4(0.);for(int j=0;j<4;j++)for(int i=0;i<4;i++){vec4 c=texture2D(uMainSampler,outTexCoord+(vec2(float(i),float(j))-1.5)*px);s+=clamp((c-edge.x)/(edge.y-edge.x),0.,1.);}gl_FragColor=s/16.;}`;
+  const FINISH = HEAD + `uniform sampler2D uGlow;uniform float amount;uniform float uColorMatrix[20];uniform vec2 vg;
+void main(){vec4 c=clamp(texture2D(uMainSampler,outTexCoord)+texture2D(uGlow,outTexCoord)*amount,0.,1.);if(c.a>0.)c.rgb/=c.a;
+ vec3 r=vec3(dot(vec4(uColorMatrix[0],uColorMatrix[1],uColorMatrix[2],uColorMatrix[3]),c)+uColorMatrix[4],dot(vec4(uColorMatrix[5],uColorMatrix[6],uColorMatrix[7],uColorMatrix[8]),c)+uColorMatrix[9],dot(vec4(uColorMatrix[10],uColorMatrix[11],uColorMatrix[12],uColorMatrix[13]),c)+uColorMatrix[14]);
+ float d=length(outTexCoord-.5),v=d<=vg.x?sin(d/vg.x*3.14*vg.y):1.;gl_FragColor=vec4(clamp(r*c.a,0.,1.)*(1.-v),mix(c.a,1.,v));}`;
+  function oneFinish(cam) {
+    const RN = game.renderer.renderNodes, Base = Phaser.Renderer.WebGL.RenderNodes.BaseFilterShader, none = new Phaser.Geom.Rectangle();
+    if (!RN.hasNode('LookFinish')) {
+      class Down extends Base { constructor(m) { super('LookDown', m, null, DOWN); }
+        setupUniforms(c) { this.programManager.setUniform('px', [1 / c.w, 1 / c.h]); this.programManager.setUniform('edge', [LOOK.lo, LOOK.hi]); } }
+      class Finish extends Base { constructor(m) { super('LookFinish', m, null, FINISH); }
+        setupTextures(c, t) { t[1] = c.glow; }
+        setupUniforms(c) { const P = this.programManager; P.setUniform('uGlow', 1); P.setUniform('amount', LOOK.amount); P.setUniform('uColorMatrix[0]', c.colour.getData()); P.setUniform('vg', [LOOK.vr, LOOK.vk]); }
+        run(c, input, output, padding) {
+          const M = this.manager, w = Math.ceil(input.width / 4), h = Math.ceil(input.height / 4), k = input.width / w, o = Math.sqrt(LOOK.spread * .953 / 2.68) / k, blur = M.getNode('FilterBlurMed'), white = [1, 1, 1];
+          input.lock(this);
+          let g = M.getNode('LookDown').run({ w: input.width, h: input.height }, input, M.renderer.drawingContextPool.get(w, h), none);
+          g = blur.run({ strength: 1, color: white, x: o, y: 0 }, g, null, none); g = blur.run({ strength: 1, color: white, x: 0, y: o }, g, null, none);
+          input.unlock(this); c.glow = g.texture; const r = super.run(c, input, output, padding || none); g.release(); return r; } }
+      RN.addNodeConstructor('LookDown', Down); RN.addNodeConstructor('LookFinish', Finish);
+    }
+    const c = new Phaser.Filters.Controller(cam, 'LookFinish'); c.colour = new Phaser.Display.ColorMatrix(); c.colour.contrast(LOOK.contrast, true); c.colour.saturate(LOOK.colour, true);
+    cam.filters.internal.add(c); return c;
+  }
   function effects(on) {
     const cam = game && game.scene.getScene('host') && game.scene.getScene('host').cameras.main;
     if (!cam) { return; }
     if (on && !fx) {
       const list = cam.filters.internal;
+      if (!q.has('oldfx')) { try { fx = [oneFinish(cam)]; return; } catch (e) { list.clear(); state.fxErr = String(e && e.message || e); } }   // (?oldfx, or a device it fails on: the filters it stands for)
       // bloom: the bright parts (lamps, gilt, the blade's arc) blurred and laid back over the picture
       const pf = list.addParallelFilters();
       pf.top.addThreshold(.62, .95);

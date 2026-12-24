@@ -69,7 +69,7 @@
   beyond it goes soft to `cap` .5 of the full softness, so the tower's H is still read); dust is the yard's and, as a foot's puff,
   the road's at sundown and the field's (`AIRS`: the game's light module, sk_lightui.js `SC`, has its own motes, mist, rain and
   fireflies everywhere else); and a place that lists no lamps has them read off its own picture (`seeLamps`: the plate at a
-  sixteenth the size every fourth frame, its small bright spots, four at most, kept by their place in the world and eased in over
+  sixteenth the size every fourth frame, once they are found and the camera rests every thirty-second since V126, its small bright spots, four at most, kept by their place in the world and eased in over
   half a second, each at a fifth of a lamp's strength on the stage alone; none where an eighth of the picture is light, a day or a
   sunset). The far walls slide, the ground takes the lamps and the things go soft by their depth in the yard only: a place gets
   those by its painter being opened as the yard's is. Known: a lamp's glow among the figures is a little dimmer in layers (the

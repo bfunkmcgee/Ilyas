@@ -21,7 +21,7 @@ That writes `spike/phaser/out/phaser-spike.html` (and `out/index.html`, wrapped 
 |---|---|
 | Direct | the game's own canvas, as published; Phaser asleep |
 | Phaser | Phaser, showing the game's canvas as a texture |
-| Phaser + effects | the same, with Phaser's filters over it: bloom on the bright parts, a grade, a light vignette |
+| Phaser + effects | the same, with one filter over it (`oneFinish`, host.js, since V126): bloom on the bright parts, a grade, a light vignette. `?oldfx` shows Phaser's own filters, which it stands for |
 
 The meter shows the time between frames (average, worst, share over 20 ms) and, in the Phaser modes, the main-thread time
 Phaser's own frame takes.
