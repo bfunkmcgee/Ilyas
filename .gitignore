@@ -5,6 +5,7 @@
 /test_page.html
 /build_map.json
 /build_modules.json
+/spike/three/out/
 
 # Test and lint output
 /test_out/

@@ -11,7 +11,7 @@
 
 The page is one classic <script>: every file shares one global scope, so the order below is the order things are defined and run.
 """
-import os, sys, json
+import os, sys, json, subprocess
 
 # ---------- the modules ----------
 # the rules, the physics and the systems of the game (no DOM: the node checks load these through sk_src.js)
@@ -107,6 +107,23 @@ LOOK_PARTS = ('skin_kit.js', 'skin_art_body.js', 'skin_art_head.js', 'skin_art_p
 # Options panel and the easing for a slow device (spike/layers/options.js). The yard's painter is open for the layers in its own
 # source (envx/env_yard.js, "THE LAYERS"; one line of sk_lightui.js): without the page's globalThis.__lyp it paints as before.
 MOVE_PARTS = (('spike', 'motion', 'motion.js'), ('spike', 'layers', 'layers.js'), ('spike', 'layers', 'options.js'))
+# Since V128 the people of the prologue are 3D models inked to look drawn (spike/three): one more part, three.js with them, bundled by
+# esbuild from that folder's files into spike/three/out/three.js (build_three below: made again when one of them is newer). It comes
+# after the skins and the movement, so it has the last word on who is drawn how, and before options.js, which has its row.
+# Not in test_page.html: the browser checks draw the painted figures, and the 3D has its own (sk_three_page.js, on the published page).
+THREE_OUT = os.path.join('spike', 'three', 'out', 'three.js')
+# (not in the game: the test page's own part, build_three.py)
+THREE_NOT = ('show.js', 'show_main.js')
+def build_three(force=False):
+    here = path('spike', 'three'); out = path(THREE_OUT)
+    srcs = [os.path.join(here, f) for f in sorted(os.listdir(here)) if f.endswith('.js') and f not in THREE_NOT] + [path('package-lock.json')]
+    if not force and os.path.exists(out) and max(os.path.getmtime(p) for p in srcs) <= os.path.getmtime(out): return False
+    tool = path('node_modules', '.bin', 'esbuild')
+    if not os.path.exists(tool) or not os.path.exists(path('node_modules', 'three')): sys.exit('three.js and esbuild are not here: run npm install once in this clone')
+    subprocess.check_call([tool, 'main.js', '--bundle', '--minify', '--format=iife', '--legal-comments=eof', '--define:Math.random=threeDice', '--inject:dice.js',
+                           '--outfile=out/three.js', '--log-level=error'], cwd=here)
+    if 'Math.random' in open(out, encoding='utf-8').read(): sys.exit('the 3D bundle throws Math.random: its dice are its own (spike/three/dice.js)')
+    return True
 # Since V122 the page's scripts stand in it as text, and a loader ahead of them runs them (boot/loader.js): the browser has the
 # page's loading card painted (boot/card.html) before the first of them runs, where it used to show nothing until they had (about
 # five seconds with the CPU a quarter this machine's speed). A script element of a type the browser does not know is not run; its text is
@@ -121,8 +138,10 @@ def game_page(html):
     j = html.rfind('</script>')
     game = html[i + len('<script>'):j]
     if not game.startswith('\n') or html[j:] != '</script>\n': sys.exit('the page does not end in its script as game_page expects')
-    names = ['phaser'] + [n[:-3] for n in LOOK_PARTS] + [n[-1][:-3] for n in MOVE_PARTS]
-    extra = [read(os.path.join('vendor', 'phaser.min.js'))] + [read(os.path.join('spike', 'phaser', n)) for n in LOOK_PARTS] + [read(os.path.join(*n)) for n in MOVE_PARTS]
+    build_three()
+    MOVE = MOVE_PARTS[:-1] + (('spike', 'three', 'out', 'three.js'),) + MOVE_PARTS[-1:]
+    names = ['phaser'] + [n[:-3] for n in LOOK_PARTS] + [n[-1][:-3] for n in MOVE]
+    extra = [read(os.path.join('vendor', 'phaser.min.js'))] + [read(os.path.join('spike', 'phaser', n)) for n in LOOK_PARTS] + [read(os.path.join(*n)) for n in MOVE]
     loader = read(os.path.join('boot', 'loader.js'))
     for s in extra + [game, loader]:
         if '</script' in s: sys.exit('a script for the published page holds a closing script tag')

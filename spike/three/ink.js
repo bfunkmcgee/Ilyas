@@ -1,0 +1,83 @@
+// How the model is made to look drawn. First every part is drawn plain, into two pictures: its colours, and which way each point faces
+// with which part it is. Then one pass over those pictures inks him the way Noir Gilt is painted: flat planes of light with hard edges,
+// a gilt line of one width down every edge that meets the light, dark ink where one part passes behind another, and the far side of him
+// in violet. The lines are found on the picture, not the model, so they are the same width at every angle.
+import * as THREE from 'three';
+export const ids = { torso: 1, skirt: 2, lining: 3, armR: 4, armL: 5, cuffR: 6, cuffL: 7, handR: 8, handL: 9, legR: 10, legL: 11, shoeR: 12, shoeL: 13, face: 14, earR: 15, earL: 16, eye: 17, collar: 18, neck: 19, brow: 20, blade: 21, hilt: 22, gem: 23, scalp: 24, hair: 25 };   // (hair takes the numbers from 25 up)
+const VS = `precision highp float;precision highp int;
+in vec3 position,normal,color;in vec2 uv,idem;uniform mat4 modelViewMatrix,projectionMatrix;uniform mat3 normalMatrix;
+out vec3 vN,vC;out vec2 vU;flat out vec2 vI;out float vZ;
+void main(){vN=normalMatrix*normal;vC=color;vU=uv;vI=idem;vec4 p=modelViewMatrix*vec4(position,1.);vZ=p.z;gl_Position=projectionMatrix*p;}`;
+const FS = `precision highp float;precision highp int;
+in vec3 vN,vC;in vec2 vU;flat in vec2 vI;in float vZ;uniform sampler2D map;uniform float useMap,backId,zAt,bare,wet,seed;uniform vec2 cut;uniform vec3 backCol,bareCol,bl0,bl1,under,dull;uniform vec4 card;uniform sampler2D dmg;uniform float useDmg,thru,skin,ink,drain,eyeDr;
+layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
+void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y;
+ if(card.x>0.){vec4 t=texture(map,vU*card.xz+card.yw);if(t.a<.5)discard;c=t.rgb;}   // (a weapon wearing its own picture)
+ else if(useMap>.5)c=texture(map,vU).rgb;
+ if(bare>.01&&vU.y>bare){c=bareCol;id=19.;}
+ float sk=skin>.5&&id!=19.?1.:0.;
+ // ink in the skin, and the crystals in a vest: light, until it is burned out of him (drain): an ember, then a scar
+ if(ink>.5){bool cy=c.g>c.r*1.3&&c.g>.25,go=sk>.5&&c.r>.45&&c.r>c.b*1.4;if(cy||go){vec3 q=mix(c,vec3(1.,.55,.25),sin(3.1416*drain)*.8);c=mix(q,dull,smoothstep(.4,.95,drain));if(cy&&drain<.6)em=1.;}}
+ if(id==17.&&eyeDr>0.){c=mix(c,vec3(.231,.263,.286),eyeDr);if(eyeDr>.6)em=0.;}
+ // what has been done to the cloth: burns, holes (right through it, or to what is under), torn edges, the wound inside
+ if(useDmg>.5){vec3 w=texture(dmg,vU).rgb;c=mix(c,vec3(.022,.014,.010),w.g*.9);if(w.g>.5)em=0.;
+  if(w.r>.7){em=0.;if(w.b>.5)c=mix(bl0,bl1,clamp(w.b*2.-1.05,0.,.85));else if(thru>.5&&w.b<.2)discard;else{c=under;}}else if(w.r>.26){c=mix(c,vec3(.86,.68,.40),.78);em=0.;}}
+ if(id>14.5&&id<16.5&&(vU.x>3.5&&vU.x<4.5||vU.x>5.2&&vU.x<6.0))c=vec3(.863,.682,.329);
+ if(id>23.5&&id<24.5&&vU.y<0.)discard;
+ // steel (its u runs from the guard to the point): not drawn where it is inside someone, red past where it has come out of him, and wet in
+ // patches for a while after a cut, most at the point and along the edge
+ if(id>20.5&&id<23.5&&vU.x>.001){float s=vU.x;if(s>cut.x&&s<cut.y)discard;
+  if(id<21.5){float w=0.;if(s>=cut.y)w=.92;else if(wet>.02){float r=sin(s*31.+seed)+.7*sin(s*67.+seed*2.3+vU.y*2.)+.5*sin(s*13.+seed*.7);w=max(smoothstep(.15,.4,r+s*.9-.55+vU.y*.35),smoothstep(.80,.84,s+.04*sin(vU.y*7.+seed)))*smoothstep(.16,.3,s)*smoothstep(0.,.35,wet)*(.55+.4*wet);}
+   c=mix(c,mix(bl0,bl1,smoothstep(.2,.8,.5+.5*sin(s*44.+vU.y*3.+seed))*.8),w);}}
+ if(!gl_FrontFacing){n=-n;if(backId>.5){id=backId;c=backCol;}}
+ o0=vec4(c,em>.5?.55:sk>.5?.82:1.);o1=vec4(n.xy*.5+.5,id/63.,clamp((vZ-zAt)/150.+.5,0.,1.));}`;
+export function mat(o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { map: { value: o.map || null }, useMap: { value: o.map ? 1 : 0 }, backId: { value: o.back || 0 }, backCol: { value: new THREE.Vector3(...(o.backCol || [0, 0, 0])) }, zAt: { value: 0 }, bare: { value: o.bare || 0 }, wet: { value: 0 }, seed: { value: 0 }, cut: { value: new THREE.Vector2(9, 9) }, bl0: { value: new THREE.Vector3(.36, .035, .086) }, bl1: { value: new THREE.Vector3(.65, .075, .17) }, bareCol: { value: new THREE.Vector3(...(o.bareCol || [0, 0, 0])) }, card: { value: new THREE.Vector4(0, 0, 0, 0) }, dmg: { value: o.dmg || null }, useDmg: { value: 0 }, thru: { value: o.thru || 0 }, under: { value: new THREE.Vector3(...(o.under || [.012, .010, .016])) }, skin: { value: 0 }, ink: { value: 0 }, drain: { value: 0 }, eyeDr: { value: 0 }, dull: { value: new THREE.Vector3(.373, .298, .337) } } }); }
+const PV = `precision highp float;in vec3 position;out vec2 u;uniform vec2 part;void main(){u=(position.xy*.5+.5)*part;gl_Position=vec4(position.xy,0.,1.);}`;
+const PF = `precision highp float;in vec2 u;out vec4 o;uniform sampler2D A,B;uniform vec2 px;uniform float unit,rimK,inkOn,sleeve;uniform vec3 key;uniform vec2 dir;uniform vec3 L;
+const vec3 VIOLET=vec3(.170,.128,.262);
+float idAt(vec2 q){return texture(A,q).a<.1?0.:floor(texture(B,q).z*63.+.5);}
+bool hairId(float i){return i>23.5;}
+// how much nearer one part must be than the next for an edge between them: a sleeve grows out of the shoulder without one
+float gapOf(float i,float j){bool a=i>3.5&&i<5.5,b=j>3.5&&j<5.5;return (a&&j==1.||b&&i==1.)&&sleeve>.5?.036:.010;}
+void main(){vec4 a=texture(A,u),b=texture(B,u);float id=a.a<.1?0.:floor(b.z*63.+.5);
+ if(id<.5){o=vec4(0.);return;}
+ vec3 c=a.rgb;bool em=a.a<.7;vec2 nx=b.xy*2.-1.;vec3 n=vec3(nx,sqrt(max(0.,1.-dot(nx,nx))));float lum=dot(c,vec3(.3,.6,.1));
+ float d=dot(n,L);bool hair=hairId(id),skin=id>13.5&&id<16.5||id==19.||a.a>.7&&a.a<.9,gold=c.r>.5&&c.r>c.b*1.5&&!hair&&!em;
+ if(em){o=vec4(c,1.);return;}
+ // the planes of light: a dark cloth takes the key's colour in one flat plane and a narrow brighter one; hair and gold have a shade
+ if(hair){float s=smoothstep(.16,.20,d),h=smoothstep(.80,.83,d);c=mix(c*(lum>.6&&c.b>=c.r*.88?vec3(.64,.67,.75):vec3(.70,.64,.50)),c,s);c=mix(c,min(c*1.12+.012,vec3(1.)),h*.8);}
+ else if(gold){c*=mix(.62,1.,smoothstep(.05,.12,d));c=mix(c,min(c*1.2+.05,vec3(1.)),smoothstep(.86,.9,d)*.6);}
+ else if(skin){float s=smoothstep(.10,.14,d),h=smoothstep(.70,.74,d);c=mix(c*.40,c,s);c=mix(c,c*1.3+key*.03,h);}
+ else {float s=smoothstep(.40,.44,d),h=smoothstep(.78,.81,d);c+=key*(.052*s+.06*h)*rimK*(lum>.25?.6:1.);c*=mix(.72,1.,smoothstep(-.25,-.2,d));}
+ // the far side of him
+ float far=smoothstep(.485,.43,b.w);if(!hair&&!gold&&!skin&&id!=3.)c=mix(c,VIOLET,far*(id>20.5&&id<23.5?.26:lum>.35?.40:.62));
+ // where the light's edge falls: look a line's width toward the light; if he ends there, or a part further off begins, this is the edge
+ vec2 w=dir*px;float rw=1.12*unit,lit=0.,ink=0.;
+ for(int i=1;i<=4;i++){float t=float(i)/4.;vec2 q=u+w*rw*t;float j=idAt(q);if(j!=id&&(j<.5||texture(B,q).w<b.w-gapOf(id,j))&&!(hair&&hairId(j))){lit=1.;break;}}
+ if(lit>.5&&!gold){float k=smoothstep(.02,.34,dot(normalize(nx+1e-4),dir));vec3 r=hair?min(c*1.18+.04,vec3(1.)):key;c=mix(c,r,k*rimK*(hair?.7:mix(.92,.5,far)));}
+ // ink: the further of two parts is dark along the line between them; hair is lined in its own shade
+ if(inkOn>.5&&lit<.5){float iw=.7*unit;for(int i=0;i<8;i++){float t=float(i)*.785398;vec2 q=u+vec2(cos(t),sin(t))*iw*px;float j=idAt(q);if(j>.5&&j!=id&&texture(B,q).w>b.w+gapOf(id,j)*.5)ink=1.;}
+  if(ink>.5){float j=id;c=hair?c*(lum>.6&&c.b>=c.r*.88?vec3(.50,.53,.62):vec3(.66,.58,.42)):mix(c,vec3(.012,.008,.02),.86);}}
+ // creases in the face: a hard change of facing toward the dark
+ if(skin&&id==14.){vec2 q=u-dir*px*unit*.9;vec4 e=texture(B,q);if(floor(e.z*63.+.5)==id){float k=dot(b.xy-e.xy,b.xy-e.xy);c=mix(c,c*.45,smoothstep(.05,.09,k)*.8);}}
+ o=vec4(c,1.);}`;
+// the most a figure's picture can be, in pixels: how fine it is drawn gives way to this, never the other way about
+export const MAXW = 1024, MAXH = 1280;
+export class Ink {
+  constructor() {
+    this.cv = document.createElement('canvas'); const r = this.r = new THREE.WebGLRenderer({ canvas: this.cv, alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
+    r.setPixelRatio(1); r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.setClearColor(0, 0); this.w = this.h = 0;
+    // one canvas and one target, made once: making them again for a figure of another size cost more than drawing all four of them
+    r.setSize(MAXW, MAXH, false); this.rt = new THREE.WebGLRenderTarget(MAXW, MAXH, { count: 2, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, stencilBuffer: false, colorSpace: THREE.NoColorSpace });
+    this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -400, 400); this.pc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.u = { part: { value: new THREE.Vector2(1, 1) }, A: { value: null }, B: { value: null }, px: { value: new THREE.Vector2() }, unit: { value: 1 }, rimK: { value: 1 }, inkOn: { value: 1 }, sleeve: { value: 1 }, key: { value: new THREE.Vector3(1, .81, .53) }, dir: { value: new THREE.Vector2(.5, .8) }, L: { value: new THREE.Vector3(.4, .6, .6) } };
+    this.post = new THREE.Scene(); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const m = new THREE.Mesh(q, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: PV, fragmentShader: PF, uniforms: this.u, depthTest: false, depthWrite: false })); m.frustumCulled = false; this.post.add(m);
+  }
+  // how much of the canvas the next picture takes, from its lower left corner
+  size(w, h) { this.w = w; this.h = h; this.rt.viewport.set(0, 0, w, h); this.r.setViewport(0, 0, w, h); }
+  // the last picture, set down on another canvas
+  put(c, x, y, w, h) { c.drawImage(this.cv, 0, MAXH - this.h, this.w, this.h, x, y, w, h); }
+  // the box of the world it pictures (x0, x1, y0, y1), unit: pixels to one of the game's units
+  draw(scene, box, unit, light) { const { r, cam, u } = this; cam.left = box[0]; cam.right = box[1]; cam.bottom = box[2]; cam.top = box[3]; cam.updateProjectionMatrix();
+    r.setRenderTarget(this.rt); r.clear(); r.render(scene, cam); r.setRenderTarget(null); u.A.value = this.rt.textures[0]; u.B.value = this.rt.textures[1]; u.px.value.set(1 / MAXW, 1 / MAXH); u.part.value.set(this.w / MAXW, this.h / MAXH); u.unit.value = unit; u.key.value.set(...light.key); u.dir.value.set(...light.dir); u.L.value.set(...light.L); u.rimK.value = light.k; r.clear(); r.render(this.post, this.pc); return this.cv; }
+}

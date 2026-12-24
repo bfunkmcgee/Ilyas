@@ -17,7 +17,7 @@ Then open `ragdoll-skirmish-lab.html` in a browser. It is one self-contained fil
 
 - Python 3.10 or newer, for the build and the test runner
 - Node 20 or newer, for the checks
-- `npm install`, once: ESLint for the static check, Playwright for the page suites
+- `npm install`, once: three.js and esbuild for the build, ESLint for the static check, Playwright for the page suites
 - `npx playwright install chromium`, once: the browser the page suites drive (or set `SK_CHROMIUM` to a Chromium of your own)
 
 ## Build and test

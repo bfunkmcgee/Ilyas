@@ -50,7 +50,7 @@
   have done", then "go through the whole prolog scene by scene and implement all the visual effects"). `game_page` adds three more
   parts after host.js (`MOVE_PARTS`): spike/motion/motion.js (the figures drawn in the pose itself, `MotionTest`), spike/layers/
   layers.js (the picture handed to Phaser on three sheets, with focus, dust, far walls that slide, the finish's bloom and the
-  lamps as lights, `LayerTest`) and spike/layers/options.js: their three rows under "Look" in the panel (Drawn movement, Depth,
+  lamps as lights, `LayerTest`) and spike/layers/options.js: their three rows (four since V128, with "3D figures": figures-3d.md) under "Look" in the panel (Drawn movement, Depth,
   Lamplight; `LOOK2`, kept as `sk_look2`; `?motion=`, `?layers=`, `?lamps=` 0 or 1 for the tools) and the easing for a slow device
   (while the picture is in layers and three readings two seconds apart show most of the last 120 frames over 20 ms and their
   average over 26 ms, `PHOST.slow` and `PHOST.avg`, the layers are stepped down once, for the rest of the visit: the lamps and
