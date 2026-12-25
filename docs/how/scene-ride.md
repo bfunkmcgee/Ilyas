@@ -24,6 +24,9 @@
   `slowRate` in sk_ui.js; `S.slowT` is all or nothing). A camera move goes from still to still (`rideShot`). What the ride moves that the
   page's smoothing between steps does not know of is added to it (`twMark`, sk_rideui.js): a new moving thing goes in there, or
   it stutters in slow time.
+- **The light under the viaduct stays as it is** (his ruling, 25 December 2026). The look review finds the road there too dark round
+  Ilyas: 54% of his outline reads on a phone with the 3D in, where two thirds is asked for, and the ground round him is .11, where .2
+  is. A brighter road, deck and haze read 73%; he was shown both and kept this one.
 - **Under the lorry he must clear it** (asked for): flat before any of its width is over him and until all of it is past. `DIVE.K.lay`
   is the lean, `DIVE.T.X` stops the lorry with the open length between its axles over his way, and its underside stands at `OWN_UNDER`
   50 of its own units, 72 of the road's (veh_truck.js: another firm's lorry has its rails up under the bed); the bars stand at 41.
