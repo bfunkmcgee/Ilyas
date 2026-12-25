@@ -225,14 +225,14 @@ STAGES.splice(stageIx('chase')+1,0,{key:'highway',num:'',title:'',part:'chase',s
     const jumps=men.map(f=>(function*(){const j=JUMP_OF[f.idx-1],J=GARAGE.jump[j];yield* wait(J[1]-GARAGE.run);
       yield* hwyLeap(f.mount,J,4.4-J[1]-.95);
       yield* hwyRide(f.mount,J[2],J[4],4.4-J[1]-.95,u=>lerp(J[3],[18,-14,22,-10][j],u),lin);})());
-    // (he goes down over the tank as the stray one comes over him, and looks after it)
-    const duck=(function*(){yield* wait(2.28);const t0=S.t;yield* until(()=>{const u=clamp((S.t-t0)/.7,0,1);K.rideLean=lerp(.48,1.05,Math.sin(Math.PI*u));return u>=1;},.8);K.rideLean=undefined;})();
+    // (and he goes down over the tank for the bend)
+    const duck=tuckDown(K,4.4);
     yield* all(ride,cam,...jumps,...(L&&L.mount?[leadRamp(L.mount,.13,2.7,20,4.4)]:[]),...(X?[strayLeap(X)]:[]),duck);
     // the ramp's foot: onto the highway's far lanes, the camera taking up the road's pace with them and gliding to the road's framing
     // as it does (all of it one move since V110)
     // ahead of them all, the truck: they close on it, and the leader is there first, beating on its side for the drums
-    yield* all((function*(){yield* hwyMerge(st,fs);S.flare=null;lookAt(K,-1,1.6);yield* leadCalls();})(),(function*(){yield* wait(HWY_MERGE*.5);yield* truckTo(S.story.truck,TRUCK.x,1.7,eOut);})());},
-  introSkip(st){S.dive=null;S.flare=null;if(S.hwy)S.hwy.flash=null;S.slowR=null;V11.rideCam=null;S.loose=null;S.fires=[];for(const f of S.F)if(f.mount){f.mount.level=false;tiltOff(f.mount);if(f.team===1){f.rideArm=null;f.offBar=undefined;f.rideLean=undefined;f.action=null;}}hero().rideLean=undefined;hwyRoad(st);S.scroll=Math.min(S.scroll,-3000);const T=S.story.truck;if(T){truckShift(T,TRUCK.x-T.x);T.vx=0;}S.fade=0;S.whip=null;},
+    yield* all((function*(){yield* hwyMerge(st,fs);S.flare=null;lookAt(K,-1,1.6);yield* leadCalls();})(),(function*(){yield* wait(HWY_MERGE*.5);yield* truckTo(S.story.truck,TRUCK.x,1.7,eOut);})(),tuckUp(K,.45,1.0));},
+  introSkip(st){S.dive=null;S.flare=null;if(S.hwy)S.hwy.flash=null;S.slowR=null;V11.rideCam=null;S.loose=null;S.fires=[];for(const f of S.F)if(f.mount){f.mount.level=false;tiltOff(f.mount);if(f.team===1){f.rideArm=null;f.offBar=undefined;f.rideLean=undefined;f.action=null;}}hero().rideLean=undefined;hero().rideArm=null;hwyRoad(st);S.scroll=Math.min(S.scroll,-3000);const T=S.story.truck;if(T){truckShift(T,TRUCK.x-T.x);T.vx=0;}S.fade=0;S.whip=null;},
   *outro(st){const K=hero(),B=K.mount;
     // the helicopter has not come yet (the last of them went down together): it comes now, for the truck
     if(!S.story.heliDone)yield* hwyHeli(true);

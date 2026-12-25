@@ -73,7 +73,7 @@ export function draw(c, F, o, K = ILYAS) {
   // the charge in the old pistol's runes, spilling off it
   if (other && other.key === 'hexpistol' && typeof F.charge === 'number' && F.charge > 0 && f.muzzle) { c.save(); c.globalCompositeOperation = 'lighter'; const g = .8 + .2 * Math.sin((o.now || 0) * 14); for (const [x, r, a] of [[4.4, 7, .7], [11, 10, .34], [17, 11, .4], [23, 13, .5]]) { const q = flat(f, f.muzzle.at(x, other.gun.bore + (x < 5 ? 2.9 : 0))), R = r * (.6 + .5 * F.charge); c.globalAlpha = a * F.charge * g; c.drawImage(spot(185, 140, 255), q.x - R, q.y - R, 2 * R, 2 * R); } c.restore(); }
   // the light of his eyes, spilling a little past them
-  c.save(); c.globalCompositeOperation = 'lighter'; if (K.glow && !F.severed) for (const e of f.eyes) { if (e.n < .12) continue; const x = e.p[0], y = Y(e.p[1] - TILT * e.p[2]), r = 5.2 * (o.opening ? 1.4 : 1); c.globalAlpha *= 1; const al = Math.min(1, e.n * 1.5) * .5 * (wear ? 1 - wear.eyeDr : 1); c.save(); c.globalAlpha *= al; c.drawImage(glow(K), x - r, y - r, 2 * r, 2 * r); c.restore(); } c.restore();
+  c.save(); c.globalCompositeOperation = 'lighter'; if (K.glow && !F.severed) for (const e of f.eyes) { if (e.n < .12) continue; const { x, y } = flat(f, e.p), r = 5.2 * (o.opening ? 1.4 : 1); c.globalAlpha *= 1; const al = Math.min(1, e.n * 1.5) * .5 * (wear ? 1 - wear.eyeDr : 1); c.save(); c.globalAlpha *= al; c.drawImage(glow(K), x - r, y - r, 2 * r, 2 * r); c.restore(); } c.restore();
   // a weapon the model does not have is the game's own drawing of it
   if (armed && !mine && !other) { if (elven && typeof KaelLook !== 'undefined') bladeBy(c, F, o, mode); else if (o.drawOther) o.drawOther(F); }
   if (o.afterTorso && !K.scab && !stow && !belt && !sheath) o.afterTorso(F);
@@ -108,10 +108,10 @@ function blood(f, F, K, mode) { const U = (f.other ? f.steelO : f.steel).uniform
 let tip3 = 0; const OBL = [1, 0, 0, 0, 0, 1, -TILT, 0, 0, 0, 1, 0, 0, 0, 0, 1], TM = new THREE.Matrix4(), TR = new THREE.Matrix4(), TV = new THREE.Vector3();
 function tipped(f, V, gy, r) { const root = f.root; if (!r) { if (f.tip) { root.matrix.set(...OBL); root.matrixWorldNeedsUpdate = true; } f.tip = 0; return; } f.tip = r; const x = V.x + (V.dep - f.rideDep) * PSX, y = gy - V.gy;
   TM.makeTranslation(x, y, 0).multiply(TR.makeRotationAxis(TV.set(Math.cos(f.ab), 0, Math.sin(f.ab)), -r)).multiply(TR.makeTranslation(-x, -y, 0)); root.matrix.set(...OBL).multiply(TM); root.matrixWorldNeedsUpdate = true;
-  const W = f.W, M = TM.clone(); f.W = p => { const w = W(p); TV.set(w[0], w[1], w[2]).applyMatrix4(M); return [TV.x, TV.y, TV.z]; }; }
+  const W = f.W, M = TM.clone(); f.rolled = w => { TV.set(w[0], w[1], w[2]).applyMatrix4(M); return [TV.x, TV.y, TV.z]; }; f.W = p => f.rolled(W(p)); }
 // ---------- what follows his blade and his body, taken from the figure as it is drawn ----------
 // a point in the room, where it falls in the painter's own frame
-const flat = (f, p) => ({ x: p[0], y: f.gy - (p[1] - TILT * p[2]), z: p[2] });
+const flat = (f, p) => { if (f.tip) p = f.rolled(p); return { x: p[0], y: f.gy - (p[1] - TILT * p[2]), z: p[2] }; };
 const on3 = (f, F, now) => !!f && on() && now - f.at < .12 && f.at <= now + 1e-6;
 // the blur of a quick blade: the band it swept in the round, by the game's own rule for one (recordTrail, sk_core.js: how fast, how
 // bright, how long it stays), in steps between where the blade was drawn last and where it is now

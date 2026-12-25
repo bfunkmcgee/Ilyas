@@ -41,6 +41,8 @@ function rideWarn(u){const V=EnvLook.S.viaduct,z=236,k=V.F/z,y=V.VP.y+V.H*k,x=V.
   c.globalAlpha=.62*u;c.drawImage(s,x-330*k,y-26*k,660*k,58*k);c.globalAlpha=.5*u;c.drawImage(s,x-210*k,y-150*k,420*k,240*k);c.globalAlpha=.34*u;c.drawImage(s,x-60*k,y-64*k,520*k,46*k);c.restore();}
 // (no weapon leaves its trail in that shot: the road goes by the blade there, not the blade by the road)
 {const dt=drawTrail;drawTrail=function(){if(!rideVia())return dt.apply(this,arguments);};}
+// (nor do the sparks of magic that drift about Ilyas: they go by where he would sit upright, and hang over him as he slides)
+{const em=drawElfFx;drawElfFx=function(){if(!rideVia())return em.apply(this,arguments);};}
 // ---------- the bikes under the viaduct: what they throw on the road ----------
 {const ds=drawVehShadow;drawVehShadow=function(B){if(!rideVia()||B.kind!=='bike')return ds.apply(this,arguments);if(B.hide)return;const x=prjX(B.x,B.dep),y=prjY(GB,B.dep),k=B.vk||1,r=Math.min(1.5,Math.abs(B.vroll||0)),st=B.style==='street',c=ctx,cs=Math.abs(Math.cos(B.vyaw||0));
   c.save();c.fillStyle='rgba(3,2,8,.55)';c.beginPath();c.ellipse(x+Math.sin(B.vroll||0)*26*k*(1-cs),y,(20+46*Math.sin(r)*(1-cs)+58*cs)*k,(4.4+9*Math.sin(r)*cs)*k,0,0,TAU);c.fill();

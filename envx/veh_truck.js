@@ -69,11 +69,15 @@ function stamp(c,e){c.save();c.translate(e.x0,e.y1);c.scale(1/e.sc,-1/e.sc);c.dr
 const LX0=-12,LX1=446,LY0=-4,LY1=222;
 
 // ---------- the body, painted into a layer ----------
-// (own: another firm's, its words on the door and no tank slung under it: {id, co, no})
+// how high the underside of another firm's stands between its axles
+const OWN_UNDER=50;
+// (own: another firm's, its words on the door, no tank slung under it and its rails up under the bed, open between the axles: {id, co, no})
 function body(c,L,fa,wr,own){const P=paths(),W=wr?1:0,col=(a,b)=>W?b:a,r=rng(31);
   // under it all: the dark under the chassis, the rails, the tank between the axles, the spare under the bed
-  c.fillStyle='#030304';c.fillRect(8,22,414,22);
-  c.fillStyle=col('#0c0d10','#070605');c.fill(P.chassis);c.fillStyle=rgba(col('#4a4e58','#3a2a20'),.35);c.fillRect(10,41,410,.9);
+  if(own){c.fillStyle='#030304';c.fillRect(8,OWN_UNDER,268,14);c.fillStyle='#0c0d10';c.fillRect(10,OWN_UNDER+2,260,11);c.fillStyle=rgba('#4a4e58',.35);c.fillRect(10,OWN_UNDER+12,256,.9);c.fillStyle='#030304';c.fillRect(272,30,140,16);
+    c.fillStyle='#08080a';for(const x of [64,118])c.fillRect(x-7,25,14,30);}
+  else{c.fillStyle='#030304';c.fillRect(8,22,414,22);
+  c.fillStyle=col('#0c0d10','#070605');c.fill(P.chassis);c.fillStyle=rgba(col('#4a4e58','#3a2a20'),.35);c.fillRect(10,41,410,.9);}
   if(!own){c.fillStyle=lg(c,0,30,0,58,[[0,col('#121418','#0a0807')],[.6,col('#2a2e36','#141010')],[1,col('#16181d','#0c0a09')]]);c.beginPath();c.roundRect?c.roundRect(176,30,70,28,8):c.rect(176,30,70,28);c.fill();
   c.strokeStyle=rgba(col('#6a7080','#4a3a30'),.35);c.lineWidth=1.5;c.beginPath();c.moveTo(180,52);c.lineTo(242,52);c.stroke();}
   // the bed: the deck's edge, the plank side on its stakes, the headboard and its ladder rack, the tailgate hanging open
