@@ -169,7 +169,7 @@ function drawStoryScreen(){
       const g=ctx.createLinearGradient(0,cy-tp*.7,0,cy+tp*.15);g.addColorStop(0,'#fff3d0');g.addColorStop(.55,'#e8bc62');g.addColorStop(1,'#9a7434');
       ctx.fillStyle=g;ctx.font=`700 ${Math.round(tp)}px "Alegreya SC",Georgia,serif`;ctx.fillText(TT.text,cx,cy+tp*.12);ctx.restore();}}
   // eyes in the dark over the train: pairs of them, blinking, closer each moment
-  const E=S.story&&S.story.eyes;if(E){const u=S.t-E.t0,R=mulberry32(E.n*97);ctx.save();ctx.globalCompositeOperation='lighter';
+  const E=S.story&&S.story.eyes;if(E&&!(typeof UnderFilm!=='undefined'&&UnderFilm.up())){const u=S.t-E.t0,R=mulberry32(E.n*97);ctx.save();ctx.globalCompositeOperation='lighter';
     for(let i=0;i<E.n;i++){const x=R()*w,y=h*(.12+R()*.3),ph=R()*6,on=Math.sin(S.t*1.7+ph)>-.6&&u>i*.12,r=(1.6+R()*1.2)*s*(1+u*.15);if(!on)continue;
       ctx.fillStyle=`rgba(190,255,150,${(.55+.35*Math.sin(S.t*5+ph)).toFixed(2)})`;for(const dx of [-r*2.2,r*2.2]){ctx.beginPath();ctx.ellipse(x+dx,y,r*1.3,r*.7,0,0,TAU);ctx.fill();}}ctx.restore();}
   // what goes through his head as he falls

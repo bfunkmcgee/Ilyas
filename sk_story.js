@@ -1166,15 +1166,15 @@ STAGES.push({key:'line',num:'VII',title:'The Line',sub:'Under the city, the fami
     // five more in the dark, three on the deck at most
     storyCrew({room:'line',beast:'goblin',name:'Goblin',color:'#a7c98a',hp:16,queue:[0,1,2,3,4].map(i=>goblinCfg(8200,i)),arrive:f=>dropIn(f,260)});},
   *intro(st){const K=hero(),gs=S.F.filter(f=>f.team===1);
-    letter(1);camTo(450,900,0);
+    letter(1);camTo(450,900,0);ufilm('ride',1.6);
     yield* wait(1.2);
     // eyes in the dark over the car
-    S.story.eyes={t0:S.t,n:9};S.hooks.sound('goblin_chitter',1);
-    yield* wait(1.4);
+    S.story.eyes={t0:S.t,n:9};S.hooks.sound('goblin_chitter',1);ufilm('eyes',1.5);
+    yield* wait(1.4);ufilm('pets',1.9);
     yield* speak(HERO_NAME,'Hallowell keeps pets.',{dur:1.8});
     // and down they come
-    for(const f of gs){f.hidden=false;f.setup(f.seed,f.weaponKey,f.skill,f.station,f.lane);dropIn(f,280);f.walkIn=false;yield* wait(.35);}
-    yield* wait(.9);S.story.eyes=null;},
+    ufilm('drop',1.6);for(const f of gs){f.hidden=false;f.setup(f.seed,f.weaponKey,f.skill,f.station,f.lane);dropIn(f,280);f.walkIn=false;yield* wait(.35);}
+    yield* wait(.9);S.story.eyes=null;ufilm(null);},
   introSkip(st){S.story.eyes=null;for(const f of S.F)if(f.team===1&&f.hidden){f.hidden=false;f.offstage=false;f.setup(f.seed,f.weaponKey,f.skill,f.station,f.lane);f.action=null;}},
   *outro(st){yield* lineEnd(st);},
   outroSkip(st){lineEndSkip(st);}});
@@ -1232,6 +1232,7 @@ STAGES.push({key:'deep',num:'VIII',title:'The Deep Station',sub:'Under Hallowell
     // up out of the deep, carried on the cage's floor all the way (his ground goes up with it, and so does he); the dark takes the
     // picture near the top, and the lobby is where the cage stops
     yield* until(()=>{const dy=DT*Math.min(160,40+(S.liftY+1)*1.4);S.liftY+=dy;for(const q of K.p){q.y-=dy;q.py-=dy;}
+      if(S.liftY>150&&UFILM.view&&UFILM.view.name==='rise')ufilm('up',3);
       if(S.liftY>360)S.fade=Math.min(1,(S.liftY-360)/150);return S.liftY>520;},8);
     S.fade=1;yield* wait(.25);},
   outroSkip(st){}});
