@@ -365,7 +365,7 @@ const FallCutUI = (() => {
         if ((t % .9) < .13) { c.fillStyle = '#ff5340'; c.beginPath(); c.arc(x - 6.5 * B.u, y + 1.6 * B.u, 2.1 * B.u, 0, TAU); c.fill(); } c.restore(); }
       if (V.wash) { const u = (S.t - V.wash.t0) / V.wash.dur; if (u >= 1) { V.wash = null; } else if (!reduceMotion) { c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(' + V.wash.col + ',' + (.15 * (1 - u) * (1 - u)).toFixed(3) + ')'; c.fillRect(0, 0, B.w, B.h); c.restore(); } }
       // the last light: the dark closing from the picture's edges on the arm, then on its lines alone, then all of it
-      if (V.last && S.pit && S.pit.arm) { const u = clamp((S.t - V.last.t0) / V.last.dur, 0, 1), s = cv.width / cam.viewW, A = armAt(), ax = (A.x - (cam.x - cam.viewW / 2)) * s, ay = (A.y - camTop()) * s;
+      if (V.last && S.pit && S.pit.arm) { const u = clamp((S.t - V.last.t0) / V.last.dur, 0, 1), F3 = at && at.arm, s = F3 ? F3.k : cv.width / cam.viewW, A = armAt(), ax = F3 ? F3.x : (A.x - (cam.x - cam.viewW / 2)) * s, ay = F3 ? F3.y : (A.y - camTop()) * s;
         const r1 = lerp(Math.hypot(B.w, B.h) * .9, 46 * s, sstep(clamp(u / .6, 0, 1))) * (1 - sstep(clamp((u - .8) / .2, 0, 1))), r0 = r1 * .12;
         c.fillStyle = r1 < 1 ? '#000' : rad(c, ax, ay, r0, r1, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,1)']]); c.fillRect(0, 0, B.w, B.h); } }
     catch (e) { state.err = String(e && e.message || e); V.kind = null; V.white = 0; V.strip = null; V.eye = 0; V.last = null; }

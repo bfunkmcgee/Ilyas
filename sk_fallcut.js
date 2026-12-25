@@ -245,33 +245,46 @@ const FallCut = (() => {
     const tipS = () => { const w = pitSpikeW(.8); return D2(w.x, w.y); }, mid = (a, b2, u) => ({ x: lerp(a.x, b2.x, u), y: lerp(a.y, b2.y, u) });
     const keep = function* (sec) { const t = S.t + sec; while (S.t < t) { eyeStep(K, .2); camStep(); yield; } };
     let mode = 'mouth', tM = S.t, neon = false; PC.hold = null;
+    // the blows, filmed in the round (spike/three/blows.js; the side-on shots run under them as before, and are what is seen without it):
+    // for each thing a picture from beside it, from so far above it (lead), slowed for the last of it (near); the blow itself, held (slow:
+    // seconds of ours); and a third, so long after it (by the stage's clock), of him going off it. Only the clock's pace is touched.
+    const BEAT = { girder: { lead: 470, near: 330, slow: .9, a: 'beam', b: 'beamHit', c: 'beamOff', at: .52 }, balcony: { lead: 330, near: 80, slow: 1.1, a: 'boards' }, car: { lead: 270, near: 90, slow: 1.2, a: 'glass', c: 'tail', at: .40 },
+      pipes: { lead: 340, near: 90, slow: .9, a: 'pipe', c: 'spout', at: .66 }, neon: { lead: 400, near: 90, slow: 1.1, a: 'sign', c: 'signOff', at: .70 }, rubble: { lead: 300, near: 70, slow: .8, a: 'slab' } }, order = P.items.filter(it => BEAT[it.key]);
+    const tO = S.t; let up = null; const film = name => { if (up !== name) { up = name; view(name, 1); } };
+    const blows = () => { const it = order[0]; if (!it || P.stage !== 'fall' || P.pin || S.t < tO + .05) { return; } const b = BEAT[it.key], next = order[1];
+      if (!it.hitT0) { if (P.py > it.top - b.lead) { film(b.a); } if (P.py > it.top - b.near && P.py < it.top + 40) { S.slowT = Math.max(S.slowT, .06); } }
+      else { if (!b.hit) { b.hit = true; film(b.b || b.a); S.slowT = Math.max(S.slowT, b.slow); } if (b.c && S.t > it.hitT0 + b.at) { film(b.c); } }
+      if (next ? P.py > next.top - BEAT[next.key].lead && (it.hitT0 || P.py > it.bot + 60) : false) { order.shift(); } };
     act({ pose: 'shield', over: .5, k: .2, ang: 170, rate: 120 });
     view('mouth', 2.2); shot('the mouth of the Pit', { w: 900, wn: 460, dy: 78, dyn: 90, half: 60, k: 2.6 });
     yield* until(() => {
       if (mode === 'mouth') { actStep(K); if (P.py > -430 && P.py < 30 && P.woke == null) { S.slowT = Math.max(S.slowT, .1); }
-        if (P.woke != null || P.py > 420) { view(null); mode = 'girder'; tM = S.t; actOff(); shot('the first blow', { w: 440, wn: 270, k: 12, cut: true }); } }
+        if (P.woke != null || P.py > 420) { mode = 'girder'; tM = S.t; actOff(); shot('the first blow', { w: 440, wn: 270, k: 12, cut: true }); } }
       else if (mode === 'girder' && S.t > tM + .42) { mode = 'pit'; shot('the Pit', { w: 560, wn: 330, dy: 18, dyn: 30, k: 3 }); }
+      blows();
       // the sign: its colour over everything for a moment
       if (!neon) { const it = P.items.find(q => q.key === 'neon'); if (it && it.dead) { neon = true; V.wash = { t0: S.t, dur: .55, col: '255,74,214' }; } }
       // the reach: slowed, the spike in the picture with him before he is on it
       if (mode === 'pit' && P.stage === 'fall' && P.py > PIT.spike.b[1] - 300 && P.py < PIT.spike.a[1] + 40) { mode = 'reach'; shot('the reach', { w: 540, wn: 360, at: () => mid(chest(), tipS(), .5), k: 5 }); }
-      if (mode === 'reach' && !P.pin) { S.slowT = Math.max(S.slowT, .1); }
-      if (P.stage === 'pinned' && mode !== 'pinned') { mode = 'pinned'; shot('on the spike', { w: 330, wn: 225, at: () => mid(chest(), tipS(), .46), dy: -4, cut: true }); }
-      if (P.stage === 'drop' && (mode === 'pinned' || mode === 'pit' || mode === 'reach')) { tM = S.t; if (P.arm) { mode = 'arm'; PC.hold = 'arm'; shot('the arm stays', { w: 330, wn: 225, at: armAt, k: 2.4 }); } else { mode = 'follow'; shot('the drop', { w: 760, wn: 520, k: 2 }); } }
+      if (mode === 'reach' && !P.pin) { S.slowT = Math.max(S.slowT, .1); if (P.py > PIT.spike.b[1] - 262) { film('reach'); } }
+      if (P.stage === 'pinned') { film(P.pops < 1 ? 'caught' : P.pops < 3 ? 'face' : 'over'); }
+      if (P.stage === 'pinned' && mode !== 'pinned') { S.slowT = Math.max(S.slowT, 1.0); mode = 'pinned'; shot('on the spike', { w: 330, wn: 225, at: () => mid(chest(), tipS(), .46), dy: -4, cut: true }); }
+      if (P.stage === 'drop' && (mode === 'pinned' || mode === 'pit' || mode === 'reach')) { tM = S.t; film('over'); S.slowT = Math.max(S.slowT, .8); if (P.arm) { mode = 'arm'; PC.hold = 'arm'; shot('the arm stays', { w: 330, wn: 225, at: armAt, k: 2.4 }); } else { mode = 'follow'; shot('the drop', { w: 760, wn: 520, k: 2 }); } }
+      else if (mode === 'follow' && S.t > tM + .5) { mode = 'gone'; film('under'); }
       // (the world is held where it is while the picture stays with the arm, and he falls out of it: afterStep; then it is cut down to
       // the roof of the Sump, at its mark, and held there for him to come into)
-      else if (mode === 'arm' && S.t > tM + .44) { mode = 'sump'; PC.hold = 'sump'; const lim = FALL_YREF + P.base + PIT.roof.y - S.scrollY - PIT.mark; pitShift(lim); P.cv = 0; PC.last = S.scrollY; view('under', .9);
+      else if (mode === 'arm' && S.t > tM + .6) { mode = 'sump'; PC.hold = 'sump'; const lim = FALL_YREF + P.base + PIT.roof.y - S.scrollY - PIT.mark; pitShift(lim); P.cv = 0; PC.last = S.scrollY; view('under', .9);
         shot('the roof of the Sump', { w: 760, wn: 520, deep: true, at: () => { const w = pitToW(PIT.hay.x, PIT.roof.y - 104); return D2(w.x, w.y); }, cut: true }); }
       eyeStep(K, .2); camStep(); return P.stage === 'landed'; }, 45);
-    if (P.stage !== 'landed') { pitLand(K); } PC.hold = null; view(null);
+    if (P.stage !== 'landed') { pitLand(K); } PC.hold = null; view('land', 1); S.freeze = Math.max(S.freeze, .09); S.slowT = Math.max(S.slowT, 1.3);
     // the hay: a slow push toward his face while the straw settles
     shot('the hay', { w: 700, wn: 480, deep: true, at: () => mid(chest(), head(), .5), dy: -12, k: 1.4 }); yield* keep(.9); view('hay', 5); SHOT.k = .42; SHOT.w = 360; SHOT.wn = 240; yield* keep(1.5);
     // still alive: a light comes back into his eye (the stage's own; the spark that shows it is this cut's)
     S.hooks.sound('eye_light', 1); V.spark = { t0: S.t }; const t1 = S.t; yield* until(() => { K.eyeLit = FALL_EYE * sstep(clamp((S.t - t1) / 1.4, 0, 1)); eyeStep(K, .2); camStep(); return S.t > t1 + 1.4; }, 2);
     yield* keep(1.1);
-    if (P.arm) { pitLookUp(P); view('up', 1.5); shot('the arm', { w: 380, wn: 250, at: armAt, dy: 8, k: 1.3 }); yield* until(() => { if (V.view && S.t > V.view.t0 + 1.5) { view(null); P.look.t0 = Math.min(P.look.t0, S.t - P.look.dur * .72); } camStep(); return S.t >= P.look.t0 + P.look.dur; }, PIT.lookDur + 1); yield* keep(1.6);
+    if (P.arm) { pitLookUp(P); view('up', 1.5); shot('the arm', { w: 380, wn: 250, at: armAt, dy: 8, k: 1.3 }); yield* until(() => { if (V.view && V.view.name === 'up' && S.t > V.view.t0 + 1.5) { view('last', 9); P.look.t0 = Math.min(P.look.t0, S.t - P.look.dur * .72); } camStep(); return S.t >= P.look.t0 + P.look.dur; }, PIT.lookDur + 1); yield* keep(1.6);
       // the last light: the dark closes on the arm, and its lines are the last thing seen
-      V.last = { t0: S.t, dur: 2.6 }; yield* keep(2.6); S.fade = 1; V.last = null; }
+      V.last = { t0: S.t, dur: 2.6 }; yield* keep(2.6); S.fade = 1; V.last = null; view(null); }
     else { yield* keep(.5); const t0 = S.t; while (S.t < t0 + 1.8) { S.fade = (S.t - t0) / 1.8; camStep(); yield; } S.fade = 1; }
     V.spark = null; S.story.ended = 'fall'; yield* wait(.8); }
 
