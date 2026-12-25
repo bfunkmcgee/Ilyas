@@ -135,7 +135,7 @@ COVERS = [
     # (the published page's own parts, its loader and card, and what sets the title menu the card stands in for)
     (r'^boot/|^spike/(phaser|motion|layers|three)/[a-z_]+\.js$|^vendor/|^sk_storyui\.js$|^sk_css_.*\.css$|^sk_body\.html$|^sk_head\.txt$', ['bootpage']),
     # (the 3D figures: their own files, and the painters and poses they stand in for)
-    (r'^spike/(three|layers/options|motion/motion).*\.js$|^sk_(lookui|castui|beastui|figui|lightui|goreui|storyui|highwayui|rideui)\.js$|^sk_(highway|ride)\.js$|^envx/(beasts|env_viaduct|veh_truck)\.js$', ['threepage']),
+    (r'^spike/(three|layers/options|motion/motion).*\.js$|^sk_(lookui|castui|beastui|figui|lightui|goreui|storyui|highwayui|rideui)\.js$|^sk_(highway|ride|fallcut|fallcutui)\.js$|^envx/(beasts|env_viaduct|veh_truck)\.js$', ['threepage']),
     (r'^sk_flowui\.js$|^sk_css_flow\.css$|^tools/flow_test\.py$', ['flowpage', 'hudpage', 'dom']),
     (r'^sk_(feelui|flowui|ui|lightui)\.js$|^sk_css_(feel|flow)\.css$|^tools/flow_test\.py$', ['feelpage']),
     (r'^sk_feelui\.js$', ['flowpage', 'optionspage', 'dom']),

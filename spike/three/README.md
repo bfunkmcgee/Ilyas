@@ -35,6 +35,7 @@ the camera are the game's own.
 | `cuts.js` | the game's cuts and bruises, put into what each of them wears |
 | `fallen.js` | a weapon out of anyone's hand, falling and lying |
 | `fracture.js`, `shards.js`, `glass.js` | the dining room's tank: how its glass breaks, the pieces and the water, and how they are drawn |
+| `film.js`, `set.js`, `blows.js`, `pit.js` | the fall: the camera and how he lies down the tower; the tower, the city, the sand and the hay; the camera for each blow in the Pit and what flies off it; the shaft and the things he strikes |
 | `shape.js` | small vectors and the grids every soft part is made of |
 | `game.js` | where the game's drawing of them is replaced, and of what their blades and speed leave behind: the blur of a cut, the lit edge, the afterimages, Orrin's cleaver in his hand |
 | `figs.js` | the figures there are: making one, keeping it for the next man of the same look, letting go of the rest |
