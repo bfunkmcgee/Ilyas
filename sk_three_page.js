@@ -72,6 +72,22 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
     const A=await run(true),B=await run(false);let k=A.out.findIndex((r,i)=>r!==B.out[i]);
     expect('the Kitchen, the Deep Station and the lobby from the same seeds go the same way in 3D and painted, to a hundredth of a unit at every joint',k<0&&A.out.length===18&&A.n>100&&!A.err,k<0?A.n+' figures drawn':J([k,A.out[k].slice(0,160),B.out[k].slice(0,160)]));});
 
+  // (the fall filmed in the round, spike/three/film.js and blows.js: every picture the cut asks for is there and is drawn, in its order;
+  // and what is filmed is what happens. The painted run has the Pit's slow motion taken off it: the cut paces the blows and changes none)
+  await part('the fall',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
+      await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
+      await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
+      const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=performance.now()+1000,n=0,last=null,flat=false;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;if(three)THREED.film.st.auto=false;
+        const R=render,asked=[],drawn=new Set(),blows=[],pi=pitImpact,V=FallCut.V;pitImpact=function(f,h){const was=S.pit.impT,r=pi.apply(this,arguments);if(S.pit.impT!==was){const w=pitFromW(h.q.x,h.q.y);blows.push([h.h.it?h.h.it.key:'wall',h.i,S.t.toFixed(3),w.x.toFixed(2),w.y.toFixed(2)].join(' '));}return r;};
+        S.storyAuto=true;S.auto=true;storyBegin('fall',{auto:true});const slow=Object.getOwnPropertyDescriptor(S,'slowT');
+        try{while(S.story&&!S.story.ended&&n++<9000){if(!three&&!flat&&S.pit.on){flat=true;Object.defineProperty(S,'slowT',{configurable:true,enumerable:true,get:()=>0,set(){}});}
+          const v=V.view&&V.view.name,cut=v!==last;if(cut){last=v;if(v)asked.push(v);}now+=1000/60;render=cut||n%40===0?()=>{R();if(three&&V.view&&THREED.film.st.shot===V.view.name)drawn.add(V.view.name);}:()=>{};const f=window.__raf;window.__raf=null;f(now);}}
+        finally{render=R;pitImpact=pi;Object.defineProperty(S,'slowT',slow);}
+        return{ended:S.story.ended,asked,missed:three?asked.filter(k=>!drawn.has(k)):[],blows,t:S.t.toFixed(3),at:S.F[0].p.map(q=>{const w=pitFromW(q.x,q.y);return Math.round(w.x*100)+','+Math.round(w.y*100);}).join(' '),err:three?THREED.err:FallCut.state.err};},three);await p.context().close();return Object.assign(out,{pe});};
+    const A=await run(true),B=await run(false),pit=A.asked.slice(A.asked.indexOf('mouth')).join(' ');
+    expect('the fall in the round: every picture the cut asks for is drawn, each blow in the Pit from beside it, at it and after it, to the arm on the spike at the last',A.ended==='fall'&&!A.missed.length&&!A.err&&!A.pe.length&&A.asked.slice(0,3).join(' ')==='lip hand eye'&&pit==='mouth beam beamHit beamOff boards glass tail pipe spout sign signOff slab reach caught face over under land hay up last',J([A.asked.join(' '),A.missed,A.err,A.pe]));
+    expect('and it is only filmed: painted, and with the blows not slowed, he strikes the same things with the same limbs at the same steps, and lies where he lay',A.blows.length>12&&A.blows.join('|')===B.blows.join('|')&&A.at===B.at&&!B.err&&!B.pe.length,A.blows.join('|')===B.blows.join('|')?A.blows.length+' blows':J([A.blows.slice(0,4),B.blows.slice(0,4),A.t,B.t]));});
+
   await part('the switch',async()=>{const{p,c,pe}=await open();
     const set=on=>p.evaluate(on=>{flowPanel(true);step(2,1);const r=FLOW.panel.querySelector('input[data-lk="three"]');if(!r)return'no row';if(r.checked!==on)r.click();flowPanel(false);const n0=THREED.n;S.paused=false;step(6,1);return THREED.n-n0;},on);
     await p.evaluate(()=>{scene('kitchen',3);step(900,60);});await p.waitForFunction(()=>{window.step(1,1);return!!FLOW.panel.querySelector('input[data-lk="three"]');},null,{timeout:20000,polling:100});

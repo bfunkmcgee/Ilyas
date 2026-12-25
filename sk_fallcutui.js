@@ -225,11 +225,14 @@ const FallCutUI = (() => {
     const lazy = (k, fn) => Object.defineProperty(F, k, { configurable: true, get() { const v = fn(); Object.defineProperty(F, k, { value: v, writable: true }); return v; } });
     // the inking: his head, his breast and the arm he holds out, once unlit and once alight
     const hold = { aN: [84, 4], aF: [-8, 12], lN: [4, -4], lF: [-4, -4], hd: 9 }, k1 = Math.min(13, (tall ? .54 : .33) * w / (bn.ua + bn.fa + 8));
-    lazy('inkLit', () => bakeFigure(rangerOf(hold, { drain: 0 }), k1)); lazy('inkDark', () => bakeFigure(rangerOf(hold, { drain: 1 }), k1));
+    // (in the round where there is WebGL, turned a little to us: spike/three/film.js; else as his painter has him)
+    const cut3 = (p, o) => (typeof THREED !== 'undefined' && THREED.film ? THREED.film.still(p, o) : null), arm3 = { k: k1, az: .78, el: .10, lat: [15, 17, 0, 0], look: [-.34, .20], crop: 150, L: [.62, .64, .45], open: true };
+    lazy('inkLit', () => cut3(hold, Object.assign({ id: 1, drain: 0 }, arm3)) || bakeFigure(rangerOf(hold, { drain: 0 }), k1)); lazy('inkDark', () => cut3(hold, Object.assign({ id: 2, drain: 1 }, arm3)) || bakeFigure(rangerOf(hold, { drain: 1 }), k1));
+    lazy('quill', () => (typeof THREED !== 'undefined' && THREED.film ? THREED.film.quill(k1) : null));
     // standing at the wire, looking out along it; and by the well, a hand at his belt
     const stand = { aN: [10, 14], aF: [-8, 12], lN: [5, -4], lF: [-5, -4], hd: 3 }, guard = { aN: [26, 62], aF: [-6, 10], lN: [7, -5], lF: [-6, -4], hd: 5 };
-    lazy('wire', () => { void P.wire.fg; const f1 = rangerOf(stand, { drain: 0, fa: -1 }); return bakeFigure(f1, P.wire.W.P[1].h * .64 / (f1.foot - f1.top)); });
-    lazy('well', () => { void P.well.cv; const f2 = rangerOf(guard, { drain: 0, fa: 1 }); return bakeFigure(f2, 178 * P.well.s / (f2.foot - f2.top)); });
+    lazy('wire', () => { void P.wire.fg; const f1 = rangerOf(stand, { drain: 0, fa: -1 }); return cut3(stand, { id: 3, k: P.wire.W.P[1].h * .64 / (f1.foot - f1.top), az: Math.PI - .5, el: .12, lat: [17, 18, 1, 3], look: [-.35, 0], L: [.60, .66, .45] }) || bakeFigure(f1, P.wire.W.P[1].h * .64 / (f1.foot - f1.top)); });
+    lazy('well', () => { void P.well.cv; const f2 = rangerOf(guard, { drain: 0, fa: 1 }); return cut3(guard, { id: 4, k: 178 * P.well.s / (f2.foot - f2.top), az: .55, el: .14, lat: [10, 18, 1, 3], look: [.1, .05], L: [.60, .66, .45] }) || bakeFigure(f2, 178 * P.well.s / (f2.foot - f2.top)); });
     // a spark's glow
     lazy('glow', () => { const cg = mk(64, 64), g = cg.getContext('2d'); g.fillStyle = rad(g, 32, 32, 0, 32, [[0, 'rgba(255,255,255,1)'], [.2, 'rgba(190,246,255,.8)'], [.5, 'rgba(120,226,240,.28)'], [1, 'rgba(120,226,240,0)']]); g.fillRect(0, 0, 64, 64); return cg; });
     return F; }
@@ -256,14 +259,20 @@ const FallCutUI = (() => {
     for (let i = 0; i < n; i++) { const sp = (.3 + hsh(i, 3) * .5) * w * (big ? 1.7 : 1), x = w + len - ((hsh(i, 1) * span + t * sp) % span), y = lerp(ya, yb, hsh(i, 2)) + Math.sin(t * 2 + i) * 4 * u, l = len * (.4 + hsh(i, 4));
       c.moveTo(x, y); c.lineTo(x + l, y - l * .05); } c.stroke(); c.restore(); }
   // the Ranger who inks him: a hand out of a rust sleeve, the needle of light in it, its point at (tx, ty)
-  function inker(c, tx, ty, s, t) { const an = -1.16, L = 25 * s, hx = tx + Math.cos(an) * L, hy = ty + Math.sin(an) * L, sa = -.62, dx = Math.cos(sa), dy = Math.sin(sa), nx = -dy, ny = dx;
-    c.lineCap = 'round'; c.strokeStyle = '#24140c'; c.lineWidth = dkw(1.5 * s); c.beginPath(); c.moveTo(tx, ty); c.lineTo(hx + Math.cos(an) * 7 * s, hy + Math.sin(an) * 7 * s); c.stroke();
-    c.strokeStyle = '#e0aa50'; c.lineWidth = ltw(.8 * s); c.beginPath(); c.moveTo(lerp(tx, hx, .5), lerp(ty, hy, .5)); c.lineTo(lerp(tx, hx, .66), lerp(ty, hy, .66)); c.stroke();
-    // the sleeve, wide at the cuff, going off to the corner
-    const cx0 = hx + dx * 7 * s, cy0 = hy + dy * 7 * s, far = 420 * s; c.beginPath(); c.moveTo(cx0 + nx * 7.5 * s, cy0 + ny * 7.5 * s); c.lineTo(cx0 + dx * far + nx * 34 * s, cy0 + dy * far + ny * 34 * s); c.lineTo(cx0 + dx * far - nx * 30 * s, cy0 + dy * far - ny * 30 * s); c.lineTo(cx0 - nx * 7 * s, cy0 - ny * 7 * s); c.closePath();
-    c.fillStyle = lin(c, cx0 - nx * 8 * s, cy0 - ny * 8 * s, cx0 + nx * 9 * s, cy0 + ny * 9 * s, [[0, '#b65e34'], [.55, '#8e4324'], [1, '#5c2917']]); c.fill();
-    c.strokeStyle = '#e0aa50'; c.lineWidth = ltw(1.5 * s); c.beginPath(); c.moveTo(cx0 + nx * 7.5 * s, cy0 + ny * 7.5 * s); c.lineTo(cx0 - nx * 7 * s, cy0 - ny * 7 * s); c.stroke();
-    c.strokeStyle = 'rgba(224,170,80,.7)'; c.lineWidth = ltw(.6 * s); c.beginPath(); c.moveTo(cx0 + dx * 3.4 * s + nx * 7.9 * s, cy0 + dy * 3.4 * s + ny * 7.9 * s); c.lineTo(cx0 + dx * 3.4 * s - nx * 7.4 * s, cy0 + dy * 3.4 * s - ny * 7.4 * s); c.stroke();
+  function inker(c, tx, ty, s, t, Q) { const an = -1.16, L = 25 * s, hx = tx + Math.cos(an) * L, hy = ty + Math.sin(an) * L, sa = Q ? -.17 : -.62, dx = Math.cos(sa), dy = Math.sin(sa), nx = -dy, ny = dx;
+    c.lineCap = 'round'; if (!Q) { c.strokeStyle = '#24140c'; c.lineWidth = dkw(1.5 * s); c.beginPath(); c.moveTo(tx, ty); c.lineTo(hx + Math.cos(an) * 7 * s, hy + Math.sin(an) * 7 * s); c.stroke();
+    c.strokeStyle = '#e0aa50'; c.lineWidth = ltw(.8 * s); c.beginPath(); c.moveTo(lerp(tx, hx, .5), lerp(ty, hy, .5)); c.lineTo(lerp(tx, hx, .66), lerp(ty, hy, .66)); c.stroke(); }
+    else { c.drawImage(Q.cv, tx - Q.tx, ty - Q.ty); }
+    // the sleeve, wide at the cuff and falling from the arm, going off to the corner
+    const cx0 = Q ? tx - Q.tx + Q.wx : hx + dx * 7 * s, cy0 = (Q ? ty - Q.ty + Q.wy : hy + dy * 7 * s) - (Q ? ny * 6 * s : 0), at = (a, b) => [cx0 + dx * a * s + nx * b * s, cy0 + dy * a * s + ny * b * s], sway = Math.sin(t * 5.1) * 1.2;
+    c.beginPath(); c.moveTo(...at(1, -6)); c.bezierCurveTo(...at(24, -8), ...at(60, -8), ...at(420, -16)); c.lineTo(...at(420, 44)); c.bezierCurveTo(...at(90, 34), ...at(34, 30 + sway), ...at(5, 19 + sway)); c.quadraticCurveTo(...at(-3, 8), ...at(1, -6)); c.closePath();
+    c.fillStyle = lin(c, ...at(20, -9), ...at(20, 27), [[0, '#c46b3a'], [.28, '#a34f2a'], [.62, '#7a381d'], [1, '#4a2012']]); c.fill();
+    c.save(); c.clip(); c.lineCap = 'round'; for (const [a, b, e, w] of [[9, 2, 70, 3.2], [7, 9, 62, 4.4], [14, 17, 90, 5], [30, -2, 130, 2.6]]) { c.strokeStyle = 'rgba(48,18,8,.42)'; c.lineWidth = dkw(w * .55 * s); c.beginPath(); c.moveTo(...at(a, b)); c.quadraticCurveTo(...at(a + e * .4, b + 5), ...at(a + e, b - 1)); c.stroke(); c.strokeStyle = 'rgba(255,190,120,.30)'; c.lineWidth = ltw(.7 * s); c.beginPath(); c.moveTo(...at(a + 3, b - w * .5)); c.quadraticCurveTo(...at(a + e * .4, b + 5 - w * .6), ...at(a + e, b - 1 - w * .5)); c.stroke(); } c.restore();
+    // its mouth, dark inside, and the gold worked round it
+    c.fillStyle = '#2c120a'; c.beginPath(); c.moveTo(...at(1, -6)); c.quadraticCurveTo(...at(-3, 8), ...at(5, 19 + sway)); c.quadraticCurveTo(...at(8, 7), ...at(1, -6)); c.fill();
+    c.strokeStyle = '#e0aa50'; c.lineWidth = ltw(1.3 * s); c.beginPath(); c.moveTo(...at(1, -6)); c.quadraticCurveTo(...at(8, 7), ...at(5, 19 + sway)); c.stroke(); c.strokeStyle = 'rgba(224,170,80,.7)'; c.lineWidth = ltw(.6 * s); c.beginPath(); c.moveTo(...at(5, -6.4)); c.quadraticCurveTo(...at(12, 7), ...at(9, 21 + sway)); c.stroke();
+    c.strokeStyle = 'rgba(255,222,170,.85)'; c.lineWidth = ltw(.8 * s); c.beginPath(); c.moveTo(...at(1, -6)); c.bezierCurveTo(...at(24, -8), ...at(60, -8), ...at(420, -16)); c.stroke();
+    if (Q) { return; }
     // the hand closed on the needle: the back of it, the thumb, the knuckles
     c.fillStyle = '#7c4a2a'; c.beginPath(); c.ellipse(hx + dx * 1.4 * s, hy + dy * 1.4 * s, 6.2 * s, 4.7 * s, sa, 0, TAU); c.fill();
     c.fillStyle = '#935a34'; c.beginPath(); c.ellipse(hx - dx * 2.4 * s + nx * 2.6 * s, hy - dy * 2.4 * s + ny * 2.6 * s, 3.4 * s, 2.3 * s, sa + .9, 0, TAU); c.fill();
@@ -276,14 +285,14 @@ const FallCutUI = (() => {
     c.drawImage(I.cv, 0, 0, B.w, B.h);
     const M = putFig(c, L, CHE, w * (tall ? .24 : .31), y0 + vh * (tall ? .5 : .57)), sh = M.at(CHE), el = M.at(ELF), ha = M.at(HAF);
     c.drawImage(F.inkDark.cv, M.dx, M.dy);
-    const a = sstep(clamp((t - .15) / 1.45, 0, 1)), f = lerp(.12, .97, a), tip = f < .5 ? { x: lerp(sh.x, el.x, f * 2), y: lerp(sh.y, el.y, f * 2) } : { x: lerp(el.x, ha.x, f * 2 - 1), y: lerp(el.y, ha.y, f * 2 - 1) };
+    const a = sstep(clamp((t - .15) / 1.45, 0, 1)), f = lerp(F.quill ? .34 : .12, .97, a), tip = f < .5 ? { x: lerp(sh.x, el.x, f * 2), y: lerp(sh.y, el.y, f * 2) } : { x: lerp(el.x, ha.x, f * 2 - 1), y: lerp(el.y, ha.y, f * 2 - 1) };
     tip.y -= 4.6 * s; tip.x += Math.sin(t * 21) * .5 * s;
     // (alight: his arm as far as the needle, then the rest of him in two more parts)
     const lit = (x0, y0q, x1, y1, al) => { if (al <= 0) { return; } c.save(); c.globalAlpha *= al; c.beginPath(); c.rect(x0, y0q, x1 - x0, y1 - y0q); c.clip(); c.drawImage(L.cv, M.dx, M.dy); c.restore(); };
     const armT = Math.min(sh.y, ha.y) - 12 * s, armB = Math.max(sh.y, ha.y) + 13 * s, bodyX = sh.x + 7 * s;
     if (t > .15) { lit(bodyX, armT, tip.x + 1.5 * s, armB, 1); }
     lit(M.dx, sh.y - 9 * s, bodyX, h, sstep(clamp((t - 1.5) / .35, 0, 1))); lit(M.dx, 0, bodyX + 30 * s, sh.y - 9 * s, sstep(clamp((t - 1.78) / .3, 0, 1)));
-    if (a < 1) { inker(c, tip.x, tip.y, s, t);
+    if (a < 1) { inker(c, tip.x, tip.y, s, t, F.quill);
       // the point of light, and what flies off it
       c.save(); c.globalCompositeOperation = 'lighter'; const g = 10 * s * (1 + .25 * Math.sin(t * 31)); c.drawImage(F.glow, tip.x - g, tip.y - g, g * 2, g * 2);
       if (!reduceMotion) { c.lineCap = 'round'; c.lineWidth = ltw(.7 * s); const fr = Math.floor(t * 30);
@@ -336,23 +345,27 @@ const FallCutUI = (() => {
   // always (every piece the fall keeps is kept up: skipping the drawing made its painter take up to a second on the first frame
   // back), but inside an empty clip, where a draw costs next to nothing; the pass below lifts the clip before it draws the memory.
   let CLIP = false;
-  const covered = () => state.run && !state.err && S.arenaKey === 'fall' && !!V.kind && V.alpha >= 1 && !V.strip && !!PL.P && !PL.P.freed;
+  const round = () => !!V.view && !V.off && typeof THREED !== 'undefined' && !!THREED.film && THREED.on && !THREED.err && !THREED.lost && !S.classicLook;   /* global THREED */
+  const covered = () => state.run && !state.err && S.arenaKey === 'fall' && (round() || !!V.kind && V.alpha >= 1 && !V.strip && !!PL.P && !PL.P.freed);
   function unclip() { if (!CLIP) { return; } CLIP = false; ctx.restore(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   // the pass itself: under the story's bars and words
-  function drawVision() { unclip(); if (!state.run || S.arenaKey !== 'fall' || (!V.kind && V.white <= 0 && !V.strip && !V.eye && !V.wash && !V.last && !V.heli)) { return; } const c = ctx; c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
-    try { const P = plates(), B = P.B;
-      if (V.kind && V.alpha > 0) { c.globalAlpha = V.alpha; drawKind(c, P, V.kind, vt()); c.globalAlpha = 1; c.setTransform(1, 0, 0, 1, 0, 0); }
-      if (V.strip) { drawStrip(c, B); }
+  function drawVision() { unclip(); if (!state.run || S.arenaKey !== 'fall' || (!V.kind && !V.view && V.white <= 0 && !V.strip && !V.eye && !V.wash && !V.last && !V.heli)) { return; } const c = ctx; c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+    try { const P = plates(), B = P.B; let at = null;
+      // (filmed in the round, and given the finish the fall's own picture has)
+      if (round()) { const y0 = Math.floor(B.h * .105 * (typeof ST_LB === 'number' ? clamp(ST_LB, 0, 1) : 1)); at = THREED.film(c, V.view, { w: B.w, y0, vh: B.h - 2 * y0 });
+        c.setTransform(1, 0, 0, 1, 0, 0); if (typeof EnvLook !== 'undefined' && EnvLook.finish) { const g = at ? at.glow : .5; EnvLook.finish({ glow: g, streak: g * .68, streakCol: V.view.name === 'wait' ? '#ffcf96' : '#8fb4ff', edges: 0 }); } }
+      if (V.kind && V.alpha > 0 && !(at && V.kind === 'dune')) { c.globalAlpha = V.alpha; drawKind(c, P, V.kind, vt()); c.globalAlpha = 1; c.setTransform(1, 0, 0, 1, 0, 0); }
+      if (V.strip && !(at && V.strip.kind === 'dune')) { drawStrip(c, B); }
       // the light that comes up in his eye and takes the picture, on the way in
-      if (V.eye) { const K = hero(), s = cv.width / cam.viewW, hx = (prjX(K.p[HEAD].x, K.dep) - (cam.x - cam.viewW / 2)) * s, hy = (prjY(K.p[HEAD].y, K.dep) - camTop()) * s, F = figs(P), g = (10 + 900 * V.eye * V.eye) * B.u;
+      if (V.eye) { const K = hero(), s = cv.width / cam.viewW, hx = at && at.eye ? at.eye.x : (prjX(K.p[HEAD].x, K.dep) - (cam.x - cam.viewW / 2)) * s, hy = at && at.eye ? at.eye.y : (prjY(K.p[HEAD].y, K.dep) - camTop()) * s, F = figs(P), g = (10 + 900 * V.eye * V.eye) * B.u;
         c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, V.eye * 2.2); c.drawImage(F.glow, hx - g, hy - g, g * 2, g * 2); c.restore(); }
       if (V.white > 0 && !reduceMotion) { c.globalAlpha = clamp(V.white, 0, 1); c.fillStyle = '#fff7e2'; c.fillRect(0, 0, B.w, B.h); c.globalAlpha = 1; }
-      if (V.heli) { const t = S.t - V.heli.t0, a = clamp(t / .5, 0, 1) * clamp((V.heli.dur - t) / .5, 0, 1), x = B.w * ((B.tall ? .9 : .765) + .006 * t), y = B.y0 + B.vh * (.3 - .03 * t), F = figs(P), g = 15 * B.u;
+      if (V.heli && !at) { const t = S.t - V.heli.t0, a = clamp(t / .5, 0, 1) * clamp((V.heli.dur - t) / .5, 0, 1), x = B.w * ((B.tall ? .9 : .765) + .006 * t), y = B.y0 + B.vh * (.3 - .03 * t), F = figs(P), g = 15 * B.u;
         c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a * .75; c.drawImage(F.glow, x - g, y - g, g * 2, g * 2); c.globalAlpha = a; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, 1.7 * B.u, 0, TAU); c.fill();
         if ((t % .9) < .13) { c.fillStyle = '#ff5340'; c.beginPath(); c.arc(x - 6.5 * B.u, y + 1.6 * B.u, 2.1 * B.u, 0, TAU); c.fill(); } c.restore(); }
-      if (V.wash) { const u = (S.t - V.wash.t0) / V.wash.dur; if (u >= 1) { V.wash = null; } else if (!reduceMotion) { c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(' + V.wash.col + ',' + (.3 * (1 - u) * (1 - u)).toFixed(3) + ')'; c.fillRect(0, 0, B.w, B.h); c.restore(); } }
+      if (V.wash) { const u = (S.t - V.wash.t0) / V.wash.dur; if (u >= 1) { V.wash = null; } else if (!reduceMotion) { c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(' + V.wash.col + ',' + (.15 * (1 - u) * (1 - u)).toFixed(3) + ')'; c.fillRect(0, 0, B.w, B.h); c.restore(); } }
       // the last light: the dark closing from the picture's edges on the arm, then on its lines alone, then all of it
-      if (V.last && S.pit && S.pit.arm) { const u = clamp((S.t - V.last.t0) / V.last.dur, 0, 1), s = cv.width / cam.viewW, A = armAt(), ax = (A.x - (cam.x - cam.viewW / 2)) * s, ay = (A.y - camTop()) * s;
+      if (V.last && S.pit && S.pit.arm) { const u = clamp((S.t - V.last.t0) / V.last.dur, 0, 1), F3 = at && at.arm, s = F3 ? F3.k : cv.width / cam.viewW, A = armAt(), ax = F3 ? F3.x : (A.x - (cam.x - cam.viewW / 2)) * s, ay = F3 ? F3.y : (A.y - camTop()) * s;
         const r1 = lerp(Math.hypot(B.w, B.h) * .9, 46 * s, sstep(clamp(u / .6, 0, 1))) * (1 - sstep(clamp((u - .8) / .2, 0, 1))), r0 = r1 * .12;
         c.fillStyle = r1 < 1 ? '#000' : rad(c, ax, ay, r0, r1, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,1)']]); c.fillRect(0, 0, B.w, B.h); } }
     catch (e) { state.err = String(e && e.message || e); V.kind = null; V.white = 0; V.strip = null; V.eye = 0; V.last = null; }

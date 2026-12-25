@@ -69,6 +69,9 @@
   among them. Not put right in V117: the fall's end wants holding face up by the scene, not by where the hay leaves him.
   Since V117 the pages job prints the checks that failed in its log ("What failed"): the kept outputs' download is refused
   from this workspace.
+- lookpage's "drained, his eye has no light" compares three pictures of the lab's field that also moves: what comes back into the eye
+  read 466, 268 and (on GitHub, V130) 133 above the drained frame, where about .15 of the lit eye's (220 to 250) is asked for. It failed
+  GitHub's run once for that. Run lookpage again before looking for a cause in the change.
 - lookpage's count of his tattoos (the coat off, in the lab's field) reads differently from one run to the next on the same
   page: 47 to 117 lit and 6 to 12 dark (the suite's `__now` starts from `performance.now()`, which is the likely cause; not
   run down), and it passes only while the dark count is under 15% of the lit. V119's full run read 79 and 12 and

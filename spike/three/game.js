@@ -20,6 +20,7 @@ import { drawFallen } from './fallen.js';
 import { install as tankGlass } from './glass.js';
 import { machineGun, sunLance } from './guns.js';
 import { heli, LAMPS } from './heli.js';
+import { shoot, still, quill, warm, release, film } from './film.js';
 // who has a 3D figure, by his name in the game
 const CAST3 = { Orrin: ORRIN, Hesk: HESK, Odile: ODILE, Sable: SABLE, Qadir: QADIR, Brask: BRASK, Iyla: IYLA, Doran: DORAN, Kessa: KESSA, Kade: KADE, Hallowell: HALLOWELL, 'The man in white': WHITE, Amri: AMRI };
 // (a named one by the look the game has for him; an ordinary man by what the game rolled for him, sk_castui.js crewSpec)
@@ -37,6 +38,7 @@ function watch(i) { i.cv.addEventListener('webglcontextlost', () => { T3.lost = 
 const fell = F => { if (on() && S.F.includes(F)) T3.fell[F.name] = (T3.fell[F.name] || 0) + 1; };
 const cl01 = v => Math.max(0, Math.min(1, v || 0));
 export function draw(c, F, o, K = ILYAS) {
+  if (T3.film.now && F === S.F[0]) return true;   // (the fall is being filmed in the round: what is under that is not seen)
   if (later(F, K)) return true; if (!ink) ink = watch(inkOf());
   const t0 = performance.now(), mgun = grips(F); if (F.inHeli && (F.inHeli.door ?? 1) < 1) doorway(c, F.inHeli); if (mgun && mgun.back) c.translate(-F.facing * mgun.back, 0); const p = F.p, fa = F.facing, b = F.body, f = fig = figure(F, K), gy = typeof F.gr === 'function' ? F.gr(p[PEL].x) : F.ground ?? Math.max(p[8].y, p[10].y) + 3, m = c.getTransform(), k = Math.hypot(m.a, m.b) || 1;
   const mode = o.arcSt === undefined ? (F.arcSt || null) : o.arcSt, elven = F.weaponKey === 'elven', own = !!K.weapon && F.weaponKey === K.weapon, armed = !!(F.weaponKey && F.weaponKey !== 'unarmed' && F.weaponKey !== 'fists') && (!F.stow || F.weaponKey === 'rifle') && !F.armOff && o.bladeOK !== false, belt = !!K.arc && !!F.stow && !elven && F.weaponKey === 'rifle', rigid = !mode || mode.mode === 'rigid' || mode.mode === 'pulse' || mode.mode === 'lock', stow = K.arc && elven && !!F.stow, mine = armed && own && (rigid || K.arc) || stow, other = armed && !mine && !elven ? weaponOf(F) : null, sheath = K.scab || stow || F.dead ? null : scabOf(F); f.reach = mine || !other ? K.reach : other.reach; f.bow = mine ? K.bow || 0 : 0;
@@ -228,7 +230,12 @@ let spare = null; function looseArm(c, A, o) { if (!ink) ink = watch(inkOf()); s
   const d = o.light ? { x: o.light.x - A.E.x, y: o.light.y - A.E.y } : { x: .5, y: -1 }, dl = Math.hypot(d.x, d.y) || 1, D = [d.x / dl * .8, -d.y / dl * .74], n = Math.hypot(...D) || 1, L = [D[0] / n * .72, D[1] / n * .62, .42], ln = Math.hypot(...L);
   ink.draw(spare.scene, [x0, x0 + pw / u, y1 - ph / u, y1], u, { key: rgb(o.key || '#ffcf86'), dir: [D[0] / n, D[1] / n], L: L.map(v => v / ln), k: Math.min(1, o.rimK ?? 1) }); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low'; ink.put(c, x0, -y1, pw / u, ph / u); }
 /* global castSpec */
-export function install() { if (painted) return; painted = KaelLook.draw; T3.painted = (c, F, o) => painted.call(KaelLook, c, F, o);
+// ---------- the fall, filmed in the round (film.js) ----------
+// its set is made a piece at a time from the roof's fight on, and let go when the fall is over
+T3.film = (c, view, B) => { try { return shoot(c, view, B, T3); } catch (e) { T3.err = String(e && e.stack || e); console.error(T3.err); return null; } }; T3.film.st = film; T3.film.now = false; T3.film.still = (p, o) => { try { return on() && !S.classicLook ? still(p, o) : null; } catch (e) { T3.err = String(e && e.stack || e); console.error(T3.err); return null; } };
+function reel() { const k = S.story && S.story.key, V = typeof FallCut !== 'undefined' && FallCut.V; T3.film.now = !!(V && S.arenaKey === 'fall' && on() && (V.view || V.kind && V.kind !== 'dune' && V.alpha >= 1 && !V.strip)); if (k === 'fall' || k === 'roof') { if (on() && !S.classicLook) { warm(); reel.has = true; } } else if (reel.has) { reel.has = false; release(); } }   /* global FallCut */
+T3.film.quill = k => { try { return on() && !S.classicLook ? quill(k) : null; } catch (e) { console.error(e); return null; } };
+export function install() { if (painted) return; V11UI.tick.push(reel); painted = KaelLook.draw; T3.painted = (c, F, o) => painted.call(KaelLook, c, F, o);
   KaelLook.draw = function (c, F, o) { o = o || {}; T3.last = { p: F.p, F }; if (T3.pre && T3.pre(c, F, o)) return; if (on() && covers(F, o)) { c.save(); try { draw(c, F, o); c.restore(); return; } catch (e) { c.restore(); T3.err = String(e && e.stack || e); console.error(T3.err); } } fell(F); return painted.apply(this, arguments); };
   const piece = KaelLook.armPiece; KaelLook.armPiece = function (c, A, o) { if (on() && !(o && o.look)) { c.save(); try { looseArm(c, A, o || {}); c.restore(); return; } catch (e) { c.restore(); T3.err = String(e && e.stack || e); console.error(T3.err); } } return piece.apply(this, arguments); };
   // the cast: only a man on the stage, whole, as he fights (not the painter's own baking of his parts, nor a picture of him elsewhere)

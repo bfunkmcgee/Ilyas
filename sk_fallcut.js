@@ -116,8 +116,10 @@ const FallCut = (() => {
     SHOT.wn = o.wn ?? Math.max(200, Math.min(SHOT.w, SHOT.w * .62)); SHOT.dxn = o.dxn ?? SHOT.dx * .6; SHOT.dyn = o.dyn ?? SHOT.dy;
     if (cut) { S.camCut = { snap: true, k: 0, fc: true }; } else { S.camCut = Object.assign({}, S.camCut, { snap: false, fc: true }); }
     note(name); camStep(); }
+  // (in the Pit each blow throws the picture in on him, and it lets go slowly)
+  function punch() { const P = S.pit; return P && P.on && P.stage === 'fall' && !P.pin ? 1 - .24 * Math.exp(-Math.max(0, S.t - P.impT) * 3.4) : 1; }
   function camStep() { const C = S.camCut, s = SHOT; if (!C || !s) { return; } const ax = s.at ? s.at().x : EYE.x, ay = s.at ? s.at().y : EYE.y, h = s.half ?? 50;
-    C.x = ax + s.dx; C.xn = ax + s.dxn; C.w = s.w; C.wn = s.wn; C.x0 = -900; if (!C.snap) { C.k = s.k; }
+    C.x = ax + s.dx; C.xn = ax + s.dxn; const pu = punch(); C.w = s.w * pu; C.wn = s.wn * pu; C.x0 = -900; if (!C.snap) { C.k = s.k; }
     C.band = { top: ay + s.dy - h, foot: ay + s.dy + h }; C.bandN = { top: ay + s.dyn - h, foot: ay + s.dyn + h }; C.bandS = null;
     // (the fall's far side stops near the world's foot: the picture is kept above it, unless the Sump fills what is below)
     C.footMax = s.deep || S.arenaKey !== 'fall' ? null : 596; }
@@ -181,7 +183,7 @@ const FallCut = (() => {
     S.fade = 0; EYE.set = false; eyeStep(K, 1);
     // (the first picture of this stage is this cut's: the camera, the bars and the slowing are set before anything is drawn)
     letter(1); S.slowT = 1.25; ACT.from = POSES.tip; act({ pose: 'reach', over: .6, k: .22, ang: 96, rate: 160 });
-    shot('under the edge', { w: 640, wn: 420, dy: -41, dyn: -70, half: 100, cut: true }); }
+    shot('under the edge', { w: 640, wn: 420, dy: -41, dyn: -70, half: 100, cut: true }); view('lip', 1.9); }
   function* fallCutIntro(st) { const K = hero(), P = S.pit;
     letter(1); S.fade = 0;
     // the face goes up past him; the air holds him in the picture (as the stage's own script has it), and the actor has his limbs
@@ -194,7 +196,7 @@ const FallCut = (() => {
     const lines = (function* () {
       // the drop: the wind comes in and the picture pulls wide
       yield* until(() => S.slowT <= 0, 3); shot('the drop', { w: 900, wn: 620, dy: 20, k: 1.5 }); act({ pose: 'slack', over: .9, k: .12, ang: null, spin: 34 });
-      yield* wait(1.5);
+      yield* wait(1.3);
       for (let i = 0; i < FALL_LINES.length; i++) { const [txt, d] = FALL_LINES[i]; S.thought = { text: txt, t0: S.t, dur: d }; P.dream = { k: i, t0: S.t };
         yield* thought(i, d, K, P); }
       P.dream = { k: FALL_LINES.length, t0: S.t }; S.thought = null; yield* wait(.35); pitOpen(K); })();
@@ -202,34 +204,34 @@ const FallCut = (() => {
     yield* pitCut(K, P); }
   // what the picture and his body do through each thought (i: which, d: how long it is up)
   function* thought(i, d, K, P) {
-    if (i === 0) { shot('his dead hand', { w: 360, wn: 230, dy: -6, cut: true }); act({ pose: 'hand', over: .7, k: .2, ang: 62, rate: 90, spin: 0 }); yield* wait(d); }
+    if (i === 0) { view('hand', d); shot('his dead hand', { w: 360, wn: 230, dy: -6, cut: true }); act({ pose: 'hand', over: .7, k: .2, ang: 62, rate: 90, spin: 0 }); yield* wait(d); }
     else if (i === 1) { // in through his eye: the picture closes on it, a light comes up in it and takes everything; then the inking, then the wire
       const head = () => ({ x: prjX(K.p[HEAD].x, K.dep), y: prjY(K.p[HEAD].y, K.dep) });
-      shot('into his eye', { w: 300, wn: 200, at: head, dy: 6, k: 3.4 }); S.hooks.sound('eye_light', 1);
+      view('eye', .62); shot('into his eye', { w: 300, wn: 200, at: head, dy: 6, k: 3.4 }); S.hooks.sound('eye_light', 1);
       const t0 = S.t; yield* until(() => { const u = (S.t - t0) / .62; V.eye = clamp(u, 0, 1); V.white = clamp((u - .5) / .5, 0, 1); return u >= 1; });
-      V.eye = 0; shot('under the memories', Object.assign({ dx: -40, dy: 10, cut: true }, MEM)); vision('ink'); act({ pose: 'slack', over: 1.5, k: .1, ang: null, spin: 14 });
+      V.eye = 0; view(null); shot('under the memories', Object.assign({ dx: -40, dy: 10, cut: true }, MEM)); vision('ink'); act({ pose: 'slack', over: 1.5, k: .1, ang: null, spin: 14 });
       const t1 = S.t; yield* until(() => { V.white = 1 - clamp((S.t - t1) / .5, 0, 1); return S.t > t1 + 2.25; });
       vision('wire'); const t2 = S.t, left = d - (S.t - t0); yield* until(() => { V.white = .5 * (1 - clamp((S.t - t2) / .3, 0, 1)); return S.t > t2 + left; }); }
     else if (i === 2) { vision('well'); const t2 = S.t; yield* until(() => { V.white = .5 * (1 - clamp((S.t - t2) / .3, 0, 1)); return S.t > t2 + d; }); }
     else if (i === 3) { // the Sprawl takes it: the memory is torn away upward and he is back at the tower, the house's mark going by
-      strip(1.0, 1); V.kind = null; V.white = 0;
+      strip(1.0, 1); V.kind = null; V.white = 0; view('mark', d);
       shot('the house’s mark', Object.assign({ dx: -40, dy: 10, cut: true }, MEM)); act({ pose: 'curl', over: 1.2, k: .14, ang: null, spin: -22 }); yield* wait(d); }
-    else if (i === 4) { shot('thirty years', { w: 520, wn: 340, dy: 0, cut: true }); act({ pose: 'slack', over: 1.4, k: .1, spin: 16 }); yield* wait(d); }
-    else if (i === 5) { shot('every door', { w: 600, wn: 380, dx: -60, dy: 10, cut: true }); yield* wait(d); }
-    else if (i === 6) { shot('every name', { w: 440, wn: 290, dx: 20, dy: -6, cut: true }); act({ pose: 'curl', over: 1.6, k: .12, spin: 10 }); yield* wait(d); }
-    else if (i === 7) { shot('the height', { w: 900, wn: 620, dx: -25, dy: -62, dyn: -150, half: 60, cut: true }); act({ pose: 'slack', over: 1.2, k: .1, ang: 100, rate: 60, spin: 0 }); V.heli = { t0: S.t, dur: d }; yield* wait(d); V.heli = null; }
-    else if (i === 8) { shot('the turn', { w: 300, wn: 210, at: () => ({ x: prjX(K.p[HEAD].x, K.dep), y: prjY(K.p[HEAD].y, K.dep) }), dy: 14, cut: true }); act({ pose: 'set', over: .5, k: .26, ang: 100, rate: 40 }); yield* wait(d); }
+    else if (i === 4) { view('years', d); shot('thirty years', { w: 520, wn: 340, dy: 0, cut: true }); act({ pose: 'slack', over: 1.4, k: .1, spin: 16 }); yield* wait(d); }
+    else if (i === 5) { view('doors', d); shot('every door', { w: 600, wn: 380, dx: -60, dy: 10, cut: true }); yield* wait(d); }
+    else if (i === 6) { view('names', d); shot('every name', { w: 440, wn: 290, dx: 20, dy: -6, cut: true }); act({ pose: 'curl', over: 1.6, k: .12, spin: 10 }); yield* wait(d); }
+    else if (i === 7) { view('white', d); shot('the height', { w: 900, wn: 620, dx: -25, dy: -62, dyn: -150, half: 60, cut: true }); act({ pose: 'slack', over: 1.2, k: .1, ang: 100, rate: 60, spin: 0 }); V.heli = { t0: S.t, dur: d }; yield* wait(d); V.heli = null; }
+    else if (i === 8) { view('fine', d + 2.6); shot('the turn', { w: 300, wn: 210, at: () => ({ x: prjX(K.p[HEAD].x, K.dep), y: prjY(K.p[HEAD].y, K.dep) }), dy: 14, cut: true }); act({ pose: 'set', over: .5, k: .26, ang: 100, rate: 40 }); yield* wait(d); }
     else if (i === 9) { SHOT.k = .9; SHOT.w = 360; SHOT.wn = 240; yield* wait(d); }
     else if (i === 10) { // he can wait: wide and still, and the air he lies on becomes the sand of the wire
       shot('the wire', Object.assign({ dx: -4, dxn: 40, dy: 6, cut: true }, WIRE)); act({ pose: 'lie', over: .7, k: .22, ang: 90, rate: 200 });
-      vision('dune'); V.alpha = 0; const t0 = S.t; yield* until(() => { V.alpha = sstep(clamp((S.t - t0 - .25) / .9, 0, 1)); return S.t > t0 + d; }); }
+      vision('dune'); V.alpha = 0; view('wait', d); const t0 = S.t; yield* until(() => { V.alpha = sstep(clamp((S.t - t0 - .25) / .9, 0, 1)); return S.t > t0 + d; }); }
     else { // the vow: three cuts in, one on each "For", and the speed back in three jolts
       const marks = [0, .2, .46, .7].map(u => u * d), W = [[620, 400], [460, 300], [320, 220]];
-      act({ pose: 'set', over: .4, k: .24, ang: 96, rate: 120 }); SHOT.k = .8; SHOT.w = 760; SHOT.wn = 500;
+      act({ pose: 'set', over: .4, k: .24, ang: 96, rate: 120 }); SHOT.k = .8; SHOT.w = 760; SHOT.wn = 500; view('drop', marks[1]);
       for (let j = 0; j < 3; j++) { yield* wait(marks[j + 1] - marks[j]);
         // (a gust of the fall takes a part of the desert with it each time)
         if (V.kind === 'dune') { strip(1.15, 1); V.kind = null; }
-        shot('the vow ' + (j + 1), { w: W[j][0], wn: W[j][1], dy: 4, cut: true });
+        view('vow' + (j + 1), j < 2 ? marks[j + 2] - marks[j + 1] : d - marks[3] + .35); shot('the vow ' + (j + 1), { w: W[j][0], wn: W[j][1], dy: 4, cut: true });
         act({ pose: j === 2 ? 'dive' : 'set', over: .5, k: .26, ang: 96 + 28 * (j + 1), rate: 220 }); S.scrollYV = Math.min(1800, S.scrollYV + 380); }
       yield* wait(d - marks[3]); } }
 
@@ -243,33 +245,46 @@ const FallCut = (() => {
     const tipS = () => { const w = pitSpikeW(.8); return D2(w.x, w.y); }, mid = (a, b2, u) => ({ x: lerp(a.x, b2.x, u), y: lerp(a.y, b2.y, u) });
     const keep = function* (sec) { const t = S.t + sec; while (S.t < t) { eyeStep(K, .2); camStep(); yield; } };
     let mode = 'mouth', tM = S.t, neon = false; PC.hold = null;
+    // the blows, filmed in the round (spike/three/blows.js; the side-on shots run under them as before, and are what is seen without it):
+    // for each thing a picture from beside it, from so far above it (lead), slowed for the last of it (near); the blow itself, held (slow:
+    // seconds of ours); and a third, so long after it (by the stage's clock), of him going off it. Only the clock's pace is touched.
+    const BEAT = { girder: { lead: 470, near: 330, slow: .9, a: 'beam', b: 'beamHit', c: 'beamOff', at: .52 }, balcony: { lead: 330, near: 80, slow: 1.1, a: 'boards' }, car: { lead: 270, near: 90, slow: 1.2, a: 'glass', c: 'tail', at: .40 },
+      pipes: { lead: 340, near: 90, slow: .9, a: 'pipe', c: 'spout', at: .66 }, neon: { lead: 400, near: 90, slow: 1.1, a: 'sign', c: 'signOff', at: .70 }, rubble: { lead: 300, near: 70, slow: .8, a: 'slab' } }, order = P.items.filter(it => BEAT[it.key]);
+    const tO = S.t; let up = null; const film = name => { if (up !== name) { up = name; view(name, 1); } };
+    const blows = () => { const it = order[0]; if (!it || P.stage !== 'fall' || P.pin || S.t < tO + .05) { return; } const b = BEAT[it.key], next = order[1];
+      if (!it.hitT0) { if (P.py > it.top - b.lead) { film(b.a); } if (P.py > it.top - b.near && P.py < it.top + 40) { S.slowT = Math.max(S.slowT, .06); } }
+      else { if (!b.hit) { b.hit = true; film(b.b || b.a); S.slowT = Math.max(S.slowT, b.slow); } if (b.c && S.t > it.hitT0 + b.at) { film(b.c); } }
+      if (next ? P.py > next.top - BEAT[next.key].lead && (it.hitT0 || P.py > it.bot + 60) : false) { order.shift(); } };
     act({ pose: 'shield', over: .5, k: .2, ang: 170, rate: 120 });
-    shot('the mouth of the Pit', { w: 900, wn: 460, dy: 78, dyn: 90, half: 60, k: 2.6 });
+    view('mouth', 2.2); shot('the mouth of the Pit', { w: 900, wn: 460, dy: 78, dyn: 90, half: 60, k: 2.6 });
     yield* until(() => {
       if (mode === 'mouth') { actStep(K); if (P.py > -430 && P.py < 30 && P.woke == null) { S.slowT = Math.max(S.slowT, .1); }
-        if (P.woke != null || P.py > 420) { mode = 'girder'; tM = S.t; actOff(); shot('the first blow', { w: 470, wn: 300, k: 12 }); } }
-      else if (mode === 'girder' && S.t > tM + .42) { mode = 'pit'; shot('the Pit', { w: 620, wn: 400, dy: 18, dyn: 30, k: 1.5 }); }
+        if (P.woke != null || P.py > 420) { mode = 'girder'; tM = S.t; actOff(); shot('the first blow', { w: 440, wn: 270, k: 12, cut: true }); } }
+      else if (mode === 'girder' && S.t > tM + .42) { mode = 'pit'; shot('the Pit', { w: 560, wn: 330, dy: 18, dyn: 30, k: 3 }); }
+      blows();
       // the sign: its colour over everything for a moment
       if (!neon) { const it = P.items.find(q => q.key === 'neon'); if (it && it.dead) { neon = true; V.wash = { t0: S.t, dur: .55, col: '255,74,214' }; } }
       // the reach: slowed, the spike in the picture with him before he is on it
       if (mode === 'pit' && P.stage === 'fall' && P.py > PIT.spike.b[1] - 300 && P.py < PIT.spike.a[1] + 40) { mode = 'reach'; shot('the reach', { w: 540, wn: 360, at: () => mid(chest(), tipS(), .5), k: 5 }); }
-      if (mode === 'reach' && !P.pin) { S.slowT = Math.max(S.slowT, .1); }
-      if (P.stage === 'pinned' && mode !== 'pinned') { mode = 'pinned'; shot('on the spike', { w: 330, wn: 225, at: () => mid(chest(), tipS(), .46), dy: -4, cut: true }); }
-      if (P.stage === 'drop' && (mode === 'pinned' || mode === 'pit' || mode === 'reach')) { tM = S.t; if (P.arm) { mode = 'arm'; PC.hold = 'arm'; shot('the arm stays', { w: 330, wn: 225, at: armAt, k: 2.4 }); } else { mode = 'follow'; shot('the drop', { w: 760, wn: 520, k: 2 }); } }
+      if (mode === 'reach' && !P.pin) { S.slowT = Math.max(S.slowT, .1); if (P.py > PIT.spike.b[1] - 262) { film('reach'); } }
+      if (P.stage === 'pinned') { film(P.pops < 1 ? 'caught' : P.pops < 3 ? 'face' : 'over'); }
+      if (P.stage === 'pinned' && mode !== 'pinned') { S.slowT = Math.max(S.slowT, 1.0); mode = 'pinned'; shot('on the spike', { w: 330, wn: 225, at: () => mid(chest(), tipS(), .46), dy: -4, cut: true }); }
+      if (P.stage === 'drop' && (mode === 'pinned' || mode === 'pit' || mode === 'reach')) { tM = S.t; film('over'); S.slowT = Math.max(S.slowT, .8); if (P.arm) { mode = 'arm'; PC.hold = 'arm'; shot('the arm stays', { w: 330, wn: 225, at: armAt, k: 2.4 }); } else { mode = 'follow'; shot('the drop', { w: 760, wn: 520, k: 2 }); } }
+      else if (mode === 'follow' && S.t > tM + .5) { mode = 'gone'; film('under'); }
       // (the world is held where it is while the picture stays with the arm, and he falls out of it: afterStep; then it is cut down to
       // the roof of the Sump, at its mark, and held there for him to come into)
-      else if (mode === 'arm' && S.t > tM + .44) { mode = 'sump'; PC.hold = 'sump'; const lim = FALL_YREF + P.base + PIT.roof.y - S.scrollY - PIT.mark; pitShift(lim); P.cv = 0; PC.last = S.scrollY;
+      else if (mode === 'arm' && S.t > tM + .6) { mode = 'sump'; PC.hold = 'sump'; const lim = FALL_YREF + P.base + PIT.roof.y - S.scrollY - PIT.mark; pitShift(lim); P.cv = 0; PC.last = S.scrollY; view('under', .9);
         shot('the roof of the Sump', { w: 760, wn: 520, deep: true, at: () => { const w = pitToW(PIT.hay.x, PIT.roof.y - 104); return D2(w.x, w.y); }, cut: true }); }
       eyeStep(K, .2); camStep(); return P.stage === 'landed'; }, 45);
-    if (P.stage !== 'landed') { pitLand(K); } PC.hold = null;
+    if (P.stage !== 'landed') { pitLand(K); } PC.hold = null; view('land', 1); S.freeze = Math.max(S.freeze, .09); S.slowT = Math.max(S.slowT, 1.3);
     // the hay: a slow push toward his face while the straw settles
-    shot('the hay', { w: 700, wn: 480, deep: true, at: () => mid(chest(), head(), .5), dy: -12, k: 1.4 }); yield* keep(.9); SHOT.k = .42; SHOT.w = 360; SHOT.wn = 240; yield* keep(1.5);
+    shot('the hay', { w: 700, wn: 480, deep: true, at: () => mid(chest(), head(), .5), dy: -12, k: 1.4 }); yield* keep(.9); view('hay', 5); SHOT.k = .42; SHOT.w = 360; SHOT.wn = 240; yield* keep(1.5);
     // still alive: a light comes back into his eye (the stage's own; the spark that shows it is this cut's)
     S.hooks.sound('eye_light', 1); V.spark = { t0: S.t }; const t1 = S.t; yield* until(() => { K.eyeLit = FALL_EYE * sstep(clamp((S.t - t1) / 1.4, 0, 1)); eyeStep(K, .2); camStep(); return S.t > t1 + 1.4; }, 2);
     yield* keep(1.1);
-    if (P.arm) { pitLookUp(P); shot('the arm', { w: 380, wn: 250, at: armAt, dy: 8, k: 1.3 }); yield* until(() => { camStep(); return S.t >= P.look.t0 + P.look.dur; }, PIT.lookDur + 1); yield* keep(1.6);
+    if (P.arm) { pitLookUp(P); view('up', 1.5); shot('the arm', { w: 380, wn: 250, at: armAt, dy: 8, k: 1.3 }); yield* until(() => { if (V.view && V.view.name === 'up' && S.t > V.view.t0 + 1.5) { view('last', 9); P.look.t0 = Math.min(P.look.t0, S.t - P.look.dur * .72); } camStep(); return S.t >= P.look.t0 + P.look.dur; }, PIT.lookDur + 1); yield* keep(1.6);
       // the last light: the dark closes on the arm, and its lines are the last thing seen
-      V.last = { t0: S.t, dur: 2.6 }; yield* keep(2.6); S.fade = 1; V.last = null; }
+      V.last = { t0: S.t, dur: 2.6 }; yield* keep(2.6); S.fade = 1; V.last = null; view(null); }
     else { yield* keep(.5); const t0 = S.t; while (S.t < t0 + 1.8) { S.fade = (S.t - t0) / 1.8; camStep(); yield; } S.fade = 1; }
     V.spark = null; S.story.ended = 'fall'; yield* wait(.8); }
 
@@ -290,12 +305,15 @@ const FallCut = (() => {
     for (const b of FX.beads) { b.age += DT; b.x += b.vx * DT; b.y += b.vy * DT; b.vy -= 40 * DT; } if (FX.beads.length) { FX.beads = FX.beads.filter(b => b.age < b.life); } }
 
   // ---------- what the picture is asked to show ----------
-  const V = { kind: null, t0: 0, alpha: 1, white: 0, eye: 0, strip: null, tFix: null, heli: null, wash: null, last: null, spark: null };
+  const V = { view: null, kind: null, t0: 0, alpha: 1, white: 0, eye: 0, strip: null, tFix: null, heli: null, wash: null, last: null, spark: null };
   const hsh = (i, k) => { let h = (Math.imul(i | 0, 73856093) ^ Math.imul(k | 0, 19349663)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return (h >>> 8) / 16777216; };
   function vision(kind) { V.kind = kind; V.t0 = S.t; V.alpha = 1; V.tFix = null; note('memory: ' + kind); }
   // (the memory up is torn away over dur: the UI draws it going, from here on there is none up)
   function strip(dur, a) { if (!V.kind) { return; } V.strip = { kind: V.kind, t0: S.t, dur, a: a == null ? 1 : a }; }
-  function visionOff() { V.kind = null; V.white = 0; V.eye = 0; V.strip = null; V.alpha = 1; V.tFix = null; V.wash = null; V.last = null; V.spark = null; V.heli = null; }
+  // the shot that is filmed in the round over all of it (spike/three/film.js: the UI draws it where there is WebGL; what is under it is
+  // the same moment as the painter has it, side on). view(null): none
+  function view(name, dur) { V.view = name ? { name, t0: S.t, dur: dur || 1 } : null; if (name) { note('view: ' + name); } }
+  function visionOff() { V.view = null; V.kind = null; V.white = 0; V.eye = 0; V.strip = null; V.alpha = 1; V.tFix = null; V.wash = null; V.last = null; V.spark = null; V.heli = null; }
 
   // ---------- into the stages ----------
   { const R = STAGES[stageIx('roof')], F = STAGES[stageIx('fall')], o = { roofIntro: R.intro, fallSetup: F.setup, fallIntro: F.intro };

@@ -1,5 +1,34 @@
 # The fall
 
+**The fall in the round (since V130; spike/three/film.js, set.js, blows.js, pit.js).** Asked for on 25 December 2026: the fall "more impact
+full and cinematic", then "the points where he hits the objects on the way down more cinematic". Where there is WebGL and the 3D figures
+are on, the whole fall is filmed by a camera that stands in the place itself. The side-on shots of V116 (below) still run under it, and
+are what is seen without it, with the classic look, or with the 3D figures off.
+- **Who says what.** sk_fallcut.js cues each picture, `view(name, dur)` (`FallCut.V.view`); drawVision (sk_fallcutui.js) has
+  `THREED.film` draw it over the whole picture, bars left alone, then gives it the shared finish. A name is a function in `SHOTS` (film.js:
+  down the tower, and him on the hay) or `BLOWS` (blows.js: in the Pit): from how long it has been up it gives where the camera is, what
+  stands, the light, the lens. Nothing in either is kept or written to the game.
+- **Down the tower** he is posed (`posed`, a figure of his own, not the game's): over the lip, the dead hand, into his eye, the house's
+  letter, his face, every door lit and put out, the man in white under the machine, "Fine.", the sand, the vow turned over so that he
+  seems to rise, the Pit's mouth. The memories stay the painted plates with the 3D Ilyas in them (`still`, `quill`).
+- **In the Pit** he is the ragdoll (`ragged`), in the Pit's own layout with x from its middle (`W3(x, y, z)`, y as in `PIT`, he is at z 0).
+  Each thing he strikes is a solid at the game's place for it (`Junk`, pit.js) that breaks by how long ago he struck it: the girder rings,
+  the floor goes board by board from where he went through, the car's back glass webs and falls in, the sign's letters die one by one, the
+  heap gives. The spike is set where his forearm is (`armZ`). The shaft is some 1,700 shacks in one draw call.
+- **The beats** (`BEAT` in `pitCut`): for each thing a picture from beside it from so far above it (`lead`), slowed for the last of the
+  way (`near`), the blow held (`slow`, seconds of ours), then him going off it (`c`, `at`). **Only the clock is touched**: he strikes the
+  same things at the same steps as with no slow motion at all (threepage checks it). It makes the Pit about six seconds longer.
+- **The flat picture** on the hardest blows is there while the game holds still (`S.freeze`, five or six pictures): one colour, lines
+  out from the place (`strike`). He has passed it. Reduced motion has none of it, nor the sparks, the shake and the wind.
+- **His movement in slow time** is drawn between the game's last two steps (`between`): the game steps 120 times a second, so at a
+  third of the pace a picture would show one step, then none. A new moving thing in these shots goes by its time (`R.t`), not `S.t`.
+- **His neck** goes further in the ragdoll than a neck does; `ragged` brings it back, or from below he looks to have no head.
+- **What it costs.** On this machine (WebGL in software, so only the comparison means anything) the Pit's shots take what the tower's
+  do or a little less, the hay the most. The set is made a piece at a time from the roof's start (`warm`: 0.9 s in one go at the cut, if not) and let go
+  after. If frames run long the set is drawn coarser by itself (`film.fine`), never him. No phone has been timed.
+- **His figure in the game** was left standing where the film's camera had him, so he was missing from the Pit when it was reached from the
+  roof: `f.tip = 1` has the game put him upright again. Look at the fall from `roof`, not only from `fall`.
+
 **The Pit and the wind (since V43).** The Pit's walls (envx/env_fall.js) are junk. The near walls are tiles, 240 x 128 a side
 (`nearTile`), each the dark mass and the pieces of `jCell` that reach into it (deep and dark, mid, the face's pieces sticking out,
 small stuff in the gaps; `junk()` draws one piece of any kind). The face (`jFace`) stands JW.inset in from the Pit's own line and never
@@ -17,7 +46,7 @@ V44). In a wind the corners are not mirrored while he is drawn turning round (dr
 headwind, forward in a tailwind, hanging again in none). `node uiwork/wind/stand.js <out.png> <wind,...> [facing] [frames]` shows him
 standing in set winds; `node uiwork/wind/shots.js <out> <stage> w h dpr <frame,...>` photographs a story stage at chosen frames.
 
-**The fall as it is filmed (since V116; sk_fallcut.js, sk_fallcutui.js).** Asked for: the scene analysed and made more cinematic,
+**The fall as it is filmed (since V116; sk_fallcut.js, sk_fallcutui.js; under the 3D since V130).** Asked for: the scene analysed and made more cinematic,
 then the desert in his head made clearer and more dramatic. The roof's last seconds and the fall are a scene with a camera now: the
 same twelve thoughts at the same lengths, the same Pit. sk_fallcut.js stands in for the roof's intro from the shot on and the
 fall's setup and intro (`FallCut.state.on` false runs them as they were to V115); sk_fallcutui.js draws what it asks for.

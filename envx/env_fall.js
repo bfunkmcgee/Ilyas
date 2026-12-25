@@ -1211,6 +1211,6 @@ function free(){jkFree();if(DES.cv){DES.cv.width=DES.cv.height=0;DES.cv=null;}}
 // falls (the haze off the face, caught on the stone and the glass), going as the dream comes (whose own light is enough)
 const SETF={col:'#d6dfff',y:[30,160,410,520],base:0,pools:[[500,400,1]]};
 function set(){const D=dreamK();return D>=.98?null:Object.assign({},SETF,{soft:.75*(1-D)});}
-E.S.fall={set,setLive:true,ground:.24,paint,live,light,fore,post,LAYOUT,free,jk:JK,span:SPAN_LAST,dream:DREAM_LAST,pfx:PFX.last,sand:DMX,views:{des:DES}};
+E.S.fall={set,setLive:true,ground:.24,paint,live,light,fore,post,LAYOUT,free,jk:JK,span:SPAN_LAST,dream:DREAM_LAST,pfx:PFX.last,sand:DMX,views:{des:DES},kit:()=>({FP:facePieces(),cell,BAY,FH,SPAN,LEDGE,WW,WH})};
 })();
 // ===== ENV FALL END =====

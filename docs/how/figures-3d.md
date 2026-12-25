@@ -14,7 +14,7 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **Who is covered.** Ilyas in the prologue, in the long coat or out of it, whole or not; the named cast; every ordinary man (field hands,
   bikers, police, the restaurant's, the street's, the guards); the goblins, whole or in two; Ixet and his tail. Since V129 the things too: the bikes and whoever rides one, the guns in their
   hands, weapons on the floor, the cuts in what everyone wears, the family's helicopter, the dining room's tank. **Painted still:**
-  Act I and all its people, Ilyas's Act I clothes, the diners in the windows, the trucks and the carrier, the dream pictures in the fall.
+  Act I and all its people, Ilyas's Act I clothes, the diners in the windows, the trucks and the carrier.
 - **The bikes** (bike.js, V129) are in the same picture as their rider, so each is before or behind the other as in the round; a bike
   nobody rides is drawn by itself (`alone`). Their outlines are the painter's. How they lean and steer: scene-ride.md.
 - **The guns** (guns.js, V129), each in the frame its painter drew it in, held where the game has the hands: the rifle, the police
@@ -29,6 +29,8 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **The tank's glass** (glass.js, fracture.js, shards.js, V129): a solid pane that cracks from where the body hits, gives under the
   water behind it and falls in pieces, the water out of it with them, worked out as it happens. Drawing only: the game says when it is
   struck and when it goes (scene-lantern.md).
+- **The fall** (film.js, set.js, blows.js, pit.js, V130) is filmed in the round: not a figure over a painted place but the whole picture, him,
+  the tower, the Pit and what he strikes in it (scene-fall.md).
 - **When it cannot be had** the painting is drawn in its place, a man at a time: no WebGL, a failure in the drawing (`THREED.err`, for the
   visit), the graphics card taken from a page put away (`THREED.lost`, until it is given back). The row "3D figures" in Options turns it off
   and is kept (`sk_look2`, `three`); `?three=0` does for a tool.
@@ -43,7 +45,7 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **To look at it**: `python3 spike/three/build_three.py` makes the test page (one of them at a time beside his painting, standing, walking,
   turning, cutting; any fight). `INJ=spike/three/out/three.js node uiwork/look/audit.js ...` is the look audit with them in.
 - **Its check** is `threepage` (sk_three_page.js, about seven minutes): the prologue's fights with nobody painted, the ride between the
-  bike fights (scene-ride.md), three fights the same in 3D and painted, the row in Options, the card taken away and given back, no WebGL.
+  bike fights (scene-ride.md), three fights the same in 3D and painted, the fall (every picture drawn, every blow the same), the row in Options, the card taken away and given back, no WebGL.
 - **The look audit with them in** (V128, an upright phone, the prologue's 47 frames): his outline reads as well as the painting's or better in
   most, and the ground round him is as it was. Two frames are under the rule's two thirds: dining f5 (.62; painted .59) and kitchen f2 (.64;
   painted .69), where his dark hem is on the dark floor. Looked at and let stand.
