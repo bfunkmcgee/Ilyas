@@ -10,12 +10,12 @@
   lit, a hatter, the Royal, a grocer shut, the Maison and a tobacconist. `light(f)` and the lamps' flames follow the blocks. Our own
   kerb is three times as long (3510) and laid out from its seed: bollards in twos and threes, pillar boxes, the pavement's lamps,
   benches and fire points. The strips take about twice as long to make when the stage starts (about half a second here).
-- The whip from the Avenue into the Tower Road (since V111, asked for: Ilyas rode out of the picture and it went to black before the
+- (Since V129 the whip lands under the viaduct, not on the ramp's top, and what leads up to it is the pack leader's: scene-ride.md.)
+  The whip from the Avenue into the Tower Road (since V111, asked for: Ilyas rode out of the picture and it went to black before the
   ramp faded in): as he opens it up and goes out of the picture, the camera whips round after him (the Avenue's outro, `CHASE_WHIP`
   .4 s: its x to the right, the road going by six times as fast, `S.whip.amt` up to 1), and the Tower Road starts inside the smear,
-  with no black (its setup leaves `S.fade` at 0 when `S.whip` is there): `hwyWhipIn` cuts to the top shot with its band at once
-  (`S.camCut.snap`, sk_storyui.js), comes round onto it from the left (`HWY_WHIP`), lets the smear go and fades the Avenue's last
-  picture laid over the first ones (`S.whip.mix`). The page draws it (`drawWhip`, sk_storyui.js): the picture squeezed and
+  with no black (its setup leaves `S.fade` at 0 when `S.whip` is there): its intro cuts to the first shot with its band at once
+  (`S.camCut.snap`, sk_storyui.js), lets the smear go and fades the Avenue's last picture laid over the first ones (`S.whip.mix`). The page draws it (`drawWhip`, sk_storyui.js): the picture squeezed and
   stretched back along the way it turns (`whipSmear`, halvings of `WHIP_HALF`), and the old place's last picture kept at a quarter
   size until the new place's are drawn. `S.whip` lasts only into the stage it whips toward (`storyDuel`), and a skip, a retry or a
   chapter started at the Tower Road come in from black as before. With reduced motion there is no smear, the old picture only

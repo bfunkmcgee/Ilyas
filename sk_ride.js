@@ -1,5 +1,5 @@
 // ===== THE RIDE BETWEEN =====
-// From the Avenue's fight to the Tower Road's as one chase, with the pack leader at the head of it (asked for, 24 December 2026: before, Ilyas
+// Since V129. From the Avenue's fight to the Tower Road's as one chase, with the pack leader at the head of it (asked for: before, Ilyas
 // rode out of the one picture and into the other). On the Avenue the pack leader cannot be killed: cut down to nothing, or left alone with his
 // men down, he breaks off (leadBreaks) and runs. The Avenue's outro: he throws up a flare and goes, Ilyas after him. The Tower Road's stage opens
 // under the viaduct (S.hwy.phase 'dive', envx/env_viaduct.js): both of them coming at the camera, the leader past it, a lorry across the road
@@ -171,8 +171,8 @@ function* strayLeap(X){const B=X.mount,Q=STRAY,at=u=>[Q.X(u),Q.Y(u)];
   // (he sees where he is going to come down, and lets go of it)
   let g=0;X.rideArm=f=>{const a=f.arm,A=barGrip(B,0),C=barGrip(B,1),c=f.p[CHE],w=Math.sin(S.t*17)*.16,h={x:c.x-f.facing*.30*a,y:c.y-(.84+w*.4)*a},o={x:c.x+f.facing*(.46+w)*a,y:c.y-(.70-w*.5)*a};f.offBar=g>0?false:undefined;
     return{hand:{w:{x:lerp(A.x,h.x,g),y:lerp(A.y,h.y,g)}},wAng:1.2,off:{w:{x:lerp(C.x,o.x,g),y:lerp(C.y,o.y,g)}},tilt:.05-.35*g};};
-  const t0=S.t;let slow=false;while(true){const u=clamp((S.t+DT-t0)/Q.dur,0,1),[px,py]=at(u),dep=(GB-py)/PSY,x=px-dep*PSX,[qx,qy]=at(Math.min(1,u+.03)),[rx,ry]=at(Math.min(.97,u));
-    void rx;void ry;g=sstep(clamp((u-.36)/.2,0,1));X.rideLean=lerp(.48,-.16,g);
+  const t0=S.t;let slow=false;while(true){const u=clamp((S.t+DT-t0)/Q.dur,0,1),[px,py]=at(u),dep=(GB-py)/PSY,x=px-dep*PSX,[qx,qy]=at(Math.min(1,u+.03));
+    g=sstep(clamp((u-.36)/.2,0,1));X.rideLean=lerp(.48,-.16,g);
     B.vx=(x-B.x)/DT;B.dep=dep;B.vk=hwyK(dep);B.vyaw=u<.97?hwyYaw((qx-px)+(qy-py)*PSX/PSY,-(qy-py)/PSY):B.vyaw;tiltTo(B,-.62*sstep(clamp((u-.30)/.7,0,1)),.06);B.fa=-1;B.air=Q.up*4*u*(1-u)+12*u;B.pitchT=.18;X.dep=X.stepDep=dep;X.facing=-1;
     if(u>.36&&!slow){slow=true;slowEase(...Q.slow);}
     if(u>=1)break;yield;}

@@ -78,8 +78,8 @@ function rideGrind(B){const w=Math.abs(B.vroll||0),a=sstep((w-.62)/.4);if(a<=0)r
 // ---------- the wheel off the wreck ----------
 function rideWheel(q){const p=P(q.x,GB-q.y,q.dep),k=hwyK(q.dep),c=ctx,R=21*k,cy=p.y-R,g=P(q.x,GB,q.dep);c.save();c.fillStyle='rgba(4,3,8,.5)';c.beginPath();c.ellipse(g.x,g.y,R*(1.05-.004*Math.min(100,q.y)),R*.24,0,0,TAU);c.fill();
   if(q.fire>.02){c.globalCompositeOperation='lighter';const a=rideSpr(255,120,36);c.globalAlpha=.5*q.fire;c.drawImage(a,g.x-R*3.4,g.y-R*.6,R*6.8,R*1.5);c.globalAlpha=.45*q.fire;c.drawImage(a,p.x-R*2,cy-R*2.2,R*4,R*4);c.globalCompositeOperation='source-over';c.globalAlpha=1;}
-  c.translate(p.x,cy);c.scale(.86,1);c.lineWidth=R*.30;c.strokeStyle='#0d0b0e';c.beginPath();c.arc(0,0,R*.85,0,TAU);c.stroke();c.lineWidth=R*.05;c.strokeStyle='#5a4a3c';c.beginPath();c.arc(0,0,R*.97,-2.6,-.9);c.stroke();c.strokeStyle='#8b8378';c.lineWidth=R*.08;c.beginPath();c.arc(0,0,R*.66,0,TAU);c.stroke();
-  c.rotate(q.ang);c.lineWidth=R*.045;c.strokeStyle='#a39a8c';c.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10;c.moveTo(Math.cos(a)*R*.14,Math.sin(a)*R*.14);c.lineTo(Math.cos(a+.18)*R*.65,Math.sin(a+.18)*R*.65);}c.stroke();c.fillStyle='#6b6258';c.beginPath();c.arc(0,0,R*.15,0,TAU);c.fill();c.restore();}
+  c.translate(p.x,cy);c.scale(.86,1);c.lineWidth=R*.30;c.strokeStyle='#0d0b0e';c.beginPath();c.arc(0,0,R*.85,0,TAU);c.stroke();c.lineWidth=R*.09;c.strokeStyle='#5a4a3c';c.beginPath();c.arc(0,0,R*.97,-2.6,-.9);c.stroke();c.strokeStyle='#8b8378';c.lineWidth=R*.08;c.beginPath();c.arc(0,0,R*.66,0,TAU);c.stroke();
+  c.rotate(q.ang);c.lineWidth=R*.06;c.strokeStyle='#a39a8c';c.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10;c.moveTo(Math.cos(a)*R*.14,Math.sin(a)*R*.14);c.lineTo(Math.cos(a+.18)*R*.65,Math.sin(a+.18)*R*.65);}c.stroke();c.fillStyle='#6b6258';c.beginPath();c.arc(0,0,R*.15,0,TAU);c.fill();c.restore();}
 // ---------- between the game's steps ----------
 // (what the ride moves that the page's own list of moving things does not know of: sk_ui.js, twMark)
 {const tm=twMark;twMark=function(){tm.apply(this,arguments);if(TWEEN.scroll==null)return;for(const B of S.veh)if(B.kind==='bike'&&(B.vroll||B.steer))twKeep(B,['vroll','steer']);
@@ -94,7 +94,6 @@ V11UI.init.push(()=>{const sd=S.hooks.sound;S.hooks.sound=function(k,v){if(k!=='
       for(const [ty,f0,f1,q,g0] of [['bandpass',3100,2100,3.2,.55],['bandpass',1250,820,5,.7],['lowpass',340,240,.8,.6]]){const n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();n.buffer=noiseBuf;n.loop=true;f.type=ty;f.Q.value=q;f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(f1,t0+D);for(let i=0;i<22;i++)g.gain.setValueAtTime(g0*(.45+uiRand()*.75),t0+i*D/22);n.connect(f);f.connect(g);g.connect(out);n.start(t0);n.stop(t0+D+.05);}}}catch(e){}};});
 // ---------- the flare ----------
 // Red fire: in his fist, going up with its sparks behind it, or hung in the sky over the ramp with its smoke; and its light on what is under it
-const FLARE_TR=[];
 function rideFlare(q){const p=P(q.x,q.y,q.dep),c=ctx,f=typeof reduceMotion!=='undefined'&&reduceMotion?1:.82+.18*Math.sin(S.t*41)+.08*Math.sin(S.t*97),k=q.sky?1:q.held?1.05:1.15;
   c.save();
   if(q.sky){c.globalAlpha=.16;for(let i=0;i<7;i++){const u=i/7;c.drawImage(rideSpr(150,90,90),p.x-14+Math.sin(i*1.7+S.t*.3)*5*u+i*5-9,p.y-16-i*20-12,34+i*7,34+i*7);}}

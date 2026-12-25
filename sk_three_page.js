@@ -1,7 +1,10 @@
 // The 3D figures (spike/three, since V128) on the page as it is published: who has one, that they change nothing in the game, and
 // what happens when they cannot be had.
-//   1. The prologue's fights, the Field to the office, played on auto: nobody on the stage is painted but where the game has no 3D for him
-//      (Ilyas on his bike), nothing fails, and the figures of those who have gone are let go.
+//   1. The prologue's fights, the Field to the office, played on auto: nobody on the stage is painted, nothing fails, and the figures of
+//      those who have gone are let go.
+//   1b. The ride from the Avenue to the Tower Road (since V129, sk_ride.js), played through and skipped: the pack leader cannot be killed on
+//      the one and leads the riders on the other; Ilyas goes under the lorry with room over him, leans over the bars through the bend, and
+//      nothing of the ride is left when the fight starts. And the helicopter goes with the man in white.
 //   2. Three fights from the same seeds, 3D and painted: the same, to the joint.
 //   3. The row in the Options panel: off, everyone is painted; on, 3D again; kept for the next visit.
 //   4. The graphics card taken away and given back: painted meanwhile, then 3D. No WebGL at all: painted, the page goes on.
@@ -31,10 +34,30 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
         for(let i=0;i<n/20&&S.story&&S.story.key===key;i++){step(20,20);const m=THREED.count();live=Math.max(live,m.live);over=Math.max(over,m.live-S.F.length);for(const f of S.F)if(THREED.figOf(f))who.add(f.name);}
         const m=THREED.count();return{key,drawn:THREED.n-n0,fell:Object.keys(THREED.fell),who:[...who],on:S.F.map(f=>f.name),err:THREED.err,over,spare:m.spare,shapes:m.memory?m.memory.geometries:0};},[key,n]));}
     const said=R.map(r=>r.key+' '+r.drawn+(r.fell.length?' painted: '+r.fell:'')).join(', ');
-    expect('from the Field to the office everyone who fights is drawn in 3D, and nobody on the stage is painted but Ilyas on his bike',R.every(r=>r.drawn>10&&r.fell.every(w=>w==='Ilyas'&&/chase|highway|roadblock/.test(r.key))),said);
+    expect('from the Field to the office everyone who fights is drawn in 3D, and nobody on the stage is painted',R.every(r=>r.drawn>10&&!r.fell.length),said);
     expect('each kind has been seen: the named, the road\'s people, the station\'s goblins and Ixet, a guard',['Sable','Qadir','Iyla','Brask','Orrin','Hesk','Odile','Ixet','Kade'].every(w=>R.some(r=>r.who.includes(w)))&&R.some(r=>r.who.some(w=>/^Goblin/.test(w)))&&R.some(r=>r.who.some(w=>/^Guard/.test(w))),J([...new Set(R.flatMap(r=>r.who))]));
     expect('nothing failed in the drawing, and the page has no error',R.every(r=>!r.err)&&!pe.length,J([R.map(r=>r.err).filter(Boolean),pe.slice(0,3)]));
     expect('those who have gone are let go: never more than two figures beyond the men there are, at most six kept, and the card holds under 420 shapes',R.every(r=>r.over<=2&&r.spare<=6&&r.shapes<420),J(R.map(r=>[r.key,r.over,r.spare,r.shapes])));
+    await c.close();});
+
+  await part('the ride between',async()=>{const{p,c,pe}=await open();
+    const r=await p.evaluate(()=>{scene('chase',41);let g=0;const L0=()=>S.F.find(f=>f.leads);while(S.story.key==='chase'&&S.story.step!=='outro'&&g++<9000)step(1,0);
+      const L=L0(),o={outro:S.story.step==='outro',alive:!!L&&!L.dead&&L.hp>=1,broke:!!(L&&L.broke),under:0,top:0,lean:0,tuck:0,cuts:0,drawn:0};g=0;const n0=THREED.n;
+      while(!(S.story.key==='highway'&&S.story.step==='fight')&&g++<1600){step(1,12);const K=hero(),B=K.mount,q=S.dive&&S.dive.lorry;if(!B)continue;
+        // (as high as the bars stand, leaned over, while any of the lorry's width is over him: 90 each way of its middle)
+        if(q&&Math.abs(q.z-DIVE.K.z(S.dive.t))<90){const a=Math.abs(B.vroll||0);o.under++;o.top=Math.max(o.top,88*Math.cos(a)+30*Math.sin(a));}
+        if(S.hwy&&S.hwy.phase==='ramp'){o.lean=Math.max(o.lean,Math.abs(B.vroll||0));o.tuck=Math.max(o.tuck,K.rideLean||0);}}
+      const R=S.F[1];Object.assign(o,{drawn:THREED.n-n0,fight:S.story.step==='fight',leads:!!R.leads&&!R.dead&&!R.npc&&!!R.mount,first:R.name,left:[S.dive,S.slowR,V11.rideCam,hero().rideArm,hero().rideLean].filter(v=>v!=null).length,err:THREED.err});return o;});
+    expect('the pack leader cannot be killed on the Avenue: he breaks off, and is the first of the riders on the Tower Road',r.outro&&r.alive&&r.broke&&r.fight&&r.leads&&r.first==='Pack leader',J(r));
+    expect('Ilyas goes under the lorry flat, with room over him: its underside stands at 72 and nothing of the bike over 50 while it is above him',r.under>8&&r.top>0&&r.top<50,J([r.under,+r.top.toFixed(1)]));
+    expect('down the ramp the bikes lean and he leans over the bars through the bend; the ride leaves nothing of itself on them for the fight',r.lean>.1&&r.tuck>.8&&!r.left&&!r.err&&!pe.length,J([+r.lean.toFixed(2),+r.tuck.toFixed(2),r.left,r.err,pe.slice(0,2)]));
+    const s=await p.evaluate(()=>[0,90,200,330,520,700,770].map(n=>{scene('highway',41);step(n+1,40);const was=S.dive?'under':S.hwy&&S.hwy.phase;if(S.cut&&S.story.step!=='fight')cutSkip();step(3,1);const K=hero();
+      return{n,was,ok:S.story.step==='fight'&&S.hwy.phase==='road'&&!S.dive&&!S.flare&&!S.slowR&&!S.loose&&S.F.filter(f=>f.mount&&f.team!==2&&!f.npc).every(f=>f.mount.vk===1&&!f.mount.vyaw&&!f.mount.air&&Math.abs(f.mount.vroll||0)<.01&&!f.hidden)&&K.rideLean==null&&!K.rideArm};}));
+    expect('skipped at any moment, everyone is on the road upright and in his place',s.every(q=>q.ok),J(s.filter(q=>!q.ok).length?s:s.map(q=>q.was)));
+    const h=await p.evaluate(()=>{scene('highway',41);step(2,1);if(S.cut)cutSkip();step(3,1);S.story.kills=2;let g=0;while(!S.story.heli&&g++<4000)step(2,0);const M=S.story.white;let out=0;g=0;
+      while(S.story&&S.story.key==='highway'&&!S.story.heliDone&&g++<2600)step(1,30);
+      for(let i=0;i<240;i++){step(1,60);const H=S.story&&S.story.heli;if(!H&&M&&!M.hidden&&!M.gone&&S.story&&S.story.key==='highway')out++;}return{came:!!M,done:!!(S.story&&(S.story.heliDone||S.story.key!=='highway')),hangs:out,err:THREED.err};});
+    expect('the family\'s helicopter comes and goes, and the man in white goes with it: he does not hang in the sky after',h.came&&h.done&&!h.hangs&&!h.err&&!pe.length,J([h,pe.slice(0,2)]));
     await c.close();});
 
   // (on the checks' page with the figures' part put in: the published page's Flow parts keep the browser's own time, so there one seed

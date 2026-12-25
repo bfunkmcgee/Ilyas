@@ -122,7 +122,7 @@ function hwyBikeParts(B,f,T,layer){const st=B.style==='street',G=st?HWY_BK.stree
   add(dz(64,50,0)+.5,()=>hwyGuard(c,V,G.fender[0],G.W[1],st?'#18191d':pal.paint.p,ld));
   // the tank
   add(dz(G.tank[0],G.tank[1],0),()=>{const E=hwyBlob(c,V,G.tank,paintG,ld);c.fillStyle=`rgba(255,240,220,${st?.16:.12})`;c.beginPath();c.ellipse(E.C.x+ld.x*E.rx*.3,E.C.y-G.tank[3]*.45,Math.max(.4,E.rx*.4),G.tank[3]*.22,0,0,TAU);c.fill();
-    if(!st){c.strokeStyle=pal.metal;c.lineWidth=1.5;c.globalAlpha=.75;c.beginPath();c.ellipse(E.C.x,E.C.y,Math.max(.4,E.rx*.82),G.tank[3]*.7,0,Math.PI*1.1,Math.PI*1.9);c.stroke();c.globalAlpha=1;}});
+    if(!st){c.strokeStyle=pal.metal;c.lineWidth=2.1;c.globalAlpha=.75;c.beginPath();c.ellipse(E.C.x,E.C.y,Math.max(.4,E.rx*.82),G.tank[3]*.7,0,Math.PI*1.1,Math.PI*1.9);c.stroke();c.globalAlpha=1;}});
   // the fork's legs: the slider, the stanchion (chrome, or gold), the top; the clamps across them; from three quarters the far one,
   // behind the front tyre, is drawn before him
   const ux=-.311,uy=.95,fk=(t,l)=>[64+ux*t,25+uy*t,l];

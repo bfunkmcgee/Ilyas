@@ -47,7 +47,8 @@ A branch started before then may carry changes to the old page. Keep this index 
 
 - [The story's stages and scenes](docs/how/story-scenes.md): STAGES, how a scene runs, the dash; the opening on the road.
 - [The Checkpoint](docs/how/scene-checkpoint.md): the carrier, the cruiser, a rifleman's stance.
-- [The Avenue](docs/how/scene-avenue.md): the street's strip, the whip into the Tower Road.
+- [The Avenue](docs/how/scene-avenue.md): the street's strip, the whip out of it.
+- [The ride between the two bike fights](docs/how/scene-ride.md): the pack leader, the lorry under the viaduct, how the bikes lean, slow time.
 - [The Tower Road](docs/how/scene-highway.md): the highway chase, the ramp, its cost.
 - [Lamplight Street, the Lantern and the kitchen](docs/how/scene-lantern.md): the street, the set pieces, the gas, the lift and the explosion.
 - [Under the city](docs/how/scene-under-the-city.md): the train, the pump trolley and the Deep Station.

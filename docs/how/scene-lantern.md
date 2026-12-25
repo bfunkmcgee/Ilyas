@@ -57,7 +57,8 @@
   and the table, `walkPath` and `backTo`, to `TANK_DRIVE`'s spot behind the glass partition's end, while Ilyas comes after him beating
   on his guard, `beatAction`, `guardTake`; the desk's camera takes in the two of them and the tank and a phone's follows the two,
   `tankCam`; the others turn to watch), then Ilyas kicks him back into the glass, it stars (`S.tank.state`
-  'cracked', `hit`), the cracks run, and it bursts ('burst': the layer paints the empty tank and its teeth of glass); the fight's
+  'cracked', `hit`), the cracks run, and it bursts ('burst': the layer paints the empty tank and its teeth of glass; since V129 the 3D's glass, which
+  breaks and falls by its own working, figures-3d.md); the fight's
   sides are taken again from where everyone stands (`resyncSides`), and a skip puts the two of them where the scene leaves them
   (`sv.tankEnd`). `S.flood`
   (its start): the water's front comes across the floor at `FLOOD_V` and takes each man as it reaches his depth (`slipAction`); after

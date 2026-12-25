@@ -29,6 +29,13 @@ the camera are the game's own.
 | `goblin.js` | the goblins, runt, skulker and brute, from the game's own roll (`BeastLook.specOf`, envx/beasts.js): a body of their own on the game's skeleton (hocked legs, clawed hands and feet), a head carved from a distance field (`carve`), what they wear, and the two halves of one cut in two; the heads are carved as the station's scene opens (`carveAhead`) |
 | `ixet.js` | Ixet, on the goblins' tools: a crocodile's head carved in one piece, a plated barrel of a trunk, one mesh of hooked spines placed each frame from his nape to the end of his tail, his gear, and the tail laid along the game's chain (`F.tail.q`), on him or cut off (`TailBit`, drawn for `BeastLook.tailPiece`) |
 | `armoury.js` | any weapon, gun or scabbard the game can paint, made solid from its own picture; it is what a man holds when his kit has no blade of its own |
+| `bike.js` | the road's bikes: Ilyas's and the gangs' |
+| `guns.js` | the prologue's guns, and the beam-lance in the helicopter's door |
+| `heli.js` | the family's helicopter |
+| `cuts.js` | the game's cuts and bruises, put into what each of them wears |
+| `fallen.js` | a weapon out of anyone's hand, falling and lying |
+| `fracture.js`, `shards.js`, `glass.js` | the dining room's tank: how its glass breaks, the pieces and the water, and how they are drawn |
+| `shape.js` | small vectors and the grids every soft part is made of |
 | `game.js` | where the game's drawing of them is replaced, and of what their blades and speed leave behind: the blur of a cut, the lit edge, the afterimages, Orrin's cleaver in his hand |
 | `figs.js` | the figures there are: making one, keeping it for the next man of the same look, letting go of the rest |
 | `dice.js` | the bundle's own dice, in place of `Math.random` |

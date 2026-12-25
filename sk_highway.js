@@ -4,14 +4,15 @@
 // (STAGES: 'highway', part 'chase', so the chapters do not list it and the banner and the saves give the Avenue's name).
 // The ramp: he comes down off the interchange on a ramp that bends toward the camera, far and small at its top, close and whole at
 // its foot, and the picture turns with it: the bikes on the ramp are drawn smaller with their distance and turned the way they head,
-// their fronts to the camera as they come at it (B.vk, B.vyaw: the page reads them; since V102). Four more of Hallowell's riders
-// come off the top deck of a parking garage beside it, through its rail and across onto the ramp behind him. At the foot the ramp
+// their fronts to the camera as they come at it (B.vk, B.vyaw: the page reads them; since V102). The Avenue's pack leader is ahead of
+// him on it (since V129: sk_ride.js, with what comes before the ramp), and three more of Hallowell's riders come off the top deck of a
+// parking garage beside it, through its rail and across onto the ramp behind him. At the foot the ramp
 // joins the highway and the road straightens out: he rides west now, to the left of the picture, the road going by under the riders
 // the other way (S.scrollV under 0). Ahead of them a truck: in its open bed a man heaves fuel drums off a stack and throws them down
 // the road at him, between the turns of the fight (a scene of its own), and each goes up where it rolls to. Two of the riders down,
 // the family's helicopter comes in over the road with the man in white in its door at a Veskar beam-lance: its first shot
-// cuts down the riders left, its sight rests on Kael while its cells come back, and its second goes up the truck through its drums. The family wants the job done, not the man doing it stopped. The
-// road is clear, and on he goes to the checkpoint.
+// cuts down the riders left, its sight rests on Kael while its cells come back, and its second goes up the truck through its drums.
+// The family wants the job done, not the man doing it stopped. The road is clear, and on he goes to the checkpoint.
 // Everything here moves in the game's own world: the ramp is a curve on the floor (where its middle runs in the picture), the bikes
 // go along it, the jumpers' bikes fly (B.air: their height over the line they fly along), the drums are thrown (S.drums), the blasts
 // are the story's own (boom). The page draws them (sk_highwayui.js, envx/env_highway.js, envx/veh_truck.js).
@@ -42,13 +43,12 @@ function hwyFloor(s,off){const P=hwyBez(s),L=Math.hypot(P.tx,P.ty)||1,nx=-P.ty/L
 // the yaw of a heading on the floor: dx across it (+ east) and dd in depth (+ away from the camera)
 function hwyYaw(dx,dd){return Math.atan2(-dx,-dd)-Math.PI/2;}
 // The parking garage on the far side of the ramp: its top deck's edge, as far off as the ramp's top (y in the picture), and each of
-// the four riders on it: the picture's x where he goes through its rail, when (seconds into the ride down), where on the ramp he
+// the three riders on it (four until V129): the picture's x where he goes through its rail, when (seconds into the ride down), where on the ramp he
 // comes down (s along it, off across it), and how far down it he has come when Kael reaches its foot
-const GARAGE={y:70,run:.5,back:34,jump:[[632,1.1,.10,20,.80],[688,1.5,.16,-20,.72],[584,1.9,.06,4,.62],[730,2.1,.34,-8,.66]]};
+const GARAGE={y:70,run:.5,back:34,jump:[[632,1.1,.10,20,.80],[688,1.5,.16,-20,.72],[584,1.9,.06,4,.62]]};
 GARAGE.dep=(GB-GARAGE.y)/PSY;
-// which of those each rider takes (since V110): the two whose places in the fight are ahead of Kael's jump first and so are furthest
-// down the ramp when he reaches its foot, the two who fall in behind him last (they had it the other way about, and the two at the
-// back had the furthest to go to get past him)
+// which of those each rider takes (the leader, none): the one whose place in the fight is ahead of Kael jumps first and so is furthest
+// down the ramp when he reaches its foot, the two who fall in behind him last
 const JUMP_OF=[null,1,2,0];
 const hwyJump=f=>GARAGE.jump[JUMP_OF[f.idx-1]];
 // the truck: where it settles ahead of the riders (its tail's x, in the far lane) and how high its bed stands
@@ -224,7 +224,7 @@ STAGES.splice(stageIx('chase')+1,0,{key:'highway',num:'',title:'',part:'chase',s
     // down it at an even pace (they slowed to a stop on it as he reached its foot until V110)
     const jumps=men.map(f=>(function*(){const j=JUMP_OF[f.idx-1],J=GARAGE.jump[j];yield* wait(J[1]-GARAGE.run);
       yield* hwyLeap(f.mount,J,4.4-J[1]-.95);
-      yield* hwyRide(f.mount,J[2],J[4],4.4-J[1]-.95,u=>lerp(J[3],[18,-14,22,-10][j],u),lin);})());
+      yield* hwyRide(f.mount,J[2],J[4],4.4-J[1]-.95,u=>lerp(J[3],[18,-14,22][j],u),lin);})());
     // (and he goes down over the tank for the bend)
     const duck=tuckDown(K,4.4);
     yield* all(ride,cam,...jumps,...(L&&L.mount?[leadRamp(L.mount,.13,2.7,20,4.4)]:[]),...(X?[strayLeap(X)]:[]),duck);
@@ -288,17 +288,6 @@ function* hwyGlide(k,rate,dur,o){const Cf=S.camCut?{...S.camCut}:null;hwyShot(k,
   while(S.camCut===Cm){const u=clamp((S.t+DT-t0)/dur,0,1),e=sstep(u);
     Cm.x=o&&o.x?o.x(e,u):lerp(Cf.x,T.x,e);Cm.xn=o&&o.xn?o.xn(e,u):lerp(Cf.xn??Cf.x,T.xn,e);Cm.w=lerp(Cf.w,T.w,e);Cm.wn=lerp(Cf.wn??Cf.w,T.wn,e);
     Cm.k=k0&&rate?lerp(k0,rate,e):rate;Cm.blend=e;if(u>=1){delete Cm.from;delete Cm.blend;return;}yield;}}
-// The whip in from the Avenue (since V111; its start is the Avenue's outro, sk_story.js): the top shot cut to with its band at once
-// (C.snap), the camera still coming round to it from the left and slowing onto it (a snap to the way it goes, eased out over dur, from
-// dx left of it, dxn on a narrow screen), the smear going (S.whip.amt, over smear) and the Avenue's last picture over it fading
-// (S.whip.mix, over mix).
-const HWY_WHIP={dur:.9,dx:300,dxn:200,smear:.6,mix:.3};
-function* hwyWhipIn(W){const C=S.camCut,T=HWY_SHOTS.top,t0=S.t,a0=W.amt,m0=W.mix;if(C)C.snap=true;
-  while(true){const t=S.t+DT-t0,u=clamp(t/HWY_WHIP.dur,0,1),e=1-(1-u)*(1-u);
-    if(C&&S.camCut===C){C.x=T.x-HWY_WHIP.dx*(1-e);C.xn=T.n.x-HWY_WHIP.dxn*(1-e);}
-    W.amt=a0*Math.pow(1-clamp(t/HWY_WHIP.smear,0,1),2);W.mix=m0*(1-clamp(t/HWY_WHIP.mix,0,1));
-    if(u>=1&&W.amt<=0&&W.mix<=0){if(S.whip===W)S.whip=null;return;}yield;}}
-
 // ---------- the ramp's foot ----------
 // One move off the ramp onto the road (since V110, asked for: the bikes came almost to a stop at its foot before the road took up its
 // pace, those still on the bend cut straight across it to their places, and the camera turned to the road's framing only after).
