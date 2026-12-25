@@ -178,20 +178,22 @@ function tankEmpty(c,G){const {x0,x1,y0,y1}=G,w=x1-x0,h=y1-y0,r=rng(905);
     c.beginPath();c.moveTo(sx,y1-8);c.quadraticCurveTo(sx+dir*ln*.5,y1-14,sx+dir*ln,y1-7);c.stroke();}
   {const tx=x0+w*.7,ty=y1-8;c.fillStyle=rgba('#a8a090',.6);c.fillRect(tx,ty-46,7,46);c.save();c.translate(tx+30,ty);c.rotate(1.3);c.fillRect(0,-7,30,7);c.restore();}
   c.restore();
-  // teeth of glass left in the frame all round, catching the light
+  // teeth of glass left in the frame all round, catching the light (where the glass is a real pane, its own pieces are left there: spike/three/glass.js)
+  if(glass3())return;
   c.save();for(const [ax,ay,bx,by,n] of [[x0,y0,x1,y0,16],[x0,y1,x1,y1,14],[x0,y0,x0,y1,20],[x1,y0,x1,y1,20]]){const horiz=ay===by;
     for(let i=0;i<n;i++){const u=(i+r()*.6)/n,px=lerp(ax,bx,u),py=lerp(ay,by,u),ln=4+r()*16,wd=3+r()*7,inward=horiz?(ay===y0?1:-1):(ax===x0?1:-1);
       c.fillStyle=rgba(r()<.5?'#d8eee0':'#a8c8b8',.32+r()*.25);c.beginPath();
       if(horiz){c.moveTo(px-wd/2,py);c.lineTo(px+wd/2,py);c.lineTo(px+(r()-.5)*3,py+inward*ln);}else{c.moveTo(px,py-wd/2);c.lineTo(px,py+wd/2);c.lineTo(px+inward*ln,py+(r()-.5)*3);}
       c.closePath();c.fill();if(r()<.4){c.fillStyle=rgba('#ffffff',.6);c.fillRect(px-.4,py-.4,.9,.9);}}}c.restore();}
-function tankPaint(c){const G=tankG();tankFrame(c,G);if(tankState()==='burst')tankEmpty(c,G);else{tankWater(c,G);tankGlass(c,G);}
+// (the glass is a real pane, drawn over the water by the 3D: E.S.dining.glass3)
+function glass3(){const g=E.S.dining&&E.S.dining.glass3;return!!g&&g.on();}
+function tankPaint(c){const G=tankG();tankFrame(c,G);if(tankState()==='burst')tankEmpty(c,G);else{tankWater(c,G);if(!glass3())tankGlass(c,G);}
   // the lamp in its lid throws a little of the water's light out onto the boards in front of it, or the wet floor's
   const a=pp(TANK.wx0+10,GB,FAR-2),b=pp(TANK.wx1-10,GB,FAR-2),e=pp(TANK.wx1+20,GB,FAR-70),f=pp(TANK.wx0+20,GB,FAR-70);
   c.save();c.globalCompositeOperation='lighter';c.fillStyle=lin(c,0,a.y,0,e.y,[[0,rgba(tankState()==='burst'?'#ffd890':'#9ac870',.1)],[1,rgba('#9ac870',0)]]);poly(c,[a,b,e,f]);c.fill();c.restore();}
 // drawn every frame over the layer: the fish, the bubbles, the lamp's light playing through the water; a crack opening in the glass
 // and the water starting through it; the glass going and the water coming out of it in one wall
-function liveTank(t){const G=tankG(),{x0,x1,y0,y1}=G,w=x1-x0,h=y1-y0,T=tankS(),st=tankState(),calm=typeof reduceMotion!=='undefined'&&reduceMotion;
-  if(st!=='burst'){ctx.save();ctx.beginPath();ctx.rect(x0,y0+10,w,h-10);ctx.clip();
+function tankLife(t,G){const {x0,x1,y0,y1}=G,w=x1-x0,h=y1-y0,calm=typeof reduceMotion!=='undefined'&&reduceMotion;ctx.save();ctx.beginPath();ctx.rect(x0,y0+10,w,h-10);ctx.clip();
     // the lamp's light playing in the water
     ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const ph=t*(.3+i*.07)+i*1.7,cx=x0+w*(.5+.42*Math.sin(ph)),cy=y0+24+i*10;
       ctx.fillStyle=rad(ctx,cx,cy,0,46,[[0,rgba('#ffe8a0',.08)],[1,rgba('#ffe8a0',0)]]);ctx.beginPath();ctx.ellipse(cx,cy,46,12,0,0,TAU);ctx.fill();}ctx.restore();
@@ -204,7 +206,9 @@ function liveTank(t){const G=tankG(),{x0,x1,y0,y1}=G,w=x1-x0,h=y1-y0,T=tankS(),s
     // the bubbles off the bed, in three threads
     if(!calm)for(let k=0;k<3;k++){const bx=x0+w*(.18+k*.31);for(let i=0;i<5;i++){const u=((t*.35+i/5+k*.13)%1),by=y1-16-u*(h-30),wx=bx+3*Math.sin(u*14+k);
       ctx.strokeStyle=rgba('#e8f8e0',.45*(1-u*.5));ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(wx,by,1+u*1.4,0,TAU);ctx.stroke();}}
-    ctx.restore();
+    ctx.restore();}
+function liveTank(t){const G=tankG(),{x0,x1,y0,y1}=G,w=x1-x0,h=y1-y0,T=tankS(),st=tankState();if(glass3()&&E.S.dining.glass3(t,G))return;
+  if(st!=='burst'){tankLife(t,G);
     // the crack: lines out from where he went in, longer as it gives, and the water starting through
     if(st==='cracked'&&T&&T.hit){const ct=t-T.crackT,R=rng(T.seed||5),H=T.hit,grow=clamp(ct/.18,0,1),creep=clamp((ct-.3)/1.2,0,1);
       ctx.save();ctx.beginPath();ctx.rect(x0,y0,w,h);ctx.clip();ctx.strokeStyle=rgba('#e8fff0',.75);ctx.lineCap='round';
@@ -645,6 +649,6 @@ function divFaceD(ctx,w,A,B,yt,g,h){const M=w.mat;
     ctx.fillStyle='#2a1610';ctx.fillRect(A,yt,B-A,8);ctx.fillStyle=rgba(C.rim,.5);ctx.fillRect(A,yt,B-A,.8);ctx.fillStyle=C.goldD;ctx.fillRect(A,yt+h*.44,B-A,1.6);}
 }
 // the layer depends on the bistro's state: the glue paints it again when this changes
-E.S.dining={paint,live,light,key:()=>'dining:'+(blown()?'blown':'intact')+':'+(tankState()==='burst'?'tank-burst':'tank'),prop,lamp,table,ware,div,tank:TANK};
+E.S.dining={paint,live,light,key:()=>'dining:'+(blown()?'blown':'intact')+':'+(tankState()==='burst'?'tank-burst':'tank')+(glass3()?':g3':''),tankParts:{G:tankG,water:tankWater,life:tankLife},prop,lamp,table,ware,div,tank:TANK};
 })();
 // ===== ENV DINING END =====

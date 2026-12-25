@@ -69,12 +69,17 @@ function stamp(c,e){c.save();c.translate(e.x0,e.y1);c.scale(1/e.sc,-1/e.sc);c.dr
 const LX0=-12,LX1=446,LY0=-4,LY1=222;
 
 // ---------- the body, painted into a layer ----------
-function body(c,L,fa,wr){const P=paths(),W=wr?1:0,col=(a,b)=>W?b:a,r=rng(31);
+// how high the underside of another firm's stands between its axles
+const OWN_UNDER=50;
+// (own: another firm's, its words on the door, no tank slung under it and its rails up under the bed, open between the axles: {id, co, no})
+function body(c,L,fa,wr,own){const P=paths(),W=wr?1:0,col=(a,b)=>W?b:a,r=rng(31);
   // under it all: the dark under the chassis, the rails, the tank between the axles, the spare under the bed
-  c.fillStyle='#030304';c.fillRect(8,22,414,22);
-  c.fillStyle=col('#0c0d10','#070605');c.fill(P.chassis);c.fillStyle=rgba(col('#4a4e58','#3a2a20'),.35);c.fillRect(10,41,410,.9);
-  c.fillStyle=lg(c,0,30,0,58,[[0,col('#121418','#0a0807')],[.6,col('#2a2e36','#141010')],[1,col('#16181d','#0c0a09')]]);c.beginPath();c.roundRect?c.roundRect(176,30,70,28,8):c.rect(176,30,70,28);c.fill();
-  c.strokeStyle=rgba(col('#6a7080','#4a3a30'),.35);c.lineWidth=1.5;c.beginPath();c.moveTo(180,52);c.lineTo(242,52);c.stroke();
+  if(own){c.fillStyle='#030304';c.fillRect(8,OWN_UNDER,268,14);c.fillStyle='#0c0d10';c.fillRect(10,OWN_UNDER+2,260,11);c.fillStyle=rgba('#4a4e58',.35);c.fillRect(10,OWN_UNDER+12,256,.9);c.fillStyle='#030304';c.fillRect(272,30,140,16);
+    c.fillStyle='#08080a';for(const x of [64,118])c.fillRect(x-7,25,14,30);}
+  else{c.fillStyle='#030304';c.fillRect(8,22,414,22);
+  c.fillStyle=col('#0c0d10','#070605');c.fill(P.chassis);c.fillStyle=rgba(col('#4a4e58','#3a2a20'),.35);c.fillRect(10,41,410,.9);}
+  if(!own){c.fillStyle=lg(c,0,30,0,58,[[0,col('#121418','#0a0807')],[.6,col('#2a2e36','#141010')],[1,col('#16181d','#0c0a09')]]);c.beginPath();c.roundRect?c.roundRect(176,30,70,28,8):c.rect(176,30,70,28);c.fill();
+  c.strokeStyle=rgba(col('#6a7080','#4a3a30'),.35);c.lineWidth=1.5;c.beginPath();c.moveTo(180,52);c.lineTo(242,52);c.stroke();}
   // the bed: the deck's edge, the plank side on its stakes, the headboard and its ladder rack, the tailgate hanging open
   c.fillStyle=col('#0f0d0b','#080605');c.fill(P.deck);c.fillStyle=rgba(col('#7a6a58','#3a2a20'),.4);c.fillRect(6,69,260,1);
   rimFill(c,P.side,lg(c,0,70,0,88,[[0,col(K.woodL,'#120c08')],[.5,col(K.wood,'#0c0806')],[1,col('#1a120c','#080504')]]),L,1,.35,W?'#ff9a5a':K.rim);
@@ -114,7 +119,7 @@ function body(c,L,fa,wr){const P=paths(),W=wr?1:0,col=(a,b)=>W?b:a,r=rng(31);
   // the exhaust stack behind the cab with its rain cap, soot round its mouth
   c.fillStyle=lg(c,266,0,272,0,[[0,'#16181d'],[.5,col('#4a4e58','#2a201a')],[1,'#0c0d10']]);c.fillRect(266,62,6,148);c.fillStyle='#0a0b0d';c.fillRect(264,208,10,3);c.fillStyle=rgba('#000000',.4);c.fillRect(266,196,6,12);
   // the door's lettering and the fleet number, the tail lamps, the reflectors along the bed
-  if(!W){word(c,fa,'SPRAWL HAULAGE',322,98,8.6,rgba(K.cream,.82),{track:.8,shadow:rgba('#000000',.5)});word(c,fa,'No. 14',322,85,6.6,rgba(K.cream,.62),{w:600,track:1});
+  if(!W){word(c,fa,own?own.co:'SPRAWL HAULAGE',322,98,8.6,rgba(K.cream,.82),{track:.8,shadow:rgba('#000000',.5)});word(c,fa,own?own.no:'No. 14',322,85,6.6,rgba(K.cream,.62),{w:600,track:1});
     c.strokeStyle=rgba(K.gold,.5);c.lineWidth=1.1;c.beginPath();c.moveTo(300,106);c.lineTo(348,106);c.moveTo(300,79);c.lineTo(348,79);c.stroke();}
   c.fillStyle=col('#3a0c08','#120604');c.fillRect(0,48,5,10);c.fillStyle=col('#5a3a10','#120a04');for(const x of [70,130,190])c.fillRect(x,78,4,4);
   c.strokeStyle=K.ink;c.lineWidth=1.6;c.stroke(P.cab);
@@ -157,7 +162,7 @@ function draw(c,T,o){o=o||{};const now=o.now??0,F=frame(T,now),L=lightLocal(T,F,
   if(!o.noShadow)shadow(c,T);
   c.save();setT(c,F);c.imageSmoothingEnabled=true;
   const ang=-(T.wheel||0);for(const ax of DIM.axles)wheel(c,ax,L,ang,wr>.5);
-  stamp(c,layer((wr>.5?'W':'B')+F.fa+'|'+q+'|'+kb,kb,LX0,LX1,LY0,LY1,g=>body(g,Lq,F.fa,wr>.5?1:0)));
+  stamp(c,layer((T.own?T.own.id:'')+(wr>.5?'W':'B')+F.fa+'|'+q+'|'+kb,kb,LX0,LX1,LY0,LY1,g=>body(g,Lq,F.fa,wr>.5?1:0,T.own)));
   if(wr<.5){drums(c,T,L);lamps(c,T,{now});}
   embers(c,wr,now);
   c.restore();}

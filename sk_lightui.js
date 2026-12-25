@@ -159,9 +159,11 @@ function prepass(){
     for(const q of J){if(!q)continue;const a=q.x;if(a<x0)x0=a;if(a>x1)x1=a;if(mir){const b=2*cxm-q.x;if(b<x0)x0=b;if(b>x1)x1=b;}if(q.y<y0)y0=q.y;if(q.y>y1)y1=q.y;}
     for(const Q of [f.scarf,f.tail&&f.tail.q])if(Q)for(const q of Q){if(q.x<x0)x0=q.x;if(q.x>x1)x1=q.x;if(q.y<y0)y0=q.y;if(q.y>y1)y1=q.y;}
     if(!Number.isFinite(x0+x1+y0+y1))continue;
+    // (on a bike drawn larger than life, coming at the camera, or lying right over: all round where it meets the road, by its size)
+    {const T=f.mount&&typeof hwyTurn==='function'?hwyTurn(f.mount):null;if(T&&(T.k>1||Math.abs(T.roll)>.5)){const B=f.mount,r=178*T.k;x0=B.x-r;x1=B.x+r;y0=B.gy-r;y1=B.gy+r*.3;}}
     // (how far a figure's drawing reaches past that box, measured over long fights on every ground (V79): a man 63 to the sides,
-    // 41 up and 20 down, spinning too; a beast 37, 33 and 24; a little room past each)
-    const M=FK.M||(f.beast?44:70),MU=FK.M||(f.beast?38:48),MB=FK.M||(f.beast?28:28);
+    // 41 up and 20 down, spinning too; a beast 37, 33 and 24; a little room past each. On a bike, its 3D is in his picture with him)
+    const M=FK.M||(f.beast?44:f.mount?120:70),MU=FK.M||(f.beast?38:f.mount?64:48),MB=FK.M||(f.mount?52:28);
     const X0=Math.floor((x0-M+dx-V.L+V.ox)*s),Y0=Math.floor((y0-MU+dy-V.T+V.oy)*s),X1=Math.ceil((x1+M+dx-V.L+V.ox)*s),Y1=Math.ceil((y1+MB+dy-V.T+V.oy)*s);
     const bx=Math.max(0,X0),by=Math.max(0,Y0),w=Math.min(W0,X1)-bx,h=Math.min(H0,Y1)-by;
     if(w<2||h<2||w*h>W0*H0)continue;

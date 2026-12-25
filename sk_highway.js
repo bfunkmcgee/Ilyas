@@ -4,14 +4,15 @@
 // (STAGES: 'highway', part 'chase', so the chapters do not list it and the banner and the saves give the Avenue's name).
 // The ramp: he comes down off the interchange on a ramp that bends toward the camera, far and small at its top, close and whole at
 // its foot, and the picture turns with it: the bikes on the ramp are drawn smaller with their distance and turned the way they head,
-// their fronts to the camera as they come at it (B.vk, B.vyaw: the page reads them; since V102). Four more of Hallowell's riders
-// come off the top deck of a parking garage beside it, through its rail and across onto the ramp behind him. At the foot the ramp
+// their fronts to the camera as they come at it (B.vk, B.vyaw: the page reads them; since V102). The Avenue's pack leader is ahead of
+// him on it (since V129: sk_ride.js, with what comes before the ramp), and three more of Hallowell's riders come off the top deck of a
+// parking garage beside it, through its rail and across onto the ramp behind him. At the foot the ramp
 // joins the highway and the road straightens out: he rides west now, to the left of the picture, the road going by under the riders
 // the other way (S.scrollV under 0). Ahead of them a truck: in its open bed a man heaves fuel drums off a stack and throws them down
 // the road at him, between the turns of the fight (a scene of its own), and each goes up where it rolls to. Two of the riders down,
-// the family's helicopter comes in over the road with the man in white in its door behind a machine gun on its pintle: he cuts down
-// the riders left and walks his fire up the truck into its drums. The family wants the job done, not the man doing it stopped. The
-// road is clear, and on he goes to the checkpoint.
+// the family's helicopter comes in over the road with the man in white in its door at a Veskar beam-lance: its first shot
+// cuts down the riders left, its sight rests on Kael while its cells come back, and its second goes up the truck through its drums.
+// The family wants the job done, not the man doing it stopped. The road is clear, and on he goes to the checkpoint.
 // Everything here moves in the game's own world: the ramp is a curve on the floor (where its middle runs in the picture), the bikes
 // go along it, the jumpers' bikes fly (B.air: their height over the line they fly along), the drums are thrown (S.drums), the blasts
 // are the story's own (boom). The page draws them (sk_highwayui.js, envx/env_highway.js, envx/veh_truck.js).
@@ -42,50 +43,52 @@ function hwyFloor(s,off){const P=hwyBez(s),L=Math.hypot(P.tx,P.ty)||1,nx=-P.ty/L
 // the yaw of a heading on the floor: dx across it (+ east) and dd in depth (+ away from the camera)
 function hwyYaw(dx,dd){return Math.atan2(-dx,-dd)-Math.PI/2;}
 // The parking garage on the far side of the ramp: its top deck's edge, as far off as the ramp's top (y in the picture), and each of
-// the four riders on it: the picture's x where he goes through its rail, when (seconds into the ride down), where on the ramp he
+// the three riders on it (four until V129): the picture's x where he goes through its rail, when (seconds into the ride down), where on the ramp he
 // comes down (s along it, off across it), and how far down it he has come when Kael reaches its foot
-const GARAGE={y:70,run:.5,back:34,jump:[[632,1.05,.2,20,.82],[688,1.4,.28,-20,.78],[584,1.75,.14,4,.72],[730,2.1,.34,-8,.66]]};
+const GARAGE={y:70,run:.5,back:34,jump:[[632,1.1,.10,20,.80],[688,1.5,.16,-20,.72],[584,1.9,.06,4,.62]]};
 GARAGE.dep=(GB-GARAGE.y)/PSY;
-// which of those each rider takes (since V110): the two whose places in the fight are ahead of Kael's jump first and so are furthest
-// down the ramp when he reaches its foot, the two who fall in behind him last (they had it the other way about, and the two at the
-// back had the furthest to go to get past him)
-const JUMP_OF=[2,3,0,1];
+// which of those each rider takes (the leader, none): the one whose place in the fight is ahead of Kael jumps first and so is furthest
+// down the ramp when he reaches its foot, the two who fall in behind him last
+const JUMP_OF=[null,1,2,0];
 const hwyJump=f=>GARAGE.jump[JUMP_OF[f.idx-1]];
 // the truck: where it settles ahead of the riders (its tail's x, in the far lane) and how high its bed stands
 const TRUCK={x:400,dep:200,bed:70,len:430};
-// the helicopter's place over the road while the man in white fires (its x, its height, its depth: beyond the median)
-const HWY_HELI={x:640,y:86,dep:262};
+// the helicopter's place over the road while the man in white works (its x, its height, its depth: beyond the median)
+const HWY_HELI={x:700,y:86,dep:262};
 
 // ---------- the ramp's bikes ----------
 // Driven along the ramp a bike goes where the ramp puts it (vehStep moves it at B.vx and carries its rider: B.carry), at the road's
 // pace (B.spd, for the engine's note); the page draws it at its distance and its heading (vk, vyaw).
 // (where on the ramp it is, and how fast its depth goes: the merge carries each bike on from there at its own pace)
-function hwyAim(B,F){B.vx=(F.x-B.x)/DT;B.vz=(F.dep-B.dep)/DT;B.dep=F.dep;B.vk=F.k;B.vyaw=F.yaw;B.fa=-1;B.spd=HWY_V;B.carry=1;B.ctl='script';B.rampS=F.s;B.rampOff=F.off;
+function hwyAim(B,F){B.vx=(F.x-B.x)/DT;B.vz=(F.dep-B.dep)/DT;B.dep=F.dep;B.vk=F.k;B.vyaw=F.yaw;B.fa=-1;B.spd=HWY_V;B.carry=1;B.ctl='script';B.rampS=F.s;B.rampOff=F.off;turnLean(B,F.yaw,.16);
   const f=B.rider;if(f){f.dep=f.stepDep=B.dep;f.facing=-1;}}
 function* hwyRide(B,s0,s1,dur,off,ease){const t0=S.t,E=ease||lin;
   while(true){const u=clamp((S.t+DT-t0)/dur,0,1);hwyAim(B,hwyFloor(lerp(s0,s1,E(u)),typeof off==='function'?off(u):off));if(u>=1)break;yield;}}
 // off the deck: the run at the rail out of the deck's dark (GARAGE.run seconds), then a leap through it across the gap onto the ramp,
 // the front up through the rail and level for the landing
-function* hwyLeap(B,J){const [X0,,s1,o1]=J,dur=.95,F1=hwyFloor(s1,o1),z0=GARAGE.dep,x0=X0-z0*PSX,up=58,f0=B.rider,
+function* hwyLeap(B,J,left){const [X0,,s1,o1]=J,dur=.95,F1=hwyFloor(s1,o1),z0=GARAGE.dep,x0=X0-z0*PSX,up=58,f0=B.rider,
     yRun=hwyYaw(26,-GARAGE.back),yLeap=hwyYaw(F1.x-x0,F1.dep-z0);
   B.hide=false;B.ctl='script';B.spd=HWY_V*.6;B.carry=1;if(f0)f0.hidden=false;S.hooks.sound('rev',.7);
-  {const t1=S.t,zb=z0+GARAGE.back;while(true){const u=clamp((S.t+DT-t1)/GARAGE.run,0,1),e=eIn(u),z=lerp(zb,z0,e);
+  {const t1=S.t,zb=z0+GARAGE.back;while(true){const u=clamp((S.t+DT-t1)/GARAGE.run,0,1),e=u*u,z=lerp(zb,z0,e);
     B.vx=(lerp(x0-26,x0,e)-B.x)/DT;B.dep=z;B.vk=hwyK(z);B.vyaw=yRun;B.fa=-1;B.pitchT=u>.75?.22:0;if(f0){f0.dep=f0.stepDep=z;f0.facing=-1;}if(u>=1)break;yield;}}
+  const r=left?(J[4]-s1)/left:0,Fr=hwyFloor(s1+.01,o1),mx=r?(Fr.x-F1.x)/.01*r:(F1.x-x0)/dur,mz=r?(Fr.dep-F1.dep)/.01*r:(F1.dep-z0)/dur,her=(a,b,m,n,u)=>{const u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*a+(u3-2*u2+u)*dur*m+(3*u2-2*u3)*b+(u3-u2)*dur*n;};
   const t0=S.t;B.spd=HWY_V*.8;if(S.hwy)(S.hwy.broke||(S.hwy.broke=[])).push(X0);
   S.hooks.sound('crash',.45,{s:'debris_rattle'});
   sparks({x:x0-10,y:GB-6},10,'#ffd27a',z0);dust(x0,GB,.7,z0,'rgba(150,140,130,.5)');
-  while(true){const u=clamp((S.t+DT-t0)/dur,0,1),z=lerp(z0,F1.dep,u);
-    B.vx=(lerp(x0,F1.x,u)-B.x)/DT;B.dep=z;B.air=up*4*u*(1-u);B.vk=hwyK(z);B.vyaw=u<.3?lerp(yRun,yLeap,sstep(u/.3)):lerp(yLeap,F1.yaw,sstep((u-.3)/.7));B.fa=-1;B.pitchT=u<.3?.24:u<.75?.06:-.03;
+  while(true){const u=clamp((S.t+DT-t0)/dur,0,1),z=her(z0,F1.dep,-2*GARAGE.back/GARAGE.run,mz,u);
+    B.vx=(her(x0,F1.x,52/GARAGE.run,mx,u)-B.x)/DT;B.dep=z;B.air=up*4*u*(1-u);B.vk=hwyK(z);B.vyaw=u<.3?lerp(yRun,yLeap,sstep(u/.3)):lerp(yLeap,F1.yaw,sstep((u-.3)/.7));B.fa=-1;B.pitchT=u<.3?.24:u<.75?.06:-.03;
     const f=B.rider;if(f){f.dep=f.stepDep=z;f.facing=-1;}
     if(u>=1)break;yield;}
   // down on the ramp: the springs bottom out, sparks off the frame, and on
-  B.air=0;B.pitchT=0;B.jolt=1;sparks({x:B.x,y:GB-6},12,'#ffd27a',B.dep);dust(B.x,GB,.9,B.dep,'rgba(150,140,130,.5)');
+  B.air=0;B.pitchT=0;B.jolt=1;landed(B,1);wobble(B,.07,17,5);sparks({x:B.x,y:GB-6},12,'#ffd27a',B.dep);dust(B.x,GB,.9,B.dep,'rgba(150,140,130,.5)');
   S.hooks.sound('thud',260,{s:'thud_metal'});}
 // every step, after the bikes have moved: a bike in the air rides its height over the floor, and its rider goes up and down with it;
 // on the ramp the wheels turn at the road's pace, though the bike only creeps down the picture
 V11.step.push(()=>{if(S.arenaKey!=='highway')return;for(const B of S.veh){if(B.kind!=='bike')continue;
   if(B.jolt>0)B.jolt=Math.max(0,B.jolt-DT*3.2);
-  const gy=S.arena.ground(B.x,B.dep)-(B.air||0),dy=B.gyH==null?0:gy-B.gyH;B.gy=gy;B.gyH=gy;
+  // (onto the straight: up out of what is left of its lean)
+  if(B.level){tiltTo(B,0,.14);if(Math.abs(B.vroll)<.002&&!B.wob){tiltOff(B);B.level=false;}}
+  const gy=S.arena.ground(B.x,B.dep)-(B.air||0)-bounceAir(B),dy=B.gyH==null?0:gy-B.gyH;B.gy=gy;B.gyH=gy;
   if(dy&&B.rider&&B.ctl==='script'){const f=B.rider;for(const q of f.p){q.y+=dy;q.py+=dy;}if(f.scarf)for(const q of f.scarf){q.y+=dy;q.py+=dy;}}
   if(B.ctl==='script'&&B.spd&&!(S.scrollV<0))B.wheel+=B.spd*B.fa*DT/BIKE.R;}});
 
@@ -97,7 +100,9 @@ function truckNew(o){const T=Object.assign({kind:'truck',x:TRUCK.x,dep:TRUCK.dep
 // the bed's floor (where the thrower stands) and its ends in the game's x: the tail toward the riders, the cab ahead
 function truckBed(T){return{x0:T.x-262,x1:T.x-8,y:T.gy-T.bed};}
 // the truck moved along the road, the man in its bed with it
-function truckShift(T,dx){T.x+=dx;for(const f of S.F)if(f.onTruck===T&&!f.offTruck){f.station+=dx;for(const q of f.p){q.x+=dx;q.px+=dx;}}}
+function truckShift(T,dx){T.x+=dx;for(const f of S.F)if(f.onTruck===T&&!f.offTruck){f.station+=dx;for(const q of f.p){q.x+=dx;q.px+=dx;}
+    // (and where his feet are set down, or he runs after them)
+    for(const s of f.steps||[])for(const q of new Set([s.plant,s.from,s.to]))if(q)q.x+=dx;if(f.lastPelTX!=null)f.lastPelTX+=dx;}}
 V11.step.push(()=>{for(let i=S.veh.length-1;i>=0;i--){const T=S.veh[i];if(T.kind!=='truck')continue;
   T.wheel+=(S.scrollV<0?HWY_V:0)*T.fa*DT/26;if(T.jolt>0)T.jolt=Math.max(0,T.jolt-DT*1.6);
   // a wreck: the road takes its speed (it goes away behind, to the right), slewing toward the median as it goes
@@ -133,56 +138,65 @@ V11.step.push(()=>{if(S.arenaKey!=='highway')return;const dx=S.scrollV<0?-S.scro
   for(const b of S.booms)b.x+=dx*clamp((S.t-b.t0-.25)/.9,.12,1);
   for(let i=S.fires.length-1;i>=0;i--){const F=S.fires[i];if(F.truck){F.x+=F.truck.vx*DT;F.dep+=F.truck.vdep*DT;}else if(F.road)F.x+=dx;if(F.x>W+700)S.fires.splice(i,1);}});
 
-// ---------- the door gun ----------
-// The family's helicopter, its door open and a machine gun on a pintle in the doorway, the man in white on its grips. The gun turns on
-// its pivot in the picture (H.gunAng: its heading as drawn, 0 to the right, down positive), quickly but not at once, and kicks at
-// each round. hwyGun gives its pivot, muzzle and grips as points of the game's world at the gun's depth (a little nearer than him).
-// The pintle stands at the doorway's front edge (the helicopter's x 46, the door's front at 56) and he behind it in the door's middle
-// (heliDoor, x 9), the gun laid forward and down at the road, so its grips come back to his hands in front of him at his chest
-// (since V107, asked for: the pintle stood where he stood, at x 10, and the grips came out behind him, his arms back behind his back)
-const HWY_GUN={piv:[46,104],len:92,grip:30,dep:6,rest:2.05};
+// ---------- the lance in the door ----------
+// The family's helicopter, its door open and a Sunfall in the doorway (the lore's: Veskar's beam-lance, made against armour, Overdrive, "a
+// two-shot conscience": Veil_lore VII.4.3), the man in white upright behind it with one hand on it. It hangs in a gold ring off the door's
+// front jamb and is fed from the helicopter's own cells, so each of its two shots drains them: their light sinks, the machine dips, and the
+// lance's leaves stand open and glow while it lets its heat out (H.drain, H.heat, 1 to 0). It turns on its pivot in the picture (H.gunAng: its
+// heading as drawn, 0 to the right, down positive). hwyGun gives its pivot, muzzle and handle as points of the game's world at its depth (a
+// little nearer than him). S.lance is its light: mode 'sight' (a thread that shows where it is laid) or 'fire', and where it ends (to). It was
+// a machine gun on a pintle until this; the checkpoint's carrier, the scene after, has one of those.
+const HWY_GUN={piv:[47,108],len:104,grip:25,dep:6,rest:2.2};
+S.lance=null;V11.duelStart.push(()=>{S.lance=null;});
 function hwyGun(H){const L=heliLook(),dz=H.dep-HWY_GUN.dep,pv=L&&L.at?L.at(H,HWY_GUN.piv[0],HWY_GUN.piv[1]):{x:H.x,y:H.gy-H.y-HWY_GUN.piv[1]};
-  const a=H.gunAng??1.1,c=Math.cos(a),s=Math.sin(a),k=(H.recoil||0)*4;
-  return{dep:dz,piv:pv,ang:a,muzzle:{x:pv.x+c*(HWY_GUN.len-k),y:pv.y+s*(HWY_GUN.len-k)},grip:{x:pv.x-c*(HWY_GUN.grip+k),y:pv.y-s*(HWY_GUN.grip+k)},
-    grip2:{x:pv.x-c*(HWY_GUN.grip-10+k)+s*7,y:pv.y-s*(HWY_GUN.grip-10+k)-c*7}};}
+  const a=H.gunAng??HWY_GUN.rest,c=Math.cos(a),s=Math.sin(a),k=(H.recoil||0)*3;
+  return{dep:dz,piv:pv,ang:a,muzzle:{x:pv.x+c*(HWY_GUN.len-k),y:pv.y+s*(HWY_GUN.len-k)},grip:{x:pv.x-c*(HWY_GUN.grip+k),y:pv.y-s*(HWY_GUN.grip+k)}};}
 // the heading in the picture from the gun's pivot to a point at another depth
 function hwyAimAng(H,T){const G0=hwyGun(H);return Math.atan2(prjY(T.y,T.dep)-prjY(G0.piv.y,G0.dep),prjX(T.x,T.dep)-prjX(G0.piv.x,G0.dep));}
 V11.step.push(()=>{for(const H of S.veh){if(H.kind!=='heli'||H.gunAng==null)continue;H.gunAng+=((H.gunAngT??H.gunAng)-H.gunAng)*Math.min(1,DT*10);
-  if(H.recoil>0)H.recoil=Math.max(0,H.recoil-DT*16);}});
-// a burst at what aim(i) gives for round i (a point and its depth): the gun swings onto it, tracers out of the muzzle, the strikes
-// where they land; each(i, point) for what a round does there
-function* hwyBurst(H,aim,n,o={}){
-  for(let i=0;i<n;i++){const T=aim(i),sp=o.spread??12,to={x:T.x+(simRand()-.5)*sp,y:T.y+(simRand()-.5)*sp*.5,dep:T.dep};
-    H.gunAngT=hwyAimAng(H,to);if(i===0)yield* wait(.16);
-    const G0=hwyGun(H),ang=Math.atan2(prjY(to.y,to.dep)-prjY(G0.muzzle.y,G0.dep),prjX(to.x,to.dep)-prjX(G0.muzzle.x,G0.dep));H.recoil=1;
-    S.muzzles.push({x:G0.muzzle.x,y:G0.muzzle.y,dep:G0.dep,ang,kind:'mg',t0:S.t});
-    S.tracers.push({a:{x:G0.muzzle.x,y:G0.muzzle.y,dep:G0.dep},b:{x:to.x,y:to.y,dep:to.dep},dep:G0.dep,dep1:to.dep,t0:S.t,kind:'mg',dur:.06});
-    S.impacts.push({x:to.x,y:to.y,dep:to.dep,t0:S.t+.04,kind:o.kind||'ground',ang});
-    S.hooks.sound('shot','mg');if(i%2===0)S.hooks.sound(o.kind==='metal'?'bullet_metal':o.kind==='flesh'?'hit_bullet':'bullet_ground',.7,{delay:.05});
-    if(o.each)o.each(i,to);
-    yield* wait(o.gap??.075);}}
-// the man in white on the gun: his hands on its grips, leaning into it
-function hwyGunArm(M){const H=M.inHeli;if(!H||!H.gunOn)return null;const Gn=hwyGun(H),toW=p=>({x:prjX(p.x,Gn.dep)-M.dep*PSX,y:prjY(p.y,Gn.dep)+M.dep*PSY});
-  return{hand:{w:toW(Gn.grip)},wAng:1.2,off:{w:toW(Gn.grip2)},tilt:.12};}
+  if(H.recoil>0)H.recoil=Math.max(0,H.recoil-DT*5);if(H.drain>0)H.drain=Math.max(0,H.drain-DT/LANCE.refill);if(H.heat>0)H.heat=Math.max(0,H.heat-DT/LANCE.cool);}
+  // what it has burned into the road goes by with the road, and cools
+  const L=S.lance;if(L&&L.scar.length){const dx=S.scrollV<0?-S.scrollV*DT:0;for(const q of L.scar)if(!q.off)q.x+=dx;L.scar=L.scar.filter(q=>S.t-q.t0<LANCE.scar);}});
+// how long its cells take to come back, its leaves to cool, and the line it burns to go dark
+const LANCE={refill:2.6,cool:3.6,scar:1.1};
+function lanceOn(H){return S.lance=S.lance&&S.lance.H===H?S.lance:{H,mode:null,to:null,t0:S.t,scar:[]};}
+// laid on a point: the gun swings onto it (at once: it is firing and must point where its light goes)
+function lanceLay(H,T,now){const L=lanceOn(H);L.to={x:T.x,y:T.y,dep:T.dep};H.gunAngT=hwyAimAng(H,T);if(now)H.gunAng=H.gunAngT;}
+// along a run of points ({x,y,dep,t}, t from 0 to 1) over dur seconds, as its sight or its fire; o.at(u, T) for what it does as it goes by; a
+// point marked skip is where its light is out until the next one
+function* lanceRun(H,mode,Q,dur,o={}){const L=lanceOn(H),t0=S.t;L.mode=mode;L.t0=S.t;if(mode==='fire'){H.recoil=1;H.drain=1;H.heat=1;S.shake=Math.max(S.shake,6);S.hooks.sound('bolt');}
+  while(true){const u=clamp((S.t+DT-t0)/dur,0,1),e=(o.ease||lin)(u);let i=1;while(i<Q.length-1&&Q[i].t<e)i++;const A=Q[i-1],B=Q[i],w=clamp((e-A.t)/((B.t-A.t)||1),0,1),T={x:lerp(A.x,B.x,w),y:lerp(A.y,B.y,w),dep:lerp(A.dep,B.dep,w)};
+    lanceLay(H,T,mode==='fire');L.dark=!!A.skip;if(mode==='fire'){H.drain=1;H.heat=1;if(!A.skip){const g=S.arena.ground(T.x,T.dep);if(!o.off)L.scar.push({x:T.x,y:Math.max(T.y,g-2),dep:T.dep,t0:S.t,cut:!!(L.last&&L.last.skip)});
+        if(simRand()<.6)sparks({x:T.x,y:T.y},2,simRand()<.5?'#c9fbf3':'#ffd98a',T.dep);}L.last=A;}
+    if(o.at)o.at(e,T);if(u>=1)break;yield;}
+  if(mode==='fire'){L.mode=null;L.t1=S.t;}}
+// the man in white at the lance: upright, one hand on its handle, the other behind his back
+function hwyGunArm(M){const H=M.inHeli;if(!H||!H.gunOn)return null;const Gn=hwyGun(H),a=M.arm,toW=p=>({x:prjX(p.x,Gn.dep)-M.dep*PSX,y:prjY(p.y,Gn.dep)+M.dep*PSY});
+  return{hand:{w:toW(Gn.grip)},wAng:1.2,off:{sh:[-.34*a,.58*a]},tilt:.04};}
 
 // ---------- the stage ----------
 STAGES.splice(stageIx('chase')+1,0,{key:'highway',num:'',title:'',part:'chase',sub:'',arena:'highway',next:'roadblock',cardDur:0,scrollV:0,
-  foes:[{name:'Decker',human:true,ward:'bikers',arms:'street',seed:5311,weapon:'club',skill:2,temper:'brute',hp:44,color:'#b8814a'},
+  // (the first is the Avenue's own pack leader, and his men up on the garage)
+  foes:[{name:'Pack leader',human:true,ward:'bikers',arms:'street',seed:5103,weapon:'sword',skill:2,temper:'brute',hp:48,color:'#d9774e'},
         {name:'Leaper',human:true,ward:'bikers',arms:'street',seed:5347,weapon:'dagger',skill:2,temper:'rusher',hp:40,color:'#7fa8c8'},
         {name:'Lowrider',human:true,ward:'bikers',arms:'street',seed:5389,weapon:'sword',skill:1,temper:'plain',hp:38,color:'#c86a8a'},
         {name:'Spoke',human:true,ward:'bikers',arms:'street',seed:5431,weapon:'club',skill:1,temper:'rusher',hp:36,color:'#9fb86a'}],
-  // heading west: two come up behind him on the right, two go by him on the far side and the near
-  spawn:[[470,96],[668,58,1],[704,140,1],[300,134,-1],[236,60,-1]],
+  // heading west: the leader up ahead by the truck, two come up behind him on the right, and one goes by him on the near side
+  spawn:[[470,96],[300,134,-1],[668,58,1],[704,140,1],[196,60,-1]],
   setup(st){const K=hero(),sv=S.story;S.hwy={persp:true,phase:'ramp'};S.fade=S.whip?0:1;
     sv.kills=0;sv.heliDone=false;sv.heli=null;sv.turnN=0;sv.drumAt=2;sv.drumN=0;
     // Kael at the top of the ramp, small in the distance, still under the flyover (HWY_S0)
     const KB=bikeNew({x:600,dep:300,fa:-1,holster:'rifle',light:1,run:1});sv.bike=KB;
     K.station=KB.x-SEAT_DX;K.lane=K.dep=K.stepDep=KB.dep;K.facing=-1;K.build();mount(K,KB,0);stowBlade(K);
     {const F=hwyFloor(HWY_S0,-6);bikePlace(KB,F.x,F.dep);KB.vk=F.k;KB.vyaw=F.yaw;}
-    // the four still up on the garage's top deck, behind its rail
-    for(const f of S.F)if(f.team===1){const J=hwyJump(f),sp=st.spawn[f.idx];f.homeX=sp[0];f.homeZ=sp[1];
+    // the leader, out ahead of him; and his three still up on the garage's top deck, behind its rail
+    {const f=S.F[1],sp=st.spawn[1];f.leads=true;f.homeX=sp[0];f.homeZ=sp[1];const B=bikeNew({x:600,dep:300,fa:-1,style:'street',paint:'red',light:1,run:1});f.station=B.x-SEAT_DX;f.lane=f.dep=f.stepDep=B.dep;f.facing=-1;f.build();mount(f,B,0);f.offstage=true;}
+    for(const f of S.F)if(f.team===1&&!f.leads){const J=hwyJump(f),sp=st.spawn[f.idx];f.homeX=sp[0];f.homeZ=sp[1];
       const B=bikeNew({x:J[0]-GARAGE.dep*PSX-26,dep:GARAGE.dep+GARAGE.back,fa:-1,style:'street',paint:f.idx%2?'red':'black',light:1,run:1,hide:true});
       B.vk=hwyK(B.dep);B.vyaw=hwyYaw(26,-GARAGE.back);f.station=B.x-SEAT_DX;f.lane=f.dep=f.stepDep=B.dep;f.facing=-1;f.build();mount(f,B,0);f.offstage=true;f.hidden=true;}
+    // one more, who will not land it (an extra: he is not in the fight)
+    {const X=storyExtra('Rider',{ward:'bikers',arms:'street',seed:5483,x:STRAY.from[0]-GARAGE.dep*PSX,dep:GARAGE.dep,facing:-1,weapon:'fists',color:'#a0805a'});const B=bikeNew({x:STRAY.from[0]-GARAGE.dep*PSX,dep:GARAGE.dep,fa:-1,style:'street',paint:'red',light:1,run:1,hide:true});
+      X.camSkip=true;X.offstage=true;X.hidden=true;X.station=B.x-SEAT_DX;X.lane=X.dep=X.stepDep=B.dep;X.build();mount(X,B,0);sv.stray=X;}
     // the truck on the highway ahead, out of the picture for now, its thrower in the bed among the drums
     const T=truckNew({x:-520});sv.truck=T;const Bd=truckBed(T);
     const M=storyExtra('Drum man',{ward:'bikers',arms:'street',seed:5419,x:Bd.x1-18,dep:T.dep-8,facing:1,weapon:'fists',color:'#a0805a'});
@@ -191,31 +205,34 @@ STAGES.splice(stageIx('chase')+1,0,{key:'highway',num:'',title:'',part:'chase',s
     const Wm=storyExtra(WHITE,{ward:null,seed:9901,x:W+900,dep:HWY_HELI.dep-2,facing:-1,weapon:'fists',color:'#f2ece0'});
     Wm.hench=false;Wm.camSkip=true;Wm.offstage=true;Wm.hidden=true;Wm.zMax=HWY_HELI.dep+8;standEasy(Wm);Wm.lane=Wm.dep=Wm.stepDep=HWY_HELI.dep-2;Wm.build();
     sv.white=Wm;hwyHands();},
-  *intro(st){const K=hero(),KB=K.mount,fs=S.F.filter(f=>f.team===1&&!f.npc);
-    letter(1);hwyShot('top',0);
-    // in from the Avenue's whip (S.whip, since V111): the camera still coming round to the ramp, onto its first shot as the smear goes;
-    // in from black when the chapter starts here
-    const whip=S.whip?hwyWhipIn(S.whip):null;
-    if(!whip)yield* until(()=>{S.fade=Math.max(0,S.fade-DT*2.2);return S.fade<=0;},.6);
+  *intro(st){const K=hero(),KB=K.mount,fs=S.F.filter(f=>f.team===1&&!f.npc),L=leadOf(),men=fs.filter(f=>f!==L),X=S.story.stray;
+    letter(1);
+    // in under the viaduct after the leader (sk_ride.js), from the Avenue's whip (S.whip, since V111) or from black when the chapter starts here
+    {const w=S.whip;if(w)yield* all(dive(),(function*(){const t0=S.t,a0=w.amt,m0=w.mix;while(true){const t=S.t+DT-t0;w.amt=a0*Math.pow(1-clamp(t/.34,0,1),2);w.mix=m0*(1-clamp(t/.16,0,1));if(t>=.34){if(S.whip===w)S.whip=null;return;}yield;}})());
+      else yield* all(dive(),(function*(){yield* until(()=>{S.fade=Math.max(0,S.fade-DT*2.6);return S.fade<=0;},.6);})());}
+    // and out from under it at the top of the ramp, the flare he threw up still over the garage
+    S.hwy.phase='ramp';{const F=hwyFloor(HWY_S0,-6);bikePlace(KB,F.x,F.dep);KB.vk=F.k;KB.vyaw=F.yaw;}
+    S.flare={held:null,x:676-440*PSX,y:GB-1000+440*PSY-30,dep:440,vx:-6,vy:20,fall:20,t0:S.t-3,sky:true};S.flare.y=440*PSY-52;
+    hwyShot('top',0);S.camCut.snap=true;
     S.hooks.sound('rev',.8);
     // down the ramp toward the camera, out from under the flyover, the lanes streaming under him; the picture comes down with him
     const ride=hwyRide(KB,HWY_S0,1,4.4,u=>-6+4*u,u=>u*u*(1.55-.55*u));
-    const cam=(function*(){const T=HWY_SHOTS.top,M=HWY_SHOTS.mid;yield* wait(1.8);
-      yield* hwyGlide('mid',0,1.3,{x:e=>lerp(T.x,hwyRideX(M.x,0),e),xn:e=>lerp(T.n.x,hwyRideX(M.n.x,1),e)});
-      yield* hwyGlide('foot',0,1.3,{x:()=>hwyRideX(M.x,0),xn:()=>hwyRideX(M.n.x,1)});})();
-    // the four come off the garage's top deck one after another, through its rail and across onto the ramp behind him, and ride on
+    const cam=(function*(){const T=HWY_SHOTS.top,M=HWY_SHOTS.mid;yield* wait(1.25);
+      yield* hwyGlide('mid',0,1.15,{x:e=>lerp(T.x,hwyRideX(M.x,0),e),xn:e=>lerp(T.n.x,hwyRideX(M.n.x,1),e)});
+      yield* hwyGlide('foot',0,2.0+DT,{x:()=>hwyRideX(M.x,0),xn:()=>hwyRideX(M.n.x,1)});})();
+    // his three come off the garage's top deck one after another, through its rail and across onto the ramp behind him, and ride on
     // down it at an even pace (they slowed to a stop on it as he reached its foot until V110)
-    const jumps=fs.map(f=>(function*(){const j=JUMP_OF[f.idx-1],J=GARAGE.jump[j];yield* wait(J[1]-GARAGE.run);
-      yield* hwyLeap(f.mount,J);
-      yield* hwyRide(f.mount,J[2],J[4],4.4-J[1]-.95,u=>lerp(J[3],[18,-14,22,-10][j],u),lin);})());
-    yield* all(ride,cam,...jumps,...(whip?[whip]:[]));
+    const jumps=men.map(f=>(function*(){const j=JUMP_OF[f.idx-1],J=GARAGE.jump[j];yield* wait(J[1]-GARAGE.run);
+      yield* hwyLeap(f.mount,J,4.4-J[1]-.95);
+      yield* hwyRide(f.mount,J[2],J[4],4.4-J[1]-.95,u=>lerp(J[3],[18,-14,22][j],u),lin);})());
+    // (and he goes down over the tank for the bend)
+    const duck=tuckDown(K,4.4);
+    yield* all(ride,cam,...jumps,...(L&&L.mount?[leadRamp(L.mount,.13,2.7,20,4.4)]:[]),...(X?[strayLeap(X)]:[]),duck);
     // the ramp's foot: onto the highway's far lanes, the camera taking up the road's pace with them and gliding to the road's framing
     // as it does (all of it one move since V110)
-    yield* hwyMerge(st,fs);
-    // ahead of them all, the truck: they close on it, and Kael looks up the road at it
-    yield* all(truckTo(S.story.truck,TRUCK.x,2.2,eOut),(function*(){yield* wait(.6);lookAt(K,-1,1.6);})());
-    yield* wait(.3);},
-  introSkip(st){hwyRoad(st);S.scroll=Math.min(S.scroll,-3000);const T=S.story.truck;if(T){truckShift(T,TRUCK.x-T.x);T.vx=0;}S.fade=0;S.whip=null;},
+    // ahead of them all, the truck: they close on it, and the leader is there first, beating on its side for the drums
+    yield* all((function*(){yield* hwyMerge(st,fs);S.flare=null;lookAt(K,-1,1.6);yield* leadCalls();})(),(function*(){yield* wait(HWY_MERGE*.5);yield* truckTo(S.story.truck,TRUCK.x,1.7,eOut);})(),tuckUp(K,.45,1.0));},
+  introSkip(st){S.dive=null;S.flare=null;if(S.hwy)S.hwy.flash=null;S.slowR=null;V11.rideCam=null;S.loose=null;S.fires=[];for(const f of S.F)if(f.mount){f.mount.level=false;tiltOff(f.mount);if(f.team===1){f.rideArm=null;f.offBar=undefined;f.rideLean=undefined;f.action=null;}}hero().rideLean=undefined;hero().rideArm=null;hwyRoad(st);S.scroll=Math.min(S.scroll,-3000);const T=S.story.truck;if(T){truckShift(T,TRUCK.x-T.x);T.vx=0;}S.fade=0;S.whip=null;},
   *outro(st){const K=hero(),B=K.mount;
     // the helicopter has not come yet (the last of them went down together): it comes now, for the truck
     if(!S.story.heliDone)yield* hwyHeli(true);
@@ -232,22 +249,27 @@ STAGES[stageIx('chase')].next='highway';
 // a new fight's ground: whatever the last stage left of the highway is not this one's
 V11.duelStart.push(()=>{S.hwy=null;});
 // the fight's start sets every fighter's own guard: the two who are not in it keep theirs (the man in the bed standing among his drums,
-// the man in white on his gun, leaning into it)
+// the man in white at his lance)
 function hwyHands(){const sv=S.story;if(!sv||sv.key!=='highway')return;
   if(sv.drummer&&!sv.drummer.dead)standEasy(sv.drummer);
-  const M=sv.white;if(M&&!M.dead){standEasy(M);M.guardArm=()=>hwyGunArm(M)||easyArm(M);M.guardBody=()=>{const b=easyBody(M);return M.inHeli&&M.inHeli.gunOn?{...b,crouch:.9,lean:.3}:b;};}}
+  // (the fight's start puts everyone inside the stage's edges, f.offstage off: held there, the man in white was left hanging in the sky as his
+  // helicopter flew off out of the picture)
+  const M=sv.white;if(M&&!M.dead){M.offstage=true;standEasy(M);M.guardArm=()=>hwyGunArm(M)||easyArm(M);M.guardBody=()=>{const b=easyBody(M);return M.inHeli&&M.inHeli.gunOn?{...b,crouch:.985,lean:.03}:b;};}}
 {const sf=storyFight;storyFight=function(l){sf(l);hwyHands();};}
 
 // ---------- the camera ----------
 // the scene's shots: where the camera looks and how wide, and the band of the picture it keeps between the bars; on a narrow screen
 // (n) its own, an upright phone having the height to keep the ramp's whole bend in view at once
-const HWY_SHOTS={top:{x:650,w:900,band:{top:-104,foot:296},n:{x:740,w:440,top:-100,foot:470}},
-  mid:{x:630,w:900,band:{top:-20,foot:380},n:{x:720,w:440,top:-40,foot:500}},
+const HWY_SHOTS={dive:{x:450,w:760,band:{top:20,foot:440},n:{x:450,w:330,top:-150,foot:540}},
+  top:{x:650,w:900,band:{top:-104,foot:296},n:{x:752,w:440,top:-100,foot:470}},
+  mid:{x:690,w:890,band:{top:32,foot:432},n:{x:768,w:330,top:-20,foot:440}},
+  // (in close on the leader as he calls for the drums)
+  call:{x:360,w:680,band:{top:150,foot:460},n:{x:372,w:360,top:40,foot:520}},
   foot:{x:560,w:900,band:{top:96,foot:496},n:{x:600,w:460,top:40,foot:520}},
   road:{x:450,w:900,band:null,n:{x:450,w:520}},
   drum:{x:420,w:820,band:null,n:{x:400,w:440,top:150,foot:500}},
   heli:{x:560,w:900,band:{top:-80,foot:320},n:{x:560,w:620,top:-150,foot:470}},
-  guns:{x:520,w:900,band:{top:-2,foot:398},n:{x:520,w:620,top:-110,foot:480}}};
+  guns:{x:520,w:900,band:{top:-2,foot:398},n:{x:505,w:650,top:-120,foot:485}}};
 function hwyShot(k,rate,o){const C=HWY_SHOTS[k],x=o&&o.x!=null?o.x:C.x;camTo(x,C.w,rate);const c=S.camCut;if(C.band)c.band={...C.band};
   c.xn=o&&o.xn!=null?o.xn:C.n.x;c.wn=C.n.w;if(C.n.top!=null)c.bandN={top:C.n.top,foot:C.n.foot};}
 // A glide from the shot the camera is on to another (k) over dur seconds: where it looks, how wide and how fast it follows going
@@ -266,17 +288,6 @@ function* hwyGlide(k,rate,dur,o){const Cf=S.camCut?{...S.camCut}:null;hwyShot(k,
   while(S.camCut===Cm){const u=clamp((S.t+DT-t0)/dur,0,1),e=sstep(u);
     Cm.x=o&&o.x?o.x(e,u):lerp(Cf.x,T.x,e);Cm.xn=o&&o.xn?o.xn(e,u):lerp(Cf.xn??Cf.x,T.xn,e);Cm.w=lerp(Cf.w,T.w,e);Cm.wn=lerp(Cf.wn??Cf.w,T.wn,e);
     Cm.k=k0&&rate?lerp(k0,rate,e):rate;Cm.blend=e;if(u>=1){delete Cm.from;delete Cm.blend;return;}yield;}}
-// The whip in from the Avenue (since V111; its start is the Avenue's outro, sk_story.js): the top shot cut to with its band at once
-// (C.snap), the camera still coming round to it from the left and slowing onto it (a snap to the way it goes, eased out over dur, from
-// dx left of it, dxn on a narrow screen), the smear going (S.whip.amt, over smear) and the Avenue's last picture over it fading
-// (S.whip.mix, over mix).
-const HWY_WHIP={dur:.9,dx:300,dxn:200,smear:.6,mix:.3};
-function* hwyWhipIn(W){const C=S.camCut,T=HWY_SHOTS.top,t0=S.t,a0=W.amt,m0=W.mix;if(C)C.snap=true;
-  while(true){const t=S.t+DT-t0,u=clamp(t/HWY_WHIP.dur,0,1),e=1-(1-u)*(1-u);
-    if(C&&S.camCut===C){C.x=T.x-HWY_WHIP.dx*(1-e);C.xn=T.n.x-HWY_WHIP.dxn*(1-e);}
-    W.amt=a0*Math.pow(1-clamp(t/HWY_WHIP.smear,0,1),2);W.mix=m0*(1-clamp(t/HWY_WHIP.mix,0,1));
-    if(u>=1&&W.amt<=0&&W.mix<=0){if(S.whip===W)S.whip=null;return;}yield;}}
-
 // ---------- the ramp's foot ----------
 // One move off the ramp onto the road (since V110, asked for: the bikes came almost to a stop at its foot before the road took up its
 // pace, those still on the bend cut straight across it to their places, and the camera turned to the road's framing only after).
@@ -289,7 +300,7 @@ function* hwyWhipIn(W){const C=S.camCut,T=HWY_SHOTS.top,t0=S.t,a0=W.amt,m0=W.mix
 // along it each is goes as a cubic in time from its own pace at the start to the road's at the end. The camera: the foot's shot
 // glides into the road's over the same time (hwyGlide), riding with Kael as it goes, so that he comes to his place in the picture as
 // it comes to its own, not across it and back.
-const HWY_MERGE=1.8;
+const HWY_MERGE=1.55;
 function* hwyMerge(st,fs){const K=hero(),KB=K.mount,D=HWY_MERGE,V=HWY_V,t0=S.t,S0=S.scroll||0;S.hwy.phase='merge';
   // Kael: from where he comes off the foot to his place, his pace in the picture going from his own to nothing
   const kx0=KB.x,kz0=KB.dep,kx1=st.spawn[0][0]+SEAT_DX,kz1=st.spawn[0][1],v0=Math.max(80,-(KB.vx||0)),dx=kx1-kx0;
@@ -307,8 +318,8 @@ function* hwyMerge(st,fs){const K=hero(),KB=K.mount,D=HWY_MERGE,V=HWY_V,t0=S.t,S
   const camX=(x,n,x1,e,u)=>{const q=kp(u*D),o=n?O.offN:O.off,dev=q+o-hwyRideX(x,n,q);return q+lerp(o,x1-kpE,gone(q,e))-dev*(1-e);};
   const cg=hwyGlide('road',0,D,{x:(e,u)=>camX(M.x,0,Rd.x,e,u),xn:(e,u)=>camX(M.n.x,1,Rd.n.x,e,u)});
   // the others: down the rest of the ramp, then the S along the lanes; the lengths along it
-  const R=fs.map(f=>{const B=f.mount,x1=f.homeX+SEAT_DX,z1=f.homeZ,s0=B.rampS??1,o=B.rampOff??0,pts=[];
-    const n1=Math.max(1,Math.ceil((1-s0)*40));for(let i=0;i<=n1;i++){const F=hwyFloor(lerp(s0,1,i/n1),o);pts.push({x:F.x,z:F.dep,k:F.k,yaw:F.yaw});}
+  const R=fs.map(f=>{const B=f.mount,x1=f.homeX+SEAT_DX,z1=f.homeZ,s0=B.rampS??1,o=B.rampOff??0,pts=B.onRoad?[{x:B.x,z:B.dep,k:1,yaw:0}]:[];
+    const n1=Math.max(1,Math.ceil((1-s0)*40));if(!B.onRoad)for(let i=0;i<=n1;i++){const F=hwyFloor(lerp(s0,1,i/n1),o);pts.push({x:F.x,z:F.dep,k:F.k,yaw:F.yaw});}
     const A=pts[pts.length-1],xt=x1-offD,h=Math.max(20,(A.x-xt)/3);
     for(let i=1;i<=30;i++){const u=i/30,v=1-u,b0=v*v*v,b1=3*v*v*u,b2=3*v*u*u,b3=u*u*u;
       pts.push({x:b0*A.x+b1*(A.x-h)+b2*(xt+h)+b3*xt,z:(b0+b1)*A.z+(b2+b3)*z1,k:1,yaw:null});}
@@ -316,8 +327,8 @@ function* hwyMerge(st,fs){const K=hero(),KB=K.mount,D=HWY_MERGE,V=HWY_V,t0=S.t,S
     return{B,pts,L,v0:Math.hypot(B.vx||0,B.vz||0),x1,z1,lMax:0};});
   const lAt=(r,t)=>{const u=clamp(t/D,0,1),u2=u*u,u3=u2*u;return(u3-2*u2+u)*D*r.v0+(-2*u3+3*u2)*r.L+(u3-u2)*D*V;},
     at=(r,l)=>{const P=r.pts;let i=1;while(i<P.length-1&&P[i].l<l)i++;const a=P[i-1],b=P[i],w=clamp((l-a.l)/((b.l-a.l)||1),0,1);
-      return{x:lerp(a.x,b.x,w),z:lerp(a.z,b.z,w),k:lerp(a.k,b.k,w),yaw:b.yaw};};
-  const put=(B,x,z,k,yaw)=>{B.vx=(x-B.x)/DT;B.dep=z;B.vk=k;B.vyaw=yaw;B.spd=V;B.fa=-1;B.carry=1;B.ctl='script';const f=B.rider;if(f){f.dep=f.stepDep=z;}};
+      return{x:lerp(a.x,b.x,w),z:lerp(a.z,b.z,w),k:lerp(a.k,b.k,w),yaw:lerp(a.yaw??b.yaw,b.yaw,w)};};
+  const put=(B,x,z,k,yaw)=>{B.vx=(x-B.x)/DT;B.dep=z;B.vk=k;B.vyaw=yaw;B.spd=V;B.fa=-1;B.carry=1;B.ctl='script';turnLean(B,yaw,.18);const f=B.rider;if(f){f.dep=f.stepDep=z;}};
   while(true){const t=S.t+DT-t0,u=clamp(t/D,0,1),c=cAt(Math.min(t,D));S.scrollV=-c;cg.next();
     // (how far the road will have gone by once this step has taken it)
     const off=S0-(S.scroll+S.scrollV*DT);
@@ -327,7 +338,7 @@ function* hwyMerge(st,fs){const K=hero(),KB=K.mount,D=HWY_MERGE,V=HWY_V,t0=S.t,S
   hwyRoad(st);}
 // on the straight: everyone where the fight starts, the ramp behind them, the road at the highway's speed
 function hwyRoad(st){const K=hero(),fs=S.F.filter(f=>f.team===1&&!f.npc);S.hwy.phase='road';S.hwy.persp=false;S.scrollV=-HWY_V;
-  const put=(f,x,z)=>{const B=f.mount;if(!B)return;B.hide=false;B.air=0;B.vk=1;B.vyaw=0;B.fa=-1;B.carry=0;B.spd=0;bikePlace(B,x,z);f.hidden=false;f.offstage=false;f.look=null;f.facing=-1;};
+  const put=(f,x,z)=>{const B=f.mount;if(!B)return;B.hide=false;B.air=0;B.vk=1;B.vyaw=0;B.yaw0=null;B.level=true;B.onRoad=false;B.fa=-1;B.carry=0;B.spd=0;bikePlace(B,x,z);f.hidden=false;f.offstage=false;f.look=null;f.facing=-1;};
   put(K,st.spawn[0][0]+SEAT_DX,st.spawn[0][1]);for(const f of fs)put(f,f.homeX+SEAT_DX,f.homeZ);}
 
 // ---------- between the turns: the drums, and the helicopter ----------
@@ -371,35 +382,53 @@ function* hwyDrum(){const sv=S.story,K=hero(),KB=K.mount,T=sv.truck,M=sv.drummer
   S.hooks.status();
   yield* wait(.75);camFree();}
 
-// The helicopter: in low over the road from behind them, its door coming open with the man in white on the gun; a burst into each
-// rider still up, then the fire walked along the truck into its drums; and away over the city. last: the riders are all down
-// already, and it comes for the truck alone.
+// The helicopter: in low over the road from behind them, its door coming open on the man in white and his lance. Its first shot is one stroke
+// along the road through the riders still up; its light goes out as it comes to Kael and on again past him. Then the wait while its cells
+// come back, its sight laid on Kael's chest: he says what he knows. The sight goes off him to the truck, and the second shot runs along its
+// bed through the drums. last: the riders are all down already, and it comes for the truck alone.
 function* hwyHeli(last){const sv=S.story,K=hero(),T=sv.truck,M=sv.white,D0=sv.drummer;sv.heliDone=true;
   letter(1);hwyShot('heli',1.4);
-  const H=heliNew({x:W+760,y:200,xT:W+760,yT:200,dep:HWY_HELI.dep,fa:-1,lamp:1,spin:1,door:0});sv.heli=H;H.gunAng=HWY_GUN.rest;H.gunAngT=HWY_GUN.rest;
-  M.inHeli=H;M.station=heliDoor(H).x;M.lane=M.dep=M.stepDep=H.dep-2;M.build();M.heliAt=null;
+  const H=heliNew({x:W+760,y:200,xT:W+760,yT:200,dep:HWY_HELI.dep,fa:-1,lamp:1,spin:1,door:0});sv.heli=H;H.gunAng=HWY_GUN.rest;H.gunAngT=HWY_GUN.rest;H.drain=0;H.heat=0;
+  M.inHeli=H;M.offstage=true;M.station=heliDoor(H).x;M.lane=M.dep=M.stepDep=H.dep-2;M.build();M.heliAt=null;
   S.hooks.sound('heli',1);
   // in over them from behind, low; Kael looks back and up at it
   H.xT=HWY_HELI.x;H.yT=HWY_HELI.y;
+  // (and rides on to where the lance can be laid on him from the door, ahead of it, clear of whoever is left)
+  const KB=K.mount,free=x=>!S.F.some(f=>f!==K&&f.team===1&&!f.npc&&!f.dead&&f.mount&&Math.abs(f.mount.x-SEAT_DX-x)<120&&Math.abs(f.dep-96)<34),kx1=[470,420,520,370].find(free)??470;
+  const ride=KB?rideTo(KB,kx1+SEAT_DX,96,2.6,sstep):null,on=function*(g){let a=true;while(a){a=!g.next().done;if(ride)ride.next();if(a)yield;}};
   yield* wait(.5);lookAt(K,1,2.4);
-  yield* until(()=>Math.abs(H.x-HWY_HELI.x)<60,2.2);
-  // the door slides back: the man in white, behind the gun
+  yield* on(until(()=>Math.abs(H.x-HWY_HELI.x)<60,2.2));
+  // the door slides back: the man in white, one hand on the lance
   M.hidden=false;H.gunOn=true;S.hooks.sound('heli_door',1);
-  yield* until(()=>{H.door=Math.min(1,H.door+DT*1.8);return H.door>=1;},1);
+  yield* on(until(()=>{H.door=Math.min(1,H.door+DT*1.8);return H.door>=1;},1));
+  if(ride)for(let i=0;i<200&&!ride.next().done;i++)yield;
   hwyShot('guns',1.6);
-  // Kael knows the helicopter, and not the man on its gun (since V107, asked for; its words since V108)
-  yield* wait(.35);
-  yield* speak(HERO_NAME,'The family’s helicopter. I know every face they keep. Not his.',{dur:3.2});
-  // the riders still up, a burst into each
-  for(const f of S.F){if(f.team!==1||f.npc||f.dead||!f.mount)continue;
-    yield* hwyBurst(H,()=>({x:f.p[CHE].x,y:f.p[CHE].y,dep:f.dep}),8,{kind:'flesh',spread:18,each:(i,to)=>{
-      if(i===2||i===5)bleed(to,Math.sign(to.x-H.x)||-1,6,f.dep,.9);
-      if(i===4&&!f.dead){f.hp=0;kill(f,Math.sign(f.p[CHE].x-hwyGun(H).piv.x)||-1);logNote(f,'Cut down from the helicopter');}}});
-    yield* wait(.2);}
-  // then the truck: along its flank into the drums
-  if(T&&T.ctl==='run'){const tb=truckBed(T);
-    yield* hwyBurst(H,i=>({x:lerp(tb.x1+20,tb.x0+50,i/13),y:tb.y-14-(i%3)*12,dep:T.dep-4}),14,{kind:'metal',spread:20,gap:.06});
-    // the drums go up, and the truck with them
+  const chest=()=>({x:K.p[CHE].x,y:K.p[CHE].y+4,dep:K.dep}),road=(x,d)=>({x,y:S.arena.ground(x,d)-2,dep:d});
+  // the first: one stroke, over the riders still up, from the nearest it to the farthest
+  const up=S.F.filter(f=>f.team===1&&!f.npc&&!f.dead&&f.mount).sort((a,b)=>prjX(b.p[CHE].x,b.dep)-prjX(a.p[CHE].x,a.dep));
+  if(up.length){const Q=[],f0=up[0],z0=f0.dep,g=f=>S.arena.ground(f.p[CHE].x,f.dep);Q.push(road(f0.p[CHE].x+120,z0));
+    const kx=prjX(K.p[CHE].x,K.dep),put=q=>Q.push(q);
+    up.forEach((f,i)=>{const x=f.p[CHE].x,d=f.dep;if(i){const q=Q[Q.length-1],a=prjX(q.x,q.dep),b=prjX(x+34,d);if(a>kx&&b<kx){const e=u=>lerp(q.x,x+34,u);const u0=clamp((a-kx-58)/(a-b),0,1),u1=clamp((a-kx+58)/(a-b),0,1),zz=u=>lerp(q.dep,d,u);put({...road(e(u0),zz(u0)),skip:1});put(road(e(u1),zz(u1)));}}
+      put(road(x+34,d));put({x,y:g(f)-62,dep:d,f});put(road(x-34,d));});
+    {const f=up[up.length-1];put(road(f.p[CHE].x-110,f.dep));}
+    let L=0;const l=Q.map((q,i)=>i?L+=Math.hypot(q.x-Q[i-1].x,(q.y-Q[i-1].y)*1.2,(q.dep-Q[i-1].dep)*.6)*(Q[i-1].skip?.35:1):0);Q.forEach((q,i)=>q.t=l[i]/L);
+    // (the thread first, down on the road behind them)
+    yield* lanceRun(H,'sight',[{...road(Q[0].x+190,z0-10),t:0},{...Q[0],t:1}],.5,{ease:eOut});
+    yield* lanceRun(H,'fire',Q,.42+.2*up.length,{at:e=>{for(const q of Q)if(q.f&&!q.hit&&e>=q.t){q.hit=1;const f=q.f;sparks({x:f.p[CHE].x,y:f.p[CHE].y},16,'#c9fbf3',f.dep);S.hooks.sound('bolt_hit');
+      if(!f.dead){f.hp=0;kill(f,-1);logNote(f,'Cut down from the helicopter');}}}});
+    H.yT=HWY_HELI.y-20;yield* wait(.4);H.yT=HWY_HELI.y;}
+  // the cells come back, the note of it climbing, and its sight comes along the road and up onto him
+  S.hooks.sound('charge');
+  yield* lanceRun(H,'sight',[{...road(K.p[CHE].x+210,K.dep),t:0},{...road(K.p[CHE].x+46,K.dep),t:.62},{...chest(),t:1}],.85,{ease:sstep});
+  // Kael knows the helicopter, and not the man at its lance (since V107, asked for; its words since V108)
+  lookAt(K,1,3.6);let said=false;
+  yield* all((function*(){yield* speak(HERO_NAME,'The family’s helicopter. I know every face they keep. Not his.',{dur:3.2});said=true;})(),(function*(){while(!said){lanceLay(H,chest());yield;}})());
+  // then off him, and up the road to the truck
+  if(T&&T.ctl==='run'){const tb=truckBed(T),bed=(u,k)=>({x:lerp(tb.x1+16,tb.x0+44,u),y:tb.y-k,dep:T.dep-4}),c0=chest();
+    yield* lanceRun(H,'sight',[{...c0,t:0},{...bed(.62,30),t:.55},{...bed(0,30),t:1}],.55,{ease:sstep});yield* wait(.12);
+    // the second: along its bed, cab to tail, and the drums go up behind it
+    let n=0;const go=[.3,.62];
+    yield* lanceRun(H,'fire',[{...bed(0,34),t:0},{...bed(.5,24),t:.5},{...bed(1,32),t:1}],.5,{off:1,at:(e,q)=>{while(n<go.length&&e>=go[n]){n++;sparks({x:q.x+30,y:q.y},14,'#ffd98a',T.dep-5);S.hooks.sound('bullet_metal',.7);}}});
     const c={x:(tb.x0+tb.x1)/2,y:tb.y-26};boom(c.x,c.y,T.dep-6,2,'fuel',{spare:S.F.slice()});
     yield* wait(.16);boom(tb.x0-80,c.y+12,T.dep-4,1.3,'fuel',{spare:S.F.slice()});
     T.ctl='wreck';T.wreckT=S.t;T.burn=1;T.wreck=1;T.lamp=0;T.jolt=1;T.drums=0;
@@ -407,9 +436,10 @@ function* hwyHeli(last){const sv=S.story,K=hero(),T=sv.truck,M=sv.white,D0=sv.dr
     // the man in the bed thrown off it, back and up over the tail
     if(D0&&!D0.dead){D0.offTruck=true;D0.crashed=true;D0.offstage=true;D0.hp=0;kill(D0,1);for(const q of D0.p){q.px-=(170+40*simRand())*DT;q.py+=(300+60*simRand())*DT;}}
     S.shake=Math.max(S.shake,14);}
-  yield* wait(1);
-  // its work done, it lifts away ahead of them over the city
-  H.gunOn=false;H.gunAngT=HWY_GUN.rest;H.xT=-760;H.yT=430;S.hooks.sound('heli',.6);
+  if(S.lance)S.lance.mode=null;H.gunAngT=HWY_GUN.rest;
+  yield* wait(.9);
+  // two shots, and it is done: it lifts away ahead of them over the city
+  H.gunOn=false;H.xT=-760;H.yT=430;S.hooks.sound('heli',.6);
   yield* wait(.8);
   if(!last)camFree();}
 // the helicopter gone from the picture: the man in its door with it

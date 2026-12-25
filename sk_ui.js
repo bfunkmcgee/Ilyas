@@ -1351,6 +1351,8 @@ function restart(){
 let last=performance.now(),acc=0,tagClock=0;
 // how fast the game runs while a prompt is up (the flow trial runs its quick prompts faster: sk_flowui.js)
 function openScale(o){return .08;}
+// (slow time that comes on and goes off smoothly: slowEase, sk_ride.js)
+function slowRate(rdt){const q=S.slowR;q.t+=rdt;const u=q.t<q.a+q.h?sstep(clamp(q.t/q.a,0,1)):1-sstep(clamp((q.t-q.a-q.h)/q.b,0,1));if(q.t>=q.a+q.h+q.b)S.slowR=null;return q.now=1+(q.k-1)*u;}
 // ---------- between two steps (since Dec 23) ----------
 // The game moves in steps of 1/120 s and a frame shows the last of them. On the bike stages that was seen: the road goes by 8.75 units
 // a step, so a frame that came a little late took it three steps on and the next one step, and in slow time (a prompt runs the clock at
@@ -1382,7 +1384,7 @@ function frame(now){
   const rdt=Math.min(twWant()?.09:.05,(now-last)/1000);last=now;
   if(S.paused){showFrame(rdt);return;}
   if(S.freeze>0)S.freeze-=rdt;
-  else{const sc=(S.opening?openScale(S.opening):1)*(S.userSlow?.35:1)*(S.slowT>0?.3:1);if(S.slowT>0)S.slowT-=rdt;acc+=rdt*sc;let n=0;while(acc>=DT&&n<12){if(acc<2*DT||n===11)twMark();simStep();acc-=DT;n++;}if(n>=12)acc=0;}
+  else{const sc=(S.opening?openScale(S.opening):1)*(S.userSlow?.35:1)*(S.slowT>0?.3:S.slowR?slowRate(rdt):1);if(S.slowT>0)S.slowT-=rdt;acc+=rdt*sc;let n=0;while(acc>=DT&&n<12){if(acc<2*DT||n===11)twMark();simStep();acc-=DT;n++;}if(n>=12)acc=0;}
   if(S.opening){tickOpening(rdt);if(S.opening)$('opBar').style.width=(clamp(S.opening.left/S.opening.dur,0,1)*100)+'%';}
   S.shake*=Math.exp(-rdt*10);if(S.shake<.05)S.shake=0;
   if(S.punch){S.punch.t=(S.punch.t||0)+rdt;if(S.punch.t>1)S.punch=null;}

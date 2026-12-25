@@ -4,16 +4,19 @@
 // in violet. The lines are found on the picture, not the model, so they are the same width at every angle.
 import * as THREE from 'three';
 export const ids = { torso: 1, skirt: 2, lining: 3, armR: 4, armL: 5, cuffR: 6, cuffL: 7, handR: 8, handL: 9, legR: 10, legL: 11, shoeR: 12, shoeL: 13, face: 14, earR: 15, earL: 16, eye: 17, collar: 18, neck: 19, brow: 20, blade: 21, hilt: 22, gem: 23, scalp: 24, hair: 25 };   // (hair takes the numbers from 25 up)
+export const machine = 64;   // from here up a part is a machine's: lacquer and chrome, not cloth (127 at most)
+export const CUTS = 10;       // the most cuts one body shows
 const VS = `precision highp float;precision highp int;
 in vec3 position,normal,color;in vec2 uv,idem;uniform mat4 modelViewMatrix,projectionMatrix;uniform mat3 normalMatrix;
-out vec3 vN,vC;out vec2 vU;flat out vec2 vI;out float vZ;
-void main(){vN=normalMatrix*normal;vC=color;vU=uv;vI=idem;vec4 p=modelViewMatrix*vec4(position,1.);vZ=p.z;gl_Position=projectionMatrix*p;}`;
+out vec3 vN,vC,vW;out vec2 vU;flat out vec2 vI;out float vZ;
+void main(){vN=normalMatrix*normal;vC=color;vU=uv;vI=idem;vec4 p=modelViewMatrix*vec4(position,1.);vZ=p.z;vW=vec3(p.x,p.y+.16*p.z,p.z);gl_Position=projectionMatrix*p;}`;
 const FS = `precision highp float;precision highp int;
-in vec3 vN,vC;in vec2 vU;flat in vec2 vI;in float vZ;uniform sampler2D map;uniform float useMap,backId,zAt,bare,wet,seed;uniform vec2 cut;uniform vec3 backCol,bareCol,bl0,bl1,under,dull;uniform vec4 card;uniform sampler2D dmg;uniform float useDmg,thru,skin,ink,drain,eyeDr;
+in vec3 vN,vC,vW;in vec2 vU;flat in vec2 vI;in float vZ;uniform sampler2D map;uniform float useMap,backId,zAt,bare,wet,seed;uniform vec2 cut;uniform vec3 backCol,bareCol,bl0,bl1,under,dull;uniform vec4 card;uniform sampler2D dmg;uniform float useDmg,thru,skin,ink,drain,eyeDr,soot,tintK,zR,nCut;uniform vec3 tint,g0,g1,g2;uniform mat4 cuts[${CUTS}];
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
 void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y;
  if(card.x>0.){vec4 t=texture(map,vU*card.xz+card.yw);if(t.a<.5)discard;c=t.rgb;}   // (a weapon wearing its own picture)
  else if(useMap>.5)c=texture(map,vU).rgb;
+ if(tintK>.5)c=tint;if(soot>.01)c=mix(c,vec3(.030,.026,.026)+c*.10,soot*.86);
  if(bare>.01&&vU.y>bare){c=bareCol;id=19.;}
  float sk=skin>.5&&id!=19.?1.:0.;
  // ink in the skin, and the crystals in a vest: light, until it is burned out of him (drain): an ember, then a scar
@@ -29,28 +32,46 @@ void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y;
  if(id>20.5&&id<23.5&&vU.x>.001){float s=vU.x;if(s>cut.x&&s<cut.y)discard;
   if(id<21.5){float w=0.;if(s>=cut.y)w=.92;else if(wet>.02){float r=sin(s*31.+seed)+.7*sin(s*67.+seed*2.3+vU.y*2.)+.5*sin(s*13.+seed*.7);w=max(smoothstep(.15,.4,r+s*.9-.55+vU.y*.35),smoothstep(.80,.84,s+.04*sin(vU.y*7.+seed)))*smoothstep(.16,.3,s)*smoothstep(0.,.35,wet)*(.55+.4*wet);}
    c=mix(c,mix(bl0,bl1,smoothstep(.2,.8,.5+.5*sin(s*44.+vU.y*3.+seed))*.8),w);}}
+ // cuts and bruises (cuts.js): each a place on a bone of his, which way out of it, which way the cut runs and which way its blood does
+ for(int i=0;i<${CUTS};i++){if(float(i)>=nCut)break;mat4 M=cuts[i];float g=M[3].w;
+  if(id>20.5&&id<23.5||(g<.5?id>3.5&&id<17.5:g<1.5?id<3.5||id>9.5&&id<18.5:g<2.5?id>3.5&&id<9.5||id>13.5&&id<20.5:id<13.5))continue;
+  vec3 r=vW-M[0].xyz,N=M[1].xyz,D=M[2].xyz,Y=M[3].xyz;float dp=dot(r,N);if(dp<1.||dp>M[1].w)continue;
+  float al=dot(r,D),ac=dot(r,cross(N,D)),h=M[0].w,s=M[0].x*0.+M[2].w*7.3;
+  if(h<.1){float d=length(vec2(al,ac*1.15))+.35*sin(atan(ac,al)*3.+s);if(d<3.1)c=mix(c,g0,d<1.7?.62:.34);continue;}
+  float yy=dot(r-D*h*sign(dot(D,Y))*.8,Y),xx=dot(r-D*h*sign(dot(D,Y))*.8,cross(N,Y));
+  if(yy>-.4&&yy<M[2].w&&abs(xx)<.95-.4*yy/M[2].w+.12*sin(yy*2.1+s))c=mix(c,g1,.9);
+  float w=1.6*sqrt(max(0.,1.-al*al/(h*h)))*(1.+.22*sin(al*2.7+s)+.14*sin(al*6.1+s*2.));
+  if(w>.1&&abs(ac)<w){c=abs(ac)<w*.46?g2:g0;em=0.;}else if(w>.1&&abs(ac)<w+.5)c*=.45;}
  if(!gl_FrontFacing){n=-n;if(backId>.5){id=backId;c=backCol;}}
- o0=vec4(c,em>.5?.55:sk>.5?.82:1.);o1=vec4(n.xy*.5+.5,id/63.,clamp((vZ-zAt)/150.+.5,0.,1.));}`;
-export function mat(o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { map: { value: o.map || null }, useMap: { value: o.map ? 1 : 0 }, backId: { value: o.back || 0 }, backCol: { value: new THREE.Vector3(...(o.backCol || [0, 0, 0])) }, zAt: { value: 0 }, bare: { value: o.bare || 0 }, wet: { value: 0 }, seed: { value: 0 }, cut: { value: new THREE.Vector2(9, 9) }, bl0: { value: new THREE.Vector3(.36, .035, .086) }, bl1: { value: new THREE.Vector3(.65, .075, .17) }, bareCol: { value: new THREE.Vector3(...(o.bareCol || [0, 0, 0])) }, card: { value: new THREE.Vector4(0, 0, 0, 0) }, dmg: { value: o.dmg || null }, useDmg: { value: 0 }, thru: { value: o.thru || 0 }, under: { value: new THREE.Vector3(...(o.under || [.012, .010, .016])) }, skin: { value: 0 }, ink: { value: 0 }, drain: { value: 0 }, eyeDr: { value: 0 }, dull: { value: new THREE.Vector3(.373, .298, .337) } } }); }
+ o0=vec4(c,em>.5?.55:sk>.5?.82:1.);o1=vec4(n.xy*.5+.5,id/127.,clamp((vZ-zAt)/zR+.5,0.,1.));}`;
+const NOCUT = new Float32Array(16 * CUTS);
+// the blood's colours, everyone's: dark, middling, and the open cut's
+export const G0 = new THREE.Vector3(.2, .02, .05), G1 = new THREE.Vector3(.45, .05, .11), G2 = new THREE.Vector3(.8, .1, .2);
+export function mat(o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { map: { value: o.map || null }, useMap: { value: o.map ? 1 : 0 }, backId: { value: o.back || 0 }, backCol: { value: new THREE.Vector3(...(o.backCol || [0, 0, 0])) }, zAt: { value: 0 }, bare: { value: o.bare || 0 }, wet: { value: 0 }, seed: { value: 0 }, cut: { value: new THREE.Vector2(9, 9) }, bl0: { value: new THREE.Vector3(.36, .035, .086) }, bl1: { value: new THREE.Vector3(.65, .075, .17) }, bareCol: { value: new THREE.Vector3(...(o.bareCol || [0, 0, 0])) }, card: { value: new THREE.Vector4(0, 0, 0, 0) }, dmg: { value: o.dmg || null }, useDmg: { value: 0 }, thru: { value: o.thru || 0 }, under: { value: new THREE.Vector3(...(o.under || [.012, .010, .016])) }, skin: { value: 0 }, ink: { value: 0 }, drain: { value: 0 }, eyeDr: { value: 0 }, soot: { value: 0 }, tintK: { value: 0 }, zR: { value: 150 }, nCut: { value: 0 }, cuts: { value: NOCUT }, g0: { value: G0 }, g1: { value: G1 }, g2: { value: G2 }, tint: { value: new THREE.Vector3(1, 1, 1) }, dull: { value: new THREE.Vector3(.373, .298, .337) } } }); }
 const PV = `precision highp float;in vec3 position;out vec2 u;uniform vec2 part;void main(){u=(position.xy*.5+.5)*part;gl_Position=vec4(position.xy,0.,1.);}`;
-const PF = `precision highp float;in vec2 u;out vec4 o;uniform sampler2D A,B;uniform vec2 px;uniform float unit,rimK,inkOn,sleeve;uniform vec3 key;uniform vec2 dir;uniform vec3 L;
+const PF = `precision highp float;in vec2 u;out vec4 o;uniform sampler2D A,B;uniform vec2 px;uniform float unit,rimK,inkOn,sleeve,gapK;uniform vec3 key;uniform vec2 dir;uniform vec3 L;
 const vec3 VIOLET=vec3(.170,.128,.262);
-float idAt(vec2 q){return texture(A,q).a<.1?0.:floor(texture(B,q).z*63.+.5);}
-bool hairId(float i){return i>23.5;}
+float idAt(vec2 q){return texture(A,q).a<.1?0.:floor(texture(B,q).z*127.+.5);}
+bool hairId(float i){return i>23.5&&i<63.5;}
 // how much nearer one part must be than the next for an edge between them: a sleeve grows out of the shoulder without one
-float gapOf(float i,float j){bool a=i>3.5&&i<5.5,b=j>3.5&&j<5.5;return (a&&j==1.||b&&i==1.)&&sleeve>.5?.036:.010;}
-void main(){vec4 a=texture(A,u),b=texture(B,u);float id=a.a<.1?0.:floor(b.z*63.+.5);
+float gapOf(float i,float j){bool a=i>3.5&&i<5.5,b=j>3.5&&j<5.5;return (a&&j==1.||b&&i==1.)&&sleeve>.5?.036:.010*gapK;}
+void main(){vec4 a=texture(A,u),b=texture(B,u);float id=a.a<.1?0.:floor(b.z*127.+.5);
  if(id<.5){o=vec4(0.);return;}
  vec3 c=a.rgb;bool em=a.a<.7;vec2 nx=b.xy*2.-1.;vec3 n=vec3(nx,sqrt(max(0.,1.-dot(nx,nx))));float lum=dot(c,vec3(.3,.6,.1));
- float d=dot(n,L);bool hair=hairId(id),skin=id>13.5&&id<16.5||id==19.||a.a>.7&&a.a<.9,gold=c.r>.5&&c.r>c.b*1.5&&!hair&&!em;
+ float d=dot(n,L);bool hair=hairId(id),skin=id>13.5&&id<16.5||id==19.||a.a>.7&&a.a<.9,mach=id>63.5,gold=c.r>.5&&c.r>c.b*1.5&&!hair&&!em&&!(mach&&c.g<c.r*.6);
  if(em){o=vec4(c,1.);return;}
  // the planes of light: a dark cloth takes the key's colour in one flat plane and a narrow brighter one; hair and gold have a shade
  if(hair){float s=smoothstep(.16,.20,d),h=smoothstep(.80,.83,d);c=mix(c*(lum>.6&&c.b>=c.r*.88?vec3(.64,.67,.75):vec3(.70,.64,.50)),c,s);c=mix(c,min(c*1.12+.012,vec3(1.)),h*.8);}
  else if(gold){c*=mix(.62,1.,smoothstep(.05,.12,d));c=mix(c,min(c*1.2+.05,vec3(1.)),smoothstep(.86,.9,d)*.6);}
  else if(skin){float s=smoothstep(.10,.14,d),h=smoothstep(.70,.74,d);c=mix(c*.40,c,s);c=mix(c,c*1.3+key*.03,h);}
+ // the deep lacquer of the helicopter: a mirror for the night, so by which way each place on it throws the eye: up into the sky in two flat steps, along
+ // the horizon in one bright line, or down into the dark
+ else if(id>119.5){float rv=2.*n.z*n.y;c*=mix(.60,1.,smoothstep(-.40,-.34,rv));c+=vec3(.018,.020,.040)*smoothstep(.17,.20,rv)+vec3(.036,.042,.078)*smoothstep(.56,.59,rv);c+=(key*.045+vec3(.02,.02,.032))*smoothstep(.0,.02,rv)*(1.-smoothstep(.07,.09,rv));c=mix(c,c*1.25+key*.09,smoothstep(.91,.925,d));}
+ // a machine: chrome holds the sky, the dark of the road and the light on it in hard bands; lacquer is dark with one clean light along it
+ else if(mach){if(lum>.42&&max(c.r,c.b)-min(c.r,c.b)<.16){float y=n.y;c*=y>.62?1.34:y>.18?1.04:y>-.22?.42:y>-.62?.74:.5;}else{float s=smoothstep(.06,.10,d),h=smoothstep(.76,.79,d);c=mix(c*.58,c,s);c=mix(c,c*1.45+key*.045,h);}}
  else {float s=smoothstep(.40,.44,d),h=smoothstep(.78,.81,d);c+=key*(.052*s+.06*h)*rimK*(lum>.25?.6:1.);c*=mix(.72,1.,smoothstep(-.25,-.2,d));}
  // the far side of him
- float far=smoothstep(.485,.43,b.w);if(!hair&&!gold&&!skin&&id!=3.)c=mix(c,VIOLET,far*(id>20.5&&id<23.5?.26:lum>.35?.40:.62));
+ float far=smoothstep(.485,.43,b.w);if(!hair&&!gold&&!skin&&id!=3.)c=mix(c,VIOLET,far*(mach?.22:id>20.5&&id<23.5?.26:lum>.35?.40:.62));
  // where the light's edge falls: look a line's width toward the light; if he ends there, or a part further off begins, this is the edge
  vec2 w=dir*px;float rw=1.12*unit,lit=0.,ink=0.;
  for(int i=1;i<=4;i++){float t=float(i)/4.;vec2 q=u+w*rw*t;float j=idAt(q);if(j!=id&&(j<.5||texture(B,q).w<b.w-gapOf(id,j))&&!(hair&&hairId(j))){lit=1.;break;}}
@@ -59,7 +80,7 @@ void main(){vec4 a=texture(A,u),b=texture(B,u);float id=a.a<.1?0.:floor(b.z*63.+
  if(inkOn>.5&&lit<.5){float iw=.7*unit;for(int i=0;i<8;i++){float t=float(i)*.785398;vec2 q=u+vec2(cos(t),sin(t))*iw*px;float j=idAt(q);if(j>.5&&j!=id&&texture(B,q).w>b.w+gapOf(id,j)*.5)ink=1.;}
   if(ink>.5){float j=id;c=hair?c*(lum>.6&&c.b>=c.r*.88?vec3(.50,.53,.62):vec3(.66,.58,.42)):mix(c,vec3(.012,.008,.02),.86);}}
  // creases in the face: a hard change of facing toward the dark
- if(skin&&id==14.){vec2 q=u-dir*px*unit*.9;vec4 e=texture(B,q);if(floor(e.z*63.+.5)==id){float k=dot(b.xy-e.xy,b.xy-e.xy);c=mix(c,c*.45,smoothstep(.05,.09,k)*.8);}}
+ if(skin&&id==14.){vec2 q=u-dir*px*unit*.9;vec4 e=texture(B,q);if(floor(e.z*127.+.5)==id){float k=dot(b.xy-e.xy,b.xy-e.xy);c=mix(c,c*.45,smoothstep(.05,.09,k)*.8);}}
  o=vec4(c,1.);}`;
 // the most a figure's picture can be, in pixels: how fine it is drawn gives way to this, never the other way about
 export const MAXW = 1024, MAXH = 1280;
@@ -70,7 +91,7 @@ export class Ink {
     // one canvas and one target, made once: making them again for a figure of another size cost more than drawing all four of them
     r.setSize(MAXW, MAXH, false); this.rt = new THREE.WebGLRenderTarget(MAXW, MAXH, { count: 2, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, stencilBuffer: false, colorSpace: THREE.NoColorSpace });
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -400, 400); this.pc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.u = { part: { value: new THREE.Vector2(1, 1) }, A: { value: null }, B: { value: null }, px: { value: new THREE.Vector2() }, unit: { value: 1 }, rimK: { value: 1 }, inkOn: { value: 1 }, sleeve: { value: 1 }, key: { value: new THREE.Vector3(1, .81, .53) }, dir: { value: new THREE.Vector2(.5, .8) }, L: { value: new THREE.Vector3(.4, .6, .6) } };
+    this.u = { part: { value: new THREE.Vector2(1, 1) }, A: { value: null }, B: { value: null }, px: { value: new THREE.Vector2() }, unit: { value: 1 }, rimK: { value: 1 }, inkOn: { value: 1 }, sleeve: { value: 1 }, gapK: { value: 1 }, key: { value: new THREE.Vector3(1, .81, .53) }, dir: { value: new THREE.Vector2(.5, .8) }, L: { value: new THREE.Vector3(.4, .6, .6) } };
     this.post = new THREE.Scene(); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const m = new THREE.Mesh(q, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: PV, fragmentShader: PF, uniforms: this.u, depthTest: false, depthWrite: false })); m.frustumCulled = false; this.post.add(m);
   }
   // how much of the canvas the next picture takes, from its lower left corner

@@ -601,6 +601,7 @@ STAGES.push({key:'chase',num:'II',title:'The Avenue',sub:'Into the city, a quart
     // everyone is on a bike, still out of sight behind: Kael comes up the avenue first, and the three come after him
     const KB=bikeNew({x:-260,dep:92,fa:1,holster:'rifle',light:1,run:1});S.story.bike=KB;
     K.station=KB.x+SEAT_DX;K.lane=K.dep=K.stepDep=92;K.facing=1;K.build();mount(K,KB,0);stowBlade(K);K.offstage=true;
+    S.F[1].leads=true;S.F[1].broke=0;
     for(const f of S.F)if(f.team===1){const sp=st.spawn[f.idx];f.homeX=sp[0];f.homeZ=sp[1];
       const B=bikeNew({x:-460-f.idx*110,dep:sp[1],fa:1,style:'street',paint:f.idx%2?'red':'black',light:1,run:1});
       f.station=B.x+SEAT_DX;f.lane=f.dep=f.stepDep=sp[1];f.facing=1;f.build();mount(f,B,0);f.offstage=true;}},
@@ -620,18 +621,16 @@ STAGES.push({key:'chase',num:'II',title:'The Avenue',sub:'Into the city, a quart
   introSkip(st){const K=hero();bikePlace(K.mount,st.spawn[0][0]-SEAT_DX,st.spawn[0][1]);K.offstage=false;K.look=null;
     for(const f of S.F)if(f.team===1){bikePlace(f.mount,f.homeX-SEAT_DX,f.homeZ);f.offstage=false;f.look=null;}},
   *outro(st){const K=hero(),B=K.mount;
-    letter(1);camTo(450,900,1);
-    K.rideFight=false;K.guarding=false;K.counter=false;K.facing=B.fa;B.ctl='script';B.vx=0;
-    // the blade rolls back up into its hilt, his free hand on the bars
-    yield* act(K,rollUpAction(K,S.t));stowBlade(K);
-    yield* wait(.35);
+    letter(1);
+    // the pack leader breaks off and runs (sk_ride.js), and the blade rolls back up into its hilt, his free hand on the bars
+    yield* leadRuns(st);
     // then he opens it up: the front lifts, and he is away up the avenue toward the tower, and the camera whips round after him as he
     // goes out of the picture and on into the Tower Road (since V111, asked for: he rode out of the picture and it went to black):
     // it turns after him, the road going by ever faster as it does, the picture smeared along the way it turns (S.whip.amt, drawn by
     // the page), and the Tower Road takes the whip on from inside the smear (S.whip.mix: the Avenue's last picture laid over its first
     // ones, going; sk_highway.js)
     S.hooks.sound('rev',1);B.pitchT=.16;K.offstage=true;
-    yield* all(rideTo(B,1180,B.dep,1.5,eIn),(function*(){yield* wait(1.05);const C=S.camCut,x0=C?C.x:450,v0=S.scrollV,t0=S.t;S.whip={to:st.next,from:st.key,amt:0,mix:0};
+    yield* all(leadGone(),rideTo(B,1180,B.dep,1.5,eIn),(function*(){yield* wait(1.05);const C=S.camCut,x0=C?C.x:450,v0=S.scrollV,t0=S.t;S.whip={to:st.next,from:st.key,amt:0,mix:0};
       if(C)C.k=0;
       yield* until(()=>{const u=clamp((S.t+DT-t0)/CHASE_WHIP,0,1),e=u*u;S.whip.amt=e;S.scrollV=v0*(1+5*e);if(C)C.x=lerp(x0,650,e);return u>=1;},2);})());
     // (one picture more at the height of the smear, the one the next place starts under)
@@ -1413,7 +1412,9 @@ V11.step.push(()=>{for(const H of S.veh)if(H.kind==='heli'){H.rotor+=DT*42;H.y+=
   if(!S.warming&&H.y<140&&simRand()<.16)dust(H.x+(simRand()-.5)*170,GB,.45,H.dep-40+simRand()*60,'rgba(150,160,182,.42)');}
   // whoever rides in its door goes where the door goes, exactly
   for(const f of S.F){if(!f.inHeli)continue;const D=heliDoor(f.inHeli),L=f.heliAt;f.heliAt={x:D.x,y:D.y};if(!L)continue;const dx=D.x-L.x,dy=D.y-L.y;if(!dx&&!dy)continue;
-    f.station+=dx;for(const q of f.p){q.x+=dx;q.px+=dx;q.y+=dy;q.py+=dy;}}});
+    f.station+=dx;for(const q of f.p){q.x+=dx;q.px+=dx;q.y+=dy;q.py+=dy;}
+    // (and where his feet are set down, or he is dragged out of it by them)
+    for(const s of f.steps||[])for(const q of new Set([s.plant,s.from,s.to]))if(q){q.x+=dx;if(q.y!=null)q.y+=dy;}}});
 // the man in white stands in the door: his feet on its sill, wherever the helicopter is
 {const gr=Fighter.prototype.gr;Fighter.prototype.gr=function(x){if(this.inHeli){const D=heliDoor(this.inHeli);return D.y;}return gr.call(this,x);};}
 // where he comes down on the roof, out of the light, by the edge he came up over

@@ -100,7 +100,8 @@ function floodDraw(){if(!floodOn())return;const F=S.flood,t=S.t;if(FLOOD.k!==F)f
   for(const r of FLOOD.rings){const u=(t-r.t0)/.75;if(u<0||u>1)continue;const q=pp(r.x,r.d),R=(4+22*u)*r.k;ctx.strokeStyle=`rgba(220,240,226,${(.5*(1-u)).toFixed(3)})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(q.x,q.y,R,R*.3,0,0,TAU);ctx.stroke();}
   ctx.restore();
   // the crest coming across, white, with its spray thrown up off it
-  if(front>NEAR+1||t-F.t0<1.2){const u=clamp((t-F.t0)/1.1,0,1),k=1-u*.5;ctx.save();ctx.strokeStyle=`rgba(232,248,236,${(.75*k).toFixed(3)})`;ctx.lineWidth=3.5;ctx.beginPath();
+  // (where the water is the 3D's own, it runs by itself: spike/three/glass.js)
+  const g3=E.S.dining&&E.S.dining.glass3;if(!(g3&&g3.on())&&(front>NEAR+1||t-F.t0<1.2)){const u=clamp((t-F.t0)/1.1,0,1),k=1-u*.5;ctx.save();ctx.strokeStyle=`rgba(232,248,236,${(.75*k).toFixed(3)})`;ctx.lineWidth=3.5;ctx.beginPath();
     for(let x=X0;x<=X1;x+=20){const q=pp(x,front+3*Math.sin(x*.07+t*9));x===X0?ctx.moveTo(q.x,q.y):ctx.lineTo(q.x,q.y);}ctx.stroke();
     const R=mulberry32(((F.t0*1000)|0)+11);for(let i=0;i<60;i++){const x=lerp(TANK_W.x0-200,TANK_W.x1+200,R()),h=(10+R()*40)*k,q=pp(x,front+R()*10);ctx.fillStyle=`rgba(226,244,232,${(.55*k*R()).toFixed(3)})`;ctx.fillRect(q.x,q.y-h*R(),1.6,1.6);}
     ctx.restore();}}

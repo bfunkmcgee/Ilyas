@@ -1,8 +1,10 @@
 # The Tower Road
 
+- (Since V129 what comes before the ramp, the pack leader, and how the bikes lean and are smoothed are in scene-ride.md; the bikes and
+  the helicopter are 3D models, figures-3d.md, and what is told here of how they are painted is the fallback's.)
 - The Tower Road, `highway` (since V101, asked for: after the avenue's riders, a highway that curves toward the camera, more riders
   jumping their bikes off a parking garage onto it, a straight where he rides west with a truck ahead and a man throwing exploding
-  drums off it, and after two riders down the man in white's helicopter taking out the truck and the rest with a machine gun):
+  drums off it, and after two riders down the man in white's helicopter taking out the truck and the rest):
   sk_highway.js (the game) and sk_highwayui.js (the page), envx/env_highway.js (the place) and envx/veh_truck.js (`TruckLook`). A
   stage of its own with no card, number or title (`part:'chase'`: the chapters do not list it, and `stageTitle` in sk_story.js gives
   its banner, the HUD's drawer and the saves the Avenue's name), between the chase and the checkpoint. The ramp: `RAMP`, a curve in
@@ -35,10 +37,10 @@
   (`hwyShadowT`). Hidden riders' bikes are not drawn at all
   (the deck's riders before they jump). `hwyRide` drives a bike along
   the ramp (`B.carry` 1, `B.spd` the road's pace for the engine's note: sfxBikes reads it), `hwyLeap` runs a rider at the garage's
-  rail (`GARAGE`: its top deck, each rider's moment and where he comes down; `JUMP_OF`, which of them each takes: since V110 the two
-  whose places are ahead of Kael's jump first), through it (`S.hwy.broke`: the gaps the page tears in the rail) and across onto the
+  rail (`GARAGE`: its top deck, each rider's moment and where he comes down, three since V129; `JUMP_OF`, which of them each takes, the leader none: the one
+  whose place is ahead of Kael's jumps first), through it (`S.hwy.broke`: the gaps the page tears in the rail) and across onto the
   ramp (`B.air`, his height over the line he flies along, which the step turns into the bike's `gy` and his body's height), and
-  rides on down it at an even pace. `hwyMerge` brings everyone off the bend into the fight's places while the road takes up its pace
+  rides on down it at an even pace, his run, his flight and his landing one path with no change of pace between them (since V129). `hwyMerge` brings everyone off the bend into the fight's places while the road takes up its pace
   (`S.scrollV` from 0 to -1050: the road goes by to the right, and `roadGone` in sk_story.js sends what it takes off that side), in
   one move since V110 (asked for: the bikes came almost to a stop at the foot before the road took up its pace, those still on the
   bend cut across it to their places, and the camera turned to the road's framing after): Kael's own pace goes from what he comes off
@@ -59,14 +61,18 @@
   falls, bounces once, rolls back with the road and goes up `after` seconds after it lands, a blast that spares the riders), and the
   dice settle as it leaves his hands whether it goes up on Kael (12 to 20), close by (5 to 9) or clear. Once two riders are down
   (`sv.kills`, counted on `V11.kill`) the helicopter scene (`hwyHeli`): the family's helicopter in from behind over the road
-  (`HWY_HELI`), the man in white in its door on a machine gun on its pintle (`HWY_GUN`: the pintle at the doorway's front edge,
-  the helicopter's x 46, and he behind it in the door's middle, its grips in front of him at his chest; since V107, asked for: it
-  stood where he stood, at x 10, and his arms went back to grips behind him; at rest it points forward and down, `rest`; `hwyGun`: its pivot, muzzle and grips in the
-  world; `H.gunAng`, its heading as drawn, eased toward `gunAngT`; `hwyBurst` lays it on a point, round by round, with the gunfire's
-  own muzzles, tracers and strikes); with the door open Kael says he knows the helicopter and not the man (since V107, asked for; since
-  V108 in the words picked from four: "The family’s helicopter. I know every face they keep. Not his.", not voiced), then a burst into each rider left (killed in the saddle, so the road throws him off), then along the
-  truck into its drums: two blasts, the truck a burning wreck that slews off and falls behind (`T.ctl` 'wreck'), the drum man
-  thrown. The scene ends where the turn would have started; with nobody left the stage's outro (if the last riders went down
+  (`HWY_HELI`), the man in white in its door at a Sunfall (since V129, asked for: "reconsider the concept of the door mounted
+  machine gun"): the lore's Veskar beam-lance, made against armour, with "a two-shot conscience" (Veil_lore VII.4.3), fed from the
+  helicopter's own cells. One hand on its handle, the other behind his back (`hwyGunArm`). `HWY_GUN` is its pivot and length, `S.lance`
+  its light (mode 'sight', a thread that shows where it is laid, or 'fire'; `to`, where it ends; `scar`, what it leaves on the road),
+  `lanceRun` a stroke along a line, `LANCE` how long the cells take to come back. The scene is its two shots: one stroke along the road
+  through every rider still up, its light out as it comes to Kael and on again past him; then the wait while the cells come back, its
+  sight laid on his chest (he says his line then: "The family’s helicopter. I know every face they keep. Not his.", V108's words, not
+  voiced); then the sight goes off him and the second shot runs along the truck through its drums, which leaves it a burning
+  wreck that slews off and falls behind (`T.ctl` 'wreck'), the drum man thrown. The helicopter's cells drain with each shot (`H.drain`).
+  He leaves with it: outside the picture he is let past the stage's edge (`M.offstage`), or he hangs in the sky where the arena
+  stops him (live from V101 to V128).
+  The scene ends where the turn would have started; with nobody left the stage's outro (if the last riders went down
   together, the outro brings the helicopter for the truck first). The two who are not in the fight keep their poses through it
   (`hwyHands`: the fight's start sets every fighter's own guard) and stay out of the scroll camera's framing (`f.camSkip`, read by
   the road's camera in sk_storyui.js and `camBand` in sk_ui.js). The blasts fall behind the riders slowly at first, then at the
