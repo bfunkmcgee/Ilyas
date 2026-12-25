@@ -245,24 +245,29 @@ function leapOff(K,land){const x=K.station,z=K.lane,L=K.leg*.55;
 function* deepCrash(st){const K=hero(),T=S.story.train,SL=stationLook(),M=SL&&SL.LAYOUT&&SL.LAYOUT.MAIN||{x0:178,x1:706};
   letter(1);camTo(430,900,0);Object.assign(S.camCut,{xn:250,wn:360});S.fade=1;
   // in the bore, coming: its light growing in the arch's mouth and the rails singing, then out of it at speed with no brakes
-  T.v=0;T.run=1;S.boreLight=0;
+  T.v=0;T.run=1;S.boreLight=0;ufilm('rails',1.8);
   const fade=(function*(){const t0=S.t;while(S.t<t0+.5){S.fade=1-(S.t-t0)/.5;yield;}S.fade=0;})();
   yield* all(fade,until(()=>{S.boreLight=Math.min(1,S.boreLight+DT/1.1);return S.boreLight>=1;},1.4));
   S.hooks.sound('rail_fast',1);T.v=DEEP_RUN;
   // he is on the flatcar's front and sees the end of the line coming
-  yield* until(()=>K.station>M.x0+14,3);
+  yield* until(()=>K.station>M.x0-104,3);ufilm('sees',.25);S.slowT=Math.max(S.slowT,.9);
+  yield* until(()=>K.station>M.x0+14,3);ufilm('leap',.5);
   S.slowT=Math.max(S.slowT,2.4);S.camCut.xn=430;S.camCut.k=1.2;
   // the leap, at the last moment
   {const i=T.riders.indexOf(K);if(i>=0)T.riders.splice(i,1);}K.zMax=290;
   const land={x:DEEP_LAND.x-50,z:DEEP_LAND.z};K.action=leapOff(K,land);S.hooks.sound('vault',1);
-  yield* all(until(()=>{if(K.dep<200)K.pitClip=null;return T.x>=BUF.x;},2),until(()=>K.dep<200,1));K.pitClip=null;
+  yield* all(until(()=>{if(K.dep<200)K.pitClip=null;if(T.x>BUF.x-26&&UFILM.view&&UFILM.view.name==='leap')ufilm('crash',.5);return T.x>=BUF.x;},2),until(()=>K.dep<200,1));K.pitClip=null;
   trainCrash(T);S.camCut.xn=560;S.boreLight=0;
-  yield* wait(.8);K.zMax=null;K.station=land.x+50;K.lane=land.z;dust(K.p[FTF].x,K.gr(K.p[FTF].x),1.4,K.dep);
+  yield* wait(.36);ufilm('land',1.4);
+  // (and the crystal in her goes, as he comes down)
+  S.booms.push({x:T.x-34,y:T.gy-150,dep:T.dep-10,t0:S.t+.1,size:1.5,seed:7711,kind:'fuel'});S.hooks.sound('boom',1.2,{kind:'fuel',delay:.1});S.slowT=Math.max(S.slowT,1.1);
+  yield* wait(.44);K.zMax=null;K.station=land.x+50;K.lane=land.z;dust(K.p[FTF].x,K.gr(K.p[FTF].x),1.4,K.dep);
   yield* until(()=>!K.action,2);
   // out of the smoke of what was his camp
   const X=S.F.find(f=>f.beast==='lizard');
   camTo(470,860,1.2);Object.assign(S.camCut,{xn:560,wn:380});
-  if(X){X.hidden=false;yield* goTo(X,st.spawn[1][0],st.spawn[1][1],70);X.offstage=false;X.zMax=null;}
+  if(X){X.hidden=false;ufilm('smoke',2.1);yield* goTo(X,st.spawn[1][0],st.spawn[1][1],70);X.offstage=false;X.zMax=null;}
+  ufilm('pack',1.4);
   for(const f of S.F)if(f.team===1&&f.beast==='goblin'&&f.hidden){f.hidden=false;f.setup(f.seed,f.weaponKey,f.skill,f.station,f.lane);dropIn(f,200);f.walkIn=false;yield* wait(.3);}
   yield* wait(.4);K.offstage=false;K.facing=1;}
 // (skipped: as it lies)

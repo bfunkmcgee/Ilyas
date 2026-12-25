@@ -7,14 +7,14 @@ import { MAXW, MAXH } from './ink.js';
 import { HV, HF, BEDF, RAD, shacks } from './pit.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), TAU = Math.PI * 2;
 export const HOLE = 1500, DEPTH = 4300, EDGE = 175;      // the Pit's mouth across and its depth; the tower's corner, from where he falls
-const HEAD = `precision highp float;precision highp int;
+export const HEAD = `precision highp float;precision highp int;
 float h1(float n){return fract(sin(n*91.345+3.1)*47453.5453);}
 float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.28+vn(p*4.3+19.)*.17;}
 `;
 const VW = `precision highp float;in vec3 position;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;out vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const SCREEN = `precision highp float;in vec3 position;out vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`;
+export const SCREEN = `precision highp float;in vec3 position;out vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`;
 // ---------- the tower ----------
 // ph: how far down the face y = 0 is; roof: where the roof is; blur: how far the face goes by while the lens is open; outAt: floors past it
 // are dark, but from lit.x to lit.y every light is on (hotK: the newest of them brightest); gone: how much of it the sand has taken
@@ -109,11 +109,11 @@ const ROOF = HEAD + `in vec3 vP;out vec4 o;uniform vec3 eye;void main(){vec2 p=v
  vec2 q=vec2(vP.x-6.,vP.z);float b=0.;for(int k=0;k<9;k++){float h=float(k);vec2 e=q-vec2((h1(h*3.)-.5)*22.,-h1(h*5.)*46.-1.);e.y*=.62;float a=atan(e.y,e.x);b=max(b,smoothstep(.9,.0,length(e)-(.35+1.5*h1(h*7.)*h1(h*7.))*(1.+.22*sin(a*3.+h)+.14*sin(a*7.+h*2.))));}c=mix(c,vec3(.36,.028,.052),b*.92);o=vec4(c,1.);}`;
 // ---------- the lens ----------
 // zoom: how the picture runs out from where he is falling to; edge: the dark round it; grade: a colour over it; white: a flash
-const LENS = `precision highp float;in vec2 u;out vec4 o;uniform sampler2D A;uniform vec2 part,c;uniform float zoom,edge,white,asp;uniform vec3 grade,flash;
+export const LENS = `precision highp float;in vec2 u;out vec4 o;uniform sampler2D A;uniform vec2 part,c;uniform float zoom,edge,white,asp;uniform vec3 grade,flash;
 void main(){vec3 s=vec3(0.);vec2 d=(u-c)*zoom;float w=0.;int N=zoom<.004?1:7;for(int i=0;i<N;i++){float t=float(i)/6.;float g=1.-t*.5;s+=texture(A,clamp(u-d*t,.002,.998)*part).rgb*g;w+=g;}s/=w;
  vec2 q=(u-.5)*vec2(asp,1.)/max(asp,1.);s*=1.-edge*smoothstep(.22,.78,length(q));s*=grade;s=mix(s,flash,white);o=vec4(s,1.);}`;
 
-const raw = (vertexShader, fragmentShader, uniforms, o = {}) => new THREE.RawShaderMaterial(Object.assign({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms }, o));
+export const raw = (vertexShader, fragmentShader, uniforms, o = {}) => new THREE.RawShaderMaterial(Object.assign({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms }, o));
 const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const pic = (c, wrap = THREE.RepeatWrapping) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = wrap; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; return t; };
 const dice = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
