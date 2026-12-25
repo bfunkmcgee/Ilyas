@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Figure, TILT } from './figure.js';
 import { figure, figOf, inkOf, later, tidy, free, count } from './figs.js';
-import { MAXW, MAXH, G0, G1, G2 } from './ink.js';
+import { MAXW, MAXH, G0, G1, G2, mat } from './ink.js';
 import { LooseArm } from './loose.js';
 import { ILYAS } from './ilyas.js';
 import { ORRIN } from './orrin.js';
@@ -23,6 +23,8 @@ import { heli, LAMPS } from './heli.js';
 import { shoot, still, quill, warm, release, film } from './film.js';
 import * as Reel from './reel.js';
 import { install as standBehind } from './stand.js';
+import { install as checkpoint } from './checkpoint.js';
+import { shield } from './carrier.js';
 // who has a 3D figure, by his name in the game
 const CAST3 = { Orrin: ORRIN, Hesk: HESK, Odile: ODILE, Sable: SABLE, Qadir: QADIR, Brask: BRASK, Iyla: IYLA, Doran: DORAN, Kessa: KESSA, Kade: KADE, Hallowell: HALLOWELL, 'The man in white': WHITE, Amri: AMRI };
 // (a named one by the look the game has for him; an ordinary man by what the game rolled for him, sk_castui.js crewSpec)
@@ -189,8 +191,10 @@ function grips(F) { if (F.dead || !on()) return null; let A = null, G, a, L, dep
   const { k, d, up, r } = aimed(a, L), dd = dep - F.dep, x = G.x + dd * PSX + F.facing * back, y = G.y - dd * PSY, at = (one ? [0] : [1, -1]).map(s => [0, 1, 2].map(i => (d[i] * (one ? -24.6 : -32.8) + r[i] * 6.3 * s - up[i] * (one ? 11 : .4)) * k - d[i] * kick)).map(q => [x + q[0], y - q[1] + TILT * q[2], q[2]]); return { at, d, up, back }; }
 const running = H => Math.abs((H.xT ?? H.x) - H.x) > 110;
 // one of them: its pivot at x, y on the canvas, its muzzle L off along a as it is seen, foot: how far down its post stands
-function mounted(c, x, y, a, L, kick, foot, light) { if (!ink) ink = watch(inkOf()); const M = machineGun(), { k, d, up, r } = aimed(a, L), set = (m, s) => { m.matrix.set(d[0] * k, up[0] * k, r[0] * k, d[0] * s, d[1] * k, up[1] * k, r[1] * k, d[1] * s, d[2] * k, up[2] * k, r[2] * k, d[2] * s, 0, 0, 0, 1); m.matrixWorldNeedsUpdate = true; }; M.root.matrix.set(1, 0, 0, 0, 0, 1, -TILT, 0, 0, 0, 1, 0, 0, 0, 0, 1); M.root.matrixWorldNeedsUpdate = true; set(M.body, -kick * .4); set(M.barrel, -kick * 1.6);
-  M.post.visible = foot != null; const Q = [[0, 0], [L * Math.cos(a), L * Math.sin(a)], [-36 * k * d[0], 36 * k * d[1]]]; if (foot != null) { const h = foot - 12 * k; M.post.matrix.set(k, 0, 0, 0, 0, h, 0, -foot, 0, 0, k, 0, 0, 0, 0, 1); M.post.matrixWorldNeedsUpdate = true; Q.push([0, foot]); } M.m.uniforms.zR.value = 230; ink.u.gapK.value = 150 / 230;
+// (on the carrier o.shield puts the plate it is fired from behind before it, and o.wreck burns it and bends its barrel)
+function mounted(c, x, y, a, L, kick, foot, light, o = {}) { if (!ink) ink = watch(inkOf()); const M = machineGun(), { k, d, up, r } = aimed(a, L), set = (m, s) => { m.matrix.set(d[0] * k, up[0] * k, r[0] * k, d[0] * s, d[1] * k, up[1] * k, r[1] * k, d[1] * s, d[2] * k, up[2] * k, r[2] * k, d[2] * s, 0, 0, 0, 1); m.matrixWorldNeedsUpdate = true; }; M.root.matrix.set(1, 0, 0, 0, 0, 1, -TILT, 0, 0, 0, 1, 0, 0, 0, 0, 1); M.root.matrixWorldNeedsUpdate = true; set(M.body, -kick * .4); set(M.barrel, -kick * 1.6); const wr = o.wreck ? 1 : 0; M.m.uniforms.soot.value = wr * .8; M.plate = M.plate || [null, null]; if (o.shield && !M.plate[wr]) { const q = shield(wr).geo(); q.userData.keep = true; M.plate[wr] = new THREE.Mesh(q, M.pm = M.pm || mat()); M.plate[wr].matrixAutoUpdate = M.plate[wr].frustumCulled = false; M.root.add(M.plate[wr]); } M.plate.forEach((q, i) => { if (q) q.visible = !!o.shield && i === wr; });
+  if (o.shield) { const l = Math.hypot(d[0], d[2]) || 1, f = [d[0] / l, d[2] / l]; M.plate[wr].matrix.set(f[0], wr * .16, -f[1], 0, -wr * .10, 1, 0, 0, f[1], 0, f[0], 0, 0, 0, 0, 1); M.plate[wr].matrixWorldNeedsUpdate = true; M.pm.uniforms.zR.value = 230; } if (wr) { const e = [d[0], d[1] - .30, d[2]], n = Math.hypot(...e), g = e.map(v => v / n), s0 = 17 * k, w = [0, 1, 0].map((v, i) => v - g[1] * g[i]), wl = Math.hypot(...w), v = w.map(q => q / wl); M.barrel.matrix.set(g[0] * k, v[0] * k, r[0] * k, (d[0] - g[0]) * s0, g[1] * k, v[1] * k, r[1] * k, (d[1] - g[1]) * s0, g[2] * k, v[2] * k, r[2] * k, (d[2] - g[2]) * s0, 0, 0, 0, 1); }
+  M.post.visible = foot != null; const Q = [[0, 0], [L * Math.cos(a), L * Math.sin(a)], [-36 * k * d[0], 36 * k * d[1]]]; if (o.shield) Q.push([-44, -26], [44, -26], [-44, 36], [44, 36]); if (foot != null) { const h = foot - 12 * k; M.post.matrix.set(k, 0, 0, 0, 0, h, 0, -foot, 0, 0, k, 0, 0, 0, 0, 1); M.post.matrixWorldNeedsUpdate = true; Q.push([0, foot]); } M.m.uniforms.zR.value = 230; ink.u.gapK.value = 150 / 230;
   c.translate(x, y); try { stage(c, M.scene, Q, 18 * k + 4, 0, { light: null, dir: light.dir, key: light.col, rimK: light.rk }); } finally { ink.u.gapK.value = 1; } }
 // the lance in the helicopter's door: its leaves open and hot while H.heat is up, its cell dark while H.drain is; the arm it hangs on keeps to the door
 function lance(c, x, y, H, light) { if (!ink) ink = watch(inkOf()); const M = sunLance(), a = H.gunAng, L = HWY_GUN.len, { k, d, up, r } = aimed(a, L), ht = cl01(H.heat || 0), kick = (H.recoil || 0) * 3, set = (m, s, o = 1) => { m.matrix.set(d[0] * k, up[0] * k * o, r[0] * k, d[0] * s, d[1] * k, up[1] * k * o, r[1] * k, d[1] * s, d[2] * k, up[2] * k * o, r[2] * k, d[2] * s, 0, 0, 0, 1); m.matrixWorldNeedsUpdate = true; }; M.root.matrix.set(1, 0, 0, 0, 0, 1, -TILT, 0, 0, 0, 1, 0, 0, 0, 0, 1); M.root.matrixWorldNeedsUpdate = true;
@@ -256,4 +260,4 @@ export function install() { if (painted) return; V11UI.tick.push(reel, line); pa
   // (the station and the tunnels: what every goblin's head is carved from is made as the scene opens, one piece to a picture)
   V11UI.tick.push(tidy);
   { let done = false; V11UI.tick.push(() => { if (done || !on() || !S.story || !['platform', 'line', 'deep'].includes(S.story.key)) return; done = carveAhead() && ixetAhead(); }); }   /* global V11UI */
-  T3.carveAhead = carveAhead; T3.goblinKit = goblinKit; T3.mk = K => new (K.make || Figure)(null, K); T3.draw = draw; T3.K = { ILYAS, ORRIN, HESK, ODILE, SABLE, QADIR, BRASK, IYLA, DORAN, KESSA, KADE, HALLOWELL, WHITE, AMRI }; T3.kitOf = F => kitOf(F, castSpec(F)); T3.kitFor = (sp, F) => crewOK(sp) ? crewKit(sp, F) : null; T3.figOf = figOf; T3.count = count; T3.gl = () => ink && ink.r.getContext(); effects(); bikes(); fallen(); shots(); helis(); tankGlass(T3, () => on() && !S.classicLook); standBehind(T3, () => on() && !S.classicLook); T3.fig = () => fig; T3.figOf = figOf; }
+  T3.carveAhead = carveAhead; T3.goblinKit = goblinKit; T3.mk = K => new (K.make || Figure)(null, K); T3.draw = draw; T3.K = { ILYAS, ORRIN, HESK, ODILE, SABLE, QADIR, BRASK, IYLA, DORAN, KESSA, KADE, HALLOWELL, WHITE, AMRI }; T3.kitOf = F => kitOf(F, castSpec(F)); T3.kitFor = (sp, F) => crewOK(sp) ? crewKit(sp, F) : null; T3.figOf = figOf; T3.count = count; T3.gl = () => ink && ink.r.getContext(); effects(); bikes(); fallen(); shots(); helis(); tankGlass(T3, () => on() && !S.classicLook); standBehind(T3, () => on() && !S.classicLook); checkpoint(T3, on, { ink: () => ink || (ink = watch(inkOf())), spot, gun: mounted }); T3.fig = () => fig; T3.figOf = figOf; }

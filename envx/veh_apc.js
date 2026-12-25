@@ -230,11 +230,13 @@ function gun(c,A,L,wr,o){const ang=wr?lerp(A.gun||0,-.34,wr):(A.gun||0),[px,py]=
   if(wr){c.save();c.translate(40,0);c.rotate(-.22*wr);c.translate(-40,0);}
   c.fillStyle=lg(c,0,-4,0,4,[[0,dk],[.6,hi],[1,md]]);c.fillRect(16,-4,32,8);c.fillStyle='#030304';for(let x=19;x<46;x+=5)c.fillRect(x,-1.8,2.6,3.2);
   c.fillStyle=lg(c,0,-2.2,0,2.2,[[0,dk],[.6,hi],[1,dk]]);c.fillRect(48,-2.2,24,4.4);c.fillStyle=dk;c.fillRect(70,-3.6,10,7.2);c.fillStyle='#000000';c.fillRect(73,-1.6,1.4,3.2);c.fillRect(76,-1.6,1.4,3.2);if(wr)c.restore();}
-  if(!wr&&o.muzzle>0){const f=clamp(o.muzzle,0,1),x=80;c.save();c.globalCompositeOperation='lighter';
+  if(!wr)flash(c,80,o);
+  c.restore();}
+// the flash at its muzzle, x along the barrel from its pivot
+function flash(c,x,o){if(!(o.muzzle>0))return;const f=clamp(o.muzzle,0,1);c.save();c.globalCompositeOperation='lighter';
     c.fillStyle=rg(c,x+6,0,0,30*f,[[0,rgba('#ffffff',.95*f)],[.25,rgba('#ffe2a0',.7*f)],[.6,rgba('#ff9a3a',.25*f)],[1,rgba('#ff9a3a',0)]]);c.beginPath();c.arc(x+6,0,30*f,0,TAU);c.fill();
     c.fillStyle=rgba('#fff3c8',.9*f);const sp=(Math.sin(o.now*97)*.5+.5)*.3;for(const [a,l,w] of [[0,34,3],[.6+sp,15,1.6],[-.6-sp,15,1.6],[1.4,8,1],[-1.4,8,1]]){c.save();c.translate(x,0);c.rotate(a);c.beginPath();c.moveTo(0,-w);c.lineTo(l*f,0);c.lineTo(0,w);c.closePath();c.fill();c.restore();}
     c.restore();}
-  c.restore();}
 // the gun shield, live, in front of the gun: its front plate and its wing; a wreck's wing hangs torn
 function shield(c,L,wr){const P=paths();
   if(wr){c.save();c.translate(-2,166);c.rotate(.5*wr);c.translate(2,-166);}
@@ -259,8 +261,8 @@ function lamps(c,A,o){const lt=clamp(A.lights||0,0,1);if(lt<=0)return;const t=o.
   c.restore();}
 // fire: tongues of flame out of the tears, the hatch and the wheel arches, an ember glow round each; dark smoke rising off them
 const FIRES=[[178,70,1.2],[-6,82,1.1],[-130,124,.8],[-41,152,1],[-150,64,.6],[-82,64,.6],[128,64,.75],[194,104,.7]];
-function flames(c,burn,now){if(burn<=0)return;c.save();
-  for(let i=0;i<FIRES.length;i++){const [x,y,s]=FIRES[i],k=burn*s,h=(28+16*Math.sin(now*3.1+i))*k;
+function flames(c,burn,now,at=FIRES){if(burn<=0)return;c.save();
+  for(let i=0;i<at.length;i++){const [x,y,s]=at[i],k=burn*s,h=(28+16*Math.sin(now*3.1+i))*k;
     c.globalCompositeOperation='lighter';
     c.fillStyle=rg(c,x,y+h*.2,0,h*1.3,[[0,rgba('#ff9a3a',.45*burn)],[.5,rgba('#ff5a1a',.14*burn)],[1,rgba('#ff5a1a',0)]]);c.beginPath();c.arc(x,y+h*.2,h*1.3,0,TAU);c.fill();
     // the tongues share one gradient up the height of the fire: white-gold at the root, red and gone at the tips
@@ -274,8 +276,9 @@ function flames(c,burn,now){if(burn<=0)return;c.save();
       c.fillStyle=rg(c,sx,sy,0,r2,[[0,rgba('#0a0807',.42*burn*(1-u))],[1,rgba('#0a0807',0)]]);c.beginPath();c.arc(sx,sy,r2,0,TAU);c.fill();}}
   c.restore();}
 // the embers in a wreck's tears breathing even when it has stopped burning
-function embers(c,wr,now){if(wr<.5)return;c.save();c.globalCompositeOperation='lighter';
-  for(const [x,y,r] of [[180,80,26],[-5,90,30],[-130,124,20],[-41,151,18]]){const f=(.55+.45*Math.sin(now*2.3+x))*(.6+.4*Math.sin(now*5.1+y));
+const EMBERS=[[180,80,26],[-5,90,30],[-130,124,20],[-41,151,18]];
+function embers(c,wr,now,at=EMBERS){if(wr<.5)return;c.save();c.globalCompositeOperation='lighter';
+  for(const [x,y,r] of at){const f=(.55+.45*Math.sin(now*2.3+x))*(.6+.4*Math.sin(now*5.1+y));
     c.fillStyle=rg(c,x,y,0,r,[[0,rgba(K.ember,.35*f*wr)],[1,rgba(K.ember,0)]]);c.beginPath();c.arc(x,y,r,0,TAU);c.fill();}c.restore();}
 
 // ---------- drawing it ----------
@@ -299,6 +302,7 @@ function gunAt(A){const wr=clamp(A.wreck||0,0,1),ang=wr>.5?lerp(A.gun||0,-.34,wr
   return{x:m.x,y:m.y,ang:Math.atan2(m.y-b.y,m.x-b.x)};}
 function box(A){const pts=[[DIM.x0,DIM.belly],[DIM.x1,DIM.belly],[DIM.x0,DIM.roof],[DIM.x1,DIM.roof]].map(p=>framePt(A,p[0],p[1]));
   return{l:Math.min(...pts.map(p=>p.x)),r:Math.max(...pts.map(p=>p.x)),t:Math.min(...pts.map(p=>p.y)),b:A.gy};}
-const API={draw,shadow,hatchAt,gunAt,box,DIM,gun3:null};return API;
+// (what is laid over the solid one, spike/three/checkpoint.js: the points of it given, x across and y up)
+const API={draw,shadow,hatchAt,gunAt,box,DIM,gun3:null,flames,embers,flash};return API;
 })();
 // ===== VEH APC END =====

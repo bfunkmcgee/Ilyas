@@ -4,6 +4,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 
 One line each: the date, the branch, what it is, what is still open.
 
+- 25 Dec, `claude/checkpoint-3d` (on top of `claude/train-film`): the armoured carrier and the police cars as solid things (`spike/three/carrier.js`, `cruiser.js`, put in the Checkpoint by `checkpoint.js`), whole and burnt out, the gunner stood in the hatch, a second car nose on behind the barrier. On the private test page. Open: his verdict; the second car is an addition.
 - 25 Dec, `claude/train-film`: the train's three stages filmed in 3D (the Platform, the Line, the Deep Station), and the wrecked station solid behind the fight with Ixet. On the private test page. Open: his verdict; the tunnel behind the fight on the Line is still the painted one.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
