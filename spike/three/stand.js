@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { inkOf } from './figs.js';
 import { MAXW, MAXH } from './ink.js';
 import { standing } from './reel.js';
-/* global S, GB, PSX, PSY, RC, EnvLook, V11UI, drawVehicle */
+/* global UFILM, S, GB, PSX, PSY, RC, EnvLook, V11UI, drawVehicle */
 const lit = (M, k) => { const u = M.uniforms; u.zAt.value = -150; u.zR.value = 420; u.zMe.value = 0; u.tone.value = k; u.wash.value.set(1, 1, 1); u.haze.value.set(0, 0, 0, 0); };
 // the place on the canvas c, whose transform has the game's own units, from (x0, y0), w by h
 export function stand(c, x0, y0, w, h) { const ink = inkOf(), { st, tr } = standing(), pl = st.place, cam = new THREE.Camera(), T = S.story.train, t = S.wreck.t0 + 20.2, k = c.getTransform().a, P = cam.projectionMatrix; cam.matrixAutoUpdate = cam.matrixWorldAutoUpdate = false;
@@ -19,7 +19,7 @@ export function stand(c, x0, y0, w, h) { const ink = inkOf(), { st, tr } = stand
     pl.draw(cam, { amb: [.17, .185, .20], sky: [.14, .155, .165], fogK: 0, edge: 0, zoom: 0, grade: [.86, .86, .86], wet: 1 }, pw, ph, t); c.save(); c.imageSmoothingEnabled = false; ink.put(c, a, y, Wx, Hy);
     ink.u.gapK.value = 150 / 420; ink.u.farK.value = 0; ink.size(pw, ph); try { ink.film([tr.scene, st.inks], cam, Math.min(2.4, k), light, r => pl.depth(r, cam)); } finally { ink.u.gapK.value = 1; ink.u.farK.value = 1; } ink.put(c, a, y, Wx, Hy); c.restore(); } st.apron.visible = st.over.visible = false; }
 export function install(T3, on) { const E = typeof EnvLook !== 'undefined' && EnvLook.S && EnvLook.S.station; if (!E || !E.round) return;
-  const ready = () => on() && S.arenaKey === 'station' && S.stationEnd === 'tower' && !!S.wreck && S.t - S.wreck.t0 > 3 && !!(S.story && S.story.train), key = E.key, paint = E.paint, set = E.set, SOFT = Object.assign({}, set, { gain: 1.0 });
+  const ready = () => on() && S.arenaKey === 'station' && S.stationEnd === 'tower' && !!S.wreck && S.t - S.wreck.t0 > 3 && !!(S.story && S.story.train) && (E.round() || !UFILM.view), key = E.key, paint = E.paint, set = E.set, SOFT = Object.assign({}, set, { gain: 1.0 });
   E.key = () => { const r = ready(); E.round(r); E.set = r ? SOFT : set; return key() + (r ? '3' : ''); };
   E.paint = c => { if (!ready()) return paint(c); try { stand(c, RC.x0, RC.y0, RC.w, RC.h); } catch (e) { T3.err = String(e && e.stack || e); console.error(T3.err); E.round(false); paint(c); } };
   const dv = drawVehicle; drawVehicle = function (B) { if (B.kind === 'train' && E.round() && ready()) return true; return dv.apply(this, arguments); };   // eslint-disable-line no-global-assign

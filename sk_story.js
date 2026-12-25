@@ -64,7 +64,7 @@ function camFree(){S.camCut=null;}
 function letter(on){S.letter=on?1:0;}
 // start a scene: the fight's turn order stops while it plays. then() runs when it ends or is skipped; skip() puts the world in its end
 // state when the player skips (a scene without skip() cannot be skipped)
-function cutStart(name,gen,o={}){S.cut={name,it:gen,then:o.then||null,skip:o.skip||null,t0:S.t};S.game.phase='cut';S.game.ex=null;S.game.aiAt=null;S.opening=null;S.hooks.story('cut',name);}
+function cutStart(name,gen,o={}){S.cut={name,it:gen,then:o.then||null,skip:o.skip||null,t0:S.t};S.game.phase='cut';S.game.ex=null;S.game.aiAt=null;S.opening=null;UFILM.view=null;S.hooks.story('cut',name);}
 function cutStep(){const C=S.cut;if(!C)return;
   if(C.skipNow&&C.skip){S.cut=null;S.say=null;C.skip();finishCut(C);return;}
   let r;try{r=C.it.next();}catch(e){console.error('scene '+C.name,e);r={done:true};}

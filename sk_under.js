@@ -188,7 +188,7 @@ function* lineEnd(st){const K=hero();letter(1);camTo(450,900,1);
     yield* until(()=>S.cistern.x0-(S.scroll||0)<LINE_REAR+40,5);
     camTo(-130,780,.8);Object.assign(S.camCut,{x0:-600,band:{top:GB-280,foot:GB+200},bandN:{top:GB-330,foot:GB+240},xn:-50,wn:400});
     // the collapse chasing the tail all the way across, and the far wall's mouth coming by
-    ufilm('falls',1.7);yield* wait(1.7);ufilm('tail',2.2);yield* wait(2.2);ufilm('still',2);
+    ufilm('falls',2.1);yield* wait(2.1);ufilm('tail',1.8);yield* wait(1.8);ufilm('still',2);
     yield* until(()=>S.cistern.x1-(S.scroll||0)<LINE_REAR-140,8);})());
   // the tunnel again; at the near side's bogie, a goblin at the brake hose
   B.t0=S.t;B.g=brakeGob();K.facing=1;ufilm('hose',1.4);

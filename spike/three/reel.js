@@ -26,7 +26,7 @@ function cast(T3, who, into, off) { const out = []; for (const F of who) { const
     // (the game steps 120 times a second, and slowed fewer than one of them falls to a picture: he is moved on from where he was by the part of a step gone)
     let l = LAG.get(F); if (!l || l.t !== S.t) { const n = { t: S.t, x: p.x, y: p.y, d: F.dep }; n.was = l && S.t - l.t < .05 ? l : null; if (n.was) n.was.was = null; LAG.set(F, l = n); } const w = l.was, u = w ? cl((S.t - DT + acc - w.t) / (l.t - w.t || 1), 0, 1) - 1 : 0, dx = w ? (l.x - w.x) * u : 0, dy = w ? (l.y - w.y) * u : 0, dz = w ? -(l.d - w.d) * u : 0;
     const R = f.root; R.matrix.makeTranslation(dx, GB - gy - dy, -F.dep + dz + (into ? into(F) : 0)); R.matrix.elements[12] += off && off.F === F ? off.x : 0; R.matrixWorldNeedsUpdate = true; f.scene.updateMatrixWorld(true); f.tip = 1; const at = q => V3(...f.W(q)).applyMatrix4(R.matrix), on = q => V3(...q).applyMatrix4(R.matrix), j = f.j3;
-    out.push({ F, f, chest: at(j.C), pel: at(j.P), head: at(j.head.p), eyes: f.eyes.map(q => ({ p: on(q.p), n: q.n })), at }); } return out; }
+    out.push({ F, f, chest: at(j.C), pel: at(j.P), head: at(j.head ? j.head.p : j.C), eyes: (f.eyes || []).filter(q => q && q.p).map(q => ({ p: on(q.p), n: q.n })), at }); } return out; }
 const where = (T, k) => { if (!T.riders || !('v' in T) || S.arenaKey === 'tunnel') return 0; const w = SET.tw; if (!w || w.t !== S.t) { SET.tw = { t: S.t, x: T.x, was: w && S.t - w.t < .05 ? { t: w.t, x: w.x } : null }; } const l = SET.tw, u = l.was ? cl((S.t - DT + acc - l.was.t) / (l.t - l.was.t || 1), 0, 1) - 1 : 0; void k; return l.was ? (l.x - l.was.x) * u : 0; };
 // (before she comes out of the deep station's bore the game only has her light grow in it: here she is on her way down it, at the speed she comes out)
 // the engine drawing the line's car: broad as the car is, its cab at the car's front
@@ -60,7 +60,7 @@ const SHOTS = {
   // between the rails, low, looking up the bore: her light far down it, then all of her
   rails(t, d, R) { const x = R.T.x, k = cl((x - 150) / 250, 0, 1); return { p: [462, -27, -240], t: [100, lerp(26, 50, k), -236], fov: 52, who: [R.K], focus: [Math.min(x, 420), 40, -236], zR: 1300, shake: .5 + 5 * k * k, roll: -.03 * k }; },
   // the end of the line in his eyes
-  sees(t, d, R) { const h = R.him; return { p: [h.head.x + 27 - 8 * t, h.head.y - 13, h.head.z + 37], t: [h.head.x - 2, h.head.y - 3, h.head.z - 2], fov: 62, who: [R.K], shake: 2.2, roll: .06 }; },
+  sees(t, d, R) { const h = R.him; return { p: [h.head.x + 27 - 8 * t, h.head.y - 13, h.head.z + 37], t: [h.head.x - 2, h.head.y - 3, h.head.z - 2], soft: .5, fov: 62, who: [R.K], shake: 2.2, roll: .06 }; },
   // the leap: from the platform's edge, the train going by behind him
   leap(t, d, R) { const h = R.him, u = cl(t / .5, 0, 1); return { p: [302 + 26 * u, 5, -156 + 20 * u], t: [h.chest.x + 8, h.chest.y - 10, h.chest.z + 4], fov: 80, who: [R.K], shake: 1.6, roll: lerp(.08, -.05, u), zR: 900 }; },
   // the engine through the stop and into the camp, from inside it
@@ -72,20 +72,20 @@ const SHOTS = {
   // and what comes out of the dark over it
   pack(t, d, R) { const h = R.him, u = t / d; return { p: [h.pel.x - 128 + 8 * u, 96, h.pel.z + 92], t: [596, 82, -104], fov: 66, amb: [.14, .15, .16], who: [R.K, ...R.foes], focus: [560, 60, -100], zR: 700 }; },
   say1(t, d, R) { const X = R.X || R.him; return { p: [X.head.x - 88 + 9 * t, 54 + 5 * t, X.head.z + 126 - 13 * t], t: [X.head.x + 14, X.head.y - 24, X.head.z], fov: 56, amb: [.14, .15, .16], who: [X.F, ...R.foes.filter(f => f.beast === 'goblin')], roll: -.04 }; },
-  say2(t, d, R) { const h = R.him; return { p: [h.head.x + 66 - 4 * t, h.head.y - 12, h.head.z + 30], t: [h.head.x, h.head.y - 5, h.head.z], fov: 42, who: [R.K], roll: .03 }; },
-  say3(t, d, R) { const X = R.X || R.him; return { p: [X.head.x - 66 + 10 * t, X.head.y - 32, X.head.z + 68 - 6 * t], t: [X.head.x + 9, X.head.y - 7, X.head.z], fov: 50, amb: [.14, .15, .16], who: [X.F], roll: .05 }; },
+  say2(t, d, R) { const h = R.him; return { p: [h.head.x + 66 - 4 * t, h.head.y - 12, h.head.z + 30], t: [h.head.x, h.head.y - 5, h.head.z], soft: .5, fov: 42, who: [R.K], roll: .03 }; },
+  say3(t, d, R) { const X = R.X || R.him; return { p: [X.head.x - 66 + 10 * t, X.head.y - 32, X.head.z + 68 - 6 * t], t: [X.head.x + 9, X.head.y - 7, X.head.z], soft: .5, fov: 50, amb: [.14, .15, .16], who: [X.F], roll: .05 }; },
   // into the cage, and the gate across him
   cage(t, d, R) { const u = ease(t / d); return { p: at([752, 46, -26], [768, 62, -84], u), t: at([770, 74, -230], [774, 86, -236], u), fov: 56, who: [R.K], zR: 700, amb: [.14, .15, .16] }; },
   // up out of the deep, the wreck left burning at the foot of it
   rise(t, d, R) { const y = S.liftY || 0; return { p: [712, 10, -72], t: [768, 92 + y * .86, -236], fov: 70, who: [R.K], focus: [774, 80 + y, -237], zR: 1300, amb: [.14, .15, .16], roll: -.04 }; },
   // with him in the car, the shaft's few lamps going down past him
-  up(t, d, R) { const h = R.him; return { p: [h.head.x - 54 + 4 * t, h.head.y - 13, h.head.z + 26], t: [h.head.x + 2, h.head.y - 3, h.head.z], fov: 50, who: [R.K], zR: 420, amb: [.12, .12, .13], shake: .7, lamps: [230, 330, 430, 530, 630].map(y => [742, y, -176, 150, [1.5, 2.4, 2.2]]) }; },
+  up(t, d, R) { const h = R.him; return { p: [h.head.x - 54 + 4 * t, h.head.y - 13, h.head.z + 26], t: [h.head.x + 2, h.head.y - 3, h.head.z], soft: .5, fov: 50, who: [R.K], zR: 420, amb: [.12, .12, .13], shake: .7, lamps: [230, 330, 430, 530, 630].map(y => [742, y, -176, 150, [1.5, 2.4, 2.2]]) }; },
   // ----- the line -----
   // him on the open car, the tunnel going away behind him, each lamp's light going over him
   ride(t, d, R) { const h = R.him, u = t / d; return { p: [h.pel.x + 176 - 26 * u, 34, h.pel.z + 34], t: [h.pel.x - 20, 84, h.pel.z - 4], fov: 54, who: [R.K], zR: 900, shake: 1.1, zoom: .02 }; },
   // what is up in the vault over him
   eyes(t, d, R) { const h = R.him, u = ease(t / d); return { p: [h.pel.x - 92, lerp(66, 58, u), h.pel.z + 44], t: [h.pel.x + 60, lerp(120, 158, u), h.pel.z - 26], fov: 62, who: [R.K], zR: 900, shake: .9, front: spies(R, 0) }; },
-  pets(t, d, R) { const h = R.him; return { p: [h.head.x + 58 - 5 * t, h.head.y - 22, h.head.z + 30], t: [h.head.x - 2, h.head.y - 2, h.head.z], fov: 48, who: [R.K], shake: .7, roll: .04, back: spies(R, 1) }; },
+  pets(t, d, R) { const h = R.him; return { p: [h.head.x + 58 - 5 * t, h.head.y - 22, h.head.z + 30], t: [h.head.x - 2, h.head.y - 2, h.head.z], soft: .5, fov: 48, who: [R.K], shake: .7, roll: .04, back: spies(R, 1) }; },
   // down in front of the lens, him past it
   drop(t, d, R) { const G = R.cast.find(e => e.F === R.foes[0]) || R.him, x = G.F.station; return { p: [x + 70, 9 + 6 * t, -42], t: [x - 40, 52, -82], fov: 74, who: [R.K, ...R.foes], focus: [x, 40, -72], zR: 700, shake: .9 + 5 * Math.exp(-Math.abs(t - .42) * 14) }; },
   // up out of the dark behind the car
@@ -109,11 +109,11 @@ const SHOTS = {
   // from the tail, over his shoulder: it is catching up
   tail(t, d, R) { const h = R.him, u = ease(t / d); return { p: [h.pel.x + lerp(76, 58, u), lerp(140, 128, u), h.pel.z + 36], t: [-250, -150, -96], fov: 68, who: [R.K], zR: 900, amb: [.46, .56, .60], sky: [.34, .44, .47], fogC: [.080, .134, .144], fogK: .00092, grade: [1.42, 1.46, 1.46], shake: 1.8 }; },
   // his face as the last of it goes
-  still(t, d, R) { const h = R.him; return { p: [h.head.x - 60, h.head.y - 16, h.head.z + 30], t: [h.head.x + 4, h.head.y - 4, h.head.z], fov: 48, who: [R.K], amb: [.20, .24, .26], fogC: [.034, .052, .056], shake: 1.2 }; },
+  still(t, d, R) { const h = R.him; return { p: [h.head.x - 60, h.head.y - 16, h.head.z + 30], t: [h.head.x + 4, h.head.y - 4, h.head.z], soft: .5, fov: 48, who: [R.K], amb: [.20, .24, .26], fogC: [.034, .052, .056], shake: 1.2 }; },
   // under the car: the goblin at the hose
   hose(t, d, R) { const u = ease(t / d); return { p: [BRAKE.x + 96 - 10 * u, -34, 34], t: [BRAKE.x + 6, -12, 6], fov: 62, who: [R.K, ...R.crew], focus: [BRAKE.x + 14, -14, 8], zR: 420, shake: 1.8, wheels: 1, lamps: LOW }; },
-  // over his shoulder, down on it, the line going by under it
-  over(t, d, R) { const h = R.him, u = ease(t / d); return { p: [h.head.x + 24, h.head.y + 40 - 8 * u, h.head.z - 10], t: [BRAKE.x + 20, -34, 24], fov: 68, who: [R.K, ...R.crew], focus: [BRAKE.x + 30, 10, 0], zR: 420, shake: 1.8, roll: -.08, wheels: 1, lamps: LOW }; },
+  // up past it to him, down on a knee at the edge
+  over(t, d, R) { const h = R.him, u = ease(t / d); return { p: [BRAKE.x - 6 + 6 * u, 4, 49], t: [lerp(BRAKE.x + 30, h.head.x, .62), lerp(20, h.head.y, .60), -16], fov: 66, who: [R.K, ...R.crew], focus: [BRAKE.x + 40, 30, -6], zR: 420, shake: 1.8, roll: -.07, wheels: 1, lamps: LOW }; },
   // the hose parts
   part(t, d, R) { return { p: [BRAKE.x + 62 + 10 * t, -38, 48], t: [BRAKE.x + 4, -22, 8], fov: 58, who: R.crew, focus: [BRAKE.x + 6, -26, 9], zR: 300, shake: 5 * Math.exp(-t * 6) + 1.6, wheels: 1, lamps: LOW, roll: .06 }; },
   // nothing to stop it
@@ -135,8 +135,8 @@ export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS
   const focus = q.focus ? V3(...q.focus) : them.length ? them[0].chest.clone() : V3(...q.t); { const rank = l => { const d = Math.hypot(l[0] - focus.x, l[1] - focus.y, l[2] - focus.z), e = Math.hypot(l[0] - P.x, l[1] - P.y, l[2] - P.z); return (l[4][0] + l[4][1] + l[4][2]) * l[3] / (160 + Math.min(d, e)); }; if (L.length > 8) L.sort((a, b) => rank(b) - rank(a)); pl.lamps(L.slice(0, 8)); }
   if (them.length && q.shade !== false) { const s = L.slice(0, 8).filter(l => l[1] > 20).sort((a, b) => { const g = l => (l[4][0] + l[4][1] + l[4][2]) * (1 - Math.min(1, Math.hypot(l[0] - focus.x, l[1] - focus.y, l[2] - focus.z) / l[3])) ** 2; return g(b) - g(a); })[0]; if (s) { const i = pl.L.indexOf(s); if (i > 0) { pl.L.splice(i, 1); pl.L.unshift(s); pl.lamps(pl.L); } pl.shadow(them.map(e => e.f.scene), s, V3(focus.x, 0, focus.z), q.shadeR || 130); } else pl.noShadow(); } else pl.noShadow();
   if (film.auto) { const dt = t0 - film.was; film.was = t0; if (dt > 4 && dt < 250) { film.slow += ((dt > 25 ? 1 : -.4) - film.slow) * .06; if (film.slow > .7 && film.fine > .5) { film.fine -= .12; film.slow = 0; } } }
-  if (!q.grade) q.grade = [1.16, 1.16, 1.16];
-  const s = (q.soft || .9) * film.fine, fogC = q.fogC || [.022, .026, .032], fogK = q.fogK ?? .00075; Object.assign(q, { fogC, fogK, amb: q.amb || (line ? [.150, .166, .186] : [.105, .118, .132]), sky: q.sky || (line ? [.10, .12, .14] : [.070, .082, .098]), zoom: q.zoom ?? (line && !(S.cistern && S.cistern.x0 - st.s < 200 && S.cistern.x1 - st.s > 0) ? .13 * cl((S.scrollV || 0) / 900, 0, 1.2) : 0) }); pl.draw(cam, q, Math.max(8, Math.round(pw * s)), Math.max(8, Math.round(ph * s)), now);
+  if (!q.grade) q.grade = line ? [1.42, 1.42, 1.42] : [1.2, 1.2, 1.2];
+  const s = (q.soft || .82) * film.fine, fogC = q.fogC || [.022, .026, .032], fogK = q.fogK ?? .00075; Object.assign(q, { fogC, fogK, amb: q.amb || (line ? [.150, .166, .186] : [.105, .118, .132]), sky: q.sky || (line ? [.10, .12, .14] : [.070, .082, .098]), zoom: q.zoom ?? (line && !(S.cistern && S.cistern.x0 - st.s < 200 && S.cistern.x1 - st.s > 0) ? .13 * cl((S.scrollV || 0) / 900, 0, 1.2) : 0) }); pl.draw(cam, q, Math.max(8, Math.round(pw * s)), Math.max(8, Math.round(ph * s)), now);
   c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'medium'; ink.put(c, 0, B.y0, w0, h0); c.beginPath(); c.rect(0, B.y0, w0, h0); c.clip();
   const f1 = h0 / (2 * Math.tan(cam.fov * Math.PI / 360)), px = p => { const v = p.clone().applyMatrix4(cam.matrixWorldInverse), z = -v.z; if (z < 3) return { x: 0, y: 0, d: 1, on: false }; return { x: w0 / 2 + v.x * f1 / z, y: B.y0 + h0 / 2 - v.y * f1 / z, d: z, on: true }; }, G = { c, px, f1, B, cam, now, R, q, st, tr, focus, fz: focus.clone().applyMatrix4(cam.matrixWorldInverse).z };
   FX.back(G);

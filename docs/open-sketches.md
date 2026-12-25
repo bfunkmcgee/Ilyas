@@ -4,6 +4,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 
 One line each: the date, the branch, what it is, what is still open.
 
+- 25 Dec, `claude/train-film`: the train's three stages filmed in 3D (the Platform, the Line, the Deep Station), and the wrecked station solid behind the fight with Ixet. On the private test page. Open: his verdict; the tunnel behind the fight on the Line is still the painted one.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
 - 11 Nov, `claude/fine-figures`: the finer figures (hands, boots, faces, plaited braids). Open: his verdict.
