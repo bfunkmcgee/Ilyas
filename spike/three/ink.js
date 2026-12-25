@@ -98,7 +98,9 @@ export class Ink {
   size(w, h) { this.w = w; this.h = h; this.rt.viewport.set(0, 0, w, h); this.r.setViewport(0, 0, w, h); }
   // the last picture, set down on another canvas
   put(c, x, y, w, h) { c.drawImage(this.cv, 0, MAXH - this.h, this.w, this.h, x, y, w, h); }
+  // a scene as a lens sees it (film.js: cam is a perspective camera; box is not used)
+  film(scene, cam, unit, light) { const own = this.cam; this.cam = { updateProjectionMatrix() {} }; try { this.lens = cam; this.draw(scene, [0, 0, 0, 0], unit, light); } finally { this.cam = own; this.lens = null; } }
   // the box of the world it pictures (x0, x1, y0, y1), unit: pixels to one of the game's units
   draw(scene, box, unit, light) { const { r, cam, u } = this; cam.left = box[0]; cam.right = box[1]; cam.bottom = box[2]; cam.top = box[3]; cam.updateProjectionMatrix();
-    r.setRenderTarget(this.rt); r.clear(); r.render(scene, cam); r.setRenderTarget(null); u.A.value = this.rt.textures[0]; u.B.value = this.rt.textures[1]; u.px.value.set(1 / MAXW, 1 / MAXH); u.part.value.set(this.w / MAXW, this.h / MAXH); u.unit.value = unit; u.key.value.set(...light.key); u.dir.value.set(...light.dir); u.L.value.set(...light.L); u.rimK.value = light.k; r.clear(); r.render(this.post, this.pc); return this.cv; }
+    r.setRenderTarget(this.rt); r.clear(); r.render(scene, this.lens || cam); r.setRenderTarget(null); u.A.value = this.rt.textures[0]; u.B.value = this.rt.textures[1]; u.px.value.set(1 / MAXW, 1 / MAXH); u.part.value.set(this.w / MAXW, this.h / MAXH); u.unit.value = unit; u.key.value.set(...light.key); u.dir.value.set(...light.dir); u.L.value.set(...light.L); u.rimK.value = light.k; r.clear(); r.render(this.post, this.pc); return this.cv; }
 }

@@ -4,6 +4,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 
 One line each: the date, the branch, what it is, what is still open.
 
+- 25 Dec, `claude/fall-film`: the fall filmed in the round (spike/three/film.js, its set spike/three/set.js): over the lip, his face, the tower opened and put out, the machine and the man in white, the sand, the vow turned over, the Pit's mouth, the hay from above; the 3D Ilyas in his own memories; the Pit's shots nearer. The side-on shots of V116 are still under it, and are what shows without WebGL. Open: his verdict; a real phone's frame time (the set goes coarser by itself when frames run long); the suites, `docs/how/scene-fall.md` and `figures-3d.md`.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
 - 11 Nov, `claude/fine-figures`: the finer figures (hands, boots, faces, plaited braids). Open: his verdict.
