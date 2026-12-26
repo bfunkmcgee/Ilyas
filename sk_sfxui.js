@@ -43,7 +43,7 @@ const SFX_FIGHT=['swing_light','swing_mid','swing_heavy','hit_cut','hit_blunt','
 const SFX_ROOMKIT=['glass_small','glass_large','glass_crunch','china','paper','plaster','door_swing','table_topple','table_break','prop_tumble','prop_break',
   'lamp_knock','lamp_fall','wood_clack'];
 const SFX_STAGE={
-  sundown:['amb_sundown_loop','bike_start','bike_loop_low','bike_loop_high','bike_rev_dirt'],
+  sundown:['amb_sundown_loop','bike_start','bike_loop_low','bike_loop_high','bike_rev_dirt','birds_up','thud_dirt'],
   field:['amb_field_loop','maize_push','thud_dirt','step_dirt','bike_start','bike_loop_low','bike_loop_high','bike_rev_dirt'],
   chase:['sizzle','swing_mid','amb_avenue_loop','bike_loop_low','bike_loop_high','bike_rival_loop','bike_rev','bike_crash','road_tumble'],
   highway:['amb_avenue_loop','bike_loop_low','bike_loop_high','bike_rival_loop','bike_rev','bike_crash','road_tumble','debris_rattle','thud_metal','swing_heavy',
