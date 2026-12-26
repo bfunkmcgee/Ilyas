@@ -2,7 +2,7 @@
 // there and back, a slow turn on the spot, his guard and a cut; and the Kitchen's own fight, played with either. Not part of the game.
 import { cl, ease, TAU } from './shape.js';
 /* global readyAction, rollUpAction, S, STAGES, stageIx, hero, KaelLook, V11, V11UI, V11FX, wait, goTo, camTo, letter, standEasy, stowBlade, easyBody, easyArm, storyGo, pickTechnique, resolveForced, planAttack, prjX, prjY, cam, camTop, cv, camNarrow */
-const T3 = window.THREED, VW = { view: 'both', scene: null, who: 'Ilyas', fight: 'roadblock' }, GAP = 128, Z = 112, X0 = 284, X1 = 366;
+const T3 = window.THREED, VW = { view: 'both', scene: null, who: 'Ilyas', fight: 'platform' }, GAP = 128, Z = 112, X0 = 284, X1 = 366;
 let HC = null, twin = null, prox = null, act = null;   // the pose the 3D one was last drawn in, and the man who shows it painted
 const spin = { on: false, t0: 0, dur: 1 };
 const spinAt = () => { if (!spin.on) return 0; const u = cl((S.t - spin.t0) / spin.dur, 0, 1); return TAU * (u - Math.sin(TAU * u) * .07); };
