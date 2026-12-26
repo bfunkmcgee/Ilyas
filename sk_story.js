@@ -520,7 +520,7 @@ STAGES.push({key:'sundown',num:'',title:'',sub:'',arena:'outskirts',next:'field'
     yield* shot(5,(function*(){yield* wait(.35);yield* turnHead(K,-2.3,.9);yield* wait(1.9);yield* turnHead(K,0,.9);})(),(function*(){yield* wait(1.1);yield* speak(HERO_NAME,'On the wire it dropped like a stone, and the cold came up out of the ground.',{dur:4.4});})(),sand);
     // over the crest
     B.rev=1;S.hooks.sound('rev',1);
-    yield* shot(6,(function*(){yield* leanTo(K,.30,.55);yield* wait(1.0);yield* leanTo(K,.62,.3);S.hooks.sound('thud',.5,{s:'thud_dirt'});B.rev=0;yield* leanTo(K,.48,.4);})());
+    yield* shot(6,(function*(){yield* leanTo(K,.30,.55);yield* wait(1.0);yield* leanTo(K,.62,.3);S.hooks.sound('thud',420,{s:'thud_dirt'});B.rev=0;yield* leanTo(K,.48,.4);})());
     // the city, and his tail light going down to it as the last of the sun goes
     sundownCam(SH.city,.7);S.story.far={t0:S.t+.6};
     yield* shot(7,(function*(){yield* wait(.7);yield* speak(HERO_NAME,'Going to be a long night.',{dur:2.2});})(),(function*(){yield* wait(1.6);yield* until(()=>{B.near=Math.max(.15,B.near-DT*.22);return false;},3.6);})(),
