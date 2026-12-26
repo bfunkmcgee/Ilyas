@@ -96,7 +96,7 @@ export class Figure {
     // its left; by(i, x, y): how far the game has a joint of his from a point of it; on: how much he is in the saddle
     let where = null, seat = null, onIt = 0, turned = false, hb = 0; const by = (i, x, y) => { const q = bikeAt(R.B, x, y); return Math.hypot(J[i].x - q.x, J[i].y - q.y); };   /* global bikeAt, PSX, PSY */
     if (R) { const V = R.B, dd = V.dep - R.dep, m = V.fa < 0 ? -1 : 1; let ab = V.fa > 0 ? -R.yaw : PI + R.yaw; ab += .2 * Math.cos(ab); this.ab = ab; const d = hb = ab - a, l = (V.x + dd * PSX - ax) * V.fa, c = Math.cos(d), n = Math.sin(d); turned = V.fa !== fa; onIt = ease(R.u); seat = seatOf(V); const back = -dd;   // (back: he is still beside it, getting on)
-      R.bike.pose(V, [l * c + back * sa, gy - V.gy + dd * (PSY - TILT), l * n + back * ca], d, now); where = (x, y, z, s) => R.bike.at([x, y, z * s * m]); }
+      R.bike.pose(V, [l * c + back * sa, gy - V.gy + dd * (PSY - TILT), l * n + back * ca], d, now, q.run || null); where = (x, y, z, s) => R.bike.at([x, y, z * s * m]); }
     const ck = q.other && q.other.gun && q.other.gun.stock && q.two ? this.cheek || 0 : 0;   // (his cheek on a stock: his left side to the front of him, his head down to the sight)
     // ----- the trunk: up from the hips, its shoulders and hips turned about it -----
     const P = at(PEL, 0), Ch = at(CHE, 0), up = nrm(sub(Ch, P)), fw = nrm([up[1], -up[0], 0]), Z = [0, 0, 1];

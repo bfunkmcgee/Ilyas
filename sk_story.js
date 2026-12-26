@@ -44,11 +44,12 @@ function* walkLeg(f,x,z,v,more){f.cutWalk=true;f.walkEnd=more?null:{x,z};
   if(!more){f.cutWalk=false;f.walkV=null;f.walkEnd=null;f.velX=0;}}
 // a keyframed pose (the game's own action format), then on when it has played
 function* act(f,a){f.action=a;const t=a.t0+a.end;while(S.t<t)yield;}
-// a line of dialogue: on screen until the player moves it on, or for its time when nobody is there to (auto battle, the checks); a
+// a line of dialogue: on screen until the player moves it on, or for its time when nobody is there to (auto battle, the checks) or the
+// scene keeps time with it (o.timed: spoken over a film); a
 // voiced one (sk_vo.js) for at least as long as it takes to say, and S.say.vo names its recording for the page to play
 function* speak(who,text,o={}){const vo=voOf(who,text),d0=o.dur??Math.max(2.2,1.1+text.length*.055),dur=vo?Math.max(d0,vo.len+.35):d0;
   S.say={who,text,t0:S.t,dur,col:o.col||null,adv:false,side:o.side||0,vo:vo?vo.id:null};
-  while(!(S.say&&S.say.adv)&&S.t<S.say.t0+dur*(S.auto||S.storyAuto?1:1.35))yield;S.say=null;yield* wait(o.gap??.15);}
+  while(!(S.say&&S.say.adv)&&S.t<S.say.t0+dur*(S.auto||S.storyAuto||o.timed?1:1.35))yield;S.say=null;yield* wait(o.gap??.15);}
 // ride a bike to (x, depth) in dur seconds along an easing (the scene drives it; its rider goes with it)
 function* rideTo(B,x,z,dur,ease){const x0=B.x,z0=B.dep,t0=S.t,E=ease||sstep;B.ctl='script';
   while(true){const u=clamp((S.t+DT-t0)/dur,0,1),e=E(u);B.vx=(lerp(x0,x,e)-B.x)/DT;B.dep=lerp(z0,z??z0,e);if(u>=1)break;yield;}
@@ -512,18 +513,18 @@ STAGES.push({key:'sundown',num:'',title:'',sub:'',arena:'outskirts',next:'field'
     yield* shot(1,until(()=>{B.vx=760;B.dep=SUNDOWN.road(B.x);B.dust=Math.max(B.dust,.8);return B.x>W+300;},2.05));
     B.vx=0;B.rev=0;bikePlace(B,W+380,SUNDOWN.road(W+380));sundownCam(SH.close,.28);
     // beside him
-    yield* shot(2,(function*(){yield* wait(.9);yield* speak(HERO_NAME,'The sun takes its time out here.',{dur:2.6});})(),(function*(){yield* wait(1.3);S.hooks.sound('birds',.6);})());
+    yield* shot(2,(function*(){yield* wait(.9);yield* speak(HERO_NAME,'The sun takes its time out here.',{dur:3.2,timed:true});})(),(function*(){yield* wait(1.3);S.hooks.sound('birds',.6);})());
     B.rev=.5;S.hooks.sound('rev',.7);yield* shot(3);B.rev=0;
     yield* shot(4);
     // he looks back at the sun, and says where he learned to ride; as he says it, the sand
     const sand=(function*(){yield* wait(1.5+SUNDOWN.sand.at);S.story.sand={t0:S.t,x:SUNDOWN.bike.x,d:SUNDOWN.bike.dep};yield* wait(SUNDOWN.sand.dur);S.story.sand=null;})();
-    yield* shot(5,(function*(){yield* wait(.35);yield* turnHead(K,-2.3,.9);yield* wait(1.9);yield* turnHead(K,0,.9);})(),(function*(){yield* wait(1.1);yield* speak(HERO_NAME,'On the wire it dropped like a stone, and the cold came up out of the ground.',{dur:4.4});})(),sand);
+    yield* shot(5,(function*(){yield* wait(.35);yield* turnHead(K,-2.3,.9);yield* wait(1.9);yield* turnHead(K,0,.9);})(),(function*(){yield* wait(1.1);yield* speak(HERO_NAME,'On the wire it dropped like a stone, and the cold came up out of the ground.',{dur:5.3,timed:true});})(),sand);
     // over the crest
     B.rev=1;S.hooks.sound('rev',1);
     yield* shot(6,(function*(){yield* leanTo(K,.30,.55);yield* wait(1.0);yield* leanTo(K,.62,.3);S.hooks.sound('thud',420,{s:'thud_dirt'});B.rev=0;yield* leanTo(K,.48,.4);})());
     // the city, and his tail light going down to it as the last of the sun goes
     sundownCam(SH.city,.7);S.story.far={t0:S.t+.6};
-    yield* shot(7,(function*(){yield* wait(.7);yield* speak(HERO_NAME,'Going to be a long night.',{dur:2.2});})(),(function*(){yield* wait(1.6);yield* until(()=>{B.near=Math.max(.15,B.near-DT*.22);return false;},3.6);})(),
+    yield* shot(7,(function*(){yield* wait(.7);yield* speak(HERO_NAME,'Going to be a long night.',{dur:3.2,timed:true});})(),(function*(){yield* wait(1.6);yield* until(()=>{B.near=Math.max(.15,B.near-DT*.22);return false;},3.6);})(),
       (function*(){yield* wait(DUSK[7][1]-1.3);yield* until(()=>{S.fade=Math.min(1,S.fade+DT/1.2);return S.fade>=1;},1.3);})());
     ufilm(null);B.run=0;S.story.far=null;sundownEnd(K);},
   introSkip(st){const B=S.story.bike;S.story.sand=null;S.story.far=null;S.fade=1;ufilm(null);if(B){B.run=0;B.rev=0;}sundownEnd(hero());}});

@@ -57,7 +57,9 @@ const UnderFilm=(()=>{let CLIP=false;
   V11UI.screen.unshift(()=>{const on=CLIP;unclip();if(!on||!up())return;THREED.reel.now=false;ctx.save();ctx.setTransform(1,0,0,1,0,0);
     try{const w=cv.width,h=cv.height,y0=Math.floor(h*.105*(typeof ST_LB==='number'?clamp(ST_LB,0,1):1)),at=THREED.reel(ctx,UFILM.view,{w,y0,vh:h-2*y0});ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
       if(at&&typeof EnvLook!=='undefined'&&EnvLook.finish)EnvLook.finish({glow:at.glow,streak:at.glow*.6,streakCol:at.col||'#8fe0d8',edges:0});}finally{ctx.restore();}});
-  const r0=render;render=function(){if(!up())return r0();   // eslint-disable-line no-global-assign
+  // (the ride at sundown is mostly sky: the view's own dark corners, spike/phaser/host.js, are drawn back while it is up)
+  const corners=on=>{if(typeof PHOST!=='undefined'&&PHOST)PHOST.corners=on?.2:1;};   /* global PHOST */
+  const r0=render;render=function(){const film=up();corners(film&&S.arenaKey==='outskirts');if(!film)return r0();   // eslint-disable-line no-global-assign
     ctx.save();ctx.beginPath();ctx.rect(0,0,0,0);ctx.clip();CLIP=true;THREED.reel.now=true;try{r0();}finally{THREED.reel.now=false;unclip();}};
   return{up};})();
 // ===== UNDER THE CITY ON THE PAGE END =====

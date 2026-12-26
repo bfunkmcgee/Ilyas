@@ -158,9 +158,11 @@ const SCENE_WORLD={street:'city',chase:'city',highway:'city',roadblock:'city',ro
 let SCENE_FIN=null;
 // (does this frame's finish bloom? then the light module hands it the moment's big glows instead of drawing them over the frame)
 function sceneFinishTakes(){const k=envKey(),X=k&&EnvLook.S[k];if(!X)return false;if(X.post)return true;const o=X.finish?(typeof X.finish==='function'?X.finish():X.finish):SCENE_FINISH[SCENE_WORLD[k]];return!!(o&&o.glow>0);}
-function sceneFinish(){const k=envKey(),X=k&&EnvLook.S[k],o=!X?null:X.post?'post':X.finish?(typeof X.finish==='function'?X.finish():X.finish):SCENE_FINISH[SCENE_WORLD[k]];
+function sceneFinish(){const k=envKey(),X=k&&EnvLook.S[k];let o=!X?null:X.post?'post':X.finish?(typeof X.finish==='function'?X.finish():X.finish):SCENE_FINISH[SCENE_WORLD[k]];
   // (the page's vignette off where the canvas darkens its own edges)
   const on=!!o&&typeof FXL!=='undefined'&&FXL.on();if(on!==SCENE_FIN){SCENE_FIN=on;const wr=typeof document!=='undefined'&&document.getElementById('wrap');if(wr&&wr.setAttribute)wr.setAttribute('data-fin',on?'1':'0');}
+  // (the ride at sundown is filmed, and has the dark of its own lens at its edges: spike/three/dusk.js)
+  if(o&&k==='outskirts'&&typeof UnderFilm!=='undefined'&&UnderFilm.up())o=Object.assign({},o,{edges:0});
   if(!o)return;if(o==='post')X.post();else EnvLook.finish(o);}
 // a piece of the layer drawn elsewhere (source and destination in world units): how the hidden lift's wall section, the lobby lift's
 // leaves and the kitchen's back door move while looking exactly as the layer paints them

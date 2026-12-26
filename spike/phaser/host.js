@@ -88,6 +88,7 @@ void main(){vec4 s=vec4(0.);for(int j=0;j<4;j++)for(int i=0;i<4;i++){vec4 c=text
 void main(){vec4 c=clamp(texture2D(uMainSampler,outTexCoord)+texture2D(uGlow,outTexCoord)*amount,0.,1.);if(c.a>0.)c.rgb/=c.a;
  vec3 r=vec3(dot(vec4(uColorMatrix[0],uColorMatrix[1],uColorMatrix[2],uColorMatrix[3]),c)+uColorMatrix[4],dot(vec4(uColorMatrix[5],uColorMatrix[6],uColorMatrix[7],uColorMatrix[8]),c)+uColorMatrix[9],dot(vec4(uColorMatrix[10],uColorMatrix[11],uColorMatrix[12],uColorMatrix[13]),c)+uColorMatrix[14]);
  float d=length(outTexCoord-.5),v=d<=vg.x?sin(d/vg.x*3.14*vg.y):1.;gl_FragColor=vec4(clamp(r*c.a,0.,1.)*(1.-v),mix(c.a,1.,v));}`;
+  // (state.corners: how much of the dark corners there is, 1 unless a film has corners of its own: sk_underui.js)
   function oneFinish(cam) {
     const RN = game.renderer.renderNodes, Base = Phaser.Renderer.WebGL.RenderNodes.BaseFilterShader, none = new Phaser.Geom.Rectangle();
     if (!RN.hasNode('LookFinish')) {
@@ -95,7 +96,7 @@ void main(){vec4 c=clamp(texture2D(uMainSampler,outTexCoord)+texture2D(uGlow,out
         setupUniforms(c) { this.programManager.setUniform('px', [1 / c.w, 1 / c.h]); this.programManager.setUniform('edge', [LOOK.lo, LOOK.hi]); } }
       class Finish extends Base { constructor(m) { super('LookFinish', m, null, FINISH); }
         setupTextures(c, t) { t[1] = c.glow; }
-        setupUniforms(c) { const P = this.programManager; P.setUniform('uGlow', 1); P.setUniform('amount', LOOK.amount); P.setUniform('uColorMatrix[0]', c.colour.getData()); P.setUniform('vg', [LOOK.vr, LOOK.vk]); }
+        setupUniforms(c) { const P = this.programManager; P.setUniform('uGlow', 1); P.setUniform('amount', LOOK.amount); P.setUniform('uColorMatrix[0]', c.colour.getData()); P.setUniform('vg', [LOOK.vr, LOOK.vk * (state.corners == null ? 1 : state.corners)]); }
         run(c, input, output, padding) {
           const M = this.manager, w = Math.ceil(input.width / 4), h = Math.ceil(input.height / 4), k = input.width / w, o = Math.sqrt(LOOK.spread * .953 / 2.68) / k, blur = M.getNode('FilterBlurMed'), white = [1, 1, 1];
           input.lock(this);
