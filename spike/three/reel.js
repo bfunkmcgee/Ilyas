@@ -23,7 +23,7 @@ const train = () => SET.tr || (SET.tr = new Train3());
 // ---------- who is in it ----------
 // each as his own drawing poses him (game.js: T3.pose collects them), then stood where he is: x and z in the room, up by the height of his feet
 const LAG = new WeakMap();
-function cast(T3, who, into, off) { const out = []; for (const F of who) { const p = F.p[PEL];
+export function cast(T3, who, into, off) { const out = []; for (const F of who) { const p = F.p[PEL];
     // (the game steps 120 times a second, and slowed fewer than one of them falls to a picture: he is moved on from where he was by the part of a step gone)
     let l = LAG.get(F); if (!l || l.t !== S.t) { const n = { t: S.t, x: p.x, y: p.y, d: F.dep }; n.was = l && S.t - l.t < .05 ? l : null; if (n.was) n.was.was = null; LAG.set(F, l = n); } const w = l.was, u = w ? cl((S.t - DT + acc - w.t) / (l.t - w.t || 1), 0, 1) - 1 : 0, dx = w ? (l.x - w.x) * u : 0, dy = w ? (l.y - w.y) * u : 0, dz = w ? -(l.d - w.d) * u : 0;
     // (the game's own man walks as he is filmed: walk.js)
@@ -150,7 +150,7 @@ export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS
   ink.u.gapK.value = 150 / zR; ink.u.farK.value = 0; ink.u.sleeve.value = 1; ink.size(pw, ph); try { ink.film(scenes, cam, unit, { key: li.col.map((v, i) => lerp([1, .84, .58][i], v, .55)), dir: [D[0] / n, D[1] / n], L: lv.map(v => v / ln), k: Math.min(1.1, .55 + li.k * .5) }, r => pl.depth(r, cam)); } finally { ink.u.gapK.value = 1; ink.u.farK.value = 1; for (const e of them) for (const M of e.f.mats) lit0(M); }
   ink.put(c, 0, B.y0, w0, h0); FX.front(G, them); FX.flash(G); c.restore(); film.shot = view.name; film.n++; film.ms += (performance.now() - t0 - film.ms) * .1; film.at = G; return { glow: q.glow ?? .5 }; }
 // a figure's materials as the game's own picture of him wants them
-function lit0(M) { const u = M.uniforms; u.zMe.value = 0; u.tone.value = 1; u.wash.value.set(1, 1, 1); u.haze.value.set(0, 0, 0, 0); }
+export function lit0(M) { const u = M.uniforms; u.zMe.value = 0; u.tone.value = 1; u.wash.value.set(1, 1, 1); u.haze.value.set(0, 0, 0, 0); }
 // what is standing, finished (stand.js)
 export function standing() { const st = station(); while (!st.warm()) ; return { st, tr: train() }; }
 // a piece a call

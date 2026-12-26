@@ -23,6 +23,7 @@ import { heli, LAMPS } from './heli.js';
 import { shoot, still, quill, warm, release, film } from './film.js';
 import * as Reel from './reel.js';
 import * as Dusk from './dusk.js';
+import * as Volley from './volley.js';
 import { install as standBehind } from './stand.js';
 import { install as checkpoint } from './checkpoint.js';
 import { shield } from './carrier.js';
@@ -53,7 +54,7 @@ export function draw(c, F, o, K = ILYAS) {
   const cleave = !!(K.off && S.cleaver && S.cleaver.state === 'hand' && S.F[S.cleaver.f] === F);
   const lying = p[1].y > p[0].y - Math.abs(p[1].x - p[0].x) * .5;
   // what he has on and what he has lost
-  const wear = K.wears ? { off: !!F.coatOff, shield: F.coatShield || 0, open: F.coatOpen || 0, nade: F.grenade === 'coat', shred: F.coatShred || 0, drain: cl01(F.drain), eyeDr: cl01(F.drain) * (1 - cl01(F.eyeLit)), lost: !!F.armOff, pull: F.armTear > 0 || !!(S.pit && S.pit.pin && F === S.F[0]), seared: !!F.seared, dagger: F.sidearm === 'sheathed', charge: F.charge === 'belt' } : null; if (wear) f.wear3.step(F, Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y), b.ua / (b.ua + b.fa), b.th / (b.th + b.sh));
+  const wear = K.wears ? { off: !!F.coatOff, shield: F.coatShield || 0, open: F.coatOpen || 0, nade: F.grenade === 'coat', shred: F.coatShred || 0, drain: cl01(F.drain), eyeDr: cl01(F.drain) * (1 - cl01(F.eyeLit)), lost: !!F.armOff, pull: F.armTear > 0 || !!(S.pit && S.pit.pin && F === S.F[0]), seared: !!F.seared, dagger: F.sidearm === 'sheathed', charge: F.charge === 'belt', hits: T3.pose && T3.hits || null } : null; if (wear) f.wear3.step(F, Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y), b.ua / (b.ua + b.fa), b.th / (b.th + b.sh));
   // (the bike under him is in the same picture, so each is before or behind the other as it is in the round)
   const V = F.mount && F.mount.kind === 'bike' && !F.mount.hide ? F.mount : null, bike = V ? bikeOf(V) : null, ride = V ? { B: V, bike, dep: F.dep, u: F.mountU ?? 1, v: Math.max(-900, Math.min(900, V.spd || ((V.vx || 0) + (S.scrollV || 0)) * V.fa)), yaw: o.yaw || 0 } : null; if (f.bike !== bike) { if (f.bike && f.bike.g.parent === f.body) f.bike.g.removeFromParent(); f.bike = bike; } if (bike && bike.g.parent !== f.body) f.body.add(bike.g);
   // (in the helicopter's door his coat goes with the machine, and hangs in the wind of it)
@@ -121,7 +122,7 @@ function tipped(f, V, gy, r) { const root = f.root; if (!r) { if (f.tip) { root.
   const W = f.W, M = TM.clone(); f.rolled = w => { TV.set(w[0], w[1], w[2]).applyMatrix4(M); return [TV.x, TV.y, TV.z]; }; f.W = p => f.rolled(W(p)); }
 // ---------- what follows his blade and his body, taken from the figure as it is drawn ----------
 // a point in the room, where it falls in the painter's own frame
-const flat = (f, p) => { if (f.tip) p = f.rolled(p); return { x: p[0], y: f.gy - (p[1] - TILT * p[2]), z: p[2] }; };
+const flat = (f, p) => { if (f.tip && f.rolled) p = f.rolled(p); return { x: p[0], y: f.gy - (p[1] - TILT * p[2]), z: p[2] }; };
 const on3 = (f, F, now) => !!f && on() && now - f.at < .12 && f.at <= now + 1e-6;
 // the blur of a quick blade: the band it swept in the round, by the game's own rule for one (recordTrail, sk_core.js: how fast, how
 // bright, how long it stays), in steps between where the blade was drawn last and where it is now
@@ -245,8 +246,8 @@ let spare = null; function looseArm(c, A, o) { if (!ink) ink = watch(inkOf()); s
 T3.film = (c, view, B) => { try { return shoot(c, view, B, T3); } catch (e) { T3.err = String(e && e.stack || e); console.error(T3.err); return null; } }; T3.film.st = film; T3.film.now = false; T3.film.still = (p, o) => { try { return on() && !S.classicLook ? still(p, o) : null; } catch (e) { T3.err = String(e && e.stack || e); console.error(T3.err); return null; } };
 function reel() { const k = S.story && S.story.key, V = typeof FallCut !== 'undefined' && FallCut.V; T3.film.now = !!(V && S.arenaKey === 'fall' && on() && (V.view || V.kind && V.kind !== 'dune' && V.alpha >= 1 && !V.strip)); if (k === 'fall' || k === 'roof') { if (on() && !S.classicLook) { warm(); reel.has = true; } } else if (reel.has) { reel.has = false; release(); } }   /* global FallCut */
 // ---------- the train, filmed in the round (reel.js) ----------
-T3.pose = null; T3.stride = null; T3.face = null; T3.run = null; T3.reel = (c, view, B) => { try { return (S.arenaKey === 'outskirts' ? Dusk : Reel).shoot(c, view, B, T3); } catch (e) { T3.err = view.name + ' ' + String(e && e.stack || e); console.error(T3.err); return null; } }; T3.reel.st = Reel.film; T3.reel.dusk = Dusk.film; T3.reel.now = false;
-function line() { const k = S.story && S.story.key; T3.reel.now = false; if (['platform', 'line', 'deep'].includes(k)) { if (on() && !S.classicLook) { Reel.warm(); line.has = true; } } else if (line.has) { line.has = false; Reel.release(); } if (k === 'sundown') { if (on() && !S.classicLook) { Dusk.warm(); line.dusk = true; } } else if (line.dusk) { line.dusk = false; Dusk.release(); } }
+T3.pose = null; T3.stride = null; T3.face = null; T3.run = null; T3.hits = null; T3.reel = (c, view, B) => { try { return (S.arenaKey === 'outskirts' ? Dusk : S.room === 'lobby' ? Volley : Reel).shoot(c, view, B, T3); } catch (e) { T3.err = view.name + ' ' + String(e && e.stack || e); console.error(T3.err); return null; } }; T3.reel.st = Reel.film; T3.reel.dusk = Dusk.film; T3.reel.coat = Volley.film; T3.reel.now = false;
+function line() { const k = S.story && S.story.key; T3.reel.now = false; if (['platform', 'line', 'deep'].includes(k)) { if (on() && !S.classicLook) { Reel.warm(); line.has = true; } } else if (line.has) { line.has = false; Reel.release(); } if (k === 'sundown') { if (on() && !S.classicLook) { Dusk.warm(); line.dusk = true; } } else if (line.dusk) { line.dusk = false; Dusk.release(); } if (k === 'lobby' && !S.story.flags.coatOff) { if (on() && !S.classicLook) { Volley.warm(); line.coat = true; } } else if (line.coat && !UFILM.view) { line.coat = false; Volley.release(); } }   /* global UFILM */
 T3.film.quill = k => { try { return on() && !S.classicLook ? quill(k) : null; } catch (e) { console.error(e); return null; } };
 export function install() { if (painted) return; V11UI.tick.push(reel, line); painted = KaelLook.draw; T3.painted = (c, F, o) => painted.call(KaelLook, c, F, o);
   KaelLook.draw = function (c, F, o) { o = o || {}; T3.last = { p: F.p, F }; if (T3.pre && T3.pre(c, F, o)) return; if (on() && covers(F, o)) { c.save(); try { draw(c, F, o); c.restore(); return; } catch (e) { c.restore(); T3.err = String(e && e.stack || e); console.error(T3.err); } } fell(F); return painted.apply(this, arguments); };

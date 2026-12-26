@@ -8,7 +8,7 @@ import { HEAD, SCREEN, LENS, raw } from './set.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), TAU = Math.PI * 2;
 export const NL = 8;
 export const MT = { plain: 0, cream: 1, green: 2, brick: 3, hex: 4, iron: 5, brass: 6, stone: 7, wood: 8, ballast: 9, glow: 10, pic: 11, tread: 12, rib: 13, water: 14, rush: 15 };
-const VS = `precision highp float;in vec3 position,normal;in vec4 tint;in vec3 mu;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;out vec3 vP,vN;out vec4 vC;out vec2 vU;flat out float vM;
+export const VS = `precision highp float;in vec3 position,normal;in vec4 tint;in vec3 mu;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;out vec3 vP,vN;out vec4 vC;out vec2 vU;flat out float vM;
 void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=mat3(modelMatrix)*normal;vC=tint;vU=mu.xy;vM=mu.z;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const FS = HEAD + `in vec3 vP,vN;in vec4 vC;in vec2 vU;flat in float vM;out vec4 o;uniform vec4 Lp[${NL}];uniform vec3 Lc[${NL}];uniform vec3 eye,amb,sky,fogC;uniform float fogK,T,slide,smK,wet,flow,rush;uniform sampler2D atlas,sm;uniform mat4 smM;
 float sh(vec3 p){vec4 s=smM*vec4(p,1.);vec2 q=s.xy*.5+.5;if(min(q.x,q.y)<.01||max(q.x,q.y)>.99)return 0.;float a=0.;for(int i=0;i<10;i++){float t=float(i)*.6283;a+=texture(sm,q+vec2(cos(t),sin(t))*(i%2==0?.0035:.0085)).r;}return a/10.;}
@@ -58,7 +58,7 @@ export class Mesh3 {
   geo() { const g = new THREE.BufferGeometry(), f = (a, n) => new THREE.BufferAttribute(new Float32Array(a), n); g.setAttribute('position', f(this.p, 3)); g.setAttribute('normal', f(this.n, 3)); g.setAttribute('tint', f(this.t, 4)); g.setAttribute('mu', f(this.u, 3)); g.setIndex(this.i); return g; }
 }
 export const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-const DEPTH = `precision highp float;in vec3 position;uniform mat4 modelViewMatrix,projectionMatrix;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+export const DEPTH = `precision highp float;in vec3 position;uniform mat4 modelViewMatrix,projectionMatrix;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 export class Place {
   constructor(ink) { this.ink = ink; const S = this.scene = new THREE.Scene(); void S; this.sm = new THREE.WebGLRenderTarget(512, 512, { depthBuffer: false }); this.smCam = new THREE.OrthographicCamera(-1, 1, 1, -1, -900, 900); this.smMat = raw(DEPTH, `precision highp float;out vec4 o;void main(){o=vec4(1.);}`, {}, { side: THREE.DoubleSide, depthTest: false }); this.zMat = raw(DEPTH, `precision highp float;layout(location=0) out vec4 a;layout(location=1) out vec4 b;void main(){a=vec4(0.);b=vec4(0.);}`, {}, { side: THREE.DoubleSide });
     const px = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); px.needsUpdate = true;
