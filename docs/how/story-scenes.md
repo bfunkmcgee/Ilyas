@@ -15,18 +15,17 @@
   drops the rifle, dashes him over the concrete to the gunner thrown off the carrier, takes the grenade off his belt, sweeps the
   coat open with the hand that holds it (as at the bistro's door: `K.coatOpen`), puts it in the loop on the lining, says his line
   and dashes him up the road out of the picture.
-- The opening, `sundown` (since V58; no number, no title, so not a chapter: Begin plays it): the road outside the Sprawl at sundown
-  (arena `outskirts`, envx/env_outskirts.js: the sun going down behind hills on the left, `sunNow()` sinking it over the scene from `S.story.sun.t0`,
-  the city with the Hallowell tower on the right, poplars on the brow, the road along the rise bending over it on the right:
-  `SUNDOWN.road`). It is cut as a film (since V59): it opens on the sky under the prologue's title (`S.story.title`, drawn in
-  drawStoryScreen with no card behind it) and tilts down to him (`sundownTilt` eases the band between `SUNDOWN.shots`: sky, road,
-  close, ride, city); the picture closes in slowly while he talks; he sits the bike upright (`K.rideLean`) and turns his head alone
-  to the sun (`turnHead`: `f.headTurn`, which the look draws as the head's own turn in profile, round past the viewer; not
-  `lookAt`, whose glance tilts the head back on the neck); he says three lines, starts the bike (a small `S.camKick` at the
-  launch) and rides off over the brow; the picture turns to the city and his tail light crosses the valley toward it
-  (`S.story.far`, drawn by the painter's live, hidden behind the fence's posts) as the light dims and the screen fades;
-  `sundownEnd` takes him off the bike. A soft wind plays while the scene is on the outskirts (`windFrame` in sk_storyui.js). While he says the second line ("On the wire...") `S.story.sand` is set for
-  `SUNDOWN.sand.dur`, and the page draws a few grains of sand blowing past the bike (`storySand` in sk_storyui.js): a hallucination,
-  his desert, meant to be missed the first time (no sound, faint, quick). The fall's monologue is where the wire and the Rangers are
-  said outright. The camera there has narrow-screen settings: `S.camCut.xn` (where it looks) and `S.camCut.bandN` (the band kept
-  between the bars) next to `wn`; the lighting pass lights the outskirts from the low sun (sk_lightui.js `SC`, `MOON`).
+- The opening, `sundown` (since V58; no number, no title, so not a chapter: Begin plays it), is a ride filmed in the round since V132:
+  [scene-opening.md](scene-opening.md). Under it, and seen where there is no 3D, is the painted road outside the Sprawl (arena `outskirts`,
+  envx/env_outskirts.js: the sun going down behind hills on the left, `sunNow()` sinking it over the scene from `S.story.sun.t0`, the city with
+  the Hallowell tower on the right, poplars on the brow, the road along the rise bending over it on the right: `SUNDOWN.road`). It opens on the
+  sky under the prologue's title (`S.story.title`, drawn in drawStoryScreen with no card behind it) and tilts down (`sundownTilt` eases the
+  band between `SUNDOWN.shots`); he rides through, left to right; the picture closes in on the sun while he speaks; it turns to the city and
+  his tail light crosses the valley toward it (`S.story.far`, drawn by the painter's live, hidden behind the fence's posts) as the screen
+  fades; `sundownEnd` takes him off the bike. He looks back with his head alone (`turnHead`: `f.headTurn`; not `lookAt`, whose glance tilts
+  the head back on the neck). A soft wind plays while the scene is on the outskirts (`windFrame` in sk_storyui.js). While he says the second
+  line ("On the wire...") `S.story.sand` is set for `SUNDOWN.sand.dur`, and the page draws a few grains of sand blowing past (`storySand` in
+  sk_storyui.js; dusk.js in the filmed one): a hallucination, his desert, meant to be missed the first time (no sound, faint, quick). The
+  fall's monologue is where the wire and the Rangers are said outright. The camera there has narrow-screen settings: `S.camCut.xn` (where it
+  looks) and `S.camCut.bandN` (the band kept between the bars) next to `wn`; the lighting pass lights the outskirts from the low sun
+  (sk_lightui.js `SC`, `MOON`).

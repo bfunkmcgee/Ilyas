@@ -44,11 +44,12 @@ function* walkLeg(f,x,z,v,more){f.cutWalk=true;f.walkEnd=more?null:{x,z};
   if(!more){f.cutWalk=false;f.walkV=null;f.walkEnd=null;f.velX=0;}}
 // a keyframed pose (the game's own action format), then on when it has played
 function* act(f,a){f.action=a;const t=a.t0+a.end;while(S.t<t)yield;}
-// a line of dialogue: on screen until the player moves it on, or for its time when nobody is there to (auto battle, the checks); a
+// a line of dialogue: on screen until the player moves it on, or for its time when nobody is there to (auto battle, the checks) or the
+// scene keeps time with it (o.timed: spoken over a film); a
 // voiced one (sk_vo.js) for at least as long as it takes to say, and S.say.vo names its recording for the page to play
 function* speak(who,text,o={}){const vo=voOf(who,text),d0=o.dur??Math.max(2.2,1.1+text.length*.055),dur=vo?Math.max(d0,vo.len+.35):d0;
   S.say={who,text,t0:S.t,dur,col:o.col||null,adv:false,side:o.side||0,vo:vo?vo.id:null};
-  while(!(S.say&&S.say.adv)&&S.t<S.say.t0+dur*(S.auto||S.storyAuto?1:1.35))yield;S.say=null;yield* wait(o.gap??.15);}
+  while(!(S.say&&S.say.adv)&&S.t<S.say.t0+dur*(S.auto||S.storyAuto||o.timed?1:1.35))yield;S.say=null;yield* wait(o.gap??.15);}
 // ride a bike to (x, depth) in dur seconds along an easing (the scene drives it; its rider goes with it)
 function* rideTo(B,x,z,dur,ease){const x0=B.x,z0=B.dep,t0=S.t,E=ease||sstep;B.ctl='script';
   while(true){const u=clamp((S.t+DT-t0)/dur,0,1),e=E(u);B.vx=(lerp(x0,x,e)-B.x)/DT;B.dep=lerp(z0,z??z0,e);if(u>=1)break;yield;}
@@ -459,25 +460,22 @@ function storyCatchOver(fn){if(!S.story||S.story.step!=='fight'){fn();return;}
 {const ef=endFight;endFight=function(won){storyCatchOver(()=>ef(won));};}
 
 // ===== THE OPENING: SUNDOWN =====
-// Before the field, the road outside the Sprawl at sundown. The picture opens on the sky, the prologue's title over it (S.story.title),
-// and comes down to him: he sits his bike on the
-// shoulder of a dirt road along the top of a rise, the farms below and the city on the horizon, the sun going down behind him. The
-// picture closes in slowly while he talks. He turns his head to the sun and says a little about where he learned to ride. As he says it
-// a few grains of sand blow past the bike (S.story.sand: the page draws them), a fine gold run of it along the road that is gone as
-// soon as it comes. There is no sand on that road: it is the desert in his head, the border wire he rode for the Rangers before the
-// family had him (the fall says so, at the end of the night). It is meant to be missed the first time through. Then he starts the bike
-// and is off down the road and over the brow; the picture lets him go and turns to the city, where far off his tail light crosses the
-// valley toward it (S.story.far: the page draws it) as the last of the sun goes. The field is where the road takes him.
-const SUNDOWN={bike:{x:300,dep:112},sand:{at:.8,dur:1.15},far:{dur:3.4},title:{kick:'PROLOGUE',text:'The Long Night',dur:3.8},
+// Before the field, the road to the Sprawl at sundown: Ilyas riding in from the country, a trail of dust behind him. It is filmed in the round
+// (UFILM, below; the shots are spike/three/dusk.js's, and the list of them here is DUSK), and spoken over: the sun, and where he learned to
+// ride. As he says that a few grains of sand blow past (S.story.sand: the page draws them), a fine gold run of it that is gone as soon as it
+// comes. There is no sand on that road: it is the desert in his head, the border wire he rode for the Rangers before the family had him (the
+// fall says so, at the end of the night). It is meant to be missed the first time through. The field is where the road takes him.
+// Under the film, and seen where there is no 3D, is the painted road: the sky and the prologue's title over it (S.story.title), him going
+// through, the sun going down while he speaks, and the city, where far off his tail light crosses the valley toward it (S.story.far).
+const SUNDOWN={bike:{x:300,dep:112},pace:900,sand:{at:.8,dur:1.15},far:{dur:3.4},title:{kick:'PROLOGUE',text:'The Long Night',dur:3.8},
   // the road's middle in plane depth: along the rise, bending away over the brow on the right (its painter draws the same road)
   road:x=>114+Math.max(0,x-700)*.13+Math.sin(x*.011)*2.5,
   // the shots: where the camera looks (xn, wn: on a narrow screen) and the band of the picture it keeps between the bars (bandN: on a
   // narrow screen held upright, which has height to spare). sky: the opening, the sky over the sun; road: down to him on the road;
-  // close: in on him and the sun while he talks; ride: wider as he goes; city: the city on the horizon at the end
+  // close: in on the sun while he talks; city: the city on the horizon at the end
   shots:{sky:{x:400,xn:245,w:760,wn:380,band:{top:-40,foot:200},bandN:{top:-300,foot:300}},
     road:{x:400,xn:245,w:760,wn:380,band:{top:170,foot:430},bandN:{top:-60,foot:545}},
     close:{x:330,xn:262,w:560,wn:320,band:{top:200,foot:420},bandN:{top:-20,foot:520}},
-    ride:{x:520,xn:470,w:760,wn:380,band:{top:170,foot:430},bandN:{top:-60,foot:545}},
     city:{x:760,xn:740,w:640,wn:340,band:{top:190,foot:385},bandN:{top:-40,foot:470}}}};
 function sundownCam(c,k){camTo(c.x,c.w,k);Object.assign(S.camCut,{xn:c.xn,wn:c.wn,band:{...c.band},bandN:{...c.bandN}});}
 // the picture tilting from one shot's band to another's over dur seconds (the camera follows the band as it moves)
@@ -489,45 +487,46 @@ function* sundownTilt(a,b,dur){const t0=S.t;
 // behind him, the face turned to us on the way)
 function* turnHead(f,to,dur){const a=f.headTurn||0,t0=S.t;while(S.t<t0+dur){f.headTurn=lerp(a,to,sstep((S.t-t0)/dur));yield;}f.headTurn=to;}
 // (he is the same man in every stage: off the bike and out of the saddle's lean before the field, which starts him on foot)
-function sundownEnd(K){if(K.mount)dismount(K);delete K.rideLean;delete K.headTurn;K.offstage=false;K.look=null;if(S.story)S.story.title=null;}
+function sundownEnd(K){if(K.mount)dismount(K);delete K.rideLean;K.rideArm=null;delete K.headTurn;K.offstage=false;K.look=null;if(S.story)S.story.title=null;}
+// the ride's shots, in order, and how long each is up (the lens, the road and the hour of each: spike/three/dusk.js); heard: how near his engine is in it
+const DUSK=[['sun',6.7,.30],['by',2.1,1],['side',4.5,.8],['wheel',1.7,1],['air',4.0,.32],['face',6.6,.75],['crest',2.95,.9],['city',5.6,.8]];
 STAGES.push({key:'sundown',num:'',title:'',sub:'',arena:'outskirts',next:'field',noFight:true,cardDur:0,foes:[],spawn:[[SUNDOWN.bike.x+SEAT_DX,SUNDOWN.bike.dep]],
-  setup(st){const K=hero(),B=bikeNew({x:SUNDOWN.bike.x,dep:SUNDOWN.bike.dep,fa:1,holster:'rifle',light:0});S.story.bike=B;S.story.sun={t0:S.t};S.story.sand=null;S.story.far=null;S.story.title=null;S.fade=1;
+  setup(st){const K=hero(),B=bikeNew({x:SUNDOWN.bike.x,dep:SUNDOWN.bike.dep,fa:1,holster:'rifle',light:1});S.story.bike=B;S.story.sun={t0:S.t};S.story.sand=null;S.story.far=null;S.story.title=null;S.fade=1;
     standEasy(K);stowBlade(K);K.station=B.x+SEAT_DX;K.lane=K.dep=K.stepDep=B.dep;K.facing=1;K.build();
-    // sitting the bike at rest: upright in the saddle, his hands on the bars
-    mount(K,B,0);K.rideLean=.1;K.headTurn=0;},
+    mount(K,B,0);K.rideLean=.48;K.headTurn=0;K.offstage=true;
+    // (his chin up over the bars, his eyes on the road)
+    K.rideArm=f=>{const A=rideArm(f);A.tilt=-.30;return A;};},
   *intro(st){const K=hero(),B=S.story.bike,SH=SUNDOWN.shots;S.story.sun={t0:S.t};
+    // he is on the road the whole of it: the bike runs at the road's pace, and stands off the side-on picture but for the shot where it goes through
+    B.ctl='script';B.run=1;B.light=1;B.spd=SUNDOWN.pace;bikePlace(B,-300,SUNDOWN.road(-300));
+    const shot=function*(i,...gs){const [name,dur,near]=DUSK[i],t=S.t+dur;ufilm(name,dur);B.near=near;yield* all(until(()=>S.t>=t),...gs);};
     letter(1);sundownCam(SH.sky,0);
-    // the sky first, the title over it, and down to the road as the light comes up
+    // the sky first, the title over it, and down to the road as the light comes up; out of the sun, him
     S.story.title={t0:S.t+.4,dur:SUNDOWN.title.dur,kick:SUNDOWN.title.kick,text:SUNDOWN.title.text};
-    yield* all(until(()=>{S.fade=Math.max(0,S.fade-DT*.5);return S.fade<=0;},2.6),(function*(){yield* wait(.7);yield* sundownTilt(SH.sky,SH.road,3.4);})(),
+    yield* shot(0,until(()=>{S.fade=Math.max(0,S.fade-DT*.5);return S.fade<=0;},2.6),(function*(){yield* wait(.7);yield* sundownTilt(SH.sky,SH.road,3.4);})(),
       (function*(){yield* wait(.4+SUNDOWN.title.dur);S.story.title=null;})());
-    yield* wait(.5);
-    // in on him and the sun, slowly, while he talks; he turns his head to the sun behind him
-    sundownCam(SH.close,.28);
-    yield* turnHead(K,-2.3,.9);
-    yield* speak(HERO_NAME,'The sun takes its time out here.',{dur:2.6});
-    yield* all(turnHead(K,0,.9),wait(.3));
-    // and says where he learned to ride; as he says it, the sand
-    const sand=(function*(){yield* wait(SUNDOWN.sand.at);S.story.sand={t0:S.t,x:B.x,d:B.dep};yield* wait(SUNDOWN.sand.dur);S.story.sand=null;})();
-    yield* all(speak(HERO_NAME,'On the wire it dropped like a stone, and the cold came up out of the ground.',{dur:4.4}),sand);
-    yield* wait(.4);
-    yield* speak(HERO_NAME,'Going to be a long night.',{dur:2.2});
-    yield* wait(.35);
-    // the lamp and the engine; forward over the tank, and the picture opens out
-    B.light=1;B.run=1;S.hooks.sound('engine',1);sundownCam(SH.ride,.8);
-    yield* until(()=>{K.rideLean=Math.min(.48,K.rideLean+DT*.7);return K.rideLean>=.48;},1);
-    yield* wait(.25);
-    // off down the road: the back wheel throws dirt, the front comes up, and he is gone over the brow toward the farms
-    B.dust=1;B.rev=1;S.hooks.sound('rev',1);K.offstage=true;if(!S.warming)S.camKick={x:-2.5,y:1.5,t:0};
-    const t0=S.t;
-    yield* until(()=>{const u=S.t-t0;B.vx=Math.min(560,70+u*240+u*u*260);B.pitchT=u>.2&&u<.75?.22:0;B.dep=SUNDOWN.road(B.x);B.dust=Math.max(B.dust,.8);return B.x>W+160;},5);
-    B.pitchT=0;B.rev=0;
-    // the picture turns to the city; far off, his tail light crosses the valley toward it as the last of the sun goes
-    sundownCam(SH.city,.7);S.story.far={t0:S.t};
-    yield* wait(SUNDOWN.far.dur-1.25);
-    yield* until(()=>{S.fade=Math.min(1,S.fade+DT/1.25);return S.fade>=1;},1.4);
-    B.run=0;S.story.far=null;sundownEnd(K);},
-  introSkip(st){const B=S.story.bike;S.story.sand=null;S.story.far=null;S.fade=1;if(B){B.run=0;B.rev=0;}sundownEnd(hero());}});
+    // by us, and away down the road
+    B.rev=.6;S.hooks.sound('rev',1);B.dust=1;
+    yield* shot(1,until(()=>{B.vx=760;B.dep=SUNDOWN.road(B.x);B.dust=Math.max(B.dust,.8);return B.x>W+300;},2.05));
+    B.vx=0;B.rev=0;bikePlace(B,W+380,SUNDOWN.road(W+380));sundownCam(SH.close,.28);
+    // beside him
+    yield* shot(2,(function*(){yield* wait(.9);yield* speak(HERO_NAME,'The sun takes its time out here.',{dur:3.2,timed:true});})(),(function*(){yield* wait(1.3);S.hooks.sound('birds',.6);})());
+    B.rev=.5;S.hooks.sound('rev',.7);yield* shot(3);B.rev=0;
+    yield* shot(4);
+    // he looks back at the sun, and says where he learned to ride; as he says it, the sand
+    const sand=(function*(){yield* wait(1.5+SUNDOWN.sand.at);S.story.sand={t0:S.t,x:SUNDOWN.bike.x,d:SUNDOWN.bike.dep};yield* wait(SUNDOWN.sand.dur);S.story.sand=null;})();
+    yield* shot(5,(function*(){yield* wait(.35);yield* turnHead(K,-2.3,.9);yield* wait(1.9);yield* turnHead(K,0,.9);})(),(function*(){yield* wait(1.1);yield* speak(HERO_NAME,'On the wire it dropped like a stone, and the cold came up out of the ground.',{dur:5.3,timed:true});})(),sand);
+    // over the crest
+    B.rev=1;S.hooks.sound('rev',1);
+    yield* shot(6,(function*(){yield* leanTo(K,.30,.55);yield* wait(1.0);yield* leanTo(K,.62,.3);S.hooks.sound('thud',420,{s:'thud_dirt'});B.rev=0;yield* leanTo(K,.48,.4);})());
+    // the city, and his tail light going down to it as the last of the sun goes
+    sundownCam(SH.city,.7);S.story.far={t0:S.t+.6};
+    yield* shot(7,(function*(){yield* wait(.7);yield* speak(HERO_NAME,'Going to be a long night.',{dur:3.2,timed:true});})(),(function*(){yield* wait(1.6);yield* until(()=>{B.near=Math.max(.15,B.near-DT*.22);return false;},3.6);})(),
+      (function*(){yield* wait(DUSK[7][1]-1.3);yield* until(()=>{S.fade=Math.min(1,S.fade+DT/1.2);return S.fade>=1;},1.3);})());
+    ufilm(null);B.run=0;S.story.far=null;sundownEnd(K);},
+  introSkip(st){const B=S.story.bike;S.story.sand=null;S.story.far=null;S.fade=1;ufilm(null);if(B){B.run=0;B.rev=0;}sundownEnd(hero());}});
+// his lean over the bars, eased to another
+function* leanTo(f,to,dur){const a=f.rideLean??.48,t0=S.t;while(S.t<t0+dur){f.rideLean=lerp(a,to,sstep((S.t-t0)/dur));yield;}f.rideLean=to;}
 
 // ===== STAGE I: THE FIELD =====
 // A farm track on the edge of the city at night. Kael has left his bike at the edge of the clearing with his rifle in its holster;

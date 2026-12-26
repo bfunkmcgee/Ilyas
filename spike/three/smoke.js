@@ -35,4 +35,4 @@ export function back(G) { G.fd = depth(G, G.focus); fires(G, false); dusts(G, fa
 export function front(G, them) { eyes(G, them); head(G); fires(G, true); dusts(G, true); sparks(G, true); grind(G); wind(G); if (S.arenaKey !== 'tunnel') motes(G); if (G.q.front) G.q.front(G, stamp); }
 // a blast whites the picture out for a moment
 export function flash(G) { let k = 0; for (const b of S.booms || []) { const u = G.now - b.t0; if (u >= 0 && u < .2) k = Math.max(k, Math.min(1, b.size) * Math.exp(-u * 26)); } if (k > .02) { const c = G.c; c.globalAlpha = 1; c.fillStyle = `rgba(255,240,214,${((reduceMotion ? .16 : .86) * k).toFixed(3)})`; c.fillRect(0, G.B.y0, G.B.w, G.B.vh); } }
-export { stamp }; void lerp; void ease;
+export { stamp, eyes as eyesOf }; void lerp; void ease;

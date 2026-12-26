@@ -88,13 +88,15 @@ export class Figure {
     const fast = sm('fast', q.armed ? ease((hv - 250) / 900) : 0, .09), open = sm('open', R ? (R.B.fa !== fa ? .85 : .2) : q.easy ? .62 : .44, .25) * (1 - .6 * fast) * (q.lying ? 0 : 1); a += open * Math.cos(a); ah += (R ? .5 : open * .62) * Math.cos(ah);
     // (filmed walking, he faces the way he goes: walk.js)
     const wk = q.stride; if (wk) { const to = v => v + Math.atan2(Math.sin(wk.a - v), Math.cos(wk.a - v)) * wk.w; ah = to(ah); a = to(a); }
+    // (filmed on his bike, he looks along the road, or as far round to his right from it as he is told: dusk.js)
+    if (R && q.face != null) ah = a + q.face;
     this.a = a; const ca = Math.cos(a), sa = Math.sin(a), W = p => [p[0] * ca - p[2] * sa + ax, p[1], p[0] * sa + p[2] * ca];   // his frame to the room's
     this.W = W;
     // on a bike: the legs go its way, and above them he may turn round in the saddle. where(x, y, z, s): a point of it, z out on its right (s 1) or
     // its left; by(i, x, y): how far the game has a joint of his from a point of it; on: how much he is in the saddle
     let where = null, seat = null, onIt = 0, turned = false, hb = 0; const by = (i, x, y) => { const q = bikeAt(R.B, x, y); return Math.hypot(J[i].x - q.x, J[i].y - q.y); };   /* global bikeAt, PSX, PSY */
     if (R) { const V = R.B, dd = V.dep - R.dep, m = V.fa < 0 ? -1 : 1; let ab = V.fa > 0 ? -R.yaw : PI + R.yaw; ab += .2 * Math.cos(ab); this.ab = ab; const d = hb = ab - a, l = (V.x + dd * PSX - ax) * V.fa, c = Math.cos(d), n = Math.sin(d); turned = V.fa !== fa; onIt = ease(R.u); seat = seatOf(V); const back = -dd;   // (back: he is still beside it, getting on)
-      R.bike.pose(V, [l * c + back * sa, gy - V.gy + dd * (PSY - TILT), l * n + back * ca], d, now); where = (x, y, z, s) => R.bike.at([x, y, z * s * m]); }
+      R.bike.pose(V, [l * c + back * sa, gy - V.gy + dd * (PSY - TILT), l * n + back * ca], d, now, q.run || null); where = (x, y, z, s) => R.bike.at([x, y, z * s * m]); }
     const ck = q.other && q.other.gun && q.other.gun.stock && q.two ? this.cheek || 0 : 0;   // (his cheek on a stock: his left side to the front of him, his head down to the sight)
     // ----- the trunk: up from the hips, its shoulders and hips turned about it -----
     const P = at(PEL, 0), Ch = at(CHE, 0), up = nrm(sub(Ch, P)), fw = nrm([up[1], -up[0], 0]), Z = [0, 0, 1];
@@ -180,7 +182,7 @@ export class Figure {
     for (const s of [1, -1]) legs.push([W(madd(P, up, .10 * T, Zz(th), s * 4.2)), W(madd(P, up, -6, Zz(th), s * 4.4)), 8.6 * sz * B.wide * B.hips, 9.4 * sz * B.wide * B.hips]);
     if (R) for (const [p, r, s, t] of R.bike.under) legs.push([W(R.bike.at(p)), W(R.bike.at(r)), s, t, 1]);
     const hs = Zz(th), sd = nrm([hs[0] * ca - hs[2] * sa, 0, hs[0] * sa + hs[2] * ca]); const pins = this.coat.phi.map(ph => { const u = this.K.skirt.at * T, p = W(sec(u, ph, this.K.skirt.out)), c = W(madd(P, up, u)), n = sub(p, c); const o = nrm([n[0], 0, n[2]]), z = dot(o, sd), g = R && Math.abs(z) > .3 ? nrm(madd(mul(o, .25), sd, z)) : null; return { p, n: o, s: g }; });
-    const hd = R ? -R.v * onIt : 0; this.coat.step(now, pins, legs, R ? hd * Math.cos(a + hb) : (o.wind || 0) + (q.gust || 0), R ? 1 : 0, hd * Math.sin(a + hb)); }
+    const hd = R ? -R.v * onIt * (q.face != null ? 1.9 : 1) : 0; this.coat.step(now, pins, legs, R ? hd * Math.cos(a + hb) : (o.wind || 0) + (q.gust || 0), R ? 1 : 0, hd * Math.sin(a + hb)); }
     this.body.rotation.y = -a; this.body.position.set(ax, 0, 0);
   }
 }

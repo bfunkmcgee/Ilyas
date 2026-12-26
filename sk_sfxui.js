@@ -43,7 +43,7 @@ const SFX_FIGHT=['swing_light','swing_mid','swing_heavy','hit_cut','hit_blunt','
 const SFX_ROOMKIT=['glass_small','glass_large','glass_crunch','china','paper','plaster','door_swing','table_topple','table_break','prop_tumble','prop_break',
   'lamp_knock','lamp_fall','wood_clack'];
 const SFX_STAGE={
-  sundown:['amb_sundown_loop','bike_start','bike_loop_low','bike_loop_high','bike_rev_dirt'],
+  sundown:['amb_sundown_loop','bike_start','bike_loop_low','bike_loop_high','bike_rev_dirt','birds_up','thud_dirt'],
   field:['amb_field_loop','maize_push','thud_dirt','step_dirt','bike_start','bike_loop_low','bike_loop_high','bike_rev_dirt'],
   chase:['sizzle','swing_mid','amb_avenue_loop','bike_loop_low','bike_loop_high','bike_rival_loop','bike_rev','bike_crash','road_tumble'],
   highway:['amb_avenue_loop','bike_loop_low','bike_loop_high','bike_rival_loop','bike_rev','bike_crash','road_tumble','debris_rattle','thud_metal','swing_heavy',
@@ -220,7 +220,7 @@ V11UI.init.push(()=>{const sd=S.hooks.sound;S.hooks.sound=(k,v,c)=>{
 {const wf=windFrame;windFrame=function(){if(!(sfxReady('amb_sundown_loop')&&sfxCan()))return wf();if(WIND)WIND.g.gain.setTargetAtTime(0,WIND.a.currentTime,.3);};}
 // the bikes: his own on the low and high loops by its speed (the road's too, in the chase), the riders' on theirs
 function sfxBikes(on){const bikes=on&&S.soundOn?S.veh.filter(v=>v.kind==='bike'&&v.run>0&&v.x>-400&&v.x<W+400):[],K=hero(),mine=bikes.find(B=>K&&K.mount===B)||bikes.find(B=>S.story&&B===S.story.bike)||null;
-  if(mine){const road=S.arena&&S.arena.scroll?Math.max(Math.abs(S.scrollV||0),mine.spd||0)*.35:0,sp=clamp((Math.abs(mine.vx||0)+road)/360,0,1),rv=mine.rev||0,far=mine.x>W+60||mine.x<-160?.25:1,
+  if(mine){const road=mine.near!=null||S.arena&&S.arena.scroll?Math.max(Math.abs(S.scrollV||0),mine.spd||0)*.35:0,sp=clamp((Math.abs(mine.vx||0)+road)/360,0,1),rv=mine.rev||0,far=mine.near??(mine.x>W+60||mine.x<-160?.25:1),
       lv=mine.run*far,wake=clamp((S.t-SFX.startT-.45)/.6,0,1);
     sfxLoop('bikeLo','bike_loop_low',sfxLoopLv('bike_loop_low')*Math.cos(sp*Math.PI/2)*lv*wake,.8+.9*sp+.25*rv);
     sfxLoop('bikeHi','bike_loop_high',sfxLoopLv('bike_loop_high')*Math.sin(sp*Math.PI/2)*lv*wake,.78+.3*sp+.12*rv);}

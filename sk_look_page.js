@@ -351,9 +351,9 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
   {const lo=Math.min(...up.lit),hi=Math.max(...up.dead);
     expect('the tunnel\'s lamps throw their light up the wall into the vault, and a dead lamp none: over every lit lamp the wall at the spring is half again as bright as over any dead one',
       up.lit.length>20&&up.dead.length>2&&up.lit.every(v=>v!=null)&&up.dead.every(v=>v!=null)&&lo>hi*1.5,JSON.stringify({lit:up.lit.length,dead:up.dead.length,litMin:lo,deadMax:hi}));}
-  // the prologue opens at sundown: Begin plays it first (it is not a chapter of its own), him on his bike on the road above the farms,
-  // upright in the saddle; his three lines in order; the sand blowing past the bike only while he talks about the wire (drawn then, and
-  // never otherwise); the sun going down; then he rides off the right edge of the picture and the field begins with him on foot
+  // the prologue opens at sundown: Begin plays it first (it is not a chapter of its own), him riding in to the city (filmed in the round
+  // where the page can, sk_three_page.js; here as it is painted); his three lines in order; the sand blowing by only while he talks about
+  // the wire (drawn then, and never otherwise); the sun going down; he goes through and off the right edge, and the field begins with him on foot
   const SD=await ev(()=>{const out={first:STAGES[0].key,next:STAGES[0].next,chapter:!!STAGES[0].title,want:SUNDOWN.sand.dur};
     const wi=V11UI.world.indexOf(storySand);let strokes=0,strokesOff=0,on=0,t0=null,t1=null,at=null;
     V11UI.world[wi]=function(){const c=ctx,s0=c.stroke;let n=0;c.stroke=function(){n++;return s0.apply(this,arguments);};try{storySand();}finally{delete c.stroke;}if(S.story&&S.story.sand)strokes+=n;else strokesOff+=n;};
@@ -369,10 +369,10 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
       const K2=hero();out.after={key:S.story&&S.story.key,mount:!!K2.mount,lean:K2.rideLean===undefined,x:Math.round(K2.station),z:Math.round(K2.lane)};}
     finally{V11UI.world[wi]=storySand;storyQuit();}
     return out;});
-  expect('the prologue opens at sundown before the field: on his bike on the road above the farms, upright in the saddle, the scene its own (not a chapter)',
-    SD.first==='sundown'&&SD.next==='field'&&!SD.chapter&&SD.start.key==='sundown'&&SD.start.scene==='outskirts'&&SD.start.mounted&&SD.start.lean===.1&&SD.start.facing===1,JSON.stringify(SD.start));
-  expect('it opens on the sky under the prologue\'s title, gone before he speaks; he turns his head to the sun as he says the first line (his head alone, no glance tilting it back)',
-    SD.title.seen&&!SD.title.withLine&&SD.turn.min<-2&&SD.turn.atLines[0]<-2&&SD.turn.atLines[1]>-.05&&!SD.turn.look,JSON.stringify({title:SD.title,turn:SD.turn}));
+  expect('the prologue opens at sundown before the field: riding, over his bars on the road above the farms, the scene its own (not a chapter)',
+    SD.first==='sundown'&&SD.next==='field'&&!SD.chapter&&SD.start.key==='sundown'&&SD.start.scene==='outskirts'&&SD.start.mounted&&SD.start.lean===.48&&SD.start.facing===1,JSON.stringify(SD.start));
+  expect('it opens on the sky under the prologue\'s title, gone before he speaks; he looks back at the sun as he talks about the wire, and at the road for the other two lines (his head alone, no glance tilting it back)',
+    SD.title.seen&&!SD.title.withLine&&SD.turn.min<-2&&SD.turn.atLines[0]>-.05&&SD.turn.atLines[1]<-1.5&&SD.turn.atLines[2]>-.05&&!SD.turn.look,JSON.stringify({title:SD.title,turn:SD.turn}));
   expect('his three lines at sundown, in order',JSON.stringify(SD.lines)===JSON.stringify(['The sun takes its time out here.','On the wire it dropped like a stone, and the cold came up out of the ground.','Going to be a long night.']),SD.lines.join(' / '));
   expect('the sand blows past the bike only while he talks about the wire, for a moment, drawn then and never otherwise; the sun goes down',
     SD.sand.line===2&&Math.abs(SD.sand.dur-SD.want)<.06&&SD.sand.strokes>40&&SD.sand.strokesOff===0&&SD.y1>SD.y0+8,JSON.stringify({...SD.sand,y0:SD.y0,y1:SD.y1}));
