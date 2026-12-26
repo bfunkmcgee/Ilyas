@@ -52,11 +52,11 @@ V11UI.init.push(()=>{const snd=S.hooks.sound;
 // While a shot is up (UFILM, sk_story.js) and the page has its 3D (spike/three/reel.js), the page's own drawing runs inside an empty clip, as
 // it does under the fall's (sk_fallcutui.js), and the shot's picture is put down in its place, under the story's bars and words.
 const UnderFilm=(()=>{let CLIP=false;
-  const up=()=>!!UFILM.view&&!!S.cut&&['platform','line','deep'].includes(S.story&&S.story.key)&&typeof THREED!=='undefined'&&!!THREED.reel&&THREED.on&&!THREED.err&&!THREED.lost&&!S.classicLook;
+  const up=()=>!!UFILM.view&&!!S.cut&&['sundown','platform','line','deep'].includes(S.story&&S.story.key)&&typeof THREED!=='undefined'&&!!THREED.reel&&THREED.on&&!THREED.err&&!THREED.lost&&!S.classicLook;
   function unclip(){if(!CLIP)return;CLIP=false;ctx.restore();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
   V11UI.screen.unshift(()=>{const on=CLIP;unclip();if(!on||!up())return;THREED.reel.now=false;ctx.save();ctx.setTransform(1,0,0,1,0,0);
     try{const w=cv.width,h=cv.height,y0=Math.floor(h*.105*(typeof ST_LB==='number'?clamp(ST_LB,0,1):1)),at=THREED.reel(ctx,UFILM.view,{w,y0,vh:h-2*y0});ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-      if(at&&typeof EnvLook!=='undefined'&&EnvLook.finish)EnvLook.finish({glow:at.glow,streak:at.glow*.6,streakCol:'#8fe0d8',edges:0});}finally{ctx.restore();}});
+      if(at&&typeof EnvLook!=='undefined'&&EnvLook.finish)EnvLook.finish({glow:at.glow,streak:at.glow*.6,streakCol:at.col||'#8fe0d8',edges:0});}finally{ctx.restore();}});
   const r0=render;render=function(){if(!up())return r0();   // eslint-disable-line no-global-assign
     ctx.save();ctx.beginPath();ctx.rect(0,0,0,0);ctx.clip();CLIP=true;THREED.reel.now=true;try{r0();}finally{THREED.reel.now=false;unclip();}};
   return{up};})();

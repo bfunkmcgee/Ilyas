@@ -444,9 +444,9 @@ function engineStop(){const E=ENG;if(!E)return;ENG=null;for(const o of [E.o1,E.o
 function engineFrame(){const B=S.soundOn?S.veh.find(v=>v.kind==='bike'&&v.run>0&&v.x>-400&&v.x<W+400):null;
   // (no bike running, or the sound off: down to nothing, then stopped)
   if(!B){if(ENG){const t=ENG.a.currentTime;if(ENG.quiet==null){ENG.quiet=t;ENG.g.gain.setTargetAtTime(0,t,.12);}else if(t-ENG.quiet>ENG_HUSH)engineStop();}return;}
-  const E=engineVoice();if(!E)return;E.quiet=null;const sp=Math.min(1,Math.abs(B.vx)/360),rv=B.rev||0,hz=46+sp*90+rv*60,t=E.a.currentTime;
+  const E=engineVoice();if(!E)return;E.quiet=null;const sp=B.near!=null?.85:Math.min(1,Math.abs(B.vx)/360),rv=B.rev||0,hz=46+sp*90+rv*60,t=E.a.currentTime;
   E.o1.frequency.setTargetAtTime(hz,t,.08);E.o2.frequency.setTargetAtTime(hz*1.012,t,.08);E.f.frequency.setTargetAtTime(380+sp*1400+rv*900,t,.08);E.lfo.frequency.setTargetAtTime(hz*.42,t,.08);
-  const far=B.x>W+60||B.x<-160?.25:1;E.g.gain.setTargetAtTime(ENG_LVL*B.run*far,t,.1);}
+  const far=B.near??(B.x>W+60||B.x<-160?.25:1);E.g.gain.setTargetAtTime(ENG_LVL*B.run*far,t,.1);}
 // the train is a held voice too: a low rumble that opens up with its speed, and the wheels knocking over the rail joints, twice for
 // each pair of bogies (on the line it is the tunnel going past at the train's speed)
 let RAIL=null,RAIL_D=0,RAIL_T=0;

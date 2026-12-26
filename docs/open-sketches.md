@@ -4,6 +4,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 
 One line each: the date, the branch, what it is, what is still open.
 
+- 26 Dec, `claude/open-ride`: the prologue's opening as a filmed ride at sundown, in place of the bike standing on the rise (`spike/three/country.js` the land, `dusk.js` the shots, `DUSK` in sk_story.js the script). Open: his verdict; then the checks that knew the old scene (sk_look_page.js, sk_sound_page.js), the look check for sundown, `docs/how/story-scenes.md`.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
 - 11 Nov, `claude/fine-figures`: the finer figures (hands, boots, faces, plaited braids). Open: his verdict.
