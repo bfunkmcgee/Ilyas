@@ -262,7 +262,7 @@ function* deepCrash(st){const K=hero(),T=S.story.train,SL=stationLook(),M=SL&&SL
   trainCrash(T);S.camCut.xn=560;S.boreLight=0;
   yield* wait(.36);ufilm('land',1.4);
   // (and the crystal in her goes, as he comes down)
-  S.booms.push({x:T.x-34,y:T.gy-150,dep:T.dep-10,t0:S.t+.1,size:1.5,seed:7711,kind:'fuel'});S.hooks.sound('boom',1.2,{kind:'fuel',delay:.1});S.slowT=Math.max(S.slowT,1.1);
+  S.booms.push({x:T.x-34,y:T.gy-150,dep:T.dep-10,t0:S.t+.1,size:1.5,seed:7711,kind:'fuel',white:.3});S.hooks.sound('boom',1.2,{kind:'fuel',delay:.1});S.slowT=Math.max(S.slowT,1.1);
   yield* wait(.44);K.zMax=null;K.station=land.x+50;K.lane=land.z;dust(K.p[FTF].x,K.gr(K.p[FTF].x),1.4,K.dep);
   yield* until(()=>!K.action,2);
   // out of the smoke of what was his camp

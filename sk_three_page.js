@@ -6,6 +6,8 @@
 //      the one and leads the riders on the other; Ilyas goes under the lorry with room over him, leans over the bars through the bend, and
 //      nothing of the ride is left when the fight starts. And the helicopter goes with the man in white.
 //   2. Three fights from the same seeds, 3D and painted: the same, to the joint.
+//   2b. The fall (V130), the train and the checkpoint's machines (V131), in 3D and painted: every picture filmed is drawn, what happens is the same;
+//      he walks on his soles where he is filmed walking; the carrier and the police cars are solid.
 //   3. The row in the Options panel: off, everyone is painted; on, 3D again; kept for the next visit.
 //   4. The graphics card taken away and given back: painted meanwhile, then 3D. No WebGL at all: painted, the page goes on.
 // The pictures come from Chromium's software WebGL, so nothing here is timed.
@@ -87,6 +89,38 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
     const A=await run(true),B=await run(false),pit=A.asked.slice(A.asked.indexOf('mouth')).join(' ');
     expect('the fall in the round: every picture the cut asks for is drawn, each blow in the Pit from beside it, at it and after it, to the arm on the spike at the last',A.ended==='fall'&&!A.missed.length&&!A.err&&!A.pe.length&&A.asked.slice(0,3).join(' ')==='lip hand eye'&&pit==='mouth beam beamHit beamOff boards glass tail pipe spout sign signOff slab reach caught face over under land hay up last',J([A.asked.join(' '),A.missed,A.err,A.pe]));
     expect('and it is only filmed: painted, and with the blows not slowed, he strikes the same things with the same limbs at the same steps, and lies where he lay',A.blows.length>12&&A.blows.join('|')===B.blows.join('|')&&A.at===B.at&&!B.err&&!B.pe.length,A.blows.join('|')===B.blows.join('|')?A.blows.length+' blows':J([A.blows.slice(0,4),B.blows.slice(0,4),A.t,B.t]));});
+
+  // (the train filmed in the round, spike/three/reel.js, and how he walks in it, walk.js: from the platform to the lobby on auto, in 3D and painted.
+  // The numbers are his soles' in the shot down the flatcar's deck: over the deck, and how far a foot that lies flat moves from one picture to the next)
+  await part('the train',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
+      await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
+      await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
+      await p.evaluate(()=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='';Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;
+        const T=window.THREED,R=render,o=window.__o={asked:[],drawn:{},marks:[],low:9,high:-9,slide:0,feet:0};if(T)T.reel.st.auto=false;let was=[null,null];
+        const soles=()=>{const G=T.reel.st.at,h=G&&G.R.him;if(!h)return;let least=9;h.f.shoe.forEach((m,i)=>{m.updateWorldMatrix(true,false);const P=m.geometry.attributes.position,v=m.position.clone();let lo=1e9,toe=-1e9,heel=1e9,ty=0,hy=0;for(let k=0;k<P.count;k++){v.fromBufferAttribute(P,k).applyMatrix4(m.matrixWorld);lo=Math.min(lo,v.y);if(v.x>toe){toe=v.x;ty=v.y;}if(v.x<heel){heel=v.x;hy=v.y;}}
+          o.low=Math.min(o.low,lo);least=Math.min(least,lo);const flat=hy<1.15&&ty<1.3?heel:null;if(flat!=null&&was[i]!=null){o.slide=Math.max(o.slide,Math.abs(flat-was[i]));o.feet++;}was[i]=flat;});o.high=Math.max(o.high,least);};
+        S.storyAuto=true;S.auto=true;storyBegin('platform',{auto:true});
+        window.run=k=>{try{while(k-->0&&n<16000&&S.story&&S.story.key!=='lobby'&&!S.story.ended){n++;now+=1000/60;const v=UFILM.view&&UFILM.view.name,cut=v!==last;last=v;if(v&&cut)o.asked.push(v);const deck=T&&v==='deck';if(!deck)was=[null,null];
+            render=T&&cut&&v||deck&&n%2===0||n%300===0?()=>{R();if(T&&v&&T.reel.st.shot===v)o.drawn[v]=1;if(deck&&UFILM.view&&UFILM.view.name==='deck')soles();}:()=>{};const f=window.__raf;window.__raf=null;f(now);
+            const w=S.story.key+'/'+S.story.step;if(w!==at){at=w;o.marks.push(w+' '+S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+f.hp+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|'));}}}finally{render=R;}return n<16000&&S.story&&S.story.key!=='lobby'&&!S.story.ended;};});
+      while(await p.evaluate(()=>run(600)));const out=await p.evaluate(three=>Object.assign(__o,{end:S.story.key,err:three?THREED.err:null}),three);await p.context().close();return Object.assign(out,{pe});};
+    const A=await run(true),B=await run(false),missed=A.asked.filter(k=>!A.drawn[k]),k=A.marks.findIndex((m,i)=>m!==B.marks[i]);
+    expect('the train in the round: every picture its three places ask for is drawn, from the lift\'s doors to the lift going up',A.end==='lobby'&&A.asked.length>30&&!missed.length&&!A.err&&!A.pe.length&&A.asked.slice(0,4).join(' ')==='doors blast reveal deck'&&A.asked.slice(-2).join(' ')==='rise up',J([A.asked.join(' '),missed,A.err,A.pe]));
+    expect('and it is only filmed: painted, everyone is where he was to a hundredth of a unit as each part of each place begins',k<0&&A.marks.length===B.marks.length&&A.marks.length>6&&!B.pe.length,k<0?A.marks.length+' of them':J([A.marks[k].slice(0,120),(B.marks[k]||'').slice(0,120)]));
+    expect('he walks down the flatcar on his soles: never a unit into the deck nor both feet off it, and a foot that lies flat stays where it is',A.feet>20&&A.low>-1&&A.high<.8&&A.slide<.3,J({low:+A.low.toFixed(2),high:+A.high.toFixed(2),slide:+A.slide.toFixed(2),feet:A.feet}));});
+
+  // (the checkpoint's machines, spike/three/checkpoint.js: the carrier where the game has it, and the police cars in the page's still layer)
+  await part('the checkpoint',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
+      await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
+      await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
+      const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,painted=0,manned=0,flown=0,cars=0;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;const T=window.THREED,R=render,al=ApcLook.draw,C=EnvLook.S.roadblock.cars,cp=C.paint,cl=C.live,marks=[],took={};
+        ApcLook.draw=function(){painted++;return al.apply(this,arguments);};if(cp)C.paint=function(){const r=cp.apply(this,arguments);if(r)cars++;return r;};S.storyAuto=true;S.auto=true;storyBegin('roadblock',{auto:true});const n0=()=>T?T.carrier.n:0;let n1=0,n2=0;
+        try{for(let i=1;i<=1500;i++){now+=1000/60;const want=i%(i>130&&i<=270||i>420&&i<=700?10:three?30:60)===0;render=want?R:()=>{};const f=window.__raf;window.__raf=null;f(now);const A=(S.veh||[]).find(v=>v.kind==='apc');if(T&&want&&A){const h=THREED.figOf&&S.story.gunner&&THREED.figOf(S.story.gunner);if(!A.wreck&&h)manned++;}if(i===130)n1=n0();if(i===270)took.still=n0()-n1;if(i===420)n2=n0();if(i===1500)took.wreck=n0()-n2;if(i%250===0)marks.push(S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+f.hp+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|'));}}
+        finally{render=R;ApcLook.draw=al;if(cp)C.paint=cp;}return{painted,manned,cars,took,marks,key:EnvLook.S.roadblock.key(),err:T?T.err:null};},three);await p.context().close();return Object.assign(out,{pe});};
+    const A=await run(true),B=await run(false),k=A.marks.findIndex((m,i)=>m!==B.marks[i]);
+    expect('the checkpoint\'s carrier and its police cars are solid: neither is painted, its gunner is drawn in his hatch, and without the 3D the painted ones stand there',!A.painted&&A.cars>0&&A.manned>5&&A.key==='3'&&B.painted>30&&!B.cars&&B.key===''&&!A.err&&!A.pe.length&&!B.pe.length,J([A.painted,A.cars,A.manned,B.painted,A.err,A.pe,B.pe]));
+    expect('the carrier\'s picture is kept while it stands: taken again a few times at most in two seconds of the ride and in the fight beside its wreck',A.took.still<=4&&A.took.wreck<=24,J(A.took));
+    expect('and the blast and the fight after it go the same way painted, to a hundredth of a unit at every joint',k<0&&A.marks.length===6,k<0?'':J([A.marks[k].slice(0,120),B.marks[k].slice(0,120)]));});
 
   await part('the switch',async()=>{const{p,c,pe}=await open();
     const set=on=>p.evaluate(on=>{flowPanel(true);step(2,1);const r=FLOW.panel.querySelector('input[data-lk="three"]');if(!r)return'no row';if(r.checked!==on)r.click();flowPanel(false);const n0=THREED.n;S.paused=false;step(6,1);return THREED.n-n0;},on);

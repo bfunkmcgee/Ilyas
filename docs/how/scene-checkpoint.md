@@ -1,5 +1,21 @@
 # The Checkpoint
 
+**The carrier and the police cars are solid (since V131; spike/three/carrier.js, cruiser.js, checkpoint.js).** Asked for on 25 December 2026.
+Without WebGL, with the classic look or with the 3D figures off the painted ones (below) stand there.
+- **The carrier** is flat plate (plates.js) to the painter's own measures (`ApcLook.DIM`), so the hatch, the gun's pivot, its box and its
+  nose are where the game reads them: do not move one without the other. What is on the plates is a picture laid on them (`picture`); the
+  wreck wears a second one with the holes cut through it, and what is inside it shows. The blast heaves its near side up (`stand`, from
+  the game's `jolt`, `tilt` and `lv`). Both states are made as the scene opens.
+- **Its picture is kept** while nothing about it changes (`strips` into a canvas of its own; `hold` keeps the light and the zoom from
+  flickering between two steps): a frame of it costs one drawImage but in the half second of the blast. The wreck's gun is kept the same way.
+- **The gunner** is drawn by the carrier, after its hull and before its gun and shield, cut off at the near rim of the hatch: `FXL.put` (the
+  effects on: he is a sprite by then) and `drawFighterItem` (off) hand him over.
+- **The cars** are painted once into the page's still layer by `CARS.paint` (env_roadblock.js calls it in place of `cruiser`; the layer's key
+  says which it holds) and lit live by `CARS.live`. `PARK` (checkpoint.js) is where each stands and how it is turned: 214 where the
+  painted one was, a little to the left, and 187 nose on behind the barrier, added in V131. A car can stand at any angle, its front
+  wheels turned; its glass is a second pass that asks the picture's depths what is in front of it.
+- **Their check** is in `threepage`: neither is painted, the gunner is drawn, the picture is kept, the fight goes the same way.
+
 - The checkpoint's carrier is a wall (since V85, asked for: an officer could step along its flank and behind it): along its length
   (from 50 short of its nose) nobody stands deeper than `APC_NEAR` (24) short of its depth (`apcLaneMax`): `laneOK` refuses such a
   lane, `clampSt` keeps a man at such a depth short of it, and a step moves anyone the blast threw there back out.

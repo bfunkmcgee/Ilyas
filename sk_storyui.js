@@ -183,7 +183,7 @@ function drawStoryScreen(){
       ctx.save();ctx.shadowBlur=0;ctx.shadowColor='rgba(0,0,0,0)';ctx.fillStyle=g;ctx.fillRect(0,y0,w,y1-y0);ctx.restore();}
     lines.forEach((l,i)=>ctx.fillText(l,w/2,h*.78+(i-(lines.length-1)/2)*34*s));ctx.restore();}
   // a blast whites out the picture for a moment (softly, with reduced motion)
-  if(!(typeof UnderFilm!=='undefined'&&UnderFilm.up()))for(const b of S.booms){const u=S.t-b.t0;if(u>=0&&u<.35){ctx.fillStyle=`rgba(255,236,200,${((reduceMotion?.18:.55)*(1-u/.35)*Math.min(1,b.size)).toFixed(3)})`;ctx.fillRect(0,0,w,h);}}
+  if(!(typeof UnderFilm!=='undefined'&&UnderFilm.up()))for(const b of S.booms){const u=S.t-b.t0;if(u>=0&&u<.35){ctx.fillStyle=`rgba(255,236,200,${((reduceMotion?.18:.55)*(1-u/.35)*Math.min(1,b.size)*(b.white==null?1:b.white)).toFixed(3)})`;ctx.fillRect(0,0,w,h);}}
   // the dialogue box and skip button follow the sim's state
   const sy=S.say,el=ST_UI.say;
   if(el){if(sy){el.hidden=false;$('stWho').textContent=sy.who;$('stWho').style.color=sy.col||storyCol(sy.who);$('stLine').textContent=sy.text.slice(0,storyShown(sy));el.classList.toggle('done',storyShown(sy)>=sy.text.length);}else el.hidden=true;}
