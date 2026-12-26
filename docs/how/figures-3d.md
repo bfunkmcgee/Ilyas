@@ -35,6 +35,8 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **The train** (reel.js and what it films, V131) is filmed as the fall is, in three places (scene-under-the-city.md). Whoever is filmed
   walking is walked again for the camera (walk.js): the game's own walk is made to be seen from the side.
 - **The carrier and the police cars** (carrier.js, cruiser.js, checkpoint.js, V131): scene-checkpoint.md.
+- **The opening** (dusk.js, country.js, V132) is filmed as the train is, out of doors: scene-opening.md. A rider in it is posed with where he
+  looks and how his wheels go round given him (`T3.face`, `T3.run`).
 - **When it cannot be had** the painting is drawn in its place, a man at a time: no WebGL, a failure in the drawing (`THREED.err`, for the
   visit), the graphics card taken from a page put away (`THREED.lost`, until it is given back). The row "3D figures" in Options turns it off
   and is kept (`sk_look2`, `three`); `?three=0` does for a tool.

@@ -1,5 +1,6 @@
 // ===== ENV OUTSKIRTS =====
-// The road outside the Sprawl at sundown, where the prologue opens. A dirt road runs along the top of a rise, dry grass and stones on
+// The road outside the Sprawl at sundown, where the prologue opens (as it is painted: under the filmed ride, spike/three/dusk.js, and seen
+// where there is no 3D). A dirt road runs along the top of a rise, dry grass and stones on
 // its verges and an old fence along the far side, and beyond the fence the land falls away to farms in the valley. Past them the Sprawl
 // stands on the horizon on the right, its towers catching the last light on their western faces and their windows coming on, the
 // Hallowell tower over all of them. On the left the sun is going down behind low hills, a windbreak of poplars on the brow: gold low

@@ -460,25 +460,22 @@ function storyCatchOver(fn){if(!S.story||S.story.step!=='fight'){fn();return;}
 {const ef=endFight;endFight=function(won){storyCatchOver(()=>ef(won));};}
 
 // ===== THE OPENING: SUNDOWN =====
-// Before the field, the road outside the Sprawl at sundown. The picture opens on the sky, the prologue's title over it (S.story.title),
-// and comes down to him: he sits his bike on the
-// shoulder of a dirt road along the top of a rise, the farms below and the city on the horizon, the sun going down behind him. The
-// picture closes in slowly while he talks. He turns his head to the sun and says a little about where he learned to ride. As he says it
-// a few grains of sand blow past the bike (S.story.sand: the page draws them), a fine gold run of it along the road that is gone as
-// soon as it comes. There is no sand on that road: it is the desert in his head, the border wire he rode for the Rangers before the
-// family had him (the fall says so, at the end of the night). It is meant to be missed the first time through. Then he starts the bike
-// and is off down the road and over the brow; the picture lets him go and turns to the city, where far off his tail light crosses the
-// valley toward it (S.story.far: the page draws it) as the last of the sun goes. The field is where the road takes him.
+// Before the field, the road to the Sprawl at sundown: Ilyas riding in from the country, a trail of dust behind him. It is filmed in the round
+// (UFILM, below; the shots are spike/three/dusk.js's, and the list of them here is DUSK), and spoken over: the sun, and where he learned to
+// ride. As he says that a few grains of sand blow past (S.story.sand: the page draws them), a fine gold run of it that is gone as soon as it
+// comes. There is no sand on that road: it is the desert in his head, the border wire he rode for the Rangers before the family had him (the
+// fall says so, at the end of the night). It is meant to be missed the first time through. The field is where the road takes him.
+// Under the film, and seen where there is no 3D, is the painted road: the sky and the prologue's title over it (S.story.title), him going
+// through, the sun going down while he speaks, and the city, where far off his tail light crosses the valley toward it (S.story.far).
 const SUNDOWN={bike:{x:300,dep:112},pace:900,sand:{at:.8,dur:1.15},far:{dur:3.4},title:{kick:'PROLOGUE',text:'The Long Night',dur:3.8},
   // the road's middle in plane depth: along the rise, bending away over the brow on the right (its painter draws the same road)
   road:x=>114+Math.max(0,x-700)*.13+Math.sin(x*.011)*2.5,
   // the shots: where the camera looks (xn, wn: on a narrow screen) and the band of the picture it keeps between the bars (bandN: on a
   // narrow screen held upright, which has height to spare). sky: the opening, the sky over the sun; road: down to him on the road;
-  // close: in on him and the sun while he talks; ride: wider as he goes; city: the city on the horizon at the end
+  // close: in on the sun while he talks; city: the city on the horizon at the end
   shots:{sky:{x:400,xn:245,w:760,wn:380,band:{top:-40,foot:200},bandN:{top:-300,foot:300}},
     road:{x:400,xn:245,w:760,wn:380,band:{top:170,foot:430},bandN:{top:-60,foot:545}},
     close:{x:330,xn:262,w:560,wn:320,band:{top:200,foot:420},bandN:{top:-20,foot:520}},
-    ride:{x:520,xn:470,w:760,wn:380,band:{top:170,foot:430},bandN:{top:-60,foot:545}},
     city:{x:760,xn:740,w:640,wn:340,band:{top:190,foot:385},bandN:{top:-40,foot:470}}}};
 function sundownCam(c,k){camTo(c.x,c.w,k);Object.assign(S.camCut,{xn:c.xn,wn:c.wn,band:{...c.band},bandN:{...c.bandN}});}
 // the picture tilting from one shot's band to another's over dur seconds (the camera follows the band as it moves)

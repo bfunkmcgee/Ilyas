@@ -109,6 +109,27 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
     expect('and it is only filmed: painted, everyone is where he was to a hundredth of a unit as each part of each place begins',k<0&&A.marks.length===B.marks.length&&A.marks.length>6&&!B.pe.length,k<0?A.marks.length+' of them':J([A.marks[k].slice(0,120),(B.marks[k]||'').slice(0,120)]));
     expect('he walks down the flatcar on his soles: never a unit into the deck nor both feet off it, and a foot that lies flat stays where it is',A.feet>20&&A.low>-1&&A.high<.8&&A.slide<.3,J({low:+A.low.toFixed(2),high:+A.high.toFixed(2),slide:+A.slide.toFixed(2),feet:A.feet}));});
 
+  // (the opening, filmed as a ride: spike/three/dusk.js. The wheels' numbers are how far round the front one goes from one picture to the next at sixty
+  // a second, forward: the eye can follow it, and slower while time is held over the crest)
+  await part('the opening',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
+      await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
+      await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
+      const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='',was=null;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;
+        const T=window.THREED,R=render,o={asked:[],drawn:{},marks:[],said:{},turn:{side:[],crest:[]},high:0,skips:{}},W=()=>T.reel.dusk.at.R.him,frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;f(now);};if(T)T.reel.dusk.auto=false;
+        const go=()=>{storyMenu(false);S.storyAuto=true;S.auto=true;storyBegin('sundown',{auto:true});};
+        try{go();while(n<6000&&S.story&&!(S.story.key==='field'&&S.story.step==='fight')){n++;const v=UFILM.view&&UFILM.view.name,cut=v!==last,u=v?S.t-UFILM.view.t0:0,near=T&&(v==='side'&&u>1&&u<1.08||v==='crest'&&u>1&&u<1.08);last=v;if(v&&cut)o.asked.push(v);if(!near)was=null;const word=S.story.key==='sundown'&&S.say&&!o.said[S.say.text]&&S.t-S.say.t0>1.9;
+            frame(T&&cut&&v||near||word||n%400===0);if(T&&v&&T.reel.dusk.shot===v)o.drawn[v]=1;if(word){const e=document.getElementById('stSay'),r=e.getBoundingClientRect();o.said[S.say.text]=!e.hidden&&r.height>20&&r.bottom<=innerHeight+1&&document.getElementById('stLine').textContent.length>8;}
+            if(near){const m=W().f.bike.wf.matrix.elements,q=Math.atan2(m[1],m[0]);if(was!=null)o.turn[v].push(+Math.atan2(Math.sin(was-q),Math.cos(was-q)).toFixed(3));was=q;if(v==='crest')o.high=Math.max(o.high,W().s.p.y-T.reel.dusk.road(W().s.p.x));}
+            const w=S.story.key+'/'+S.story.step;if(w!==at){at=w;o.marks.push(w+' '+S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+f.hp+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|'));}}
+          if(three)for(const k of ['sun','face','city']){go();let i=0;while(i++<4000&&!(UFILM.view&&UFILM.view.name===k&&S.t-UFILM.view.t0>1.7))frame(0);S.cut.skipNow=true;for(let j=0;j<6;j++)frame(j===5);const K=hero();o.skips[k]=S.story.key==='field'&&!K.mount&&K.rideLean===undefined&&!K.rideArm&&K.headTurn===undefined&&!UFILM.view&&!S.story.sand&&!S.say;}}
+        finally{render=R;}return Object.assign(o,{err:T?T.err:null});},three);await p.context().close();return Object.assign(out,{pe});};
+    const A=await run(true),B=await run(false),missed=A.asked.filter(k=>!A.drawn[k]),k=A.marks.findIndex((m,i)=>m!==B.marks[i]),t=A.turn,ok=(L,a,z)=>L.length>1&&L.every(v=>v>a&&v<z);
+    expect('the opening in the round: every shot of the ride is drawn, from the sun to the city',A.asked.join(' ')==='sun by side wheel air face crest city'&&!missed.length&&!A.err&&!A.pe.length,J([A.asked.join(' '),missed,A.err,A.pe]));
+    expect('his wheels turn as he rides, forward and slow enough to be seen to, and slower over the crest, both off the ground',ok(t.side,.12,.40)&&ok(t.crest,.02,.12)&&A.high>30,J([t,+A.high.toFixed(0)]));
+    expect('his three lines are on the screen as he says them',Object.keys(A.said).length===3&&Object.values(A.said).every(Boolean),J(A.said));
+    expect('skipped from the sun, from his face or from the city, the field begins with him on foot and nothing of the ride left on him',Object.values(A.skips).length===3&&Object.values(A.skips).every(Boolean),J(A.skips));
+    expect('and it is only filmed: painted, everyone is where he was to a hundredth of a unit as the first fight begins',k<0&&A.marks.length===B.marks.length&&A.marks.length>=3&&!B.pe.length,k<0?A.marks.length+' of them':J([A.marks[k].slice(0,120),(B.marks[k]||'').slice(0,120)]));});
+
   // (the checkpoint's machines, spike/three/checkpoint.js: the carrier where the game has it, and the police cars in the page's still layer)
   await part('the checkpoint',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
       await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});

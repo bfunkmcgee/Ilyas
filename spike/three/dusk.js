@@ -10,7 +10,7 @@ import { Country, at, roadZ, roadY, landY, CREST, POLE } from './country.js';
 import * as FX from './smoke.js';
 /* global S, hero, reduceMotion, drawFighter, acc, DT */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = i => { const h = Math.sin(i * 127.1 + 3.7) * 43758.5453; return h - Math.floor(h); }, mixA = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), PACE = 1900, G = 686, TURN = .17;   // (TURN: his wheels go round 12 times a second, and a picture cannot show that: at this much of it the eye follows them)
-export const film = { shot: null, n: 0, ms: 0, fine: 1, auto: true, slow: 0, was: 0, cam: null, at: null, land: () => land };
+export const film = { shot: null, n: 0, ms: 0, fine: 1, auto: true, slow: 0, was: 0, cam: null, at: null, road: x => roadY(x) };
 let land = null; const country = () => land || (land = new Country(inkOf()));
 export function warm() { return country().warm(); }
 export function release() { if (land) { land.free(); land = null; } }

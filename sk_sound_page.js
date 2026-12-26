@@ -47,15 +47,16 @@ expect('the page\'s audio runs',st==='running',st);
 {const f=await p.evaluate(()=>{step(4);const n=SFX.voices.length;S.hooks.sound('swoosh',1.5,{A:hero()});return{can:sfxCan(),bufs:Object.keys(SFX.bufs).length,voices:SFX.voices.length-n};});
   expect('a page opened as a file has no recordings and plays the synthesized sounds',!f.can&&!f.bufs&&!f.voices,JSON.stringify(f));}
 
-// the opening: the engine once he starts the bike, and nothing of it once the opening is over
-const o=await p.evaluate(()=>{storyGo('sundown');S.storyAuto=true;S.auto=true;step(2);const n=runUntil(()=>S.story.bike&&S.story.bike.run>0,8000);return{n,run:S.story.bike?S.story.bike.run:0};});
+// the opening: the engine as he rides (heard as he goes by the lens), and nothing of it once the opening is over
+const o=await p.evaluate(()=>{storyGo('sundown');S.storyAuto=true;S.auto=true;step(2);const n=runUntil(()=>UFILM.view&&UFILM.view.name==='by',8000);step(4);return{n,run:S.story.bike?S.story.bike.run:0};});
 await wait(500);const ride=await level();
 const o2=await p.evaluate(()=>{const n=runUntil(()=>S.story.key!=='sundown',30000);return{n,key:S.story.key,run:S.veh.filter(v=>v.kind==='bike'&&v.run>0).length};});
-await wait(1500);const after=await level();
+// (the birds off the wires are heard for 1.7 s from their call, and the ride goes by here in less: they are let finish)
+await wait(2600);const after=await level();
 await p.evaluate(()=>step(2));await wait(200);await p.evaluate(()=>step(2));
 const voice=await p.evaluate(()=>typeof ENG!=='undefined'&&ENG?'on':'stopped');
-expect('the opening: the engine is heard once he starts the bike',o.run>0&&ride>HEARD,JSON.stringify({level:ride,frames:o.n}));
-expect('the opening over, the engine is silent a second and a half later, and its voice is stopped',o2.key!=='sundown'&&o2.run===0&&after<QUIET&&voice==='stopped',
+expect('the opening: the engine is heard as he rides',o.run>0&&ride>HEARD,JSON.stringify({level:ride,frames:o.n}));
+expect('the opening over, the engine is silent, and its voice is stopped',o2.key!=='sundown'&&o2.run===0&&after<QUIET&&voice==='stopped',
   JSON.stringify({level:after,voice,key:o2.key}));
 
 // the checkpoint: his bike into the APC
