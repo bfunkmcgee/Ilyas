@@ -512,7 +512,7 @@ STAGES.push({key:'sundown',num:'',title:'',sub:'',arena:'outskirts',next:'field'
     yield* shot(1,until(()=>{B.vx=760;B.dep=SUNDOWN.road(B.x);B.dust=Math.max(B.dust,.8);return B.x>W+300;},2.05));
     B.vx=0;B.rev=0;bikePlace(B,W+380,SUNDOWN.road(W+380));sundownCam(SH.close,.28);
     // beside him
-    yield* shot(2,(function*(){yield* wait(.9);yield* speak(HERO_NAME,'The sun takes its time out here.',{dur:2.6});})(),(function*(){yield* wait(1.3);S.hooks.sound('birds_up',.5);})());
+    yield* shot(2,(function*(){yield* wait(.9);yield* speak(HERO_NAME,'The sun takes its time out here.',{dur:2.6});})(),(function*(){yield* wait(1.3);S.hooks.sound('birds',.6);})());
     B.rev=.5;S.hooks.sound('rev',.7);yield* shot(3);B.rev=0;
     yield* shot(4);
     // he looks back at the sun, and says where he learned to ride; as he says it, the sand
