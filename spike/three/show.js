@@ -2,7 +2,7 @@
 // there and back, a slow turn on the spot, his guard and a cut; and the Kitchen's own fight, played with either. Not part of the game.
 import { cl, ease, TAU } from './shape.js';
 /* global readyAction, rollUpAction, S, STAGES, stageIx, hero, KaelLook, V11, V11UI, V11FX, wait, goTo, camTo, letter, standEasy, stowBlade, easyBody, easyArm, storyGo, pickTechnique, resolveForced, planAttack, prjX, prjY, cam, camTop, cv, camNarrow */
-const T3 = window.THREED, VW = { view: 'both', scene: null, who: 'Ilyas', fight: 'kitchen' }, GAP = 128, Z = 112, X0 = 284, X1 = 366;
+const T3 = window.THREED, VW = { view: 'both', scene: null, who: 'Ilyas', fight: 'platform' }, GAP = 128, Z = 112, X0 = 284, X1 = 366;
 let HC = null, twin = null, prox = null, act = null;   // the pose the 3D one was last drawn in, and the man who shows it painted
 const spin = { on: false, t0: 0, dur: 1 };
 const spinAt = () => { if (!spin.on) return 0; const u = cl((S.t - spin.t0) / spin.dur, 0, 1); return TAU * (u - Math.sin(TAU * u) * .07); };
@@ -16,7 +16,7 @@ const CAST = { Orrin: el3('Orrin', 'sword', 7201), Hesk: el3('Hesk', 'sword', 72
   Ixet: el3('Ixet', 'glaive', 8501, { beast: 'lizard', temper: 'brute' }) };
 const WHO = ['Ilyas', ...Object.keys(CAST)];
 // the story's fights, played with the 3D figures
-const FIGHTS = { sundown: 'The road at sundown', field: 'The Field', chase: 'The Avenue', highway: 'The Tower Road', roadblock: 'The Checkpoint', line: 'The Line', deep: 'The Deep Station', kitchen: 'The Kitchen', dining: 'The Dining Room', vargo: 'Lamplight Street', lobby: 'The Lobby', office: 'The Office', roof: 'The Roof and the fall', fall: 'The Fall' };
+const FIGHTS = { sundown: 'The road at sundown', field: 'The Field', chase: 'The Avenue', highway: 'The Tower Road', roadblock: 'The Checkpoint', platform: 'The Platform', line: 'The Line', deep: 'The Deep Station', kitchen: 'The Kitchen', dining: 'The Dining Room', vargo: 'Lamplight Street', lobby: 'The Lobby', office: 'The Office', roof: 'The Roof and the fall', fall: 'The Fall' };
 // (the one shown is S.F's first man for Ilyas; for Orrin it is an enemy, and Ilyas waits out of sight)
 STAGES.push({ key: 'three', num: '', title: '', sub: '', arena: 'restaurant', room: 'kitchen', table: true, next: null, cardDur: 0, spawn: [[X0, Z], [X0 - GAP, Z, 1], [900, 40, 1], [900, 60, 1]],
   get foes() { const w = VW.who; return [CAST[w] || CAST.Orrin, w === 'Hesk' ? CAST.Orrin : CAST.Hesk, w === 'Odile' ? CAST.Orrin : CAST.Odile]; },

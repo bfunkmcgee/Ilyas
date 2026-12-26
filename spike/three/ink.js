@@ -11,7 +11,7 @@ in vec3 position,normal,color;in vec2 uv,idem;uniform mat4 modelViewMatrix,proje
 out vec3 vN,vC,vW;out vec2 vU;flat out vec2 vI;out float vZ;
 void main(){vN=normalMatrix*normal;vC=color;vU=uv;vI=idem;vec4 p=modelViewMatrix*vec4(position,1.);vZ=p.z;vW=vec3(p.x,p.y+.16*p.z,p.z);gl_Position=projectionMatrix*p;}`;
 const FS = `precision highp float;precision highp int;
-in vec3 vN,vC,vW;in vec2 vU;flat in vec2 vI;in float vZ;uniform sampler2D map;uniform float useMap,backId,zAt,bare,wet,seed;uniform vec2 cut;uniform vec3 backCol,bareCol,bl0,bl1,under,dull;uniform vec4 card;uniform sampler2D dmg;uniform float useDmg,thru,skin,ink,drain,eyeDr,soot,tintK,zR,nCut,tone;uniform vec3 tint,g0,g1,g2;uniform mat4 cuts[${CUTS}];
+in vec3 vN,vC,vW;in vec2 vU;flat in vec2 vI;in float vZ;uniform sampler2D map;uniform float useMap,backId,zAt,bare,wet,seed;uniform vec2 cut;uniform vec3 backCol,bareCol,bl0,bl1,under,dull;uniform vec4 card;uniform sampler2D dmg;uniform float useDmg,thru,skin,ink,drain,eyeDr,soot,tintK,zR,nCut,tone,zMe;uniform vec3 tint,g0,g1,g2,wash;uniform vec4 haze;uniform mat4 cuts[${CUTS}];
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
 void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y;
  if(card.x>0.){vec4 t=texture(map,vU*card.xz+card.yw);if(t.a<.5)discard;c=t.rgb;}   // (a weapon wearing its own picture)
@@ -43,13 +43,17 @@ void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y;
   float w=1.6*sqrt(max(0.,1.-al*al/(h*h)))*(1.+.22*sin(al*2.7+s)+.14*sin(al*6.1+s*2.));
   if(w>.1&&abs(ac)<w){c=abs(ac)<w*.46?g2:g0;em=0.;}else if(w>.1&&abs(ac)<w+.5)c*=.45;}
  if(!gl_FrontFacing){n=-n;if(backId>.5){id=backId;c=backCol;}}
+ // among others in one picture (reel.js): the far side of him is found here, from his own middle (zMe), not from the picture's; the light where he
+ // stands (wash), and the air between him and the lens (haze: its colour, how thick)
+ if(zMe<0.&&em<.5){float fr=smoothstep(-2.2,-10.5,vZ-zMe),lm=dot(c,vec3(.3,.6,.1));if(!(id>23.5&&id<63.5)&&!(id>13.5&&id<16.5||id==19.||sk>.5)&&id!=3.&&!(c.r>.5&&c.r>c.b*1.5))c=mix(c,vec3(.170,.128,.262),fr*(id>63.5?.0:id>20.5&&id<23.5?.26:lm>.35?.40:.62));}
+ if(em<.5)c*=wash;if(haze.w>0.)c=mix(haze.rgb,c,exp(vZ*haze.w));
  o0=vec4(em>.5?c:c*tone,em>.5?.55:sk>.5?.82:1.);o1=vec4(n.xy*.5+.5,id/127.,clamp((vZ-zAt)/zR+.5,0.,1.));}`;
 const NOCUT = new Float32Array(16 * CUTS);
 // the blood's colours, everyone's: dark, middling, and the open cut's
 export const G0 = new THREE.Vector3(.2, .02, .05), G1 = new THREE.Vector3(.45, .05, .11), G2 = new THREE.Vector3(.8, .1, .2);
-export function mat(o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { map: { value: o.map || null }, useMap: { value: o.map ? 1 : 0 }, backId: { value: o.back || 0 }, backCol: { value: new THREE.Vector3(...(o.backCol || [0, 0, 0])) }, zAt: { value: 0 }, tone: { value: 1 }, bare: { value: o.bare || 0 }, wet: { value: 0 }, seed: { value: 0 }, cut: { value: new THREE.Vector2(9, 9) }, bl0: { value: new THREE.Vector3(.36, .035, .086) }, bl1: { value: new THREE.Vector3(.65, .075, .17) }, bareCol: { value: new THREE.Vector3(...(o.bareCol || [0, 0, 0])) }, card: { value: new THREE.Vector4(0, 0, 0, 0) }, dmg: { value: o.dmg || null }, useDmg: { value: 0 }, thru: { value: o.thru || 0 }, under: { value: new THREE.Vector3(...(o.under || [.012, .010, .016])) }, skin: { value: 0 }, ink: { value: 0 }, drain: { value: 0 }, eyeDr: { value: 0 }, soot: { value: 0 }, tintK: { value: 0 }, zR: { value: 150 }, nCut: { value: 0 }, cuts: { value: NOCUT }, g0: { value: G0 }, g1: { value: G1 }, g2: { value: G2 }, tint: { value: new THREE.Vector3(1, 1, 1) }, dull: { value: new THREE.Vector3(.373, .298, .337) } } }); }
+export function mat(o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { map: { value: o.map || null }, useMap: { value: o.map ? 1 : 0 }, backId: { value: o.back || 0 }, backCol: { value: new THREE.Vector3(...(o.backCol || [0, 0, 0])) }, zAt: { value: 0 }, tone: { value: 1 }, zMe: { value: 0 }, wash: { value: new THREE.Vector3(1, 1, 1) }, haze: { value: new THREE.Vector4(0, 0, 0, 0) }, bare: { value: o.bare || 0 }, wet: { value: 0 }, seed: { value: 0 }, cut: { value: new THREE.Vector2(9, 9) }, bl0: { value: new THREE.Vector3(.36, .035, .086) }, bl1: { value: new THREE.Vector3(.65, .075, .17) }, bareCol: { value: new THREE.Vector3(...(o.bareCol || [0, 0, 0])) }, card: { value: new THREE.Vector4(0, 0, 0, 0) }, dmg: { value: o.dmg || null }, useDmg: { value: 0 }, thru: { value: o.thru || 0 }, under: { value: new THREE.Vector3(...(o.under || [.012, .010, .016])) }, skin: { value: 0 }, ink: { value: 0 }, drain: { value: 0 }, eyeDr: { value: 0 }, soot: { value: 0 }, tintK: { value: 0 }, zR: { value: 150 }, nCut: { value: 0 }, cuts: { value: NOCUT }, g0: { value: G0 }, g1: { value: G1 }, g2: { value: G2 }, tint: { value: new THREE.Vector3(1, 1, 1) }, dull: { value: new THREE.Vector3(.373, .298, .337) } } }); }
 const PV = `precision highp float;in vec3 position;out vec2 u;uniform vec2 part;void main(){u=(position.xy*.5+.5)*part;gl_Position=vec4(position.xy,0.,1.);}`;
-const PF = `precision highp float;in vec2 u;out vec4 o;uniform sampler2D A,B;uniform vec2 px;uniform float unit,rimK,inkOn,sleeve,gapK;uniform vec3 key;uniform vec2 dir;uniform vec3 L;
+const PF = `precision highp float;in vec2 u;out vec4 o;uniform sampler2D A,B;uniform vec2 px;uniform float unit,rimK,inkOn,sleeve,gapK,farK;uniform vec3 key;uniform vec2 dir;uniform vec3 L;
 const vec3 VIOLET=vec3(.170,.128,.262);
 float idAt(vec2 q){return texture(A,q).a<.1?0.:floor(texture(B,q).z*127.+.5);}
 bool hairId(float i){return i>23.5&&i<63.5;}
@@ -71,7 +75,7 @@ void main(){vec4 a=texture(A,u),b=texture(B,u);float id=a.a<.1?0.:floor(b.z*127.
  else if(mach){if(lum>.42&&max(c.r,c.b)-min(c.r,c.b)<.16){float y=n.y;c*=y>.62?1.34:y>.18?1.04:y>-.22?.42:y>-.62?.74:.5;}else{float s=smoothstep(.06,.10,d),h=smoothstep(.76,.79,d);c=mix(c*.58,c,s);c=mix(c,c*1.45+key*.045,h);}}
  else {float s=smoothstep(.40,.44,d),h=smoothstep(.78,.81,d);c+=key*(.052*s+.06*h)*rimK*(lum>.25?.6:1.);c*=mix(.72,1.,smoothstep(-.25,-.2,d));}
  // the far side of him
- float far=smoothstep(.485,.43,b.w);if(!hair&&!gold&&!skin&&id!=3.)c=mix(c,VIOLET,far*(mach?.22:id>20.5&&id<23.5?.26:lum>.35?.40:.62));
+ float far=smoothstep(.485,.43,b.w)*farK;if(!hair&&!gold&&!skin&&id!=3.)c=mix(c,VIOLET,far*(mach?.22:id>20.5&&id<23.5?.26:lum>.35?.40:.62));
  // where the light's edge falls: look a line's width toward the light; if he ends there, or a part further off begins, this is the edge
  vec2 w=dir*px;float rw=1.12*unit,lit=0.,ink=0.;
  for(int i=1;i<=4;i++){float t=float(i)/4.;vec2 q=u+w*rw*t;float j=idAt(q);if(j!=id&&(j<.5||texture(B,q).w<b.w-gapOf(id,j))&&!(hair&&hairId(j))){lit=1.;break;}}
@@ -91,7 +95,7 @@ export class Ink {
     // one canvas and one target, made once: making them again for a figure of another size cost more than drawing all four of them
     r.setSize(MAXW, MAXH, false); this.rt = new THREE.WebGLRenderTarget(MAXW, MAXH, { count: 2, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, stencilBuffer: false, colorSpace: THREE.NoColorSpace });
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -400, 400); this.pc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.u = { part: { value: new THREE.Vector2(1, 1) }, A: { value: null }, B: { value: null }, px: { value: new THREE.Vector2() }, unit: { value: 1 }, rimK: { value: 1 }, inkOn: { value: 1 }, sleeve: { value: 1 }, gapK: { value: 1 }, key: { value: new THREE.Vector3(1, .81, .53) }, dir: { value: new THREE.Vector2(.5, .8) }, L: { value: new THREE.Vector3(.4, .6, .6) } };
+    this.u = { part: { value: new THREE.Vector2(1, 1) }, A: { value: null }, B: { value: null }, px: { value: new THREE.Vector2() }, unit: { value: 1 }, rimK: { value: 1 }, inkOn: { value: 1 }, sleeve: { value: 1 }, gapK: { value: 1 }, farK: { value: 1 }, key: { value: new THREE.Vector3(1, .81, .53) }, dir: { value: new THREE.Vector2(.5, .8) }, L: { value: new THREE.Vector3(.4, .6, .6) } };
     this.post = new THREE.Scene(); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const m = new THREE.Mesh(q, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: PV, fragmentShader: PF, uniforms: this.u, depthTest: false, depthWrite: false })); m.frustumCulled = false; this.post.add(m);
   }
   // how much of the canvas the next picture takes, from its lower left corner
@@ -99,8 +103,8 @@ export class Ink {
   // the last picture, set down on another canvas
   put(c, x, y, w, h) { c.drawImage(this.cv, 0, MAXH - this.h, this.w, this.h, x, y, w, h); }
   // a scene as a lens sees it (film.js: cam is a perspective camera; box is not used)
-  film(scene, cam, unit, light) { const own = this.cam; this.cam = { updateProjectionMatrix() {} }; try { this.lens = cam; this.draw(scene, [0, 0, 0, 0], unit, light); } finally { this.cam = own; this.lens = null; } }
+  film(scene, cam, unit, light, pre) { this.pre = pre || null; const own = this.cam; this.cam = { updateProjectionMatrix() {} }; try { this.lens = cam; this.draw(scene, [0, 0, 0, 0], unit, light); } finally { this.cam = own; this.lens = this.pre = null; } }
   // the box of the world it pictures (x0, x1, y0, y1), unit: pixels to one of the game's units
   draw(scene, box, unit, light) { const { r, cam, u } = this; cam.left = box[0]; cam.right = box[1]; cam.bottom = box[2]; cam.top = box[3]; cam.updateProjectionMatrix();
-    r.setRenderTarget(this.rt); r.clear(); r.render(scene, this.lens || cam); r.setRenderTarget(null); u.A.value = this.rt.textures[0]; u.B.value = this.rt.textures[1]; u.px.value.set(1 / MAXW, 1 / MAXH); u.part.value.set(this.w / MAXW, this.h / MAXH); u.unit.value = unit; u.key.value.set(...light.key); u.dir.value.set(...light.dir); u.L.value.set(...light.L); u.rimK.value = light.k; r.clear(); r.render(this.post, this.pc); return this.cv; }
+    r.setRenderTarget(this.rt); r.clear(); if (this.pre) this.pre(r, this.lens); if (scene) for (const s of Array.isArray(scene) ? scene : [scene]) r.render(s, this.lens || cam); r.setRenderTarget(null); u.A.value = this.rt.textures[0]; u.B.value = this.rt.textures[1]; u.px.value.set(1 / MAXW, 1 / MAXH); u.part.value.set(this.w / MAXW, this.h / MAXH); u.unit.value = unit; u.key.value.set(...light.key); u.dir.value.set(...light.dir); u.L.value.set(...light.L); u.rimK.value = light.k; r.clear(); r.render(this.post, this.pc); return this.cv; }
 }

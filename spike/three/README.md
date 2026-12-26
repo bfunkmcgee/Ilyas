@@ -36,6 +36,10 @@ the camera are the game's own.
 | `fallen.js` | a weapon out of anyone's hand, falling and lying |
 | `fracture.js`, `shards.js`, `glass.js` | the dining room's tank: how its glass breaks, the pieces and the water, and how they are drawn |
 | `film.js`, `set.js`, `blows.js`, `pit.js` | the fall: the camera and how he lies down the tower; the tower, the city, the sand and the hay; the camera for each blow in the Pit and what flies off it; the shaft and the things he strikes |
+| `reel.js`, `walk.js` | the train: the camera and everything it films; how he walks where he is filmed walking |
+| `place.js`, `station.js`, `line.js`, `train.js`, `smoke.js` | what it is filmed in: solid places lit by their own lamps; the station at either end of the line; the tunnel, the cistern and the trolley; the engine and the flatcar; light, fire, smoke and sparks |
+| `stand.js` | the wrecked station behind the fight with Ixet, painted once into the page's still layer |
+| `plates.js`, `carrier.js`, `cruiser.js`, `checkpoint.js` | things of flat plate and the pictures laid on them; the armoured carrier, whole and burnt out; the police car; both put into the Checkpoint |
 | `shape.js` | small vectors and the grids every soft part is made of |
 | `game.js` | where the game's drawing of them is replaced, and of what their blades and speed leave behind: the blur of a cut, the lit edge, the afterimages, Orrin's cleaver in his hand |
 | `figs.js` | the figures there are: making one, keeping it for the next man of the same look, letting go of the rest |

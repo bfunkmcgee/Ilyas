@@ -345,7 +345,7 @@ function boreLight(c){const k0=S.boreLight||0;if(!k0||END()!=='tower')return;con
   const p=q(P.x+10,yW(40),WALL),m=q(P.x,GB+PIT-16,WALL-10);c.save();c.globalCompositeOperation='lighter';
   glow(c,p.x,p.y-6,60+70*k,'#e8f8ff',.5*k);glow(c,p.x,p.y-6,18+22*k,'#ffffff',.85*k);glow(c,m.x+24,m.y,90+60*k,'#bfeaf0',.2*k);c.restore();}
 // the pieces of the stop and the camp thrown out onto the platform's edge, in front of the engine
-function wreckItem(){return{d:EDGE+4,draw:c=>wreckFront(c||ctx)};}
+function wreckItem(){return{d:EDGE+4,draw:c=>{if(!ROUND)wreckFront(c||ctx);}};}
 function wreckFront(c){if(END()!=='tower'||!S.wreck)return;const t=S.t,u=t-S.wreck.t0;if(u<0)return;const r=rng(211),k=clamp(u/.35,0,1);
   for(let i=0;i<7;i++){const x0=BUFX+(r()-.4)*60,x1=BUFX-60+r()*180,d=EDGE-4-r()*20,L=8+r()*20,rot=r()*3,col=r()<.6?'#3a2a1a':r()<.5?'#5a3a22':'#1a1a20';
     const x=lerp(x0,x1,k),h=Math.sin(k*Math.PI)*40*(.5+r()),p=q(x,GB-h-2,d);c.save();c.translate(p.x,p.y);c.rotate(rot+k*r()*4);c.fillStyle=col;c.fillRect(-L/2,-2.5,L,5);if(col!=='#1a1a20'){c.fillStyle=rgba('#d8b07a',.25);c.fillRect(-L/2,-2.5,L,1.5);}c.restore();}
@@ -376,9 +376,12 @@ function paint(c){const X0=-160,X1=W+240,T0=-130;
 const DRIPS=[[248,52,1.7],[566,140,2.3],[690,62,3.1],[96,150,2.6],[420,30,4.1]];
 const MOTES=(()=>{const r=rng(66),a=[];for(let i=0;i<36;i++){const L=PEND[i%3];a.push({x:L.x+(r()-.5)*120,d:L.d+(r()-.5)*60,h:20+r()*200,ph:r()*TAU,sp:.2+r()*.5});}return a;})();
 function lampLight(L,t){if(L.dead)return Math.pow(Math.max(0,Math.sin(t*13+L.x)*Math.sin(t*3.1)),6)*.6;return .82+.12*Math.sin(t*2.1+L.x*.01)+.06*Math.sin(t*7.3+L.d);}
+// (since V131 the wrecked deep station is solid where the page has 3D, spike/three/stand.js: its still layer has the wreck, the camp and the
+// cage in it, and what this draws of them live is left out)
+let ROUND=false;function round(on){if(on!=null)ROUND=!!on;return ROUND;}
 function live(){const t=S.t;ctx.save();
   // the end of the line at the tower, and the camp past it (since V105)
-  campLive(ctx,t);boreLight(ctx);
+  if(!ROUND){campLive(ctx,t);boreLight(ctx);}
   // the lamps
   ctx.globalCompositeOperation='lighter';
   // (each crystal cyan in its gold cage, a white heart in it, its light cyan going out and the brass round it gold: since V82 the drawing
@@ -402,7 +405,7 @@ function live(){const t=S.t;ctx.save();
       glow(ctx,KL.x,GB-20,40,'#ff7a30',.5*u*f,.7);}
     liftDoors(ctx,KL.x,GB,KL.w,KL.h,o);liftLine(ctx,KL.x,GB,KL.w,KL.h,(1-o*.4)*(S.liftBurn!=null?.3:1));ctx.restore();
     liftSpill(ctx,KL.x,WALL,KL.w,o,150);}
-  if(!lan)cage(ctx);
+  if(!lan&&!ROUND)cage(ctx);
   ctx.restore();}
 // the freight cage: the car, its folding gate and the counterweight, at the height S.liftY
 function cage(c){const {x0,x1,d0,d1,h}=CAGE,up=S.liftY||0,g=clamp(S.lift||0,0,1),cx0=x0+6,cx1=x1-6,cd0=d0+4,cd1=d1-4,yb=GB-up,yt=yb-h+10;
@@ -430,7 +433,7 @@ function cage(c){const {x0,x1,d0,d1,h}=CAGE,up=S.liftY||0,g=clamp(S.lift||0,0,1)
 // game stands it among everything else by its depth (frontItem()): a man in the car is behind his gate, a man on the platform is in
 // front of it. (Without that, liftFront() draws it after the fighters when the scene's user asks for it.)
 let LIFT_FRONT_LATER=false,FRONT_BY_DEPTH=typeof envItems==='function';
-function frontItem(){FRONT_BY_DEPTH=true;return{d:CAGE.d0+4,draw:c=>cageFront(c||ctx)};}
+function frontItem(){FRONT_BY_DEPTH=true;return{d:CAGE.d0+4,draw:c=>{if(!ROUND)cageFront(c||ctx);}};}
 function cageFront(c){const {x0,x1,d0,h}=CAGE,up=S.liftY||0,g=clamp(S.lift||0,0,1),cx0=x0+6,cx1=x1-6,cd0=d0+4,yb=GB-up,yt=yb-h+10,B=(x,y)=>q(x,y,cd0);
   c.strokeStyle='#121217';c.lineWidth=3;const f0=B(cx0,yb),f1=B(cx1,yb),f2=B(cx1,yt),f3=B(cx0,yt);c.beginPath();c.moveTo(f0.x,f0.y);c.lineTo(f3.x,f3.y);c.lineTo(f2.x,f2.y);c.lineTo(f1.x,f1.y);c.stroke();
   c.strokeStyle=rgba(C.gold,.6);c.lineWidth=.99;c.beginPath();c.moveTo(f3.x,f3.y+1.5);c.lineTo(f2.x,f2.y+1.5);c.stroke();
@@ -443,7 +446,7 @@ function cageFront(c){const {x0,x1,d0,h}=CAGE,up=S.liftY||0,g=clamp(S.lift||0,0,
   shaftFront(c);}
 // the hanging lamps again, over everything (the train standing under them, a fighter's leap): fore() for the scene's user to call
 // after the fighters are drawn, with the cage's front when liftFrontLater(true) is set
-function fore(c){c=c||ctx;const t=S.t;c.save();
+function fore(c){c=c||ctx;if(ROUND)return;const t=S.t;c.save();
   for(const L of PEND){const p=q(L.x,yW(L.h),L.d),top=q(L.x,yW(L.h+260),L.d);c.strokeStyle='#08080a';c.lineWidth=1.48;c.beginPath();c.moveTo(p.x,p.y-14);c.lineTo(top.x,top.y);c.stroke();lampCage(c,p.x,p.y,1.5,L.dead);
     const k=lampLight(L,t);if(k<.02)continue;c.globalCompositeOperation='lighter';glow(c,p.x,p.y,26,'#e8c88a',.3*k);c.fillStyle=rgba(C.cyanL,.95*k);c.beginPath();c.moveTo(p.x,p.y-13);c.lineTo(p.x+6,p.y-3);c.lineTo(p.x,p.y+7);c.lineTo(p.x-6,p.y-3);c.closePath();c.fill();c.globalCompositeOperation='source-over';}
   if(LIFT_FRONT_LATER&&!FRONT_BY_DEPTH&&END()==='tower')cageFront(c);c.restore();}
@@ -461,6 +464,6 @@ function light(f){let best=PEND[0],bd=1e9;for(const L of PEND){if(L.dead)continu
 // the light on the fight (the style guide's rule 8, sk_scene_glue.js): the lamps' light on the platform, the tiles and the bores
 // behind it, a pale gold-white
 const SET={col:'#f2f2ea',soft:1,gain:1.4,air:.05,y:[GB-380,GB-290,GB-60,GB+20]};
-E.S.station={key:END,end:END,paint,live,light,fore,set:SET,kitLiftAt,liftAt,liftFront,liftFrontLater,frontItem,wreckItem,pitClip,LAYOUT:{WALL,PIT,EDGE,NEAR,SID,MAIN,RAILS,KL,CAGE,PORT,NEST,trainGy:GB+PIT-3,trainDep:GAUGE_C}};
+E.S.station={key:END,end:END,paint,live,light,fore,set:SET,kitLiftAt,liftAt,liftFront,liftFrontLater,frontItem,wreckItem,pitClip,round,LAYOUT:{WALL,PIT,EDGE,NEAR,SID,MAIN,RAILS,KL,CAGE,PORT,NEST,trainGy:GB+PIT-3,trainDep:GAUGE_C}};
 })();
 // ===== ENV STATION END =====

@@ -224,7 +224,9 @@ function crWheel(c,wx){const R=CR.WR,cy=15;
   c.strokeStyle=rgba('#f4f8ff',.7);c.lineWidth=1;c.beginPath();c.arc(wx,cy,3.1,.3,1.3);c.stroke();
   // the top of the tyre in the arch's shadow
   c.save();c.beginPath();c.arc(wx,cy,R+.5,0,TAU);c.clip();c.fillStyle=lin(c,0,cy+R,0,cy+3,[[0,'rgba(0,0,0,.55)'],[1,'rgba(0,0,0,0)']]);c.fillRect(wx-R-1,cy,2*R+2,R+1);c.restore();}
-function cruiser(c){const d=CRUISER.d,o=crP(0,0),{RW,FW,AR}=CR,r=rng(191);
+// (the solid cars, where there is a card to draw them: spike/three/checkpoint.js gives CARS.paint, which stands them on the road, and CARS.live, their lights)
+const CARS={paint:null,live:null,on:()=>false,wetStreak,CRUISER,EXH:()=>EXH};
+function cruiser(c){if(CARS.on()&&CARS.paint(c))return;const d=CRUISER.d,o=crP(0,0),{RW,FW,AR}=CR,r=rng(191);
   // its lamps in the wet road below it: the headlamp longest, the tail lamp, the white doors faint
   {const b=o.y+1;wetStreak(c,crP(297,0).x,b,b+46,14,'#fff0cc',.26,31);wetStreak(c,crP(3,0).x,b,b+30,10,'#ff3a2a',.2,33);wetStreak(c,crP(172,0).x,b,b+22,80,'#c8cedb',.05,35);}
   c.save();c.translate(o.x,o.y);c.scale(1,-1);
@@ -491,7 +493,7 @@ function live(){const t=S.t;ctx.save();ctx.globalCompositeOperation='lighter';
     if(on<.02)continue;const col=blue?'#5a8cff':'#ffb030',y=q.y-(d<0?9:7)-2.2;glow(ctx,q.x,y,d<0?30:22,col,.75*on);ctx.fillStyle=rgba('#ffffff',.85*on);ctx.fillRect(q.x-1.6,y-1,3.2,2);}
   // the cruiser's lightbar turning (since V112: lamp by lamp behind its lenses, each side flashing twice in its half turn), its colour
   // on the roof under it and washing the road and the shutters behind; the push bar's two lamps wig-wag against it
-  {const ph=t*7,on1=Math.max(0,Math.sin(ph)),on2=Math.max(0,Math.sin(ph+Math.PI)),st=Math.sin(t*41)>0?1:.5,
+  const solid=CARS.on()&&CARS.live(ctx,t);if(!solid){const ph=t*7,on1=Math.max(0,Math.sin(ph)),on2=Math.max(0,Math.sin(ph+Math.PI)),st=Math.sin(t*41)>0?1:.5,
     seg=[[132.6,137.2],[137.8,142.7],[143.3,148.2],[148.8,153.2],[155,159.2],[159.8,164.7],[165.3,170.2],[170.8,175.4]];
     for(let i=0;i<8;i++){const amber=i<4,on=(amber?on1:on2)*(i%2?st:1.5-st);if(on<.05)continue;const a=crP(seg[i][0],85.6),b=crP(seg[i][1],81.4);
       ctx.fillStyle=amber?rgba('#ffd890',on):rgba('#cfdcff',on);ctx.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);if(on>.6){ctx.fillStyle=rgba('#ffffff',on-.5);ctx.fillRect(a.x+1,a.y+1.2,b.x-a.x-2,b.y-a.y-2.4);}}
@@ -514,7 +516,7 @@ function live(){const t=S.t;ctx.save();ctx.globalCompositeOperation='lighter';
   {const q=gq(HOLE.x,HOLE.d);for(const s of STEAM){const u=(t*s.sp+s.ph)%1,y=q.y-u*90,x=q.x+s.dx+Math.sin(t*.9+s.ph*6)*6*u+u*18,r=s.w*(1+u*2.4),a=.11*(1-u)*Math.min(1,u*6);
     ctx.fillStyle=rad(ctx,x,y,0,r,[[0,rgba('#c8d0e0',a)],[1,rgba('#c8d0e0',0)]]);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}}
   // the cruiser idling: its exhaust breathing out under the tail into the cold
-  {const q=crP(-2.6,10.6);for(const s of EXH){const u=(t*s.sp+s.ph)%1,x=q.x-u*30+Math.sin(t*1.3+s.ph*5)*2*u,y=q.y-u*(18+s.dy),rr=2.2+u*8,a=.09*(1-u)*Math.min(1,u*8);
+  if(!solid){const q=crP(-2.6,10.6);for(const s of EXH){const u=(t*s.sp+s.ph)%1,x=q.x-u*30+Math.sin(t*1.3+s.ph*5)*2*u,y=q.y-u*(18+s.dy),rr=2.2+u*8,a=.09*(1-u)*Math.min(1,u*8);
     ctx.fillStyle=rad(ctx,x,y,0,rr,[[0,rgba('#c8d0e0',a)],[1,rgba('#c8d0e0',0)]]);ctx.beginPath();ctx.arc(x,y,rr,0,TAU);ctx.fill();}}
   // the drizzle, catching the floods
   {ctx.strokeStyle='#dfe8ff';ctx.lineWidth=.5;ctx.beginPath();for(const p of RAIN){const y=((p.y+t*p.sp)%560+560)%560-40,x=p.x-y*.06;ctx.moveTo(x,y);ctx.lineTo(x-p.l*.12,y+p.l);}ctx.globalAlpha=.16;ctx.stroke();ctx.globalAlpha=1;}
@@ -530,6 +532,6 @@ function light(f){const L=mastLamp(),d=f.dep||0,pel=f.p&&f.p[typeof PEL==='numbe
   return{light:{x:L.x-14-d*PSX,y:L.y-4+d*PSY},col:'#e0eaff'};}
 // the light on the fight (the style guide's rule 8, sceneSet in sk_scene_glue.js): the floods' light on the road behind the fight
 const SET={col:'#e8efff',soft:.5,y:[GB-360,GB-280,GB-60,GB+20]};
-E.S.roadblock={set:SET,paint,live,light,mast:MAST,div:it=>it.dv&&it.dv.mat==='plank'&&typeof EnvProps!=='undefined'?EnvProps.plankFence(it,'town'):false,table:()=>typeof EnvProps!=='undefined'?EnvProps.fieldTable('town'):false};
+E.S.roadblock={set:SET,key:()=>CARS.on()?'3':'',cars:CARS,paint,live,light,mast:MAST,div:it=>it.dv&&it.dv.mat==='plank'&&typeof EnvProps!=='undefined'?EnvProps.plankFence(it,'town'):false,table:()=>typeof EnvProps!=='undefined'?EnvProps.fieldTable('town'):false};
 })();
 // ===== ENV ROADBLOCK END =====

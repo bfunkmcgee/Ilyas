@@ -98,12 +98,12 @@ setPiece({stage:'line',key:'trolley',
     for(const f of [K,G]){f.guarding=false;f.counter=false;f.intent=null;}
     // a squeal and clank coming up the line behind: the cart, its lamp swinging, its crew pumping for all they are worth; the camera
     // goes back over the tail to the line behind it (C.x0: past the stage's own left edge)
-    const T=S.trolley=trolleyNew();S.hooks.sound('trolley',1);
+    const T=S.trolley=trolleyNew();S.hooks.sound('trolley',1);ufilm('cart',1.5);
     camTo(30,660,1.4);Object.assign(S.camCut,{x0:-560,band:{top:GB-250,foot:GB+80},bandN:{top:GB-290,foot:GB+110},xn:-40,wn:370});
     // the goblin on the deck runs back to its tail to help them aboard; he goes after it
     const gx=rear+44,gz=TROLLEY.dep,kx=gx+46;
-    yield* all(stepTo(G,gx,gz,190),(function*(){yield* wait(.25);yield* stepTo(K,kx,gz,175);})(),until(()=>T.state==='chase',2.6));
-    G.facing=-1;K.facing=-1;K.station=kx;K.lane=gz;G.station=gx;G.lane=gz;S.hooks.sound('squeal',1,{s:'goblin_squeal'});
+    yield* all(stepTo(G,gx,gz,190),(function*(){yield* wait(.25);yield* stepTo(K,kx,gz,175);})(),until(()=>{if(S.t-T.t0>1.45&&UFILM.view&&UFILM.view.name==='cart')ufilm('pump',1.2);return T.state==='chase';},2.6));
+    ufilm('scruff',.7);G.facing=-1;K.facing=-1;K.station=kx;K.lane=gz;G.station=gx;G.lane=gz;S.hooks.sound('squeal',1,{s:'goblin_squeal'});
     // the scruff: up off its feet in his off hand, held out in front of him, and away over the tail
     const grip=()=>({x:G.p[CHE].x+G.body.torsoW*.4,y:lerp(G.p[CHE].y,G.p[HEAD].y,.3)});
     K.action={t0:S.t,end:1.15,body:[{t:0,v:()=>K.curBody||K.guardBody()},{t:.2,v:{px:kx,pz:gz,crouch:.8,lean:.3,stF:.34*K.leg,stB:-.36*K.leg,th:.32},e:eOut},
@@ -121,8 +121,8 @@ setPiece({stage:'line',key:'trolley',
     // (off the car: out of the stage's own bounds, onto the line's ground: offstage, offCar)
     const B=trolleyBeam(T),lev={x:B.pv.x+2,y:B.pv.y-8},p=G.p[PEL],air=.5;G.offCar=true;G.offstage=true;
     G.carry={t0:S.t,dur:air,from:{x:p.x,y:p.y},apex:{x:lerp(p.x,lev.x,.45),y:Math.min(p.y,lev.y)-46},to:lev,spin:-Math.PI*2.1};G.station=lev.x;G.zMax=null;
-    S.hooks.sound('swing',2,{s:'swing_heavy'});
-    yield* wait(air);
+    S.hooks.sound('swing',2,{s:'swing_heavy'});ufilm('hurl',air);S.slowT=Math.max(S.slowT,.5);
+    yield* wait(air);ufilm('flip',.6);
     // the beam stops dead on it, the front wheels dig in, and over it goes, its crew thrown off
     T.state='flip';T.flipT=S.t;T.stuck=T.stuck??trolleyBeam(T).rock;crewFling(T);S.slowT=Math.max(S.slowT,1.2);S.shake=Math.max(S.shake,6);S.freeze=Math.max(S.freeze,.06);
     S.hooks.sound('clang',1.4,{s:'clang'});S.hooks.sound('trolley_crash',1,{delay:.08});S.hooks.sound('squeal',1,{s:'goblin_squeal',delay:.05});
@@ -130,8 +130,8 @@ setPiece({stage:'line',key:'trolley',
     const ns=S.stains.length,ni=S.items.length;sceneKill(G,-1);S.stains.length=ns;S.items.length=ni;G.leftBehind=true;
     // (it goes with the cart, back into the dark)
     G.carry={t0:S.t,dur:.9,from:{x:lev.x,y:lev.y},apex:{x:lev.x-40,y:lev.y-50},to:{x:lev.x-320,y:LINE_RT-6},spin:-Math.PI*1.6};
-    yield* wait(.5);K.facing=-1;lookAt(K,-.6,1.2);
-    yield* wait(.9);},
+    yield* wait(.5);K.facing=-1;ufilm('gone',1);lookAt(K,-.6,1.2);
+    yield* wait(.9);ufilm(null);},
   // (skipped: the trolley gone, and the goblin he took gone with it)
   skip(sv){const T=S.trolley;if(T)T.state='gone';const G=sv.trolleyG;if(G){if(!G.dead){const ns=S.stains.length,ni=S.items.length;sceneKill(G,-1);S.stains.length=ns;S.items.length=ni;}G.carry=null;G.hidden=true;G.leftBehind=false;}
     const K=hero();K.action=null;K.zMax=null;}});
@@ -172,7 +172,7 @@ function edgeLook(K){const x=K.station,z=K.lane,a=K.arm,P={px:x,pz:z,crouch:.5,l
 // opens out over the cistern, and the trestle goes down behind the car all the way across; in the tunnel again, the goblin at the
 // brakes, and the train running on into the dark.
 function* lineEnd(st){const K=hero();letter(1);camTo(450,900,1);
-  K.guarding=false;K.counter=false;
+  K.guarding=false;K.counter=false;ufilm('calm',1.6);
   yield* wait(.3);
   yield* act(K,rollUpAction(K,S.t));stowBlade(K);standEasy(K);K.zMax=null;
   // the brakes on for the old trestle, the tunnel opening out ahead; he walks back to the tail meanwhile
@@ -180,6 +180,7 @@ function* lineEnd(st){const K=hero();letter(1);camTo(450,900,1);
   const slow=until(()=>{S.scrollV=Math.max(320,S.scrollV-DT*420);return S.scrollV<=320;},3);
   S.cistern={x0:(S.scroll||0)+1150,x1:(S.scroll||0)+1150+CIS.len,falls:{},next:0};
   camTo(200,960,.9);Object.assign(S.camCut,{x0:-420,band:{top:GB-300,foot:GB+190},bandN:{top:GB-380,foot:GB+230},xn:120,wn:420});
+  ufilm('out',2.3);
   const B=S.brakeCut={x:BRAKE.x,t0:null,cut:null,drop:null,g:null};
   yield* all(stepToEasy(K,LINE_REAR+80,100,150),(function*(){
     yield* all(slow,until(()=>S.cistern.x0-(S.scroll||0)<700,4));S.hooks.sound('cistern',1);
@@ -187,18 +188,19 @@ function* lineEnd(st){const K=hero();letter(1);camTo(450,900,1);
     yield* until(()=>S.cistern.x0-(S.scroll||0)<LINE_REAR+40,5);
     camTo(-130,780,.8);Object.assign(S.camCut,{x0:-600,band:{top:GB-280,foot:GB+200},bandN:{top:GB-330,foot:GB+240},xn:-50,wn:400});
     // the collapse chasing the tail all the way across, and the far wall's mouth coming by
+    ufilm('falls',2.1);yield* wait(2.1);ufilm('tail',1.8);yield* wait(1.8);ufilm('still',2);
     yield* until(()=>S.cistern.x1-(S.scroll||0)<LINE_REAR-140,8);})());
   // the tunnel again; at the near side's bogie, a goblin at the brake hose
-  B.t0=S.t;B.g=brakeGob();K.facing=1;
+  B.t0=S.t;B.g=brakeGob();K.facing=1;ufilm('hose',1.4);
   camTo(BRAKE.x+70,560,.9);Object.assign(S.camCut,{band:{top:GB-190,foot:GB+120},bandN:{top:GB-230,foot:GB+150},xn:BRAKE.x+56,wn:300});
   S.hooks.sound('goblin_chitter',1);yield* stepToEasy(K,BRAKE.x+96,22,170);K.facing=-1;
   // he goes down on a knee at the edge to look over it; it looks up at him, and the hose parts
-  K.action=edgeLook(K);yield* wait(.55);
-  B.cut=S.t;S.hooks.sound('cable_snap',1);S.hooks.sound('hose',1);S.shake=Math.max(S.shake,2);
+  K.action=edgeLook(K);ufilm('over',1.1);yield* wait(.55);
+  B.cut=S.t;ufilm('part',1);S.slowT=Math.max(S.slowT,.7);S.hooks.sound('cable_snap',1);S.hooks.sound('hose',1);S.shake=Math.max(S.shake,2);
   yield* wait(.55);B.drop=S.t;S.hooks.sound('squeal',.8,{s:'goblin_squeal'});
   yield* wait(.45);
   // and the train runs on downhill into the dark with nothing to stop it
-  S.hooks.sound('rail_fast',1);
+  S.hooks.sound('rail_fast',1);ufilm('loose',2);
   const fast=until(()=>{S.scrollV=Math.min(1100,S.scrollV+DT*520);return S.scrollV>=1100;},2.2);
   const dark=(function*(){yield* wait(1.1);const t0=S.t;while(S.t<t0+.9){S.fade=(S.t-t0)/.9;yield;}S.fade=1;})();
   yield* all(fast,dark);K.action=null;}
@@ -245,24 +247,29 @@ function leapOff(K,land){const x=K.station,z=K.lane,L=K.leg*.55;
 function* deepCrash(st){const K=hero(),T=S.story.train,SL=stationLook(),M=SL&&SL.LAYOUT&&SL.LAYOUT.MAIN||{x0:178,x1:706};
   letter(1);camTo(430,900,0);Object.assign(S.camCut,{xn:250,wn:360});S.fade=1;
   // in the bore, coming: its light growing in the arch's mouth and the rails singing, then out of it at speed with no brakes
-  T.v=0;T.run=1;S.boreLight=0;
+  T.v=0;T.run=1;S.boreLight=0;ufilm('rails',1.8);
   const fade=(function*(){const t0=S.t;while(S.t<t0+.5){S.fade=1-(S.t-t0)/.5;yield;}S.fade=0;})();
   yield* all(fade,until(()=>{S.boreLight=Math.min(1,S.boreLight+DT/1.1);return S.boreLight>=1;},1.4));
   S.hooks.sound('rail_fast',1);T.v=DEEP_RUN;
   // he is on the flatcar's front and sees the end of the line coming
-  yield* until(()=>K.station>M.x0+14,3);
+  yield* until(()=>K.station>M.x0-104,3);ufilm('sees',.25);S.slowT=Math.max(S.slowT,.9);
+  yield* until(()=>K.station>M.x0+14,3);ufilm('leap',.5);
   S.slowT=Math.max(S.slowT,2.4);S.camCut.xn=430;S.camCut.k=1.2;
   // the leap, at the last moment
   {const i=T.riders.indexOf(K);if(i>=0)T.riders.splice(i,1);}K.zMax=290;
   const land={x:DEEP_LAND.x-50,z:DEEP_LAND.z};K.action=leapOff(K,land);S.hooks.sound('vault',1);
-  yield* all(until(()=>{if(K.dep<200)K.pitClip=null;return T.x>=BUF.x;},2),until(()=>K.dep<200,1));K.pitClip=null;
+  yield* all(until(()=>{if(K.dep<200)K.pitClip=null;if(T.x>BUF.x-26&&UFILM.view&&UFILM.view.name==='leap')ufilm('crash',.5);return T.x>=BUF.x;},2),until(()=>K.dep<200,1));K.pitClip=null;
   trainCrash(T);S.camCut.xn=560;S.boreLight=0;
-  yield* wait(.8);K.zMax=null;K.station=land.x+50;K.lane=land.z;dust(K.p[FTF].x,K.gr(K.p[FTF].x),1.4,K.dep);
+  yield* wait(.36);ufilm('land',1.4);
+  // (and the crystal in her goes, as he comes down)
+  S.booms.push({x:T.x-34,y:T.gy-150,dep:T.dep-10,t0:S.t+.1,size:1.5,seed:7711,kind:'fuel',white:.3});S.hooks.sound('boom',1.2,{kind:'fuel',delay:.1});S.slowT=Math.max(S.slowT,1.1);
+  yield* wait(.44);K.zMax=null;K.station=land.x+50;K.lane=land.z;dust(K.p[FTF].x,K.gr(K.p[FTF].x),1.4,K.dep);
   yield* until(()=>!K.action,2);
   // out of the smoke of what was his camp
   const X=S.F.find(f=>f.beast==='lizard');
   camTo(470,860,1.2);Object.assign(S.camCut,{xn:560,wn:380});
-  if(X){X.hidden=false;yield* goTo(X,st.spawn[1][0],st.spawn[1][1],70);X.offstage=false;X.zMax=null;}
+  if(X){X.hidden=false;ufilm('smoke',2.1);yield* goTo(X,st.spawn[1][0],st.spawn[1][1],70);X.offstage=false;X.zMax=null;}
+  ufilm('pack',1.4);
   for(const f of S.F)if(f.team===1&&f.beast==='goblin'&&f.hidden){f.hidden=false;f.setup(f.seed,f.weaponKey,f.skill,f.station,f.lane);dropIn(f,200);f.walkIn=false;yield* wait(.3);}
   yield* wait(.4);K.offstage=false;K.facing=1;}
 // (skipped: as it lies)

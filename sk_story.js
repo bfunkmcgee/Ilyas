@@ -64,7 +64,7 @@ function camFree(){S.camCut=null;}
 function letter(on){S.letter=on?1:0;}
 // start a scene: the fight's turn order stops while it plays. then() runs when it ends or is skipped; skip() puts the world in its end
 // state when the player skips (a scene without skip() cannot be skipped)
-function cutStart(name,gen,o={}){S.cut={name,it:gen,then:o.then||null,skip:o.skip||null,t0:S.t};S.game.phase='cut';S.game.ex=null;S.game.aiAt=null;S.opening=null;S.hooks.story('cut',name);}
+function cutStart(name,gen,o={}){S.cut={name,it:gen,then:o.then||null,skip:o.skip||null,t0:S.t};S.game.phase='cut';S.game.ex=null;S.game.aiAt=null;S.opening=null;UFILM.view=null;S.hooks.story('cut',name);}
 function cutStep(){const C=S.cut;if(!C)return;
   if(C.skipNow&&C.skip){S.cut=null;S.say=null;C.skip();finishCut(C);return;}
   let r;try{r=C.it.next();}catch(e){console.error('scene '+C.name,e);r={done:true};}
@@ -1068,6 +1068,12 @@ STAGES.push({key:'kitchen',num:'VI',title:'The Kitchen',sub:'Behind the swing do
 // with no fade, the fire a few feet over the car; he walks out, and the fire comes down onto the car and out of its doors behind him
 // (liftFire), and the car burns in its doorway. He crosses to the flatcar, and the train pulls out for the tower.
 const PLATFORM_NOSE=660;
+// The train's scenes are filmed in the round where the page can (spike/three/reel.js): UFILM.view is the shot that is up (its name, since when,
+// how long it is to be), called for by the scenes as they go (ufilm), and nothing else in the game reads it. The scene's own side-on
+// camera (camTo) goes on under it, for a page without 3D.
+const UFILM={view:null};
+function ufilm(name,dur){UFILM.view=name?{name,t0:S.t,dur:dur||1}:null;}
+V11.duelStart.push(()=>{UFILM.view=null;});
 // the fire out of the lift's doors behind him: a blast, and the car left burning in its doorway
 S.liftBurn=null;V11.duelStart.push(()=>{S.liftBurn=null;});
 function liftFire(kl){const t=S.t;S.liftBurn=t;S.booms.push({x:kl.x,y:GB-62,dep:kl.dep+10,t0:t,size:1.2,seed:6101,kind:'fuel'});
@@ -1080,22 +1086,22 @@ STAGES.push({key:'platform',num:'',title:'',sub:'',arena:'station',next:'line',n
     S.story.train=trainNew({x:PLATFORM_NOSE,gy:LY.trainGy??GB+TRAIN.deck,dep:LY.trainDep??236,fa:1,cars:1,lamp:.55});},
   *intro(st){const K=hero(),T=S.story.train,kl=kitLiftSpot();
     // (on an upright phone the picture comes in on him, the lift and the flatcar, 700 units of the station's height between the bars)
-    letter(1);camTo(330,780,0);S.camCut.fitH=700;
+    letter(1);camTo(330,780,0);S.camCut.fitH=700;ufilm('doors',1);
     // the chime, the doors, and out onto the platform, quickly
     yield* wait(.12);S.hooks.sound('ding',1);S.hooks.sound('lift_doors',1,{take:0,delay:.08});
     yield* until(()=>{S.kitLift=Math.min(1,S.kitLift+DT*2.4);return S.kitLift>=1;},.8);
     K.hidden=false;
     // the fire comes down onto the car behind him and out of its doors; he does not look round
-    yield* all(goTo(K,kl.x+72,T.dep-8,120),(function*(){yield* wait(.5);liftFire(kl);})());K.offstage=false;
+    yield* all(goTo(K,kl.x+72,T.dep-8,120),(function*(){yield* wait(.28);ufilm('blast',1.2);yield* wait(.22);liftFire(kl);S.slowT=Math.max(S.slowT,1.5);})());K.offstage=false;
     // the family's own railway, and the train with its lamp low, waiting
-    lookAt(K,1,1.6);yield* wait(1.3);
+    lookAt(K,1,1.6);yield* wait(.45);ufilm('reveal',2.4);yield* wait(1.6);
     const D=trainDeck(T,0);
-    yield* goTo(K,clamp(D.x0+170,D.x0+40,D.x1-40),T.dep-8,84);K.facing=1;T.riders.push(K);K.pitClip=T.dep;
+    ufilm('deck',2);yield* goTo(K,clamp(D.x0+170,D.x0+40,D.x1-40),T.dep-8,84);K.facing=1;T.riders.push(K);K.pitClip=T.dep;
     yield* wait(.35);
     // the lamp comes up, and the train pulls out for the tower with him on it
-    camTo(470,860,.7);
+    camTo(470,860,.7);ufilm('lamp',1);
     yield* until(()=>{T.lamp=Math.min(1,T.lamp+DT*1.5);return T.lamp>=1;},1);
-    const out=(function*(){yield* wait(2.7);const t0=S.t;while(S.t<t0+1.5){S.fade=(S.t-t0)/1.5;yield;}S.fade=1;})();
+    const out=(function*(){yield* wait(.35);ufilm('leave',2.05);yield* wait(2.05);ufilm('away',2);yield* wait(.7);const t0=S.t;while(S.t<t0+1.3){S.fade=(S.t-t0)/1.3;yield;}S.fade=1;})();
     S.hooks.sound('train_depart',1);yield* all(trainTo(T,PLATFORM_NOSE+470,4.4,eIn),out);
     T.riders.length=0;},
   introSkip(st){S.fade=1;}});
@@ -1160,15 +1166,15 @@ STAGES.push({key:'line',num:'VII',title:'The Line',sub:'Under the city, the fami
     // five more in the dark, three on the deck at most
     storyCrew({room:'line',beast:'goblin',name:'Goblin',color:'#a7c98a',hp:16,queue:[0,1,2,3,4].map(i=>goblinCfg(8200,i)),arrive:f=>dropIn(f,260)});},
   *intro(st){const K=hero(),gs=S.F.filter(f=>f.team===1);
-    letter(1);camTo(450,900,0);
+    letter(1);camTo(450,900,0);ufilm('ride',1.6);
     yield* wait(1.2);
     // eyes in the dark over the car
-    S.story.eyes={t0:S.t,n:9};S.hooks.sound('goblin_chitter',1);
-    yield* wait(1.4);
+    S.story.eyes={t0:S.t,n:9};S.hooks.sound('goblin_chitter',1);ufilm('eyes',1.5);
+    yield* wait(1.4);ufilm('pets',1.9);
     yield* speak(HERO_NAME,'Hallowell keeps pets.',{dur:1.8});
     // and down they come
-    for(const f of gs){f.hidden=false;f.setup(f.seed,f.weaponKey,f.skill,f.station,f.lane);dropIn(f,280);f.walkIn=false;yield* wait(.35);}
-    yield* wait(.9);S.story.eyes=null;},
+    ufilm('drop',1.6);for(const f of gs){f.hidden=false;f.setup(f.seed,f.weaponKey,f.skill,f.station,f.lane);dropIn(f,280);f.walkIn=false;yield* wait(.35);}
+    yield* wait(.9);S.story.eyes=null;ufilm(null);},
   introSkip(st){S.story.eyes=null;for(const f of S.F)if(f.team===1&&f.hidden){f.hidden=false;f.offstage=false;f.setup(f.seed,f.weaponKey,f.skill,f.station,f.lane);f.action=null;}},
   *outro(st){yield* lineEnd(st);},
   outroSkip(st){lineEndSkip(st);}});
@@ -1203,10 +1209,11 @@ STAGES.push({key:'deep',num:'VIII',title:'The Deep Station',sub:'Under Hallowell
     T.riders.push(K);K.pitClip=T.dep;
     storyCrew({room:'deep',beast:'goblin',name:'Goblin',color:'#a7c98a',hp:16,queue:[0,1].map(i=>goblinCfg(8600,i)),arrive:f=>dropIn(f,200)});},
   *intro(st){yield* deepCrash(st);
+    ufilm('say1',3.2);
     yield* speak('Ixet','The old man told my little ones an elf would come down the line.',{dur:3.2});
-    yield* speak(HERO_NAME,'So he sent you to meet me.',{dur:1.8});
-    yield* speak('Ixet','He sent you to feed them.',{dur:1.8});
-    yield* wait(.1);},
+    ufilm('say2',1.8);yield* speak(HERO_NAME,'So he sent you to meet me.',{dur:1.8});
+    ufilm('say3',1.8);yield* speak('Ixet','He sent you to feed them.',{dur:1.8});
+    yield* wait(.1);ufilm(null);},
   introSkip(st){deepCrashSkip(st);},
   *outro(st){const K=hero(),L=liftSpot();letter(1);camTo(clamp(L.x-120,300,600),880,1);
     K.guarding=false;K.counter=false;
@@ -1216,15 +1223,16 @@ STAGES.push({key:'deep',num:'VIII',title:'The Deep Station',sub:'Under Hallowell
     const SL=stationLook(),CG=SL&&SL.LAYOUT&&SL.LAYOUT.CAGE||{d0:198},fz=CG.d0-14;
     K.zMax=290;yield* goTo(K,L.x-36,150,92);yield* goTo(K,L.x,fz,70);
     // the gate folds back and he steps in through it (the car's front stands by its depth: once he is past it, it is in front of him)
-    yield* until(()=>{S.lift=Math.min(1,S.lift+DT*1.6);return S.lift>=1;},2);S.hooks.sound('gate',1,{take:0});
+    ufilm('cage',2.6);yield* until(()=>{S.lift=Math.min(1,S.lift+DT*1.6);return S.lift>=1;},2);S.hooks.sound('gate',1,{take:0});
     yield* goTo(K,L.x,L.dep,60);K.offstage=true;
     // in the car he turns round, and stands; the gate shuts, and the car goes up out of the deep
     yield* wait(.12);K.facing=-1;yield* wait(.4);
     yield* until(()=>{S.lift=Math.max(0,S.lift-DT*1.6);return S.lift<=0;},2);S.hooks.sound('gate',1,{take:1});
-    K.rideLift=true;S.hooks.sound('lift',1);camTo(clamp(L.x-120,300,600),880,.5);
+    K.rideLift=true;S.hooks.sound('lift',1);ufilm('rise',4);camTo(clamp(L.x-120,300,600),880,.5);
     // up out of the deep, carried on the cage's floor all the way (his ground goes up with it, and so does he); the dark takes the
     // picture near the top, and the lobby is where the cage stops
     yield* until(()=>{const dy=DT*Math.min(160,40+(S.liftY+1)*1.4);S.liftY+=dy;for(const q of K.p){q.y-=dy;q.py-=dy;}
+      if(S.liftY>150&&UFILM.view&&UFILM.view.name==='rise')ufilm('up',3);
       if(S.liftY>360)S.fade=Math.min(1,(S.liftY-360)/150);return S.liftY>520;},8);
     S.fade=1;yield* wait(.25);},
   outroSkip(st){}});
