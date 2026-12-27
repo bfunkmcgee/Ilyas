@@ -61,12 +61,12 @@ function deck(c){const X0=REAR,X1=DX1;
   // (since V105 the tail end is in the picture: the angle iron across it, its lip catching the light)
   c.fillStyle='#0a0a0e';c.fillRect(X0,DN,3.4,DF-DN);c.fillStyle=rgba(C.gold,.42);c.fillRect(X0+3.4,DN,.9,DF-DN);
   c.restore();
-  // the car's near side: its sole bar, riveted, stake pockets in it, the house's mark stencilled; under it the dark
+  // the car's near side: its sole bar, riveted, stake pockets in it, the family's cup stencilled; under it the dark
   {const a=q(X0,GB,DN),b=q(X1,GB,DN);c.fillStyle=lin(c,0,a.y,0,a.y+SILL,[[0,'#1c1c24'],[.4,'#111117'],[1,'#07070a']]);c.fillRect(a.x,a.y,b.x-a.x,SILL);
     c.fillStyle=rgba('#6a6a7c',.5);for(let x=a.x+4;x<b.x;x+=9){c.fillRect(x,a.y+3,1.1,1.1);c.fillRect(x,a.y+SILL-4,1.1,1.1);}
     for(let x=a.x+20;x<b.x;x+=64){c.fillStyle='#040406';c.fillRect(x-4,a.y+5,8,9);c.fillStyle=rgba(C.gold,.3);c.fillRect(x-4,a.y+13.4,8,.8);}
     c.fillStyle=rgba(C.gold,.5);c.fillRect(a.x,a.y,b.x-a.x,.9);
-    for(const x of [120,560]){const p=q(x,GB+9,DN);c.fillStyle=rgba(C.gold,.5);c.fillRect(p.x,p.y-4,1.4,8);c.fillRect(p.x+5,p.y-4,1.4,8);c.fillRect(p.x,p.y-.7,6.4,1.4);}
+    for(const x of [120,560]){const p=q(x,GB+9,DN);EnvSigns.cup(c,p.x+3,p.y,11,rgba(C.gold,.55));}
     c.fillStyle='#040405';c.fillRect(a.x,a.y+SILL,b.x-a.x,60);}}
 
 // ---------- the lamps' light up the wall ----------
@@ -175,9 +175,8 @@ function stnSprite(k){const sc=bucket(k);if(ST&&ST.sc===sc)return ST;
     // the blind arches, five bays
     for(let j=0;j<5;j++){const L=a+j*180+14,R=a+j*180+166,yb=fy(40),ys=fy(112);c.beginPath();c.moveTo(L,yb);c.lineTo(L,ys);c.quadraticCurveTo((L+R)/2,ys-34,R,ys);c.lineTo(R,yb);
       c.fillStyle=rgba('#000000',.16);c.fill();c.strokeStyle=rgba(C.gold,.42);c.lineWidth=1.01;c.stroke();}
-    // the station's name, twice, on black enamel
-    for(const cx of [270,630]){const x=a+cx,y=fy(98);c.fillStyle='#09090b';c.fillRect(x-76,y,152,21);c.strokeStyle=rgba(C.gold,.85);c.lineWidth=1;c.strokeRect(x-74,y+2,148,17);
-      c.fillStyle=rgba('#ffffff',.04);c.fillRect(x-76,y,152,6);gilt(c,'LAMPLIGHT  STREET',x,y+14.6,10.5,{style:'700',track:1});}
+    // the station's name, twice, in the line's own glass
+    for(const cx of [270,630])EnvSigns.tablet(c,a+cx-76,fy(98),152,21,'LAMPLIGHT STREET',0,cx);
     // torn posters, faded
     for(const [cx,col] of [[60,'#4a2a28'],[120,'#2a3040'],[380,'#5a4a2a'],[520,'#3a2230'],[780,'#2a3a30'],[840,'#4a3a26']]){const x=a+cx-17,y=fy(96);
       c.fillStyle=col;c.fillRect(x,y,34,46);c.fillStyle=rgba('#d8cfb0',.12);c.beginPath();c.arc(x+17,y+17,9,0,TAU);c.fill();c.fillRect(x+5,y+31,24,1.6);c.fillRect(x+7,y+35,20,1.2);c.fillRect(x+9,y+39,16,1.2);
@@ -302,7 +301,7 @@ function live(){const t=S.t,v=Math.abs(S.scrollV||0),s0=S.scroll||0,sh=yS(),wb=y
       if(blurA<1)ctx.drawImage(SP.cv,x+SP.x0,SP.y0,SP.w,SP.h);if(blurA>0){ctx.globalAlpha=blurA;ctx.imageSmoothingEnabled=false;ctx.drawImage(SP.blur,x+SP.x0,SP.y0,SP.w,SP.h);ctx.imageSmoothingEnabled=true;ctx.globalAlpha=1;}}}}
   // mile plates: gilt numbers on black, a gold smear at speed
   {const i0=Math.floor((s0+vx0-ox-620)/PLATE),i1=Math.floor((s0+vx1-ox-620)/PLATE)+1;for(let i=i0;i<=i1;i++){const xw=i*PLATE+620;if(stnAt(xw,60)!=null||cisAt2(xw,60))continue;const x=xw-s0+ox;if(x<vx0-40||x>vx1)continue;
-    if(blurA<.5){ctx.fillStyle='#08080a';ctx.fillRect(x,sh+96,26,15);ctx.strokeStyle=rgba(C.gold,.7);ctx.lineWidth=1;ctx.strokeRect(x+1.5,sh+97.5,23,12);gilt(ctx,String(1+((i%9)+9)%9),x+13,sh+107.6,10,{style:'700'});}
+    if(blurA<.5){ctx.fillStyle='#08080a';ctx.fillRect(x,sh+96,26,15);ctx.strokeStyle=rgba(C.gold,.7);ctx.lineWidth=1;ctx.strokeRect(x+1.5,sh+97.5,23,12);EnvSigns.mark(ctx,String(1+((i%9)+9)%9),x+13,sh+107.4,7.6,C.gold,{hand:'reed'});}
     else{ctx.fillStyle=lin(ctx,x-14,0,x+40,0,[[0,rgba('#08080a',0)],[.3,rgba('#08080a',.7)],[.7,rgba('#08080a',.7)],[1,rgba('#08080a',0)]]);ctx.fillRect(x-14,sh+96,54,15);ctx.fillStyle=rgba(C.gold,.22);ctx.fillRect(x-10,sh+102,46,2);}}}
   // the lamps flash by: each crystal lit, its light on the brick round it; a streak behind it at speed
   {const i0=Math.floor((s0+vx0-ox-200)/LAMP),i1=Math.ceil((s0+vx1-ox+200)/LAMP),LS=lampSprite(k);

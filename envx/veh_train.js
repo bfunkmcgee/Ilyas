@@ -89,9 +89,9 @@ function loco(c,ox,oy,L,fa){const X0=-DIM.loco,X1=0,cab0=X0+2,cab1=X0+82,h0=cab1
   // brass bands round the hood, and between them the louvres where the core's light comes through (lit live)
   for(let i=0;i<5;i++){const x=h0+10+i*(h1-h0-20)/4;c.fillStyle=lg(c,x-2,0,x+2,0,[[0,K.goldDD],[.5,K.goldL],[1,K.goldD]]);c.fillRect(x-1.6,46,3.2,hy-46);}
   for(let i=0;i<4;i++){const x0=h0+16+i*(h1-h0-20)/4,x1=x0+(h1-h0-20)/4-12;for(let k=0;k<6;k++){const y=70+k*8;c.fillStyle='#040408';c.fillRect(x0,y,x1-x0,3.4);c.fillStyle=rgba(K.ironHi,.25);c.fillRect(x0,y+3.4,x1-x0,.8);}}
-  // the house's H in a brass roundel on the hood's side
+  // the family's cup in a brass roundel on the hood's side (the frame is y up)
   {const x=(h0+h1)/2,y=104;c.fillStyle=K.ink;c.beginPath();c.arc(x,y,13,0,TAU);c.fill();c.strokeStyle=K.gold;c.lineWidth=2;c.stroke();
-    c.fillStyle=K.goldL;c.fillRect(x-6,y-7,2.6,14);c.fillRect(x+3.4,y-7,2.6,14);c.fillRect(x-6,y-1.3,12,2.6);}
+    c.save();c.translate(x,y);c.scale(1,-1);EnvSigns.cup(c,0,.4,18,K.goldL);c.restore();}
   // the headlamp: a drum on the nose, a gold bezel round the lens (the lens is lit live)
   {const x=X1-6,y=96;c.fillStyle=lg(c,0,y-12,0,y+12,[[0,'#2a2a34'],[1,'#0e0e14']]);c.fillRect(x-18,y-11,16,22);
     c.fillStyle=lg(c,x-4,y-12,x+4,y+12,[[0,K.goldL],[.5,K.gold],[1,K.goldDD]]);c.beginPath();c.ellipse(x,y,4,12,0,0,TAU);c.fill();

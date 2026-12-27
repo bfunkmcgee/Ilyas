@@ -26,7 +26,8 @@ const NEST={x0:104,x1:172,d0:210,d1:276};
 const PEND=[{x:150,d:118,h:262,dead:0},{x:452,d:112,h:268,dead:0},{x:758,d:118,h:262,dead:1}];   // the lamps hanging from the vault
 const SCONCE=[{x:-40,h:150},{x:340,h:160},{x:540,h:160},{x:968,h:150}];                          // the lamps on the wall
 const END=()=>S.stationEnd==='lantern'?'lantern':'tower';
-const SIGNS={lantern:['◄  OLD LINE','TOWER  ►'],tower:['◄  LANTERN','DEPOT  ►']};
+// (the family's own names in glass; where Hallowell's people have the running of the line, his plate is bolted over them)
+const SIGNS={lantern:[['OLD LINE',-1],['TOWER',1,'his']],tower:[['LANTERN',-1],['DEPOT',1]]};
 const q=(x,y,d)=>pp(x,y,d);
 const yW=h=>GB-h;                      // a height above the platform as a world y
 function patAt(c,cv,x,y,u,rot){const p=c.createPattern(cv,'repeat');if(p.setTransform){let m=new DOMMatrix().translate(x,y);if(rot)m=m.rotate(rot);p.setTransform(m.scale(u));}return p;}
@@ -97,14 +98,12 @@ function portal(c,P,i){c.save();faceT(c,WALL);const x0=P.x-P.w/2,x1=P.x+P.w/2,ba
   // the rails running in, shining a little, and the dark coming out at us
   c.strokeStyle=rgba('#8a94a8',.35);c.lineWidth=1;c.beginPath();c.moveTo(P.x-16,base);c.lineTo(vx-3,vy+12);c.moveTo(P.x+16,base);c.lineTo(vx+3,vy+12);c.stroke();
   c.fillStyle=rad(c,P.x,base-30,10,90,[[0,rgba('#000000',0)],[1,rgba('#000000',.42)]]);c.fillRect(x0,crown,x1-x0,base-crown);c.restore();
-  // the keystone, gilt, with the house's H; a sign over the arch saying where the line goes
+  // the keystone, gilt, with the family's cup cut in it; over the arch a sign saying where the line goes
   c.fillStyle='#0c0a08';c.beginPath();c.moveTo(P.x-8,crown-14);c.lineTo(P.x+8,crown-14);c.lineTo(P.x+6,crown+2);c.lineTo(P.x-6,crown+2);c.closePath();c.fill();
-  c.strokeStyle=C.gold;c.lineWidth=1;c.stroke();c.fillStyle=C.goldL;c.fillRect(P.x-3.6,crown-10,1.4,9);c.fillRect(P.x+2.2,crown-10,1.4,9);c.fillRect(P.x-3.6,crown-6.2,7.2,1.3);
-  {const sw=124,sy=crown-43,sx=P.x-sw/2;c.fillStyle='#0a1210';c.fillRect(sx,sy,sw,19);c.strokeStyle=rgba(C.gold,.8);c.lineWidth=1;c.strokeRect(sx+1.5,sy+1.5,sw-3,16);
-    // rust coming through the enamel at the corners and round the bolts
-    const r=rng(9+i);for(let k=0;k<7;k++){c.fillStyle=rgba('#5a2a14',.5+.3*r());c.beginPath();c.ellipse(sx+(r()<.5?3+r()*10:sw-3-r()*10),sy+(r()<.5?3.5:15.5),2+r()*4,1.4+r()*2,0,0,TAU);c.fill();}
-    c.fillStyle=C.goldD;for(const bx of [sx+4,sx+sw-4])c.beginPath(),c.arc(bx,sy+9.5,1.2,0,TAU),c.fill();
-    gilt(c,SIGNS[END()][i],P.x,sy+14.6,12,{style:'700',track:1});}
+  c.strokeStyle=C.gold;c.lineWidth=1;c.stroke();EnvSigns.cup(c,P.x,crown-6,10.5,C.goldL);
+  {const [name,dir,his]=SIGNS[END()][i],sw=124,sy=crown-44,sx=P.x-sw/2;his?EnvSigns.plateOver(c,sx,sy,sw,21,name,dir,9+i):EnvSigns.tablet(c,sx,sy,sw,21,name,dir,9+i);
+    // (damp down from the bolts and the frame, a run of rust at each end)
+    const r=rng(9+i);for(let k=0;k<5;k++){const x=sx+(r()<.5?r()*14:sw-r()*14),L=6+r()*12;c.fillStyle=lin(c,0,sy+20,0,sy+20+L,[[0,rgba('#5a2a14',.5)],[1,rgba('#5a2a14',0)]]);c.fillRect(x,sy+21,1+r()*1.6,L);}}
   c.restore();}
 // the kitchen lift's bottom landing (the lantern's end): the same steel frame and black glass doors as above, a call button, a little
 // brass plaque
@@ -117,7 +116,7 @@ function kitLanding(c){c.save();faceT(c,WALL);const cx=KL.x,yB=GB;
   {const bx=cx+KL.w/2+16,by=yW(70);c.fillStyle=lin(c,bx-5,0,bx+5,0,[[0,'#6b7681'],[.5,'#aeb9c2'],[1,'#6b7681']]);c.fillRect(bx-5,by-12,10,24);c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1.51;c.strokeRect(bx-5,by-12,10,24);
     c.fillStyle='#0a0e12';c.beginPath();c.arc(bx,by,3,0,TAU);c.fill();c.fillStyle='rgba(150,216,255,.6)';c.beginPath();c.arc(bx,by,1.8,0,TAU);c.fill();
     c.fillStyle=lin(c,0,by+18,0,by+30,[[0,C.goldL],[.5,C.gold],[1,C.goldD]]);c.fillRect(bx-9,by+18,18,11);c.strokeStyle=C.goldDD;c.lineWidth=1.5;c.strokeRect(bx-9,by+18,18,11);
-    c.fillStyle='#2a1c08';c.font='700 3.2px "Alegreya SC", Georgia, serif';c.textAlign='center';c.fillText('PRIVATE',bx,by+23.2);c.fillText('H · KITCHEN',bx,by+27.4);}
+    EnvSigns.cup(c,bx,by+23.4,8.5,'#2a1c08');}
   c.restore();}
 // at the tower's end the lift's place is a service door: iron, sealed with a bar, a chain and a padlock, the goblins' claws on it
 function sealedDoor(c){c.save();faceT(c,WALL);const cx=KL.x,w=KL.w+8,h=KL.h-6,x0=cx-w/2,yB=GB,yT=yB-h,r=rng(19);
@@ -130,7 +129,7 @@ function sealedDoor(c){c.save();faceT(c,WALL);const cx=KL.x,w=KL.w+8,h=KL.h-6,x0
   for(let i=0;i<10;i++){const x=x0+r()*w,y=yT+r()*h*.7,L=10+r()*44;c.fillStyle=lin(c,0,y,0,y+L,[[0,rgba('#6a3416',.42)],[1,rgba('#6a3416',0)]]);c.fillRect(x,y,1.4+r()*3,L);}
   // NO ENTRY stencilled, half gone, in letters to be read (12 units: the drawing guide's least); claws through the paint low down
   // where they reach
-  c.fillStyle=rgba('#d8cfb8',.26);c.font='700 12px "Alegreya SC", Georgia, serif';c.textAlign='center';c.fillText('NO',cx,yT+h*.2);c.fillText('ENTRY',cx,yT+h*.2+13);
+  EnvSigns.stencil(c,'NO',cx,yT+h*.2,10,'#d8cfb8',{a:.42,wear:1.2,seed:4});EnvSigns.stencil(c,'ENTRY',cx,yT+h*.2+13,10,'#d8cfb8',{a:.42,wear:1.5,seed:5});
   c.strokeStyle=rgba('#d8c8a8',.3);c.lineWidth=1.01;c.beginPath();for(const [sx,sy] of [[x0+8,yB-40],[cx+6,yB-30],[x0+14,yB-62]])for(let k=0;k<4;k++){c.moveTo(sx+k*2.2,sy);c.lineTo(sx+k*2.2+7,sy+12);}c.stroke();
   // the bar across it in its brackets, a chain and a padlock
   const by=yT+h*.5;c.fillStyle='#0d0c0b';c.fillRect(x0-12,by-3.5,w+24,7);c.fillStyle=rgba(C.rim,.16);c.fillRect(x0-12,by-3.5,w+24,.9);
@@ -147,21 +146,17 @@ function serviceGate(c){c.save();faceT(c,WALL);const cx=774,w=66,h=118,x0=cx-w/2
   c.strokeStyle=rgba(C.rim,.2);c.lineWidth=1.01;c.beginPath();for(let x=x0+5;x<x0+w;x+=7.5){c.moveTo(x+.9,yB);c.lineTo(x+.9,top(x)+2);}c.stroke();
   for(const y of [yB-30,yB-78]){c.fillStyle='#121216';c.fillRect(x0,y-2.5,w,5);c.fillStyle=rgba(C.goldD,.55);c.fillRect(x0,y-2.5,w,.8);}
   {const px=cx+18,py=yB-58;c.strokeStyle=C.goldD;c.lineWidth=1.46;c.beginPath();c.arc(px,py-4,2.6,Math.PI,0);c.stroke();c.fillStyle=lin(c,px-3.5,0,px+3.5,0,[[0,C.goldD],[.5,C.gold],[1,C.goldD]]);c.fillRect(px-3.5,py-4,7,7);}
-  {const sx=cx-20,sy=yW(h+24);c.fillStyle='#0a1210';c.fillRect(sx,sy,40,13);c.strokeStyle=rgba(C.gold,.75);c.lineWidth=.99;c.strokeRect(sx+1.2,sy+1.2,37.6,10.6);gilt(c,'SERVICE',sx+20,sy+9.6,6.4,{style:'700',track:.8});}
+  {const sx=cx-20,sy=yW(h+24);c.fillStyle='#0a1210';c.fillRect(sx,sy,40,13);c.strokeStyle=rgba(C.gold,.75);c.lineWidth=.99;c.strokeRect(sx+1.2,sy+1.2,37.6,10.6);EnvSigns.leaf(c,'SERVICE',sx+20,sy+9.3,5.4,{hand:'reed',shade:false,wear:.6,x:.84});}
   c.restore();}
-// the house's crates stacked against the wall beside the gate, stencilled with the H
+// Hallowell's crates stacked against the wall beside the gate, his H stencilled on them: his guns go out by the family's old line
 function crates(c){const box=(x,d,w,dd,h,z)=>{const y0=GB-z,y1=y0-h,A=q(x,y0,d),B=q(x+w,y0,d),Bt=q(x+w,y1,d),At=q(x,y1,d),Ct=q(x+w,y1,d+dd),Dt=q(x,y1,d+dd),Cb=q(x+w,y0,d+dd);
     poly(c,[B,Cb,Ct,Bt]);c.fillStyle='#1a1109';c.fill();poly(c,[At,Bt,Ct,Dt]);c.fillStyle='#3a2816';c.fill();poly(c,[A,B,Bt,At]);c.fillStyle='#2a1c10';c.fill();c.strokeStyle=rgba(C.goldD,.5);c.lineWidth=1.51;c.stroke();
     c.strokeStyle='#120a05';c.lineWidth=1.51;for(const k of [.33,.66]){c.beginPath();c.moveTo(A.x+.5,lerp(A.y,At.y,k));c.lineTo(B.x-.5,lerp(B.y,Bt.y,k));c.stroke();}
-    const m=q(x+w/2,y0-h/2,d);c.fillStyle=rgba(C.gold,.45);c.fillRect(m.x-4,m.y-5,1.6,10);c.fillRect(m.x+2.4,m.y-5,1.6,10);c.fillRect(m.x-4,m.y-.8,8,1.6);};
+    const m=q(x+w/2,y0-h/2,d);c.save();c.globalAlpha=.5;EnvSigns.hMark(c,m.x,m.y,11,C.gold);c.restore();};
   box(852,254,30,26,22,0);box(812,250,36,28,26,0);box(816,252,32,26,20,26);}
-// the house's H in mosaic on the wall above the line: black tesserae, the H and its ring in gold, cyan between, some fallen out
-function roundel(c){c.save();faceT(c,WALL);const cx=452,cy=yW(178),R=30,r=rng(3);
-  c.fillStyle='#050506';c.beginPath();c.arc(cx,cy,R+4,0,TAU);c.fill();
-  for(let a=0;a<TAU;a+=TAU/64){for(const [rr,col] of [[R+1.6,C.gold],[R-3,rgba(C.cyan,.75)]]){if(r()<.06)continue;c.fillStyle=col;c.fillRect(cx+Math.cos(a)*rr-.9,cy+Math.sin(a)*rr-.9,1.8,1.8);}}
-  for(let y=-R+5;y<R-4;y+=2.1)for(let x=-R+5;x<R-4;x+=2.1){if(x*x+y*y>(R-6)*(R-6))continue;const inH=(Math.abs(x+9)<3.4||Math.abs(x-9)<3.4)&&Math.abs(y)<14||Math.abs(y)<2.6&&Math.abs(x)<10;
-    if(r()<.05){c.fillStyle='#1a1410';c.fillRect(cx+x,cy+y,1.8,1.8);continue;}c.fillStyle=inH?mix(C.gold,C.goldL,r()*.6):mix('#0c0b0d','#1a1820',r());c.fillRect(cx+x,cy+y,1.8,1.8);}
-  glow(c,cx,cy,R*2.4,C.amber,.08);c.restore();}
+// the family's cup in mosaic on the wall above the line, in a ring of gold and one of blue-green, some tesserae fallen out; at the
+// tower's end Hallowell's H is bolted across it
+function roundel(c){c.save();faceT(c,WALL);const cx=452,cy=yW(178),R=30;EnvSigns.roundel(c,cx,cy,R,2.1,3,END()==='tower');glow(c,cx,cy,R*2.4,C.amber,.08);c.restore();}
 // a crystal lamp on a bracket on the wall (its light breathes in live())
 function sconce(c,S0){c.save();faceT(c,WALL);const x=S0.x,y=yW(S0.h);
   c.strokeStyle='#0a0a0d';c.lineWidth=2.2;c.beginPath();c.moveTo(x-10,y+16);c.quadraticCurveTo(x-10,y+2,x,y+2);c.stroke();c.strokeStyle=rgba(C.gold,.5);c.lineWidth=.99;c.stroke();
@@ -272,7 +267,7 @@ function shaft(c){const {x0,x1,d0,d1,h}=CAGE;
 // the near uprights go in front of the cage (and of Kael in it), so live() draws them after it, with the sign across the top of the
 // shaft that says where it goes (the car passes behind it on its way up)
 function shaftFront(c){const {x0,x1,d0,h}=CAGE;
-  {const p=q((x0+x1)/2,yW(h+26),d0);c.fillStyle='#0a1210';c.fillRect(p.x-34,p.y-8,68,15);c.strokeStyle=rgba(C.gold,.8);c.lineWidth=1.07;c.strokeRect(p.x-32.5,p.y-6.5,65,12);gilt(c,'TO THE TOWER',p.x,p.y+3.2,7.6,{style:'700',track:1.2});}
+  {const p=q((x0+x1)/2,yW(h+26),d0);EnvSigns.sprite(c,'towercage',p.x-37,p.y-9,76,19,g=>EnvSigns.plate(g,1,1,72,15.4,'TO THE TOWER',0));}
   for(const x of [x0,x1]){const a=q(x,GB,d0),b=q(x,-300,d0);c.fillStyle='#0d0d11';c.fillRect(a.x-3.4,b.y,6.8,a.y-b.y);c.fillStyle=rgba(C.gold,.35);c.fillRect(a.x+2.4,b.y,.9,a.y-b.y);
   c.fillStyle='#16161b';for(let y=GB-20;y>-300;y-=40){const p=q(x,y,d0);c.fillRect(p.x-4.4,p.y-2,8.8,4);}}
   // the call panel on the left post: brass, two buttons, a dial with its needle on the floor the cage is at

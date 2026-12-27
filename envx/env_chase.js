@@ -51,7 +51,7 @@ function fascia(c,x,y,w,h,o){c.fillStyle=lin(c,0,y,0,y+h,[[0,'#121118'],[.4,'#07
   c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.globalCompositeOperation='lighter';c.fillStyle=rgba('#ffe8d0',.045);
   for(let sx=x+w*.18;sx<x+w+h;sx+=Math.max(24,w*.33)){c.beginPath();c.moveTo(sx,y);c.lineTo(sx+h*.35,y);c.lineTo(sx-h*.25,y+h);c.lineTo(sx-h*.6,y+h);c.closePath();c.fill();}c.restore();
   c.strokeStyle=rgba(C.gold,.7);c.lineWidth=.9;c.strokeRect(x+1.3,y+1.3,w-2.6,h-2.6);c.fillStyle=rgba(C.gold,.85);c.fillRect(x,y+h-.8,w,.8);c.fillRect(x,y,w,.6);
-  if(o.name)gilt(c,o.name,x+w/2,y+h*.74,o.size||8.5,{style:o.style||'700',track:o.track||1.2,glow:o.glowName});}
+  if(o.name)EnvSigns.shop(c,o.name,x,y,w,h,{glow:o.glowName});}
 // glass seen from the street at night: a long sheen across it, its top in the shade of the fascia
 function glassSheen(c,x,y,w,h,a){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.globalCompositeOperation='lighter';c.fillStyle=rgba('#fff0e0',a||.05);
   for(let sx=x+w*.12;sx<x+w+h;sx+=Math.max(30,w*.42)){c.beginPath();c.moveTo(sx,y);c.lineTo(sx+4,y);c.lineTo(sx+4-h*.45,y+h);c.lineTo(sx-h*.45,y+h);c.closePath();c.fill();}
@@ -211,26 +211,21 @@ function awning(c,a0,a1,ay,o){o=o||{};const dx=o.dx||-2.4,dy=o.dy||9,val=o.val||
   const p2=c.createPattern(cl,'repeat');if(p2.setTransform)p2.setTransform(new DOMMatrix().translate(a0+dx,vy).scale(.25));c.fillStyle=p2;c.fillRect(a0+dx,vy,a1-a0,val+2);
   c.fillStyle=rgba('#000000',.3);c.fillRect(a0+dx,vy,a1-a0,val+2);c.restore();
   c.fillStyle=rgba(C.gold,.6);c.fillRect(a0+dx,vy-.3,a1-a0,.6);c.fillStyle=rgba(C.rim,.22);c.fillRect(a0+dx,vy-.9,a1-a0,.5);}
-// letters in elven light: cyan, burning a little into the glass round them
-function elvenName(c,text,x,y,size){const font='italic 700 '+size+'px "Alegreya SC", Georgia, serif';c.save();c.font=font;const tw=c.measureText(text).width;c.restore();
-  glow(c,x,y-size*.35,size*3.6,C.cyan,.2,.32);
-  bloom(c,x-tw/2-2,y-size,tw+4,size*1.3,size*.4,.95,g=>{g.font=font;g.textAlign='center';g.fillStyle=C.cyan;g.fillText(text,x,y);});
-  c.save();c.font=font;c.textAlign='center';c.globalCompositeOperation='lighter';c.fillStyle=rgba(C.cyanL,.92);c.fillText(text,x,y);c.restore();}
-// neon: a glass tube bent to the letters, its colour bleeding into the dark round it
-function neon(c,text,x,y,size,col,o){o=o||{};const font=(o.style||'italic 700')+' '+size+'px "Alegreya SC", Georgia, serif';c.save();c.font=font;const tw=c.measureText(text).width;c.restore();
-  const tube=(g,lw,cl)=>{g.font=font;g.textAlign='center';g.lineJoin='round';g.strokeStyle=cl;g.lineWidth=lw;g.strokeText(text,x,y);};
-  glow(c,x,y-size*.35,size*3.2,col,.26,.4);bloom(c,x-tw/2-2,y-size,tw+4,size*1.35,size*.45,1,g=>tube(g,size*.18,col));
-  c.save();c.globalCompositeOperation='lighter';tube(c,size*.12,rgba(col,.8));tube(c,size*.05,rgba(o.core||'#ffd0d4',.95));c.restore();}
+// the city's street plate: cream letters fired on blue enamel, chipped to the iron at its corners, a cream line round it
+function streetPlate(c,name,x,y,w,h){const r=rng(name.length*5);c.fillStyle=lin(c,0,y,0,y+h,[[0,'#24406a'],[.4,'#1a3054'],[1,'#101f3a']]);c.fillRect(x,y,w,h);c.strokeStyle=rgba('#e4dabc',.75);c.lineWidth=1;c.strokeRect(x+1.5,y+1.5,w-3,h-3);
+  const f=EnvSigns.fit(name,h*.56,w-10,{hand:'trade'});EnvSigns.paint(c,name,x+w/2,y+h/2+f.size*.48,f.size,'#e8dec0',{hand:'trade',x:f.x,wear:.15});
+  for(const [px,py] of [[x,y],[x+w,y],[x,y+h],[x+w,y+h]])for(let i=0;i<3;i++){c.fillStyle=i?'#4a2614':'#120c0a';c.beginPath();c.ellipse(px+(px>x?-1:1)*r()*4,py+(py>y?-1:1)*r()*2,1+r()*2,.7+r(),r()*3,0,TAU);c.fill();}
+  c.fillStyle='rgba(255,255,255,.1)';c.fillRect(x,y,w,h*.22);}
 // a bulb of a sign's border: lit and noted, so the chaser can run along them
 let BULB=null;function bulb(c,x,y){BULBS.push({x,y});if(BULB){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.5;c.drawImage(BULB,x-4,y-4,8,8);c.restore();}c.fillStyle=rgba('#ffe7b8',.85);c.beginPath();c.arc(x,y,.7,0,TAU);c.fill();}
 // ---------- the shops ----------
 const SHOP={
   tailor(c,b,gTop,base){shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'TAILOR',paint:'#16121c',size:12,fasciaH:16,lit:.6,lights:3,door:[b.x1-28,14],inside:GOODS.tailor});},
   books(c,b,gTop,base){const f=shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'BOOKS · MAPS',paint:'#0f1a14',size:12,fasciaH:16,lit:.6,lights:3,door:[b.x0+12,14],inside:GOODS.books});
-    awning(c,b.x0+10,b.x1-10,gTop+12,{a:'#1c3a2c',b:'#c8bfa0',stripe:16,seed:5});},
+    awning(c,b.x0+10,b.x1-10,gTop+16,{a:'#1c3a2c',b:'#c8bfa0',stripe:16,seed:5});},
   oyster(c,b,gTop,base){const f=shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'OYSTER BAR',paint:'#0c1418',size:12,fasciaH:16,lit:.7,lights:2,door:[b.x1-28,15],inside:GOODS.oyster,reflCol:'#ffa070'});
     // the name again in red neon, hung in the window
-    neon(c,'Oysters',(f.win0+f.win1)/2,f.wy+12,12,'#ff3a50');REFL.push({x:(f.win0+f.win1)/2,w:28,y:f.wy+8,col:'#ff4a5a',a:.2});
+    EnvSigns.tube(c,'Oysters',(f.win0+f.win1)/2,f.wy+13.5,10,'#ff3a50',{back:1});REFL.push({x:(f.win0+f.win1)/2,w:28,y:f.wy+8,col:'#ff4a5a',a:.2});
     // and a little neon shell over the door
     const sx=b.x1-21,sy=gTop-12,shell=(g,lw,cl)=>{g.strokeStyle=cl;g.lineWidth=lw;g.lineCap='round';g.beginPath();for(let k=-3;k<=3;k++){g.moveTo(sx,sy+4);g.lineTo(sx+k*1.6,sy-1.8+Math.abs(k)*.5);}g.moveTo(sx-5.4,sy);g.quadraticCurveTo(sx,sy-6.5,sx+5.4,sy);g.stroke();};
     bloom(c,sx-7,sy-8,14,14,2,1,g=>shell(g,1.2,'#ff3a50'));c.save();c.globalCompositeOperation='lighter';shell(c,.6,rgba('#ffc8cc',.9));c.restore();},
@@ -253,13 +248,13 @@ function barberPole(c,x,y,h){const w=4.6;c.save();c.beginPath();c.rect(x-w/2,y,w
 // people at little tables with cyan lamps on them, a glazed door between
 function cafe(c,b,gTop,base){const x0=b.x0+5,x1=b.x1-5,w=x1-x0,o={paint:'#0d1a15'},fh=13,P=6,cx=(x0+x1)/2;
   timber(c,o,x0,gTop,w,base-gTop);
-  fascia(c,x0+P,gTop,w-2*P,fh,{});elvenName(c,'Vaelis',cx,gTop+fh*.82,12);
+  fascia(c,x0+P,gTop,w-2*P,fh,{});EnvSigns.elven(c,'Vaelis',cx,gTop+fh*.84,11,{reach:.6});
   vine(c,[{x:x0+P+3,y:gTop+fh/2},{x:cx-18,y:gTop+fh/2}],{w:.5,amp:1.2,wave:7,leaf:1.4,every:2,seed:3,shadow:false});vine(c,[{x:cx+18,y:gTop+fh/2},{x:x1-P-3,y:gTop+fh/2}],{w:.5,amp:1.2,wave:7,leaf:1.4,every:2,seed:4,shadow:false});
   for(const px of [x0,x1-P]){timber(c,o,px,gTop,P,base-gTop,true);c.fillStyle=rgba(C.rim,.22);c.fillRect(px+P-.7,gTop,.5,base-gTop);stone(c,px-.4,base-4,P+.8,4,{lit:.2,dark:.55});scroll(c,px+P/2,gTop+fh+3,1.8,px===x0?1:-1,C.gold,.5,1.3);}
   const wy=gTop+fh+4,st=9,wh=base-st-wy,dw=16,dx=cx-dw/2;
   for(const [a,bb] of [[x0+P+1,dx-3],[dx+dw+3,x1-P-1]]){windowPane(c,a,wy,bb-a,wh,.95,{mull:0,fw:.01,frame:'#0a0808',spill:false});cafeInside(c,a,wy,bb-a,wh,a);
     timber(c,o,a,wy+wh*.3,bb-a,1.3);c.strokeStyle='#060405';c.lineWidth=1.7;c.strokeRect(a,wy,bb-a,wh);glassSheen(c,a,wy,bb-a,wh,.04);
-    c.save();c.font='italic 700 3.6px "Alegreya SC", Georgia, serif';c.textAlign='center';c.fillStyle=rgba(C.goldL,.75);c.fillText(a<cx?'café · thé':'patisserie',(a+bb)/2,wy+wh*.3+5);c.restore();
+    EnvSigns.paint(c,a<cx?'tea':'bellbread',(a+bb)/2,wy+wh*.3+7,5,C.goldL,{run:1,taper:1,bold:1.2,a:.85});
     panel(c,o,a+1,wy+wh+2.2,bb-a-2,st-3.6);timber(c,o,a-1.5,wy+wh,bb-a+3,1.3);c.fillStyle=rgba(C.rim,.35);c.fillRect(a-1.5,wy+wh,bb-a+3,.45);
     SPILL.push({x0:a,x1:bb,a:.75});REFL.push({x:(a+bb)/2,w:(bb-a)*.5,y:wy+wh*.6,col:'#ffb866',a:.2});}
   shopDoor(c,o,dx,wy-2,dw,base,.85);
@@ -294,7 +289,9 @@ function cinema(c,b){const base=FB(),x0=b.x0,x1=b.x1,w=x1-x0,top=b.top,gTop=base
     c.fillStyle=rgba(C.gold,.5);c.fillRect(wx-1,wy-2.6,ww+2,.6);}
   // the name: LYRIC in gilt on black, ringed with bulbs
   const ny0=top+6,ny1=top+38,nx0=B0+5,nx1=B1-5;c.fillStyle='#050407';c.fillRect(nx0,ny0,nx1-nx0,ny1-ny0);c.strokeStyle=rgba(C.gold,.85);c.lineWidth=1.25;c.strokeRect(nx0+2.4,ny0+2.4,nx1-nx0-4.8,ny1-ny0-4.8);
-  const title=b.title||'LYRIC';bloom(c,nx0,ny0,nx1-nx0,ny1-ny0,3.2,.55,g=>{g.font='700 19px "Alegreya SC", Georgia, serif';g.textAlign='center';g.letterSpacing='3px';g.fillStyle=C.amber;g.fillText(title,cx,ny1-8.5);});gilt(c,title,cx,ny1-8.5,19,{style:'700',track:3});
+  const title=b.title||'LYRIC';// (letters cut from sheet brass, a lamp every hand's width down the middle of each stroke)
+  {const ts=EnvSigns.fit(title,19,nx1-nx0-13,{hand:'wedge',space:.05}),ty=ny1-6.6;bloom(c,nx0,ny0,nx1-nx0,ny1-ny0,3.2,.5,g=>{g.fillStyle=C.amber;g.translate(cx-EnvSigns.set(title,ts.size,{hand:'wedge',space:.05,x:ts.x}).w/2,ty);g.fill(EnvSigns.set(title,ts.size,{hand:'wedge',space:.05,x:ts.x}).p);});
+    const g=EnvSigns.cast(c,title,cx,ty,ts.size,{hand:'wedge',space:.05,x:ts.x,off:.07,deep:.1});for(const P of g.lines){let d=1.3;for(let i=1;i<P.length;i++){d+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(d>=2.7){d=0;const bx=cx-g.w/2+P[i][0],by=ty+P[i][1];c.fillStyle='rgba(60,34,8,.8)';c.beginPath();c.arc(bx,by,1,0,TAU);c.fill();c.fillStyle='#fff3cf';c.beginPath();c.arc(bx,by,.62,0,TAU);c.fill();}}}}
   for(let x=nx0+1.5;x<=nx1-1.4;x+=3.6)bulb(c,x,ny0-1.6);for(let y=ny0+2;y<=ny1-1;y+=3.6)bulb(c,nx1+1.6,y);for(let x=nx1-1.5;x>=nx0+1.4;x-=3.6)bulb(c,x,ny1+1.6);for(let y=ny1-2;y>=ny0+1;y-=3.6)bulb(c,nx0-1.6,y);
   REFL.push({x:cx,w:44,y:(ny0+ny1)/2,col:'#ffd890',a:.12});
   // the tall window under it: dim inside, a gilt sunburst in its head
@@ -321,7 +318,9 @@ function cinema(c,b){const base=FB(),x0=b.x0,x1=b.x1,w=x1-x0,top=b.top,gTop=base
   c.fillStyle=lin(c,0,my,0,fy0,[[0,rgba('#ffcf86',.05)],[1,rgba('#ffcf86',.16)]]);c.fill();
   const fx0=mx0+ddx,fx1=mx1+ddx;c.fillStyle=lin(c,0,fy0,0,fy1,[[0,'#1c1418'],[1,'#0a080b']]);c.fillRect(fx0,fy0,fx1-fx0,fh);
   c.fillStyle=lin(c,0,fy0+3.6,0,fy1-3.6,[[0,'#f6e8c6'],[1,'#e0c690']]);c.fillRect(fx0+7,fy0+3.6,fx1-fx0-14,fh-7.2);
-  c.save();c.textAlign='center';c.fillStyle='#1a0f0c';c.font='700 12px "Alegreya SC", Georgia, serif';c.letterSpacing='.6px';c.fillText(b.bill||'THE GILDED HOUR',cx+ddx,fy0+13.6);c.restore();
+  // (tonight's picture in loose letters slid along two rails, one of them hung a little low)
+  {const tb=b.bill||'THE GILDED HOUR',ts=EnvSigns.fit(tb,9,fx1-fx0-26,{hand:'bill',x:1.25});c.fillStyle='rgba(90,60,20,.35)';for(const yy of [fy0+4.4,fy1-4.9])c.fillRect(fx0+8,yy,fx1-fx0-16,.7);const g=EnvSigns.set(tb,ts.size,{hand:'bill',x:ts.x,seed:4});
+    for(const a of g.at){c.fillStyle='rgba(255,250,232,.5)';c.fillRect(cx+ddx-g.w/2+a.x-ts.size*.1,fy0+4.2,a.w+ts.size*.2,fh-8.6);}EnvSigns.paint(c,tb,cx+ddx,fy0+fh/2+ts.size*.5,ts.size,'#1a0f0c',{hand:'bill',x:ts.x,seed:4});}
   c.fillStyle=lin(c,0,fy0,0,fy0+2,[[0,C.goldL],[1,C.goldD]]);c.fillRect(fx0,fy0,fx1-fx0,1.2);c.fillRect(fx0,fy1-1.2,fx1-fx0,1.2);c.fillRect(fx0,fy0,1.2,fh);c.fillRect(fx1-1.2,fy0,1.2,fh);
   for(let x=fx0+3.5;x<=fx1-3.4;x+=3.6)bulb(c,x,fy0+2.2);for(let x=fx1-3.5;x>=fx0+3.4;x-=3.6)bulb(c,x,fy1-2.2);
   // its light on the doors under it and out over the flags
@@ -347,7 +346,7 @@ function hotelFront(c,b,gTop,base){const x0=b.x0,x1=b.x1,w=x1-x0,cx=(x0+x1)/2;
   c.fillStyle='#0c0a0f';c.beginPath();c.moveTo(ax0,ay);c.lineTo(ax1,ay);c.lineTo(ax1+ddx,ay+ddy);c.lineTo(ax0+ddx,ay+ddy);c.closePath();c.fill();c.fillStyle=lin(c,0,ay,0,ay+ddy,[[0,rgba('#ffcf86',.04)],[1,rgba('#ffcf86',.14)]]);c.fill();
   c.strokeStyle=C.gold;c.lineWidth=1.2;c.beginPath();for(const f of [.15,.85]){const px=lerp(ax0,ax1,f);c.moveTo(px,ay-14);c.lineTo(px+ddx,ay+ddy);}c.stroke();
   const fx0=ax0+ddx,fx1=ax1+ddx,fy=ay+ddy;c.fillStyle=lin(c,0,fy,0,fy+fh,[[0,'#1c171d'],[1,'#08070a']]);c.fillRect(fx0,fy,fx1-fx0,fh);c.fillStyle=lin(c,0,fy,0,fy+1.2,[[0,C.goldL],[1,C.goldD]]);c.fillRect(fx0,fy,fx1-fx0,1);c.fillRect(fx0,fy+fh-.8,fx1-fx0,.8);
-  gilt(c,'HOTEL  ARGENT',(fx0+fx1)/2,fy+fh-3.4,12,{style:'700',track:.4});
+  {const ts=EnvSigns.fit('HOTEL ARGENT',9.2,fx1-fx0-14,{hand:'trade',space:.06});EnvSigns.cast(c,'HOTEL ARGENT',(fx0+fx1)/2,fy+fh-3,ts.size,{hand:'trade',space:.06,x:ts.x,off:.08});}
   for(let x=fx0+3;x<=fx1-3;x+=4.5){c.fillStyle=rgba('#fff0cf',.9);c.fillRect(x-.4,fy+fh+.2,.8,.8);}glow(c,cx+ddx,fy+fh+6,46,'#ffd9a0',.3,.5);
   // the banners down the front, wine and gold
   for(const bx of [x0+70,x1-78]){const by=b.top+14,bh=60;c.fillStyle=rgba('#000000',.4);c.fillRect(bx+1,by+1,9,bh);c.fillStyle=lin(c,bx,0,bx+8,0,[[0,'#3a0c14'],[.5,'#6a1a24'],[1,'#2a080e']]);c.beginPath();c.moveTo(bx,by);c.lineTo(bx+8,by);c.lineTo(bx+8,by+bh);c.lineTo(bx+4,by+bh-4);c.lineTo(bx,by+bh);c.closePath();c.fill();
@@ -376,7 +375,7 @@ function chalkBoard(c,x,y){const bw=10,bh=14,tx=x-bw/2,ty=y-bh-1;
   c.fillStyle=rgba('#000000',.5);c.beginPath();c.ellipse(x+1,y,7.5,1.5,0,0,TAU);c.fill();
   c.fillStyle='#1c0d08';c.beginPath();c.moveTo(tx+.8,ty);c.lineTo(tx+bw-.8,ty);c.lineTo(tx+bw,y);c.lineTo(tx+bw-1.4,y);c.lineTo(tx+bw-1.7,ty+bh);c.lineTo(tx+1.7,ty+bh);c.lineTo(tx+1.4,y);c.lineTo(tx,y);c.closePath();c.fill();
   c.fillStyle=rgba(C.rim,.32);c.fillRect(tx+.8,ty,bw-1.6,.5);c.fillStyle=lin(c,0,ty,0,ty+bh,[[0,'#1a1c20'],[1,'#101216']]);c.fillRect(tx+1.5,ty+1.4,bw-3,bh-2.8);
-  c.save();c.font='italic 700 2.7px "Alegreya SC", Georgia, serif';c.textAlign='center';c.fillStyle=rgba('#ece6da',.82);c.fillText('ce soir',x,ty+4.2);c.restore();
+  c.save();EnvSigns.chalk(c,'tonight',x,ty+4.6,3,{run:1});c.restore();
   const r=rng(5);c.strokeStyle=rgba('#ece6da',.5);c.lineWidth=.32;for(let k=0;k<4;k++){const ly=ty+5.8+k*1.8,l=4+r()*2.4;c.beginPath();c.moveTo(x-l/2,ly);for(let s=0;s<=l;s+=.6)c.lineTo(x-l/2+s,ly+(r()-.5)*.35);c.stroke();}}
 // an alley between two houses: a dark slot, a back door's glow deep in it, a fire escape zigzagging up one wall, bins
 function alley(c,a0,a1,top){const base=FB();c.fillStyle=lin(c,0,top,0,base,[[0,'#07060b'],[1,'#140c0e']]);c.fillRect(a0,top,a1-a0,base-top);
@@ -418,7 +417,7 @@ function square(c,x0,x1){const base=FB(),r=rng(19),bk=base-34,hT=BAND.mid.y1-8,c
   for(const px of [x0+1,x1-1]){stone(c,px-3,ry-20,6,20,{dark:.5,lit:.25});c.fillStyle=lin(c,px-3,0,px+3,0,[[0,C.goldD],[.5,C.goldL],[1,C.goldD]]);c.beginPath();c.arc(px,ry-22,2.4,Math.PI,0);c.fill();}
   {const sx2=x1-12,sy2=ry-34;c.fillStyle='#0a090c';c.fillRect(sx2-.6,sy2,1.2,34);// (the name plate flies to the left of its post, clear of the house beyond the square)
     c.fillStyle='#08070a';c.fillRect(sx2-80,sy2-14,84,17);c.strokeStyle=rgba(C.gold,.7);c.lineWidth=1.19;c.strokeRect(sx2-78.5,sy2-12.5,81,14);
-    c.save();c.font='700 12px "Alegreya SC", Georgia, serif';c.textAlign='center';c.fillStyle=C.goldL;c.fillText('ARGENT SQ.',sx2-38,sy2-1.6);c.restore();}}
+    streetPlate(c,'ARGENT SQUARE',sx2-78.5,sy2-12.5,81,14);}}
 // ---------- the avenue's row, laid out along the street's strip ----------
 const ROW=[
   {x0:0,x1:156,top:126,roof:'mansard',rh:26,floors:2,seed:3,brick:true,litP:.35,boxes:true,shop:'tailor',chim:[8,138]},
@@ -480,7 +479,7 @@ Object.assign(GOODS,{
 // ----- the market end's shops -----
 Object.assign(SHOP,{
   florist(c,b,gTop,base){shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'FLOWERS',paint:'#0f1a12',size:12,fasciaH:16,lit:.7,lights:3,door:[b.x1-28,14],inside:GOODS.florist});
-    awning(c,b.x0+10,b.x1-10,gTop+12,{a:'#23452a',b:'#e0d8c0',stripe:14,seed:11});},
+    awning(c,b.x0+10,b.x1-10,gTop+16,{a:'#23452a',b:'#e0d8c0',stripe:14,seed:11});},
   chemist(c,b,gTop,base){shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'CHEMIST',paint:'#10141c',size:12,fasciaH:16,lit:.65,lights:3,door:[b.x0+12,14],inside:GOODS.chemist});
     // the pestle and mortar on its bracket, gilt
     const mx=b.x1-18,my=gTop-10;c.strokeStyle=C.gold;c.lineWidth=1.5;c.beginPath();c.moveTo(b.x1-8,gTop-3);c.lineTo(b.x1-8,my-5);c.lineTo(mx,my-5);c.stroke();
@@ -494,7 +493,7 @@ Object.assign(SHOP,{
     c.strokeStyle='#120c08';c.lineWidth=1.7;c.lineCap='round';c.beginPath();c.moveTo(cx,cy);c.lineTo(cx,cy-3.4);c.moveTo(cx,cy);c.lineTo(cx+2.4,cy+.8);c.stroke();glow(c,cx,cy,14,'#ffe0a0',.2);
     REFL.push({x:(f.win0+f.win1)/2,w:20,y:f.wy+10,col:'#fff0c8',a:.14});},
   teahouse(c,b,gTop,base){const x0=b.x0+5,x1=b.x1-5,w=x1-x0,o={paint:'#0a1618'},fh=13,P=6,cx=(x0+x1)/2;timber(c,o,x0,gTop,w,base-gTop);
-    fascia(c,x0+P,gTop,w-2*P,fh,{});elvenName(c,'Ithrel',cx,gTop+fh*.82,12);
+    fascia(c,x0+P,gTop,w-2*P,fh,{});EnvSigns.elven(c,'Ithrel',cx,gTop+fh*.84,11,{reach:1.8,seed:9});
     for(const px of [x0,x1-P]){timber(c,o,px,gTop,P,base-gTop,true);c.fillStyle=rgba(C.rim,.22);c.fillRect(px+P-.7,gTop,.5,base-gTop);stone(c,px-.4,base-4,P+.8,4,{lit:.2,dark:.55});}
     const wy=gTop+fh+4,st=9,wh=base-st-wy,dw=16,dx=cx-dw/2;
     for(const [a,bb] of [[x0+P+1,dx-3],[dx+dw+3,x1-P-1]]){windowPane(c,a,wy,bb-a,wh,.9,{mull:0,fw:.01,frame:'#0a0808',spill:false});cafeInside(c,a,wy,bb-a,wh,a*3);
@@ -504,16 +503,16 @@ Object.assign(SHOP,{
       SPILL.push({x0:a,x1:bb,a:.7});REFL.push({x:(a+bb)/2,w:(bb-a)*.5,y:wy+wh*.6,col:'#ffb060',a:.18});}
     shopDoor(c,o,dx,wy-2,dw,base,.8);REFL.push({x:cx,w:30,y:gTop+6,col:C.cyan,a:.16});},
   clocks(c,b,gTop,base){shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'CLOCKS · WATCHES',paint:'#12100c',size:12,fasciaH:16,lit:.6,lights:3,door:[b.x0+12,14],inside:GOODS.clocks});},
-  bakery(c,b,gTop,base){shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'BAKERY',paint:'#1c1410',size:12,fasciaH:16,shut:true,seed:b.seed});},
+  bakery(c,b,gTop,base){shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'BELLBREAD',paint:'#1c1410',size:12,fasciaH:16,shut:true,seed:b.seed});},
   // ----- the theatre end's -----
   noodle(c,b,gTop,base){const f=shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'NOODLE HOUSE',paint:'#140c08',size:12,fasciaH:16,lit:.8,lights:2,door:[b.x1-28,15],inside:GOODS.noodle,reflCol:'#ffb050'});
-    neon(c,'Noodles',(f.win0+f.win1)/2,f.wy+12,12,'#ffb020',{core:'#fff0c0'});REFL.push({x:(f.win0+f.win1)/2,w:28,y:f.wy+8,col:'#ffc040',a:.2});},
+    EnvSigns.tube(c,'Noodles',(f.win0+f.win1)/2,f.wy+13.5,10,'#ff9a20',{core:'#ffe9b0',dead:3,back:1});REFL.push({x:(f.win0+f.win1)/2,w:28,y:f.wy+8,col:'#ffc040',a:.2});},
   news(c,b,gTop,base){shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'NEWS',paint:'#14161c',size:12,fasciaH:16,lit:.6,lights:2,door:[b.x0+12,14],inside:GOODS.news});},
   hatter(c,b,gTop,base){shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'HATTER',paint:'#16101a',size:12,fasciaH:16,lit:.6,lights:3,door:[b.x1-28,14],inside:GOODS.hatter});
-    awning(c,b.x0+10,b.x1-10,gTop+12,{a:'#2a1a3a',b:'#c8b8a0',stripe:16,seed:13});},
+    awning(c,b.x0+10,b.x1-10,gTop+16,{a:'#2a1a3a',b:'#c8b8a0',stripe:16,seed:13});},
   grocer(c,b,gTop,base){shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'GROCER',paint:'#141a10',size:12,fasciaH:16,shut:true,seed:b.seed});},
-  maison(c,b,gTop,base){shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'MAISON',paint:'#1a0a0e',size:12,fasciaH:16,lit:.85,lights:3,door:[b.x0+14,15],inside:GOODS.maison,reflCol:'#ffb070'});
-    awning(c,b.x0+10,b.x1-10,gTop+12,{a:'#5a0e18',b:'#2a0810',stripe:12,seed:17});},
+  maison(c,b,gTop,base){shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'PERCH COFFEE',paint:'#1a0a0e',size:12,fasciaH:16,lit:.85,lights:3,door:[b.x0+14,15],inside:GOODS.maison,reflCol:'#ffb070'});
+    awning(c,b.x0+10,b.x1-10,gTop+16,{a:'#5a0e18',b:'#2a0810',stripe:12,seed:17});},
   tobacco(c,b,gTop,base){shopfront(c,b.x0+6,b.x1-6,gTop,base,{name:'TOBACCO',paint:'#1a1208',size:12,fasciaH:16,lit:.5,lights:2,door:[b.x0+12,14],inside:GOODS.tobacco});}});
 // the Bank of the Towers: a temple of dressed stone, four columns up its whole height under a pediment, the name cut in the frieze
 // and gilt, bronze doors shut behind a lantern either side
@@ -524,7 +523,8 @@ function bank(c,b){const base=FB(),x0=b.x0,x1=b.x1,w=x1-x0,top=b.top,cx=(x0+x1)/
   c.fillStyle=patAt(c,TX().granite(61,96,96,{base:'#7a726a'}),x0,top-28,.25);c.beginPath();c.moveTo(x0-6,top);c.lineTo(cx,top-28);c.lineTo(x1+6,top);c.closePath();c.fill();
   c.fillStyle=rgba('#05040a',.58);c.fill();line(c,[{x:x0-6,y:top},{x:cx,y:top-28},{x:x1+6,y:top}],rgba(C.rim,.4),1);
   stone(c,x0-6,top,w+12,6,{lit:.35,dark:.5});stone(c,x0-4,top+6,w+8,18,{lit:.15,dark:.62});stone(c,x0-6,top+24,w+12,4,{lit:.3,dark:.5});
-  gilt(c,'BANK OF THE TOWERS',cx,top+20,12,{style:'700',track:.8});
+  // (cut into the stone and the cut gilded)
+  {const ts=EnvSigns.fit('BANK OF THE TOWERS',10,w-10,{hand:'trade',space:.08}),op={hand:'trade',space:.08,x:ts.x,seed:3};EnvSigns.cut(c,'BANK OF THE TOWERS',cx-.5,top+15+ts.size*.5-.6,ts.size,{...op,ink:'rgba(4,3,6,.85)',lip:'rgba(255,226,180,.4)'});EnvSigns.leaf(c,'BANK OF THE TOWERS',cx,top+15+ts.size*.5,ts.size,{...op,shade:false,board:'rgba(0,0,0,0)',lo:'#6e5220',wear:.5});}
   // the columns, fluted, on their bases
   const n=4,cw=12,gap=(w-24-n*cw)/(n-1);for(let i=0;i<n;i++){const px=x0+12+i*(cw+gap);c.fillStyle=lin(c,px,0,px+cw,0,[[0,'#2a2628'],[.55,'#5a5454'],[1,'#1a1618']]);c.fillRect(px,top+28,cw,base-top-40);
     c.fillStyle=rgba('#000000',.32);for(const f of [2.4,5,7.6,10.2])c.fillRect(px+f-.3,top+32,.6,base-top-48);stone(c,px-2,top+28,cw+4,3.4,{lit:.35});stone(c,px-2.6,base-14,cw+5.2,4,{lit:.25,dark:.5});}
@@ -562,7 +562,7 @@ function park(c,x0,x1){const base=FB(),r=rng(23),bk=base-30,hT=BAND.mid.y1-10,cx
   for(const px of [cx-12,cx+12]){stone(c,px-3,ry-24,6,24,{dark:.5,lit:.25});c.fillStyle=lin(c,px-3,0,px+3,0,[[0,C.goldD],[.5,C.goldL],[1,C.goldD]]);c.beginPath();c.arc(px,ry-26,2.4,Math.PI,0);c.fill();}
   c.strokeStyle='#08070b';c.lineWidth=1.8;c.beginPath();c.moveTo(cx-10,ry-22);c.quadraticCurveTo(cx,ry-32,cx+10,ry-22);c.stroke();
   {const sy=ry-44;c.fillStyle='#08070a';c.fillRect(cx-58,sy-13,116,16);c.strokeStyle=rgba(C.gold,.7);c.lineWidth=1.19;c.strokeRect(cx-56.5,sy-11.5,113,13);
-    c.save();c.font='700 12px "Alegreya SC", Georgia, serif';c.textAlign='center';c.fillStyle=C.goldL;c.fillText('KESTREL GDNS.',cx,sy-1);c.restore();c.fillStyle='#0a090c';c.fillRect(cx-.6,sy+3,1.2,ry-26-sy-3);}}
+    streetPlate(c,'KESTREL GARDENS',cx-56.5,sy-11.5,113,13);c.fillStyle='#0a090c';c.fillRect(cx-.6,sy+3,1.2,ry-26-sy-3);}}
 // the chapel of the Lamp: grey stone, buttressed, a pointed door, and over it a rose window lit from within in the old colours
 function chapel(c,b){const base=FB(),x0=b.x0,x1=b.x1,w=x1-x0,top=b.top,cx=(x0+x1)/2;
   c.save();c.beginPath();c.moveTo(x0,base);c.lineTo(x0,top);c.lineTo(cx,top-40);c.lineTo(x1,top);c.lineTo(x1,base);c.closePath();c.clip();
@@ -788,8 +788,7 @@ const LAND={
   sign(c,a,b,base,r){const top=base-110;midBlock(c,a,b,top,base,r,true);const cx=(a+b)/2,sy=top-26;
     c.strokeStyle='#0a0b11';c.lineWidth=1.6;c.beginPath();for(let x=a+10;x<=b-10;x+=14){c.moveTo(x,top);c.lineTo(x,sy);}c.moveTo(a+10,sy+4);c.lineTo(b-10,sy+4);c.moveTo(a+10,sy+21);c.lineTo(b-10,sy+21);for(let x=a+10;x<b-11;x+=14){c.moveTo(x,sy+21);c.lineTo(x+14,sy+4);}c.stroke();
     glow(c,cx,sy+12,(b-a)*.6,'#ffc070',.16,.25);
-    c.save();c.font='700 19px "Alegreya SC", Georgia, serif';c.textAlign='center';c.letterSpacing='3px';c.fillStyle=rgba('#000000',.6);c.fillText('HALLOWELL',cx+.8,sy+19.6);
-    c.fillStyle=lin(c,0,sy+4,0,sy+19,[[0,C.goldL],[.5,C.gold],[1,C.goldD]]);c.fillText('HALLOWELL',cx,sy+19);c.restore();
+    {const ts=EnvSigns.fit('HALLOWELL',16,b-a-22,{hand:'hall'});EnvSigns.cast(c,'HALLOWELL',cx,sy+20,ts.size,{hand:'hall',x:ts.x,line:.05,off:0,deep:.08});}
     for(let x=a+12;x<b-12;x+=3.4){c.fillStyle=rgba('#ffe7b8',.75);c.fillRect(x-.4,sy+21.6,.8,.8);}
     c.save();c.globalCompositeOperation='lighter';c.fillStyle=lin(c,0,top,0,top+20,[[0,rgba('#ffc070',.16)],[1,rgba('#ffc070',0)]]);c.fillRect(a,top,b-a,20);c.restore();},
   // a temple of the old faith: a steep nave over lancets of coloured glass, a tower with a rose window and a spire with a gilt star

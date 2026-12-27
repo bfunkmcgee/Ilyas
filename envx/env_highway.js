@@ -183,7 +183,7 @@ function paintGarage(c){const r=rng(131),{x0,x1,top,lev}=GAR,sp=14;
   {const sx=x1-28;c.fillStyle='#0d0c10';c.fillRect(sx,top-34,30,300);c.fillStyle=lin(c,sx+11,0,sx+19,0,[[0,'#3a2a18'],[.5,'#ffcf86'],[1,'#3a2a18']]);
     for(let y=top-26;y<top+250;y+=19){c.globalAlpha=.45+.3*r();c.fillRect(sx+11,y,8,12);}c.globalAlpha=1;
     c.fillStyle=rgba(C.rim,.28);c.fillRect(sx+29,top-34,.8,300);
-    c.fillStyle='#07060a';c.fillRect(sx+4,top-30,22,19);glow(c,sx+15,top-21,22,C.cyan,.3,.8);c.fillStyle=rgba(C.cyanL,.9);c.font='700 14px "Alegreya SC", Georgia, serif';c.textAlign='center';c.fillText('P',sx+15,top-16);}
+    c.fillStyle='#07060a';c.fillRect(sx+4,top-30,22,19);glow(c,sx+15,top-21,22,C.cyan,.3,.8);EnvSigns.tube(c,'P',sx+15,top-15.4,11,C.cyan,{caps:1,hand:'block',lw:.15,core:C.cyanL});}
   // the top deck's two lamp standards (its parapet and rail are drawn among the riders: garageFront)
   for(const lx of [x0+150,x0+400]){c.fillStyle='#0f0f13';c.fillRect(lx-1.2,top-62,2.4,53);c.fillRect(lx-10,top-64,12,2.6);glow(c,lx-8,top-61,26,'#ffcf86',.38,.6);c.fillStyle='#fff0cc';c.fillRect(lx-11,top-62,5,1.2);}
   // the air between it and us: the city's haze over all of it, thicker toward its foot behind the far parapet

@@ -22,9 +22,9 @@ function rideTilt(){if(RIDE_TILT)return RIDE_TILT;const v=RIDE_TILT=document.cre
   // the hoops under the canvas, its folds between them, the rope along its foot
   for(let i=0;i<=6;i++){const x=8+i*45;c.fillStyle='rgba(255,214,150,.10)';c.fillRect(x,10,2.4,116);c.fillStyle='rgba(0,0,0,.28)';c.fillRect(x+2.4,10,7,116);}
   c.fillStyle='rgba(6,8,10,.55)';c.fillRect(4,113,278,13);c.strokeStyle='#b39a5e';c.lineWidth=1.4;c.beginPath();for(let i=0;i<=24;i++){const x=6+i*11.4;i?c.lineTo(x,i%2?115:120):c.moveTo(x,117);}c.stroke();
-  c.textAlign='center';c.fillStyle='#e9d6a4';c.font='700 37px "Alegreya SC",Georgia,serif';c.fillText('The Nightglass',143,66);c.fillStyle='rgba(233,214,164,.8)';c.font='italic 500 17px Georgia,serif';c.fillText('Morning edition',143,88);
+  if(typeof EnvSigns!=='undefined'){EnvSigns.paint(c,'The Nightglass',143,74,36,'#e9d6a4',{run:1,taper:1,bold:1.5,shade:'#7a2418',wear:.25});EnvSigns.paint(c,'MORNING EDITION',143,94,9,'#e9d6a4',{hand:'trade',space:.3,a:.85,wear:.25});}
   c.strokeStyle='rgba(233,214,164,.6)';c.lineWidth=1;c.beginPath();c.moveTo(50,34);c.lineTo(236,34);c.moveTo(50,99);c.lineTo(236,99);c.stroke();return v;}
-const RIDE_OWN={id:'ng',co:'THE NIGHTGLASS',no:'Deliveries'};
+const RIDE_OWN={id:'ng',co:'THE NIGHTGLASS',no:'DELIVERIES'};
 const RIDE_LORRY={k:1.45,len:430};
 function rideLorryAt(q){const V=EnvLook.S.viaduct,k=V.F/Math.max(24,q.z);return{k,x:V.VP.x+q.X*k,y:V.VP.y+V.H*k,dep:(GB-(V.VP.y+V.H*k))/PSY};}
 function rideLorry(q){const a=rideLorryAt(q),s=a.k*RIDE_LORRY.k,c=ctx,T={kind:'truck',x:0,gy:0,dep:0,fa:1,bed:70,drums:0,lamp:1,wreck:0,burn:0,jolt:0,wheel:q.t*9,roll:0,own:RIDE_OWN};
@@ -58,7 +58,7 @@ function rideWarn(u){const V=EnvLook.S.viaduct,z=236,k=V.F/z,y=V.VP.y+V.H*k,x=V.
 // through them. Each stays where it is in the road's own space but for the wind of them going by (S.dive.sheet: how far they had ridden
 // when the first came loose).
 let RIDE_PAGE=null;
-function ridePageArt(){if(RIDE_PAGE)return RIDE_PAGE;const v=RIDE_PAGE=document.createElement('canvas'),s=4;v.width=30*s;v.height=42*s;const c=v.getContext('2d');c.scale(s,s);c.fillStyle='#e3d7bd';c.fillRect(0,0,30,42);c.fillStyle='#1c1a1c';c.textAlign='center';c.font='700 4.6px "Alegreya SC",Georgia,serif';c.fillText('The Nightglass',15,5.4);
+function ridePageArt(){if(RIDE_PAGE)return RIDE_PAGE;const v=RIDE_PAGE=document.createElement('canvas'),s=4;v.width=30*s;v.height=42*s;const c=v.getContext('2d');c.scale(s,s);c.fillStyle='#e3d7bd';c.fillRect(0,0,30,42);c.fillStyle='#1c1a1c';if(typeof EnvSigns!=='undefined'){const f=EnvSigns.fit('THE NIGHTGLASS',3.9,26,{hand:'wedge'});EnvSigns.mark(c,'THE NIGHTGLASS',15,5.7,f.size,'#1c1a1c',{hand:'wedge',x:f.x});}
   c.fillRect(1.6,6.8,26.8,.35);c.fillRect(1.6,7.5,26.8,.2);c.globalAlpha=.9;c.fillRect(2,9,26,1.8);c.fillRect(2,11.8,19,1.8);c.globalAlpha=.75;c.fillRect(2,15.4,16.6,11.6);c.fillStyle='#8a8074';c.globalAlpha=.8;c.beginPath();c.arc(8,21,2.4,0,TAU);c.fill();c.fillRect(11,18,6,9);
   c.fillStyle='#4b453f';c.globalAlpha=.62;for(let col=0;col<3;col++)for(let i=0;i<24;i++){const x=2+col*8.9,y=15.4+i*1.05;if(col<2&&y<28)continue;c.fillRect(x,y,i%7===6?4.6:7.9,.46);}return v;}
 const RIDE_SHEETS=(()=>{let a=41;const r=()=>{a=(a*16807)%2147483647;return a/2147483647;},L=[];for(let i=0;i<26;i++){const side=r()<.5?-1:1;L.push({r:420*Math.pow((i+.4)/26,1.25)-30,X:side*(46+r()*126),Y:8+r()*130,a:r()*6.3,w:(r()-.5)*5,fl:2.4+r()*3.4,p:r()*6.3,drift:side*(20+r()*50),k:.85+r()*.4});}return L;})();

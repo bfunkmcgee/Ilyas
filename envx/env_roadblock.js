@@ -119,7 +119,7 @@ function shutter(c,x0,x1,gTop,base,name,r){const w=x1-x0,sy=gTop+12,up=r()<.35?4
   c.fillStyle='#08070b';c.fillRect(x0,gTop,w,base-gTop);
   // the sign box: dark, its letters unlit but catching the floods
   c.fillStyle=lin(c,0,gTop+1,0,gTop+10,[[0,'#16151d'],[1,'#0a090e']]);c.fillRect(x0+2,gTop+1,w-4,9);
-  if(name){c.save();c.font='700 6.4px "Alegreya SC", Georgia, serif';c.textAlign='center';c.fillStyle=rgba('#c8d2e8',.32);c.fillText(name,(x0+x1)/2,gTop+7.8);c.restore();}
+  if(name){const hd=['trade','block','wedge','lamp'][name.length%4],f=EnvSigns.fit(name,6.4,w-12,{hand:hd});EnvSigns.paint(c,name,(x0+x1)/2,gTop+5.6+f.size*.5,f.size,'#c8d2e8',{hand:hd,x:f.x,a:.4,wear:.5});}
   // the shutter: ribs, a bottom bar and lock, grime toward the street, a tag sprayed on it now and then
   const sb=base-up;c.fillStyle=lin(c,0,sy,0,sb,[[0,'#1d1f26'],[1,'#121319']]);c.fillRect(x0+3,sy,w-6,sb-sy);
   c.fillStyle=rgba('#000000',.45);for(let y=sy+2;y<sb-1;y+=2.4)c.fillRect(x0+3,y,w-6,.7);c.fillStyle=rgba('#a8b4cc',.08);for(let y=sy+1.2;y<sb-1;y+=2.4)c.fillRect(x0+3,y,w-6,.5);
@@ -144,7 +144,7 @@ function pole(c,px,withLamp){const d=204,b=pp(px,g0(),d),top=pp(px,g0()-214,d),a
 function lightTower(c){const d=MAST.d,base=g0(),q=x=>pp(x,base,d),b0=q(MAST.x-26),b1=q(MAST.x+30);
   c.fillStyle='#0b0b10';c.fillRect(b0.x,b0.y-18,b1.x-b0.x,14);c.fillStyle=rgba('#ffcf86',.25);c.fillRect(b0.x,b0.y-18,b1.x-b0.x,.8);
   c.fillStyle='#050508';for(const xx of [b0.x+8,b1.x-8]){c.beginPath();c.arc(xx,b0.y-4,4.2,0,TAU);c.fill();}
-  c.fillStyle=rgba('#d8a64e',.6);c.fillRect(b0.x+4,b0.y-14,8,3);c.fillStyle=rgba('#c8d2e8',.3);c.font='700 4px "Alegreya SC", Georgia, serif';c.fillText('POLICE',b0.x+16,b0.y-10);
+  c.fillStyle=rgba('#d8a64e',.6);c.fillRect(b0.x+4,b0.y-14,8,3);EnvSigns.stencil(c,'E·C',b0.x+22,b0.y-8.6,5,'#c8d2e8',{a:.4});
   const m0=q(MAST.x),m1=pp(MAST.x,base-MAST.h+6,d);c.strokeStyle='#08080c';c.lineWidth=3;c.beginPath();c.moveTo(m0.x,m0.y-18);c.lineTo(m1.x,m1.y);c.stroke();
   c.strokeStyle=rgba('#cfe0ff',.2);c.lineWidth=.99;c.beginPath();c.moveTo(m0.x+1.3,m0.y-18);c.lineTo(m1.x+1.3,m1.y);c.stroke();
   // the outriggers and the cable
@@ -164,7 +164,7 @@ function tripod(c){const d=TRI.d,b=gq(TRI.x,d),hd=gq(TRI.x,d);hd.y-=TRI.h;
   c.fillStyle=lin(c,hd.x-14,0,hd.x-9,0,[[0,'#ffffff'],[1,'#c4d8ff']]);c.fillRect(hd.x-14,hd.y-8,3.4,15);
   c.strokeStyle=rgba('#0b0b11',.6);c.lineWidth=1.5;c.beginPath();for(let k=0;k<4;k++){c.moveTo(hd.x-14,hd.y-6+k*4);c.lineTo(hd.x-10.6,hd.y-6+k*4);}c.stroke();
   c.strokeStyle='#050508';c.lineWidth=1.48;c.beginPath();c.moveTo(hd.x+2,hd.y+5);c.quadraticCurveTo(hd.x+16,b.y-6,hd.x+30,b.y+2);c.stroke();}
-// a police sawhorse: two splayed legs each end, a board striped white and police blue, POLICE LINE on it, a flasher on top
+// the Constabulary's sawhorse: two splayed legs each end, a board striped white and its blue, its line stencilled under it, a flasher on top
 function sawhorse(c,s,o){const d=s.d,h=s.h||38,L=s.w/2,q=(x,y)=>pp(x,GB-y,d),near=d<0;
   c.strokeStyle='#08080c';c.lineWidth=near?2.4:1.6;c.lineCap='round';c.beginPath();
   for(const ex of [s.x-L+6,s.x+L-6])for(const sp of [-1,1]){const a=q(ex,h-6),f=pp(ex+sp*7,GB,d+sp*5);c.moveTo(a.x,a.y);c.lineTo(f.x,f.y);}c.stroke();
@@ -172,7 +172,7 @@ function sawhorse(c,s,o){const d=s.d,h=s.h||38,L=s.w/2,q=(x,y)=>pp(x,GB-y,d),nea
   c.fillStyle='#e8ecf2';c.fillRect(b0.x,b0.y-bh,b1.x-b0.x,bh);c.fillStyle='#1b2a4e';for(let x=b0.x-bh;x<b1.x+bh;x+=bh*1.4){c.beginPath();c.moveTo(x,b0.y);c.lineTo(x+bh*.7,b0.y);c.lineTo(x+bh*1.4,b0.y-bh);c.lineTo(x+bh*.7,b0.y-bh);c.closePath();c.fill();}
   c.fillStyle=rgba('#000000',.32);c.fillRect(b0.x,b0.y-bh,b1.x-b0.x,bh);c.restore();
   // the lettering band under the stripes
-  const lb=q(s.x-L,h-9);c.fillStyle='#0d1424';c.fillRect(lb.x,lb.y-5,b1.x-b0.x,5);c.save();c.font=`700 ${near?4.6:3.6}px "Alegreya SC", Georgia, serif`;c.textAlign='center';c.fillStyle=rgba('#e8ecf2',.75);c.fillText('POLICE LINE   DO NOT CROSS',(b0.x+b1.x)/2,lb.y-1.2);c.restore();
+  const lb=q(s.x-L,h-9);c.fillStyle='#0d1424';c.fillRect(lb.x,lb.y-5,b1.x-b0.x,5);{const f=EnvSigns.fit('CONSTABULARY · KEEP BACK',near?3.8:3.2,b1.x-b0.x-6,{hand:'works'});EnvSigns.mark(c,'CONSTABULARY · KEEP BACK',(b0.x+b1.x)/2,lb.y-2.5+f.size*.5,f.size,rgba('#e8ecf2',.75),{x:f.x});}
   c.fillStyle=rgba('#cfe0ff',.35);c.fillRect(b0.x,b0.y-bh,b1.x-b0.x,.6);
   // the flasher's housing: the lamp itself burns in live()
   const fq=q(s.x+L*.55,h);c.fillStyle='#0a0a0e';c.fillRect(fq.x-2.6,fq.y-bh-4.4,5.2,4.4);c.fillStyle=rgba(s.col==='b'?'#4a7cff':'#ffb030',.55);c.fillRect(fq.x-2,fq.y-bh-3.8,4,3.2);}
@@ -188,7 +188,7 @@ function msgBoard(c){const d=BOARD.d,q=(x,y)=>pp(x,GB-y,d),b=q(BOARD.x,0),p0=q(B
   c.fillStyle='#050507';c.fillRect(p0.x,p0.y,p1.x-p0.x,p1.y-p0.y);c.strokeStyle='#1a1a22';c.lineWidth=1.48;c.strokeRect(p0.x,p0.y,p1.x-p0.x,p1.y-p0.y);
   c.fillStyle=rgba('#ffb030',.14);for(let y=p0.y+3;y<p1.y-2;y+=2.2)for(let x=p0.x+3;x<p1.x-2;x+=2.2)c.fillRect(x,y,1,1);}
 // the cruiser at the back, facing the checkpoint (since V112, asked for: drawn in detail, by the drawing guide's eight steps). A
-// full-size police sedan, long in the hood and the deck, in the city police's black-navy (the carrier's) with white doors and POLICE
+// full-size police sedan, long in the hood and the deck, in the Constabulary's black-navy (the carrier's) with white doors and CONSTABULARY
 // across them, Hallowell's gold H on the rear quarter and a gold line along the crease. It is drawn in its own frame: x from the tail
 // (0) to the nose (300), y up from the road. Its lacquer takes the light as the guide's polished things do: the street mirrored soft in
 // the flank, dark under the shoulder's crease and lighter over it, the tripod's flood bright along its top toward the nose, the sodium
@@ -253,7 +253,7 @@ function cruiser(c){if(CARS.on()&&CARS.paint(c))return;const d=CRUISER.d,o=crP(0
   c.fillStyle=lin(c,0,18,0,29,[[0,rgba('#2a241e',.42)],[1,rgba('#2a241e',0)]]);c.fillRect(118,18,108,11);
   c.strokeStyle=rgba('#3c4352',.13);c.lineWidth=1.5;c.beginPath();for(let i=0;i<14;i++){const x=124+r()*96,l=5+r()*16;c.moveTo(x,54);c.lineTo(x+(r()-.5)*.8,54-l);}c.stroke();
   c.fillStyle=rgba('#0d1326',.92);c.fillRect(128,23.4,92,1.6);
-  c.save();c.translate(172.5,27.4);c.scale(1,-1);c.font='700 17px "Alegreya SC", Georgia, serif';c.textAlign='center';c.fillStyle='#0d1326';c.fillText('POLICE',0,0);c.restore();
+  c.save();c.translate(174.5,28.4);c.scale(1,-1);{const f=EnvSigns.fit('CONSTABULARY',12,88,{hand:'works'});EnvSigns.stencil(c,'CONSTABULARY',0,0,f.size,'#0d1326',{x:f.x,wear:.2});}c.restore();
   c.restore();
   // the light over the crease: the floods cold toward the nose, the sodium lamp overhead warm on the roof, a soft band under the top line
   c.globalCompositeOperation='lighter';
@@ -309,7 +309,7 @@ function cruiser(c){if(CARS.on()&&CARS.paint(c))return;const d=CRUISER.d,o=crP(0
     c.fillStyle='#3a2a10';c.fillRect(-3.4,-4.4,1.7,8.8);c.fillRect(1.7,-4.4,1.7,8.8);c.fillRect(-3.4,-.8,6.8,1.6);
     c.strokeStyle=rgba('#ffe2a3',.85);c.lineWidth=1;c.beginPath();c.moveTo(.4,8);c.lineTo(6.1,6.2);c.lineTo(5.2,-3);c.stroke();c.restore();}
   // the unit's number on the front wing, small
-  c.save();c.translate(279,26);c.scale(1,-1);c.font='700 8px "Alegreya SC", Georgia, serif';c.textAlign='center';c.fillStyle=rgba('#d8dce6',.7);c.fillText('214',0,0);c.restore();
+  c.save();c.translate(279,26);c.scale(1,-1);EnvSigns.stencil(c,'214',0,0,6,'#d8dce6',{a:.8,wear:.2});c.restore();
   // the bumpers' rub strips, the push bar on the nose, its two lamps dark till they flash
   c.fillStyle='#07080c';c.fillRect(290.6,22,12.2,4.4);c.fillRect(-.3,22,8.2,4.4);
   c.strokeStyle=rgba('#cfe0ff',.3);c.lineWidth=1;c.beginPath();c.moveTo(291,26.9);c.lineTo(302.2,26.9);c.moveTo(0,26.9);c.lineTo(7.6,26.9);c.stroke();

@@ -49,9 +49,8 @@ function fenceFace(ctx,w,A,B,yt,g,h,town){
     bill(w.d0+8,w.d0+34,yt+18,yt+64,(bw,bh)=>{ctx.fillStyle='#5a1218';ctx.fillRect(0,0,bw,bh);ctx.fillStyle=rgba('#000000',.25);ctx.fillRect(0,bh*.82,bw,bh*.18);
       ctx.strokeStyle=C.gold;ctx.lineWidth=1.2;ctx.strokeRect(1.5,1.5,bw-3,bh-3);
       const lx=bw/2,ly=bh*.42;ctx.fillStyle='#0a0808';ctx.beginPath();ctx.moveTo(lx-3,ly-6);ctx.lineTo(lx,ly-9);ctx.lineTo(lx+3,ly-6);ctx.fill();ctx.fillStyle=C.goldL;ctx.fillRect(lx-2.6,ly-6,5.2,8);ctx.fillStyle='#0a0808';ctx.fillRect(lx-3,ly+2,6,1.4);
-      ctx.fillStyle=C.gold;ctx.font='700 4.2px "Alegreya SC",Georgia,serif';ctx.textAlign='center';ctx.fillText('LANTERN',bw/2,bh*.72);ctx.fillText('BISTRO',bw/2,bh*.8);});
-    bill(w.d0+40,w.d0+66,yt+10,yt+48,(bw,bh)=>{ctx.fillStyle='#0c0c10';ctx.fillRect(0,0,bw,bh);ctx.fillStyle=C.gold;const hs=bh*.42,hx=bw/2,hy=bh*.4;ctx.fillRect(hx-hs*.45,hy-hs*.5,hs*.18,hs);ctx.fillRect(hx+hs*.27,hy-hs*.5,hs*.18,hs);ctx.fillRect(hx-hs*.45,hy-hs*.08,hs*.9,hs*.16);
-      ctx.font='700 3.1px "Alegreya SC",Georgia,serif';ctx.textAlign='center';ctx.fillText('HALLOWELL',bw/2,bh*.82);ctx.strokeStyle=rgba(C.gold,.6);ctx.lineWidth=.8;ctx.strokeRect(1,1,bw-2,bh-2);});
+      EnvSigns.mark(ctx,'LANTERN',bw/2,bh*.72,4,C.gold,{hand:'lamp',x:.8});EnvSigns.mark(ctx,'BISTRO',bw/2,bh*.84,4,C.gold,{hand:'lamp',x:.8});});
+    bill(w.d0+40,w.d0+66,yt+10,yt+48,(bw,bh)=>{ctx.fillStyle='#0c0c10';ctx.fillRect(0,0,bw,bh);EnvSigns.hMark(ctx,bw/2,bh*.4,bh*.44,C.gold);EnvSigns.mark(ctx,'HALLOWELL',bw/2,bh*.84,2.9,C.gold,{hand:'hall',x:.8});ctx.strokeStyle=rgba(C.gold,.6);ctx.lineWidth=.8;ctx.strokeRect(1,1,bw-2,bh-2);});
     bill(w.d0+68,w.d0+88,yt+36,yt+70,(bw,bh)=>{ctx.fillStyle='#d8ccb0';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(bw,2);ctx.lineTo(bw-2,bh*.7);ctx.lineTo(bw*.6,bh);ctx.lineTo(1,bh-2);ctx.closePath();ctx.fill();
       ctx.fillStyle=rgba('#2a2018',.75);for(let k=0;k<6;k++)ctx.fillRect(3,5+k*4,bw-8-(k%3)*3,1.2);ctx.fillStyle=rgba('#000000',.25);ctx.fillRect(0,0,bw,bh*.15);});
     bill(w.d0+14,w.d0+30,yt+70,yt+92,(bw,bh)=>{ctx.fillStyle='#c8b890';ctx.fillRect(0,0,bw,bh);ctx.fillStyle=rgba('#3a2a1a',.8);for(let k=0;k<4;k++)ctx.fillRect(2,3+k*4,bw-5,1);});

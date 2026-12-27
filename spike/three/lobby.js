@@ -7,7 +7,7 @@ import { Place, Mesh3, VS, NL, rgb } from './place.js';
 import { MAXW, MAXH } from './ink.js';
 import { HEAD, raw } from './set.js';
 import { TAU, cl, lerp, ease } from './shape.js';
-/* global LobbyTex, S */
+/* global LobbyTex, S, EnvSigns */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = i => { const h = Math.sin(i * 127.1 + 3.7) * 43758.5453; return h - Math.floor(h); };
 export const X0 = -170, X1 = 1010, ZB = -236, ZF = 232, H = 286, LIFT = { x: 96, w: 58, h: 142 }, DOOR = { x: 640, w: 84, h: 164 }, RING = { x: 397, y: 131, r: 40 };
 const M = { nero: 0, feat: 1, floor: 2, onyx: 3, brass: 4, black: 5, cof: 6, glow: 7, pic: 8, hide: 9, velvet: 10, city: 11, silk: 12, leaf: 13, office: 14, night: 15 };
@@ -44,12 +44,12 @@ void main(){vec3 N=normalize(vN),V=eye-vP;float dist=length(V);V/=dist;float ao=
  c+=em;c=mix(fogC,c,exp(-dist*fogK));o=vec4(c,1.);}`;
 // ---------- the pictures in it ----------
 const PIC = { door: [0, 0, 512, 1000], paint: [512, 0, 320, 512], word: [512, 512, 512, 80], dial: [512, 600, 256, 136], sun: [768, 600, 256, 256] };
-function atlas() { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), G = '#c9a25a', GL = '#f0d596', F = '"Alegreya SC", Georgia, serif';
+function atlas() { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), G = '#c9a25a', GL = '#f0d596';
   { const [x, y, w, h] = PIC.door; for (let i = 0; i < w; i += 2) { const k = .5 + .5 * Math.sin(i * .21 + 3 * Math.sin(i * .043)) * rnd(i); g.fillStyle = `rgb(${30 + 26 * k | 0},${18 + 13 * k | 0},${12 + 7 * k | 0})`; g.fillRect(x + i, y, 2, h); }
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x + w / 2, y + h * .60); g.strokeStyle = G; for (let i = 0; i <= 26; i++) { const a = Math.PI + i / 26 * Math.PI; g.lineWidth = i % 2 ? 3 : 7; g.beginPath(); g.moveTo(Math.cos(a) * 84, Math.sin(a) * 84); g.lineTo(Math.cos(a) * 760, Math.sin(a) * 760); g.stroke(); } g.lineWidth = 9; for (const r of [84, 66]) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); } g.fillStyle = GL; g.beginPath(); g.arc(0, 0, 40, 0, TAU); g.fill(); g.restore();
     g.strokeStyle = G; g.lineWidth = 8; g.strokeRect(x + 14, y + 14, w / 2 - 20, h - 28); g.strokeRect(x + w / 2 + 6, y + 14, w / 2 - 20, h - 28); g.fillStyle = '#050406'; g.fillRect(x + w / 2 - 3, y, 6, h); g.fillStyle = GL; for (const s of [-1, 1]) g.fillRect(x + w / 2 + s * 34 - 6, y + h * .50, 12, 130); }
   { const [x, y, w, h] = PIC.paint; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#141114'; g.fillRect(x, y, w, h); const cx = x + w * .6, cy = y + h * .4, R = 104; for (let j = -R; j < R; j += 20) for (let i = -R; i < R; i += 20) if (Math.hypot(i + 10, j + 10) < R) { const k = rnd(i * 7 + j); g.fillStyle = `rgb(${184 + 48 * k | 0},${146 + 52 * k | 0},${74 + 52 * k | 0})`; g.fillRect(cx + i, cy + j, 20.5, 20.5); } g.fillStyle = '#060507'; g.beginPath(); g.moveTo(x, y + h * .58); g.lineTo(x + w, y + h * .3); g.lineTo(x + w, y + h * .5); g.lineTo(x, y + h * .8); g.fill(); g.fillStyle = '#5a1626'; g.fillRect(x, y + h * .87, w, 20); g.restore(); }
-  { const [x, y, w, h] = PIC.word; g.font = `700 ${h * .78}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = GL; [...'HALLOWELL'].forEach((s, i) => g.fillText(s, x + w * (i + .5) / 9, y + h * .52)); }
+  { const [x, y, w, h] = PIC.word; const f = EnvSigns.fit('HALLOWELL', h * .74, w - 16, { hand: 'hall', space: .16 }); EnvSigns.cast(g, 'HALLOWELL', x + w / 2, y + h * .5 + f.size * .5, f.size, { hand: 'hall', space: .16, x: f.x, line: .05, off: 0, deep: .03, col: G, hi: GL }); }
   { const [x, y, w, h] = PIC.dial, X = x + w / 2, Y = y + h - 8, R = 118; g.fillStyle = G; g.beginPath(); g.arc(X, Y, R, Math.PI, 0); g.fill(); g.fillStyle = '#120e08'; g.beginPath(); g.arc(X, Y, R - 20, Math.PI, 0); g.fill(); g.strokeStyle = GL; g.lineWidth = 5; for (let i = 0; i <= 8; i++) { const a = Math.PI + i * Math.PI / 8; g.beginPath(); g.moveTo(X + Math.cos(a) * 94, Y + Math.sin(a) * 94); g.lineTo(X + Math.cos(a) * 76, Y + Math.sin(a) * 76); g.stroke(); } g.lineWidth = 7; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + Math.cos(Math.PI * 1.86) * 90, Y + Math.sin(Math.PI * 1.86) * 90); g.stroke(); }
   return c; }
 // the city from very high up, all the way round: the sky over its last light, the towers in it, and the streets

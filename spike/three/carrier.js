@@ -42,7 +42,7 @@ function sidePic(c, s, W) { const r = rng(s > 0 ? 5 : 6), q = (a, b) => W ? b : 
   // Hallowell's gold line under the belt, as the cars have it
   c.fillStyle = rgba('#a07a34', q(.95, .25)); c.fillRect(-206, 83, 412, 1.6); c.fillStyle = rgba('#f0cf86', q(.7, .1)); c.fillRect(-206, 83.8, 412, .6);
   // the words
-  { const a = W ? .2 : .92; word(c, s, 'CITY POLICE', -198, 101, 14.6, rgba('#dfe5f0', a), { track: 1.6 }); word(c, s, 'TACTICAL UNIT', -197.6, 91.4, 7.8, rgba('#d4dae6', a * .85), { w: 700, track: 2.2 }); word(c, s, 'T-07', 98, 97, 11, rgba('#dfe5f0', a * .9), { track: 1 }); badge(c, 62, 101.5, 11.5, W ? .3 : 1); }
+  { const a = W ? .2 : .92; word(c, s, 'CONSTABULARY', -198, 101, 11, '#dfe5f0', { a }); word(c, s, 'TOWER DISTRICT', -197.6, 91.6, 6, '#d4dae6', { a: a * .85 }); word(c, s, 'T-07', 98, 97, 8, '#dfe5f0', { a: a * .9 }); badge(c, 62, 101.5, 11.5, W ? .3 : 1); }
   if (W) burnt(c, r, 1);
   // the holes in it: over each wheel, and where it is torn
   c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; for (const x of AXLES) { c.beginPath(); c.arc(x, 33, 40, 0, TAU); c.fill(); } if (W) for (const T of TEARS) { way(c, T); c.fill(); } c.globalCompositeOperation = 'source-over'; }
@@ -54,13 +54,13 @@ function topPic(c, W) { const q = (a, b) => W ? b : a, r = rng(9), L = along; c.
   for (let i = 0; i < 50; i++) { c.fillStyle = rgba(i % 2 ? '#000000' : q('#8a9ac0', '#5a3a28'), .05); c.fillRect(r() * 430, -Zh + r() * 160, 8 + r() * 40, 4 + r() * 20); }
   for (const x of [84, 162, 246, L[1], L[2]]) { c.fillStyle = rgba('#04050a', .8); c.fillRect(x - .8, -Zh, 1.6, 2 * Zh); c.fillStyle = rgba(q('#93a2c4', '#7a5a48'), .3); c.fillRect(x + .9, -Zh, .8, 2 * Zh); for (let z = -60; z <= 60; z += 9) { c.fillStyle = rgba(q('#93a2c4', '#7a5a48'), .55); c.beginPath(); c.arc(x - 4, z, 1, 0, TAU); c.fill(); } }
   // its number on the roof, for the helicopter; the hood's own seams and catches
-  if (!W) { c.save(); c.translate(26, 0); c.rotate(PI / 2); c.font = '800 30px Arial, sans-serif'; c.textAlign = 'center'; c.fillStyle = rgba('#d4dae6', .55); c.fillText('T-07', 0, 10); c.restore(); } c.strokeStyle = rgba('#04050a', .8); c.lineWidth = 1.4; c.strokeRect(L[2] + 5, -46, 40, 92); c.fillStyle = rgba('#04050a', .7); for (let i = 0; i < 5; i++) c.fillRect(L[2] + 14 + i * 5, -26, 2.2, 52);
+  if (!W) { c.save(); c.translate(26, 0); c.rotate(PI / 2); EnvSigns.stencil(c, 'T-07', 0, 11, 22, '#d4dae6', { a: .55 }); c.restore(); } c.strokeStyle = rgba('#04050a', .8); c.lineWidth = 1.4; c.strokeRect(L[2] + 5, -46, 40, 92); c.fillStyle = rgba('#04050a', .7); for (let i = 0; i < 5; i++) c.fillRect(L[2] + 14 + i * 5, -26, 2.2, 52);
   if (W) { for (const [x, z, d] of [[L[2] + 30, 0, 90], [172, 0, 60], [215, 40, 60], [215, -40, 60]]) { c.fillStyle = rg(c, x, z, 8, d, [[0, rgba('#5a2c18', .5)], [.5, rgba('#120c0a', .6)], [1, rgba('#000000', 0)]]); c.fillRect(x - d, z - d, 2 * d, 2 * d); } c.clearRect(L[2] + 5, -46, 40, 92); } }
 const HOOD = [along[2] + 5, -46, 40, 92];
 function endPic(c, front, W) { const q = (a, b) => W ? b : a; c.fillStyle = lg(c, 0, 42, 0, 150, [[0, q('#171b28', '#0b0908')], [.45, q('#222a3c', '#16110f')], [1, q('#2b344a', '#1e1713')]]); c.fillRect(-84, Y0, 168, 118); const dk = rgba('#04050a', .85);
   if (front) { c.fillStyle = '#05060a'; c.fillRect(-34, 50, 68, 36); return; }
   // the two doors at its back, their hinges, and the unit's name over them
-  c.strokeStyle = dk; c.lineWidth = 1.6; c.strokeRect(-46, 50, 92, 86); c.fillStyle = dk; c.fillRect(-.8, 50, 1.6, 86); word(c, 1, 'POLICE', 0, 139.6, 7.6, rgba('#dfe5f0', q(.85, .2)), { track: 1.4, mid: true }); c.fillStyle = lg(c, 0, 42, 0, 84, [[0, rgba('#3a342c', .6)], [1, rgba('#3a342c', 0)]]); c.fillRect(-84, 42, 168, 44); }
+  c.strokeStyle = dk; c.lineWidth = 1.6; c.strokeRect(-46, 50, 92, 86); c.fillStyle = dk; c.fillRect(-.8, 50, 1.6, 86); word(c, 1, 'CONSTABULARY', 0, 139.4, 6, '#dfe5f0', { a: q(.85, .2), mid: true }); c.fillStyle = lg(c, 0, 42, 0, 84, [[0, rgba('#3a342c', .6)], [1, rgba('#3a342c', 0)]]); c.fillRect(-84, 42, 168, 44); }
 const PICS = []; function picture(W) { if (PICS[W]) return PICS[W]; const { c, t } = skin(SW, TH), U = (y, x, u, v) => { c.save(); c.beginPath(); c.rect(0, y, SW, v); c.clip(); c.setTransform(PX, 0, 0, -PX, x, u); }; for (const s of [1, -1]) { U(s > 0 ? 0 : SH, -X0 * PX, (s > 0 ? 0 : SH) + Y1 * PX, SH); sidePic(c, s, W); c.restore(); } U(2 * SH, 4 * PX, 2 * SH + Zh * PX, TOPH); topPic(c, W); c.restore(); for (const f of [0, 1]) { U(2 * SH + TOPH, ((f ? 180 : 0) + 84) * PX, 2 * SH + TOPH + Y1 * PX, ENDH); c.beginPath(); c.rect(-86, Y0, 172, 118); c.clip(); endPic(c, f, W); c.restore(); } return PICS[W] = t; }
 // ---------- the hull's plates ----------
 function plates() { const S = new Solid(), T = (Q, uv, out, id = ID.hull) => face(S, Q, '#ffffff', id, { uv, out });
