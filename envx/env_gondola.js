@@ -159,7 +159,7 @@ function lampPools(c){const {x0,x1}=G0,y=deckY(),P=poolSpr();c.save();c.globalCo
   for(const [x,s] of [[x0,1],[x1,-1]]){const p=Q(x+s*10,y-G0.stir+18,G0.d1-6);if(p.x+R<vx0||p.x-R>vx1)continue;c.drawImage(P,p.x-R,p.y+100-R,2*R,2*R);}c.restore();
   for(const [x,s] of [[x0,1],[x1,-1]]){const p=Q(x+s*10,y-G0.stir+18,G0.d1-6);glow(c,p.x,p.y+20,110,'#e8f4ff',.22);}}
 // the ropes: from each hoist's drum straight up out of the picture; the left one, gone, whipping up and away
-function ropes(c,t,vy0){const {x0,x1}=G0,y=deckY(),s=st();
+function ropes(c,t,vy0){const {x0,x1}=G0,y=deckY(),s=st(),off=!!(s&&s.loose!=null);
   for(const [x,left] of [[x0,true],[x1,false]]){const top=y-G0.stir-17,dm=Q(x,top,G0.rd);
     if(left&&s&&s.snap!=null){const u=t-s.snap,P0=q(x,vy0-400,G0.rd);
       // the end it parted at: up and away, whipping, then gone from the picture
@@ -169,8 +169,10 @@ function ropes(c,t,vy0){const {x0,x1}=G0,y=deckY(),s=st();
       const sb=Q(x,top+46,G0.rd);c.lineWidth=2;c.beginPath();c.moveTo(dm.x,dm.y);c.quadraticCurveTo(dm.x+8,(dm.y+sb.y)/2,sb.x+4,sb.y);c.stroke();
       if(u<.25){c.save();c.globalCompositeOperation='lighter';glow(c,dm.x,dm.y-30,30,'#fff2d0',.8*(1-u/.25));c.restore();}
       continue;}
-    const a=q(x,vy0-400,G0.rd);c.strokeStyle='#14161c';c.lineWidth=2.6;c.beginPath();c.moveTo(dm.x,dm.y);c.lineTo(a.x+(dm.x-q(x,top,G0.rd).x),a.y);c.stroke();
-    c.strokeStyle=rgba('#c8d4e8',.22);c.lineWidth=1.5;c.beginPath();c.moveTo(dm.x+1.4,dm.y);c.lineTo(a.x+1.4+(dm.x-q(x,top,G0.rd).x),a.y);c.stroke();}}
+    // (come off it at the drum, the rope hangs where it was: he is on it)
+    if(!left&&s&&s.loose!=null){const e=q(G0.hx??x,G0.hy+20,G0.rd);dm.x=e.x;dm.y=e.y;}
+    const a=q(x,vy0-400,G0.rd);c.strokeStyle='#14161c';c.lineWidth=2.6;c.beginPath();c.moveTo(dm.x,dm.y);c.lineTo(a.x+(off?0:dm.x-q(x,top,G0.rd).x),a.y);c.stroke();
+    c.strokeStyle=rgba('#c8d4e8',.22);c.lineWidth=1.5;c.beginPath();c.moveTo(dm.x+1.4,dm.y);c.lineTo(a.x+1.4+(off?0:dm.x-q(x,top,G0.rd).x),a.y);c.stroke();}}
 // the near side, in front of whoever is on it: the toe board with the house's mark and its rail, the near rail, the stirrups' near
 // uprights (frontItem: drawn by depth among the people)
 function cradleFront(c){const {x0,x1,d0}=G0,y=deckY(),d=d0;

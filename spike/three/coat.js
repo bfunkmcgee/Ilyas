@@ -27,9 +27,9 @@ export class Coat {
     this.g.done();
   }
   sub(h, A, B, u, legs, wind, damp) {
-    const { x, o, C } = this, G = -900 * h * h, W = (wind || 0) * h * h * 2.2, fl = this.ride * Math.min(1, Math.hypot(wind || 0, this.wz) / 500), Wz = this.wz * h * h * 2.2, tm = this.now || 0;
+    const { x, o, C } = this, G = -900 * h * h, W = (wind || 0) * h * h * 2.2, fl = this.ride * Math.min(1, Math.hypot(wind || 0, this.wz) / 500), Wz = this.wz * h * h * 2.2, tm = this.now || 0, g3 = this.g3 || null, rp3 = g3 ? 110 * h * h : 0;   // (g3: which way is down, and the wind with it, for one held any way in the air: hold.js)
     for (let c = 0; c < C; c++) for (let k = 0; k < 3; k++) x[c * 3 + k] = lerp(A[c].p[k], B[c].p[k], u);
-    for (let i = C * 3; i < C * R * 3; i += 3) { const j = i / 3, rw = Math.floor(j / C), rp = fl ? fl * 900 * h * h * (.35 + .65 * rw / R) : 0, ph = rw * .85 + (j % C) * .32; for (let k = 0; k < 3; k++) { const v = (x[i + k] - o[i + k]) * damp, p = x[i + k]; o[i + k] = p; x[i + k] = p + cl(v, -14, 14) + (k === 1 ? G + rp * Math.sin(tm * 19 - ph) : k === 0 ? W : Wz + rp * .6 * Math.sin(tm * 13 - ph)); } }
+    for (let i = C * 3; i < C * R * 3; i += 3) { const j = i / 3, rw = Math.floor(j / C), rp = fl ? fl * 900 * h * h * (.35 + .65 * rw / R) : 0, ph = rw * .85 + (j % C) * .32; for (let k = 0; k < 3; k++) { const v = (x[i + k] - o[i + k]) * damp, p = x[i + k]; o[i + k] = p; x[i + k] = p + cl(v, -14, 14) + (g3 ? g3[k] * h * h + rp3 * Math.sin(tm * (17 + 4 * k) - ph) : k === 1 ? G + rp * Math.sin(tm * 19 - ph) : k === 0 ? W : Wz + rp * .6 * Math.sin(tm * 13 - ph)); } }
     for (let it = 0; it < 4; it++) {
       for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) { const i = (r * C + c) * 3, a = i - C * 3; this.pull(a, i, this.row, r === 1, 1, 1); }
       for (let r = 1; r < R; r++) { const t = r / (R - 1); for (let c = 0; c < C - 1; c++) { const i = (r * C + c) * 3, w0 = Math.hypot(B[c].p[0] - B[c + 1].p[0], B[c].p[2] - B[c + 1].p[2]); this.pull(i, i + 3, w0 * (1 + this.flare * t), false, .8, .30); } }

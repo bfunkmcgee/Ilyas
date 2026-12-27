@@ -13,7 +13,7 @@ float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fr
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.28+vn(p*4.3+19.)*.17;}
 `;
-const VW = `precision highp float;in vec3 position;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;out vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+export const VW = `precision highp float;in vec3 position;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;out vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 export const SCREEN = `precision highp float;in vec3 position;out vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`;
 // ---------- the tower ----------
 // ph: how far down the face y = 0 is; roof: where the roof is; blur: how far the face goes by while the lens is open; outAt: floors past it
@@ -174,10 +174,10 @@ export class Set3 {
     for (const m of [this.front, this.flank]) if (vis(m, Q.tower !== false && H > 0)) { m.scale.y = H; m.position.y = (top + bot) / 2; }
     tw.ph.value = Q.ph % 1000 + 40000; const fl = Math.floor(Q.ph / 1000) * 10 - 400; tw.seed.value = fl % 1000; tw.roof.value = Q.roof ?? 1e5; tw.foot.value = -D; tw.blur.value = Q.blur || 0; tw.gain.value = Q.gain ?? .5; tw.lit.value.set((Q.lit ? Q.lit[0] : 1), (Q.lit ? Q.lit[1] : 0)); tw.outAt.value = Q.out ?? 1e9; tw.gone.value = Q.gone || 0; tw.hotK.value = Q.hot || 0; tw.sweep.value.set(...(Q.sweep || [0, 1, 0, 0]));
     if (vis(this.cop, Q.roof != null && Q.roof < 1e4 && Q.tower !== false)) this.cop.position.y = Q.roof - 2.5; if (vis(this.top, Q.slabs)) this.top.position.set(EDGE - 550, Q.roof - 1, -448.5);
-    vis(this.city, Q.city !== false); vis(this.blocks, Q.city !== false); this.city.position.y = -D; vis(this.pit, Q.pit !== false); vis(this.bed, Q.pit !== false); this.pit.position.set(0, -D - DEPTH / 2, HOLE + 24); this.bed.position.set(0, -D - DEPTH + 2, HOLE + 24);
+    vis(this.city, Q.city !== false); vis(this.blocks, Q.city !== false); this.city.position.y = -D; vis(this.pit, Q.pit !== false); vis(this.bed, Q.pit !== false); { const h = this.hc.value; this.pit.position.set(h.x, -D - DEPTH / 2, h.y); this.bed.position.set(h.x, -D - DEPTH + 2, h.y); }
     vis(this.shaft, Q.shaft); vis(this.behind, Q.shaft); vis(this.bottom, Q.shaft); if (Q.shaft && Q.lamp) { this.lampAt.value.set(...Q.lamp[0]); this.lampC.value.set(...Q.lamp[1]); }
     if (vis(this.sign, Q.sign)) { this.sign.position.set(...Q.sign, 15); this.signM.uniforms.cx.value = Q.sign[0]; }
-    const a = this.air.material.uniforms; if (vis(this.air, Q.air)) { a.mid.value.set(0, Q.shaft ? cam.position.y : 0, Q.shaft ? 0 : 70); a.go.value = (Q.go || 0) % (900 * 50); a.len.value = Q.air.len; a.col.value.set(...(Q.air.col || [.75, .84, 1]), Q.air.a); a.wide.value = Q.air.w || .5; }
+    const a = this.air.material.uniforms; if (vis(this.air, Q.air)) { if (Q.air.mid) a.mid.value.set(...Q.air.mid); else a.mid.value.set(0, Q.shaft ? cam.position.y : 0, Q.shaft ? 0 : 70); a.go.value = (Q.go || 0) % (900 * 50); a.len.value = Q.air.len; a.col.value.set(...(Q.air.col || [.75, .84, 1]), Q.air.a); a.wide.value = Q.air.w || .5; }
     if (vis(this.floor, Q.floor)) { const F = Q.floor; this.floor.position.set(0, F.y, 0); G.map.value = F.hay ? this.hay : this.sand; G.k.value = F.k; G.size.value = F.size; G.hay.value = F.hay ? 1 : 0; G.edge.value = F.edge || 420; G.lamp.value.set(...(F.lamp || [1, 1, 1])); G.shade.value.set(...(F.shade || [.42, .33, .36])); G.mid.value.set(0, F.z || 0); G.wire.value.set(...(F.wire || [1, 0, 0, 0])); }
     const sky = this.sky.material.uniforms; sky.inv.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).invert(); sky.stars.value = Q.stars ?? 1; sky.lift.value = Q.lift || 0; { const m = sky.inv.value.elements, e = cam.position; /* (the way a point of the picture looks, from the eye) */ const t = new THREE.Matrix4().makeTranslation(-e.x, -e.y, -e.z); sky.inv.value.premultiply(t); void m; }
     // the picture, then the lens

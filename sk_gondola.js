@@ -12,12 +12,15 @@
 // drum is the hanger it swings on once the left rope has gone (hx, hy).
 const GOND={x0:150,x1:760,d0:10,d1:176,stir:120,rd:93,face:200,corner:826,floor:330};GOND.hx=GOND.x1;GOND.hy=GB-GOND.stir-17;
 // S.gondola: dy, how it bucks on its ropes when they land on it; tilt, how far it has swung down on the right rope (0 level, -1.48
-// near hanging); snap, when the left rope parted; wy, how far the face has gone down past him as he climbs
+// near hanging); snap, when the left rope parted; wy, how far the face has gone down past him as he climbs; slip, when it gave on the one
+// rope left; loose, when it came off that
 S.gondola=null;V11.duelStart.push(()=>{S.gondola=null;});
 // a point of the cradle (x and y as it hangs level and still) where it is now: bucked (dy), turned about the right hanger as it swings
 // down (tilt), and gone down with the face as he climbs (wy)
-function gondXf(x,y){const s=S.gondola;if(!s)return{x,y};const a=s.tilt||0,off=(s.dy||0)+(s.wy||0),y2=y+off;if(!a)return{x,y:y2};
+function gondXf(x,y){const s=S.gondola;if(!s)return{x,y};const v=s.loose==null?0:Math.max(0,S.t-s.loose),a=(s.tilt||0)-.5*v,off=(s.dy||0)+(s.wy||0)+gondGive()+60*v+420*v*v,y2=y+off;if(!a)return{x,y:y2};
   const ca=Math.cos(a),sa=Math.sin(a),hx=GOND.hx,hy=GOND.hy+off;return{x:hx+(x-hx)*ca-(y2-hy)*sa,y:hy+(x-hx)*sa+(y2-hy)*ca};}
+// how far down the one rope left the cradle has given, since it did (S.gondola.slip): a jolt, and it holds
+function gondGive(){const s=S.gondola;if(!s||s.slip==null)return 0;const v=S.t-s.slip;return v<=0?0:15*Math.min(1,v/.09)+5*Math.exp(-v*5)*Math.sin(v*26);}
 storyArena('gondola',{label:'Gondola',name:'The window cleaners’ cradle',ground:x=>x>GOND.x0+2&&x<GOND.x1-2?GB+(S.gondola&&S.gondola.dy||0):GB+3000,wall:null,far:180,
   minX:GOND.x0+46,maxX:GOND.x1-46});
 // the stirrups at its ends hold whoever is on it on it (the stage's minX and maxX keep where they mean to stand; a body thrown at an
@@ -92,15 +95,15 @@ const GOND_HANG={k:120,kd:100};
 // (S.gondola.tilt): a fall checked hard by the rope, two swings past hanging and back, then hanging
 V11.step.push(()=>{const s=S.gondola;if(!s||S.arenaKey!=='gondola')return;
   if(s.buck!=null){const u=S.t-s.buck;s.dy=u<0?0:7*Math.exp(-u*3.4)*Math.sin(u*15);}
-  if(s.snap!=null){const u=S.t-s.snap,T=-1.48;s.tilt=u<0?0:T*(1-Math.exp(-2.4*u)*(Math.cos(4.6*u)+.52*Math.sin(4.6*u)));}});
+  if(s.snap!=null){const u=S.t-s.snap,T=-1.48;s.tilt=u<0?0:T*(1-Math.exp(-1.15*u)*(Math.cos(2.3*u)+.5*Math.sin(2.3*u)));}});
 // the two coming down onto it from the face above (a body dropped in: its hips from over the picture down onto the deck)
 function* dropOn(f,x,z,dur){f.hidden=false;f.offstage=true;f.downed=true;f.knockUntil=Infinity;f.motor=.08;f.wasDown=true;f.lane=f.dep=f.stepDep=z;
   const y=GB-f.leg*.3;f.carry={t0:S.t,dur,from:{x:x-30,y:GB-560},apex:{x:x-10,y:GB-420},to:{x,y},spin:f.facing*-.8};yield* wait(dur);f.carry=null;}
 STAGES.splice(stageIx('office')+1,0,
-  {key:'gondola',num:'',title:'',sub:'',part:'office',arena:'gondola',next:'officeback',cardDur:0,noXP:true,
+  {key:'gondola',num:'',title:'',sub:'',part:'office',arena:'gondola',next:'officeback',cardDur:0,noXP:true,viewOn:true,
     foes:[{name:'Kade',seed:9301,weapon:'sword',skill:3,temper:'keeper',hp:104}],
     spawn:GOND_SPAWN,
-    setup(st){const K=hero(),Kd=S.F[1],sv=S.story;S.gondola={tilt:0,dy:0,wy:0,snap:null,buck:null};sv.flags.officePane=true;
+    setup(st){const K=hero(),Kd=S.F[1],sv=S.story;S.gondola={tilt:0,dy:0,wy:0,snap:null,buck:null,slip:null,loose:null};sv.flags.officePane=true;
       if(sv.flags.kadeHp!=null)Kd.hp=Math.max(1,Math.min(Kd.maxHp,sv.flags.kadeHp));
       // (out of the picture until they come down onto it)
       for(const f of [K,Kd]){f.hidden=true;f.offstage=true;f.zMax=null;}K.facing=1;Kd.facing=-1;},
@@ -122,7 +125,7 @@ STAGES.splice(stageIx('office')+1,0,
       S.gondola.buck=null;S.gondola.dy=0;},
     // his climb: up the cradle hanging off its rope, onto its stirrup, and up the rope two floors to the pane he went out of, and in
     *outro(st){yield* climbOut();},
-    outroSkip(st){const K=hero();K.pin=null;K.hanging=false;}},
+    outroSkip(st){const K=hero();ufilm(null);S.slowT=0;K.pin=null;K.hanging=false;K.zMax=null;}},
   {key:'officeback',num:'',title:'',sub:'',part:'office',arena:'restaurant',room:'office',next:'roof',cardDur:0,noXP:true,
     foes:[],spawn:[[640,180]],
     setup(st){const K=hero(),sv=S.story;officeSetup(st.spawn,[K]);S.finaleDone=false;
@@ -132,13 +135,14 @@ STAGES.splice(stageIx('office')+1,0,
     *intro(st){const K=hero(),G0=OFFICE_GLASS;letter(1);camTo(560,760,0);Object.assign(S.camCut,{xn:600,wn:360});
       // in over the sill out of the night, down onto the boards
       // (out past the glass he shows only through it, the gone pane's gap, until he is in)
-      yield* wait(.3);K.hidden=false;K.clipRect=glassRect();S.hooks.sound('wind_in',1);
+      const tin=S.t+CRADLE.in;ufilm('in',CRADLE.in);yield* wait(.2);K.hidden=false;K.clipRect=glassRect();S.hooks.sound('wind_in',1);
       K.action=vaultIn(K,S.t,G0.d-30);yield* until(()=>{if(K.clipRect&&K.dep<G0.d-4)K.clipRect=null;return!K.action||S.t>K.action.t0+K.action.end;},1.6);K.action=null;K.clipRect=null;
+      S.hooks.sound('glass_step',1);yield* until(()=>S.t>=tin,1);ufilm(null);
       K.station=KICK.x-20;K.lane=K.dep=G0.d-30;K.offstage=false;K.zMax=null;K.facing=1;
       yield* goTo(K,560,150,90);K.facing=1;
       // the office, and Hallowell behind his desk: the game's own last scene
       yield* wait(.3);standEasy(K,false);letter(0);camFree();S.story.step='fight';S.story.fightT0=S.t;beginFinale();},
-    introSkip(st){const K=hero();K.hidden=false;K.offstage=false;K.zMax=null;K.action=null;K.station=560;K.lane=K.dep=150;K.facing=1;K.build();standEasy(K,false);
+    introSkip(st){const K=hero();ufilm(null);K.hidden=false;K.offstage=false;K.zMax=null;K.clipRect=null;K.action=null;K.station=560;K.lane=K.dep=150;K.facing=1;K.build();standEasy(K,false);
       S.story.step='fight';S.story.fightT0=S.t;letter(0);camFree();beginFinale();},
     outro(st){return STAGES[stageIx('office')].outro(st);},
     outroSkip(st){}});
@@ -179,71 +183,93 @@ function kadeFloor(D){const sv=S.story;if(!D||!sv||sv.step!=='fight'||D.team!==1
 V11.turnStart.push(()=>{const sv=S.story;if(!sv||sv.step!=='fight')return;if(sv.key==='gondola')sv.gTurns=(sv.gTurns||0)+1;else if(sv.key==='office')sv.oTurns=(sv.oTurns||0)+1;});
 setPiece({stage:'gondola',key:'snap',
   due(sv){const K=hero(),Kd=kadeOf(),n=sv.gTurns||0,loose=f=>!f.dead&&!f.clinch&&!f.carry&&!heldBy(f);return!!Kd&&loose(K)&&loose(Kd)&&n>=3&&(Kd.hp<=Kd.maxHp*.35||n>=8);},
-  *run(sv){const K=hero(),Kd=kadeOf(),s=S.gondola;letter(1);sv.snapKade=Kd;
+  *run(sv){const K=hero(),Kd=kadeOf(),s=S.gondola,{shot,slowly,sound}=cradleFilm();letter(1);sv.snapKade=Kd;
     for(const f of [K,Kd]){f.guarding=false;f.counter=false;f.intent=null;}
-    camTo(780,820,1.4);Object.assign(S.camCut,{band:{top:GB-260,foot:GB+600},bandN:{top:GB-300,foot:GB+700},xn:800,wn:400});
-    // the crack overhead, and the left end going
-    S.hooks.sound('cable_snap',1.4);S.hooks.sound('creak',1.2,{delay:.1});s.snap=S.t;S.shake=Math.max(S.shake,10);
-    // (what was spilt on the deck goes off it as it swings down)
-    S.stains.length=0;if(S.blood)S.blood.length=0;
-    // both of them taken off their feet: down the deck as it goes (the deck's own frame: where along it, how far up off it)
-    const along0=K.station,kd0=Kd.station,t0=S.t,kz0=K.dep,dz0=Kd.dep;
-    // (each taken to a depth on the cradle as it goes, the same whatever lane the fight left them in: his hand meets its rail)
-    const toDep=(f,z0,z)=>{const w=Math.min(1,(S.t-t0)/.3);f.lane=f.dep=f.stepDep=lerp(z0,z,sstep(w));};
+    // (from the side, for a page that does not film it in the round: close on what matters, as near as that is)
+    const see=(x,w,top,foot,k=2)=>{camTo(x,w,k);Object.assign(S.camCut,{band:{top:GB+top,foot:GB+foot},bandN:{top:GB+top-20,foot:GB+foot+40},xn:x,wn:w*.62});};
+    // the left rope, a strand at a time; they both look up at it
+    see(330,560,-300,120,3);S.hooks.sound('creak',1.2);yield* shot('wire',(function*(){for(const t of [.24,.26,.20,.16,.14]){yield* wait(t);sound('wire_ping',1);}})());
+    yield* shot('look',(function*(){yield* wait(.12);S.hooks.sound('creak',1);})());
+    // it goes, and that end of the cradle with it. (what was spilt on the deck goes off it as it swings down)
+    S.hooks.sound('cable_snap',1.5);s.snap=S.t;S.shake=Math.max(S.shake,10);S.stains.length=0;if(S.blood)S.blood.length=0;
+    // both of them taken off their feet: Ilyas up the deck as it goes from under him, and a hand on the back rail high up by the hanger; Kade down
+    // it to the stirrup at the bottom (the deck's own frame: where along it, how far up off it). Each is taken to a depth on the cradle as it goes, the
+    // same whatever lane the fight left them in: his hand meets its rail
+    const along0=K.station,kd0=Kd.station,t0=S.t,kz0=K.dep,dz0=Kd.dep,toDep=(f,z0,z)=>{const w=Math.min(1,(S.t-t0)/.5);f.lane=f.dep=f.stepDep=lerp(z0,z,sstep(w));};
     for(const f of [K,Kd]){f.action=null;f.carry=null;f.hanging=true;f.offstage=true;f.downed=true;f.knockUntil=Infinity;f.motor=0;f.wasDown=true;}
-    // Ilyas: a stumble with the deck, then a hand on the back rail high up by the hanger; Kade: down the deck to the bottom stirrup
-    const railAt=(x)=>gondXf(x,GB-44);
-    const KG=GOND.x1-70,KdBot=GOND.x0+30;
-    K.pin=()=>{const u=S.t-t0,tl=s.tilt||0;toDep(K,kz0,GOND_HANG.k);
-      if(u<.32){const x=lerp(along0,KG,sstep(u/.32));return{...standOn(K,x,.6,.5),xf:(a,b)=>gondXf(a,b)};}
-      const H=railAt(KG),sw=Math.sin((S.t-t0)*3.1)*10*Math.exp(-(u-.32)*1.2);void tl;
-      return hangPose(K,H,{grip:'off',sw,free:{x:H.x+K.facing*22,y:H.y+44},wAng:K.facing>0?.4:Math.PI-.4,up:.3});};
+    const railAt=x=>gondXf(x,GB-44),KG=GOND.x1-70,KdBot=GOND.x0+30,held=(H,o={})=>hangPose(K,H,{grip:'off',free:{x:H.x+K.facing*22,y:H.y+44},wAng:K.facing>0?.4:Math.PI-.4,up:.3,...o});
+    K.pin=()=>{const u=S.t-t0;toDep(K,kz0,GOND_HANG.k);
+      if(u<.85){const x=lerp(along0,KG,sstep(u/.85));return{...standOn(K,x,.6,.5),stF:.3+.25*Math.sin(u*26),stB:.32-.25*Math.sin(u*26),xf:(a,b)=>gondXf(a,b)};}
+      return held(railAt(KG),{sw:Math.sin(u*3.1)*14*Math.exp(-(u-.85)*1.2)});};
     Kd.pin=()=>{const u=S.t-t0;toDep(Kd,dz0,GOND_HANG.kd);
-      if(u<.5){const x=lerp(kd0,KdBot,Math.pow(u/.5,1.6));return{...standOn(Kd,x,.55,-.3),xf:(a,b)=>gondXf(a,b)};}
-      // (hanging by both hands from the bottom stirrup's bar; climbing comes after)
-      const H=gondXf(sv.kdAt??KdBot,GB-44);return hangPose(Kd,H,{grip:'both',sw:Math.sin((S.t-t0)*2.6)*8,up:.5});};
-    yield* wait(1.6);
-    // Kade climbs at him, hand over hand up the rail
-    sv.kdAt=KdBot;const climb=until(()=>{sv.kdAt=Math.min(KG-150,sv.kdAt+DT*120);return sv.kdAt>=KG-150;},3);
-    S.hooks.sound('step_iron',.8);yield* climb;
-    // the cut at his legs: Kade one-handed now, the sword up at him
-    Kd.pin=()=>{const H=gondXf(sv.kdAt,GB-44),u=S.t-sv.cutT;return hangPose(Kd,H,{grip:'off',free:{x:H.x+Kd.facing*30,y:H.y-30-Math.min(1,u*4)*20},wAng:-Math.PI/2+Kd.facing*.3,up:.6});};
-    sv.cutT=S.t;S.hooks.sound('swing',1.2,{s:'swing_heavy'});
-    // his legs up out of it, and the heel in Kade's face
-    K.pin=()=>{const H=railAt(KG),u=S.t-sv.cutT,up=Math.min(1,u*5);return{...hangPose(K,H,{grip:'off',free:{x:H.x+K.facing*22,y:H.y+44},wAng:K.facing>0?.4:Math.PI-.4,crouch:lerp(.88,.4,up),up:.3}),stF:lerp(.06,.5,up),stB:lerp(.12,-.1,up)};};
-    yield* wait(.35);S.hooks.sound('crit',22,{s:'crit_blunt'});S.shake=Math.max(S.shake,6);S.freeze=Math.max(S.freeze,.08);
+      if(u<1.05){const x=lerp(kd0,KdBot,Math.pow(u/1.05,1.8));return{...standOn(Kd,x,.55,-.3),xf:(a,b)=>gondXf(a,b)};}
+      return hangPose(Kd,gondXf(sv.kdAt??KdBot,GB-44),{grip:'both',sw:Math.sin(u*2.6)*8,up:.5});};
+    yield* shot('gone');see(720,760,-260,420,2);
+    yield* shot('run',slowly(CRADLE.run*.92));
+    sound('hand_rail',1.2);S.shake=Math.max(S.shake,4);yield* shot('hand');
+    see(830,760,-240,620,3);S.hooks.sound('thud_metal',1.5);S.hooks.sound('creak',1.2);S.shake=Math.max(S.shake,8);yield* shot('swing');
+    S.hooks.sound('wind_in',.8);yield* shot('over');
+    // Kade, at the bottom: he looks up, and climbs, his sword through the plate for a hold, hand over hand
+    sv.kdAt=KdBot;see(860,470,120,640,2.4);yield* shot('low',(function*(){yield* wait(CRADLE.low*.7);S.hooks.sound('swing',1,{s:'swing_heavy'});})());
+    const up=(to,d)=>{const x0=sv.kdAt,t=S.t;return until(()=>{sv.kdAt=lerp(x0,to,Math.min(1,(S.t-t)/d));return S.t>=t+d;},d+.2);},bite=function*(a){yield* wait(a);sound('plate_stab',1);S.shake=Math.max(S.shake,3);};
+    see(860,430,-60,430,2);yield* shot('crawl',up(KG-250,1.9),bite(.30),bite(1.28));
+    see(856,400,-90,330,2);yield* shot('both',up(KG-165,1.0),bite(.80));
+    // the drum on the one rope left gives
+    yield* shot('groan',(function*(){yield* wait(.26);s.slip=S.t;S.hooks.sound('cable_snap',.8);S.hooks.sound('creak',1.4);S.shake=Math.max(S.shake,8);})());
+    // the cut at his legs, up out of it as it comes
+    see(852,330,-60,260,2.4);sv.cutT=S.t;Kd.pin=()=>{const H=gondXf(sv.kdAt,GB-44),u=S.t-sv.cutT;return hangPose(Kd,H,{grip:'off',free:{x:H.x+Kd.facing*30,y:H.y-30-Math.min(1,u*4)*20},wAng:-Math.PI/2+Kd.facing*(.3-1.3*sstep(u/.6)),up:.6});};
+    const legs=(o)=>K.pin=()=>{const u=S.t-sv.cutT,k=o(u);return held(railAt(KG),{crouch:lerp(.88,.4,k),stF:lerp(.06,.5,k),stB:lerp(.12,-.1,k)});};legs(u=>Math.min(1,u*5));
+    yield* shot('cut',slowly(CRADLE.cut),(function*(){yield* wait(CRADLE.cut*.22);S.hooks.sound('swing',1.3,{s:'swing_heavy'});yield* wait(CRADLE.cut*.36);S.hooks.sound('clang',1);S.shake=Math.max(S.shake,3);})());
+    // his hand round his ankle: Ilyas's own slips on the wet rail
+    sv.gripT=S.t;legs(u=>Math.max(0,1-(S.t-sv.gripT)*4));Kd.pin=()=>{const H=gondXf(sv.kdAt,GB-44),k=K.p[FTF];return hangPose(Kd,H,{grip:'off',free:{x:k.x,y:k.y+2},wAng:Math.PI/2,up:.6});};
+    yield* shot('grip',(function*(){yield* wait(.22);sound('hand_rail',.8);})());
+    sound('hand_slip',1);yield* shot('slip');yield* shot('eyes');
+    // the heel
+    sv.cutT=S.t;legs(u=>u<CRADLE.heel*.4?Math.min(1,u*8):Math.max(0,1-(u-CRADLE.heel*.4)*10));
+    yield* shot('heel',slowly(CRADLE.heel*.58),(function*(){yield* wait(CRADLE.heel*.60);S.hooks.sound('crit',26,{s:'crit_blunt'});S.shake=Math.max(S.shake,9);S.freeze=Math.max(S.freeze,.09);})());
     // Kade's hands go: away down the face into the night
     const p=Kd.p[PEL];Kd.pin=null;Kd.hanging=true;const ns=S.stains.length,ni=S.items.length;sceneKill(Kd,-1);S.stains.length=ns;S.items.length=ni;
-    Kd.carry={t0:S.t,dur:1.6,from:{x:p.x,y:p.y},apex:{x:p.x-60,y:p.y-30},to:{x:p.x-120,y:p.y+1400},spin:-Math.PI*2.6};S.slowT=Math.max(S.slowT,1);
-    S.hooks.sound('fall_away',1);S.hooks.sound('over_edge',1);
-    yield* wait(1.4);Kd.hidden=true;
+    see(820,620,-200,760,2);Kd.carry={t0:S.t,dur:2.2,from:{x:p.x,y:p.y},apex:{x:p.x-60,y:p.y-20},to:{x:p.x-120,y:p.y+1500},spin:-Math.PI*2.2};
+    S.hooks.sound('over_edge',1);yield* shot('let',slowly(CRADLE.let));S.hooks.sound('fall_away',1.2);yield* shot('fall');Kd.hidden=true;
     // hanging still, then the climb is the stage's closing scene
-    K.pin=()=>hangPose(K,railAt(KG),{grip:'off',free:{x:railAt(KG).x+K.facing*22,y:railAt(KG).y+44},wAng:K.facing>0?.4:Math.PI-.4,up:.3});
-    yield* wait(.5);},
-  skip(sv){const Kd=sv.snapKade;const s=S.gondola;if(s){s.snap=S.t-5;s.tilt=-1.48;}
+    K.pin=()=>held(railAt(KG));see(800,820,-420,420,1.6);S.hooks.sound('wind_in',.7);ufilm('alone',CRADLE.alone+.9);yield* wait(CRADLE.alone);},
+  skip(sv){const Kd=sv.snapKade;const s=S.gondola;ufilm(null);S.slowT=0;if(s){s.snap=S.t-9;s.tilt=-1.48;s.slip=S.t-9;}
     if(Kd&&!Kd.dead){const ns=S.stains.length,ni=S.items.length;sceneKill(Kd,-1);S.stains.length=ns;S.items.length=ni;}if(Kd){Kd.pin=null;Kd.carry=null;Kd.hidden=true;}
     const K=hero(),H=gondXf(GOND.x1-70,GB-44);K.hanging=true;K.offstage=true;K.downed=true;K.knockUntil=Infinity;K.motor=0;K.lane=K.dep=K.stepDep=GOND_HANG.k;
     K.pin=()=>hangPose(K,H,{grip:'off',free:{x:H.x+K.facing*22,y:H.y+44},wAng:K.facing>0?.4:Math.PI-.4,up:.3});}});
+// ---------- filmed in the round ----------
+// The rope parting, Kade's climb and Ilyas's are filmed in the round where the page can (spike/three/hang.js); this is each shot of it and how long it is
+// up by the game's clock. A shot is up while what it shows is done, and time is held slow for some of them.
+const CRADLE={wire:1.25,look:.65,gone:.30,run:.55,hand:.45,swing:.95,over:1.5,low:1.4,crawl:2.0,both:1.2,groan:.8,cut:.75,grip:1.1,slip:.5,eyes:.75,heel:.42,let:.55,fall:2.5,alone:1.0,
+  haul:1.5,rope:1.6,floors:1.6,drop:1.1,out:1.5,in:1.6};
+function cradleFilm(){return{shot:function*(name,...G){const dur=CRADLE[name],t=S.t+dur;ufilm(name,dur);yield* all(until(()=>S.t>=t),...G);},
+  slowly:function*(d){const t=S.t+d;while(S.t<t){S.slowT=Math.max(S.slowT,.06);yield;}},sound:(k,v)=>S.hooks.sound(k,v)};}
 // a body standing on the deck at x (the deck's own frame): knees bent and arms out as it goes from under him
 function standOn(f,x,crouch,lean){const L=f.leg;return{x,y:GB,crouch:crouch??.8,lean:lean??.2,up:.2,hf:{x:x+f.facing*28,y:GB-L*1.6},hb:{x:x-f.facing*24,y:GB-L*1.5},stF:.3,stB:.32};}
 // his climb out: up the hanging deck to the hanger, onto the rope, and up it hand over hand while the face goes down past him two floors
 // to the pane he went out through, and in at it
-function* climbOut(){const K=hero(),s=S.gondola,KG=GOND.x1-70;letter(1);
-  camTo(GOND.x1-10,720,1.2);Object.assign(S.camCut,{band:{top:GB-440,foot:GB+200},bandN:{top:GB-500,foot:GB+260},xn:GOND.x1+10,wn:330});
+function* climbOut(){const K=hero(),s=S.gondola,KG=GOND.x1-70,{shot,sound}=cradleFilm();letter(1);
+  camTo(GOND.x1-10,620,1.2);Object.assign(S.camCut,{band:{top:GB-440,foot:GB+200},bandN:{top:GB-500,foot:GB+260},xn:GOND.x1+10,wn:330});
   // (Kade gone before the rope ever parted: he is on his feet on the level deck; to its right end, and up onto the stirrup's rail)
-  if(!K.pin){K.guarding=false;K.counter=false;yield* goTo(K,KG,GOND.d1-20,120,{direct:true});K.facing=1;K.action=null;
+  const level=!K.pin;if(level){K.guarding=false;K.counter=false;yield* goTo(K,KG,GOND.d1-20,120,{direct:true});K.facing=1;K.action=null;
     K.hanging=true;K.offstage=true;K.downed=true;K.knockUntil=Infinity;K.motor=0;const H0=gondXf(KG,GB-44);
     K.pin=()=>hangPose(K,H0,{grip:'off',free:{x:H0.x+K.facing*22,y:H0.y+44},wAng:.4,up:.3});yield* wait(.2);}
-  // up the rail to the drum: his hand going from the rail to the rope over it
-  const h0=gondXf(KG,GB-44),h1={x:GOND.hx,y:GOND.hy-40},t0=S.t;
-  const z0=K.dep;K.pin=()=>{const u=clamp((S.t-t0)/1.2,0,1),H={x:lerp(h0.x,h1.x,sstep(u)),y:lerp(h0.y,h1.y,sstep(u))};K.lane=K.dep=K.stepDep=lerp(z0,GOND.rd,sstep(u));
+  // up the rail to the drum: his hand going from the rail to the rope over it (the blade rolled up and away: both hands on it)
+  const h0=gondXf(KG,GB-44),h1={x:GOND.hx,y:GOND.hy-40},t0=S.t;stowBlade(K);
+  const z0=K.dep;K.pin=()=>{const u=clamp((S.t-t0)/(CRADLE.haul-.1),0,1),H={x:lerp(h0.x,h1.x,sstep(u)),y:lerp(h0.y,h1.y,sstep(u))};K.lane=K.dep=K.stepDep=lerp(z0,GOND.rd,sstep(u));
     return hangPose(K,H,{grip:'off',free:{x:H.x+K.facing*16,y:H.y-30+Math.sin(u*Math.PI*3)*14},wAng:-Math.PI/2,up:.4,sw:Math.sin(u*6)*4});};
-  yield* wait(1.2);
-  // hand over hand up the rope (the blade rolled up and away: both hands on it), the face going down past him
-  stowBlade(K);S.hooks.sound('rope_creak',1);const rx=h1.x,ry=h1.y,t1=S.t,D=2*GOND.floor,V=230;
-  K.pin=()=>{const u=S.t-t1,ph=u*5.4,a=Math.sin(ph)*16;return hangPose(K,{x:rx,y:ry+a*.4},{grip:'both',up:.5,stF:.2+.18*Math.sin(ph),stB:.1-.18*Math.sin(ph),crouch:.7});};
-  yield* until(()=>{s.wy=Math.min(D,s.wy+V*DT);return s.wy>=D;},D/V+1);
-  // at the sill: a swing in through the gap, and the night behind him
-  S.hooks.sound('wind_in',.8);yield* wait(.25);
-  const tf=S.t;while(S.t<tf+.6){S.fade=(S.t-tf)/.6;yield;}S.fade=1;K.pin=null;K.hanging=false;K.hidden=true;}
+  sound('hand_rail',.8);if(level)yield* wait(CRADLE.haul);else yield* shot('haul');
+  // hand over hand up the rope, the face going down past him
+  S.hooks.sound('rope_creak',1);const rx=h1.x,ry=h1.y,t1=S.t,D=2*GOND.floor,T=CRADLE.rope+CRADLE.floors+CRADLE.drop;
+  K.pin=()=>{const u=S.t-t1,ph=u*6,a=Math.sin(ph)*16,j=s.loose==null?0:20*Math.exp(-(S.t-s.loose)*3)*Math.sin((S.t-s.loose)*14);return hangPose(K,{x:rx,y:ry+a*.4+j},{grip:'both',up:.5,stF:.2+.18*Math.sin(ph),stB:.1-.18*Math.sin(ph),crouch:.7});};
+  const rise=until(()=>{s.wy=Math.min(D,D*(S.t-t1)/T);return s.wy>=D;},T+.2);
+  yield* all(rise,(function*(){if(level){yield* wait(T);return;}yield* shot('rope');S.hooks.sound('rope_creak',1);yield* shot('floors');
+    // the drum lets go of the rope under him, and the whole of it goes down after Kade
+    yield* shot('drop',(function*(){yield* wait(.22);s.loose=S.t;S.hooks.sound('cable_snap',1.2);S.hooks.sound('thud_metal',1.2);S.shake=Math.max(S.shake,9);yield* wait(.3);S.hooks.sound('fall_away',1);})());})());
+  // off the glass with both feet, out over the street, and back in through the gap
+  const t2=S.t,W=[[0,0],[.24,34],[.86,-90],[CRADLE.out,96]],dz=u=>{let i=0;while(i<W.length-2&&u>W[i+1][0])i++;const a=W[i],b=W[i+1];return lerp(a[1],b[1],sstep((u-a[0])/(b[0]-a[0])));};
+  K.zMax=GOND.face+40;K.pin=()=>{const u=S.t-t2;K.lane=K.dep=K.stepDep=GOND.rd+dz(u);return hangPose(K,{x:rx,y:ry},{grip:'both',up:.4,crouch:.62,stF:.3,stB:.1});};
+  S.hooks.sound('wind_in',.8);if(level)yield* wait(CRADLE.out);else yield* shot('out',(function*(){yield* wait(.2);sound('glass_kick',1);})());
+  // in at the gap, and the night behind him
+  const tf=S.t;while(S.t<tf+.12){S.fade=(S.t-tf)/.12;yield;}S.fade=1;ufilm(null);K.pin=null;K.hanging=false;K.hidden=true;K.zMax=null;}
 // ===== THE GONDOLA END =====

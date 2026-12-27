@@ -4,6 +4,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 
 One line each: the date, the branch, what it is, what is still open.
 
+- 27 Dec, `claude/cradle-film`: the window cleaners' platform breaking, filmed in the round (the wire, the run, Kade's climb, the heel, the fall, up the rope and in at the gap), 25 shots, on the private test page as "The platform breaks". Open: his verdict; at the finish the suites and look frames that know the old timing (`gondola_c1.8`, `_c4.4`, `_o3.2`), `docs/how/scene-cradle.md`, and a check.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
 - 11 Nov, `claude/fine-figures`: the finer figures (hands, boots, faces, plaited braids). Open: his verdict.
