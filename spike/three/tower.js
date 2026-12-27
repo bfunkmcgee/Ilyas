@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Set3, HEAD, VW, raw } from './set.js';
 import { Place, Mesh3, MT, NL, rgb } from './place.js';
 import { lerp, cl } from './shape.js';
-import { Office } from './office.js';
+import { Page } from './page.js';
 /* global paneTeeth */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = i => { const h = Math.sin(i * 127.1 + 3.7) * 43758.5453; return h - Math.floor(h); };
 // a bay, a floor, where a mullion is, the corner, the line of the cradle's floor (the office is two over it), the roof, how far down the street is, the office's bay
@@ -46,7 +46,7 @@ void main(){float ux=(side>.5?-vP.z:vP.x-BX);float b=floor(ux/BAY),k=floor((vP.y
  for(int i=0;i<${NL};i++){float Rr=Lp[i].w;if(Rr<=0.)continue;vec3 l=Lp[i].xyz-vP;float d=length(l);if(d>Rr)continue;l/=d;float a=1.-d/Rr;a*=a/(1.+d*d*.00009);float n=max(0.,dot(N,l)),h=max(0.,dot(N,normalize(l-V)));vec3 w=gl?vec3(.030*n+(.55*run+.9*drop)*(.25+pow(h,6.))+pow(h,90.)*.7):c*n*3.2+.03*n+.10*pow(h,24.);c+=Lc[i]*a*w;}
  float g=dist*fogK;c=mix(fog,c,exp(-g));o=vec4(c,1.);}`;
 export class Tower {
-  constructor(ink) { this.ink = ink; this.room = new Office(); const P = this.P = new Place(ink), S = this.S = new Set3(ink); this.left = [() => { S.left = []; S.build(); S.ready = true; this.streets(); }, () => { const n = S.scene.children.length; this.face(); this.pane = S.scene.children.slice(n); }, () => this.roof(), () => this.office(), ...this.room.left, () => this.prime()]; void P; }
+  constructor(ink) { this.ink = ink; this.room = new Page('office', (x, h, d) => [664 - x, GAP.y + h, d - 236], [-1, 0, 0], [0, 0, 1]); const P = this.P = new Place(ink), S = this.S = new Set3(ink); this.left = [() => { S.left = []; S.build(); S.ready = true; this.streets(); }, () => { const n = S.scene.children.length; this.face(); this.pane = S.scene.children.slice(n); }, () => this.roof(), () => this.office(), ...this.room.left, () => this.prime()]; void P; }
   warm() { const f = this.left.shift(); if (f) f(); return !this.left.length; }
   // (the Pit's mouth is off to one side of here: under them are the lit streets)
   streets() { const S = this.S, h = S.hc.value.set(2500, 3300), g = S.blocks.geometry, a = g.getAttribute('at'), z = g.getAttribute('size'); for (let i = 0; i < a.count; i++) if (Math.hypot(a.getX(i) - h.x, a.getZ(i) - h.y) < 1950) z.setXYZ(i, 0, 0, 0); z.needsUpdate = true; }
@@ -61,7 +61,7 @@ export class Tower {
     for (const x of [0, -610]) { M.box([x - 7, y + 6, -150], [x + 7, ROOF + 60, -132], MT.iron, ir); M.bar([x, ROOF + 50, -150], [x, ROOF + 34, 116], 11, MT.iron, ir, 13); M.bar([x, ROOF + 10, -141], [x, ROOF + 40, -30], 6, MT.iron, ir); M.pipe([[x - 5, ROOF + 30, 107], [x + 5, ROOF + 30, 107]], 13, MT.brass, rgb('#7a6a4c'), 14); M.box([x - 16, y + 6, -190], [x + 16, y + 40, -150], MT.stone, rgb('#50505c')); }
     this.P.add(M, this.S.scene); }
   // the office as it is seen from out here, through the gap: its boards and its rug, the silk of the far wall in its walnut frames, the desk, the lamps, each
-  // where the room has them (from inside it is the page's own picture of it: office.js)
+  // where the room has them (from inside it is the page's own picture of it: page.js)
   office() { const M = new Mesh3(), y = GAP.y, x0 = GAP.x0 - 4 * BAY, x1 = CORNER - 4, h = 271, wood = rgb('#40311c'), wall = rgb('#7c6840'), dk = rgb('#20160f'), gi = rgb('#a87c38'), lp = [1.25, 1.02, .66];
     M.quad([[x0, y, -1], [x1, y, -1], [x1, y, -DEEP], [x0, y, -DEEP]], MT.wood, wood, { uv: [[0, 0], [x1 - x0, 0], [x1 - x0, DEEP], [0, DEEP]] }); M.quad([[x0, y + h, -DEEP], [x1, y + h, -DEEP], [x1, y + h, 0], [x0, y + h, 0]], MT.plain, rgb('#2a1e12')); M.quad([[x0, y, -DEEP], [x1, y, -DEEP], [x1, y + h, -DEEP], [x0, y + h, -DEEP]], MT.plain, wall); M.quad([[x0, y, 0], [x0, y, -DEEP], [x0, y + h, -DEEP], [x0, y + h, 0]], MT.plain, wall); M.quad([[x1, y, -DEEP], [x1, y, 0], [x1, y + h, 0], [x1, y + h, -DEEP]], MT.plain, wall);
     for (let x = x0 + 30; x < x1; x += 58) M.box([x - 5, y, -DEEP], [x + 5, y + h, -DEEP + 4], MT.wood, dk); M.box([x0, y, -DEEP], [x1, y + 86, -DEEP + 5], MT.wood, dk); M.box([x0, y + 84, -DEEP], [x1, y + 87, -DEEP + 7], MT.brass, gi); M.box([x0, y + h - 14, -DEEP], [x1, y + h - 9, -DEEP + 8], MT.brass, gi); for (let z = -90; z > -DEEP; z -= 90) M.box([x0, y + h - 7, z - 4], [x1, y + h, z + 4], MT.wood, dk); for (let x = x0 + 30; x < x1; x += 124) M.box([x - 5, y + h - 7, -DEEP], [x + 5, y + h, 0], MT.wood, dk);
@@ -81,7 +81,7 @@ export class Tower {
   at(p, cam) { return this.P.at(p, cam); }
   // the lamps that are always there: the office's, out of the gap; the street's, up the face
   own(inside) { return inside ? [[8, GAP.y + 170, -90, 640, [2.9, 2.2, 1.35]], [176, GAP.y + 120, -120, 460, [1.5, 1.15, .68]]] : [[8, GAP.y + 150, -110, 700, [9.5, 6.6, 3.5]]]; }
-  // (from inside it is the room alone that is seen, and the night in its glass: office.js)
+  // (from inside it is the room alone that is seen, and the night in its glass: page.js)
   draw(cam, Q, w, h, now) { const u = this.P.u, S = this.S; if (Q.inside) { const own = S.scene; S.scene = this.room.scene; try { S.draw(cam, Object.assign({ tower: false, city: false, pit: false, D: DOWN, ph: 0 }, Q), w, h, now); } finally { S.scene = own; } return; } u.eye.value.copy(cam.position); u.T.value = now % 600; u.amb.value.set(...(Q.amb || [.20, .20, .27])); u.sky.value.set(...(Q.sky || [.16, .18, .28])); u.fogC.value.set(...(Q.fog || [.115, .082, .115])); u.fogK.value = Q.fogK ?? .00006; u.wet.value = 0; this.gapOn.value = 1; const rm = typeof reduceMotion !== 'undefined' && reduceMotion;   /* global reduceMotion */
     const q = Object.assign({ tower: false, D: DOWN, ph: 0, fog: [.105, .078, .118], fogK: .00006, dim: 1.8, pit: true, stars: 1, edge: .5, grade: [1.12, 1.10, 1.12] }, Q); q.air = rm ? null : Object.assign({ len: 46, a: .20, w: .34, col: [.72, .82, 1], mid: [cam.position.x, cam.position.y, Math.max(cam.position.z, 60)] }, Q.air || {}); q.go = 1e5 - now * 1500; S.draw(cam, q, w, h, now); }
   // (from inside, or with him going in at the gap (open), the sheet of glass hides nothing beyond it)

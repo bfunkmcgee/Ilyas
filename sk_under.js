@@ -131,9 +131,9 @@ setPiece({stage:'line',key:'trolley',
     // (it goes with the cart, back into the dark)
     G.carry={t0:S.t,dur:.9,from:{x:lev.x,y:lev.y},apex:{x:lev.x-40,y:lev.y-50},to:{x:lev.x-320,y:LINE_RT-6},spin:-Math.PI*1.6};
     yield* wait(.5);K.facing=-1;ufilm('gone',1);lookAt(K,-.6,1.2);
-    yield* wait(.9);ufilm(null);},
+    yield* wait(.9);yield* filmHome({x:445,w:890,xn:435,wn:880},{u:[.3,-.22],high:84});},
   // (skipped: the trolley gone, and the goblin he took gone with it)
-  skip(sv){const T=S.trolley;if(T)T.state='gone';const G=sv.trolleyG;if(G){if(!G.dead){const ns=S.stains.length,ni=S.items.length;sceneKill(G,-1);S.stains.length=ns;S.items.length=ni;}G.carry=null;G.hidden=true;G.leftBehind=false;}
+  skip(sv){const T=S.trolley;ufilm(null);if(T)T.state='gone';const G=sv.trolleyG;if(G){if(!G.dead){const ns=S.stains.length,ni=S.items.length;sceneKill(G,-1);S.stains.length=ns;S.items.length=ni;}G.carry=null;G.hidden=true;G.leftBehind=false;}
     const K=hero();K.action=null;K.zMax=null;}});
 
 // ---------- the trestle ----------

@@ -62,7 +62,11 @@ const UnderFilm=(()=>{let CLIP=null;
   // (the ride at sundown is mostly sky, and the lobby is black stone: the view's own dark corners, spike/phaser/host.js, are drawn back while
   // either is up)
   const corners=on=>{if(typeof PHOST!=='undefined'&&PHOST)PHOST.corners=on?.2:1;};   /* global PHOST */
-  const r0=render;render=function(){const film=up();corners(film&&(S.arenaKey==='outskirts'||S.room==='lobby'||S.arenaKey==='gondola'));if(!film)return r0();   // eslint-disable-line no-global-assign
+  const r0=render;render=function(){const film=up();corners(film&&UFILM.view.name!=='home'&&(S.arenaKey==='outskirts'||S.room==='lobby'||S.arenaKey==='gondola'));   // (home: the page's own view of the place)
+   if(!film)return r0();   // eslint-disable-line no-global-assign
     CLIP=ctx;ctx.save();ctx.beginPath();ctx.rect(0,0,0,0);ctx.clip();THREED.reel.now=true;try{r0();}finally{THREED.reel.now=false;unclip();}};
+  // (a film that hands over to a fight, 'home': the fight's panels come up out of nothing over the picture it ends on, sk_css_hud.css)
+  let home=-1e9;V11UI.tick.push(()=>{const wr=typeof document!=='undefined'&&document.getElementById('wrap');if(!wr||!wr.setAttribute)return;const now=performance.now();if(UFILM.view&&UFILM.view.name==='home')home=now;
+    const on=now-home<1500;if(on!==(wr.getAttribute('data-home')==='1')){if(on)wr.setAttribute('data-home','1');else wr.removeAttribute('data-home');}});
   return{up};})();
 // ===== UNDER THE CITY ON THE PAGE END =====

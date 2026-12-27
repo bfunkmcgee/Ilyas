@@ -1074,6 +1074,11 @@ const PLATFORM_NOSE=660;
 // camera (camTo) goes on under it, for a page without 3D.
 const UFILM={view:null};
 function ufilm(name,dur){UFILM.view=name?{name,t0:S.t,dur:dur||1}:null;}
+// the last shot of a film that leads into a fight: the lens goes from down among them up and back to the page's own view of the place, and the fight
+// starts on that (spike/three/home.js). V: where the page's camera is to be (x, w, and xn, wn on an upright phone): where the fight's own will want it, so that it has little way to go then;
+// o: how the shot starts. Where it is not filmed the page's camera cuts there, and that is all that is seen
+const HOME_T=1.7;
+function* filmHome(V,o){letter(1);S.camCut=Object.assign({k:0},V);const t=S.t+HOME_T;ufilm('home',HOME_T);UFILM.view.o=o||null;yield* until(()=>S.t>=t,HOME_T+.5);ufilm(null);}
 V11.duelStart.push(()=>{UFILM.view=null;});
 // the fire out of the lift's doors behind him: a blast, and the car left burning in its doorway
 S.liftBurn=null;V11.duelStart.push(()=>{S.liftBurn=null;});
@@ -1175,8 +1180,8 @@ STAGES.push({key:'line',num:'VII',title:'The Line',sub:'Under the city, the fami
     yield* speak(HERO_NAME,'Hallowell keeps pets.',{dur:1.8});
     // and down they come
     ufilm('drop',1.6);for(const f of gs){f.hidden=false;f.setup(f.seed,f.weaponKey,f.skill,f.station,f.lane);dropIn(f,280);f.walkIn=false;yield* wait(.35);}
-    yield* wait(.9);S.story.eyes=null;ufilm(null);},
-  introSkip(st){S.story.eyes=null;for(const f of S.F)if(f.team===1&&f.hidden){f.hidden=false;f.offstage=false;f.setup(f.seed,f.weaponKey,f.skill,f.station,f.lane);f.action=null;}},
+    yield* wait(.9);S.story.eyes=null;yield* filmHome({x:440,w:880,xn:360,wn:560},{u:[.34,-.24],high:84});},
+  introSkip(st){S.story.eyes=null;ufilm(null);for(const f of S.F)if(f.team===1&&f.hidden){f.hidden=false;f.offstage=false;f.setup(f.seed,f.weaponKey,f.skill,f.station,f.lane);f.action=null;}},
   *outro(st){yield* lineEnd(st);},
   outroSkip(st){lineEndSkip(st);}});
 {const sv=STAGES.find(s=>s.key==='line');void sv;}
@@ -1214,8 +1219,8 @@ STAGES.push({key:'deep',num:'VIII',title:'The Deep Station',sub:'Under Hallowell
     yield* speak('Ixet','The old man told my little ones an elf would come down the line.',{dur:3.2});
     ufilm('say2',1.8);yield* speak(HERO_NAME,'So he sent you to meet me.',{dur:1.8});
     ufilm('say3',1.8);yield* speak('Ixet','He sent you to feed them.',{dur:1.8});
-    yield* wait(.1);ufilm(null);},
-  introSkip(st){deepCrashSkip(st);},
+    yield* wait(.1);yield* filmHome({x:480,w:870,xn:605,wn:550},{u:[-.62,-.16],high:84,tall:236,wide:262,at:[.27,.62]});},
+  introSkip(st){ufilm(null);deepCrashSkip(st);},
   *outro(st){const K=hero(),L=liftSpot();letter(1);camTo(clamp(L.x-120,300,600),880,1);
     K.guarding=false;K.counter=false;
     yield* act(K,rollUpAction(K,S.t));stowBlade(K);standEasy(K);
@@ -1312,7 +1317,7 @@ STAGES.push({key:'lobby',num:'IX',title:'The Lobby',sub:'Hallowell Tower, the ex
     yield* speak('Sable','Ranger mithril. That coat was worth more than all three of them.',{dur:3.2});
     camTo(240,460,2.4);ufilm('bill',2.6);
     yield* speak(HERO_NAME,'Send Hallowell the bill.',{dur:1.8});
-    ufilm(null);standEasy(Sb,false);
+    yield* filmHome({x:440,w:880,xn:425,wn:780},{u:[.62,-.3],high:84,off:160});standEasy(Sb,false);
     yield* wait(.1);},
   introSkip(st){const K=hero(),gs=S.F.slice(2,5);S.fade=0;ufilm(null);S.slowT=0;K.action=null;K.coatShield=0;K.coatShred=1;K.coatOff=true;K.charge='belt';S.story.flags.coatOff=true;
     K.station=st.spawn[0][0];K.lane=K.dep=st.spawn[0][1];K.offstage=false;K.facing=1;K.build();
