@@ -212,8 +212,8 @@ setPiece({stage:'gondola',key:'snap',
     // Kade, at the bottom: he looks up, and climbs, his sword through the plate for a hold, hand over hand
     sv.kdAt=KdBot;see(860,470,120,640,2.4);yield* shot('low',(function*(){yield* wait(CRADLE.low*.7);S.hooks.sound('swing',1,{s:'swing_heavy'});})());
     const up=(to,d)=>{const x0=sv.kdAt,t=S.t;return until(()=>{sv.kdAt=lerp(x0,to,Math.min(1,(S.t-t)/d));return S.t>=t+d;},d+.2);},bite=function*(a){yield* wait(a);sound('plate_stab',1);S.shake=Math.max(S.shake,3);};
-    see(860,430,-60,430,2);yield* shot('crawl',up(KG-250,1.9),bite(.30),bite(1.28));
-    see(856,400,-90,330,2);yield* shot('both',up(KG-165,1.0),bite(.80));
+    see(860,430,-60,430,2);yield* shot('crawl',up(KG-250,2.7),bite(.42),bite(2.06),(function*(){yield* wait(1.44);sound('hand_rail',.6);yield* wait(.04);sound('hand_slip',.7);})());
+    see(856,400,-90,330,2);yield* shot('both',up(KG-165,1.0),(function*(){yield* wait(.40);sound('hand_rail',.6);})());
     // the drum on the one rope left gives
     yield* shot('groan',(function*(){yield* wait(.26);s.slip=S.t;S.hooks.sound('cable_snap',.8);S.hooks.sound('creak',1.4);S.shake=Math.max(S.shake,8);})());
     // the cut at his legs, up out of it as it comes
@@ -240,8 +240,8 @@ setPiece({stage:'gondola',key:'snap',
 // ---------- filmed in the round ----------
 // The rope parting, Kade's climb and Ilyas's are filmed in the round where the page can (spike/three/hang.js); this is each shot of it and how long it is
 // up by the game's clock. A shot is up while what it shows is done, and time is held slow for some of them.
-const CRADLE={wire:1.25,look:.65,gone:.30,run:.55,hand:.45,swing:.95,over:1.5,low:1.4,crawl:2.0,both:1.2,groan:.8,cut:.75,grip:1.1,slip:.5,eyes:.75,heel:.42,let:.55,fall:2.5,alone:1.0,
-  haul:1.5,rope:1.6,floors:1.6,drop:1.1,out:1.5,in:1.6};
+const CRADLE={wire:1.25,look:.65,gone:.30,run:.55,hand:.45,swing:.95,over:1.5,low:1.6,crawl:2.9,both:1.2,groan:.8,cut:.75,grip:1.1,slip:.5,eyes:.75,heel:.42,let:.55,fall:2.5,alone:1.0,
+  haul:1.5,rope:1.6,floors:1.6,drop:1.1,out:2.0,in:1.6};
 function cradleFilm(){return{shot:function*(name,...G){const dur=CRADLE[name],t=S.t+dur;ufilm(name,dur);yield* all(until(()=>S.t>=t),...G);},
   slowly:function*(d){const t=S.t+d;while(S.t<t){S.slowT=Math.max(S.slowT,.06);yield;}},sound:(k,v)=>S.hooks.sound(k,v)};}
 // a body standing on the deck at x (the deck's own frame): knees bent and arms out as it goes from under him
@@ -267,7 +267,7 @@ function* climbOut(){const K=hero(),s=S.gondola,KG=GOND.x1-70,{shot,sound}=cradl
     // the drum lets go of the rope under him, and the whole of it goes down after Kade
     yield* shot('drop',(function*(){yield* wait(.22);s.loose=S.t;S.hooks.sound('cable_snap',1.2);S.hooks.sound('thud_metal',1.2);S.shake=Math.max(S.shake,9);yield* wait(.3);S.hooks.sound('fall_away',1);})());})());
   // off the glass with both feet, out over the street, and back in through the gap
-  const t2=S.t,W=[[0,0],[.24,34],[.86,-90],[CRADLE.out,96]],dz=u=>{let i=0;while(i<W.length-2&&u>W[i+1][0])i++;const a=W[i],b=W[i+1];return lerp(a[1],b[1],sstep((u-a[0])/(b[0]-a[0])));};
+  const t2=S.t,W=[[0,0],[.24,34],[1.15,-90],[CRADLE.out,96]],dz=u=>{let i=0;while(i<W.length-2&&u>W[i+1][0])i++;const a=W[i],b=W[i+1];return lerp(a[1],b[1],sstep((u-a[0])/(b[0]-a[0])));};
   K.zMax=GOND.face+40;K.pin=()=>{const u=S.t-t2;K.lane=K.dep=K.stepDep=GOND.rd+dz(u);return hangPose(K,{x:rx,y:ry},{grip:'both',up:.4,crouch:.62,stF:.3,stB:.1});};
   S.hooks.sound('wind_in',.8);if(level)yield* wait(CRADLE.out);else yield* shot('out',(function*(){yield* wait(.2);sound('glass_kick',1);})());
   // in at the gap, and the night behind him

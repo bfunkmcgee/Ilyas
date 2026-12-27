@@ -44,7 +44,7 @@ void main(){float ux=(side>.5?-vP.z:vP.x-BX);float b=floor(ux/BAY),k=floor((vP.y
  for(int i=0;i<${NL};i++){float Rr=Lp[i].w;if(Rr<=0.)continue;vec3 l=Lp[i].xyz-vP;float d=length(l);if(d>Rr)continue;l/=d;float a=1.-d/Rr;a*=a/(1.+d*d*.00009);float n=max(0.,dot(N,l)),h=max(0.,dot(N,normalize(l-V)));vec3 w=gl?vec3(.030*n+(.55*run+.9*drop)*(.25+pow(h,6.))+pow(h,90.)*.7):c*n*3.2+.03*n+.10*pow(h,24.);c+=Lc[i]*a*w;}
  float g=dist*fogK;c=mix(fog,c,exp(-g));o=vec4(c,1.);}`;
 export class Tower {
-  constructor(ink) { this.ink = ink; const P = this.P = new Place(ink), S = this.S = new Set3(ink); this.left = [() => { S.left = []; S.build(); S.ready = true; this.streets(); }, () => this.face(), () => this.roof(), () => this.office(), () => this.prime()]; void P; }
+  constructor(ink) { this.ink = ink; const P = this.P = new Place(ink), S = this.S = new Set3(ink); this.left = [() => { S.left = []; S.build(); S.ready = true; this.streets(); }, () => { const n = S.scene.children.length; this.face(); this.pane = S.scene.children.slice(n); }, () => this.roof(), () => this.office(), () => this.prime()]; void P; }
   warm() { const f = this.left.shift(); if (f) f(); return !this.left.length; }
   // (the Pit's mouth is off to one side of here: under them are the lit streets)
   streets() { const S = this.S, h = S.hc.value.set(2500, 3300), g = S.blocks.geometry, a = g.getAttribute('at'), z = g.getAttribute('size'); for (let i = 0; i < a.count; i++) if (Math.hypot(a.getX(i) - h.x, a.getZ(i) - h.y) < 1950) z.setXYZ(i, 0, 0, 0); z.needsUpdate = true; }
@@ -82,6 +82,7 @@ export class Tower {
   own(inside) { return inside ? [[8, GAP.y + 170, -90, 640, [2.9, 2.2, 1.35]], [176, GAP.y + 120, -120, 460, [1.5, 1.15, .68]]] : [[8, GAP.y + 150, -110, 700, [9.5, 6.6, 3.5]]]; }
   draw(cam, Q, w, h, now) { const u = this.P.u, S = this.S; u.eye.value.copy(cam.position); u.T.value = now % 600; u.amb.value.set(...(Q.amb || [.20, .20, .27])); u.sky.value.set(...(Q.sky || [.16, .18, .28])); u.fogC.value.set(...(Q.fog || [.115, .082, .115])); u.fogK.value = Q.fogK ?? .00006; u.wet.value = 0; this.gapOn.value = 1; const rm = typeof reduceMotion !== 'undefined' && reduceMotion;   /* global reduceMotion */
     const q = Object.assign({ tower: false, D: DOWN, ph: 0, fog: [.105, .078, .118], fogK: .00006, dim: 1.8, pit: true, stars: 1, edge: .5, grade: [1.12, 1.10, 1.12] }, Q); q.air = rm ? null : Object.assign({ len: 46, a: .20, w: .34, col: [.72, .82, 1], mid: [cam.position.x, cam.position.y, Math.max(cam.position.z, 60)] }, Q.air || {}); q.go = 1e5 - now * 1500; S.draw(cam, q, w, h, now); }
-  depth(r, cam) { const s = this.S.scene, V = s.children.map(m => [m, m.visible]); for (const m of s.children) if (m.renderOrder < 0 || m.renderOrder > 4 || m === this.S.city || m === this.S.blocks) m.visible = false; s.overrideMaterial = this.P.zMat; try { r.render(s, cam); } finally { s.overrideMaterial = null; for (const [m, v] of V) m.visible = v; } }
+  // (from inside, or with him going in at the gap (open), the sheet of glass hides nothing beyond it)
+  depth(r, cam, open = false) { const s = this.S.scene, V = s.children.map(m => [m, m.visible]); for (const m of s.children) if (m.renderOrder < 0 || m.renderOrder > 4 || m === this.S.city || m === this.S.blocks || ((open || cam.position.z < 0) && this.pane.includes(m))) m.visible = false; s.overrideMaterial = this.P.zMat; try { r.render(s, cam); } finally { s.overrideMaterial = null; for (const [m, v] of V) m.visible = v; } }
   free() { this.S.free(); this.P.free(); } }
 void cl; void V3;
