@@ -241,7 +241,7 @@ setPiece({stage:'gondola',key:'snap',
 // The rope parting, Kade's climb and Ilyas's are filmed in the round where the page can (spike/three/hang.js); this is each shot of it and how long it is
 // up by the game's clock. A shot is up while what it shows is done, and time is held slow for some of them.
 const CRADLE={wire:1.25,look:.65,gone:.30,run:.55,hand:.45,swing:.95,over:1.5,low:1.6,crawl:2.9,both:1.2,groan:.8,cut:.75,grip:1.1,slip:.5,eyes:.75,heel:.42,let:.55,fall:2.5,alone:1.0,
-  haul:1.5,rope:1.6,floors:1.6,drop:1.1,out:2.0,in:1.6};
+  haul:1.65,rope:1.6,floors:1.6,drop:1.1,out:2.0,in:1.6};
 function cradleFilm(){return{shot:function*(name,...G){const dur=CRADLE[name],t=S.t+dur;ufilm(name,dur);yield* all(until(()=>S.t>=t),...G);},
   slowly:function*(d){const t=S.t+d;while(S.t<t){S.slowT=Math.max(S.slowT,.06);yield;}},sound:(k,v)=>S.hooks.sound(k,v)};}
 // a body standing on the deck at x (the deck's own frame): knees bent and arms out as it goes from under him

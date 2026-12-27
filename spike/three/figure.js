@@ -13,6 +13,7 @@ import { arm } from './armoury.js';
 import { gunParts, gunMove } from './guns.js';
 import { seatOf } from './bike.js';
 import { Cape, edge, reachOf, turn, brace } from './cape.js';
+import { Braid } from './braid.js';
 import { Wear, vestTex, armTex, flapTex, MUS } from './wear.js';
 const PEL = 0, CHE = 1, HEAD = 2, ELF = 3, HAF = 4, ELB = 5, HAB = 6, KNF = 7, FTF = 8, KNB = 9, FTB = 10, TIP = 11, PI = Math.PI;
 // how far along a blade each of its points is, for the blood on it
@@ -37,7 +38,7 @@ export class Figure {
     this.arm = ['R', 'L'].map(s => { const g = G(15, 15, { id: ids['arm' + s] }), c = G(5, 15, { id: ids['cuff' + s], color: C.cuff }); c.tint(0, 0, 0, 14, C.trim); if (K.cuffEdge) c.tint(4, 4, 0, 14, C.trim); const mg = mesh(g.geo, K.wears && s === 'L' ? this.slL : sl), mc = mesh(c.geo); return { g, c, mg, mc }; });
     this.leg = ['R', 'L'].map(s => { const g = G(15, 15, { id: ids['leg' + s], color: C.trouser }); mesh(g.geo, K.wears ? this.legM[s === 'R' ? 0 : 1] : lt || plain); return g; });
     if (K.skirt) { this.coat = new Coat(K.skirt); this.coatM = mesh(this.coat.g.geo, sk, root); }
-    this.head = stiff(K.head()); this.hair = stiff(K.hair());
+    this.head = stiff(K.head()); this.hair = stiff(K.hair()); if (K.braid) { const g = K.braid.geo(); mesh(g, plain, root); this.braid = new Braid(g, K.braid.len); }
     this.fist = ['R', 'L'].map(s => stiff(M.fist(hid(s), C.glove))); this.open = ['R', 'L'].map(s => stiff(M.openHand(hid(s), C.glove))); this.shoe = ['R', 'L'].map(s => stiff(M.shoe(ids['shoe' + s], C.toe)));
     this.lent = new Map(); this.stiff = stiff; this.blade = K.arc ? new ArcBlade(g => mesh(g, plain, root), stiff, M.COL) : K.blade ? stiff(steel(K.blade(), K.reach)) : new THREE.Object3D(); this.steel = plain; if (K.off) { this.off = stiff(K.off()); this.off.visible = false; } if (K.gem) this.gem = stiff(K.gem()); if (K.scab) this.scab = stiff(K.scab()); if (K.neckwear) this.wear = stiff(K.neckwear()); if (K.belt) this.belt = stiff(K.belt());
     if (K.wears) { this.extras(mesh, stiff, C); this.cape = new Cape(); this.capeM = mesh(this.cape.g.geo, sk, root); this.capeM.visible = false; }
@@ -124,6 +125,9 @@ export class Figure {
     const H0 = at(HEAD, 0), lean = Math.atan2(up[0], up[1]), off = !!q.severed, roll = off ? (st.sx ??= J[HEAD].x, st.sr = Math.atan2(up[0], up[1]) * .35 + (J[HEAD].x - st.sx) * fa / 7.5) : (st.sx = null, 0), nod = off ? roll : q.look ? q.look[1] : cl(lean * .35 + (q.nod || 0), -.6, .8), rel = q.look ? q.look[0] : cl(Math.atan2(Math.sin(ah - a), Math.cos(ah - a)), -1.35, 1.35), hx0 = [Math.cos(nod), -Math.sin(nod), 0], hd3 = bo ? headOf(rel, nod, bo.look[2] || 0) : null, hy = hd3 ? hd3[1] : nrm([Math.sin(nod), Math.cos(nod), .20 * ck]), hx = hd3 ? hd3[0] : madd([0, 0, 0], hx0, Math.cos(rel), Z, Math.sin(rel)), hz = cross(hx, hy), HK = this.K.headK * sz, hp = madd(H0, hy, -1.6 * sz, up, -2.0 * ck * sz, fw, 1.2 * ck * sz, Z, 1.6 * ck * sz);
     this.put(this.head, hx, hy, hz, hp, HK); const blow = R ? cl(R.v * (R.B.fa === fa ? 1 : -1) / 620, 0, 1) : 0; if (q.hair) this.put(this.hair, hx, madd(mul(hy, 1 + q.hair[1]), hx, q.hair[0]), hz, madd(hp, hx, -q.hair[0] * 5 * HK), HK); else if (blow > .02) { const k = blow * (.36 + .05 * Math.sin(now * 13 + ax * .1) + .03 * Math.sin(now * 23)); this.put(this.hair, mul(hx, 1 + .16 * blow), madd(hy, hx, k), hz, madd(hp, hx, -k * 7 * HK), HK); } else this.put(this.hair, hx, hy, hz, hp, HK);
     this.eyes = [1, -1].map(s => ({ p: W(madd(hp, hx, 6.0 * HK, hy, 1.05 * HK, hz, 2.7 * s * HK)), n: ((v) => v[0] * sa + v[2] * ca)(nrm(madd([0, 0, 0], hx, .9, hz, .42 * s))) }));
+    // a braid, down his back from the nape of his neck (in the room's own places; held any way in the air, those are bo.M's)
+    if (this.braid) { const m = bo && bo.M, G = m ? p => { const q = W(p); return madd(m.O, m.X, q[0], m.Y, q[1] - m.base, m.Z, q[2]); } : W, g0 = G([0, 0, 0]), V = v => sub(G(v), g0), at = K0 => madd(hp, hx, K0[0] * HK, hy, K0[1] * HK, hz, K0[2] * HK), bk = [0, .2, .4, .6, .8, 1].map(t => -dot(sub(sec(t * T, PI), P), F(ts))), back = u => { const t = cl(u / T, 0, .999) * 5, i = Math.floor(t), v = lerp(bk[i], bk[i + 1], t - i), c = (this.collar ? 8.0 * sz * ease((u - .86 * T) / (.16 * T)) : 0); return Math.max(v, c); };
+      this.braid.step(now, G(at(this.K.braid.at)), nrm(V(madd([0, 0, 0], hx, -.45, hy, -.9))), HK, { P: G(P), up: V(up), F: V(F(ts)), Z: V(Zz(ts)), T, back, off }, [G(madd(hp, hy, 1.5 * HK, hx, -1.2 * HK)), 8.2 * HK], m ? bo.g3 : [(o.wind || 0) * 2.2, -900, 0], m || null, m ? null : 1); }
     // (his head gone, what is left of his neck is short, open and wet)
     if (off !== !!this.cutNeck) { this.cutNeck = off; this.neck.tint(0, 4, 0, 14, this.K.col.neck); if (off) this.neck.tint(0, 1, 0, 14, q.gore || '#5c0c18'); this.neck.geo.getAttribute('color').needsUpdate = true; if (this.wear && off) this.wear.visible = false; }
     if (off) { const n0 = madd(P, up, T - 1, F(ts), -.8), f = F(ts), z = Zz(ts); for (let r = 0; r < 5; r++) for (let k = 0; k < 15; k++) { const h = k / 14 * TAU, w = [0, 3.3, 4.0, 4.3, 4.7][r] * B.neck * sz; this.neck.set(r, k, madd(n0, up, [3.4, 3.8 + .9 * Math.sin(k * 2.7), 3.2, 1.8, 0][r] * sz, f, Math.cos(h) * w, z, Math.sin(h) * w * .92)); } this.neck.done(); }
