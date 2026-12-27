@@ -1241,7 +1241,7 @@ STAGES.push({key:'deep',num:'VIII',title:'The Deep Station',sub:'Under Hallowell
 // rags; he throws it off. Under it: the vest, the tattoos, the dagger, the charge. Then Sable and the three of them, and the charge on
 // the executive's door. The guards' batons come out when the guns run dry, and with them the course every licensed guard in the city
 // has sat (since V95: the Order drill, sk_order.js).
-const COAT={boots:1.35,eyes:.75,sweep:.42,slug:.46,bite:.40,storm:1.15,stand:1.25,brass:.7,dark:1.35,rags:.60,dry:1.15,hush:2.1,throw:.95,bare:1.9,falls:1.1};
+const COAT={boots:1.35,eyes:.75,take:.40,sweep:1.05,veil:.32,slug:.46,bite:.40,storm:1.15,stand:1.25,brass:.7,dark:1.35,rags:.60,dry:1.15,hush:2.1,throw:.95,bare:1.9,falls:1.1};
 STAGES.push({key:'lobby',num:'IX',title:'The Lobby',sub:'Hallowell Tower, the executive floor',arena:'restaurant',room:'lobby',next:'office',flagsOut:{coatOff:true,charged:true},
   foes:[{name:'Sable',seed:9001,weapon:'sword',skill:3,temper:'keeper',hp:80,color:'#e3e6f2'},
         {name:'Guard',human:true,ward:'lobby',arms:'lobby',seed:9033,weapon:'smg',skill:1,temper:'plain',hp:26,style:'order'},
@@ -1270,13 +1270,14 @@ STAGES.push({key:'lobby',num:'IX',title:'The Lobby',sub:'Hallowell Tower, the ex
     camTo(500,560,1.6);ufilm('guns',2);
     yield* speak('Guard A','Cage is up! Light it!',{dur:1.4,gap:.05});
     camTo(210,430,2.4);yield* shot('eyes');
-    // he sweeps the coat round in front of him, and goes down behind it
-    K.coatShield=0;S.hooks.sound('coat_sweep',1);
-    const swing=(function*(){const t0=S.t;while(S.t<t0+.36){K.coatShield=sstep((S.t-t0)/.36);yield;}K.coatShield=1;})(),
-      down=()=>({...easyBody(K),crouch:.80,lean:.30}),T0=S.t+COAT.sweep,T1=T0+COAT.slug+COAT.bite+COAT.storm+COAT.stand+COAT.brass+COAT.dark+COAT.rags+.3;
-    K.action={t0:S.t,end:12,body:[{t:0,v:()=>easyBody(K)},{t:.34,v:down,e:eOut},{t:12,v:down}],
-      arm:[{t:0,v:easyArm(K)},{t:.32,v:{hand:{sh:[.62*a,-.24*a]},wAng:-1.2,off:{sh:[.50*a,.30*a]},tilt:.3},e:eOut},{t:12,v:{hand:{sh:[.60*a,-.22*a]},wAng:-1.2,off:{sh:[.48*a,.32*a]},tilt:.32}}]};
-    yield* shot('sweep',swing,slowly(COAT.sweep));
+    // he takes the coat by its front edge, draws it out and up and over in front of his face, as a cape is drawn, and goes down behind it
+    // (coatShield: how far through that he is)
+    K.coatShield=0;const D0=COAT.take+COAT.sweep*.80,easy=(l,c)=>()=>{const e=easyBody(K);return{...e,lean:e.lean+l,crouch:c??e.crouch};},down=()=>({...easyBody(K),crouch:.80,lean:.30}),
+      T0=S.t+COAT.take+COAT.sweep+COAT.veil,T1=T0+COAT.slug+COAT.bite+COAT.storm+COAT.stand+COAT.brass+COAT.dark+COAT.rags+.3,
+      swing=(function*(){const t0=S.t;while(S.t<t0+D0){K.coatShield=clamp((S.t-t0)/D0,.001,1);yield;}K.coatShield=1;})();
+    K.action={t0:S.t,end:14,body:[{t:0,v:easy(0)},{t:D0*.42,v:easy(-.09),e:sstep},{t:D0*.72,v:easy(.05,.94),e:sstep},{t:D0,v:easy(.12,.88),e:sstep},{t:T0-S.t,v:easy(.12,.88)},{t:T0-S.t+.3,v:down,e:sstep},{t:14,v:down}],
+      arm:[{t:0,v:easyArm(K)},{t:D0*.42,v:{hand:{sh:[.10*a,.55*a]},wAng:-1.2,off:{sh:[.1*a,.62*a]},tilt:.1},e:sstep},{t:D0*.7,v:{hand:{sh:[.52*a,-.42*a]},wAng:-1.2,off:{sh:[.36*a,.40*a]},tilt:.3},e:sstep},{t:D0,v:{hand:{sh:[.62*a,-.24*a]},wAng:-1.2,off:{sh:[.50*a,.30*a]},tilt:.3},e:sstep},{t:14,v:{hand:{sh:[.60*a,-.22*a]},wAng:-1.2,off:{sh:[.48*a,.32*a]},tilt:.32}}]};
+    yield* all(swing,(function*(){yield* shot('take');S.hooks.sound('coat_sweep',1);yield* shot('sweep',(function*(){yield* wait(COAT.sweep*.46);yield* slowly(COAT.sweep*.34);})());yield* shot('veil',slowly(COAT.veil));})());
     // all three of them, until the guns are dry: what strikes the cloth knocks him, and takes a little of it away
     const fire=(f,i)=>(function*(){yield* wait(i*.13);let n=0;
       while(S.t<T1-i*.07){const T={x:K.p[CHE].x+K.facing*(15+simRand()*10),y:lerp(K.p[CHE].y-7,K.p[PEL].y+24,simRand())};

@@ -292,9 +292,9 @@ const BANDS={yard:{x0:470,y0:262,w0:820,top:-470,far:[.2,.65],mid:[.72,.88]}};
 // so it slides behind the mullions as the fight goes along the room. Its rectangle is the glass and the room the painter gives round it
 {const X=EnvLook.S.office,Wn=X&&X.bands&&X.win&&X.win();if(Wn)BANDS.office={x0:520,y0:Wn.y1-30,w0:700,top:-4000,far:[.4,.72],mid:[1,1],
   rect:{x0:Wn.x0-Wn.m.l,y0:Wn.y0-Wn.m.t,w:Wn.x1-Wn.x0+Wn.m.l,h:Wn.y1-Wn.y0+Wn.m.t+Wn.m.b},clip:[Wn.x0,Wn.y0,Wn.x1,Wn.y1],bake:true,size:[.7,.5]};}
-// The lobby (envx/env_lobby.js): the night city in its two windows, the same way
-{const X=EnvLook.S.lobby,Wn=X&&X.bands&&X.wins&&X.wins();if(Wn){const A0=Wn.a,B1=Wn.b,M=Wn.m;BANDS.lobby={x0:500,y0:A0.y0+(A0.y1-A0.y0)*.6,w0:700,top:-4000,far:[.4,.72],mid:[1,1],
-  rect:{x0:A0.x0-M.x,y0:A0.y0-M.t,w:B1.x1-A0.x0+2*M.x,h:A0.y1-A0.y0+M.t+M.b},clip:[[A0.x0,A0.y0,A0.x1,A0.y1],[B1.x0,B1.y0,B1.x1,B1.y1]],bake:true,size:[.7,.5]};}}
+// The lobby (envx/env_lobby.js): the night city in its window, the same way
+{const X=EnvLook.S.lobby,Wn=X&&X.bands&&X.wins&&X.wins();if(Wn){const A0=Wn.a,B1=Wn.b||Wn.a,M=Wn.m;BANDS.lobby={x0:500,y0:A0.y0+(A0.y1-A0.y0)*.6,w0:700,top:-4000,far:[.4,.72],mid:[1,1],
+  rect:{x0:A0.x0-M.x,y0:A0.y0-M.t,w:B1.x1-A0.x0+2*M.x,h:A0.y1-A0.y0+M.t+M.b},clip:[[A0.x0,A0.y0,A0.x1,A0.y1]].concat(Wn.b?[[B1.x0,B1.y0,B1.x1,B1.y1]]:[]),bake:true,size:[.7,.5]};}}
 // (the far bands' rectangle in the world: as wide as the yard's backdrop is painted, and from just over the layer's top to 342,
 // where the backdrop's own haze ends, well under the lowest roof)
 const RECT_YARD={x0:-170,y0:-110,w:W+420,h:452};let RECT=RECT_YARD;
