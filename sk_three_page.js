@@ -159,6 +159,21 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
     expect('in the painted room the night city is in the window by the lift alone, and past the brass doors is the lit glass of his office',A.glass[0]<.9&&A.glass[1]>1.5,J(A.glass));
   });
 
+  // (the page as it is played, on its sheets: the rest of this suite runs without them. A film is drawn with the page's own painting inside an
+  // empty clip; left on the plate, the place behind the next fight stayed black)
+  await part('the place after a film',async()=>{const p=await(await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
+    await p.addInitScript(()=>{const real=window.requestAnimationFrame.bind(window);window.__hold=false;window.requestAnimationFrame=f=>{if(window.__hold){(window.__q=window.__q||[]).push(f);return 1;}return real(f);};});
+    await p.goto(PAGE);await p.waitForFunction(()=>typeof THREED!=='undefined'&&typeof storyBegin==='function'&&!!window.PHOST&&!!PHOST.game,null,{timeout:120000});await p.waitForTimeout(2500);await p.evaluate(()=>{window.__hold=true;});await p.waitForTimeout(800);
+    const out=await p.evaluate(()=>{let now=performance.now()+1e4;const R=render,o={};S.soundOn=false;S.storyAuto=true;S.auto=false;storyMenu(false);
+      const go=draw=>{now+=1000/60;render=draw?R:()=>{};const q=window.__q||[];window.__q=[];try{for(const f of q)f(now);}finally{render=R;}};
+      for(const [from,to] of [['sundown','field'],['lobby','lobby']]){storyBegin(from);let n=0,seen=0;
+        while(n++<9000&&!(S.story.key===to&&S.story.step==='fight')){go(n%5===0);if(UFILM.view){seen++;if(seen%8===7&&S.cut&&S.cut.skip)S.cut.skipNow=true;}}
+        for(let i=0;i<8;i++)go(true);const t=PHOST.game.textures,A=t.exists('ly0')?t.get('ly0').getSourceImage():null;let sum=0;
+        if(A){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(A,0,A.height*.3,A.width,A.height*.35,0,0,32,32);const d=g.getImageData(0,0,32,32).data;for(let i=0;i<d.length;i+=4)sum+=(d[i]+d[i+1]+d[i+2])*d[i+3]/255/3/1024;}
+        o[to]=[seen,A?+sum.toFixed(1):null];}
+      return o;});await p.context().close();
+    expect('after a filmed scene the place behind the fight is painted, with the page on its sheets as it is played',Object.values(out).length===2&&Object.values(out).every(([n,l])=>n>0&&l>4)&&!pe.length,J([out,pe]));});
+
   // (the checkpoint's machines, spike/three/checkpoint.js: the carrier where the game has it, and the police cars in the page's still layer)
   await part('the checkpoint',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
       await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});

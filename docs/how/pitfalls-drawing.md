@@ -243,3 +243,7 @@
 - A panel over the game is not modal because it covers it. V122's Options panel covered the stage and the keys went past it to
   the fight: every key listener in the page is on the document or the window, not on what is covered. Take the keys at the
   window on the way down, make the rest inert, and tell every other listener at the window (the HUD's) that the panel is open.
+- With the page on its sheets (`spike/layers/layers.js`) a frame starts on one canvas and ends on another, so what is saved on `ctx`
+  early in `render()` is not undone by a restore on `ctx` later. The filmed scenes' empty clip (`UnderFilm`, sk_underui.js) stayed on
+  the plate that way from V131 to V133: after a film the place behind the next fight was black. Keep the context that was saved and
+  restore that one. Most of the page suites run with the sheets off (`?host=0&layers=0`); threepage has one part with them on.
