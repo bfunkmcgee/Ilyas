@@ -37,6 +37,8 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **The carrier and the police cars** (carrier.js, cruiser.js, checkpoint.js, V131): scene-checkpoint.md.
 - **The opening** (dusk.js, country.js, V132) is filmed as the train is, out of doors: scene-opening.md. A rider in it is posed with where he
   looks and how his wheels go round given him (`T3.face`, `T3.run`).
+- **The lobby** (volley.js, lobby.js, cape.js, lead.js, V133) is filmed as the train is: scene-lobby.md. His coat drawn across him there is a cloth of its
+  own (`T3.cape`).
 - **When it cannot be had** the painting is drawn in its place, a man at a time: no WebGL, a failure in the drawing (`THREED.err`, for the
   visit), the graphics card taken from a page put away (`THREED.lost`, until it is given back). The row "3D figures" in Options turns it off
   and is kept (`sk_look2`, `three`); `?three=0` does for a tool.

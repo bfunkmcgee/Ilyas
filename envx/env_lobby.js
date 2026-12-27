@@ -42,14 +42,14 @@ function ceiling(c,X0,X1,T0,wt){
   // the beams from the wall toward us, a gold edge on each
   for(let x=COF.x0;x<X1;x+=COF.w){c.fillStyle='#050406';c.fillRect(x,T0,8,wt-T0-6);c.fillStyle=rgba(GL,.12);c.fillRect(x+7,T0,1,wt-T0-6);}}
 // THE LAYERS (since V119: the page that shows the picture in layers, spike/layers/layers.js, asks for it band by band, as it does
-// the yard's). only: 'far' the night city in the two windows alone, each painted on past its own frame (WINM: so many units to
+// the yard's). only: 'far' the night city in the window by the lift alone (the glass past the brass doors is the front of his office), painted on past its own frame (WINM: so many units to
 // either side, up and down, the horizon kept where it is) for the band to show as it slides behind the mullions; 'near' the room,
-// each window cut clear through the wall inside its reveal, its sheen left on the glass; 'mid', 'light' and 'over' nothing. Without
+// that window cut clear through the wall inside its reveal, its sheen left on the glass; 'mid', 'light' and 'over' nothing. Without
 // only the picture is painted whole, as ever.
 const WINM={x:130,t:30,b:20};
 function paint(c,only){
   if(only==='light'||only==='over'||only==='mid')return;
-  if(only==='far'){for(const [w,seed] of [[LG.winA,11],[LG.winB,29]])cityWindow(c,w,seed,'far');return;}
+  if(only==='far'){cityWindow(c,LG.winA,11,'far');return;}
   const X0=-160,X1=W+250,T0=-100,yb=yB(),ox=OX(),wt=46,bt=yb-34,G=LG,r=rng(5);
   // ---- the ceiling: black lacquer in coffers, a gilt bead round each and a gilt rosette at its heart, lit from the cove below them;
   // the row nearest the cove takes its light, the rows over it the same lacquer in one tone, so the top row (RC's top, y -90 to -24)
@@ -70,8 +70,8 @@ function paint(c,only){
   c.strokeStyle=rgba('#000000',.55);c.lineWidth=1.51;c.beginPath();for(let x=-100;x<X1;x+=88){c.moveTo(x,bt+2);c.lineTo(x,yb);}c.stroke();
   // ---- the floor
   floor(c,X0,X1,yb,ox);
-  // ---- the windows: the city far below
-  for(const [w,seed] of [[G.winA,11],[G.winB,29]])cityWindow(c,w,seed,only);
+  // ---- the window: the city far below. Past the executive's doors it is his office behind the wall, so there the glass is his
+  cityWindow(c,G.winA,11,only);officeGlass(c,G.winB);
   // ---- the feature wall behind the desk: a field of Portoro in a brass frame, the HALLOWELL ring lit from above
   featureWall(c,300,588,96,bt);
   // ---- the reception desk
@@ -115,7 +115,7 @@ function floor(c,X0,X1,yb,ox){const SX=110,SD=66,gs=LT().greyStone(11,512,512,{b
     c.fillStyle=lin(c,x-w,0,x+w,0,[[0,rgba(col,0)],[.5,rgba(col,a*.25)],[1,rgba(col,0)]]);c.fillRect(x-w,yb,w*2,len*.6);};
   c.fillStyle=lin(c,0,yb,0,yb+26,[[0,rgba('#ffd16e',.1)],[1,rgba('#ffd16e',0)]]);c.fillRect(X0,yb,X1-X0,26);
   for(let x=-150+44,i=0;x<X1;x+=46,i++){if(i%3===1)streak(x+1,3,70,'#ffe1a0',.16);}
-  for(const w of [LG.winA,LG.winB])streak((w.x0+w.x1)/2,(w.x1-w.x0)*.8,110,'#7a96d8',.1);
+  streak((LG.winA.x0+LG.winA.x1)/2,(LG.winA.x1-LG.winA.x0)*.8,110,'#7a96d8',.1);streak((LG.winB.x0+LG.winB.x1)/2,(LG.winB.x1-LG.winB.x0)*.8,110,'#ffcf7a',.13);
   {const a=pp(272,GB,196),b=pp(538,GB,196);c.fillStyle=lin(c,0,a.y,0,a.y+70,[[0,rgba('#ffc850',.28)],[1,rgba('#ffc850',0)]]);c.fillRect(a.x,a.y,b.x-a.x,70);}
   for(const sx of [LG.dx0-48,LG.dx1+48])streak(sx,8,90,'#ffdf9a',.3);
   streak(LG.liftX,40,60,'#ffd986',.08);
@@ -148,6 +148,23 @@ function cityWindow(c,w0,seed,only){const far=only==='far',w=far?{x0:w0.x0-WINM.
   const cols=w.cols||2;for(let i=1;i<cols;i++){const mx=x0+i*ww/cols;c.fillStyle='#0a0806';c.fillRect(mx-1.6,y0,3.2,hh);c.fillStyle=rgba(GL,.45);c.fillRect(mx-1.6,y0,.6,hh);}
   const ty=y0+hh*.72;c.fillStyle='#0a0806';c.fillRect(x0,ty-1.4,ww,2.8);c.fillStyle=rgba(GL,.45);c.fillRect(x0,ty-1.4,ww,.6);
   c.fillStyle='#0a0806';c.fillRect(x0,y1-3,ww,3);brassH(c,x0-8,y1,ww+16,2.4);}
+// ---------- the front of the executive's office: glass etched with the doors' own rays, lit gold from inside, and what stands near it in there a
+// shape on it: his shelves, a plant, the green lamp on his desk ----------
+function officeGlass(c,w){const {x0,x1,y0,y1}=w,ww=x1-x0,hh=y1-y0,n=2;
+  c.fillStyle='#050406';c.fillRect(x0-7,y0-7,ww+14,hh+14);brassV(c,x0-7,y0-7,2,hh+14);brassV(c,x1+5,y0-7,2,hh+14);brassH(c,x0-7,y0-7,ww+14,2);brassH(c,x0-8,y1,ww+16,2.4);
+  c.save();c.beginPath();c.rect(x0,y0,ww,hh);c.clip();
+  c.fillStyle=lin(c,0,y0,0,y1,[[0,'#3a2a12'],[.45,'#6a4e22'],[1,'#22170a']]);c.fillRect(x0,y0,ww,hh);
+  for(const [u,v,r,a] of [[.2,.32,.42,.55],[.78,.34,.38,.45],[.5,.72,.34,.3]]){c.fillStyle=rad(c,x0+u*ww,y0+v*hh,0,r*ww,[[0,rgba('#ffd27a',a)],[1,rgba('#ffd27a',0)]]);c.fillRect(x0,y0,ww,hh);}
+  // (soft shapes: each laid three times, wider and fainter)
+  const soft=(x,y,w2,h2,col,a)=>{for(let i=0;i<4;i++){const e=i*1.6;c.fillStyle=rgba(col,a/(1.6+i*.5));c.fillRect(x-e,y-e,w2+2*e,h2+2*e);}};
+  soft(x0+ww*.02,y0+hh*.2,ww*.13,hh*.8,'#1a1008',.5);soft(x0+ww*.86,y0+hh*.16,ww*.13,hh*.84,'#1a1008',.5);soft(x0+ww*.42,y0+hh*.74,ww*.3,hh*.26,'#1a1008',.55);soft(x0+ww*.63,y0+hh*.48,ww*.07,hh*.4,'#1a1008',.4);
+  c.fillStyle=rad(c,x0+ww*.49,y0+hh*.67,0,ww*.11,[[0,rgba('#7affa8',.75)],[1,rgba('#7affa8',0)]]);c.fillRect(x0,y0,ww,hh);
+  // the etching: rays, a ring at the foot of them, a clear line inside each light of it
+  for(let p=0;p<n;p++){const a=x0+p*ww/n,b=a+ww/n,cx=(a+b)/2,cy=y0+hh*.84;c.save();c.beginPath();c.rect(a+4,y0+4,ww/n-8,hh-8);c.clip();c.strokeStyle=rgba('#fff0ce',.17);
+    for(let i=0;i<=14;i++){const t=Math.PI+i/14*Math.PI;c.lineWidth=i%2?.6:1.5;c.beginPath();c.moveTo(cx+Math.cos(t)*19,cy+Math.sin(t)*19);c.lineTo(cx+Math.cos(t)*240,cy+Math.sin(t)*240);c.stroke();}
+    c.lineWidth=1.8;c.beginPath();c.arc(cx,cy,19,0,TAU);c.stroke();c.lineWidth=1.2;c.beginPath();c.arc(cx,cy,14.6,0,TAU);c.stroke();c.strokeRect(a+7,y0+7,ww/n-14,hh-14);c.restore();}
+  c.fillStyle=lin(c,0,y0,0,y1,[[0,rgba('#000000',.25)],[.3,rgba('#000000',0)],[1,rgba('#000000',.3)]]);c.fillRect(x0,y0,ww,hh);c.restore();
+  for(let i=1;i<n;i++){const mx=x0+i*ww/n;c.fillStyle='#0a0806';c.fillRect(mx-2,y0,4,hh);c.fillStyle=rgba(GL,.6);c.fillRect(mx-.8,y0,1.6,hh);}}
 // ---------- the feature wall: Portoro framed in brass, the ring lit from above ----------
 function featureWall(c,x0,x1,top,bt){const cx=(x0+x1)/2,cy=top+68,R=40;
   c.fillStyle='#030304';c.fillRect(x0-6,top-6,x1-x0+12,bt-top+6);
@@ -416,6 +433,6 @@ function below(c,x0,x1,y0,y1){const SX=110,SD=66,d0=(GB-y1)/PSY,d1=(GB-y0)/PSY+1
   c.fillStyle=lin(c,0,y0,0,y1,[[0,rgba('#000000',.1)],[1,rgba('#000000',.45)]]);c.fillRect(x0,y0,x1-x0,y1-y0);}
 // the light on the fight (the style guide's rule 8, sceneSet in sk_scene_glue.js): the chandeliers' light on the marble behind the fight
 const SET={col:'#ffe8be',soft:.4,y:[GB-360,GB-280,GB-60,GB+20]};
-E.S.lobby={bands:1,wins:()=>({a:LG.winA,b:LG.winB,m:WINM}),set:SET,paint,live,light,prop,table,lamp,div,ware,upTile:COF.h,below};
+E.S.lobby={bands:1,wins:()=>({a:LG.winA,m:WINM}),set:SET,paint,live,light,prop,table,lamp,div,ware,upTile:COF.h,below};
 })();
 // ===== ENV LOBBY END =====

@@ -16,6 +16,8 @@
   at load); a check that only replaces Math.random is not reproducible (the finale suite was like that until Oct 20). (Since V122
   the physics asks `simRand()`, which asks a seeded `Math.random`: rule 2. A check that wants the game's own stream sets
   `SimDice.own=true` and `S.seedNext`, and sets `S.t` to the same reading before each fight: the simulation reads the clock.)
+  And set `S.seed=null` beside them: which killing moves a fight leans to comes from it (`duelStart`, sk_feel.js), and it is drawn from
+  the clock as the page loads, before a check fixes the dice, so two loads could finish a man differently (V132's run of `threepage`).
 - sk_dom.js plays at random on purpose (a fuzz run): its counts differ every run. Only its errors and problem counters matter.
   An empty intents panel counts as a problem only while Kael lives and a foe stands (on Oct 21 it tripped once in an ally fight that
   ran out of time mid-exchange, most likely with Kael dead and Mara fighting on, where the panel is empty by design); each empty

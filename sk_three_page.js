@@ -8,6 +8,8 @@
 //   2. Three fights from the same seeds, 3D and painted: the same, to the joint.
 //   2b. The fall (V130), the train and the checkpoint's machines (V131), in 3D and painted: every picture filmed is drawn, what happens is the same;
 //      he walks on his soles where he is filmed walking; the carrier and the police cars are solid.
+//   2c. The opening's ride (V132) and the lobby (V133), the same way, and skipped: his wheels turn; he draws the coat across him as a cape; the
+//      office's glass where a second city window was.
 //   3. The row in the Options panel: off, everyone is painted; on, 3D again; kept for the next visit.
 //   4. The graphics card taken away and given back: painted meanwhile, then 3D. No WebGL at all: painted, the page goes on.
 // The pictures come from Chromium's software WebGL, so nothing here is timed.
@@ -69,7 +71,7 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
       await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
       const out=await p.evaluate(three=>{S.soundOn=false;let now=performance.now()+1000,n=0;const R=render,step=k=>{for(let i=0;i<k;i++){now+=16.7;render=++n%13===0?R:()=>{};const f=window.__raf;window.__raf=null;try{if(f)f(now);}finally{render=R;}}};
         const mark=()=>S.F.map(f=>f.name+(f.dead?'+':'')+(f.severed?'!':'')+':'+f.hp+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|');
-        const out=[];for(const [key,sd] of [['kitchen',7],['deep',11],['lobby',5]]){let a=sd;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.storyAuto=true;S.auto=true;storyBegin(key,{auto:true});
+        const out=[];for(const [key,sd] of [['kitchen',7],['deep',11],['lobby',5]]){let a=sd;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;S.storyAuto=true;S.auto=true;storyBegin(key,{auto:true});
           for(let i=0;i<6;i++){step(260);out.push(key+' '+S.t.toFixed(3)+' '+mark());}}return{out,n:three?THREED.n:0,err:three?THREED.err:null};},three);await p.context().close();return out;};
     const A=await run(true),B=await run(false);let k=A.out.findIndex((r,i)=>r!==B.out[i]);
     expect('the Kitchen, the Deep Station and the lobby from the same seeds go the same way in 3D and painted, to a hundredth of a unit at every joint',k<0&&A.out.length===18&&A.n>100&&!A.err,k<0?A.n+' figures drawn':J([k,A.out[k].slice(0,160),B.out[k].slice(0,160)]));});
@@ -79,7 +81,7 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
   await part('the fall',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
       await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
       await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
-      const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=performance.now()+1000,n=0,last=null,flat=false;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;if(three)THREED.film.st.auto=false;
+      const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=performance.now()+1000,n=0,last=null,flat=false;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;if(three)THREED.film.st.auto=false;
         const R=render,asked=[],drawn=new Set(),blows=[],pi=pitImpact,V=FallCut.V;pitImpact=function(f,h){const was=S.pit.impT,r=pi.apply(this,arguments);if(S.pit.impT!==was){const w=pitFromW(h.q.x,h.q.y);blows.push([h.h.it?h.h.it.key:'wall',h.i,S.t.toFixed(3),w.x.toFixed(2),w.y.toFixed(2)].join(' '));}return r;};
         S.storyAuto=true;S.auto=true;storyBegin('fall',{auto:true});const slow=Object.getOwnPropertyDescriptor(S,'slowT');
         try{while(S.story&&!S.story.ended&&n++<9000){if(!three&&!flat&&S.pit.on){flat=true;Object.defineProperty(S,'slowT',{configurable:true,enumerable:true,get:()=>0,set(){}});}
@@ -95,7 +97,7 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
   await part('the train',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
       await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
       await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
-      await p.evaluate(()=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='';Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;
+      await p.evaluate(()=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='';Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;
         const T=window.THREED,R=render,o=window.__o={asked:[],drawn:{},marks:[],low:9,high:-9,slide:0,feet:0};if(T)T.reel.st.auto=false;let was=[null,null];
         const soles=()=>{const G=T.reel.st.at,h=G&&G.R.him;if(!h)return;let least=9;h.f.shoe.forEach((m,i)=>{m.updateWorldMatrix(true,false);const P=m.geometry.attributes.position,v=m.position.clone();let lo=1e9,toe=-1e9,heel=1e9,ty=0,hy=0;for(let k=0;k<P.count;k++){v.fromBufferAttribute(P,k).applyMatrix4(m.matrixWorld);lo=Math.min(lo,v.y);if(v.x>toe){toe=v.x;ty=v.y;}if(v.x<heel){heel=v.x;hy=v.y;}}
           o.low=Math.min(o.low,lo);least=Math.min(least,lo);const flat=hy<1.15&&ty<1.3?heel:null;if(flat!=null&&was[i]!=null){o.slide=Math.max(o.slide,Math.abs(flat-was[i]));o.feet++;}was[i]=flat;});o.high=Math.max(o.high,least);};
@@ -114,7 +116,7 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
   await part('the opening',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
       await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
       await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
-      const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='',was=null;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;
+      const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='',was=null;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;
         const T=window.THREED,R=render,o={asked:[],drawn:{},marks:[],said:{},turn:{side:[],crest:[]},high:0,skips:{}},W=()=>T.reel.dusk.at.R.him,frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;f(now);};if(T)T.reel.dusk.auto=false;
         const go=()=>{storyMenu(false);S.storyAuto=true;S.auto=true;storyBegin('sundown',{auto:true});};
         try{go();while(n<6000&&S.story&&!(S.story.key==='field'&&S.story.step==='fight')){n++;const v=UFILM.view&&UFILM.view.name,cut=v!==last,u=v?S.t-UFILM.view.t0:0,near=T&&(v==='side'&&u>1&&u<1.08||v==='crest'&&u>1&&u<1.08);last=v;if(v&&cut)o.asked.push(v);if(!near)was=null;const word=S.story.key==='sundown'&&S.say&&!o.said[S.say.text]&&S.t-S.say.t0>1.9;
@@ -130,11 +132,38 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
     expect('skipped from the sun, from his face or from the city, the field begins with him on foot and nothing of the ride left on him',Object.values(A.skips).length===3&&Object.values(A.skips).every(Boolean),J(A.skips));
     expect('and it is only filmed: painted, everyone is where he was to a hundredth of a unit as the first fight begins',k<0&&A.marks.length===B.marks.length&&A.marks.length>=3&&!B.pe.length,k<0?A.marks.length+' of them':J([A.marks[k].slice(0,120),(B.marks[k]||'').slice(0,120)]));});
 
+  // (the lobby, filmed: spike/three/volley.js, the coat cape.js. Where his hand is as he draws the coat across him is said from his head: before him, up, out to his right)
+  await part('the lobby',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
+      await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
+      await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
+      const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='';Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;
+        const T=window.THREED,R=render,C=T&&T.reel.coat,o={asked:[],drawn:{},marks:[],hand:[],skips:{}},frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;f(now);};if(C)C.auto=false;
+        const go=()=>{storyMenu(false);S.storyAuto=true;S.auto=true;storyBegin('lobby',{auto:true});};
+        try{go();while(n<6000&&!(S.story.key==='lobby'&&S.story.step==='fight')){n++;const v=UFILM.view&&UFILM.view.name,cut=v!==last;last=v;if(v&&cut)o.asked.push(v);const his=T&&(v==='take'||v==='sweep'||v==='veil');
+            frame(T&&cut&&v||his&&n%2===0||n%400===0);if(T&&v&&C.shot===v)o.drawn[v]=1;
+            if(his&&n%2===0&&C.shot===v&&C.at.R.him.f.capeTop){const h=C.at.R.him,f=h.f,q=h.at(f.j3.H[0]),g=f.cape.g,E=h.eyes.map(e=>e.p),top=f.capeTop,N=(g.R-1)*g.C;let hem=0,over=99;for(let c=0;c<g.C;c++)hem+=g.get(g.R-1,c)[1]/g.C;const M=f.root.matrix.elements[13];
+              for(const e of E)for(const w of top)if(w[0]+f.root.matrix.elements[12]>e.x&&Math.abs(w[2]+f.root.matrix.elements[14]-e.z)<3)over=Math.min(over,e.y-w[1]-M);
+              o.hand.push([v,S.t,q.x-h.head.x,q.y-h.head.y,q.z-h.head.z,hem+M,over]);}
+            const w=S.story.key+'/'+S.story.step+'/'+(S.cut?S.cut.name:'');if(w!==at){at=w;o.marks.push(w+' '+S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+f.hp+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|'));}}
+          if(three)for(const k of ['guns','sweep','dark','throw']){go();let i=0;while(i++<4000&&!(UFILM.view&&UFILM.view.name===k&&S.t-UFILM.view.t0>.3))frame(0);S.cut.skipNow=true;for(let j=0;j<6;j++)frame(j===5);const K=hero();o.skips[k]=S.story.step==='fight'&&K.coatOff&&!K.coatShield&&!(K.action&&K.action.end>9)&&!K.offstage&&!UFILM.view&&!(S.slowT>.06)&&!T.cape&&S.F.slice(2,5).every(f=>f.weaponKey==='baton');}
+          // (the painted room: the glass each side of his doors)
+          const c=document.createElement('canvas');c.width=1000;c.height=420;const x=c.getContext('2d',{willReadFrequently:true});EnvLook.S.lobby.paint(x);const A=EnvLook.S.lobby.wins().a,tint=(x0,x1,y0,y1)=>{const d=x.getImageData(x0,y0,x1-x0,y1-y0).data;let r=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];b+=d[i+2];}return +(r/b).toFixed(2);};o.glass=[tint(Math.round(A.x0),Math.round(A.x1),Math.round(A.y0),Math.round(A.y0+(A.y1-A.y0)*.6)),tint(750,892,66,226)];}
+        finally{render=R;}return Object.assign(o,{err:T?T.err:null});},three);await p.context().close();return Object.assign(out,{pe});};
+    const A=await run(true),B=await run(false),missed=A.asked.filter(k=>!A.drawn[k]),k=A.marks.findIndex((m,i)=>m!==B.marks[i]);
+    const H=A.hand,far=H.filter(h=>h[3]>5&&Math.hypot(h[2],h[4])>40),up=Math.max(...H.map(h=>h[5])),z=H[H.length-1]||[],step=Math.max(...H.slice(1).map((h,i)=>Math.hypot(h[2]-H[i][2],h[3]-H[i][3],h[4]-H[i][4])));
+    expect('the lobby in the round: every shot is drawn, from the lift to his last line',A.asked.join(' ')==='cage boots guns eyes take sweep veil slug bite storm stand brass dark rags dry hush throw bare falls sable bill'&&!missed.length&&!A.err&&!A.pe.length,J([A.asked.join(' '),missed,A.err,A.pe]));
+    expect('he draws the coat across him as a cape is drawn: from his hip, out to the side and over his head, the cloth up off the floor with it, and in front of his face, his eyes over the edge of it, the hem down again; his hand never jumps',
+      H.length>60&&H[0][3]<-50&&far.length>1&&up>75&&z[2]>12&&Math.abs(z[3])<14&&Math.abs(z[4])<12&&z[5]<35&&z[6]>0&&z[6]<20&&step<20,J({n:H.length,from:H[0]&&+H[0][3].toFixed(0),far:far.length,up:+up.toFixed(0),to:z.slice(2).map(v=>+v.toFixed(1)),step:+step.toFixed(1)}));
+    expect('skipped from the guns, from the sweep, from behind the coat or as he throws it, the fight begins with the coat off, the guns down and nothing of the scene left',Object.values(A.skips).length===4&&Object.values(A.skips).every(Boolean),J(A.skips));
+    expect('and it is only filmed: painted, everyone is where he was to a hundredth of a unit as the fight begins',k<0&&A.marks.length===B.marks.length&&A.marks.length>=2&&!B.pe.length,k<0?A.marks.length+' of them':J([A.marks[k].slice(0,120),(B.marks[k]||'').slice(0,120)]));
+    expect('in the painted room the night city is in the window by the lift alone, and past the brass doors is the lit glass of his office',A.glass[0]<.9&&A.glass[1]>1.5,J(A.glass));
+  });
+
   // (the checkpoint's machines, spike/three/checkpoint.js: the carrier where the game has it, and the police cars in the page's still layer)
   await part('the checkpoint',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
       await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
       await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
-      const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,painted=0,manned=0,flown=0,cars=0;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;const T=window.THREED,R=render,al=ApcLook.draw,C=EnvLook.S.roadblock.cars,cp=C.paint,cl=C.live,marks=[],took={};
+      const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,painted=0,manned=0,flown=0,cars=0;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;const T=window.THREED,R=render,al=ApcLook.draw,C=EnvLook.S.roadblock.cars,cp=C.paint,cl=C.live,marks=[],took={};
         ApcLook.draw=function(){painted++;return al.apply(this,arguments);};if(cp)C.paint=function(){const r=cp.apply(this,arguments);if(r)cars++;return r;};S.storyAuto=true;S.auto=true;storyBegin('roadblock',{auto:true});const n0=()=>T?T.carrier.n:0;let n1=0,n2=0;
         try{for(let i=1;i<=1500;i++){now+=1000/60;const want=i%(i>130&&i<=270||i>420&&i<=700?10:three?30:60)===0;render=want?R:()=>{};const f=window.__raf;window.__raf=null;f(now);const A=(S.veh||[]).find(v=>v.kind==='apc');if(T&&want&&A){const h=THREED.figOf&&S.story.gunner&&THREED.figOf(S.story.gunner);if(!A.wreck&&h)manned++;}if(i===130)n1=n0();if(i===270)took.still=n0()-n1;if(i===420)n2=n0();if(i===1500)took.wreck=n0()-n2;if(i%250===0)marks.push(S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+f.hp+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|'));}}
         finally{render=R;ApcLook.draw=al;if(cp)C.paint=cp;}return{painted,manned,cars,took,marks,key:EnvLook.S.roadblock.key(),err:T?T.err:null};},three);await p.context().close();return Object.assign(out,{pe});};

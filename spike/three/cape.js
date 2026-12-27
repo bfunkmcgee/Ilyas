@@ -1,0 +1,47 @@
+// His coat, taken by its front edge and drawn across him on his arm as a cape is: the hand goes to the edge at his hip, out to his side with it,
+// up, and over in front of his face, and the cloth comes round after it. Filmed only (volley.js: T3.cape says how far through it he is). Where his
+// hand, his elbow, his shoulders and his head are is here (arms, below), and the cloth, a sheet hung from the line of that arm that swings by its
+// own weight and gives where it is struck. World places, as coat.js: x along the room, y up from the floor, z toward the viewer.
+import { Grid, cl, lerp, ease, sub, madd, nrm, mix, len } from './shape.js';
+import { ids } from './ink.js';
+const R = 14, C = 33, OVER = 7;   // (rows down it, columns along it; how much of it hangs on past his fist)
+// a smooth way through keyed places [t, [x, y, z]]
+function through(Q, t) { let i = 0; while (i < Q.length - 2 && t > Q[i + 1][0]) i++; const a = Q[Math.max(0, i - 1)], b = Q[i], c = Q[i + 1], d = Q[Math.min(Q.length - 1, i + 2)], h = c[0] - b[0] || 1, u = cl((t - b[0]) / h, 0, 1), u2 = u * u, u3 = u2 * u; return b[1].map((v, k) => { const m0 = (c[1][k] - a[1][k]) / (c[0] - a[0] || 1) * h, m1 = (d[1][k] - b[1][k]) / (d[0] - b[0] || 1) * h; return (2 * u3 - 3 * u2 + 1) * v + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * c[1][k] + (u3 - u2) * m1; }); }
+// ---------- how he does it ----------
+// c: how far through it he is. Each is [when, [forward, up, out to his right]], the right hand's from his right shoulder until it nears his face,
+// then from his head
+const HAND = [[0, [4, -52, 5]], [.10, [10, -51, 3]], [.18, [9, -49, 5]], [.31, [0, -34, 26]], [.45, [2, 0, 53]], [.58, [19, 27, 45]], [.70, [38, 31, 14]], [.81, [37, 22, -10]], [.91, [31, 13, -23]], [1, [29, 12, -25]]];
+export const turn = c => ({ ts: through([[0, [0]], [.16, [.10]], [.36, [-.62]], [.52, [-.40]], [.72, [.42]], [.90, [.80]], [1, [.74]]], c)[0], yaw: through([[0, [0]], [.36, [.34]], [.60, [.18]], [.90, [-.10]], [1, [-.06]]], c)[0], nod: through([[0, [0]], [.16, [.18]], [.40, [-.10]], [.66, [.02]], [.92, [.26]], [1, [.22]]], c)[0] });
+// up: how much higher than his mouth he holds the edge (he is fired on);
+// S: his right shoulder; ax: [forward, up, right] of his shoulders; h: his head { p, x, y, z }; k: his size; the hand, and which way the elbow goes
+export function reachOf(c, S, ax, h, k, lift = 0) { const [f, u, r] = through(HAND, c), a = madd(S, ax[0], f * k, ax[1], u * k, ax[2], r * k), w = ease((c - .74) / .2), v = madd(h.p, h.x, 17 * k, h.y, (lift - 5.2) * k, h.z, -14 * k), e = through([[0, [-6, -26, 16]], [.17, [-10, -24, 22]], [.44, [-6, -10, 40]], [.57, [14, 20, 46]], [.72, [34, 26, 30]], [.90, [32, 36, 25]], [1, [32, 34, 25]]], c); return { hand: mix(a, v, w), pole: madd(S, ax[0], e[0] * k, ax[1], (e[1] + lift * 1.3) * k, ax[2], e[2] * k) }; }
+// the other: down in front of him, behind the cloth, braced
+export const brace = (c, P, up, f, z, k) => madd(P, up, lerp(-6, 25, ease((c - .5) / .4)) * k, f, lerp(5, 15, ease((c - .5) / .4)) * k, z, -lerp(16, 3, ease((c - .5) / .4)) * k);
+// ---------- the cloth ----------
+export class Cape {
+  constructor() { this.R = R; this.C = C; this.g = new Grid(R, C, { id: ids.skirt }); this.x = new Float64Array(R * C * 3); this.o = new Float64Array(R * C * 3); this.q = new Float64Array(R * C * 3); this.t = null; this.seen = new WeakSet(); }
+  // top: C places along its upper edge; side: how it lies down his flank, f(how far under its top) or null where it is free; L: how long it is; w: how
+  // wide at its top; caps: [a, b, ra, rb] what it cannot pass; out: which way is out from him; wind
+  step(now, top, side, L, w, caps, out, hits) { const { x, o } = this; let dt = this.t == null ? 0 : now - this.t; const jump = this.t == null || dt > .5 || dt < 0 || Math.hypot(x[0] - top[0][0], x[1] - top[0][1], x[2] - top[0][2]) > 70; this.t = now;
+    if (jump) { for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const i = (r * C + c) * 3; x[i] = o[i] = top[c][0] + out[0] * r * .3; x[i + 1] = o[i + 1] = Math.max(1.6, top[c][1] - L * r / (R - 1)); x[i + 2] = o[i + 2] = top[c][2] + out[2] * r * .3; } this.last = top; for (let i = 0; i < 24; i++) this.sub(1 / 120, top, side, L, w, caps, .90); }
+    else if (dt > 0) { dt = Math.min(dt, 1 / 12); const n = Math.max(1, Math.round(dt * 120)); for (const h of hits || []) if (!this.seen.has(h.o)) { this.seen.add(h.o); this.strike(h.p, h.k ?? 1, out, dt / n); } for (let i = 1; i <= n; i++) { const u = i / n; this.sub(dt / n, top.map((p, c) => mix(this.last[c], p, u)), side, L, w, caps, .985); } this.last = top; }
+    const Q = this.q; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const i = (r * C + c) * 3; const v = r / (R - 1), u = c / (C - 1), N = this.g.N, a = r ? (.5 + 2.7 * v ** .8) * Math.sin(u * 24 + 1.3 * Math.sin(v * 2.6 + now * 1.7)) * Math.sin(Math.PI * Math.min(1, u * 1.02)) ** .4 : 0; Q[i] = x[i] + N[i] * a; Q[i + 1] = x[i + 1] + N[i + 1] * a * .4; Q[i + 2] = x[i + 2] + N[i + 2] * a; }
+    // (its folds: it is more cloth than the arm is long)
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const i = (r * C + c) * 3; this.g.set(r, c, [Q[i], Q[i + 1], Q[i + 2]]); } this.g.done(); }
+  // a round strikes it: in it goes there, and what is round it is drawn after
+  strike(p, k, out, h) { const { x, o } = this; for (let i = 0; i < x.length; i += 3) { const d2 = (x[i] - p[0]) ** 2 + (x[i + 1] - p[1]) ** 2 + (x[i + 2] - p[2]) ** 2; if (d2 > 700) continue; const v = 150 * k * Math.exp(-d2 / 90) * h; o[i] += out[0] * v; o[i + 2] += out[2] * v; o[i + 1] -= v * .15; } }
+  sub(h, top, side, L, w, caps, damp) { const { x, o } = this, G = -940 * h * h, dy = L / (R - 1), dx = w / (C - 1);
+    for (let c = 0; c < C; c++) for (let k = 0; k < 3; k++) { x[c * 3 + k] = top[c][k]; }
+    const N = this.g.N; for (let i = C * 3; i < x.length; i += 3) { const a = x[i] - o[i], b = x[i + 1] - o[i + 1], c = x[i + 2] - o[i + 2], q = (a * N[i] + b * N[i + 1] + c * N[i + 2]) * .055; for (let k = 0; k < 3; k++) { const v = (k ? k === 1 ? b : c : a) * damp - N[i + k] * q; o[i + k] = x[i + k]; x[i + k] += cl(v, -16, 16) + (k === 1 ? G : 0); } }
+    for (let it = 0; it < 5; it++) {
+      for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) { const i = (r * C + c) * 3; this.pull(i - C * 3, i, dy, r === 1, 1, .7); }
+      for (let r = 1; r < R; r++) { const d = dx * (1 + 1.0 * r / (R - 1)); for (let c = 0; c < C - 1; c++) { const i = (r * C + c) * 3; this.pull(i, i + 3, d, false, .9, .22 + .5 * r / (R - 1)); } }
+      for (let r = 2; r < R; r++) for (let c = 0; c < C; c++) { const i = (r * C + c) * 3; this.pull(i - 2 * C * 3, i, dy * 2, r === 2, 0, .22); }
+      for (let r = 1; r < R; r++) for (let c = 0; c < C - 2; c++) { const i = (r * C + c) * 3; this.pull(i, i + 6, dx * 2.2, false, 0, .05); }
+      for (let r = 1; r < R; r++) { const s = side(r * dy); if (!s) break; for (let c = 0; c < 2; c++) { const i = (r * C + c) * 3, e = c ? .35 : 1; for (let k = 0; k < 3; k++) x[i + k] += (s[k] - x[i + k]) * e; } }
+      for (let i = C * 3; i < x.length; i += 3) { for (const [a, b, ra, rb] of caps) { const ex = b[0] - a[0], ey = b[1] - a[1], ez = b[2] - a[2], l2 = ex * ex + ey * ey + ez * ez || 1, t = cl(((x[i] - a[0]) * ex + (x[i + 1] - a[1]) * ey + (x[i + 2] - a[2]) * ez) / l2, 0, 1), px = x[i] - a[0] - ex * t, py = x[i + 1] - a[1] - ey * t, pz = x[i + 2] - a[2] - ez * t, d = Math.hypot(px, py, pz), q = lerp(ra, rb, t); if (d < q && d > 1e-4) { const m = q / d; x[i] = a[0] + ex * t + px * m; x[i + 1] = a[1] + ey * t + py * m; x[i + 2] = a[2] + ez * t + pz * m; o[i] += (x[i] - o[i]) * .10; o[i + 2] += (x[i + 2] - o[i + 2]) * .10; } }
+        if (x[i + 1] < 1.6) { x[i + 1] = 1.6; o[i] += (x[i] - o[i]) * .5; o[i + 2] += (x[i + 2] - o[i + 2]) * .5; } } } }
+  pull(i, j, L, pin, kO, kU) { const { x } = this, dx = x[j] - x[i], dy = x[j + 1] - x[i + 1], dz = x[j + 2] - x[i + 2], d = Math.hypot(dx, dy, dz) || 1, e = (d - L) / d * (d > L ? kO : kU); if (!e) return; if (pin) { x[j] -= dx * e; x[j + 1] -= dy * e; x[j + 2] -= dz * e; } else { const h = e / 2; x[i] += dx * h; x[i + 1] += dy * h; x[i + 2] += dz * h; x[j] -= dx * h; x[j + 1] -= dy * h; x[j + 2] -= dz * h; } } }
+// the upper edge of it: from his side at the waist to the hand while it is only the coat's own front; along his arm, over it, once that is up. E, H: the elbow and the hand; g: how far it
+// has come up on to the arm
+export function edge(c, { S, E, H, seam, ax, k }) { const g = ease((c - .16) / .30), a = [madd(S, ax[1], 4.6 * k, ax[2], 1.5 * k, ax[0], -3 * k), madd(E, ax[1], 3.2 * k, ax[0], 3.6 * k * ease((c - .5) / .3)), madd(H, ax[1], 3.6 * k, ax[0], 1.5 * k)], d = nrm(sub(a[2], a[1])), l1 = len(sub(a[1], a[0])), l2 = len(sub(a[2], a[1])), all = l1 + l2 + OVER * k, T = []; for (let i = 0; i < C; i++) { const u = i / (C - 1), s = u * all, sm = 5 * k; let p; if (s < l1 - sm) p = mix(a[0], a[1], s / l1); else if (s < l1 + sm) { const t = (s - l1 + sm) / (2 * sm), q0 = mix(a[0], a[1], (l1 - sm) / l1), q1 = mix(a[1], a[2], sm / l2); p = mix(mix(q0, a[1], t), mix(a[1], q1, t), t); } else { const t = s - l1, e = Math.max(0, t - l2); p = madd(a[1], d, t - e); if (e > 0) p = madd(p, d, e * .55, [0, -1, 0], e * e / (OVER * k) * .7); } const b = mix(seam, madd(H, ax[1], 1.5 * k), Math.min(1, u * 1.06)); T.push(mix(b, p, g)); } return { top: T, wide: lerp(22 * k, all * 1.06, g), long: lerp(58 * k, 100 * k, ease((c - .14) / .22)), g }; }

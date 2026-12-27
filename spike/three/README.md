@@ -37,6 +37,7 @@ the camera are the game's own.
 | `fracture.js`, `shards.js`, `glass.js` | the dining room's tank: how its glass breaks, the pieces and the water, and how they are drawn |
 | `film.js`, `set.js`, `blows.js`, `pit.js` | the fall: the camera and how he lies down the tower; the tower, the city, the sand and the hay; the camera for each blow in the Pit and what flies off it; the shaft and the things he strikes |
 | `dusk.js`, `country.js` | the opening: the ride at sundown, its shots, him on the road; the country it is filmed in, its sky and light, the grass, the dust |
+| `volley.js`, `lobby.js`, `cape.js`, `lead.js` | the lobby: the shots of his coat shot to rags; the room, solid; the coat drawn across him as a cape is; the rounds, the brass and what flies off him |
 | `reel.js`, `walk.js` | the train: the camera and everything it films; how he walks where he is filmed walking |
 | `place.js`, `station.js`, `line.js`, `train.js`, `smoke.js` | what it is filmed in: solid places lit by their own lamps; the station at either end of the line; the tunnel, the cistern and the trolley; the engine and the flatcar; light, fire, smoke and sparks |
 | `stand.js` | the wrecked station behind the fight with Ixet, painted once into the page's still layer |

@@ -53,6 +53,7 @@ A branch started before then may carry changes to the old page. Keep this index 
 - [The Tower Road](docs/how/scene-highway.md): the highway chase, the ramp, its cost.
 - [Lamplight Street, the Lantern and the kitchen](docs/how/scene-lantern.md): the street, the set pieces, the gas, the lift and the explosion.
 - [Under the city](docs/how/scene-under-the-city.md): the train, the pump trolley and the Deep Station.
+- [The lobby](docs/how/scene-lobby.md): his coat shot to rags, how it is filmed, the coat drawn like a cape, the office's side of the room.
 - [The window cleaners' cradle](docs/how/scene-cradle.md): the fight outside the office glass.
 - [The fall](docs/how/scene-fall.md): the Pit's walls and wind, how it is filmed, the desert in his head, the camera.
 

@@ -15,12 +15,12 @@ function rip(c, x, y, dx, dy, r, wound) { const R = rng(r.seed), at = (a, b) => 
   c.lineJoin = 'round'; if (r.rim !== false) { path(Q); c.strokeStyle = 'rgb(115,0,0)'; c.lineWidth = 1.1; c.stroke(); } path(Q); c.fillStyle = r.g === 'skirt' ? 'rgb(255,0,90)' : 'rgb(255,0,0)'; c.fill();
   if (wound) { c.fillStyle = 'rgb(255,0,255)'; if (r.stab) { c.save(); c.translate(x, y); c.rotate(Math.atan2(dy, dx)); c.beginPath(); c.ellipse(0, 0, r.r * .62, r.r * .3, 0, 0, TAU); c.restore(); c.fill(); } else { const l = r.len * .36, w = Math.max(.45, r.wid * .21); path([at(-l, 0), at(0, -w), at(l, 0), at(0, w)]); c.fill(); } } }
 // the marks of a coat shot to rags, each at its own share of the damage (sk_lookui.js, shredMarks)
-const MARKS = (() => { const R = rng(90210), M = []; for (let i = 0; i < 50; i++) { const r = R(), th = Math.pow((i + R()) / 50, 1.25); let kind = r < .62 ? 'hole' : r < .8 ? 'slash' : 'scorch'; if (kind === 'hole' && th > .5 && R() < .3) kind = 'chunk';
+export const MARKS = (() => { const R = rng(90210), M = []; for (let i = 0; i < 50; i++) { const r = R(), th = Math.pow((i + R()) / 50, 1.25); let kind = r < .62 ? 'hole' : r < .8 ? 'slash' : 'scorch'; if (kind === 'hole' && th > .5 && R() < .3) kind = 'chunk';
   M.push({ kind, u: .06 + R() * .88, v: .05 + R() * .9, s: kind === 'scorch' ? 3 + R() * 3.6 : kind === 'slash' ? 3.2 + R() * 4.2 : kind === 'chunk' ? 3.4 + R() * 3 : 1.1 + R() * .9, ang: R() * TAU, th, seed: Math.floor(R() * 2147483647) }); } return M; })();
 function mark(c, m, x, y, shred) { if (m.kind === 'scorch') { const r = m.s * (.8 + .6 * cl((shred - m.th) * 3, 0, 1)), g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgb(0,235,0)'); g.addColorStop(.55, 'rgb(0,140,0)'); g.addColorStop(1, 'rgb(0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); return; }
   const k = .85 + .45 * shred, b = m.s * 1.9, g = c.createRadialGradient(x, y, 0, x, y, b); g.addColorStop(0, 'rgb(0,190,0)'); g.addColorStop(1, 'rgb(0,0,0)'); c.fillStyle = g; c.fillRect(x - b, y - b, 2 * b, 2 * b);
   rip(c, x, y, Math.cos(m.ang), Math.sin(m.ang), { stab: m.kind !== 'slash', r: m.s * k * 1.15, len: m.s * 1.7 * k, wid: 1.8 + m.s * .42, seed: m.seed, rim: false }, false); }
-const HALF = [m => [m.u, m.v], m => [(m.u + .37) % 1, (m.v + .43) % 1]];   // (the two sides of him are not shot alike)
+export const HALF = [m => [m.u, m.v], m => [(m.u + .37) % 1, (m.v + .43) % 1]];   // (the two sides of him are not shot alike)
 export class Wear {
   constructor() { this.side = new WeakMap(); this.hot = []; const pic = (w, h, W, H) => { const [cv, c] = mk(w, h); return { cv, c, W, H, sx: w / W, sy: h / H, tex: dmgTex(cv), sig: '', on: false }; };
     // W, H: how large the piece of cloth is, in the game's units
