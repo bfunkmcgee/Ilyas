@@ -58,7 +58,7 @@ const UnderFilm=(()=>{let CLIP=null;
   function unclip(){if(!CLIP)return;const c=CLIP;CLIP=null;c.restore();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
   V11UI.screen.unshift(()=>{const on=CLIP;unclip();if(!on||!up())return;THREED.reel.now=false;ctx.save();ctx.setTransform(1,0,0,1,0,0);
     try{const w=cv.width,h=cv.height,y0=Math.floor(h*.105*(typeof ST_LB==='number'?clamp(ST_LB,0,1):1)),at=THREED.reel(ctx,UFILM.view,{w,y0,vh:h-2*y0});ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-      if(at&&typeof EnvLook!=='undefined'&&EnvLook.finish)EnvLook.finish({glow:at.glow,streak:at.glow*.6,streakCol:at.col||'#8fe0d8',edges:0});}finally{ctx.restore();}});
+      if(at&&typeof EnvLook!=='undefined'&&EnvLook.finish)EnvLook.finish(Object.assign({glow:at.glow,streak:at.glow*.6,streakCol:at.col||'#8fe0d8',edges:0},at.finish));}finally{ctx.restore();}});
   // (the ride at sundown is mostly sky, and the lobby is black stone: the view's own dark corners, spike/phaser/host.js, are drawn back while
   // either is up)
   const corners=on=>{if(typeof PHOST!=='undefined'&&PHOST)PHOST.corners=on?.2:1;};   /* global PHOST */

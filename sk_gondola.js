@@ -131,21 +131,24 @@ STAGES.splice(stageIx('office')+1,0,
     setup(st){const K=hero(),sv=S.story;officeSetup(st.spawn,[K]);S.finaleDone=false;
       // the pane he went out through, gone (the page draws what is left of it)
       {const OG=OFFICE_GLASS,p=glassPane(OG.x0+OG.pane*(KICK.pane+.5)),g=GB;sv.glass={x0:p.x0,x1:p.x1,d:OG.d,y0:g-OG.head,y1:g-OG.sill,t0:S.t-30,seed:7,hx:(p.x0+p.x1)/2,hy:g-130,frag:[]};}
-      standEasy(K);K.facing=-1;K.hidden=true;K.offstage=true;K.zMax=OFFICE_GLASS.d+80;K.station=KICK.x;K.lane=K.dep=K.stepDep=OFFICE_GLASS.d+40;K.build();},
-    *intro(st){const K=hero(),G0=OFFICE_GLASS;letter(1);camTo(560,760,0);Object.assign(S.camCut,{xn:600,wn:360});
-      // in over the sill out of the night, down onto the boards
+      standEasy(K);stowBlade(K);K.facing=-1;K.hidden=true;K.offstage=true;K.zMax=OFFICE_GLASS.d+80;K.station=KICK.x;K.lane=K.dep=K.stepDep=OFFICE_GLASS.d+40;K.build();},
+    *intro(st){const K=hero(),G0=OFFICE_GLASS;letter(1);camTo(560,760,0);Object.assign(S.camCut,{xn:690,wn:360});
+      // in over the sill out of the night, down onto the boards, and on into the room to the near corner of the desk
       // (out past the glass he shows only through it, the gone pane's gap, until he is in)
-      const tin=S.t+CRADLE.in;ufilm('in',CRADLE.in);yield* wait(.2);K.hidden=false;K.clipRect=glassRect();S.hooks.sound('wind_in',1);
-      K.action=vaultIn(K,S.t,G0.d-30);yield* until(()=>{if(K.clipRect&&K.dep<G0.d-4)K.clipRect=null;return!K.action||S.t>K.action.t0+K.action.end;},1.6);K.action=null;K.clipRect=null;
-      S.hooks.sound('glass_step',1);yield* until(()=>S.t>=tin,1);ufilm(null);
+      const tin=S.t+CRADLE.in;ufilm('in',CRADLE.in);K.hidden=false;K.clipRect=glassRect();S.hooks.sound('wind_in',1);
+      K.action=vaultIn(K,S.t,G0.d-30);yield* wait(.55);S.hooks.sound('glass_step',1);
+      yield* until(()=>{if(K.clipRect&&K.dep<G0.d-4)K.clipRect=null;return!K.action||S.t>K.action.t0+K.action.end;},1.6);K.action=null;K.clipRect=null;
       K.station=KICK.x-20;K.lane=K.dep=G0.d-30;K.offstage=false;K.zMax=null;K.facing=1;
-      yield* goTo(K,560,150,90);K.facing=1;
-      // the office, and Hallowell behind his desk: the game's own last scene
-      yield* wait(.3);standEasy(K,false);letter(0);camFree();S.story.step='fight';S.story.fightT0=S.t;beginFinale();},
-    introSkip(st){const K=hero();ufilm(null);K.hidden=false;K.offstage=false;K.zMax=null;K.clipRect=null;K.action=null;K.station=560;K.lane=K.dep=150;K.facing=1;K.build();standEasy(K,false);
+      yield* goTo(K,INSPOT[0],INSPOT[1],170);K.facing=1;standEasy(K);yield* until(()=>S.t>=tin,1.4);ufilm(null);
+      // his blade is out of its hilt, and Hallowell is behind his desk: the game's own last scene
+      {stowBlade(K,false);const ev=[];readyAction(K,S.t+.05,ev);yield* until(()=>{for(const e of ev)if(!e.done&&S.t>=e.t){e.done=true;e.fn();}return S.t>=K.introUntil;},2);K.action=null;K.introUntil=0;}
+      standEasy(K,false);letter(0);camFree();S.story.step='fight';S.story.fightT0=S.t;beginFinale();},
+    introSkip(st){const K=hero();ufilm(null);stowBlade(K,false);K.hidden=false;K.offstage=false;K.zMax=null;K.clipRect=null;K.action=null;K.introUntil=0;K.station=INSPOT[0];K.lane=K.dep=INSPOT[1];K.facing=1;K.build();standEasy(K,false);
       S.story.step='fight';S.story.fightT0=S.t;letter(0);camFree();beginFinale();},
     outro(st){return STAGES[stageIx('office')].outro(st);},
     outroSkip(st){}});
+// where he ends up in the room (the film's last shot, spike/three/hang.js, brings its lens to rest on him there as the page draws him)
+const INSPOT=[668,76];
 // over the sill and in: up onto it from outside, a knee on it, and down onto the boards
 function vaultIn(K,t0,z1){const x=K.station,z0=K.lane,L=K.leg;
   return{t0,end:1.2,quiet:true,body:bodyKeys(K,[[0,{px:x,pz:z0,crouch:.7,lean:.3,stF:.2*L,stB:-.2*L,th:.4,lift:30}],[.35,'overTop',{px:x-6,pz:lerp(z0,z1,.4),lift:44},eOut],
@@ -241,7 +244,7 @@ setPiece({stage:'gondola',key:'snap',
 // The rope parting, Kade's climb and Ilyas's are filmed in the round where the page can (spike/three/hang.js); this is each shot of it and how long it is
 // up by the game's clock. A shot is up while what it shows is done, and time is held slow for some of them.
 const CRADLE={wire:1.25,look:.65,gone:.30,run:.55,hand:.45,swing:.95,over:1.5,low:1.6,crawl:2.9,both:1.2,groan:.8,cut:.75,grip:1.1,slip:.5,eyes:.75,heel:.42,let:.55,fall:2.5,alone:1.0,
-  haul:1.65,rope:1.6,floors:1.6,drop:1.1,out:2.0,in:1.6};
+  haul:1.65,rope:1.6,floors:1.6,drop:1.1,out:2.0,in:2.7};
 function cradleFilm(){return{shot:function*(name,...G){const dur=CRADLE[name],t=S.t+dur;ufilm(name,dur);yield* all(until(()=>S.t>=t),...G);},
   slowly:function*(d){const t=S.t+d;while(S.t<t){S.slowT=Math.max(S.slowT,.06);yield;}},sound:(k,v)=>S.hooks.sound(k,v)};}
 // a body standing on the deck at x (the deck's own frame): knees bent and arms out as it goes from under him
