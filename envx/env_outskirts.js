@@ -46,24 +46,7 @@ function cityRow(c,x0,x1,base,o){const r=rng(o.seed),far=o.far;let x=x0;
   haze(c,x0,x1,base-(o.hazeH||30),base+2,'#b4604a',o.hazeA==null?.4:o.hazeA);}
 // the Hallowell tower at sundown: the black elven spire stepping in as it rises, its gold fins burning on the side toward the sun, ranks of
 // floors lit, the crown's ring of cyan light coming up as the light goes
-function tower(c){const {x,base,top,w}=TOWER,h=base-top,s=w/40;c.save();
-  const steps=[[0,1],[.55,.86],[.78,.72],[.9,.56]];
-  for(let i=0;i<steps.length;i++){const [f,k]=steps[i],y0=base-h*f,y1=i+1<steps.length?base-h*steps[i+1][0]:top+h*.04,ww=w*k;
-    c.fillStyle=lin(c,x-ww/2,0,x+ww/2,0,[[0,'#3a2228'],[.18,'#1a121c'],[.6,'#120d16'],[1,'#0c0910']]);c.fillRect(x-ww/2,y1,ww,y0-y1+1);
-    const rows=Math.floor((y0-y1)/(4*s)),cols=Math.max(2,Math.floor(ww/(5*s))),r=rng(77+i);
-    for(let j=1;j<rows;j++)for(let k2=0;k2<cols;k2++){if(r()<.62)continue;const wx=x-ww/2+(k2+.5)*ww/cols-.8*s,wy=y0-j*4*s;c.fillStyle=rgba(r()<.9?'#ffcf86':'#e8f4ff',.35+.45*r());c.fillRect(wx,wy,1.6*s,1.6*s);}
-    // the fins: the west one burning gold in the sun, the east one dull
-    c.fillStyle=rgba('#ffd27a',.95);c.fillRect(x-ww/2,y1,1.1*s,y0-y1);c.fillStyle=rgba('#8a6a2e',.6);c.fillRect(x+ww/2-.9*s,y1,.9*s,y0-y1);
-    c.fillStyle=rgba('#ffe2a3',.9);c.fillRect(x-ww/2-1*s,y1,ww+2*s,1.1*s);}
-  const cy=top+h*.04,cw=w*.56;c.fillStyle='#e2b65a';
-  for(let k2=-2;k2<=2;k2++){const bx=x+k2*cw*.22,bh=h*.07*(1-Math.abs(k2)*.25);c.beginPath();c.moveTo(bx-cw*.06,cy);c.lineTo(bx,cy-bh);c.lineTo(bx+cw*.06,cy);c.closePath();c.fill();}
-  c.fillStyle='#120d16';c.fillRect(x-.8*s,top-h*.16,1.6*s,h*.16);c.fillStyle='#ffe2a3';c.fillRect(x-.4*s,top-h*.2,.8*s,h*.1);
-  glow(c,x,cy-h*.03,w*.9,'#7ff3e3',.3,.5);
-  c.strokeStyle=rgba('#7ff3e3',.6);c.lineWidth=2.02*s;c.beginPath();c.ellipse(x,cy-h*.025,cw*.42,cw*.1,0,0,TAU);c.stroke();
-  // the house's H, high on the shaft
-  const hy=base-h*.62,hs=w*.34;c.fillStyle=rgba('#ffe2a3',.9);c.fillRect(x-hs/2,hy-hs*.6,hs*.2,hs*1.2);c.fillRect(x+hs/2-hs*.2,hy-hs*.6,hs*.2,hs*1.2);c.fillRect(x-hs/2,hy-hs*.08,hs,hs*.16);
-  glow(c,x,hy,hs*2,'#ffb25e',.25);
-  c.restore();}
+function tower(c){E.hallTower(c,TOWER.x,TOWER.base,TOWER.top,TOWER.w,{lit:.75});}
 // ---------- standing things, lit from behind ----------
 // a grass tuft at (x, d): blades fanning up, dark, their tips caught by the sun; its shadow running toward us, away from the sun
 function tuft(P,R,x,d,h,n){const q=g2(x,d);
@@ -147,16 +130,15 @@ function paint(c,only){
     // the haze lying in the folds of the hills, lit
     c.save();c.globalCompositeOperation='lighter';c.translate(SUN.x,HOR-2);c.scale(1,.12);c.fillStyle=rad(c,0,0,0,360,[[0,rgba('#ff9a50',.3)],[1,rgba('#ff9a50',0)]]);c.beginPath();c.arc(0,0,360,0,TAU);c.fill();c.restore();}
   // ---- the Sprawl on the right horizon
-  cityRow(c,470,X1,HOR+1,{seed:12,far:.9,h0:10,h1:46,w0:6,w1:14,lit:.1,hazeH:30,hazeA:.45});
-  cityRow(c,500,X1,HOR+2,{seed:19,far:.7,h0:8,h1:30,w0:7,w1:16,lit:.16,hazeH:20,hazeA:.35});
+  E.sprawl(c,470,666,X1,HOR+2,196,{S:.8,hour:'dusk',far:.3,hazeCol:'#8a5058',footCol:'#b4604a',lit:.7});
   if(kF!==1){c.save();c.translate(TOWER.x,0);c.scale(1/kF,1);c.translate(-TOWER.x,0);tower(c);c.restore();}else tower(c);
-  cityRow(c,540,X1,HOR+3,{seed:5,far:.45,h0:4,h1:12,w0:9,w1:20,lit:.2,hazeH:10,hazeA:.3});
   glow(c,820,HOR,300,'#ffb070',.08,.25);
   if(kF!==1)c.restore();}
   if(mid){if(only==='mid'){c.save();sq(c,kM);}
   // ---- the valley below the rise: farms in long bands toward the horizon, hedgerows, a farm with a light on, the power line to the city
   {const yA=HOR+2,yB=ey+6;c.fillStyle=lin(c,0,yA,0,yB,[[0,'#6a3e34'],[.35,'#4a2e22'],[1,'#2a1a12']]);c.fillRect(X0,yA,X1-X0,yB-yA);
-    const rb=rng(8);for(let k=0;k<9;k++){const t0=Math.pow(k/9,1.5),t1=Math.pow((k+1)/9,1.5),y0=lerp(yA,yB,t0),y1=lerp(yA,yB,t1);
+    E.tideflat(c,X0,X1,yA,yA+15,{lx0:500,lx1:940,n:60,la:.35,far:'#d0885c',mid:'#7a5050',near:'#3a2a30',bars:20,bar:'#20140f'});E.oldTown(c,560,650,yA+7,{S:.5,seed:3,rim:'#ffc27a',col:'#1a1016',spires:[.4]});E.oldTown(c,760,880,yA+10,{S:.6,seed:9,rim:'#ffc27a',col:'#1a1016',spires:[.5]});
+    const rb=rng(8);for(let k=4;k<9;k++){const t0=Math.pow(k/9,1.5),t1=Math.pow((k+1)/9,1.5),y0=lerp(yA,yB,t0),y1=lerp(yA,yB,t1);
       c.fillStyle=k%2?rgba('#7a5230',.25+.1*rb()):rgba('#20140c',.25);c.fillRect(X0,y0,X1-X0,y1-y0+.3);
       // a hedgerow along some of the field edges: a dark band, bumped by its trees, their tops lit
       if(k>1&&rb()<.6){c.fillStyle=rgba('#1a0f0c',.85);c.beginPath();c.moveTo(X0,y0+.5);for(let x=X0;x<=X1;x+=5)c.lineTo(x,y0-.6-Math.max(0,Math.sin(x*.05+k)*1.6)-(rb()<.08?2.2*t1+1:0));c.lineTo(X1,y0+1.4);c.lineTo(X0,y0+1.4);c.closePath();c.fill();}}

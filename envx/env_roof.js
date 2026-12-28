@@ -61,18 +61,26 @@ function sky(c,X0,X1,T0){
 // ---------- the city at the horizon: seen from this high it is a carpet of light, thickest where it meets the sky ----------
 function farCity(c,X0,X1){const r=rng(9);
   c.fillStyle=lin(c,0,HOR-2,0,HOR+40,[[0,'#1a1622'],[1,'#0c0b12']]);c.fillRect(X0,HOR-1,X1-X0,60);
-  for(let i=0;i<900;i++){const x=X0+r()*(X1-X0),u=Math.pow(r(),2.2),y=HOR+u*36,s=.5+u*.9;c.fillStyle=rgba(r()<.86?'#ffcf86':r()<.5?'#dfeeff':'#7ff3e3',(.25+.6*r())*(1-u*.4));c.fillRect(x,y,s,s*.8);}
+  E.tideflat(c,X0,X1,HOR,HOR+44,{n:160,la:.4,far:'#3a2f3e',mid:'#161a24',near:'#0b0e14'});for(let i=0;i<9;i++){const u=r(),x=X0+r()*(X1-X0),S=.55+u*.7;E.oldTown(c,x,x+(60+r()*70)*S,HOR+7+u*18,{S,seed:Math.floor(r()*999),spires:r()<.5?[.4]:[]});}
+  for(let i=0;i<0;i++){const x=X0+r()*(X1-X0),u=Math.pow(r(),2.2),y=HOR+u*36,s=.5+u*.9;c.fillStyle=rgba(r()<.86?'#ffcf86':r()<.5?'#dfeeff':'#7ff3e3',(.25+.6*r())*(1-u*.4));c.fillRect(x,y,s,s*.8);}
   haze(c,X0,X1,HOR-10,HOR+14,'#5a3a40',.35);
   // (the avenues running out to where they meet past the edge, strings of light; the glow of it all rising into the haze: since V90,
   // nothing beyond the roof gave it the fall's layers)
   c.save();c.globalCompositeOperation='lighter';
   // (in the band between the horizon and the parapet's top, all an upright phone sees of it: each avenue a straight line out to the
   // vanishing point, its lamps closing up and dimming as they go; cross streets crowding toward the horizon)
-  for(let i=0;i<11;i++){const x0=X0+(i+.5)/11*(X1-X0)+(r()-.5)*60,y0=HOR+27;for(let k=0;k<46;k++){const u=1-1/(1+k*.15),x=lerp(x0,VP.x,u),y=lerp(y0,HOR+.5,u);
+  for(let i=0;i<0;i++){const x0=X0+(i+.5)/11*(X1-X0)+(r()-.5)*60,y0=HOR+27;for(let k=0;k<46;k++){const u=1-1/(1+k*.15),x=lerp(x0,VP.x,u),y=lerp(y0,HOR+.5,u);
       c.fillStyle=rgba(r()<.8?'#ffcf86':'#ffb25e',(.2+.75*(1-u))*(.6+.4*r()));const s2=.45+1.5*(1-u);c.fillRect(x-s2/2,y-s2*.35,s2,s2*.7);}}
-  for(let j=1;j<7;j++){const y=HOR+26/(1+j*.55),sp=3+(y-HOR)*.9;for(let x=X0+r()*sp;x<X1;x+=sp*(.6+.8*r())){if(r()<.25)continue;
+  for(let j=1;j<0;j++){const y=HOR+26/(1+j*.55),sp=3+(y-HOR)*.9;for(let x=X0+r()*sp;x<X1;x+=sp*(.6+.8*r())){if(r()<.25)continue;
       c.fillStyle=rgba('#ffcf86',(.12+.5*(y-HOR)/26)*(.6+.4*r()));const s2=.4+(y-HOR)*.05;c.fillRect(x,y,s2*1.4,s2*.7);}}
   c.fillStyle=lin(c,0,HOR-70,0,HOR+6,[[0,rgba('#ff9a5a',0)],[1,rgba('#ff9a5a',.12)]]);c.fillRect(X0,HOR-70,X1-X0,76);c.restore();}
+// the back of the house: the gilt scaffold that holds it up, its heads standing over the roof's far corner, and the ducts turning over the edge
+function scaffoldHeads(c){const P=new Path2D(),a=g2(EDGE,PAR_D),X=[a.x+4,a.x+26,a.x+50,a.x+76],y0=a.y+430,y1=a.y-104;
+  for(const [dx,w] of [[14,12],[60,15]]){c.strokeStyle='#15110f';c.lineWidth=w+3;c.beginPath();c.moveTo(a.x+dx,y0+40);c.lineTo(a.x+dx,a.y-30);c.quadraticCurveTo(a.x+dx,a.y-52,a.x+dx+24,a.y-52);c.stroke();c.strokeStyle='#4a3e34';c.lineWidth=w*.55;c.beginPath();c.moveTo(a.x+dx-w*.2,y0+40);c.lineTo(a.x+dx-w*.2,a.y-30);c.quadraticCurveTo(a.x+dx-w*.2,a.y-52-w*.2,a.x+dx+24,a.y-52-w*.2);c.stroke();}
+  X.forEach((x,i)=>{P.moveTo(x,y0+60);P.lineTo(x,y1+(i%2)*22);});for(let y=y0+60,k=0;y>y1+20;y-=26,k++){P.moveTo(X[0]-3,y);P.lineTo(X[3]+5,y);for(let i=0;i<3;i++){const f=(i+k)%2;P.moveTo(X[i+f],y);P.lineTo(X[i+1-f],y-26);}}
+  c.strokeStyle='#3a2c12';c.lineWidth=3;c.stroke(P);c.strokeStyle=C.gold;c.lineWidth=1.5;c.stroke(P);gLine(3,2,P);for(const [i,y] of [[1,y1+30],[3,y1+82]]){c.fillStyle='#ffe2b0';c.fillRect(X[i]-2,y-2,4,4);glow(c,X[i],y,26,'#ffb25e',.5);}}
+// SkyTier next door, half as high again as the house's crown: the owner looking down on the brand
+function skyTier(c){E.sprawl(c,230,628,980,HOR+44,-330,{S:3.7,hour:'night',far:.42,hazeCol:'#262a3c',footCol:'#4a3440',hazeH:210,hazeA:.75,seed:207});}
 // ---------- the gilt, kept as shapes as it is painted, for the drain ----------
 // The roof's betrayal drains the gold (the style guide's rule 3): when the null round goes through him (sk_story.js), everything gold
 // painted on the roof goes out with the gilt in him, in four rings out from the crown (0 the crown, 1 the parapet and the stair head,
@@ -83,32 +91,21 @@ function giltNew(){GILT={f:[0,1,2,3].map(()=>new Path2D()),s:[],pl:[0,1,2,3].map
 const gRect=(g,x,y,w,h)=>{if(GILT)GILT.f[g].rect(x,y,w,h);},gPath=(g,P)=>{if(GILT)GILT.f[g].addPath(P);},gLine=(g,w,P)=>{if(GILT)GILT.s.push({g,w,p:P});},
   gPlane=(g,fn)=>{if(GILT)fn(GILT.pl[g]);};
 // ---------- the crown: a lantern of glass full of the house's cyan light, gold blades rising from round it to the needle ----------
-function crown(c){const b=g2(CROWN.x,CROWN.d),cx=b.x,base=b.y,top=-150,dw=104,dh=118,dt=base-dh;
-  // the beam it throws up into the cloud (the shared soft piece, turned to go up, fading as it goes)
-  softCone(c,cx,dt-90,36,130,dt-90-(top-80),C.cyan,.13,Math.PI,1.1);
-  glow(c,cx,dt-40,200,C.cyan,.18,.9);
-  // the lantern: a drum of dark glass in gold mullions, the cyan light deep inside it
-  c.fillStyle=lin(c,cx-dw,0,cx+dw,0,[[0,'#030a0c'],[.3,'#072226'],[.5,'#0e4448'],[.7,'#072226'],[1,'#02080a']]);c.fillRect(cx-dw,dt,dw*2,dh);
-  c.save();c.globalCompositeOperation='lighter';c.fillStyle=rad(c,cx,dt+dh*.45,4,dw*.9,[[0,rgba(C.cyanL,.4)],[.3,rgba(C.cyan,.18)],[1,rgba(C.cyan,0)]]);c.fillRect(cx-dw,dt,dw*2,dh);c.restore();
-  {const mu=new Path2D();for(let k=-7;k<=7;k++){const x=cx+Math.sin(k/7*1.35)/Math.sin(1.35)*dw;mu.moveTo(x,dt);mu.lineTo(x,base);}c.strokeStyle='#7a5c26';c.lineWidth=1.51;c.stroke(mu);gLine(0,2.2,mu);}
-  c.strokeStyle=rgba(C.goldL,.35);c.lineWidth=1;c.beginPath();for(let k=-7;k<=-1;k++){const x=cx+Math.sin(k/7*1.35)/Math.sin(1.35)*dw;c.moveTo(x-.7,dt);c.lineTo(x-.7,base);}c.stroke();
-  {const tr=new Path2D();for(let y=dt+dh/4;y<base-1;y+=dh/4){tr.moveTo(cx-dw,y);tr.lineTo(cx+dw,y);}c.strokeStyle='#4a3818';c.lineWidth=1.48;c.stroke(tr);gLine(0,1,tr);}
-  c.fillStyle=lin(c,0,dt-6,0,dt+2,[[0,C.goldL],[.6,C.gold],[1,C.goldD]]);c.fillRect(cx-dw-8,dt-5,dw*2+16,6);gRect(0,cx-dw-8,dt-5,dw*2+16,6);c.fillStyle='#050608';c.fillRect(cx-dw-8,dt+1,dw*2+16,1.4);
-  // the blades: tall gold fins standing round the lantern's rim and sweeping in to meet the needle high above
-  const nx=cx,ny=top+10,ring=dt-150;
-  for(const [k,w] of [[-4,8],[-3,9],[-2,10],[-1,11],[1,11],[2,10],[3,9],[4,8],[0,13]]){const x0=cx+k*dw*.25,sd=Math.sign(k)||0,mx=lerp(x0,nx,.35)+sd*26,my=lerp(dt,ny,.5);
-    const P=new Path2D();P.moveTo(x0-w/2,dt+2);P.quadraticCurveTo(mx-w*.4,my,nx-1.2,ny);P.lineTo(nx+1.2,ny);P.quadraticCurveTo(mx+w*.4,my,x0+w/2,dt+2);P.closePath();
-    c.fillStyle=lin(c,x0-w,0,x0+w,0,[[0,'#2a2010'],[.35,'#9a7630'],[.5,'#f2d080'],[.65,'#9a7630'],[1,'#20180a']]);c.fill(P);gPath(0,P);c.strokeStyle=rgba('#000000',.5);c.lineWidth=1.51;c.stroke(P);
-    const ac=new Path2D();ac.moveTo(x0-sd*w*.5,dt);ac.quadraticCurveTo(mx-sd*w*.3,my,nx,ny+8);if(GILT)GILT.cy.addPath(ac);
-    c.save();c.globalCompositeOperation='lighter';c.strokeStyle=rgba(C.cyan,.35);c.lineWidth=.99;c.stroke(ac);c.restore();
-    }
-  // the ring of light held inside the blades
-  c.save();c.globalCompositeOperation='lighter';c.strokeStyle=rgba(C.cyan,.85);c.lineWidth=2.2;c.beginPath();c.ellipse(cx,ring,dw*.62,10,0,0,TAU);c.stroke();
-  c.strokeStyle=rgba(C.cyanL,.6);c.lineWidth=.99;c.beginPath();c.ellipse(cx,ring,dw*.62,10,0,Math.PI,TAU);c.stroke();c.restore();
-  glow(c,cx,ring,110,C.cyan,.3,.35);
-  // the needle at the very top, with its own small light
-  c.fillStyle='#0b0b10';c.fillRect(nx-2,ny-60,4,64);c.fillStyle=C.goldL;c.fillRect(nx-.8,ny-110,1.6,60);gRect(0,nx-.8,ny-110,1.6,60);
-  glow(c,nx,ny-110,26,C.cyanL,.7);}
+function crown(c){const b=g2(CROWN.x,CROWN.d),cx=b.x,base=b.y,ring=base-268,rx=196,ry=25;
+  softCone(c,cx,ring-10,60,190,ring+260,C.cyan,.10,Math.PI,1.1);glow(c,cx,ring,300,C.cyan,.26,.6);
+  const band=(a0,a1)=>{c.save();c.globalCompositeOperation='lighter';c.lineCap='round';for(const [lw,a] of [[24,.10],[14,.26]]){c.strokeStyle=rgba(C.cyan,a);c.lineWidth=lw;c.beginPath();c.ellipse(cx,ring,rx,ry,0,a0,a1);c.stroke();}c.restore();
+    c.strokeStyle='#dcfffa';c.lineWidth=6.5;c.beginPath();c.ellipse(cx,ring,rx,ry,0,a0,a1);c.stroke();};
+  band(Math.PI,TAU);
+  // the plinth they stand on: black stone in two steps, gilt lips, slots of light in it
+  for(const [w,h] of [[132,58],[112,96]]){c.fillStyle=lin(c,cx-w,0,cx+w,0,[[0,'#08090d'],[.4,'#1a1b23'],[1,'#07070a']]);c.fillRect(cx-w,base-h,w*2,h);c.fillStyle=lin(c,0,base-h-3,0,base-h+2,[[0,C.goldL],[.6,C.gold],[1,C.goldD]]);c.fillRect(cx-w-4,base-h-3,w*2+8,4.5);gRect(0,cx-w-4,base-h-3,w*2+8,4.5);}
+  for(let k=-4;k<=4;k++){const x=cx+k*23;c.fillStyle=lin(c,0,base-88,0,base-62,[[0,rgba(C.cyanL,.75)],[1,rgba(C.cyan,.25)]]);c.fillRect(x-1.6,base-88,3.2,24);}glow(c,cx,base-74,150,C.cyan,.2,.4);
+  // the spires: four-sided, tall and thin, lit down one face; the far ones first
+  for(const [dx,h,w,k] of [[-84,210,13,.55],[-46,330,15,.6],[8,390,16,.6],[62,300,15,.6],[92,190,12,.55],[-66,270,17,.85],[-24,430,20,.9],[36,520,24,1],[-100,150,12,.9],[74,390,19,.95],[12,250,15,1],[-48,180,13,1],[98,240,14,1],[52,170,12,1]]){const x=cx+dx,y0=base-94,a=w/2,P=new Path2D(),F=new Path2D();
+    P.moveTo(x-a,y0);P.lineTo(x-a*.72,y0-h*.7);P.lineTo(x,y0-h);P.lineTo(x+a*.72,y0-h*.7);P.lineTo(x+a,y0);P.closePath();F.moveTo(x-a*.05,y0);F.lineTo(x,y0-h);F.lineTo(x+a*.72,y0-h*.7);F.lineTo(x+a,y0);F.closePath();
+    c.fillStyle=lin(c,x-a,0,x,0,[[0,mix('#1a130a','#9a7630',k)],[.5,mix('#2a2010','#f2d080',k)],[1,mix('#1a130a','#b88c3a',k)]]);c.fill(P);c.fillStyle=lin(c,x,0,x+a,0,[[0,mix('#120d08','#6a4e1e',k)],[1,'#1a130a']]);c.fill(F);gPath(0,P);
+    c.strokeStyle=rgba('#000000',.45);c.lineWidth=1.5;c.stroke(P);const ac=new Path2D();ac.moveTo(x-a,y0);ac.lineTo(x-a*.72,y0-h*.7);ac.lineTo(x,y0-h);if(GILT)GILT.cy.addPath(ac);c.save();c.globalCompositeOperation='lighter';c.strokeStyle=rgba(C.cyan,.30*k);c.lineWidth=1;c.stroke(ac);
+    if(y0-h<ring+20&&k>.7){c.fillStyle=lin(c,0,ring-60,0,ring+70,[[0,rgba(C.cyan,0)],[.5,rgba(C.cyanL,.42)],[1,rgba(C.cyan,0)]]);c.fillRect(x-a*.72,Math.max(y0-h*.75,ring-60),a*1.44,130);}c.restore();}
+  band(0,Math.PI);glow(c,cx+36,base-94-520,26,C.cyanL,.7);}
 // ---------- the antenna mast: a tapering lattice of steel, guyed, red lights up it ----------
 function mast(c){const b=g2(MAST.x,MAST.d),x=b.x,base=b.y,top=-120,col='#06070b';c.lineCap='round';
   const w=y=>lerp(14,2.2,clamp((base-y)/(base-top),0,1));
@@ -264,7 +261,7 @@ function plant(c){for(const [x0,x1,d0,d1,h] of [[118,196,196,228,44],[214,250,20
 function paint(c,only){
   if(only==='light'||only==='over'||only==='mid')return;
   const X0=-160,X1=W+240,T0=-110;if(only!=='far')giltNew();
-  if(!only||only==='far'){sky(c,X0,X1,T0);farCity(c,X0,X1);}
+  if(!only||only==='far'){sky(c,X0,X1,T0);farCity(c,X0,X1);skyTier(c);}
   if(only==='far')return;
   crown(c);mast(c);
   parapet(c,X0-40);
@@ -272,7 +269,7 @@ function paint(c,only){
   for(const F of FLOOD)flood(c,F);plant(c);kiosk(c);
   {const b=g2(SOCK.x,SOCK.d);c.strokeStyle='#05060a';c.lineWidth=2;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x,b.y-118);c.stroke();c.fillStyle=C.gold;c.fillRect(b.x-2.5,b.y-120,5,3);gRect(3,b.x-2.5,b.y-120,5,3);
     c.strokeStyle=rgba('#c8d4ff',.18);c.lineWidth=.5;c.beginPath();c.moveTo(b.x-.8,b.y);c.lineTo(b.x-.8,b.y-118);c.stroke();}
-  deck(c,X0-40);edge(c);
+  deck(c,X0-40);edge(c);scaffoldHeads(c);
   // the near edge of the picture: the deck going on toward us into the dark
   E.fallKeep(c,X0,X1+120,GB-30,[[GB-30,0],[GB+140,.55]],null,.06);}
 // ---------- what moves ----------
@@ -296,7 +293,7 @@ const DR0={d:0,g:[0,0,0,0],f:0},TARN='#2a2e36',E32=Math.exp(-3.2);
 function drain(){const K=typeof hero==='function'?hero():null,d=K?clamp(K.drain||0,0,1):0;if(!(d>0))return DR0;
   const u=.5-Math.sin(Math.asin(clamp(1-2*d,-1,1))/3),f=Math.min(1,u*25)*Math.max(0,(Math.exp(-u*3.2)-E32)/(1-E32));
   return{d,g:[0,1,2,3].map(i=>{const v=clamp((d-i*.15)/.55,0,1);return v*v*(3-2*v);}),f};}
-function live(){const t=S.t,Dr=drain();ctx.save();
+function live(){const t=S.t,Dr=drain();E.above('roof',-160,W+240,-392,c=>{skyTier(c);const G=GILT;GILT=null;crown(c);mast(c);GILT=G;});ctx.save();
   // the gilt going out: a dark tarnish laid over each ring's gold as its share of the drain comes, and the crown's cyan left on the
   // dead blades, brighter while the flare lasts
   if(Dr.d>0&&GILT){ctx.globalCompositeOperation='multiply';ctx.fillStyle=TARN;ctx.strokeStyle=TARN;ctx.lineCap='round';

@@ -58,37 +58,7 @@ function sky(c,X0,X1,T0,base){
 // the Hallowell tower near: a stepped black shaft, gold fins up its corners and in ranks across its face, lit floors in bands, the gold
 // vine along each setback, the gilt H in its frame high on the shaft, and the crown: gold blades round a ring of cyan light, a needle,
 // and the housings of the searchlights; the blocks in front of it hide its foot
-function nearTower(c){const {x,base,top,w}=TOWER,h=base-top,r=rng(71);c.save();
-  const stages=[[0,1],[.28,.9],[.5,.78],[.68,.66],[.84,.52]];
-  for(let i=0;i<stages.length;i++){const [f,k]=stages[i],y0=base-h*f,y1=i+1<stages.length?base-h*stages[i+1][0]:top,ww=w*k,xl=x-ww/2,xr=x+ww/2;
-    c.fillStyle=lin(c,xl,0,xr,0,[[0,'#030409'],[.2,'#0a0c15'],[.55,'#0f121c'],[.82,'#181b28'],[1,'#06070d']]);c.fillRect(xl,y1,ww,y0-y1+1);
-    // the floors, in bands between the fins: most dark this late, the lit ones in runs
-    {const nf=5,fw=ww/nf,P=new Path2D(),Q=new Path2D();for(let y=y0-4;y>y1+5;y-=4.4){const run=r()<.3;for(let j=0;j<nf;j++){if(!run&&r()<.72)continue;if(run&&r()<.15)continue;
-      const wx=xl+j*fw+3,ww2=fw-6;for(let k2=0;k2<3;k2++)(r()<.82?P:Q).rect(wx+k2*ww2/3,y-2.1,ww2/3-.9,2.2);}}
-      c.fillStyle=rgba('#ffcf86',.5);c.fill(P);c.fillStyle=rgba('#d8ecff',.45);c.fill(Q);}
-    // the gold fins: the corners heavy, the ranks across the face slender
-    for(let j=0;j<=5;j++){const fxp=xl+j*ww/5-(j===5?2.6:j===0?0:.7),fw2=j===0||j===5?2.6:1.4;
-      c.fillStyle=lin(c,fxp,0,fxp+fw2,0,[[0,C.goldDD],[.45,C.gold],[.7,C.goldL],[1,C.goldD]]);c.globalAlpha=j===0||j===5?1:.7;c.fillRect(fxp,y1,fw2,y0-y1);}c.globalAlpha=1;
-    // the setback's ledge, gold, with the vine running along it
-    c.fillStyle=lin(c,0,y1,0,y1+3,[[0,C.goldL],[1,C.goldD]]);c.fillRect(xl-4,y1,ww+8,2.8);c.fillStyle=rgba('#000000',.45);c.fillRect(xl-4,y1+2.8,ww+8,1.4);
-    E.vine(c,[{x:xl-2,y:y1+6.4},{x:xr+2,y:y1+6.4}],{w:.6,amp:1.1,wave:9,leaf:1.6,every:2,seed:i+3,col:rgba(C.gold,.75)});}
-  // the floods catch the shaft's right edge
-  c.save();c.globalCompositeOperation='lighter';c.fillStyle=lin(c,x+w*.36,0,x+w*.5,0,[[0,rgba('#cfe0ff',0)],[1,rgba('#cfe0ff',.12)]]);c.fillRect(x+w*.36,base-h*.34,w*.14,h*.34);c.restore();
-  // the H, gilt, in its frame, its glow on the stone round it
-  {const hy=base-h*.7,hs=w*.2;c.fillStyle='#04050a';c.fillRect(x-hs/2-7,hy-hs*.6-7,hs+14,hs*1.2+14);
-    c.fillStyle=lin(c,0,hy-hs*.6,0,hy+hs*.6,[[0,C.goldL],[.45,C.gold],[1,C.goldD]]);
-    c.fillRect(x-hs/2,hy-hs*.6,hs*.24,hs*1.2);c.fillRect(x+hs/2-hs*.24,hy-hs*.6,hs*.24,hs*1.2);c.fillRect(x-hs/2,hy-hs*.09,hs,hs*.18);
-    c.fillStyle=rgba('#fff6d6',.6);c.fillRect(x-hs/2,hy-hs*.6,hs*.24,.8);c.fillRect(x+hs/2-hs*.24,hy-hs*.6,hs*.24,.8);
-    c.strokeStyle=rgba(C.gold,.9);c.lineWidth=1;c.strokeRect(x-hs/2-5,hy-hs*.6-5,hs+10,hs*1.2+10);glow(c,x,hy,hs*2.8,C.amber,.3);}
-  // the crown
-  {const cy=top,cw=w*.62;c.fillStyle='#06070d';c.fillRect(x-4,cy-50,8,50);c.fillStyle=lin(c,x-1.6,0,x+1.6,0,[[0,C.goldD],[.5,C.goldL],[1,C.goldD]]);c.fillRect(x-1.6,cy-74,3.2,44);
-    for(let k2=-3;k2<=3;k2++){const bx=x+k2*cw*.15,bh=34-Math.abs(k2)*7;c.fillStyle=lin(c,0,cy-bh,0,cy,[[0,C.goldL],[1,C.goldD]]);c.beginPath();c.moveTo(bx-cw*.05,cy);c.lineTo(bx,cy-bh);c.lineTo(bx+cw*.05,cy);c.closePath();c.fill();}
-    glow(c,x,cy-13,w*1.2,C.cyan,.48,.5);glow(c,x,cy-13,w*.36,C.cyanL,.7);
-    c.strokeStyle=rgba(C.cyan,.95);c.lineWidth=2.2;c.beginPath();c.ellipse(x,cy-13,cw*.46,cw*.1,0,0,TAU);c.stroke();
-    c.strokeStyle=rgba(C.cyanL,.7);c.lineWidth=.99;c.beginPath();c.ellipse(x,cy-13,cw*.46,cw*.1,0,Math.PI*.1,Math.PI*.9);c.stroke();
-    for(const sd of [-1,1]){const hx=x+sd*cw*.47;c.fillStyle='#0b0c12';c.beginPath();c.moveTo(hx-5,cy);c.lineTo(hx-4,cy-8);c.lineTo(hx+4,cy-8);c.lineTo(hx+5,cy);c.closePath();c.fill();
-      c.fillStyle=rgba('#f4f8ff',.95);c.beginPath();c.ellipse(hx,cy-8,3.4,1.2,0,0,TAU);c.fill();glow(c,hx,cy-8,10,'#e6f0ff',.6);}}
-  c.restore();}
+function nearTower(c){E.hallTower(c,TOWER.x,TOWER.base,TOWER.top,TOWER.w,{near:true});}
 // ---------- the blocks across the street ----------
 // a block: x0..x1 on screen at the facade line, its top; a glass curtain wall of black glass and steel, or dark stone with deco piers
 // and gold chevrons in the spandrels; a setback crown with a lit band on some; the edge toward the floods catches them
@@ -418,8 +388,7 @@ function paint(c){
   const X0=-160,X1=W+240,T0=-110,base=fy(DF);
   sky(c,X0,X1,T0,base);
   // the far city round the tower, low in its haze
-  skyline(c,X0,X1,base-30,{seed:41,far:.92,h0:40,h1:120,w0:16,w1:30,col:'#0f111c',hazeCol:'#1e1a2a',hazeH:90,hazeA:.45,dens:.5});
-  nearTower(c);
+  E.sprawl(c,-40,520,X1,base-24,-68,{S:2.6,hour:'night',far:.36,hazeCol:'#1e2030',footCol:'#1e1a2a',hazeH:150,hazeA:.5});
   // the blocks across the street: towers in black stone and glass, shuttered at street level
   const B=[{x0:-160,x1:-20,top:96,glass:true,seed:3,lit:.22,shops:[[-156,-92,'DELI'],[-88,-24,'LOANS']]},
     {x0:-20,x1:150,top:150,seed:5,lit:.2,cap:20,shops:[[-16,66,'PHARMACY'],[70,146,'SHOE REPAIR']]},
@@ -434,7 +403,10 @@ function paint(c){
     for(let k=0;k<6;k++){const dx=x0+16+k*25;windowPane(c,dx,gTop-14,13,base-gTop+12,.72,{mull:1,fw:.8,spill:false});}
     glow(c,(x0+x1)/2,base-10,90,'#ffcf86',.25,.35);c.strokeStyle='#07070b';c.lineWidth=1.5;c.beginPath();for(let x=x0;x<=x1;x+=4){c.moveTo(x,base);c.lineTo(x,base-14);}c.moveTo(x0,base-12);c.lineTo(x1,base-12);c.stroke();
     c.fillStyle=C.gold;for(let x=x0;x<=x1;x+=8){c.beginPath();c.moveTo(x-1,base-14);c.lineTo(x,base-17);c.lineTo(x+1,base-14);c.fill();}}
-  for(const b of B)block(c,b,base);
+  for(const b of B)if(b.x1<=564)block(c,b,base);
+  nearTower(c);
+  c.strokeStyle='#07070b';c.lineWidth=1.5;c.beginPath();for(let x=430;x<=736;x+=4){c.moveTo(x,base);c.lineTo(x,base-14);}c.moveTo(430,base-12);c.lineTo(736,base-12);c.stroke();c.fillStyle=C.gold;for(let x=430;x<=736;x+=8){c.beginPath();c.moveTo(x-1,base-14);c.lineTo(x,base-17);c.lineTo(x+1,base-14);c.fill();}
+  for(const b of B)if(b.x1>564)block(c,b,base);
   // the haze in the street's far end, cold where the floods reach it
   haze(c,X0,X1,base-90,base+6,'#2a2c40',.32);
   pavement(c,X0,X1);
@@ -487,7 +459,7 @@ function boardFace(ph,w,h){const F=BOARD_FACE[ph];if(F&&F.w===w&&F.h===h)return 
 function live(){const t=S.t;ctx.save();ctx.globalCompositeOperation='lighter';
   // the searchlights out of the crown, two pale arms sweeping the cloud
   // (the shared soft piece, as the fall's searchlights: a bell across, fading out into the cloud)
-  {const cw=TOWER.w*.62,oy=TOWER.top-8;for(const [sd,ph,sp,col] of [[-1,0,.23,'#e4ecff'],[1,2.1,.17,'#cfeeff']]){const ox=TOWER.x+sd*cw*.47,a=-Math.PI/2+sd*.42+Math.sin(t*sp+ph)*.5;
+  {const cw=TOWER.w*.62,oy=TOWER.top+14;for(const [sd,ph,sp,col] of [[-1,0,.23,'#e4ecff'],[1,2.1,.17,'#cfeeff']]){const ox=TOWER.x+sd*cw*.47,a=-Math.PI/2+sd*.42+Math.sin(t*sp+ph)*.5;
     softCone(ctx,ox,oy,5,100,700,col,.38,a-Math.PI/2,1.8);glow(ctx,ox,oy,14,'#f4f8ff',.6);}}
   // the flashers on the sawhorses, amber and blue by turns
   for(let i=0;i<BARR.length;i++){const s=BARR[i],d=s.d,h=38,L=s.w/2,q=pp(s.x+L*.55,GB-h,d),blue=i%2===1,on=Math.pow(Math.max(0,Math.sin(t*(blue?5.2:4.6)+i*1.7)),6);
@@ -522,7 +494,7 @@ function live(){const t=S.t;ctx.save();ctx.globalCompositeOperation='lighter';
   // the drizzle, catching the floods
   {ctx.strokeStyle='#dfe8ff';ctx.lineWidth=.5;ctx.beginPath();for(const p of RAIN){const y=((p.y+t*p.sp)%560+560)%560-40,x=p.x-y*.06;ctx.moveTo(x,y);ctx.lineTo(x-p.l*.12,y+p.l);}ctx.globalAlpha=.16;ctx.stroke();ctx.globalAlpha=1;}
   // the red light on the tower's needle
-  {const x=TOWER.x,y=TOWER.top-75,on=Math.pow(Math.max(0,Math.sin(t*2.4)),8);if(on>.02){glow(ctx,x,y,10,'#ff3a2a',.8*on);ctx.fillStyle=rgba('#ffd0c0',on);ctx.fillRect(x-.7,y-.7,1.4,1.4);}}
+  {const x=TOWER.x,y=TOWER.top-(TOWER.base-TOWER.top)*.2,on=Math.pow(Math.max(0,Math.sin(t*2.4)),8);if(on>.02){glow(ctx,x,y,10,'#ff3a2a',.8*on);ctx.fillStyle=rgba('#ffd0c0',on);ctx.fillRect(x-.7,y-.7,1.4,1.4);}}
   ctx.restore();}
 // the light that rims a fighter: the floods on the light tower, high on the right; near the burning carrier its fire (since V82: the
 // officers there were dark against it), its flames' orange on their planes and rims, the nearer the more, from where the fire stands

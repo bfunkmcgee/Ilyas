@@ -158,27 +158,121 @@ function skyline(c,x0,x1,base,o){o=o||{};const r=rng(o.seed||31),far=o.far==null
     if(o.rim){c.fillStyle=rgba(o.rim,.25*(1-far));c.fillRect(x+w-1,top,1,h);}
     x+=w+(r()<.25?r()*14:0);}
   if(o.haze!==false)haze(c,x0,x1,base-(o.hazeH||60),base+2,o.hazeCol||'#2a2436',o.hazeA==null?.55:o.hazeA);}
-// the Hallowell tower: a black elven spire with gold fins, ranks of lit floors and a crown that holds a ring of cyan light
-function hallTower(c,x,base,top,w,o){o=o||{};const h=base-top,s=w/40,dark=o.col||'#0d0f18',lit=o.lit==null?1:o.lit;c.save();
-  // the shaft, stepping in as it rises
-  const steps=[[0,1],[.55,.86],[.78,.72],[.9,.56]];
-  for(let i=0;i<steps.length;i++){const [f,k]=steps[i],y0=base-h*f,y1=i+1<steps.length?base-h*steps[i+1][0]:top+h*.04,ww=w*k;
-    c.fillStyle=lin(c,x-ww/2,0,x+ww/2,0,[[0,mix(dark,'#000000',.3)],[.5,dark],[.85,mix(dark,'#2a2a3a',.5)],[1,mix(dark,'#000000',.2)]]);c.fillRect(x-ww/2,y1,ww,y0-y1+1);
-    // floors lit in ranks
-    const rows=Math.floor((y0-y1)/(4*s)),cols=Math.max(2,Math.floor(ww/(5*s)));const r=rng(77+i);
-    for(let j=1;j<rows;j++)for(let k2=0;k2<cols;k2++){if(r()<.42)continue;const wx=x-ww/2+(k2+.5)*ww/cols-.8*s,wy=y0-j*4*s;c.fillStyle=rgba(r()<.9?'#ffcf86':'#e8f4ff',(.35+.5*r())*lit);c.fillRect(wx,wy,1.6*s,1.6*s);}
-    // gold fins at the corners of each stage
-    c.fillStyle=rgba(C.gold,.75);c.fillRect(x-ww/2,y1,.9*s,y0-y1);c.fillRect(x+ww/2-.9*s,y1,.9*s,y0-y1);
-    c.fillStyle=rgba(C.goldL,.9);c.fillRect(x-ww/2-1*s,y1,ww+2*s,1.1*s);}
-  // the crown: gold blades rising to a needle, a ring of cyan light inside them
-  const cy=top+h*.04,cw=w*.56;c.fillStyle=C.gold;
-  for(let k2=-2;k2<=2;k2++){const bx=x+k2*cw*.22,bh=h*.07*(1-Math.abs(k2)*.25);c.beginPath();c.moveTo(bx-cw*.06,cy);c.lineTo(bx,cy-bh);c.lineTo(bx+cw*.06,cy);c.closePath();c.fill();}
-  c.fillStyle=dark;c.fillRect(x-.8*s,top-h*.16,1.6*s,h*.16);c.fillStyle=C.goldL;c.fillRect(x-.4*s,top-h*.2,.8*s,h*.1);
-  glow(c,x,cy-h*.03,w*.9,C.cyan,.55*lit,.5);glow(c,x,top-h*.19,w*.4,C.cyanL,.8*lit);
-  c.strokeStyle=rgba(C.cyan,.9*lit);c.lineWidth=1.2*s;c.beginPath();c.ellipse(x,cy-h*.025,cw*.42,cw*.1,0,0,TAU);c.stroke();
-  // the house's H, gilt, high on the shaft
-  if(o.H!==false){const hy=base-h*.62,hs=w*.34;c.fillStyle=rgba(C.goldL,.95*lit);c.fillRect(x-hs/2,hy-hs*.6,hs*.2,hs*1.2);c.fillRect(x+hs/2-hs*.2,hy-hs*.6,hs*.2,hs*1.2);c.fillRect(x-hs/2,hy-hs*.08,hs,hs*.16);glow(c,x,hy,hs*2.2,C.amber,.35*lit);}
+// the Hallowell tower (redrawn as a sketch, Dec 27: the fourth of his pictures): one sheet of black glass stood on end and curling out at its
+// foot like a turned page, edged in gold, the H high on it; behind the sheet a bare concrete wall, and up the back of that the ducts and gilt
+// scaffold that hold it; a flat roof, a sheaf of gold spires at its back corner and a thick ring of cyan light standing round them. The foot
+// curls to the left (o.flip: to the right). pass: 'walls' or 'lights' alone (the filmed ride's two pictures); near: drawn for a close view
+function hallTower(c,x,base,top,w,o){o=o||{};const H=base-top,s=w/40,W=w*1.04,lit=o.lit==null?1:o.lit,walls=o.pass!=='lights',lights=o.pass!=='walls',near=!!o.near,r=rng(77),roof=top+H*.075,h=base-roof,Y=t=>base-h*t;
+  const K=o.reach||1,curl=t=>t<.68?Math.pow(1-t/.68,2.15):0,xl=t=>x-W*.50-W*1.62*K*curl(t),xm=t=>x-W*.03-W*1.34*K*curl(t),xr=x+W*.36,xb=x+W*.53,T=near?90:44,ink=a=>walls?a:'#000000';
+  const edge=(f,a,b)=>{c.beginPath();for(let i=0;i<=T;i++){const t=lerp(a||0,b==null?1:b,i/T);c.lineTo(f(t),Y(t));}};
+  c.save();c.lineJoin='round';if(o.flip){c.translate(2*x,0);c.scale(-1,1);}
+  const cy=roof-H*.062,cx=x+W*.08,rx=W*1.02,ry=rx*.15,ring=(a0,a1)=>{if(!lights)return;c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
+    for(const [lw,col,a] of [[7.5,C.cyan,.13],[4.4,C.cyan,.34]]){c.strokeStyle=rgba(col,a*lit);c.lineWidth=lw*s;c.beginPath();c.ellipse(cx,cy,rx,ry,0,a0,a1);c.stroke();}c.restore();
+    c.strokeStyle=rgba(mix(C.cyanL,'#ffffff',.35),Math.min(1,.98*lit));c.lineWidth=Math.max(.9,2.1*s);c.beginPath();c.ellipse(cx,cy,rx,ry,0,a0,a1);c.stroke();};
+  if(lights){glow(c,cx,cy,W*1.7,C.cyan,.30*lit,.55);}
+  ring(Math.PI,TAU);
+  // the back: ducts down it, and the scaffold in front of them, a lift tower in it, work lamps
+  {const y0=roof+H*.05;c.fillStyle=walls?lin(c,xr,0,xb,0,[[0,'#17130f'],[.5,'#0c0a0b'],[1,'#060507']]):'#000000';c.fillRect(xr-1,y0,xb-xr+1,base-y0+1);
+    if(walls){for(const [f,k] of [[.22,.16],[.52,.20]]){const dx=lerp(xr,xb,f),dw=(xb-xr)*k;c.fillStyle=lin(c,dx,0,dx+dw,0,[[0,'#3a3028'],[.4,'#6a5642'],[1,'#120e0c']]);c.fillRect(dx,y0+H*.04*(1+f),dw,base-y0-H*.04*(1+f));}
+      const n=near?3:2,dy=(near?6:5.2)*s,P=new Path2D();for(let i=0;i<=n;i++){const px=lerp(xr+.8*s,xb,i/n);P.moveTo(px,y0-H*.012*(i%2));P.lineTo(px,base);}for(let y=base-dy,k=0;y>y0;y-=dy,k++){P.moveTo(xr,y);P.lineTo(xb+.6*s,y);if(k%2){P.moveTo(xr+.8*s,y);P.lineTo(xb,y+dy);}else{P.moveTo(xb,y);P.lineTo(xr+.8*s,y+dy);}}
+      c.strokeStyle=rgba(C.goldD,.9);c.lineWidth=Math.max(.4,.62*s);c.stroke(P);c.strokeStyle=rgba(C.gold,.85);c.lineWidth=Math.max(.5,.9*s);c.beginPath();c.moveTo(xb,y0-H*.012);c.lineTo(xb,base);c.stroke();}
+    if(lights)for(let i=0;i<(near?16:7);i++){const lx=lerp(xr+1.5*s,xb-1*s,r()),ly=lerp(y0+4*s,base-4*s,(i+r()*.7)/(near?16:7));c.fillStyle=rgba(r()<.8?'#ffb25e':'#ff5a3a',.85*lit);c.fillRect(lx,ly,Math.max(.8,1*s),Math.max(.8,1*s));glow(c,lx,ly,6*s,'#ff9a4a',.35*lit);}}
+  // the spires, a sheaf of them at the back corner, the mast in front of them on the tower's own line
+  const spire=(dx,k,ww)=>{const px=x+W*dx,ht=H*(near?.25:.175)*k,b0=roof+H*.03,a=W*ww/2;c.beginPath();c.moveTo(px-a,b0);c.lineTo(px-a*.8,b0-ht*.62);c.lineTo(px,b0-ht);c.lineTo(px+a*.8,b0-ht*.62);c.lineTo(px+a,b0);c.closePath();
+    c.fillStyle=walls?lin(c,px-a,0,px+a,0,[[0,C.goldL],[.42,C.gold],[.5,C.goldDD],[1,'#2a2010']]):'#000000';c.fill();if(near&&walls){c.strokeStyle=rgba('#000000',.5);c.lineWidth=.8;c.stroke();}};
+  for(const q of [[.06,.60,.05],[.335,.98,.055],[.13,1.02,.055],[.275,.72,.05],[.20,1.28,.07],[.09,.34,.045],[.24,.48,.05],[.305,.40,.045],[.165,.42,.045]])spire(...q);
+  if(walls){c.fillStyle=C.goldD;c.fillRect(x-.6*s,top-H*.10,1.2*s,H*.18);c.fillStyle=C.goldL;c.fillRect(x-.34*s,top-H*.2,.68*s,H*.26);
+    // the pad: a disc standing out over the sheet's head
+    c.fillStyle='#0b0c12';c.beginPath();c.ellipse(x-W*.40,roof-1.8*s,W*.30,W*.05,0,0,TAU);c.fill();c.strokeStyle=C.gold;c.lineWidth=Math.max(.5,.8*s);c.stroke();}
+  // the bare side: poured concrete, its lifts and joints, darker down the back; the sheet's light thrown back on it over the curve
+  c.beginPath();for(let i=0;i<=T;i++)c.lineTo(xm(i/T),Y(i/T));c.lineTo(xr,roof+H*.035);c.lineTo(xr,base+1);c.closePath();
+  c.fillStyle=walls?lin(c,x-W*.05,0,xr,0,[[0,'#262730'],[.35,'#191a21'],[1,'#0b0b10']]):'#000000';c.fill();
+  if(walls){c.save();c.clip();const jy=(near?9:14)*s;c.strokeStyle=rgba('#000000',.38);c.lineWidth=Math.max(.3,.4*s);c.beginPath();for(let y=base-jy;y>roof;y-=jy){c.moveTo(x-W*1.3,y);c.lineTo(xr,y);}for(const f of [.33,.66]){const jx=lerp(x-W*.03,xr,f);c.moveTo(jx,roof);c.lineTo(jx,base);}c.stroke();
+    if(near)for(let i=0;i<70;i++){const wx=lerp(x-W*.9,xr,r()),wy=lerp(roof,base,r());c.fillStyle=rgba(r()<.6?'#000000':'#5a5660',.05+.07*r());c.fillRect(wx,wy,(1+r()*2)*s*.5,(6+r()*30)*s*.5);}
+    c.restore();glow(c,x-W*.10,Y(.17),W*.75,'#ffb25e',.34*lit,.8);}
+  // the sheet: black glass, the night in it high up, the city's gold lying on it where it turns
+  c.beginPath();for(let i=0;i<=T;i++)c.lineTo(xl(i/T),Y(i/T));for(let i=T;i>=0;i--)c.lineTo(xm(i/T),Y(i/T));c.closePath();
+  c.fillStyle=walls?lin(c,0,roof,0,base,[[0,'#141926'],[.35,'#0b0e17'],[.50,'#131722'],[.60,'#34343a'],[.675,'#b3a482'],[.73,'#665d4e'],[.84,'#2e2a26'],[1,'#1c1714']]):'#000000';c.fill();c.save();c.clip();
+  const at=(f,t)=>lerp(xl(t),xm(t),f);
+  if(walls){c.strokeStyle=rgba('#c8d0e0',.10);c.lineWidth=Math.max(.25,.3*s);c.beginPath();const nf=near?64:34;for(let i=1;i<nf;i++){const t=i/nf,sk=.018*curl(t);c.moveTo(xl(t+sk),Y(t+sk));c.lineTo(xm(Math.max(0,t-sk)),Y(Math.max(0,t-sk)));}c.stroke();
+    for(const f of [.25,.5,.75]){c.strokeStyle=rgba(f===.5?'#000000':'#c8d0e0',f===.5?.3:.10);c.beginPath();for(let i=0;i<=T;i++)c.lineTo(at(f,i/T),Y(i/T));c.stroke();}}
+  if(lights){const nr=near?74:40,nc=near?9:5;for(let i=2;i<nr;i++){const t=i/nr,run=r()<.13;if(t>.75&&t<.93||near&&t<.12)continue;for(let j=0;j<nc;j++){if(r()>(run?.85:.24))continue;c.fillStyle=rgba(r()<.88?'#ffcf86':'#dff0ff',(.35+.55*r())*lit*(t<.42&&t>.2?.5:1));c.fillRect(at((j+.5)/nc,t)-.6*s*(near?.6:1),Y(t),Math.max(.7,1.3*s*(near?.75:1)),Math.max(.7,1.1*s*(near?.6:1)));}}}
+  c.restore();
+  // its edges in gold, the roof's lip, the lit slot it stands in
+  if(walls){for(const [f,k] of [[xl,.8],[xm,1.15]]){edge(f);c.strokeStyle=rgba(C.goldD,1);c.lineWidth=Math.max(.8,1.7*s*k);c.stroke();edge(f);c.strokeStyle=rgba(mix(C.gold,C.goldL,.6),.95);c.lineWidth=Math.max(.4,.62*s*k);c.stroke();}
+    c.fillStyle=C.goldL;c.fillRect(xl(1)-.6*s,roof-.7*s,xm(1)-xl(1)+1.2*s,1.4*s);c.strokeStyle=rgba(C.gold,.8);c.lineWidth=Math.max(.5,.9*s);c.beginPath();c.moveTo(xm(1),roof);c.lineTo(xr,roof+H*.035);c.stroke();}
+  if(lights){c.fillStyle=rgba('#ffe2a3',.9*lit);c.fillRect(xl(0),base-1.1*s,xr-xl(0),1.1*s);glow(c,x-W*.7,base-2*s,W*1.3,'#ffb25e',.34*lit,.28);
+    edge(xm);c.save();c.globalCompositeOperation='lighter';c.strokeStyle=rgba('#ffcf86',.30*lit);c.lineWidth=2.6*s;c.stroke();c.restore();}
+  // the H, big and burning
+  if(o.H!==false&&lights){const t=.845,hw=W*.285,hh=hw*1.28,hx=(xl(t)+xm(t))/2,hy=Y(t),b=hw*.27;glow(c,hx,hy,hw*2.7,C.amber,(o.pass?.16:.62)*lit);c.fillStyle=rgba('#ffe9b4',Math.min(1,lit*1.05));c.fillRect(hx-hw/2,hy-hh/2,b,hh);c.fillRect(hx+hw/2-b,hy-hh/2,b,hh);c.fillRect(hx-hw/2,hy-b*.42,hw,b*.84);
+    if(near){c.strokeStyle=rgba(C.gold,.95);c.lineWidth=1.1;for(const [p,q,m,n] of [[hx-hw/2,hy-hh/2,b,hh],[hx+hw/2-b,hy-hh/2,b,hh]])c.strokeRect(p,q,m,n);}}
+  ring(0,Math.PI);
   c.restore();}
+// ---------- the Arclight Sprawl (a sketch, after the skyline picture of Dec 27) ----------
+// The city as one thing: ranks of organ pipes in sea-green glass climbing in a long swell from its foot (x0) to SkyTier's shaft (px), and
+// falling away past it in single towers to x1. S sets how big it is (a pipe's width goes by it), hour whether the sun is on it ('dusk',
+// from the side `sun`, -1 the left) or it is lit from within ('night'); pass 'walls' or 'lights' draws the one without the other, the
+// lights over black (the filmed ride's two pictures). The green is glass, far under the cyan of elven light, and never as bright.
+const SG={d:'#070f10',b:'#123029',m:'#1f4d42',l:'#467f6e'};
+function sprawl(c,x0,px,x1,base,top,o){o=o||{};const r=rng(o.seed||207),S=o.S||1,dusk=o.hour==='dusk',sun=o.sun||-1,H=base-top,far=o.far==null?.25:o.far,hz=o.hazeCol||'#2a2a38',
+    walls=o.pass!=='lights',lights=o.pass!=='walls',lit=o.lit==null?1:o.lit,T=dusk?{d:'#231d22',b:'#3a4a42',m:'#566a5c',l:'#a9a486'}:SG;
+  const L=(col,a,x,y,w,h)=>{if(!lights||a<=0)return;c.fillStyle=rgba(col,Math.min(1,a));c.fillRect(x,y,w,h);};
+  // a pipe: a drum of glass, round-headed, its flutes; k how far off it stands (0 near), n lights, f the light caught down its side
+  const pipe=(x,w,y,k,n,f)=>{const q=(a,t)=>mix(a,hz,Math.min(.92,k*(t||1))),cap=Math.min(w*.3,3.2*S);
+    if(walls){const s0=sun<0?1:0,g=c.createLinearGradient(x+(s0?0:w),0,x+(s0?w:0),0);g.addColorStop(0,q(T.b));g.addColorStop(.16,q(T.l,1.1));g.addColorStop(.36,q(T.m));g.addColorStop(.72,q(T.b));g.addColorStop(1,q(T.d,.9));c.fillStyle=g;}
+    else c.fillStyle='#000000';
+    c.beginPath();c.moveTo(x,base+2);c.lineTo(x,y+cap*.6);c.quadraticCurveTo(x+w/2,y-cap*.7,x+w,y+cap*.6);c.lineTo(x+w,base+2);c.closePath();c.fill();
+    if(walls){c.fillStyle=rgba('#000000',.3*(1-k));c.fillRect(x+w-.5*S,y+cap*.6,.5*S,base-y);
+      for(let i=1;i<Math.floor(w/(2.2*S));i++){c.fillStyle=rgba(i%2?'#000000':T.l,(i%2?.24:.14)*(1-k*.8));c.fillRect(x+i*2.2*S,y+cap*.4,.45*S,base-y);}
+      c.fillStyle=rgba(dusk?'#ffd9a0':'#9fd8c8',(dusk?.5:.3)*(1-k*.7));c.beginPath();c.moveTo(x,y+cap*.6);c.quadraticCurveTo(x+w/2,y-cap*.7,x+w,y+cap*.6);c.lineTo(x+w,y+cap*.6+.7*S);c.quadraticCurveTo(x+w/2,y-cap*.7+.7*S,x,y+cap*.6+.7*S);c.fill();}
+    // the windows stand in columns up the flutes, thicker toward the street
+    const h=base-y,m=Math.floor(h*w/(26*S*S)*(n||1));for(let i=0;i<m;i++){const v=Math.pow(r(),.75),yy=y+3*S+v*(h-4*S),col=r();if(r()>.34+.5*v)continue;
+      L(col<.8?'#ffcf86':col<.93?'#dff2ea':'#8fe0cf',(.22+.5*r())*(1-k*.62)*lit,x+(.6+Math.floor(r()*(w/(1.6*S)))*1.6)*S,yy,.7*S,(r()<.2?3.2:1.1)*S);}
+    if(f>0){const fy=y+h*(.12+.2*r()),fh=h*(.25+.35*r()),fx=x+w*(sun<0?.12:.72);c.save();c.globalCompositeOperation='lighter';
+      if(dusk?walls:lights){const g=c.createLinearGradient(0,fy,0,fy+fh),fc=dusk?'#ffd9a0':'#ffc27a';g.addColorStop(0,rgba(fc,0));g.addColorStop(.35,rgba(fc,f*(1-k*.6)));g.addColorStop(1,rgba(fc,0));c.fillStyle=g;c.fillRect(fx,fy,w*.16,fh);}
+      c.restore();}};
+  const swell=x=>{const u=clamp((x-x0)/(px-x0),0,1);return Math.pow(u,1.9)*.60+.02+.02*Math.sin(u*Math.PI);};
+  // a hall: four to seven pipes standing together at one height, the outer ones a little lower
+  const hall=(x,n,w,h,k,nl,fl)=>{for(let i=0;i<n;i++){const e=n>2?Math.abs(i-(n-1)/2)/((n-1)/2):0;pipe(x+i*w,w+.3*S,base-H*h*(1-.018*Math.round(e*2)-.012*r()),k,nl,fl&&i===(sun<0?0:n-1)?fl:0);}return n*w;};
+  // the far rank, a paler swell standing a little behind it
+  for(let x=x0-14*S;x<px+70*S;){const n=2+Math.floor(r()*3),w=(2+r()*1.6)*S,u=x<px?swell(x)*1.16+.012:.56*Math.pow(Math.max(.02,1-(x-px)/(74*S)),.7);x+=hall(x,n,w,Math.max(.02,u*(.90+.16*r())),Math.min(.9,far+.36),.5,0)-.4*S;}
+  // the swell itself: hall after hall, each a step up; here and there one tower stands out of it
+  for(let x=x0;x<px-13*S;){const u=(x-x0)/(px-x0),n=3+Math.floor(r()*4),w=(1.9+u*2.2+r()*.7)*S,st=swell(x+n*w*.5);
+    if(u>.3&&r()<.16){const w2=(1.5+u)*S;hall(x+w,2,w2,st+.07+.07*r(),far*(1.2-u*.4),.8,0);}
+    x+=hall(x,n,w,st,far*(1.15-u*.55),.8+.4*u,r()<.22?.6:0);}
+  // SkyTier: the shaft in three lengths drawn up out of one another
+  {const W=26*S;for(const [h,k,n] of [[.985,.32,3],[.85,.70,5],[.60,1.06,8]]){const ww=W*k,w=ww/n;for(let i=0;i<n;i++){const e=Math.abs(i-(n-1)/2)/((n-1)/2);pipe(px-ww/2+i*w,w+.3*S,base-H*(h-.03*e*e-(k>1&&i<2?.06:0)),far*.4,1.2,i===(sun<0?1:n-2)&&k>.4?1:0);}}
+    if(walls){c.fillStyle=mix(T.b,hz,far*.4);c.fillRect(px-2*S,base-H*1.07,.8*S,H*.1);}}
+  // past it: a last few halls, then the towers one by one, thinner and further, stepping in as they rise
+  {let x=px+14*S,i=0;while(x<x1){const u=(x-px)/(x1-px),close=i<4;if(close){x+=hall(x,3+Math.floor(r()*3),(2.2+r())*S,[.47,.40,.30,.21][i]+.04*r(),far*(.8+.15*i),1,r()<.5?.8:0);}
+      else{const tall=r()<.34,w=(1.5+r()*1.5)*S,n=2+Math.floor(r()*3),h=(tall?.34+.2*r():.10+.12*r())*(1-u*.45),k=Math.min(.85,far*(.8+u*1.7));hall(x,n,w,h,k,1,r()<.35?.9:0);
+        if(tall){hall(x+n*w*.22,2,n*w*.28,h*1.24,k,.8,0);if(walls){c.fillStyle=mix(T.b,hz,Math.min(.9,k+.1));c.fillRect(x+n*w*.5-.3*S,base-H*h*1.52,.6*S,H*h*.3);}}x+=n*w+(2+r()*9*(.4+u*1.6))*S;}i++;}}
+  // its foot: the low quarters in the mist, their lamps
+  {for(let x=x0-24*S;x<x1;){const w=(2+r()*6)*S,u=clamp((x-x0)/(px-x0),0,1),h=(1+Math.pow(r(),2)*7+u*4.5)*S;c.fillStyle=walls?mix(dusk?'#33292a':'#0b1417',hz,far*.9):'#000000';c.fillRect(x,base-h,w+.3,h+2);
+      for(let i=0;i<w*h/(5*S*S);i++)if(r()<.6){const k=r();L(k<.86?'#ffc47a':k<.95?'#8fe0cf':'#ff7a6a',(.35+.6*r())*lit,x+r()*w,base-h+.6*S+r()*(h-.8*S),.7*S,.7*S);}x+=w;}}
+  // the mist at its foot, thin at both ends
+  if(walls&&o.haze!==false){const hh=o.hazeH||H*.36,A=o.hazeA==null?.6:o.hazeA,xa=x0-90*S,xb=x1+60*S;c.save();if(o.atop)c.globalCompositeOperation='source-atop';for(let i=0;i<200;i++){const u=(i+.5)/200;c.globalAlpha=A*clamp(Math.min(u/.2,(1-u)/.12),0,1);c.fillStyle=lin(c,0,base-hh,0,base+2,[[0,rgba(o.footCol||hz,0)],[1,rgba(o.footCol||hz,1)]]);c.fillRect(lerp(xa,xb,i/200),base-hh,(xb-xa)/200+.05,hh+2);}c.restore();}}
+// the drowned plain before it: still water from y0 (far) to y1 (near), the sky lying on it, the city's lights drawn out down it, sandbars
+function tideflat(c,X0,X1,y0,y1,o){o=o||{};const r=rng(o.seed||61),h=y1-y0;c.fillStyle=lin(c,0,y0,0,y1,[[0,o.far||'#2c3038'],[.4,o.mid||'#151c24'],[1,o.near||'#0c1116']]);c.fillRect(X0,y0,X1-X0,h);
+  c.save();c.globalCompositeOperation='lighter';for(let i=0;i<(o.n||70);i++){const x=(o.lx0??X0)+r()*((o.lx1??X1)-(o.lx0??X0)),k=r(),n=3+Math.floor(r()*5);for(let j=0;j<n;j++){const y=y0+(j+r()*.6)/n*h*(.35+.6*k);c.fillStyle=rgba(r()<.85?'#ffb866':'#6fcfbc',(o.la||.3)*(1-j/n)*(.4+.6*r()));c.fillRect(x+(r()-.5)*2,y,1+r()*2.6,.7);}}
+  c.fillStyle=rgba('#cfd8e8',.1);for(let i=0;i<60;i++)c.fillRect(X0+r()*(X1-X0),y0+r()*h,8+r()*40,.4);c.restore();
+  for(let i=0;i<(o.bars||14);i++){const x=X0+r()*(X1-X0),y=y0+(.12+.8*r())*h,w=(8+r()*40)*(.4+(y-y0)/h);c.fillStyle=rgba(o.bar||'#070a0a',.85);c.beginPath();c.ellipse(x,y,w,.5+1.1*(y-y0)/h,0,0,TAU);c.fill();}}
+// an old town left standing in it: gabled roofs shoulder to shoulder on their island, their chimneys, a pair of spires, a few windows
+function oldTown(c,x0,x1,base,o){o=o||{};const r=rng(o.seed||17),S=o.S||1,col=o.col||'#0a0b11',rim=o.rim||'#c8d4ff',wm=o.wm||'#ffb25e',mid=(x0+x1)/2,half=(x1-x0)/2;
+  const win=(x,y,s)=>{c.fillStyle=rgba(wm,.55+.4*r());c.fillRect(x,y,s,s*1.3);};
+  c.fillStyle=col;c.beginPath();c.ellipse(mid,base,half*1.1,1.6*S,0,0,TAU);c.fill();
+  for(const up of [2.6,0])for(let x=x0+up*2*S;x<x1-up*2*S;){const w=(5+r()*6)*S,e=1-Math.pow(Math.abs(x+w/2-mid)/half,2.4),h=((3.4+r()*4.2)*(.45+.55*Math.max(0,e))+up)*S,g=(2.5+r()*3)*S;c.fillStyle=r()<.5?col:mix(col,'#1c1a22',.5);
+    c.beginPath();c.moveTo(x,base+1);c.lineTo(x,base-h);c.lineTo(x+w*.5,base-h-g);c.lineTo(x+w,base-h);c.lineTo(x+w,base+1);c.closePath();c.fill();c.strokeStyle=rgba(rim,up?.12:.22);c.lineWidth=.5*S;c.beginPath();c.moveTo(x,base-h);c.lineTo(x+w*.5,base-h-g);c.stroke();
+    if(r()<.5)c.fillRect(x+w*.7,base-h-g*.9,1.1*S,g*.8);for(let i=0;i<2;i++)if(r()<.42)win(x+(1+r()*(w/S-3))*S,base-h*(.35+.5*r()),.9*S);x+=w*.94;}
+  for(const at of o.spires||[.4]){const x=lerp(x0,x1,at),h=(o.sh||34)*S,w=5*S;for(const [dx,k] of [[-4.2*S,.86],[4.2*S,1]]){const sx=x+dx,ww=w*.62;c.fillStyle=col;c.fillRect(sx-ww/2,base-h*k*.58,ww,h*k*.58);c.beginPath();c.moveTo(sx-ww*.62,base-h*k*.56);c.lineTo(sx,base-h*k);c.lineTo(sx+ww*.62,base-h*k*.56);c.fill();
+        c.fillStyle=rgba(rim,.3);c.beginPath();c.moveTo(sx-ww*.62,base-h*k*.56);c.lineTo(sx,base-h*k);c.lineTo(sx-ww*.2,base-h*k*.56);c.fill();win(sx-.5*S,base-h*k*.46,1.1*S);}
+      c.fillStyle=col;c.beginPath();c.moveTo(x-8*S,base);c.lineTo(x-8*S,base-h*.3);c.lineTo(x,base-h*.5);c.lineTo(x+8*S,base-h*.3);c.lineTo(x+8*S,base);c.fill();c.fillStyle=rgba(wm,.7);c.beginPath();c.arc(x,base-h*.27,1.5*S,0,TAU);c.fill();}
+  c.save();c.globalCompositeOperation='lighter';for(let i=0;i<half/(3*S);i++){const x=x0+r()*(x1-x0);c.fillStyle=rgba(wm,.22*r()+.05);c.fillRect(x,base+1.5*S+r()*3*S,1.2*S,2.5*S*r()+.6);}c.restore();}
+// what stands higher than the still layer's top row (RC.y0): painted once and laid over the stretched sky an upright phone sees there
+function above(k,x0,x1,y0,fn){const y1=RC.y0+1,q=1.6;let S=above[k];if(!S){S=above[k]=document.createElement('canvas');S.width=(x1-x0)*q;S.height=(y1-y0)*q;const g=S.getContext('2d');g.scale(q,q);g.translate(-x0,-y0);fn(g);}ctx.drawImage(S,x0,y0,x1-x0,y1-y0);}
+// a ferry: a low lit hull going over
+function ferry(c,x,y,S){c.fillStyle='#07090c';c.beginPath();c.moveTo(x-9*S,y-1.6*S);c.lineTo(x+9*S,y-1.6*S);c.lineTo(x+7.6*S,y+.6*S);c.lineTo(x-7.6*S,y+.6*S);c.fill();c.fillStyle='#14110f';c.fillRect(x-6.6*S,y-5.4*S,13.2*S,3.9*S);c.fillRect(x-4*S,y-7.6*S,6*S,2.3*S);
+  for(let i=0;i<7;i++){c.fillStyle=rgba('#ffd08a',.95);c.fillRect(x-6*S+i*1.8*S,y-4.5*S,1.1*S,1.5*S);}glow(c,x,y-3.5*S,13*S,'#ffb25e',.3,.5);c.save();c.globalCompositeOperation='lighter';for(let i=0;i<6;i++){c.fillStyle=rgba('#ffb25e',.22-.03*i);c.fillRect(x-6*S+(i%3),y+(1+i*1.1)*S,11*S-i*1.4*S,.55*S);}c.restore();}
 // the ground in front of the fight: an upright phone's push-in shows it down to y 870, the foot of a still layer (RC, sk_envui.js), so
 // each place's floor runs on to FOOT (depth NEAR on the ground plane), its material calm and the light falling off toward us
 const NEAR=-540,FOOT=875;
@@ -253,6 +347,6 @@ function finish(o){const x=typeof ctx!=='undefined'?ctx:null,cv0=x&&x.canvas;if(
   if(q==='full'&&typeof cssW==='number'&&cssW>=640){const pt=grainPat(x),f=(typeof S!=='undefined'&&S._rf)||0,rm=typeof reduceMotion!=='undefined'&&reduceMotion,ox=rm?0:(f*53)%128,oy=rm?0:(f*97)%128,y0=Math.floor(H2*.105*fnBars());
     x.globalCompositeOperation='source-over';x.globalAlpha=.05;x.fillStyle=pt;x.translate(-ox,-oy);x.fillRect(ox,y0+oy,W2,H2-2*y0);}
   x.restore();}
-return{TAU,lerp,clamp,ss,rng,C,pp,poly,line,rect,lin,rad,rgba,mix,glow,beam,softCone,softSpill,softSpr,haze,vine,scroll,windowPane,bricks,setts,flags,wetStreak,stars,moon,cloudBank,nightDeck,skyline,hallTower,NEAR,FOOT,fallOff,fallKeep,finish,finishLast:FN.last,S:{}};
+return{TAU,lerp,clamp,ss,rng,C,pp,poly,line,rect,lin,rad,rgba,mix,glow,beam,softCone,softSpill,softSpr,haze,vine,scroll,windowPane,bricks,setts,flags,wetStreak,stars,moon,cloudBank,nightDeck,skyline,hallTower,sprawl,tideflat,oldTown,ferry,above,NEAR,FOOT,fallOff,fallKeep,finish,finishLast:FN.last,S:{}};
 })();
 // ===== ENV LOOK END =====

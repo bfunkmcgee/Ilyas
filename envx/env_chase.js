@@ -26,7 +26,7 @@ const ORDER=['far','mid','street','near','front'];
 // square, where the moon has the light
 let LX=[130,390,910,1170,1430];const lampHead=lx=>({x:lx+16,y:yP(LAMPD)-141});
 const lampNear=x=>{let k=0;for(const lx of LX){const dd=Math.abs(lampHead(lx).x-x);k=Math.max(k,clamp(1-dd/120,0,1));}return k;};
-const MOON={x:196,y:38,r:11},TOWER={x:720,base:238,top:6,w:46};
+const MOON={x:196,y:38,r:11},TOWER={x:722,base:238,top:-34,w:56};
 // what the fronts give out as they are drawn: light onto the flags (SPILL), lights the wet road mirrors (REFL), the marquee's bulbs
 let SPILL=[],REFL=[],BULBS=[];
 // lengths that fill 0..P exactly, each w0..w1
@@ -936,7 +936,7 @@ function paint(c){const X0=RC.x0-20,X1=RC.x0+RC.w+20,T0=RC.y0-30,B0=RC.y0+RC.h+2
   stars(c,X0,X1,T0,170,170,13,.6);
   moon(c,MOON.x,MOON.y,MOON.r,{phase:.55});
   cloudBank(c,X0,X1,98,30,{seed:9,n:18,col:'#171726',under:'#ff9a5a'});
-  skyline(c,X0,X1,252,{seed:44,far:.98,h0:26,h1:96,w0:14,w1:30,col:'#1a1b2b',hazeCol:'#3a2a36',hazeH:110,hazeA:.62,dens:.35});
+  E.sprawl(c,150,626,X1,214,-76,{S:2.1,hour:'night',far:.34,hazeCol:'#33293a',footCol:'#4a2c30',hazeH:130,hazeA:.7});
   hallTower(c,TOWER.x,TOWER.base,TOWER.top,TOWER.w,{lit:.9});
   glow(c,TOWER.x,TOWER.base-50,250,'#ff9a5a',.1,.45);
   haze(c,X0,X1,170,290,'#4a2c30',.35);

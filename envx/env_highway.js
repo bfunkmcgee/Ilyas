@@ -26,7 +26,7 @@ const BAND={sky:{P:3000,f:.06,y0:-40,y1:200},city:{P:2400,f:.28,y0:110,y1:300},f
   near:{P:1200,f:1,y0:452,y1:506},drop:{P:2400,f:.28,y0:500,y1:1010,lo:.5}};
 const ORDER=['sky','city','far','road','near','drop'];
 // (the tower's needle and its glow stay under the layer's top row, which an upright phone's view draws on up over the sky)
-const MOON={x:300,y:-12,r:10},TOWER={x:120,base:176,top:-14,w:46};
+const MOON={x:300,y:-12,r:10},TOWER={x:140,base:178,top:-34,w:54};
 // ---------- the ramp's shape (the game's, else the same copied here) ----------
 const RP=()=>typeof RAMP!=='undefined'?RAMP:[[820,-40],[905,220],[905,341.75],[610,341.75]];
 function bez(s){if(typeof hwyBez==='function')return hwyBez(s);const u=1-s,a=u*u*u,b=3*u*u*s,c=3*u*s*s,d=s*s*s,P=RP();
@@ -77,14 +77,16 @@ function wallFace(c,x0,y0,x1,y1,o){o=o||{};c.fillStyle=patAt(c,concrete(),x0,y0,
 // ---------- the bands ----------
 // the skyline far off over the city, the Hallowell tower to the left with its cyan crown
 function paintSky(c,P){const r=rng(41);
-  skyline(c,-40,P+40,182,{seed:47,far:.98,h0:30,h1:120,w0:16,w1:34,col:'#181a2a',hazeCol:'#3a2836',hazeH:90,hazeA:.55,dens:.3});
-  skyline(c,-40,P+40,196,{seed:53,far:.8,h0:26,h1:80,w0:20,w1:44,col:'#13141f',hazeCol:'#3a2a30',hazeH:60,hazeA:.5,dens:.45});
+  for(let x=-40;x<P+40;x+=150+r()*170)E.oldTown(c,x,x+110+r()*90,184+r()*7,{S:1+r()*.5,seed:Math.floor(r()*900),col:'#14131d',spires:r()<.6?[.2+.6*r()]:[.5],sh:26});
   for(let i=0;i<9;i++){const x=r()*P,y=150+r()*40;c.fillStyle=rgba('#ff3a26',.55);c.fillRect(x,y,1.4,1.4);}}
 // the city far below the deck: roofs and streets seen from above, lit windows and lines of street lamps, a sign or two, in the haze
 function paintCity(c,P){const r=rng(61),y0=118,y1=300;
   c.fillStyle=lin(c,0,y0,0,y1,[[0,'#140f17'],[.5,'#0d0a10'],[1,'#07060a']]);c.fillRect(0,y0,P,y1-y0);
+  E.tideflat(c,0,P,y0,y1,{n:460,la:.4,far:'#2a2430',mid:'#11141b',near:'#080b10',bars:30});
+  for(let row=0;row<6;row++){let x=-30+r()*60;const S=.8+row*.26,y=y0+15+row*row*3.2+row*13;while(x<P+20){const w=(70+r()*110)*S;E.oldTown(c,x,x+w,y+r()*4,{S,seed:Math.floor(r()*9999),spires:r()<.42?[.2+.6*r()]:[],col:'#0c0b10',rim:'#ffb25e'});x+=w+(14+r()*46)*S;}}
+  for(let i=0;i<9;i++)E.ferry(c,r()*P,y0+34+r()*90,1.1+r()*.5);
   // the blocks, rows of them going away, each a roof with its edge lit from the streets below and a few windows
-  for(let row=0;row<7;row++){const y=y0+12+row*24+r()*6,sz=.55+row*.08;let x=-20;
+  for(let row=7;row<7;row++){const y=y0+12+row*24+r()*6,sz=.55+row*.08;let x=-20;
     while(x<P+20){const w=(26+r()*60)*sz,h=(10+r()*16)*sz,top=y-h;
       c.fillStyle=mix('#0f0c12','#1a1418',r()*.6);c.fillRect(x,top,w,h+18);
       c.fillStyle=rgba('#ffb25e',.1+.12*r());c.fillRect(x,top,w,.8);
@@ -409,7 +411,8 @@ function paint(c){const X0=RC.x0-20,X1=RC.x0+RC.w+20,T0=RC.y0-30,B0=RC.y0+RC.h+2
   c.fillStyle=lin(c,0,T0,0,230,[[0,C.night0],[.35,'#0a0c18'],[.62,'#171828'],[.85,'#2c1e2a'],[1,'#3a2626']]);c.fillRect(X0,T0,X1-X0,230-T0);
   stars(c,X0,X1,T0,150,150,19,.6);moon(c,MOON.x,MOON.y,MOON.r,{phase:.5});
   cloudBank(c,X0,X1,84,30,{seed:13,n:16,col:'#171726',under:'#ff9a5a'});
-  hallTower(c,TOWER.x,TOWER.base,TOWER.top,TOWER.w,{lit:.95});glow(c,TOWER.x,TOWER.base-60,240,'#ff9a5a',.08,.45);
+  c.save();c.translate(2*TOWER.x,0);c.scale(-1,1);E.sprawl(c,-420,TOWER.x-104,TOWER.x+460,182,-52,{S:1.8,hour:'night',far:.3,hazeCol:'#2f2838',footCol:'#3a2626',hazeH:110,hazeA:.6});c.restore();
+  hallTower(c,TOWER.x,TOWER.base,TOWER.top,TOWER.w,{lit:.95,flip:1});glow(c,TOWER.x,TOWER.base-60,240,'#ff9a5a',.08,.45);
   c.fillStyle='#0b0910';c.fillRect(X0,230,X1-X0,B0-230);
   strips();}
 // the speed: the lamps' light streaking past on the wet road and the lines' dashes smeared while the road goes by fast

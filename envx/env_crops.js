@@ -8,7 +8,7 @@
 // crown of cyan light. Chaff drifts in the moonlight, the wind runs over the crop tops, and the tower's red light blinks.
 (()=>{const E=EnvLook,{C,pp,poly,line,lin,rad,rgba,mix,glow,haze,stars,moon,hallTower,rng,lerp,clamp,TAU}=E;
 const FAR=278,EY=()=>GB-FAR*PSY;
-const MOON={x:132,y:70,r:14},TOWER={x:598,base:224,top:48,w:28},HOR=218;
+const MOON={x:132,y:70,r:14},TOWER={x:602,base:224,top:44,w:36},HOR=218;
 const CROP_D=232,FENCE_D=224;                 // the crop's near edge and the fence in front of it, in plane depth
 const GATE={x0:330,x1:374};                   // the gate's opening in the fence, in plane x
 const GAP={x0:292,x1:418};                    // the gap in the crop where the track goes on (leaves reach in from either side)
@@ -110,19 +110,20 @@ function paint(c,only){
       if(kc>0){c.globalCompositeOperation='lighter';c.fillStyle=rad(c,0,ry*3,0,rx,[[0,rgba('#ff9a5a',.18*kc)],[1,rgba('#ff9a5a',0)]]);c.beginPath();c.arc(0,ry*1.5,rx,0,TAU);c.fill();}c.restore();}
   moon(c,MOON.x,MOON.y,MOON.r,{});
   // ---- the city on the horizon, the Hallowell tower among its towers
-  cityRow(c,300,X1,HOR-2,{seed:12,far:.9,h0:18,h1:84,w0:8,w1:20,lit:.22,hazeH:60,hazeA:.5});
-  cityRow(c,330,X1,HOR+2,{seed:19,far:.72,h0:10,h1:46,w0:9,w1:22,lit:.3,hazeH:38,hazeA:.42});
+  E.sprawl(c,262,543,X1,HOR+5,24,{S:1.2,hour:'night',far:.26,hazeCol:'#2c2838',footCol:'#4a3440',hazeA:.55});
   hallTower(c,TOWER.x,TOWER.base,TOWER.top,TOWER.w,{lit:.95});
-  cityRow(c,360,X1,HOR+7,{seed:5,far:.5,h0:5,h1:18,w0:12,w1:28,lit:.36,col:'#0e101c',hazeH:16,hazeA:.35});
   glow(c,760,HOR+4,330,'#ff9a5a',.13,.3);}
   if(mid){
   // ---- the land before the city: dark fields in long bands, hedges, a farm road with a light or two on it
   c.fillStyle=lin(c,0,HOR+4,0,cb,[[0,'#0d0f18'],[1,'#0b0c10']]);c.fillRect(X0,HOR+5,X1-X0,cb-HOR);
-  {const rh=rng(8);c.strokeStyle=rgba('#05060a',.9);c.lineWidth=1.51;for(let k=0;k<7;k++){const y=HOR+8+k*k*1.6;c.beginPath();c.moveTo(X0,y);for(let x=X0;x<=X1;x+=12)c.lineTo(x,y+Math.sin(x*.02+k)*1.2+rh()*.6);c.stroke();}
-    for(let i=0;i<14;i++){const x=300+rh()*800,y=HOR+8+rh()*30;c.fillStyle=rgba('#ffcf86',.5);c.fillRect(x,y,.9,.9);glow(c,x,y,6,'#ffb866',.2);}}
+  E.tideflat(c,X0,X1,HOR+5,HOR+36,{lx0:300,lx1:900,n:150,la:.42,far:'#3a3040',mid:'#1a1c28',near:'#0c1016',bars:22});
+  E.oldTown(c,372,470,HOR+15,{S:.62,seed:3,spires:[.62]});E.oldTown(c,640,742,HOR+19,{S:.72,seed:9,spires:[.35]});E.oldTown(c,470,575,HOR+27,{S:.9,seed:14,spires:[.3]});E.oldTown(c,120,250,HOR+20,{S:.75,seed:21,spires:[.5]});E.ferry(c,612,HOR+29,.62);E.ferry(c,440,HOR+24,.5);
+  c.fillStyle='#090b0e';c.beginPath();c.moveTo(X0,HOR+37);for(let x=X0;x<=X1;x+=8)c.lineTo(x,HOR+34.5+Math.sin(x*.03)*.8+Math.sin(x*.11)*.5);c.lineTo(X1,HOR+44);c.lineTo(X0,HOR+44);c.fill();
+  {const rh=rng(8);c.strokeStyle=rgba('#05060a',.9);c.lineWidth=1.51;for(let k=4;k<7;k++){const y=HOR+12+k*k*1.6;c.beginPath();c.moveTo(X0,y);for(let x=X0;x<=X1;x+=12)c.lineTo(x,y+Math.sin(x*.02+k)*1.2+rh()*.6);c.stroke();}
+    for(let i=0;i<8;i++){const x=300+rh()*800,y=HOR+38+rh()*18;c.fillStyle=rgba('#ffcf86',.5);c.fillRect(x,y,.9,.9);glow(c,x,y,6,'#ffb866',.2);}}
   poles(c,1,POLES.length-1);farm(c);
   // the track beyond the gate, running away over the fields toward the city
-  {const gq0=g2(GATE.x0,CROP_D),gq1=g2(GATE.x1,CROP_D),vx=436,vy=HOR+5;c.fillStyle=lin(c,0,vy,0,gq0.y,[[0,rgba('#2a2520',.4)],[1,'#2c261e']]);c.beginPath();c.moveTo(gq0.x+6,gq0.y);c.lineTo(vx-2,vy);c.lineTo(vx+2,vy);c.lineTo(gq1.x-4,gq1.y);c.closePath();c.fill();
+  {const gq0=g2(GATE.x0,CROP_D),gq1=g2(GATE.x1,CROP_D),vx=436,vy=HOR+35;c.fillStyle=lin(c,0,vy,0,gq0.y,[[0,rgba('#2a2520',.4)],[1,'#2c261e']]);c.beginPath();c.moveTo(gq0.x+6,gq0.y);c.lineTo(vx-2,vy);c.lineTo(vx+2,vy);c.lineTo(gq1.x-4,gq1.y);c.closePath();c.fill();
     c.strokeStyle=rgba('#c8d4ff',.08);c.lineWidth=.5;c.beginPath();c.moveTo(gq0.x+12,gq0.y);c.lineTo(vx-1,vy);c.moveTo(gq1.x-10,gq1.y);c.lineTo(vx+1,vy);c.stroke();}
   // (the land alone runs on a little under the crop, which covers it: the band is set down a little smaller in a close view)
   if(only==='mid'){c.fillStyle='#0b0c10';c.fillRect(X0,cb-1,X1-X0,44);}}
