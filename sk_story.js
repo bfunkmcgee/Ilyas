@@ -1757,6 +1757,7 @@ function pitCollide(f,final){const P=S.pit;if(!P||!P.on||f!==S.F[0]||S.arenaKey!
   {const H=PIT.hay;for(let i=0;i<p.length;i++){if(i===TIP||(P.armGone&&(i===ELF||i===HAF)))continue;const q=p[i],pp=pitFromW(q.x,q.y),top=pitHayTop(pp.x);
     if(Math.abs(pp.x-H.x)<H.w&&pp.y>top){const dep=pp.y-top,ux=(q.x-q.px)*.72,uy=(q.y-q.py)*.72-dep*.004;q.px=q.x-ux;q.py=q.y-uy;
       if(P.stage==='drop'&&(i===PEL||i===CHE))pitLand(f);}}}
+  if(P.stage==='landed')pitRest(f);
   // the catch: his forearm comes down on the spike's point
   if(P.stage==='fall'&&!P.pin){const A=pitSpikeW(0),B=pitSpikeW(1),r=segSeg(p[ELF],p[HAF],A,B);if(r.d<7&&r.u>.12)pitCatch(f,r.u,r.s,false);}
   pitContacts(f);}
@@ -1851,8 +1852,9 @@ function pitRip(f){const P=S.pit,gore=S.gore!=='off',p=f.p;P.stage='drop';P.vt=P
   S.freeze=Math.max(S.freeze,.07);S.slowT=Math.max(S.slowT,.6);S.shake=Math.max(S.shake,9);S.shakeDir={x:0,y:1};}
 // into the hay: it bursts round him, and the birds go up
 function pitLand(f){const P=S.pit;if(P.stage==='landed')return;P.stage='landed';P.landT=S.t;pitWake(P);const R=P.R,H=PIT.hay;
-  // he comes to rest face up, toward the sky, where the light that comes back into his eye can be seen
-  {const h=f.p[HEAD],c=f.p[CHE],ux=h.x-c.x;if((f.facing>0?ux:-ux)>0)f.facing=-f.facing;}
+  // he comes to rest face up, toward the sky, where the light that comes back into his eye can be seen: he will lie the way his trunk is
+  // tipping now (his head can be thrown back the other way as he lands), and pitRest holds him to it
+  P.side=Math.sign(f.p[CHE].x-f.p[PEL].x)||1;f.facing=-P.side;
   S.hooks.sound('hay',1);S.hooks.sound('thud',420,{skip:'hay_land'});S.hooks.sound('birds',1);
   S.shake=Math.max(S.shake,7);S.shakeDir={x:0,y:1};S.slowT=Math.max(S.slowT,.4);
   const c=pitFromW(f.p[PEL].x,f.p[PEL].y);
@@ -1861,6 +1863,18 @@ function pitLand(f){const P=S.pit;if(P.stage==='landed')return;P.stage='landed';
   dust(f.p[PEL].x,f.p[PEL].y,1.6,PIT_DEP,'rgba(214,180,96,.45)');dust(f.p[CHE].x,f.p[CHE].y,1.3,PIT_DEP,'rgba(200,168,90,.4)');
   // the nearest go first, the rest a moment after them: a cloud
   for(const b of P.birds){const d=Math.abs(b.x-c.x)+Math.abs(b.y-c.y)*.5;b.t0=S.t+clamp(d/900,0,.45)+R()*.18;}}
+// down in the hay he is held face up: the trunk lies over the way it was tipping, and the head comes round, over the top, to lie on from it.
+// Where the hay alone leaves him turns on the rounding in the last place, another place on another machine.
+const PIT_REST={tip:.8,bend:.3,k:.03,over:.35,slow:.4};
+function pitRest(f){const P=S.pit,p=f.p,C=p[CHE],H=p[HEAD],E=p[PEL],sd=P.side,w=PIT_REST.k*clamp((S.t-P.landT)/PIT_REST.over,0,1);
+  // (moved with no speed given, and what speed it has against the point it turns about dying away, or its own weight takes it back)
+  const go=(q,o,dx,dy)=>{const k=1-PIT_REST.slow,vx=(q.x-q.px-o.x+o.px)*k+o.x-o.px,vy=(q.y-q.py-o.y+o.py)*k+o.y-o.py;q.x+=dx;q.y+=dy;q.px=q.x-vx;q.py=q.y-vy;};
+  // (angles from the way he lies, up is plus) the trunk, turned about the hips
+  let tx=(C.x-E.x)*sd,ty=E.y-C.y;const L=Math.hypot(tx,ty)||1,a=Math.atan2(ty,tx),lim=Math.acos(PIT_REST.tip);
+  if(Math.abs(a)>lim){const b=a-(a-Math.sign(a)*lim)*w,dx=(Math.cos(b)*L-tx)*sd,dy=ty-Math.sin(b)*L;go(C,E,dx,dy);go(H,E,dx,dy);tx=(C.x-E.x)*sd;ty=E.y-C.y;}
+  // the head, turned about the chest
+  const hx=(H.x-C.x)*sd,hy=C.y-H.y,N=Math.hypot(hx,hy)||1,t=Math.atan2(ty,tx);let d=Math.atan2(hy,hx)-t;if(d<-Math.PI*.75)d+=Math.PI*2;else if(d>Math.PI*1.25)d-=Math.PI*2;
+  if(Math.abs(d)>PIT_REST.bend){const b=t+d-(d-Math.sign(d)*PIT_REST.bend)*w;go(H,C,(Math.cos(b)*N-hx)*sd,hy-Math.sin(b)*N);}}
 function pitBirdStep(P){const R=P.R;
   {let n=0,x=0,y=0,vx=0,vy=0;for(const b of P.birds)if(b.fly){n++;x+=b.x;y+=b.y;vx+=b.vx;vy+=b.vy;}P.flock=n>3?{x:x/n,y:y/n,vx:vx/n,vy:vy/n}:null;}
   for(const b of P.birds){

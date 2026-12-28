@@ -74,3 +74,10 @@ Qadir fight onto the bistro's flags; V76 (Nov 3) finished the push-in's rows (P5
    foot; only what rises beyond it goes soft, to half the full softness (`PLACES` room, cap). A place that lists no lamps has them
    read off its picture, four at most, at a fifth of a lamp's strength, on the people alone, and none by day or at sundown. A scene
    that is all fire stays flat.
+13. (Added Dec 28, asked for; the dining room is the frame to match.) A place may be made of pictures: his own picture cleaned up, a 3D
+   render in the game's view, or both, with real surfaces, reflections and wear. It is a second way to draw a place, not a new look for
+   the game: people, weapons, blood, words and the fight's marks stay inked, and one place is all one way. Rules 1 to 12 hold in it as
+   in any other: the layout is the game's, the ground behind the fight still aims for .28 (his pictures are darker, so the shadows are
+   opened), colours keep their meanings, a lamp's light goes out with the lamp. Letters and vines are the game's own, never the
+   generator's. Other places stay as they are until he asks. How, and the check list: picture-places.md.
+   The Avenue's street is the second (V139): rendered whole from a model, how in rendered-places.md.

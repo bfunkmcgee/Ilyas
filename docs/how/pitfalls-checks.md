@@ -64,14 +64,12 @@
   that time with a shape on the man in white; .0197 alone without one) and the light in his eye at the end of the fall. Run alone it passed every time, on V114 and on the branch. If it
   fails in a full run, run `node sk_look_page.js` alone before looking for a cause in the change; the cause of the wandering
   itself has not been looked for.
-- On GitHub's runner (Playwright's own Chromium, not this machine's) lookpage has failed since V116 on the fall's end: he does
-  not end face up there (`faceUp` false, 4780 steps for 4731 here), three runs of three in V117's candidates; the eye's light
-  check beside it failed there once of the three. `pitLand` turns him face up as he lands, and the body goes on settling after;
-  where it comes to rest depends on the engine's rounding in the last place (nudging one sine in fifty by one ulp moves his hips
-  10 to 30 units and the scene's length by 40 steps here, face up each time of three). Every other suite passes there, the yard's
-  among them. Not put right in V117: the fall's end wants holding face up by the scene, not by where the hay leaves him.
-  Since V117 the pages job prints the checks that failed in its log ("What failed"): the kept outputs' download is refused
-  from this workspace.
+- What a loose body comes to rest as turns on the engine's rounding in the last place, so it is another thing on another machine, and a
+  scene that needs him lying one way has to hold him so. From V116 to V137 lookpage failed on GitHub's runner, and not here, because the
+  fall could end with him face down in the hay. Nudging one sine in fifty by one ulp brought it about here: face down in 4 falls of 24,
+  and in the filmed one in 3 of 6, the plain run among them. The hay's own way of leaving him is no longer relied on (`PIT_REST`,
+  `pitRest` in sk_story.js: 60 nudged falls of 60 face up), and lookpage throws him into it 36 ways.
+- GitHub's pages jobs print the checks that failed in their log ("What failed"): the kept outputs' download is refused from this workspace.
 - lookpage's "drained, his eye has no light" compares three pictures of the lab's field that also moves: what comes back into the eye
   read 466, 268 and (on GitHub, V130) 133 above the drained frame, where about .15 of the lit eye's (220 to 250) is asked for. It failed
   GitHub's run once for that, and V132's. Run lookpage again before looking for a cause in the change.

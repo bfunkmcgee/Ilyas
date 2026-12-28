@@ -92,7 +92,7 @@ SUITES = {
     'arcpage':    (['node', 'sk_arc_page.js'], 'page', 'the arc-blade'),
     'finalepage': (['node', 'sk_v12finale_page.js'], 'page', "the finale's panels and choice in the page"),
     'hudpage':    (['node', 'sk_hud_page.js'], 'page', 'the HUD by screen, the plates, tabs, drawers, riposte dock'),
-    'lightpage':  (['node', 'sk_light_page.js'], 'page', 'the lighting and effects'),
+    'lightpage':  (['node', 'sk_light_page.js'], 'page', 'the lighting and effects; the rendered Avenue: read, refused, and the same ride on it as on the painted one'),
     'drawfree':   (['node', 'probes/draw_free.js'], 'page', 'the prologue and Act I played through and seven fights, the same drawn or not'),
     'act1page':   (['node', 'sk_act1_page.js'], 'page', 'Act I: every scene on auto, their lines, cards and rules, walking about by hand, the Pit look'),
     'soundpage':  (['node', 'sk_sound_page.js'], 'page', 'the held sounds heard: the bike\'s engine while it runs, and silent once the bike part is over; the prologue\'s song, from a file and over http; the recorded sounds over http (loading, the calls, the held ones, the sound switch, footsteps); the cast\'s voices (every line its file, word for word; over http loading, playing, the song stepping back, stopping, the switch, the hold)'),
@@ -139,7 +139,7 @@ COVERS = [
     # (the Options panel and what its keys and its pause meet: the HUD's listener and drawer)
     (r'^sk_flowui\.js$|^sk_hudui\.js$|^sk_css_flow\.css$|^sk_storyui\.js$|^spike/(phaser/host|layers/options)\.js$', ['optionspage']),
     # (the published page's own parts, its loader and card, and what sets the title menu the card stands in for)
-    (r'^boot/|^spike/(phaser|motion|layers|three)/[a-z_]+\.js$|^vendor/|^sk_storyui\.js$|^sk_css_.*\.css$|^sk_body\.html$|^sk_head\.txt$', ['bootpage']),
+    (r'^boot/|^spike/(phaser|motion|layers|three|avenue)/[a-z_]+\.js$|^vendor/|^sk_storyui\.js$|^sk_css_.*\.css$|^sk_body\.html$|^sk_head\.txt$', ['bootpage']),
     # (the 3D figures: their own files, and the painters and poses they stand in for)
     (r'^spike/(three|layers/options|motion/motion).*\.js$|^sk_(lookui|castui|beastui|figui|lightui|goreui|storyui|highwayui|rideui)\.js$|^sk_(highway|ride|fallcut|fallcutui)\.js$|^envx/(beasts|env_viaduct|veh_truck)\.js$', ['threepage', 'ridepage', 'filmpage']),
     (r'^sk_flowui\.js$|^sk_css_flow\.css$|^tools/flow_test\.py$', ['flowpage', 'hudpage', 'dom']),

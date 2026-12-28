@@ -112,6 +112,19 @@ const ev=(p,f,a)=>p.evaluate(f,a);
     Object.entries(r).every(([k,n])=>k.startsWith('full')?n>=3:n===0),JSON.stringify(r));
   await p.context().close();}
 
+// ---- the Avenue's street is its rendered pictures (spike/avenue), the painted one where they are not wanted or cannot be read, and the
+// ---- same ride on either
+{const st=async(q,bad)=>{const p=await open(412,714);if(bad)await p.addInitScript(()=>{let v;Object.defineProperty(window,'AVENUE_PICS',{get:()=>v,set:x=>{x.img.mid='data:image/webp;base64,AAAA';v=x;}});});
+    if(q||bad){await p.goto('file://'+process.cwd()+'/'+PAGE+q);await p.waitForTimeout(250);}
+    const r=await ev(p,async()=>{await AVENUE.loading;S.soundOn=false;let n=window.__now||performance.now()+1000;performance.now=()=>n;let a=7;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seedNext=41;SimDice.own=true;S.storyAuto=true;S.auto=true;storyGo('chase');
+      const R=window.render;for(let i=0;i<1200;i++){n+=16.7;const f=window.__raf;window.__raf=null;window.render=i%60===59?R:()=>{};if(f)f(n);window.render=R;}
+      return{key:EnvLook.S.chase.key(),err:AVENUE.err,ready:AVENUE.ready,step:S.story.step,t:S.t.toFixed(3),h:S.F.map(f=>[f.hp,Math.round(f.station*100),f.p.map(q=>Math.round(q.x*10)+','+Math.round(q.y*10)).join(';')].join('|')).join('#')};});
+    await p.context().close();return r;};
+  const a=await st(''),o=await st('?street=painted'),x=await st('',true),say=r=>JSON.stringify({key:r.key,ready:r.ready,err:r.err,step:r.step,t:r.t});
+  expect('the Avenue is drawn from its rendered pictures once they are read; ?street=painted keeps to the painted street, and so does a page one of whose pictures cannot be read',
+    a.key==='rendered'&&a.ready&&!a.err&&o.key===''&&x.key===''&&!x.ready&&/mid/.test(x.err||''),[a,o,x].map(say).join(' '));
+  expect('the same ride, frame for frame, on the rendered street and the painted one (every joint and hit point)',a.h===o.h&&a.t===o.t&&a.h===x.h&&a.step==='fight',[a,o,x].map(say).join(' '));}
+
 // ---- a device that cannot keep up goes down to Lite on its own, unless the player has chosen
 {const p=await open();
   const r=await ev(p,()=>{const T=window.SK_TEST;window.SK_TEST=0;FXL.set('full');
@@ -119,6 +132,19 @@ const ev=(p,f,a)=>p.evaluate(f,a);
     FXL.set('full',true);for(let i=0;i<240;i++)FXL.done(15,34);const chosen=FXL.q;window.SK_TEST=T;localStorage.removeItem('sk_fx');return{fast,slow,note,chosen};});
   expect('frames at sixty a second keep Full; slow frames that take long to draw move it to Lite (with a note in the menu); a choice made in the menu stays',
     r.fast==='full'&&r.slow==='lite'&&r.note&&r.chosen==='full',JSON.stringify(r));
+  await p.context().close();}
+
+// ---- a place made of pictures (V138, docs/how/picture-places.md): the dining room is drawn in code until its pictures are in, then from
+// them, and everything that stands in it has its picture
+{const p=await open();
+  const r=await ev(p,async()=>{const D=EnvLook.S.dining,A=EnvLook.ART.dining,first=D.key();pose('dining',300,80,430,62);const up0=D.upTile;
+    for(let i=0;i<200&&!/:art/.test(D.key());i++)await new Promise(q=>setTimeout(q,50));
+    step(3);const k0=D.key(),L=S.lamps.find(l=>l.lit);L.lit=false;const k1=D.key();L.lit=true;
+    const want=new Set(['chairl','lantern','lanternd','chain','dtable','dtabler','dtablel','dtableb',...S.props.map(q=>q.type),...S.wares.map(w=>'w_'+w.kind)]);
+    for(const w of S.divs){const n={paper:'d_paper_',glass:'d_glass_',booth:'d_booth_'}[w.mat];if(n)want.add(n+'0');}
+    return{first,k0,out:k1!==k0,code:up0>0,pics:D.upTile===0,miss:[...want].filter(n=>!A.at[n]),n:want.size,src:Object.keys(A.src).length};});
+  expect('the dining room is drawn in code until its pictures are in, and from them after; a lantern going out paints it again; every thing in it has its picture',
+    !/:art/.test(r.first)&&/:art/.test(r.k0)&&r.out&&r.code&&r.pics&&!r.miss.length&&r.n>12,JSON.stringify(r));
   await p.context().close();}
 
 for(const l of rep)console.log(l);

@@ -57,9 +57,10 @@ function beam(c,x,y,w0,w1,h,col,a){softCone(c,x,y,w0,w1,h,col,a*.92);}
 // a band of haze between two heights
 function haze(c,x0,x1,y0,y1,col,a,up){c.save();c.globalAlpha=a;c.fillStyle=lin(c,0,y0,0,y1,up?[[0,rgba(col,1)],[1,rgba(col,0)]]:[[0,rgba(col,0)],[1,rgba(col,1)]]);c.fillRect(x0,y0,x1-x0,y1-y0);c.restore();}
 // ---------- the gold vine: Kael's trim and the arc-blade's engraving, at the scale of ironwork and frames ----------
-// along a path of points: a stem that weaves, a leaf at every few, now and then a curl
+// along a path of points: a stem that weaves, a leaf at every few, now and then a curl (step: how fine the weave is walked; at the
+// old 4 a wave under 20 units long comes out as a zigzag)
 function vine(c,pts,o){o=o||{};const col=o.col||C.gold,w=o.w||1,amp=o.amp==null?2:o.amp,every=o.every||3,leaf=o.leaf||3.2,r=rng(o.seed||7);
-  const P2=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],n=Math.max(2,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/4));for(let k=0;k<n;k++)P2.push({x:lerp(a.x,b.x,k/n),y:lerp(a.y,b.y,k/n)});}
+  const P2=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],n=Math.max(2,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/(o.step||4)));for(let k=0;k<n;k++)P2.push({x:lerp(a.x,b.x,k/n),y:lerp(a.y,b.y,k/n)});}
   P2.push(pts[pts.length-1]);const S=[];let s=0;for(let i=0;i<P2.length;i++){if(i)s+=Math.hypot(P2[i].x-P2[i-1].x,P2[i].y-P2[i-1].y);
     const j=Math.min(P2.length-1,i+1),k=Math.max(0,i-1),tx=P2[j].x-P2[k].x,ty=P2[j].y-P2[k].y,tl=Math.hypot(tx,ty)||1,nx=-ty/tl,ny=tx/tl,wv=Math.sin(s/(o.wave||18)*TAU)*amp;
     S.push({x:P2[i].x+nx*wv,y:P2[i].y+ny*wv,tx:tx/tl,ty:ty/tl,nx,ny,s});}

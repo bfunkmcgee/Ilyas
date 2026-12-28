@@ -1,10 +1,15 @@
-# The Sprawl's art direction: his pictures, and what to take from them
+# Art direction: his pictures, and what to take from them
 
-Burt's reference pictures for the Arclight Sprawl and Hallowell Tower, sent 27 December 2026, with what each is for. Open them before
-drawing or changing any place the city or the tower can be seen from. How the game draws them is in
+Burt's reference pictures: the Arclight Sprawl and Hallowell Tower, sent 27 December 2026, and the Lantern's dining room, sent 28
+December. What each is for is below. Open them before drawing or changing the dining room, or any place the city or the tower can be
+seen from. How the game draws the city is in
 [docs/how/city.md](../how/city.md); how anything in the game looks is in [look-rules.md](../how/look-rules.md) and
 [drawing-rules.md](../how/drawing-rules.md). **Where a picture and those rules disagree, the rules win**; the known cases are under
 "What not to take".
+
+**Two ways to draw a place** (his ruling, 28 December). In ink, as most of the game is; or made of pictures, with the surface of a painting
+or a film still, as the dining room and the Avenue's street (V139) are. Both are right. People are inked in both. When a place is made of pictures, and how, is in
+[picture-places.md](../how/picture-places.md).
 
 What he decided: the skyline is the reference for the prologue's backgrounds; the tower is the fourth picture with the changes listed
 under it; and he passed the result in the game (V136, 28 December). The rest is read from the pictures and is open to his correction.
@@ -91,6 +96,29 @@ richer.
 **3, the leaning slab.** Its Pit shows the benches as long level lines with haze lying between them, which is the simplest way to draw
 depth there. The slab looks as if it is falling, and water cuts it off from the Pit.
 
+## A room made of pictures: the Lantern's dining room
+
+![The dining room as he had it made: dark wood, gilt vines, the tank, the bar lit from below](lantern-bistro-3.jpg)
+
+**The third is the room.** It was made from the game's own screenshot, so its layout is the game's, and the game now shows it: the wall
+is this picture with everything that moves taken out. He passed the room on 28 December. It is the frame to match for the next place
+made of pictures.
+
+- **Take** the surfaces (grained wood, damask, worn brass), the bar lit from below, the green of the tank as the one cold thing in a warm
+  room, the lanterns low on long chains, the bar's light lying on a polished floor.
+- **Changed for the game:** the shadows opened and the red and gold pushed, so that he reads; the floor lighter and drier; the vines and
+  the words set again by the game's own hand; the chairs, tables and screens the game's own, since they are fought over.
+
+![First picture: a dark room with a huge gilt frame, the city as a painting, lanterns in the foreground](lantern-bistro-1.jpg)
+
+**The first.** Take the oxblood panels and the small framed pictures (one hangs in the game's room), the dark pillars at the sides, the
+wet light along the boards. Leave the round tables and the painting where the tank should be.
+
+![Second picture: a low coffered ceiling, three arched windows, a small tank on the wall](lantern-bistro-2.jpg)
+
+**The second.** Take the coffered ceiling and the lit windows with a tower standing in them. Leave the panels of made-up writing, the
+small tank and the oil lamps.
+
 ## Colours
 
 Measured from the pictures (the darkest fifth, the middle, the lightest), beside what the game uses.
@@ -112,8 +140,10 @@ well under elven cyan, so Ilyas's tattoos and blade are the brightest cold thing
 
 ## What not to take
 
-- **The photograph.** The game is ink and flat colour with a gilt edge. Take the shapes, the order of light and the colours. Leave the
-  surface grime, the lens flare and the photographic clouds.
+- **The photograph, for people and for a place drawn in ink.** There the game is ink and flat colour with a gilt edge: take the shapes, the
+  order of light and the colours, and leave the surface. A place made of pictures takes the surface too (since 28 December). In either,
+  leave the lens flare, the blur and anything lit by nothing.
+- **The generator's hand.** Misspelt signs, writing that is not writing, vines that zigzag, a painting where the tank should be.
 - **Gold in the Pit.** The pictures light it gold. In the game gold is the family's money and the Pit has none: its lamps are sodium
   orange (`#ffb25e`, `#ff8a3c`).
 - **Rings on other towers** (picture 4 has several). The ring is Hallowell's mark.
@@ -139,6 +169,7 @@ well under elven cyan, so Ilyas's tattoos and blade are the brightest cold thing
 - **Stacked districts and the Halo Tram** are in the lore and in none of the pictures. *Proposed:* leave both out of wide views, where they
   turn to clutter, and show them in places seen close.
 - **The other parts of the Sprawl** (the underlevels, SkyTier's inside, Echo Row) have no picture yet.
+- **Which place is made of pictures next** is his to say. *Proposed:* the kitchen, since it is through the dining room's own door.
 
 ## Making another picture that belongs with these
 
@@ -156,6 +187,16 @@ The tower, with the four changes (written for it; no picture came back from this
 ```
 Monumental corporate skyscraper like a single sheet of black glass standing upright and curling outward at its foot like a turned page, seen in side profile so the curve is clear, edges trimmed in gold, one large bright glowing gold letter H near the top, flat roof with a helipad and a cluster of gold spires at one corner, a thick bright ring of pale cyan light floating around the spires, its sheer raw concrete back covered in ducts and gold scaffolding dropping straight to the rim of a deep terraced quarry slum, sea-green towers fluted like organ pipes beyond, rainy night, cinematic architectural concept art --ar 2:3 --raw --s 200
 ```
+
+**A room to be made of pictures.** Give Midjourney the game's own screenshot of the empty room as its image reference, straight on and
+twice as wide as it is tall, so that the walls come back where the game has them. The dining room's prompt:
+
+```
+Empty elven-owned restaurant dining room at midnight, wide straight-on interior view, one table with an ivory cloth laid for two beneath a single lit candle, food and red wine untouched, waiting for a guest who has not come, dark mahogany panelling inlaid with slender gold vines, oxblood damask walls, coffered ceiling, many small brass lanterns hanging low on long chains, huge gilt-framed aquarium of deep green water with golden carp and a drowned white-stone temple, long brass-railed bar with bottles lit from below, folding paper screen painted with a gold vine and crescent moon, worn red medallion rug on herringbone parquet, tall arched windows with half curtains of red velvet, rainy lamplit street outside, distant sea-green glass towers fluted like organ pipes, old wealth hiding a smugglers' secret, warm gold light, deep shadow, cinematic environment concept art --ar 2:1 --raw --s 200 --no people, figures, silhouettes, magenta, purple neon
+```
+
+For the next room, keep the shape of it: the place and the hour, "wide straight-on interior view", what stands where from left to right,
+the materials, the one warm and the one cold light, then the same last line. Leave furniture that is fought over out of it.
 
 A new picture goes in this folder with a plain name, a paragraph here on what to take and what to leave, and his decision on it if he made
 one. Pictures he turned down stay, marked as such, so that nobody proposes them again.

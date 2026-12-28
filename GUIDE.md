@@ -18,8 +18,10 @@ A branch started before then may carry changes to the old page. Keep this index 
 
 - [The look's rules (the style guide)](docs/how/look-rules.md): framing, colour, light, finish, words, darkness, outlines, walking about, lamps, layers.
 - [The drawing's rules (the drawing guide)](docs/how/drawing-rules.md): how things are drawn: depth, scale, shapes, materials, repetition, people and signs.
-- [His reference pictures](docs/art/README.md): the Sprawl's skyline and Hallowell Tower, what to take from each picture and what to leave, colours, proportions, a check list, what he decided.
+- [Places made of pictures](docs/how/picture-places.md): the second way to draw a place, since the dining room: what it keeps, what it replaces, how one is made, its costs and check list.
+- [His reference pictures](docs/art/README.md): the Sprawl's skyline, Hallowell Tower and the dining room, what to take from each picture and what to leave, colours, proportions, a check list, what he decided.
 - [The Sprawl and Hallowell Tower](docs/how/city.md): the skyline, the tower and the drowned plain, painted and filmed, and every place that draws them.
+- [Places rendered from a 3D model](docs/how/rendered-places.md): the method the Avenue was made by, step by step, for another place; what it costs, what went wrong.
 - [The world's signs](docs/how/signs.md): how a sign is lettered without a typeface, what each is made of, who makes which, what they say.
 - [The look review](docs/how/look-review.md): what `test.py look` measures and how a frame is judged or kept.
 - [The figures](docs/how/figures.md): Ilyas and the cast as drawn: stands, build, finer figures, skins, crews, the coat off.
@@ -51,7 +53,7 @@ A branch started before then may carry changes to the old page. Keep this index 
 - [The story's stages and scenes](docs/how/story-scenes.md): STAGES, how a scene runs, the dash.
 - [The opening](docs/how/scene-opening.md): the ride at sundown, its shots, the country it is filmed in, the painted road under it.
 - [The Checkpoint](docs/how/scene-checkpoint.md): the carrier, the cruiser, a rifleman's stance.
-- [The Avenue](docs/how/scene-avenue.md): the street's strip, the whip out of it.
+- [The Avenue](docs/how/scene-avenue.md): the street's strip, painted and rendered, the whip out of it. (The rendered one's files and scripts: [spike/avenue](spike/avenue/README.md).)
 - [The ride between the two bike fights](docs/how/scene-ride.md): the pack leader, the lorry under the viaduct, how the bikes lean, slow time.
 - [The Tower Road](docs/how/scene-highway.md): the highway chase, the ramp, its cost.
 - [Lamplight Street, the Lantern and the kitchen](docs/how/scene-lantern.md): the street, the set pieces, the gas, the lift and the explosion.

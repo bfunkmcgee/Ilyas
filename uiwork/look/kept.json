@@ -27,11 +27,9 @@
   "roadblock": "not a repeat: the two searchlight beams cross f4's band of sky about 77 px apart on a phone (r .75), in V99, whose longer spoken lines start the fight later and the sweep has them there; the sky between them is plain",
   "highway_f4@412x714": "not a repeat: two masts, the Hallowell tower's and SkyTier's, stand 74 px apart (twice the 37 it reads) in f4's band of sky on a phone (r .92), the sky round them plain; since the skyline of V136",
   "highway_t4@412x714": "the highway's lane dashes, one every 120 of the world, across the near lane in front of the ramp's foot (V110: the shot rides with him there, the lane clear): built, so they repeat exactly (drawing rule 6)",
-  "roof_t10@412x714": "not a repeat: the crown's tallest spire and the head of SkyTier next door stand 170 px apart (twice the 84 it reads) in t10's band of sky on a phone (r .79), the sky between them plain; since the crown of V136",
-  "chase_f8@412x714": "not a repeat: the Regent's dome and Hallowell Tower stand about 87 px apart in f8's band of sky over the roofs on a phone (r .88), the sky between them plain; in V115, whose crews' sizes move the picture a few pixels (V114's frame of the same moment, the same street, read under .7)"
+  "roof_t10@412x714": "not a repeat: the crown's tallest spire and the head of SkyTier next door stand 170 px apart (twice the 84 it reads) in t10's band of sky on a phone (r .79), the sky between them plain; since the crown of V136"
 },
 "outline": {
-  "dining_f5": "open (V115): the cast's new bodies change how the dining room's fight goes, and f5 now catches him at the room's left end in the middle of an Ankle wrap, low, a leg thrown out along the boards: his dark coat and leg against the walnut wainscot and the dark parquet read 60% on a phone and 63 on a wide screen (V114's f5, another moment of another fight, 79 on both). The room is V114's. To do: the ground at the room's left end",
   "kick_c0.9@1280x800": "at the line (V115): Kade stands 208 cm now and is drawn in his own build, and hides more of him as the kick lands (.90 of his outline shown, .95 in V114); what shows reads 65% on a wide screen (72 in V114) and 68 on a phone, against the night in the office's glass. The scene's staging and the office are V114's"
 },
 "ground": {
@@ -39,7 +37,6 @@
 },
 "cost": {
   "deep_f4@412x714": {"max": 1.3, "why": "at the line since V88 (94 to 104% then, the lizard's sprite a third of the screen, about 9 ms of it); 99.6 and 108% in V89's two runs as the fall's own dearest wandered from 42.4 to 38.5 ms; under 105% and 106% in V90's two; 36.9 ms against the fall's 36.2 (102%) in one of V106's timings"},
-  "chase_f8@412x714": {"max": 1.45, "why": "open (V89): V89's fights bring this moment to the push-in at its closest on a clash of three bikes (119 and 120% in two runs); the drawing is V88's, and the avenue's bands are about 22 ms of it there, half the frame. 139 and 116% in V90's two runs, its drawing unchanged (by turns against V89's build, 48.8 ms against 48.7). To do: the bands' cost pushed in"},
   "dining_f2@412x714": {"max": 1.25, "why": "at the line: the dining room's crowded fight at the push-in, under 105% at V89, 119 and 99% in V90's two runs as the fall's own dearest wandered from 42.0 to 46.6 ms; its drawing unchanged (by turns against V89's build, 41.2 ms against 40.6)"},
   "dining_f5@412x714": {"max": 1.2, "why": "at the line beside dining_f2: 103 and 88% in V90's two runs, unchanged since V89"},
   "kitchen_f2@412x714": {"max": 1.2, "why": "at the line beside kitchen_f5: 101 and 89% in V90's two runs, unchanged since V89"},

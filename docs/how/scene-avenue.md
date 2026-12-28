@@ -1,5 +1,11 @@
 # The Avenue
 
+- **The street is rendered (since V139, asked for).** What a player sees is pictures of a 3D model of this same street, made into the same
+  bands (`strips()`, `AV()` in envx/env_chase.js). Its files, how to make them again and the hooks are in `spike/avenue/README.md`; the method
+  is in [rendered-places.md](rendered-places.md). The blocks, their order, the scroll, the lamps' light on the figures and the lanes below are the
+  painted street's and hold for both. The painted street is seen until the pictures are read (that starts before the title is up) or
+  with `?street=painted`, and the signs and shop windows in the pictures are cut from it: a sign, a shop or a house changed in the painter
+  wants the blocks rendered again. The clock on the rendered street says a quarter to midnight, as the story does; the painted one's says nine.
 - The avenue (envx/env_chase.js; since V85, asked for: one block of shops came round every second and a half): the street's strip
   is three blocks of 1560 (`VARS`: each one's row, lamps, the gaps where the city behind shows (`sq`), its marquee (`marq`, `cine`)
   and what stands on its flags), painted once each (`ST.streets`) and set side by side in a seeded round of 24 with no block twice

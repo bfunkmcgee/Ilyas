@@ -37,7 +37,7 @@
   other moments than V114's. Its first run failed ten. Five thin lines, put right: two on the goblin's fist, sized to a
   skulker and under the rule on a runt (floored at 1.5 and 1 now), and the tunnel mouth's three arcs (1.2), the mile plates'
   frame (.8) and the Ward's inner ring (.8), none of them in a frame before (1.5, 1 and 1 now). Five frames, each judged and
-  kept in kept.json with what it measured: the dining room's f5 (outline 60%, open: he is at the room's left end, low in a
+  kept in kept.json with what it measured: the dining room's f5 (outline 60%, put right by the room made of pictures in V138, 79%; then: he is at the room's left end, low in a
   sweep, dark on dark), the kick on a wide screen (outline 65%, at the line: Kade's size hides more of him), the kitchen's f2
   on a wide screen (ground .196, at the line: by the yard door), the avenue's f8 (not a repeat: the dome and the tower 87 px
   apart). The first two kinds are the first keeps under the style guide's rule 8: kept.json has `outline` and `ground`

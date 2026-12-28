@@ -73,3 +73,8 @@
    the kitchen 1.18, the line 1.12, the fall 1.49; on a wide screen 1.5 to 2.0), the underground's mosaic floor (as busy as its
    wall or busier, at 54 to 62% of the lead), the gilt lift door behind the lobby's fight (the set at 77 to 86%), the
    checkpoint's people at 1.0 to 1.2 pixels a unit against its set at 90%.
+14. (Added Dec 28, asked for.) In a place made of pictures (picture-places.md) the model or the picture gives a thing its light, wear and
+   material, in place of rules 4 and 5 (the eight steps, one tile a material), and its grain may be finer than rule 2's tiles. The rest
+   hold: depth's five tiers with the calm floor, the smallest mark that means something at 1.5 units, the worlds' shapes, the man as the
+   measure, room on the floor, pieces at their foot's depth. Whatever moves, burns, breaks or is walked behind is a picture of its own,
+   and each broken or turned-over state is modelled, not the whole one tilted.

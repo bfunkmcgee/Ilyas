@@ -6,7 +6,7 @@ Ragdoll Skirmish Lab, the game whose hero is Ilyas (Kael in the code): a turn-ba
 
 - `GUIDE.md` is the index of `docs/how/`, a file a part. Read the part a change touches before changing it, and keep it true in the same commit. Never read them all.
 - In a long file, find the section first (`grep -n '^- \|^\*\*' docs/how/<part>.md | cut -c1-120`), then read that.
-- Anything seen: `docs/how/look-rules.md` and `docs/how/drawing-rules.md`, the rules it touches; where the city or Hallowell Tower shows, his reference pictures in `docs/art/README.md` too. A failing or odd check: grep `docs/how/pitfalls-*.md` for its name first.
+- Anything seen: `docs/how/look-rules.md` and `docs/how/drawing-rules.md`, the rules it touches; where the city, Hallowell Tower or the Lantern shows, his reference pictures in `docs/art/README.md` too. A place is drawn in ink or made of pictures (`docs/how/picture-places.md`, his ruling of 28 December 2026); both are allowed, people stay inked, and a place changes from one to the other only when he asks. A failing or odd check: grep `docs/how/pitfalls-*.md` for its name first.
 - `docs/open-sketches.md` is what is unfinished. Read it before starting in an area.
 
 ## How we work: sketch, then finish
@@ -17,7 +17,7 @@ Say which mode each reply is in.
 
 **Finishing**, when he says it is right ("finish it", "ship it", "run the tests"):
 
-1. `python3 test.py github`: GitHub runs every suite on the working tree that has not passed there yet, up to about 20 minutes. Do not sit and poll it. It ends red for `lookpage` alone until the fall's end is put right (`docs/open-sketches.md`); `full` runs that one here. Any other suite red there is real.
+1. `python3 test.py github`: GitHub runs every suite on the working tree that has not passed there yet, up to about 20 minutes. Do not sit and poll it. A suite red there is real, but for `lookpage`'s two counts that wander (`docs/how/pitfalls-checks.md`); `full` runs that one again here.
 2. If the picture changed, the look check that fits, with nothing beside it:
    - some places: `python3 test.py places <ids>` (about 5 minutes; the ids are in `uiwork/look/places.js`). On a few places it can fail a thin line that the whole review passes (`docs/how/pitfalls-checks.md`).
    - what every place or figure shares (the camera, the light, the finish, the figure kit, anyone's body): the whole review, `python3 test.py look` (about 21 minutes).

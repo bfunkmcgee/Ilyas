@@ -11,7 +11,7 @@
 
 The page is one classic <script>: every file shares one global scope, so the order below is the order things are defined and run.
 """
-import os, sys, json, subprocess
+import os, sys, json, base64, subprocess
 
 # ---------- the modules ----------
 # the rules, the physics and the systems of the game (no DOM: the node checks load these through sk_src.js)
@@ -27,7 +27,7 @@ UI_LAST = 'ui'
 CSS = ['base', 'extra', 'crew', 'chain', 'insure', 'style', 'secret', 'lobby', 'breach', 'office', 'finale', 'ctxmoves', 'arms', 'story',
        'elf', 'hud', 'light', 'react', 'room', 'stances', 'spells', 'explore', 'pit', 'pit2', 'pit5', 'pit6', 'pit7', 'pit8', 'pit9', 'pitmenu', 'gear', 'growth', 'styles', 'flow', 'feel']
 # the scene painters (envx/) that make sk_sceneui.js, with the glue that puts them in the game last
-SCENES = ['env_look', 'env_signs', 'env_tex', 'env_props', 'tex_lobby', 'tex_office', 'tex_out_a', 'tex_out_b', 'env_street', 'env_dining', 'env_kitchen',
+SCENES = ['env_look', 'env_signs', 'env_tex', 'env_props', 'tex_lobby', 'tex_office', 'tex_out_a', 'tex_out_b', 'env_street', 'art_dining', 'env_dining', 'env_kitchen',
           'env_lobby', 'env_office', 'env_field', 'env_hill', 'env_ledge', 'env_wall', 'env_crops', 'env_outskirts', 'env_chase', 'env_highway', 'env_viaduct', 'env_roadblock', 'env_roof',
           'env_fall', 'veh_bike', 'veh_apc', 'veh_truck', 'env_station', 'env_tunnel', 'env_shaft', 'env_gondola', 'veh_heli', 'veh_train', 'fx_guns', 'beasts', 'fx_elven',
           'env_sumproof', 'env_sumpkitchen', 'env_backroom', 'env_yard', 'env_stairs', 'env_shelf']
@@ -99,7 +99,7 @@ def assemble():
 
 # The page that is published (since V116): the game with the flow test's parts on (FLOW_GAME ahead of its script: sk_flowui.js) and,
 # after its script, the drawn figures and the Phaser view (spike/phaser: the skins of Ilyas and of everyone else, and host.js, which
-# shows the picture through Phaser with its glow and grade; each has a switch in the Options panel). test_page.html has none of it:
+# shows the picture through Phaser with its glow and grade; each has a switch in the Options panel). test_page.html has none of these:
 # the browser checks run the game as it was, and the parts are checked in their own pages.
 LOOK_PARTS = ('skin_kit.js', 'skin_art_body.js', 'skin_art_head.js', 'skin_art_pit.js', 'skin.js', 'cast_skin.js', 'host.js')
 # Since V118 the page carries two more parts after those: the figures drawn in the pose itself (spike/motion/motion.js) and the picture
@@ -124,6 +124,12 @@ def build_three(force=False):
                            '--outfile=out/three.js', '--log-level=error'], cwd=here)
     if 'Math.random' in open(out, encoding='utf-8').read(): sys.exit('the 3D bundle throws Math.random: its dice are its own (spike/three/dice.js)')
     return True
+# Since V139 the Avenue's street is pictures rendered from a 3D model of it (spike/avenue, README.md there): one more part, its pictures as
+# text and the few lines that read them. It is in test_page.html too: it is the place as a player sees it, so the look check judges it.
+def avenue_part():
+    here = os.path.join('spike', 'avenue'); pics = path(here, 'pics')
+    img = {f[:-5]: 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(pics, f), 'rb').read()).decode() for f in sorted(os.listdir(pics)) if f.endswith('.webp')}
+    return 'globalThis.AVENUE_PICS=' + json.dumps({'img': img, 'bulbs': json.loads(read(os.path.join(here, 'pics', 'lamps.json')))['bulbs']}) + ';\n' + read(os.path.join(here, 'avenue.js'))
 # Since V122 the page's scripts stand in it as text, and a loader ahead of them runs them (boot/loader.js): the browser has the
 # page's loading card painted (boot/card.html) before the first of them runs, where it used to show nothing until they had (about
 # five seconds with the CPU a quarter this machine's speed). A script element of a type the browser does not know is not run; its text is
@@ -141,8 +147,8 @@ def game_page(html):
     build_three()
     # (the phrase sketch, spike/phrase: Ilyas's blows as short sequences. It goes over the game's planner, so after everything but the switches)
     MOVE = MOVE_PARTS[:-1] + (('spike', 'three', 'out', 'three.js'), ('spike', 'phrase', 'phrase.js'), ('spike', 'phrase', 'whip.js'), ('spike', 'duel', 'duel.js'), ('spike', 'duel', 'duelui.js')) + MOVE_PARTS[-1:]
-    names = ['phaser'] + [n[:-3] for n in LOOK_PARTS] + [n[-1][:-3] for n in MOVE]
-    extra = [read(os.path.join('vendor', 'phaser.min.js'))] + [read(os.path.join('spike', 'phaser', n)) for n in LOOK_PARTS] + [read(os.path.join(*n)) for n in MOVE]
+    names = ['phaser'] + [n[:-3] for n in LOOK_PARTS] + [n[-1][:-3] for n in MOVE[:-1]] + ['avenue', 'options']
+    extra = [read(os.path.join('vendor', 'phaser.min.js'))] + [read(os.path.join('spike', 'phaser', n)) for n in LOOK_PARTS] + [read(os.path.join(*n)) for n in MOVE[:-1]] + [avenue_part(), read(os.path.join(*MOVE[-1]))]
     loader = read(os.path.join('boot', 'loader.js'))
     for s in extra + [game, loader]:
         if '</script' in s: sys.exit('a script for the published page holds a closing script tag')
@@ -160,7 +166,8 @@ def game_page(html):
 def build(qa=False, scenes=False):
     regenerated = build_scenes(force=scenes)
     js, html, starts = assemble()
-    test = '<meta charset="utf-8">\n<script>window.SK_TEST=1</script>\n' + html
+    i = html.rfind('<script>')   # (the game's script stays the page's last: the line widths' check and the flow test find it so)
+    test = '<meta charset="utf-8">\n<script>window.SK_TEST=1</script>\n' + html[:i] + '<script>\n' + avenue_part() + '</script>\n' + html[i:]
     html = game_page(html)
     if qa:
         outs = {'uiwork/qa_full.html': html, 'uiwork/qa_full.js': js, 'uiwork/qa_test.html': test}

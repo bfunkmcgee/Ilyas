@@ -890,6 +890,11 @@ function paintFront(c,P){const g=GB-KH,r=rng(23),d0=-(1010-g)/PSY;
   c.fillStyle=lin(c,0,500,0,1010,[[0,rgba('#05040a',.78)],[.3,rgba('#05040a',.74)],[1,rgba('#05040a',.84)]]);c.fillRect(0,500,P,510);}
 // ---------- the strips: made once at the screen's scale, slid along every frame ----------
 let ST=null;
+// THE RENDERED STREET (since V139: spike/avenue/README.md). Once its pictures are read (globalThis.AVENUE) the bands are made from them in
+// place of the painters above: the same strips, the same scroll, the same order of the blocks. The painters are the street until then,
+// and where the model gets its signs and windows (spike/avenue/render/lift.js): change one here and the renders want making again.
+const AV=()=>{const A=globalThis.AVENUE;return A&&A.on&&A.ready?A:null;};
+const fromPicture=(im,k)=>(c,P)=>{const b=BAND[k];c.imageSmoothingQuality='high';c.drawImage(im,0,b.y0,P,b.y1-b.y0);};
 function wantScale(){const w=typeof cv!=='undefined'&&cv&&cv.width?cv.width:1800,cw=typeof cssW==='number'&&cssW>0?cssW:900;return clamp(w/(cw<640?560:W),1,2.4);}
 function makeBand(k,sc,draw){const b=BAND[k],w=Math.round(b.P*sc),s=w/b.P,h=Math.ceil((b.y1-b.y0)*s),cn=document.createElement('canvas');cn.width=w;cn.height=h;
   const c=cn.getContext('2d');c.setTransform(s,0,0,s,0,-b.y0*s);draw(c,b.P);
@@ -898,9 +903,13 @@ function makeBand(k,sc,draw){const b=BAND[k],w=Math.round(b.P*sc),s=w/b.P,h=Math
   cn.width=cn.height=0;return{parts,sc:s,P:b.P,f:b.f};}
 function bulbSprite(sc){const n=Math.ceil(8*sc),cn=document.createElement('canvas');cn.width=cn.height=n;const c=cn.getContext('2d');c.setTransform(n/8,0,0,n/8,4*n/8,4*n/8);
   glow(c,0,0,4,'#ffcf86',.8);c.fillStyle='#fff6e0';c.beginPath();c.arc(0,0,.8,0,TAU);c.fill();return cn;}
-function strips(){const sc=wantScale();if(ST&&Math.abs(sc/ST.sc-1)<.15)return ST;
+function strips(){const sc=wantScale(),A=AV();if(ST&&ST.av===A&&Math.abs(sc/ST.sc-1)<.15)return ST;
   if(ST)for(const k of ORDER)for(const B of k==='street'?ST.streets:[ST[k]])for(const p of B.parts)p.cv.width=p.cv.height=0;
-  const t0=performance.now();ST={sc};BULB=bulbSprite(wantScale());
+  const t0=performance.now();ST={sc,av:A};BULB=bulbSprite(wantScale());
+  if(A){for(const k of ORDER){if(k==='far'){ST.far={parts:[],sc,P:BAND.far.P,f:BAND.far.f};continue;}
+      if(k!=='street'){ST[k]=makeBand(k,sc*(BAND[k].lo||1),fromPicture(A.img[k],k));continue;}
+      ST.streets=VARS.map((v,i)=>{const B=makeBand('street',sc,fromPicture(A.img['street'+'abc'[i]],'street'));B.v=v;B.bulbs=A.bulbs[i].map(([x,y])=>({x,y}));return B;});ST.street=ST.streets[0];}
+    CUR=VARS[0];LX=CUR.lx;ST.bulb=BULB;ST.ms=performance.now()-t0;return ST;}
   for(const k of ORDER){if(k!=='street'){ST[k]=makeBand(k,sc*(BAND[k].lo||1),k==='far'?paintFar:k==='mid'?paintMid:k==='near'?paintNear:paintFront);continue;}
     // the street: a strip for each block, with what its painting noted (its marquee's bulbs)
     ST.streets=VARS.map(v=>{CUR=v;const B=makeBand('street',sc,paintStreet);B.v=v;B.bulbs=BULBS;return B;});ST.street=ST.streets[0];}
@@ -931,7 +940,8 @@ function streetBlocks(T,L,R){const st=T.street,P=st.P,s0=scrollAt()*st.f,k0=Math
 // ---------- the scene ----------
 // what stays still: the night sky with its stars and moon and the clouds lit from under by the city, the farthest towers low in the
 // haze, and the Hallowell tower with its ring of cyan light, far off to the right
-function paint(c){const X0=RC.x0-20,X1=RC.x0+RC.w+20,T0=RC.y0-30,B0=RC.y0+RC.h+20;
+function paint(c){const A=AV();if(A){c.imageSmoothingQuality='high';c.fillStyle='#0b0e0d';c.fillRect(RC.x0-20,RC.y0-30,RC.w+40,RC.h+50);c.drawImage(A.img.sky,-170,-120,1320,412);strips();return;}
+  const X0=RC.x0-20,X1=RC.x0+RC.w+20,T0=RC.y0-30,B0=RC.y0+RC.h+20;
   c.fillStyle=lin(c,0,T0,0,290,[[0,C.night0],[.32,'#090c18'],[.58,'#161828'],[.8,'#30202c'],[1,'#4a2c26']]);c.fillRect(X0,T0,X1-X0,290-T0);
   stars(c,X0,X1,T0,170,170,13,.6);
   moon(c,MOON.x,MOON.y,MOON.r,{phase:.55});
@@ -950,7 +960,7 @@ const STK={};function streakSpr(col){let c0=STK[col];if(c0)return c0;c0=STK[col]
   gr.addColorStop(0,rgba(col,1));gr.addColorStop(.7,rgba(col,.25));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(0,0,64,2);return c0;}
 function speedOf(){const v=typeof S!=='undefined'&&S?Math.abs(+S.scrollV||0):0;return isFinite(v)?clamp((v-120)/900,0,1):0;}
 // what goes by: the bands at their own paces, then the lamps' flames and the Lyric's chasing bulbs over the street's strip
-function live(){const T=strips(),t=(typeof S!=='undefined'&&S.t)||0,st=T.street,o=offOf(st),sq=[],sp=speedOf();
+function live(){const T=strips(),A=T.av,t=(typeof S!=='undefined'&&S.t)||0,st=T.street,o=offOf(st),sq=[],sp=speedOf();
   const m=ctx.getTransform(),L=-m.e/m.a,R=(ctx.canvas.width-m.e)/m.a,BK=streetBlocks(T,L-60,R+60);
   for(const q of BK)for(const [a,bb] of q.B.v.sq)sq.push([a+q.x-1,bb+q.x+1]);
   blit(T.far,sq);blit(T.mid,sq);
@@ -961,8 +971,8 @@ function live(){const T=strips(),t=(typeof S!=='undefined'&&S.t)||0,st=T.street,
       ctx.globalAlpha=q.a*sp;ctx.drawImage(q.warm?sw:sc,x,y-.5,len,1);}}
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
   for(const bk of BK){const ox=bk.x,BB=bk.B.bulbs,cn=bk.B.v.cine;
-    for(const lx of bk.B.v.lx){const q=lampHead(lx),x=q.x+ox;if(x<L-40||x>R+40)continue;const f=.93+.07*Math.sin(t*7+lx)*Math.sin(t*3.1+lx*.3);glow(ctx,x,q.y,22,'#fff0cc',.9*f);
-      if(sp>0){const len=120*sp,sl=streakSpr('#ffe2b0');ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.46*sp;ctx.drawImage(sl,x,q.y-1.4,len,2.8);ctx.globalAlpha=.23*sp;ctx.drawImage(sl,x,q.y-4,len*.6,8);
+    for(const lx of bk.B.v.lx){const q=lampHead(lx),x=q.x+ox;if(x<L-40||x>R+40)continue;const f=.93+.07*Math.sin(t*7+lx)*Math.sin(t*3.1+lx*.3);glow(ctx,x,A?q.y+5:q.y,22,A?'#ffcf8a':'#fff0cc',(A?.30:.9)*f);
+      if(sp>0){const len=120*sp,sl=streakSpr('#ffe2b0');ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(A?.20:.46)*sp;ctx.drawImage(sl,x,(A?q.y+6:q.y)-1.4,len,2.8);ctx.globalAlpha=(A?.10:.23)*sp;ctx.drawImage(sl,x,(A?q.y+6:q.y)-4,len*.6,8);
         ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}}
     if(cn&&ox+cn[1]>L&&ox+cn[0]<R&&BB.length){ctx.globalCompositeOperation='lighter';const ph=Math.floor(t*9)%3;
       for(let i=0;i<BB.length;i++){if((i+ph)%3)continue;const bb=BB[i];ctx.drawImage(T.bulb,ox+bb.x-4,bb.y-4,8,8);}ctx.globalCompositeOperation='source-over';}}
@@ -980,6 +990,10 @@ function light(f){const P=BAND.street.P,s0=scrollAt()*BAND.street.f,pel=f.p[type
 function below(c,x0,x1,y0,y1){c.fillStyle='#08070b';c.fillRect(x0,y0,x1-x0,y1-y0);}
 // the light on the fight (the style guide's rule 8, sceneSet in sk_scene_glue.js): the sodium lamps' light on the road and the pavement going by
 const SET={col:'#ffd6a7',soft:1,gain:1.6,air:.07,y:[GB-360,GB-280,GB-60,GB+20]};
-E.S.chase={set:SET,setLive:true,ground:.28,paint,live,light,warm:strips,table:()=>false,div:()=>false,below};
+// (the rendered street has the light, the haze and the finish in its pictures, so the game's own night lift and air stay off it, and the
+// sky an upright phone shows over the still layer is a picture too: `higher`)
+const higher=T=>{const A=AV();if(!A)return false;if(T<-760){ctx.fillStyle=A.top;ctx.fillRect(RC.x0,T,RC.w,-759-T);}ctx.drawImage(A.img.skyhi,-170,-760,1320,670.5);return true;};
+E.S.chase={set:()=>AV()?null:SET,setLive:true,ground:()=>AV()?.2:.28,key:()=>AV()?'rendered':'',noLift:()=>!!AV(),higher,finish:()=>{const A=AV();return A?A.finish:SCENE_FINISH.city;},
+  paint,live,light,warm:strips,table:()=>false,div:()=>false,below};
 })();
 // ===== ENV CHASE END =====
