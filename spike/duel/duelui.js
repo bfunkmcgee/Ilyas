@@ -9,7 +9,7 @@
 'use strict';
 const DU=window.DUEL;if(!DU)return;
 const TONE={guard:'#a9c8ff',open:'#ff9d7a',coming:'#ffd36b',wind:'#ff6f6f',set:'#f3ead6',down:'#b9ae94'};
-const SAY={guard:'little gets through it.',open:'for one blow.',coming:'he has to cross the floor.',wind:'drop or break him to stop it.',set:'ready for him.',down:'on the floor.'};
+const SAY={guard:'blows do less to him.',open:'for one blow.',coming:'he has to cross the floor.',wind:'drop or break him to stop it.',set:'ready for him.',down:'on the floor.'};
 const css=document.createElement('style');css.textContent=`
 .wrap[data-duel] #stnBar,.wrap[data-duel] #cmd-shove,.wrap[data-duel] #cmd-feint,.wrap[data-duel] #drives{display:none!important}
 .wrap.hud[data-duel] .cg[data-g="strike"] .cg-grid{grid-template-columns:1fr 1fr!important}
