@@ -7,15 +7,15 @@
 // Since V128 the 3D figures' row too (spike/three: ?three=0 or 1), first of them.
 (function(){
 'use strict';
-const MO=window.MotionTest,LY=window.LayerTest,T3=window.THREED,PH=window.CHOREO;if(!MO&&!LY&&!T3&&!PH)return;
+const MO=window.MotionTest,LY=window.LayerTest,T3=window.THREED,PH=window.CHOREO,DU=window.DUEL;if(!MO&&!LY&&!T3&&!PH)return;
 const q=new URLSearchParams(location.search);let saved=null;try{saved=JSON.parse(localStorage.getItem('sk_look2')||'null');}catch(e){saved=null;}
 const pick=(k,d)=>q.get(k)!=null?q.get(k)!=='0':saved&&typeof saved[k]==='boolean'?saved[k]:d;
 // eased: how far the layers have been stepped down for this device. 0 all of it; 1 without the lamps and the soft things on the
 // stage; 2 without the focus and the sliding far walls as well; 3 flat, as before V118. It lasts the visit and is not kept: one
 // slow stretch should not cost a device its layers for good. hold: a box ticked by hand in this visit (the device is then left alone).
-const st=window.LOOK2={phrase:pick('phrase',true),three:pick('three',true),motion:pick('motion',true),layers:pick('layers',true),lamps:pick('lamps',true),eased:0,hold:q.get('layers')!=null};
-const save=()=>{try{localStorage.setItem('sk_look2',JSON.stringify({phrase:st.phrase,three:st.three,motion:st.motion,layers:st.layers,lamps:st.lamps}));}catch(e){/* no storage: nothing kept */}};
-function apply(){if(PH)PH.on=st.phrase;if(T3)T3.on=st.three;if(MO)MO.on=st.motion;if(!LY)return;const e=st.eased;LY.on=st.layers&&e<3;LY.lamps=st.lamps&&e<1;LY.soft=e<1;LY.focus=e<2;LY.parallax=e<2;}
+const st=window.LOOK2={duel:pick('duel',true),phrase:pick('phrase',true),three:pick('three',true),motion:pick('motion',true),layers:pick('layers',true),lamps:pick('lamps',true),eased:0,hold:q.get('layers')!=null};
+const save=()=>{try{localStorage.setItem('sk_look2',JSON.stringify({duel:st.duel,phrase:st.phrase,three:st.three,motion:st.motion,layers:st.layers,lamps:st.lamps}));}catch(e){/* no storage: nothing kept */}};
+function apply(){if(DU)DU.want=st.duel;if(PH)PH.on=st.phrase;if(T3)T3.on=st.three;if(MO)MO.on=st.motion;if(!LY)return;const e=st.eased;LY.on=st.layers&&e<3;LY.lamps=st.lamps&&e<1;LY.soft=e<1;LY.focus=e<2;LY.parallax=e<2;}
 apply();
 
 // ---------- the rows, under the Phaser view's own ----------
@@ -23,19 +23,19 @@ let rows=null,note=null;
 const viewOn=()=>typeof PHOST!=='undefined'&&PHOST&&PHOST.mode>0&&!PHOST.err;
 function fill(){if(!rows)return;
   rows.querySelectorAll('input[data-lk]').forEach(c=>{const k=c.dataset.lk;
-    c.checked=k==='phrase'?st.phrase:k==='three'?st.three&&!T3.err:k==='motion'?st.motion:k==='layers'?st.layers&&st.eased<3&&viewOn():st.lamps&&st.layers&&st.eased<1&&viewOn();
-    c.disabled=k==='phrase'?false:k==='three'?!!T3.err:k!=='motion'&&(!viewOn()||k==='lamps'&&!(st.layers&&st.eased<3));});
+    c.checked=k==='duel'?st.duel:k==='phrase'?st.phrase:k==='three'?st.three&&!T3.err:k==='motion'?st.motion:k==='layers'?st.layers&&st.eased<3&&viewOn():st.lamps&&st.layers&&st.eased<1&&viewOn();
+    c.disabled=k==='phrase'||k==='duel'?false:k==='three'?!!T3.err:k!=='motion'&&(!viewOn()||k==='lamps'&&!(st.layers&&st.eased<3));});
   note.hidden=!(LY&&st.eased>0&&st.layers);note.textContent=st.eased>=3?'Depth was switched off here: this device could not keep up. Tick it to try again.':'Depth was eased here to keep the frames up. Tick Lamplight or Depth to try again.';}
 function panel(){if(rows||typeof FLOW==='undefined'||!FLOW||!FLOW.panel)return;
   const a=FLOW.panel.querySelector('input[data-ph]'),host=a&&a.closest('.fw-parts');if(!host)return;
-  const parts=[];if(PH)parts.push(['phrase','Fight phrases','Each of Ilyas’s blows plays as a short sequence. Off, a single blow']);if(T3)parts.push(['three','3D figures','The people of the prologue as 3D models. Off, the painted figures']);if(MO)parts.push(['motion','Drawn movement','Walking, turning and standing drawn from the pose itself']);
+  const parts=[];if(DU)parts.push(['duel','New fight rules','A trial, in the dining room only. Off, the game as it was. From the next fight on']);if(PH)parts.push(['phrase','Fight phrases','Each of Ilyas’s blows plays as a short sequence. Off, a single blow']);if(T3)parts.push(['three','3D figures','The people of the prologue as 3D models. Off, the painted figures']);if(MO)parts.push(['motion','Drawn movement','Walking, turning and standing drawn from the pose itself']);
   if(LY){parts.push(['layers','Depth','Focus, dust and far scenery that slides. Over Phaser view']);parts.push(['lamps','Lamplight','The lamps light the figures and the ground. Over Depth']);}
   rows=document.createElement('div');rows.className='fw-parts';
   rows.innerHTML=parts.map(([k,n,d])=>'<label class="fw-part"><input type="checkbox" data-lk="'+k+'"><span><b>'+n+'</b><small>'+d+'</small></span></label>').join('');
   note=document.createElement('p');note.className='fw-t';note.style.margin='6px 0 0';note.hidden=true;
-  host.parentNode.insertBefore(rows,host.nextSibling);rows.parentNode.insertBefore(note,rows.nextSibling);
+  host.parentNode.insertBefore(rows,host.nextSibling);if(DU&&DU.panel){const q=document.createElement('div');DU.panel(q);rows.insertBefore(q.firstChild,rows.children[1]||null);}rows.parentNode.insertBefore(note,rows.nextSibling);
   rows.addEventListener('change',e=>{const c=e.target,k=c&&c.dataset&&c.dataset.lk;if(!k)return;e.stopPropagation();st[k]=!!c.checked;
-    if(k!=='motion'&&k!=='three'&&k!=='phrase'&&c.checked){st.eased=0;st.hold=true;if(k==='lamps')st.layers=true;}apply();save();fill();});
+    if(k!=='motion'&&k!=='three'&&k!=='phrase'&&k!=='duel'&&c.checked){st.eased=0;st.hold=true;if(k==='lamps')st.layers=true;}apply();save();fill();});
   fill();}
 
 // ---------- a device that cannot keep up ----------

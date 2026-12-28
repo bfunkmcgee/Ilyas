@@ -48,6 +48,10 @@ function readyFor(c,U,low){const dx=c.dx,fa=c.fa;if(c.bow&&!low)c.him(U,{x:dx+fa
 function hopIn(c,dx,z,two){const{A,fa}=c;c.me(.12,{x:dx-fa*116,z,c:.54,l:.34,f:.36,b:-.4,th:.3},{h:[.1,-.5],w:-1.9,o:two,t:.05},eOut);readyFor(c,.2,false);c.at(.13,()=>{S.hooks.sound('vault',1);A.flair={until:S.t+.36,ghost:true,next:0,from:S.t};dust(A.p[FTB].x,A.gr(A.p[FTB].x),1.1,A.dep);});c.me(.28,{x:dx-fa*84,z,c:.8,up:44,l:-.14,th:.95},{h:[-.08,-1],w:-2.55,o:two,t:.2},eOut);}
 // once round on his heel with the blade behind him
 function turnIn(c,dx,z,h){const{A,fa}=c;c.me(.09,{x:dx-fa*96,z,c:.76,l:.02,f:.36,b:-.38,th:.3},{h:[.3,-.1],w:-.5,o:[.3,-.05],t:0},eOut);c.at(.04,()=>{A.spin={t0:S.t,t1:S.t+.22*c.pace};A.flair={until:S.t+.3,ghost:true,next:0,from:S.t};S.hooks.sound('swoosh',1.5,{A});});c.me(.21,{x:dx-fa*86,z,c:.72,l:.1,f:.4,b:-.42,th:.3},{h:[-.42,h],w:2.95,o:[.45,-.1],t:0},null);c.him(.22,{x:dx,c:.8,l:-.04},{h:[.35,.1],w:.2,o:[.35,-.2],t:-.1},eOut);}
+// on past where he meant to stop, bent over it, a hand out for the floor, and back up two steps late
+function carried(c,X){const{A,fa,z}=c,x=c.ax,on=x+fa*(c.dead?14:6);c.me(.14,{x:on,z,c:.62,l:.56,f:.62,b:-.46,th:.3},{h:[.5,.62],w:1.5,o:[-.55,-.35],t:.35},eOut);c.at(.12,()=>dust(A.p[FTF].x,A.gr(A.p[FTF].x),1,A.dep));
+  c.me(.34,{x:on+fa*4,z,c:.5,l:.74,f:.7,b:-.4,th:.3},{h:[.35,.7],w:1.9,o:()=>({x:A.p[CHE].x+fa*30,y:A.gr(A.p[CHE].x)-6}),t:.2},eOut);c.at(.34,()=>{dust(A.p[HAB].x,A.gr(A.p[HAB].x),.8,A.dep);S.hooks.sound('thud',150);});
+  c.me(.6,{x:lerp(on,X,.4),z,c:.6,l:.3,f:.3,b:-.62,th:.4},{h:[.2,.5],w:1.6,o:[-.5,-.4],t:-.2},eOut);c.me(.82,{x:lerp(on,X,.8),z,c:.74,l:-.16,f:.5,b:-.34,th:.4},{h:[.3,.1],w:.2,o:[.55,-.5],t:-.2},eOut);c.me(1.04,{x:X,z,c:.82,l:.04,f:.36,b:-.38},{h:[.34,-.1],w:-.6,o:[.3,.05],t:0},sstep);c.go(1.06);}
 // killed where he lies
 function floored(D,fa){FEEL.kit.lay(D);const q=chest(D)();if(gore()){bleed(q,-fa,14,D.dep,.8);bleed(q,fa,10,D.dep,.8);}for(const i of[HEAD,HAF,HAB,KNF,KNB])D.p[i].py+=170*DT;D.action=null;D.motor=0;after(.24,()=>spray(D,chest(D)(),fa,8,.6));}
 // a beat that opens a man has no place in a blow that comes to nothing; a man with something in his hand to be met; the thud of a hand or a boot
@@ -235,7 +239,7 @@ const B={
       c.me(.12,{x:dx-fa*90,z,c:.88,l:-.08,f:.36,b:-.34},{h:[-.06,-.86],w:-2.3,o:[.36,-.1],t:-.05},eOut);c.him(.16,{x:dx+fa*8,c:.76,l:-.42,f:.46,b:-.26},{h:[.2,-.2],w:-1.2,o:[.35,-.5],t:-.3},eOut);c.stay(.27);c.at(.14,()=>{A.flair={until:S.t+.2,ghost:true,next:0,from:S.t};});
       c.me(.27,{x:dx-fa*50,z,c:.8,l:.3,f:.5,b:-.5},{h:[-.35,-.4],w:-2.6,o:at,t:0},eIn);c.at(.275,()=>{hurtAt(at(),D,300);});c.him(.4,{x:dx+fa*26,c:.72,l:-.5,f:.46,b:-.12,th:.3},{h:[.35,-.6],w:-1.6,o:[.5,-.7],t:-.3},eOut);c.me(.4,{x:dx-fa*44,z,c:.78,l:.16,f:.46,b:-.44},{h:[-.35,-.3],w:-2.8,o:[.6,-.2],t:0},eOut);c.him(.5,{x:dx+fa*30,c:.74,l:-.16,f:.46,b:-.34},{h:[.4,-.2],w:-.8,o:[.5,-.4],t:-.1},eOut);c.go(.46);}}},
   // --- turn: what the moment gives him ---
-  table:{slot:'turn',n:'Over the table',for:{overhead:1,slash:-1.2,thrust:-1.5,sweep:-1.5},can:c=>{const o=c.m.slab,x=o&&o.e+c.fa*(o.w+80);return!!o&&c.D.beast!=='lizard'&&x>40&&x<W-40&&(!c.wound||c.kd||floorPast(c,o)>=165);},want:m=>[3.2-m.hurt*2.5-(m.E?.6:0),'a table at the man’s back'],do(c){const{A,D,fa,z}=c,o=c.m.slab,xe=o.e-fa*10,far=o.e+fa*(o.w+84),h=o.h(),dx=c.dx,cy=clamp((h+D.body.torsoW*.5+3)/D.leg,.5,1.1),X=()=>{const q=belly(D)();return{x:q.x-fa*6,y:q.y};};
+  table:{slot:'turn',n:'Over the table',for:{overhead:1,slash:-1.2,thrust:-1.5,sweep:-3},can:c=>{const o=c.m.slab,x=o&&o.e+c.fa*(o.w+80);return!!o&&c.D.beast!=='lizard'&&x>40&&x<W-40&&(!c.wound||c.kd||floorPast(c,o)>=165);},want:m=>[3.2-m.hurt*2.5-(m.E?.6:0),'a table at the man’s back'],do(c){const{A,D,fa,z}=c,o=c.m.slab,xe=o.e-fa*10,far=o.e+fa*(o.w+84),h=o.h(),dx=c.dx,cy=clamp((h+D.body.torsoW*.5+3)/D.leg,.5,1.1),X=()=>{const q=belly(D)();return{x:q.x-fa*6,y:q.y};};
     // the boot
     c.me(.1,{x:dx-fa*62,z,c:.86,l:.02,b:-.2,th:.95,kick:[.35,-.1]},{h:[-.2,.3],w:1.9,o:[.4,-.1],t:0},eOut);c.me(.19,{x:dx-fa*56,z,c:.92,l:-.22,b:-.18,th:.95,kick:X},{h:[-.35,.2],w:2.3,o:[-.3,-.3],t:.1},eIn);
     c.at(.19,()=>{const q=belly(D)();dust(q.x,q.y,1,D.dep);flash(q,20,'#fff1c9',D.dep);S.hooks.sound('thud',480);S.shake=Math.max(S.shake,7);S.freeze=Math.max(S.freeze,.05);});
@@ -641,6 +645,9 @@ const B={
   press:{slot:'part',n:'Stays on him',can:c=>!c.down&&!c.far2,want:m=>[.5+.35*Math.min(3,m.flow)-m.hurt*2,'he is on a run'],do(c){const X=stand(c,86);c.me(.26,{x:X,c:.72,l:.2,f:.44,b:-.42},{h:[-.1,-.5],w:-2.2,o:[.52,0],t:-.05},eOut);c.go(.34);}},
   over:{slot:'part',n:'Stands over him',can:c=>c.down||c.kd,want:m=>[3-m.hurt*1.2,'he is down, not dead'],do(c){const X=stand(c,c.down?52:70);c.me(.24,{x:X,c:.9,l:.12,f:.34,b:-.34},{h:[.42,.12],w:.7,o:[-.1,.35],t:.3},sstep);c.me(.62,{x:X,c:.92,l:.1,f:.34,b:-.34},{h:[.44,.1],w:.72,o:[-.1,.35],t:.32});c.go(.62);}},
   wary:{slot:'part',n:'Gives ground, a hand to his side',want:m=>[m.hurt*2.6-.4,'it cost him'],do(c){const X=stand(c,112);c.me(.3,{x:X,c:.78,l:.18,f:.34,b:-.4},{h:[.3,.4],w:.6,o:[.13,.48],t:.2},sstep);c.me(.66,{x:X,c:.76,l:.24,f:.34,b:-.4},{h:[.32,.3],w:.35,o:[.13,.48],t:.28});c.go(.66);}},
+  // (a man who has not learned to stop his own blow: the new fight rules' lower ranks)
+  carried:{slot:'part',n:'It takes him with it',can:c=>c.rk<=2&&!c.far2,want:(m,c)=>[c.rk<=1?6:1.6,'all of him went into it, and he cannot stop'],do(c){carried(c,stand(c,96));}},
+  carried2:{slot:'after',n:'It takes him with it',can:c=>c.rk<=2,want:(m,c)=>[c.rk<=1?6:1.8,'all of him went into it, and he cannot stop'],do(c){carried(c,c.ax-c.fa*8);}},
   // --- after ---
   still:{slot:'after',n:'Stands, and flicks it clean',want:m=>[1.4+(m.alone?.6:0)-m.hurt*2-(m.flow>1?1:0),'nobody left to hurry for'],do(c){const{A}=c,x=c.ax;
     c.me(.36,{x,c:.94,l:0,f:.3,b:-.28,th:.3},{h:[.3,-.3],w:-1.2,o:[-.1,.4],t:.05},sstep);c.me(.48,{x,c:.94,l:.02,f:.3,b:-.28},{h:[.55,.5],w:.9,o:[-.15,.5],t:.1},eIn);c.at(.46,()=>{S.hooks.sound('swoosh',.8,{A});const q=A.p[TIP];if(gore())bleed({x:q.x,y:q.y},A.facing,5,A.dep,.5);});c.me(.95,{x,c:.95,l:.01,f:.28,b:-.26},{h:[.34,.62],w:1.05,o:[-.1,.6],t:.12});c.go(.95);}},
@@ -651,6 +658,9 @@ const B={
     c.me(.8,{x,c:.42,l:.46,f:.34,b:-.52,th:.2},{h:[.5,.2],w:1.5,o:()=>({x:A.p[HAF].x-A.facing*2,y:A.p[HAF].y-3}),t:.5});c.me(1.15,{x,c:.44,l:.36,f:.34,b:-.52,th:.2},{h:[.5,.18],w:1.5,o:()=>({x:A.p[HAF].x-A.facing*2,y:A.p[HAF].y-3}),t:.05});c.go(1.15);}},
 };
 for(const k in B)B[k].k=k;CH.B=B;
+// (what whip.js writes its beats with. wh: 'in', a way in for the whip; 'far', a beat played from out at the end of it, for as long as he stays there)
+CH.kit={act,reel,opens,is,hands,aside,clash,blade,beyond,stand,hurtAt,bowl,armed,turnIn,hopIn};
+const fitsWhip=(c,Q)=>Q.wh==='in'?!!c.whip:Q.wh==='far'?!!c.loose:Q.slot==='in'?!c.whip:!(c.loose&&['mid','turn','end','cut','ans'].includes(Q.slot));
 
 // ---------- choosing ----------
 // ---------- what has been played in this fight, and who has seen it ----------
@@ -667,20 +677,23 @@ function stale(k){const q=MEM.beat[k];if(!q)return 0;const ago=MEM.n-q.at;return
 function remember(c){const key=c.beats.join('>');MEM.n++;MEM.phr[key]=MEM.n;for(const k of new Set(c.beats)){const q=MEM.beat[k]||(MEM.beat[k]={n:0,at:0});q.n++;q.at=MEM.n;}
   for(const f of S.F){if(!f||f===c.A||f.team===c.A.team||f.dead||f.gone||f.npc)continue;const L=f._seen||(f._seen={});for(const k of c.beats)if(B[k].slot==='mid')L[k]=(L[k]||0)+(f===c.D?1:.5);}}
 // The one that suits the moment best, less what is worn out: but only out of those that do suit it (within REACH of the best of them)
+const G_DUEL=()=>window.DUEL&&DUEL.live&&DUEL.live()?DUEL:null;
 const REACH=1.7;
-function pickBeat(c,slot,rnd,min){const L=[];let top=-1e9;for(const k in B){const Q=B[k];if(Q.slot!==slot||c.beats.includes(k)||(Q.can&&!Q.can(c)))continue;const[w0,y]=Q.want(c.m,c);let w=w0+((Q.for||{})[c.cmd]||0);if(CH.memory&&slot==='mid'&&k!=='bluff')w-=.5*Math.min(2,((c.D._seen||{})[k]||0));if(min!=null&&w<min)continue;if(w>top)top=w;L.push({b:Q,why:y,w});}
+function pickBeat(c,slot,rnd,min){const du=G_DUEL(),L=[];let top=-1e9;for(const k in B){const Q=B[k];if(Q.slot!==slot||c.beats.includes(k)||!fitsWhip(c,Q)||(du&&!du.knows(c.A,k))||(Q.can&&!Q.can(c)))continue;const[w0,y]=Q.want(c.m,c);let w=w0+((Q.for||{})[c.cmd]||0);if(CH.memory&&slot==='mid'&&k!=='bluff')w-=.5*Math.min(2,((c.D._seen||{})[k]||0));if(min!=null&&w<min)continue;if(w>top)top=w;L.push({b:Q,why:y,w});}
   let q=null;for(const o of L){if(o.w<top-REACH)continue;o.s=o.w-(CH.memory?stale(o.b.k)+((c.avoid&&c.avoid[o.b.k])||0):.35*CH.used.slice(-6).filter(u=>u===o.b.k).length)+rnd()*.35+(CH.memory&&(slot==='mid'||slot==='end'||slot==='cut')?.75*taste(o.b.k):0);if(!q||o.s>q.s)q=o;}
   return q;}
 // a phrase he has not played in this fight, if there is one to be had; failing that, the one longest ago
 function composeNew(A,D,res,cmd,wound,miss){if(!MEM.taste)MEM.taste=(res.seed>>>0)||1;let best=null,old=1e9;const avoid={};for(let i=0;i<(CH.memory?6:1);i++){const c=compose(A,D,res,cmd,wound,miss,i,avoid);if(!c||(wound||miss)&&!c.live)return best||c;const at=MEM.phr[c.beats.join('>')]||0;if(!at){best=c;break;}if(at<old){old=at;best=c;}for(const k of c.beats)if(B[k].slot==='mid'||B[k].slot==='in'||B[k].slot==='part'||B[k].slot==='after'||B[k].slot==='end'||B[k].slot==='cut')avoid[k]=(avoid[k]||0)+.7;}
   if(best)remember(best);return best;}
-function compose(A,D,res,cmd,wound,miss,tryN,avoid){const m=read(A,D,res),c=sheet(A,D,m,cmd||'slash'),rnd=mulberry32((res.seed^0x51ed270b^((tryN||0)*7919))>>>0);c.avoid=avoid||null;c.beats=[];c.log=[];c.wound=!!wound;c.kd=!!(wound&&res.kd);c.miss=!!miss;c.out=res.out;c.ans=D.react||null;c.gb=!!res.guardBreak&&res.out==='block';c.slip=null;c.elf=miss&&res.out==='dodge'&&elfRate(D)>1&&!D.mount?evadeStyle({A,D,res,plan:{Timp:1,strikeX:D.station-m.fa*66}}):null;c.K=clamp(res.knock||0,0,70);c.live=null;{const T=res.tech||{};c.tech=T.key||'std';c.fl=T.flair||null;c.zone=wound&&typeof hitZone==='function'?hitZone(res):null;}
+function compose(A,D,res,cmd,wound,miss,tryN,avoid){const m=read(A,D,res),c=sheet(A,D,m,cmd||'slash'),rnd=mulberry32((res.seed^0x51ed270b^((tryN||0)*7919))>>>0);c.avoid=avoid||null;c.beats=[];c.log=[];c.wound=!!wound;c.kd=!!(wound&&res.kd);c.miss=!!miss;c.out=res.out;c.ans=D.react||null;c.gb=!!res.guardBreak&&res.out==='block';c.slip=null;c.elf=miss&&res.out==='dodge'&&elfRate(D)>1&&!D.mount?evadeStyle({A,D,res,plan:{Timp:1,strikeX:D.station-m.fa*66}}):null;c.K=clamp(res.knock||0,0,70);c.live=null;{const T=res.tech||{};c.tech=T.key||'std';c.fl=T.flair||null;c.whip=!!T.wh;c.loose=false;{const du=G_DUEL();c.rk=du?A.skill:5;if(du){c.pace*=du.pace(A);if(!du.knows(A,'wcrack'))c.whip=false;}}c.zone=wound&&typeof hitZone==='function'?hitZone(res):null;}
   // (a mid beat of a blow that comes to nothing opens nothing: he trades, or takes what is coming down on him first)
   const put=(slot,min)=>{const q=pickBeat(c,slot,rnd,min);if(!q)return null;c.beats.push(q.b.k);c.log.push([q.b.n,q.why,+c.t.toFixed(2)]);q.b.do(c);return q.b;};
   put('in');
   if(miss){if((c.cmd==='slash'&&m.alone&&!m.flow)||c.beats.includes('wait'))put('mid',.35);const q=put('ans');if(!q||c.Tk==null||!c.live)return null;c.end=q;const T=c.t;put('rec');c.Tfree=c.held?c.t:c.early?c.Tk+(c.early-.2)*c.pace:T;return c;}
+  // (the new fight rules, spike/duel/duel.js: his rank and his run make a sequence longer or shorter)
+  const more=G_DUEL()?G_DUEL().more(A):0;
   // how long he lasts: a man as good as he is gets two, a hurt Ilyas one. Only a Slash trades: the other three make one opening and use it
-  const n=c.cmd==='slash'?Math.max(1,Math.round(1+m.match*(1-m.hurt))):1;for(let i=0;i<(wound&&!m.alone?1:n);i++)if(!put('mid',.35))break;
+  const n=c.cmd==='slash'?Math.max(1,Math.round(1+m.match*(1-m.hurt))):1;for(let i=0;i<Math.max(0,(wound&&!m.alone?1:n)+more);i++)if(!put('mid',i<n?.35:-.6))break;
   // (both feet from under him is what a Sweep does with a bare floor: but not every time)
   if(CH.memory&&c.cmd==='sweep')c.nofeet=stale('feet')>.3||rnd()<.45;
   if(!m.brk||!wound)put('turn',.8);
@@ -688,6 +701,8 @@ function compose(A,D,res,cmd,wound,miss,tryN,avoid){const m=read(A,D,res),c=shee
   if(wound){let q=null;if(c.Tk==null)q=put('cut');else q=B[c.beats[c.beats.length-1]];c.end=q;put('part');c.Tfree=c.t;return c.Tk==null||!q?null:c;}
   const end=put('end');c.end=end;c.Tfree=c.t;c.fin=c.t;put('after');return c;}
 CH.compose=compose;CH.read=read;
+// (the whip's blow is a lash to the game, which has its own way of killing with it: what a sequence asks is only whether he may)
+const dry=res=>res.tech&&res.tech.wh?{...res,tech:{...res.tech,lash:false}}:res,chained=T=>!!(T&&T.lash&&!T.wh);
 // While a phrase is on, the room answers to him and not the other way about: what he brings down does not land on him (a lamp he
 // clipped in the leap came down on his head and put him through the table).
 const inPhrase=f=>{const ex=S.game&&S.game.ex;return!!ex&&ex.A===f&&!!ex.plan&&ex.plan.feel==='phrase';};
@@ -699,7 +714,7 @@ V11.step.push(()=>{for(const f of S.F){if(!f._ontop||f.dead||!f.vaulting||!f.dbg
 V11.step.push(()=>{const ex=S.game&&S.game.ex;if(ex&&ex.A&&inPhrase(ex.A)&&!ex.A.dead)ex.A.motor=1;});
 
 {const pa=planAttack;planAttack=function(A,D,kind,res,opts){
-  if(!CH.on||S.warming||(opts&&opts.res2)||!FEEL.kit.resolveBlow(A,D,res)||D.downed||(res.tech&&res.tech.lash))return pa.apply(this,arguments);
+  if(!CH.on||S.warming||(opts&&opts.res2)||!FEEL.kit.resolveBlow(A,D,dry(res))||D.downed||chained(res.tech))return pa.apply(this,arguments);
   const fa=Math.sign(D.station-A.station)||A.facing,r=elfRate(A);A.facing=fa;D.facing=-fa;
   const c=composeNew(A,D,res,kind),endX=c.over?c.ax:clampSt(A,c.ax,D.lane);for(const k of c.beats){CH.used.push(k);}if(CH.used.length>18)CH.used.splice(0,CH.used.length-18);
   const Tend=c.t+.34;c.a.push([Tend,'guard','guard',sstep]);
@@ -718,9 +733,9 @@ V11.step.push(()=>{const ex=S.game&&S.game.ex;if(ex&&ex.A&&inPhrase(ex.A)&&!ex.A
 // The dice, the damage, the wound, the balance, a knockdown: all the game's, at the moment the cut lands. What the phrase decides is how it
 // comes about, and where the two of them stand when it is over. An aimed drive, a wall, a pane or a broken table stays the game's own blow.
 const slamOf=res=>!!res.table;
-function canMiss(A,D,res){return CH.misses&&(res.out==='block'||res.out==='dodge'||res.out==='fumble')&&!res.weaponHit&&!D.downed&&!A.oneArm&&!D.npc&&!(res.tech&&(res.tech.lash||res.tech.onHit||res.tech.beard||res.tech.pinWall||res.tech.beat))&&['parry','counter','slip','back','turn',null,undefined].includes(D.react)&&FEEL.kit.resolveBlow(A,D,{...res,out:'hit',dmg:1e9,tech:{...res.tech,fin:{type:'none'}}});}
+function canMiss(A,D,res){return CH.misses&&(res.out==='block'||res.out==='dodge'||res.out==='fumble')&&!res.weaponHit&&!D.downed&&!A.oneArm&&!D.npc&&!(res.tech&&(chained(res.tech)||res.tech.onHit||res.tech.beard||res.tech.pinWall||res.tech.beat))&&['parry','counter','slip','back','turn',null,undefined].includes(D.react)&&FEEL.kit.resolveBlow(A,D,{...res,out:'hit',dmg:1e9,tech:{...res.tech,lash:false,fin:{type:'none'}}});}
 CH.misses=true;CH.canMiss=canMiss;
-function canWound(A,D,res){return CH.wounds&&(res.out==='hit'||res.out==='crit')&&D.hp-res.dmg>0&&!res.drive&&!res.wallRes&&!res.divRes&&(res.table!=='break'||tableIntact())&&!res.weaponHit&&!D.downed&&!(res.tech&&(res.tech.lash||res.tech.onHit||res.tech.murder||res.tech.beard||res.tech.pinWall))&&FEEL.kit.resolveBlow(A,D,{...res,dmg:1e9,tech:{...res.tech,fin:res.tech.fin||{type:'none'}}});}
+function canWound(A,D,res){return CH.wounds&&(res.out==='hit'||res.out==='crit')&&D.hp-res.dmg>0&&!res.drive&&!res.wallRes&&!res.divRes&&(res.table!=='break'||tableIntact())&&!res.weaponHit&&!D.downed&&!(res.tech&&(chained(res.tech)||res.tech.onHit||res.tech.murder||res.tech.beard||res.tech.pinWall))&&FEEL.kit.resolveBlow(A,D,{...res,dmg:1e9,tech:{...res.tech,lash:false,fin:res.tech.fin||{type:'none'}}});}
 CH.wounds=true;CH.canWound=canWound;
 {const pa=planAttack;planAttack=function(A,D,kind,res,opts){
   const miss=CH.on&&!S.warming&&!(opts&&opts.res2)&&canMiss(A,D,res);
