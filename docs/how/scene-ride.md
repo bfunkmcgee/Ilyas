@@ -11,7 +11,7 @@
 - **The beats.** `leadRuns` (the Avenue's outro): a cut to him, close; he strikes a flare, holds it, winds up and throws it (`FLARE`,
   the curves of his arm), says his line, and goes, Ilyas after him into the whip. `dive` (the Tower Road's intro, `S.hwy.phase`
   'dive'): under the viaduct, both coming at the camera, the leader past it, a newspaper's lorry (The Nightglass, the lore's paper)
-  across the road, and Ilyas laying his bike down to go under it in slow time, and up into the camera, whose flash is the cut. The ramp
+  across the road, and Ilyas laying his bike down to go under it in slow time, and up into the camera, whose flash is the cut (drawn since V137 only: `V11UI.screen` had hold of `drawStoryScreen` from before sk_rideui.js wrapped it). The ramp
   (scene-highway.md) under the hanging flare: `leadRamp` (the leader ahead, his sword along the barrier: `dragArm`), `strayLeap` (an
   extra who misjudges it, over Ilyas and into the parapet; he is not in the fight), a burning wheel off the wreck (`S.loose`).
   `leadCalls`, after the merge: he beats on the truck for the drums, turns in his saddle and points Ilyas out.
@@ -38,4 +38,4 @@
   about Ilyas are not drawn (they go by where he would sit upright).
 - Its sounds: the lorry's horn and the frame on the road are made in sk_rideui.js; the rest are recordings the road already had
   (the flare is `sizzle`). The leader's two lines are not voiced.
-- Checks: threepage, "the ride between" (the leader, the clearance, the lean, seven skips, the helicopter's end).
+- Checks: ridepage, "the ride between" (the leader, the clearance, the lean, seven skips, the helicopter's end).

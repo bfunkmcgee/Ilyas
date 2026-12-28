@@ -75,7 +75,7 @@ const SHOTS = {
   smoke(t, d, R) { const X = R.X || R.him, u = ease(t / d); return { p: [lerp(618, 560, u), 12, lerp(4, 22, u)], t: [X.chest.x - 2, X.chest.y + 6, X.chest.z], fov: 54, who: [X.F], zR: 800, roll: -.03, amb: [.14, .15, .16] }; },
   // and what comes out of the dark over it
   pack(t, d, R) { const h = R.him, u = t / d; return { p: [h.pel.x - 128 + 8 * u, 96, h.pel.z + 92], t: [596, 82, -104], fov: 66, amb: [.14, .15, .16], who: [R.K, ...R.foes], focus: [560, 60, -100], zR: 700 }; },
-  say1(t, d, R) { const X = R.X || R.him; return { p: [X.head.x - 88 + 9 * t, 54 + 5 * t, X.head.z + 126 - 13 * t], t: [X.head.x + 14, X.head.y - 24, X.head.z], fov: 56, amb: [.14, .15, .16], who: [X.F, ...R.foes.filter(f => f.beast === 'goblin')], roll: -.04 }; },
+  say1(t, d, R) { const X = R.X || R.him; return { p: [X.head.x - 88 + 9 * t, 54 + 5 * t, X.head.z + 126 - 13 * t], t: [X.head.x + 14, X.head.y - 24, X.head.z], fov: 56, amb: [.14, .15, .16], who: [X.F, ...R.foes.filter(f => f.beast === 'goblin' && f.p[0].x > X.F.p[0].x)], roll: -.04 }; },   // (not the one at the lens's elbow: its ear stood across his chest through the whole line)
   say2(t, d, R) { const h = R.him; return { p: [h.head.x + 66 - 4 * t, h.head.y - 12, h.head.z + 30], t: [h.head.x, h.head.y - 5, h.head.z], soft: .5, fov: 42, who: [R.K], roll: .03 }; },
   say3(t, d, R) { const X = R.X || R.him; return { p: [X.head.x - 66 + 10 * t, X.head.y - 32, X.head.z + 68 - 6 * t], t: [X.head.x + 9, X.head.y - 7, X.head.z], soft: .5, fov: 50, amb: [.14, .15, .16], who: [X.F], roll: .05 }; },
   // into the cage, and the gate across him
@@ -96,8 +96,8 @@ const SHOTS = {
   cart(t, d, R) { const u = t / d; return { p: [LINE_REAR + 62 - 26 * u, 40 - 8 * u, -54], t: [-420, -10, -96], fov: 52, who: R.crew, focus: [S.trolley ? Math.max(S.trolley.x, -500) : -300, 10, -93], zR: 1200, shake: 1.2 }; },
   // beside them as they pump, their wheels spitting
   pump(t, d, R) { const x = S.trolley ? S.trolley.x : -140; return { p: [x + 92 + 14 * t, -26, 26], t: [x - 8, 22, -84], fov: 66, who: [R.K, ...R.foes, ...R.crew], focus: [x, 10, -80], zR: 700, shake: 1.6, roll: -.05, wheels: 1 }; },
-  // the scruff of its neck
-  scruff(t, d, R) { const h = R.him; return { p: [LINE_REAR - 28, 48, -40], t: [h.chest.x - 26, h.chest.y - 8, h.chest.z], fov: 62, who: [R.K, ...R.foes], focus: [h.chest.x - 20, 70, -93], zR: 500, shake: .9 }; },
+  // the scruff of its neck (from his blade's side of the car: what he has in the other hand is beside his face, not over it, and the arm it hangs from is seen)
+  scruff(t, d, R) { const h = R.him, u = ease(t / d); return { p: [LINE_REAR - 24, 46, -150], t: [h.chest.x - 22, h.chest.y - 8 + 8 * u, h.chest.z + 7], fov: 64, who: [R.K, ...R.foes], focus: [h.chest.x - 20, 70, -93], zR: 500, shake: .9 }; },
   // over the tail and at us
   hurl(t, d, R) { const x = S.trolley ? S.trolley.x : -140; return { p: [x - 54, 60, -58], t: [lerp(LINE_REAR + 30, x + 20, .3 * ease(t / d)), 62, -94], fov: 72, who: [R.K, ...R.foes, ...R.crew], focus: [x + 30, 40, -93], zR: 700, shake: 1.2 }; },
   // end over end, over the lens

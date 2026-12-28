@@ -20,7 +20,7 @@ seconds.
 - **Without the 3D** the same beats are played from the side (`roofCut`, sk_fallcut.js): in on the man in white in his door, the round, the burn, the steps back, the tip.
   The steps of the game are the same either way; only the painted tip is slowed. The lens is as near to the man in white there as the page goes, so the painted helicopter
   (envx/veh_heli.js) has light lying across its glass, and, seen that close alone, the mist its rotor drags down past the cabin.
-- **Its checks** are in `threepage` ("the shot on the roof": every picture drawn, the line on the screen and the mouth, the burn seen close to and in the fall, the roof's last
+- **Its checks** are in `filmpage` ("the shot on the roof": every picture drawn, the line on the screen and the mouth, the burn seen close to and in the fall, the roof's last
   picture beside the fall's first, the same painted). The look review shoots the painted one (`roof_t35.5`, `_t39.2`, `_t41.8`).
 
 **The fall in the round (since V130; spike/three/film.js, set.js, blows.js, pit.js).** Asked for on 25 December 2026: the fall "more impact
@@ -40,7 +40,7 @@ are what is seen without it, with the classic look, or with the 3D figures off.
   heap gives. The spike is set where his forearm is (`armZ`). The shaft is some 1,700 shacks in one draw call.
 - **The beats** (`BEAT` in `pitCut`): for each thing a picture from beside it from so far above it (`lead`), slowed for the last of the
   way (`near`), the blow held (`slow`, seconds of ours), then him going off it (`c`, `at`). **Only the clock is touched**: he strikes the
-  same things at the same steps as with no slow motion at all (threepage checks it). It makes the Pit about six seconds longer.
+  same things at the same steps as with no slow motion at all (filmpage checks it). It makes the Pit about six seconds longer.
 - **The flat picture** on the hardest blows is there while the game holds still (`S.freeze`, five or six pictures): one colour, lines
   out from the place (`strike`). He has passed it. Reduced motion has none of it, nor the sparks, the shake and the wind.
 - **His movement in slow time** is drawn between the game's last two steps (`between`): the game steps 120 times a second, so at a
@@ -88,7 +88,9 @@ fall's setup and intro (`FallCut.state.on` false runs them as they were to V115)
   waiting at the Sump's roof, a push to his face, the look up, and the dark closing on the arm (`V.last`).
 - The desert: three memories, each the whole picture, on the lines that speak of it (`FallCut.V.kind`): the inking (a Ranger's hand
   and a needle of light down his arm, the lines taking light behind it, his eye last), the wire (him small at a post, the posts to
-  the horizon), the well and the people with their jars. In through his eye (`V.eye`, `V.white`), out torn upward in strands
+  the horizon), the well and the people with their jars. (The needle is dark and drawn over its own light, its point on
+  the skin; the hand draws back out of the picture when the lines are lit; his eye takes a glint, `EYE_AT`. V137: a pale needle was lost against the noon, and
+  the hand looked to be at his brow.) In through his eye (`V.eye`, `V.white`), out torn upward in strands
   (`V.strip`). On "I can wait" a dune under him in the world's own terms (`dune`), which the vow's first "For" tears away. Each
   is a plate painted once at the screen's size (`plates`: no more than 1.7 million pixels, painted a piece at a time from the stage's
   start by `warmTick`, let go when the Pit has him), him in them drawn by his own painter as he was (`rangerOf`, `bakeFigure`).

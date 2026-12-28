@@ -124,6 +124,8 @@ function why(){
   const k=envKey();if(!k)return'no scene here';
   const o=finishOf();if(o==='post')return'this place finishes its own picture';
   if(S.story&&FIRE[S.story.key]||fireArea()>LY.fireMax)return'this scene is lit by its fire';
+  // (the whip between two places smears the game's own canvas, drawWhip in sk_storyui.js: here that holds only what is over the figures)
+  if(S.whip)return'the picture is being smeared';
   return'';}
 // THE PLATE IS NOT WIPED WHERE NOTHING LIES UNDER IT (since V119). The game never clears its canvas: each frame is painted over the
 // last. A place's picture is not solid everywhere (under the office's cornice a strip holds only the cove's added light, a third

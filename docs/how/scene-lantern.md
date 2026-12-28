@@ -47,7 +47,8 @@
   its prep table (`table:true`: the old lab's butcher block, drawn by the kitchen painter): before Orrin goes down (hurt, or by the
   fourth turn) Ilyas is bent over the block's end with his sword arm pulled out across it, Orrin's sword hand on the wrist and his
   other hand pulling the cleaver out of the block, a line, and the chop the arm comes out from under (the front arm, the one the fall
-  takes); `S.cleaver` is where the cleaver is (in the block where it bit, `deep`; or in his hand, drawn by `cleaverDraw` in front of
+  takes); (since V137 the scene is cut to, the two of them at the block's ends
+  already, and the block is held where it stands while they are at it, `S.blockAt`); `S.cleaver` is where the cleaver is (in the block where it bit, `deep`; or in his hand, drawn by `cleaverDraw` in front of
   him and the block). The dining room has its tank in the back wall between the kitchen door and the bar (envx/env_dining.js: `TANK`,
   `tankPaint`, `liveTank`: deep green water lit from the lid, carp and koi, weed, a drowned temple; the bar moved along past it). It
   plays in every dining room fight (since V109, asked for: before, it waited for a foe to stand in front of the tank when a turn came,
@@ -119,7 +120,8 @@
   its smoke, soot and embers coming back down. The fireball down the shaft: a rolling mass of puffs born white-hot at its front that
   roll back up through it as they cool to red and then soot (oldest first, the hottest last: a soft layer at a third of the screen's
   resolution), its middle leading, its dark fire warm right down into its front and fading out there (two straight edges at the first
-  try), burning scraps and embers ahead of it, the fire spilling over the roof as it arrives; the pan strikes sparks as it lands; the
+  try), burning scraps and embers ahead of it, the fire spilling over the roof as it arrives and (V137) pouring on down either side of the car, whose face
+  stands in front of it (`clip`, `past`: cut off at the roof right across the shaft it ended in a ruled line); the pan strikes sparks as it lands; the
   brakes' shoes glow and stream sparks. The Lantern (env_street.js `liveInferno`): the windows flicker and dust sifts off the cornices
   in the knock; a shock ring over the flags and (not with reduced motion) one through the air; jets of flame out of every window upstairs
   in the first moment, then flames licking out of their tops; the burning windows standing in the wet as trembling streaks down the

@@ -12,16 +12,24 @@
 //      office's glass where a second city window was.
 //   2d. The window cleaners' platform and the shot on the roof (V134), the same way; and where a film hands over to a fight or to another film, the last
 //      picture of the one beside the first of the other.
+//   2e. What the cinematic review found in the prologue's side-on scenes (V137): the black under a title card and the light the ramp is cut on; a cut
+//      between stages has its camera or its shot from its first picture; the block stays between them; the kick puts both of them out past the sill,
+//      whole; the goblin hangs from his hand.
 //   3. The row in the Options panel: off, everyone is painted; on, 3D again; kept for the next visit.
 //   4. The graphics card taken away and given back: painted meanwhile, then 3D. No WebGL at all: painted, the page goes on.
 // The pictures come from Chromium's software WebGL, so nothing here is timed.
-// usage: node sk_three_page.js    (needs ragdoll-skirmish-lab.html from build.py). Ends with "errors 0 []".
+// usage: node sk_three_page.js [figures|ride|films]    (needs ragdoll-skirmish-lab.html from build.py). Ends with "errors 0 []".
+//        Three suites of test.py (since 28 Dec 2026), so that GitHub can give each a machine: `films` (filmpage) is what is filmed, 2b to
+//        2d; `ride` (ridepage) is 1b; `figures` (threepage) all the rest. None named: all of it, one part after the other.
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const PAGE='file://'+path.join(__dirname,process.env.PAGE||'ragdoll-skirmish-lab.html');
 const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
-(async()=>{const exe=process.env.SK_CHROMIUM||(fs.existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':undefined),errs=[],rep=[],T0=Date.now();
+const SETS={films:['the fall','the train','the opening','the lobby','the platform','the shot on the roof','the place after a film'],ride:['the ride between']},SET=process.argv[2];
+if(SET&&SET!=='figures'&&!SETS[SET]){console.log('FAIL no such set of parts: '+SET+' (figures, ride or films)');process.exit(1);}
+const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).flat().includes(name));
+(async()=>{const exe=process.env.SK_CHROMIUM||(fs.existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':undefined),errs=[],rep=[],done=[],T0=Date.now();
   const expect=(label,cond,info)=>{rep.push((cond?'ok   ':'FAIL ')+label+(process.env.SK_TIMING?' ['+((Date.now()-T0)/1000).toFixed(0)+'s]':'')+(info?'  '+info:''));if(!cond)errs.push(label+(info?' ('+info+')':''));};
-  const J=o=>JSON.stringify(o),part=async(name,fn)=>{try{await fn();}catch(e){expect(name+': the steps ran to their end',false,String(e&&e.message||e).split('\n')[0].slice(0,240));}};
+  const J=o=>JSON.stringify(o),part=async(name,fn)=>{if(!mine(name))return;done.push(name);try{await fn();}catch(e){expect(name+': the steps ran to their end',false,String(e&&e.message||e).split('\n')[0].slice(0,240));}};
   let b=await chromium.launch({executablePath:exe,args:GL});
   const open=async(q,ctx)=>{const c=ctx||await b.newContext({viewport:{width:412,height:714},deviceScaleFactor:1}),p=await c.newPage(),pe=[];
     p.on('pageerror',e=>pe.push(e.message.slice(0,200)));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load|GL Driver|WebGL|THREE/.test(m.text()))pe.push(m.text().slice(0,200));});
@@ -170,6 +178,34 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
     expect('in the painted room the night city is in the window by the lift alone, and past the brass doors is the lit glass of his office',A.glass[0]<.9&&A.glass[1]>1.5,J(A.glass));
   });
 
+  await part('what the review found',async()=>{const{p,c,pe}=await open();
+    const r=await p.evaluate(()=>{const o={},u=document.createElement('canvas');u.width=52;u.height=90;const x=u.getContext('2d',{willReadFrequently:true}),bright=()=>{x.drawImage(cv,0,0,52,90);const d=x.getImageData(0,0,52,90).data;let m=0;for(let i=0;i<d.length;i+=4)m+=d[i]+d[i+1]+d[i+2];return Math.round(m/(d.length*.75));};
+      // the card: black as it comes, the place dim behind it, the place
+      o.card=['chase','office'].map(k=>{scene(k,41);const b=[];step(2,1);b.push(bright());step(100,99);step(1,1);b.push(bright());step(80,79);step(1,1);b.push(bright());return b;});
+      // the ramp: how bright the picture is as the ride under the viaduct ends, and half a second on
+      scene('highway',41);let g=0;while(S.dive&&S.dive.t<DIVE.dur-.02&&g++<900||!S.dive&&g++<5)step(1,0);step(1,1);o.ramp=[bright()];step(40,39);step(1,1);o.ramp.push(bright());
+      // the cuts between stages with no card: where the picture is, the moment the stage is up
+      o.cuts=['shaft','lanternup','shaftfire','platform','gondola','officeback'].map(k=>{scene(k,41);const C=S.camCut;return k+':'+(UFILM.view?'film':C&&!C.k?'cut':'none');});
+      const till=(f,n)=>{let g=0;while(!f()&&g++<n)step(1,0);return f();},cut=k=>()=>!!S.cut&&S.cut.name.includes(k);
+      // the cleaver: how far the block goes, where the hand is on it while it is held, and that they stand either side of it
+      scene('kitchen',41);till(()=>S.story.step==='fight',3000);S.story.turns=9;o.cleaver={on:till(cut('cleaver'),9000),slid:0,off:0,wrong:0,n:0};
+      {const B0=tableBox(),K=hero(),O=S.F.find(f=>f.name==='Orrin'),t0=S.t;while(cut('cleaver')()&&S.blockAt&&o.cleaver.n<900){const B=tableBox(),h=K.p[HAF].x,q=o.cleaver;q.n++;q.slid=Math.max(q.slid,Math.abs(B.l-B0.l),Math.abs(B.r-B0.r));
+          if((K.p[PEL].x-B.cx)*(O.p[PEL].x-B.cx)>=0)q.wrong++;if(S.t-t0>.8&&S.cleaver&&S.cleaver.state==='hand'&&S.say&&(h<B.l||h>B.r))q.off++;step(1,0);}}
+      // the kick: what of Kade is past the pane's edge once he is seen only through the glass; how low they are as the scene leaves the office
+      scene('office',41);till(()=>S.story.step==='fight',4000);S.story.oTurns=9;S.F.find(f=>f.name==='Kade').hp*=.8;o.kick={on:till(cut('kick'),9000),cutOff:0,low:[]};
+      {const K=hero(),Kd=S.F.find(f=>f.name==='Kade'),x0=OFFICE_GLASS.x0-4,sill=GB-OFFICE_GLASS.sill;let last=null,g=0;while(S.story.key==='office'&&g++<900){if(Kd.clipRect&&Kd.dep<OFFICE_GLASS.d+20)o.kick.cutOff=Math.max(o.kick.cutOff,x0-Math.min(Kd.p[PEL].x,Kd.p[CHE].x,Kd.p[HEAD].x));last=[K.p[HEAD].y-sill,Kd.p[HEAD].y-sill,K.hidden,Kd.hidden];step(1,0);}o.kick.low=last;o.kick.to=S.story.key;o.kick.after=[K.hanging,Kd.hanging].map(Boolean);}
+      // the goblin: how far the back of its neck is from his hand while he has it, and that it is let go
+      scene('line',41);till(()=>S.story.step==='fight',4000);S.story.lineTurns=9;o.goblin={on:till(cut('trolley'),9000),n:0,far:0};
+      {const K=hero();let g=0;while(cut('trolley')()&&g++<1500){const G=S.story.trolleyG;if(G&&G.pin){const h=K.p[HAB],a=G.p[CHE],b=G.p[HEAD],m={x:a.x+(b.x-a.x)*.3,y:a.y+(b.y-a.y)*.3};o.goblin.n++;if(o.goblin.n>4)o.goblin.far=Math.max(o.goblin.far,Math.hypot(h.x-m.x,h.y-m.y));}step(1,0);}o.goblin.gone=S.story.trolleyG&&S.story.trolleyG.dead&&!S.story.trolleyG.pin;}
+      storyQuit();return o;});
+    expect('a chapter opens black, its place comes up dim behind the title, and then it is lit',r.card.every(b=>b[0]<=2&&b[1]>b[0]&&b[2]>b[1]*2),J(r.card));
+    expect('the ride under the viaduct is cut on his lamp: the picture white with it, and the ramp under the night after',r.ramp[0]>150&&r.ramp[1]<90,J(r.ramp));
+    expect('a stage that is cut to has its camera, or its filmed shot, before anything of it is drawn',r.cuts.every(k=>!/none/.test(k)),J(r.cuts));
+    expect('at the cleaver the block stands still between the two of them, his hand held down on it',r.cleaver.on&&r.cleaver.n>120&&r.cleaver.slid<1.5&&!r.cleaver.off&&!r.cleaver.wrong,J(r.cleaver));
+    expect('the kick puts the two of them out through the pane whole, and down out of sight past the sill',r.kick.on&&r.kick.cutOff<12&&r.kick.to==='gondola'&&r.kick.low.every((v,i)=>i<2?v>0:v===true)&&!r.kick.after.some(Boolean),J(r.kick));
+    expect('the goblin goes up by the back of its neck in his hand, and from his hand onto the cart',r.goblin.on&&r.goblin.n>30&&r.goblin.far<12&&r.goblin.gone,J(r.goblin));
+    expect('and the page has no error',!pe.length,J(pe.slice(0,3)));await c.close();});
+
   // (the window cleaners' platform, filmed: spike/three/hang.js, hoist.js, tower.js; the held bodies hold.js and weight.js, the rope cable.js, the braid
   // braid.js, the room he swings back into page.js. Kade's braid is said from his chest, along the way he faces: behind him is less than nothing; Ilyas's
   // arms by how near one comes to the other as he climbs)
@@ -269,4 +305,6 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
     const r=await p2.evaluate(async()=>{S.soundOn=false;S.storyAuto=true;S.auto=true;storyGo('kitchen');const t=S.t;await new Promise(f=>setTimeout(f,2500));return{n:THREED.n,ran:S.t!==t,row:LOOK2.three,err:String(THREED.err).slice(0,60)};});
     expect('a device without WebGL has the painted figures and the page goes on',r.n===0&&r.ran&&!pe.length,J([r,pe.slice(0,2)]));await c.close();});
   await b.close();
+  // (a part renamed would drop out of its set without a word)
+  if(SETS[SET])expect('every part of the set was run',SETS[SET].every(n=>done.includes(n)),J(SETS[SET].filter(n=>!done.includes(n))));
   console.log(rep.join('\n'));console.log('errors',errs.length,JSON.stringify(errs));process.exit(errs.length?1:0);})();

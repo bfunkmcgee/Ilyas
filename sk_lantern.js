@@ -152,6 +152,11 @@ function lampTop(F){const L=(LAMP_FELL.top-LAMP_FELL.cut)*LAMP_FELL.k,wx=F.lx+F.
 // spike takes in the fall (the front arm, the arc-blade's: sk_story.js's fall takes ELF and HAF). The cleaver stays in the block where
 // it bit (S.cleaver: in the block, where; or in Orrin's hand), the kitchen's painter draws it there, and the fight goes on.
 S.cleaver=null;V11.duelStart.push(()=>{S.cleaver=null;});
+// the block stands where it is while the scene is at it (S.blockAt: its corners): the two of them dragged it a yard along the floor
+// and out from between them before
+S.blockAt=null;V11.duelStart.push(()=>{S.blockAt=null;});
+V11.step.push(()=>{const B=S.blockAt;if(!B)return;if(!S.cut||!tableIntact()){S.blockAt=null;return;}
+  S.table.pts.forEach((q,i)=>{q.x=q.px=B[i].x;q.y=q.py=B[i].y;});});
 // the block's top at x, and where a man's hand is put on it from his own depth
 function blockTop(x){const T=S.table;return{x,y:tableTopAt(x),d:T.dep};}
 function fromDepth(p,f){const dd=p.d-f.dep;return{x:p.x+dd*PSX,y:p.y-dd*PSY};}
@@ -163,9 +168,12 @@ setPiece({stage:'kitchen',key:'cleaver',
       // little nearer us, so his hand on the wrist is over it)
       e=K.station>B.cx?1:-1,kx=e>0?B.r+10:B.l-10,kz=T.dep-3,wx=e>0?B.l+26:B.r-26,ox=e>0?B.l-14:B.r+14,oz=T.dep-6,cx0=lerp(B.l,B.r,.62);
     letter(1);for(const f of [K,O]){f.guarding=false;f.counter=false;}
-    K.facing=-e;O.facing=e;K.station=kx;K.lane=kz;O.station=ox;O.lane=oz;
+    // (cut to: the two of them at its ends already, the wrist in his grip. They were hauled there from across the room before)
+    S.blockAt=T.pts.map(q=>({x:q.x,y:q.y}));K.facing=-e;O.facing=e;shiftTo(K,kx,kz);shiftTo(O,ox,oz);
+    // (on their feet with their blades up: where the fight last had their hands and hips, across the room, dragged them back to it)
+    for(const f of [K,O]){f.build();f.curBody=f.guardBody();f.curArm=f.guardArm();}
     // close on the block (an upright phone keeps the two of them and the block's legs)
-    const top=GB-T.dep*PSY-200,foot=GB-T.dep*PSY+34;camTo(prjX(B.cx,T.dep),420,1.8);Object.assign(S.camCut,{band:{top,foot},bandN:{top:top-30,foot:foot+30},wn:290});
+    const top=GB-T.dep*PSY-200,foot=GB-T.dep*PSY+34;camTo(prjX(B.cx,T.dep),420,0);Object.assign(S.camCut,{band:{top,foot},bandN:{top:top-30,foot:foot+30},wn:290,ws:640,snap:true});
     // he has the sword wrist: down across the block it goes, Ilyas bent over it
     const bend={px:kx,pz:kz,crouch:.66,lean:1.0,stF:.3*K.leg,stB:-.38*K.leg,th:.3},onBlock=()=>fromDepth({...blockTop(wx),y:tableTopAt(wx)-4},K),
       wristO=()=>{const h=K.p[HAF];return{x:h.x,y:h.y-6};},lean={px:ox,pz:oz,crouch:.74,lean:.7,stF:.26*O.leg,stB:-.34*O.leg,th:.3};
@@ -208,6 +216,7 @@ setPiece({stage:'kitchen',key:'cleaver',
       arm:[{t:0,v:O.curArm},{t:.3,v:{hand:{sh:[.36*b,.1*b]},wAng:-1.4,off:{fn:bite},tilt:.1},e:eOut},{t:.6,v:()=>O.guardArm(),e:sstep}]};
     yield* wait(.65);
     // and round the end of the block, they square up again
+    S.blockAt=null;
     yield* all(stepTo(K,clamp(kx+e*30,80,820),kz,110),stepTo(O,clamp(ox-e*10,80,820),oz,110));K.facing=-e;O.facing=e;},
   skip(sv){const K=hero(),O=S.F.find(f=>f.name==='Orrin');if(!O)return;const B=S.table&&tableIntact()?tableBox():null;
     if(B){const e=K.station>B.cx?1:-1,kx=e>0?B.r+10:B.l-10,ox=e>0?B.l-14:B.r+14;S.cleaver={state:'block',x:(e>0?B.l+26:B.r-26)+e*12,deep:1,t0:S.t-5};
@@ -419,7 +428,7 @@ V11.step.push(()=>{const s=S.shaft;if(!s)return;s.v=clamp(s.v+s.acc*DT,0,s.vmax)
 // gives him his breath back, as it did when it came straight after the kitchen)
 function sceneKeep(K){const SV=S.story;if(SV&&SV.hp!=null)K.hp=Math.min(K.maxHp,SV.hp);}
 // the camera in the shaft: the car and the shaft over it (an upright phone has height to spare: more of the shaft)
-function shaftCam(){const x=prjX(SHAFT.cx,SHAFT.dep)+2;camTo(x,712,0);Object.assign(S.camCut,{band:{top:GB-300,foot:GB+16},bandN:{top:GB-470,foot:GB+40},xn:x,wn:330});}
+function shaftCam(){const x=prjX(SHAFT.cx,SHAFT.dep)+2;camTo(x,712,0);Object.assign(S.camCut,{band:{top:GB-300,foot:GB+16},bandN:{top:GB-470,foot:GB+40},xn:x,wn:330,snap:true});}
 // the blade brought up before him, upright, and rolled back into its hilt (the car is too narrow for the scene's own roll-up)
 function shaftRoll(K){const a=K.arm,up={hand:{sh:[.3*a,-.06*a]},wAng:-1.38,off:{sh:[.12*a,.34*a]},tilt:.02},low=easyArm(K),g=K.curArm||K.guardArm();
   K.arcRev={t0:S.t+.32,dur:.5};
@@ -456,7 +465,7 @@ STAGES.splice(stageIx('kitchen')+1,0,
       // the street as he left it: the bistro's front blown in, the lamp down across it if it went
       const L=S.story.flags.lamp;if(L){S.lampCut=L.lx;S.lampFall={lx:L.lx,s:L.s,t0:S.t-9,bite:S.t-10,hx:-L.s*.5,hd:-.866,down:true};}
       S.lanternUp=null;},
-    *intro(st){letter(1);const D=bistroDoor(),x=prjX(D.x,D.dep);camTo(x+48,820,0);Object.assign(S.camCut,{band:{top:-150,foot:220},bandN:{top:-260,foot:GB+24},xn:x+6,wn:420});
+    *intro(st){letter(1);const D=bistroDoor(),x=prjX(D.x,D.dep);camTo(x+48,820,0);Object.assign(S.camCut,{band:{top:-150,foot:220},bandN:{top:-260,foot:GB+24},xn:x+6,wn:420,snap:true});
       yield* wait(.5);
       // a deep knock in the house, the windows brightening
       S.hooks.sound('rumble',1);S.shake=Math.max(S.shake,2.5);S.lanternUp={t0:S.t+.42};

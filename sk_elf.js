@@ -154,7 +154,7 @@ function elfFxStep(){const t=S.t;
   if(S.blinks.length)S.blinks=S.blinks.filter(b=>t-b.t0<b.dur);
   if(S.streaks.length)S.streaks=S.streaks.filter(s=>t-s.t0<s.life);
   for(const f of S.F){f.agile=agileOn(f)?ELVEN.agile:1;if(f.flare>0)f.flare=Math.max(0,f.flare-DT*1.3);
-    if(elfRate(f)<=1||f.gone||f.hidden||f.dead||f.clipRect)continue;
+    if(elfRate(f)<=1||f.gone||f.hidden||f.dead||f.clipRect||S.cut&&f.downed&&f.carry)continue;   // (his own speed, not a body a scene has thrown)
     const P=f.p[PEL],C=f.p[CHE],v=Math.hypot(P.x-P.px,P.y-P.py)/DT+Math.abs(f.vdep||0)*.5,blur=!!f.blur&&t<f.blur;
     const moved=Math.hypot(P.x-(f.ghostX??-1e4),P.y-(f.ghostY??-1e4))+Math.abs(f.dep-(f.ghostD??f.dep))*.5;
     if((v>230||blur)&&t>=(f.ghostT||0)&&moved>9){f.ghostT=t+(blur?.034:.05);f.ghostX=P.x;f.ghostY=P.y;f.ghostD=f.dep;

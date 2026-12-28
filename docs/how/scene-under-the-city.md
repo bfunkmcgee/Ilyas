@@ -27,7 +27,7 @@ under it, and is what is seen without it, with the classic look, or with the 3D 
   and the lobby's end so. The station behind the fight with Ixet is solid already, so there `home` films that one (`settled`, stand.js). The sundown ride and the fall do not:
   the one ends in the next place's dark, the other on a card. A scene's skip must take the shot down (`ufilm(null)`).
 - The engine's core goes up as he lands from the leap (V131, `S.booms`), in the painted picture too.
-- **Its check** is in `threepage`: every picture asked for is drawn, everyone is where he was painted, his soles stay on the deck.
+- **Its check** is in `filmpage`: every picture asked for is drawn, everyone is where he was painted, his soles stay on the deck.
 
 - Under the city (since V105, asked for: goblins chasing the train on a pump trolley, Ilyas throwing one into its lever and the cart
   flipping; the line crossing a flooded cistern on a chewed trestle that goes down a section at a time right behind the flatcar; the
@@ -41,7 +41,8 @@ under it, and is what is seen without it, with the classic look, or with the 3D 
   is five turns in and a goblin on the deck is free): `S.trolley` comes up out of the dark (`come`) and holds just off the tail
   (`chase`, `trolleyHold`); its crew are drawn goblins, Fighter objects not in S.F, posed each step from the cart and its walking beam
   (`gobPose`, the game's ik for knees and elbows; `trolleyBeam`) and drawn by the tunnel painter behind the car (`crew`, the car's deck
-  and side over them); the goblin he throws is the fight's own, by the game's carry, onto the beam's pivot, and then the cart goes over
+  and side over them); the goblin he throws is the fight's own: held in his off hand by the back of its neck, up, over his shoulder and out
+  (`scruffPose`, by `G.pin`, since V137: it goes where the hand goes; filmed from his blade's side, so that the arm is seen), and then by the game's carry onto the beam's pivot, and then the cart goes over
   its front axle (`trolleyXf`: every point of it and its crew through it), its crew thrown off (`crewFling`, `flingStep`: up and over,
   down onto the bed, and away at the line's speed), and falls behind. The line's end is `lineEnd`: the brakes on for the trestle,
   `S.cistern` (x0 to x1 along the line, the screen's x plus S.scroll) where the tunnel painter leaves its wall, vault, bed and the road

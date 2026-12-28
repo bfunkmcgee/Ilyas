@@ -10,8 +10,8 @@
                                First it takes the passes GitHub made on the last candidate (test.py github) for the same inputs,
                                waiting for that run while it goes on and the working tree is still the candidate; --here does not
   python3 test.py github       pushes the working tree, as it is, to GitHub as a candidate (the branch try/candidate; nothing is
-                               committed here) for its checks to run the suites on it (12 to 18 minutes there); --wait waits for
-                               that run and takes its passes
+                               committed here) for its checks to run the suites on it that no run of theirs has passed yet (a minute
+                               to about 20 there); --wait waits for that run and takes its passes
   python3 test.py perf         the timing checks alone (sk_perf_page.js): nothing else may load the machine while they run
   python3 test.py look         the look review alone (uiwork/look/review.py, about 21 minutes): every place against the style and
                                drawing guides' measured rules; it times the drawing, so nothing else may run beside it. Only what
@@ -22,6 +22,8 @@
                                test_out/look_places; never a pass. Alone, as it times them; --no-cost leaves the timing out
   python3 test.py NAME ...     the named suites (see SUITES), after the static check
   python3 test.py --list       the suites and what each covers
+  python3 test.py --plan       (GitHub's first job) the game-logic suites and the page suites that no run there has passed with what is
+                               here: the first run, the second shared out among the jobs that follow; --all: every suite
   python3 test.py --status     builds, takes GitHub's passes on the last candidate if its run is done, then says whether every
                                suite's last pass and the look review's still stand, and for each that does not, why (check before
                                publishing)
@@ -47,12 +49,13 @@ on changed, times the costs again when it failed on them, and else reads the pic
 A full run that passes also records the sources it passed with (test_out/last_pass.json), which "affected" reads.
 
 GitHub (since Nov 8). `test.py github` pushes the working tree as a commit of its own (the index and HEAD untouched) to the branch
-try/candidate; GitHub's checks run on it, and its page job ends by packing its passes and their outputs into its log
-(`test.py --export`). `test.py full` and `--status` read that log over GitHub's API and take each pass whose inputs here hold what
-they held there, as a pass made here (marked "by"), when the machine there ran the same Playwright, Chromium build and node major;
-the timing checks and the look review are this machine's alone.
+try/candidate; GitHub's checks run on it, and each of its jobs ends by packing its passes and their outputs into its log
+(`test.py --export`). `test.py full` and `--status` read those logs over GitHub's API and take each pass whose inputs here hold what
+they held there, as a pass made here (marked "by"), when the machine there ran the same Playwright and node major (its Chromium may
+be another build, since 28 Dec: the pass says which); the timing checks and the look review are this machine's alone. GitHub's own
+runs take them from each other the same way (since 28 Dec: `--plan`), so nothing runs there twice.
 """
-import os, sys, re, json, time, hashlib, subprocess, threading, shutil, zlib, base64, urllib.request
+import os, sys, re, json, time, hashlib, subprocess, threading, shutil, zlib, base64, urllib.request, urllib.error
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'test_out')
@@ -60,6 +63,7 @@ def path(*p): return os.path.join(HERE, *p)
 READS = os.path.join(OUT, 'reads')           # what each suite read as it ran (tools/test_reads.js): NAME.<pid>.json
 PASSES = os.path.join(OUT, 'passes.json')    # each suite's last pass and what it rested on, and the look review's
 PAGE = os.environ.get('PAGE', 'test_page.html')
+PUBLISHED = 'ragdoll-skirmish-lab.html'
 CANON = ('.js', '.mjs', '.cjs', '.css', '.html', '.htm')   # compared by tools/canon.js: comments and spacing left out
 
 # ---------- the suites ----------
@@ -101,7 +105,9 @@ SUITES = {
     'gorepage':   (['node', 'sk_gore_page.js'], 'page', 'the blood as it is drawn: a blade in a body out of sight inside it, the wounds, the wet blade, drops, stains and marks in each setting, the stump'),
     'bootpage':   (['node', 'sk_boot_page.js'], 'page', 'the published page\'s loading card and loader: the card painted before the first script runs, the scripts in the page\'s order, the title menu in the card\'s place to the pixel, a file opened as ever'),
     'optionspage': (['node', 'sk_options_page.js'], 'page', 'the Options panel as a dialog on the published page, with real keys and taps: focus inside it and Tab round it, the rest inert, a fight\'s keys stopped, Escape its own, the pause held; the title screen; a phone by touch'),
-    'threepage':  (['node', 'sk_three_page.js'], 'page', 'the 3D figures on the published page: the prologue\'s fights with nobody painted, the same fight in 3D and painted, the row in Options, the graphics card taken away, no WebGL'),
+    'threepage':  (['node', 'sk_three_page.js', 'figures'], 'page', 'the 3D figures on the published page: the prologue\'s fights with nobody painted, the same fight in 3D and painted, the checkpoint\'s machines, the row in Options, the graphics card taken away, no WebGL'),
+    'ridepage':   (['node', 'sk_three_page.js', 'ride'], 'page', 'the ride from the Avenue to the Tower Road in 3D: the pack leader, under the lorry, the bend, skipped at any moment, the helicopter\'s end'),
+    'filmpage':   (['node', 'sk_three_page.js', 'films'], 'page', 'the filmed scenes, 3D and painted: the fall, the train, the opening, the lobby, the platform, the shot on the roof, and the place after a film'),
     'flowpage':   (['node', 'sk_flow_page.js'], 'page', 'the flow test (a trial, off in the game\'s own page): the page built as the test, its fight, the smaller HUD, the quick answers and follow-ups, the full card kept for the big ones, motion by build, the panel'),
     'feelpage':   (['node', 'sk_feel_page.js'], 'page', 'the feel of a fight on a phone: the camera close in a blow and wide on his turn, the burst behind the man, Flow as chips with the next blow picked ahead, their rows in the panel, a special kill\'s name and line; none of it in the page without Flow\'s parts'),
     'live':       (['node', 'figwork/livecheck.js'], 'live', 'the published page runs its own loop without errors'),
@@ -113,8 +119,8 @@ PAGES = [n for n, s in SUITES.items() if s[1] == 'page']
 # the longest first, so the two lanes finish together
 # (seconds each in a full run, the other lane busy: drawfree 205, arms 195, look 185, cast 185, dom 180, light 150, finale 130,
 # sktest 50, hud 35, v12 30, v12finale 20, brawl 10, team 10, arc 10, live 5, env 5)
-ORDER = ['drawfree', 'stnmotion', 'armspage', 'lookpage', 'castpage', 'dom', 'stances', 'lightpage', 'finalepage', 'sktest', 'act1page', 'hudpage', 'gorepage', 'v12',
-         'v12finale', 'anim', 'brawl', 'dice', 'team', 'react', 'room', 'short', 'soundpage', 'savepage', 'growthpage', 'stylespage', 'beastpage', 'flowpage', 'optionspage', 'threepage', 'arcpage', 'bootpage', 'live', 'feel', 'feelpage', 'env', 'rules', 'growth', 'styles']
+ORDER = ['ridepage', 'filmpage', 'threepage', 'drawfree', 'stnmotion', 'armspage', 'lookpage', 'castpage', 'dom', 'stances', 'lightpage', 'finalepage', 'sktest', 'act1page', 'hudpage', 'gorepage', 'v12',
+         'v12finale', 'anim', 'brawl', 'dice', 'team', 'react', 'room', 'short', 'soundpage', 'savepage', 'growthpage', 'stylespage', 'beastpage', 'flowpage', 'optionspage', 'arcpage', 'bootpage', 'live', 'feel', 'feelpage', 'env', 'rules', 'growth', 'styles']
 
 # ---------- what covers what ----------
 GAME = r'^sk_(core|rules|anim|brawl|fin|team|env|phase|arc|crew|chain|insure|style|secret|lobby|breach|office|finale|ctxmoves|cast|arms|guns|story|beast|elf|react|room|rise|stances|spells|stnmotion|explore|pit|pit2|gear|pit5|short|pit6|pit7|pit8|pit9|pitmenu|save|growth|styles|wire|order|vo|feel)\.js$'
@@ -135,7 +141,7 @@ COVERS = [
     # (the published page's own parts, its loader and card, and what sets the title menu the card stands in for)
     (r'^boot/|^spike/(phaser|motion|layers|three)/[a-z_]+\.js$|^vendor/|^sk_storyui\.js$|^sk_css_.*\.css$|^sk_body\.html$|^sk_head\.txt$', ['bootpage']),
     # (the 3D figures: their own files, and the painters and poses they stand in for)
-    (r'^spike/(three|layers/options|motion/motion).*\.js$|^sk_(lookui|castui|beastui|figui|lightui|goreui|storyui|highwayui|rideui)\.js$|^sk_(highway|ride|fallcut|fallcutui)\.js$|^envx/(beasts|env_viaduct|veh_truck)\.js$', ['threepage']),
+    (r'^spike/(three|layers/options|motion/motion).*\.js$|^sk_(lookui|castui|beastui|figui|lightui|goreui|storyui|highwayui|rideui)\.js$|^sk_(highway|ride|fallcut|fallcutui)\.js$|^envx/(beasts|env_viaduct|veh_truck)\.js$', ['threepage', 'ridepage', 'filmpage']),
     (r'^sk_flowui\.js$|^sk_css_flow\.css$|^tools/flow_test\.py$', ['flowpage', 'hudpage', 'dom']),
     (r'^sk_(feelui|flowui|ui|lightui)\.js$|^sk_css_(feel|flow)\.css$|^tools/flow_test\.py$', ['feelpage']),
     (r'^sk_feelui\.js$', ['flowpage', 'optionspage', 'dom']),
@@ -151,7 +157,8 @@ COVERS = [
     (r'^sk_stylesui\.js$|^sk_css_styles\.css$', ['stylespage', 'stances', 'act1page', 'growthpage', 'hudpage', 'dom']),
     (r'^sk_orderui\.js$', ['stylespage', 'act1page', 'hudpage', 'dom']),
 ]
-TEST_FILE = {s[0][1]: n for n, s in SUITES.items()}
+TEST_FILE = {}
+for n, s in SUITES.items(): TEST_FILE.setdefault(s[0][1], []).append(n)   # (one file can hold more than one suite)
 
 def modules():
     try: return json.load(open(path('build_modules.json')))
@@ -183,7 +190,7 @@ def covered(changed):
     want = set()
     ui = set(modules()['ui'])
     for f in changed:
-        if f in TEST_FILE: want.add(TEST_FILE[f]); continue
+        if f in TEST_FILE: want |= set(TEST_FILE[f]); continue
         hit = False
         for pat, suites in COVERS:
             if re.search(pat, f):
@@ -213,6 +220,11 @@ def env_key():
     except Exception: pw = '?'
     return {'node': out(['node', '-v']), 'chromium': os.path.realpath(ch) if ch else "Playwright's own", 'playwright': pw}
 
+# (what a build, an install or a run leaves in the repository's folder: a listing of it is taken without them, or a suite that lists it,
+# as soundpage does, would never find on one machine what it found on another)
+LEFT = {'.git', 'node_modules', 'test_out', '__pycache__', '.DS_Store', 'ragdoll-skirmish-lab.html', 'sk_full.js', 'sk_sceneui.js', 'test_page.html',
+        'build_map.json', 'build_modules.json', 'flow-test.html'}
+
 def digests(keys):
     """Today's digest of each input: 'r:<file>' what it holds (scripts, styles and pages by tools/canon.js), 'd:<folder>' what it
     lists, 's:<file>' whether it is there and its size. None: not there."""
@@ -225,7 +237,7 @@ def digests(keys):
             try: out[k] = hashlib.sha1(open(p, 'rb').read()).hexdigest()
             except OSError: out[k] = None
         elif kind == 'd':
-            try: out[k] = hashlib.sha1('\n'.join(sorted(os.listdir(p))).encode()).hexdigest()
+            try: out[k] = hashlib.sha1('\n'.join(sorted(n for n in os.listdir(p) if f != '.' or n not in LEFT)).encode()).hexdigest()
             except OSError: out[k] = None
         else:
             out[k] = 'folder' if os.path.isdir(p) else ('%d' % os.path.getsize(p)) if os.path.exists(p) else None
@@ -251,6 +263,11 @@ def implicit(name):
     """What a suite rests on without reading it itself: its own file; for a page suite the page, which Chromium opens, and the song the
     page loads beside it (a page opened as a file loads no other recording: sfxCan and voxCan want http)."""
     keys = ['r:' + SUITES[name][0][1]]
+    # (the published page, for a suite that names it: Chromium opens it, so nothing notes it as read. Until 28 Dec a change to its own
+    # parts alone left the passes of bootpage, optionspage, hudpage and threepage standing)
+    try:
+        if PUBLISHED in open(path(SUITES[name][0][1])).read(): keys.append('r:' + PUBLISHED)
+    except OSError: pass
     if SUITES[name][1] in ('page', 'perf', 'look'):
         keys.append('r:' + PAGE)
         if os.path.isdir(path('music')): keys += ['r:music/' + f for f in sorted(os.listdir(path('music'))) if f.endswith('.mp3')]
@@ -289,9 +306,9 @@ def unkeep(name):
         P = passes()
         if P['suites'].pop(name, None) is not None: save_passes(P)
 
-def stale(name, P, now, env):
-    """Why a suite has to run again, or None while its last pass stands."""
-    if name == 'live': return 'it checks the published page'
+def stale(name, P, now, env, live=True):
+    """Why a suite has to run again, or None while its last pass stands. live: the published page looked at whatever stands."""
+    if name == 'live' and live: return 'it checks the published page'
     rec = P['suites'].get(name)
     if not rec: return 'no pass kept'
     if rec.get('env') != env: return "the machine's node, Chromium or Playwright is not the one it passed with"
@@ -379,21 +396,38 @@ def push_candidate():
     p = git('push', '-f', 'origin', '%s:refs/heads/%s' % (sha, BRANCH))
     if p.returncode: print('github: the push was refused:\n' + p.stderr.strip()); return 1
     json.dump({'sha': sha, 'tree': tree, 'head': head, 'when': time.time()}, open(GITHUB, 'w'), indent=0)
-    # (the repository is public: what the candidate carries that HEAD does not is named, the new files by name)
+    # (whoever can see the repository can see it: what the candidate carries that HEAD does not is named, the new files by name)
     ch = [l.split('\t') for l in git('diff', '--name-status', head, sha).stdout.split('\n') if '\t' in l]
     new = [p[-1] for p in ch if p[0].startswith('A')]
-    print('github: the working tree pushed as the candidate %s (on %s, %d files changed%s) to %s; its checks run the suites there,'
-          ' 12 to 18 minutes:\n  %s' % (sha[:7], head[:7], len(ch), ', new: ' + ', '.join(new[:12]) + (' and %d more' % (len(new) - 12) if len(new) > 12 else '') if new else '',
+    print('github: the working tree pushed as the candidate %s (on %s, %d files changed%s) to %s; its checks run there what no run'
+          ' has passed yet, a minute to about 20:\n  %s' % (sha[:7], head[:7], len(ch), ', new: ' + ', '.join(new[:12]) + (' and %d more' % (len(new) - 12) if len(new) > 12 else '') if new else '',
                                         BRANCH, 'https://github.com/%s/actions?query=branch%%3A%s' % (repo_slug(), BRANCH.replace('/', '%2F'))))
     return 0
 
+def token():
+    """What to sign in to GitHub with (since 28 Dec: a private repository answers nobody else): GH_TOKEN, GITHUB_TOKEN, or gh's own."""
+    if 'token' not in SIGN:
+        t = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
+        if not t:
+            try: t = subprocess.run(['gh', 'auth', 'token'], capture_output=True, text=True, timeout=20).stdout.strip()
+            except Exception: t = ''
+        SIGN['token'] = t
+    return SIGN['token']
+SIGN = {}
+
 def api(p, text=False):
-    """GitHub's REST API (public reads); None when it does not answer."""
-    req = urllib.request.Request('https://api.github.com' + p, headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'ilyas-test.py'})
-    try:
-        with urllib.request.urlopen(req, timeout=90) as r: b = r.read()
-        return b.decode('utf-8', 'replace') if text else json.loads(b)
-    except Exception: return None
+    """GitHub's REST API, signed in when it can be and else as anyone; None when it does not answer (SIGN['why'] says why)."""
+    for t in ([token()] if token() else []) + [None]:
+        req = urllib.request.Request('https://api.github.com' + p, headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'ilyas-test.py'})
+        # (not sent on: a job's log is kept on another host, which refuses a request that carries it)
+        if t: req.add_unredirected_header('Authorization', 'Bearer ' + t)
+        try:
+            with urllib.request.urlopen(req, timeout=90) as r: b = r.read()
+            return b.decode('utf-8', 'replace') if text else json.loads(b)
+        except urllib.error.HTTPError as e:
+            SIGN['why'] = '%d%s' % (e.code, ': a private repository wants a sign-in (GH_TOKEN, or gh auth login)' if e.code in (401, 403, 404) else '')
+        except Exception as e: SIGN['why'] = str(e)[:120]
+    return None
 
 def unpack(log):
     """The passes a page job packed into its log (test.py --export), or None."""
@@ -407,7 +441,7 @@ def unpack(log):
     except Exception: return None
 
 def export():
-    """(GitHub's page job, at its end) its passes and their outputs, packed into its log for test.py on the machine the game is made on."""
+    """(GitHub's jobs, each at its end) its passes and their outputs, packed into its log for test.py on the machine the game is made on."""
     P = passes()
     outs = {}
     for n in P['suites']:
@@ -443,7 +477,7 @@ def github_take(env, wait=False):
     told = 0
     while True:
         d = api('/repos/%s/actions/runs?head_sha=%s&per_page=20' % (slug, C['sha']))
-        if d is None: print("github: GitHub's API did not answer: no passes taken from it"); return []
+        if d is None: print("github: GitHub's API did not answer (%s): no passes taken from it" % SIGN.get('why')); return []
         runs = sorted((r for r in d.get('workflow_runs') or [] if r.get('name') == 'checks'), key=lambda r: r.get('created_at') or '')
         run = runs[-1] if runs else None
         if run and run.get('status') == 'completed': break
@@ -457,42 +491,121 @@ def github_take(env, wait=False):
                 short, run['status'].replace('_', ' ') if run else 'not started', (time.time() - C['when']) / 60), flush=True)
             told = time.time()
         time.sleep(30)
-    j = api('/repos/%s/actions/runs/%d/jobs' % (slug, run['id'])) or {}
-    jobs = {x['name']: x for x in j.get('jobs') or []}
-    pages = jobs.get('pages')
-    head = 'github: run %d on the candidate %s (%s; quick %s, pages %s)' % (run['id'], short, run.get('conclusion'),
-           (jobs.get('quick') or {}).get('conclusion'), (pages or {}).get('conclusion'))
-    if not pages or pages.get('conclusion') in (None, 'skipped', 'cancelled'):
-        print(head + ': no passes to take'); return []
-    D = unpack(api('/repos/%s/actions/jobs/%d/logs' % (slug, pages['id']), text=True))
-    if not D: print(head + ': its log holds no passes'); return []
-    # (the machine there: the same Playwright, the same Chromium build and node's major version; a runner's Chromium is Playwright's
-    # own, the revision its browsers.json names, the one this machine's folder is named for)
-    def build(e):
-        if e.get('chromium') == "Playwright's own":
-            try: return next(b['revision'] for b in json.load(open(path('node_modules', 'playwright-core', 'browsers.json')))['browsers'] if b['name'] == 'chromium')
-            except Exception: return None
-        return (re.findall(r'chromium[-_](\d+)', e.get('chromium') or '') or [None])[-1]
-    there = D.get('env') or {}
-    if (there.get('playwright') != env.get('playwright') or build(there) is None or build(there) != build(env)
-            or (there.get('node') or 'x').split('.')[0] != (env.get('node') or 'y').split('.')[0]):
-        print(head + ': its node, Chromium or Playwright is not this machine\'s (%s against %s): no passes taken' % (there, env)); return []
-    S = {n: r for n, r in (D.get('suites') or {}).items() if n in SUITES and SUITES[n][1] in ('logic', 'page')}
+    J = run_jobs(slug, run['id'])
+    head = 'github: run %d on the candidate %s (%s; %s)' % (run['id'], short, run.get('conclusion'),
+           ', '.join('%s %s' % (x['name'], x.get('conclusion')) for x in J))
+    got = [D for D in (job_passes(slug, x) for x in J) if D]
+    if not got: print(head + ': no passes to take'); return []
+    taken, differ, other = take(got, env, 'GitHub run %d (%s)' % (run['id'], short))
+    if other and not taken: print(head + ': its Playwright or node is not this machine\'s (%s against %s): no passes taken' % (other, env)); return []
+    print(head + ': %d passes taken%s' % (len(taken), '; not taken, as their inputs here are not what they were there: ' + ', '.join(differ) if differ else ''))
+    return taken
+
+def run_jobs(slug, run):
+    return (api('/repos/%s/actions/runs/%d/jobs?per_page=50' % (slug, run)) or {}).get('jobs') or []
+
+def job_passes(slug, job):
+    """What a job packed into its log (--export), or None: a job that did not run has none."""
+    if job.get('status') != 'completed' or job.get('conclusion') == 'skipped': return None
+    return unpack(api('/repos/%s/actions/jobs/%d/logs' % (slug, job['id']), text=True))
+
+def chromium(e):
+    """A machine's Chromium build: a runner's is Playwright's own, the revision its browsers.json names; this machine's folder is named for its."""
+    if e.get('chromium') == "Playwright's own":
+        try: return next(b['revision'] for b in json.load(open(path('node_modules', 'playwright-core', 'browsers.json')))['browsers'] if b['name'] == 'chromium')
+        except Exception: return None
+    return (re.findall(r'chromium[-_](\d+)', e.get('chromium') or '') or [None])[-1]
+
+def same_tools(there, env):
+    """The same Playwright and node's major version. The Chromium may be another build (his word, 28 Dec 2026: the workspace's had moved
+    on from Playwright's own, and every finish ran every page suite twice); the pass then says which it was made in. The timing checks
+    and the look review are never taken, so this machine's Chromium still draws every place that is reviewed."""
+    return (there.get('playwright') == env.get('playwright')
+            and (there.get('node') or 'x').split('.')[0] == (env.get('node') or 'y').split('.')[0])
+
+def take(got, env, by, kinds=('logic', 'page')):
+    """Each pass in what the jobs packed (got) kept as this machine's, where every input it rests on holds here what it held there and
+    its output meets the verdict. Gives the suites taken, those whose inputs differ, and the tools of a machine that is not like this one."""
+    S, outs, made, other = {}, {}, {}, None
+    for D in got:
+        if not same_tools(D.get('env') or {}, env): other = D.get('env'); continue
+        for n, r in (D.get('suites') or {}).items():
+            if n in SUITES and SUITES[n][1] in kinds and (n not in S or (r.get('when') or 0) > (S[n].get('when') or 0)):
+                S[n], outs[n], made[n] = r, (D.get('outputs') or {}).get(n), r.get('chromium') or chromium(D.get('env') or {})
     now = digests(sorted(set(k for r in S.values() for k in r['inputs'])))
     taken, differ = [], []
     with LOCK:
         P = passes()
         for n, r in sorted(S.items()):
-            text = (D.get('outputs') or {}).get(n)
+            text = outs[n]
             if (any(now.get(k, 'unknown') != v for k, v in r['inputs'].items()) or any(k not in r['inputs'] for k in implicit(n))
                     or text is None or not verdict(n, 0, text)[0]):
                 differ.append(n); continue
             open(os.path.join(OUT, n + '.txt'), 'w').write(text)
-            P['suites'][n] = {'inputs': r['inputs'], 'env': env, 'when': r.get('when'), 'by': 'GitHub run %d (%s)' % (run['id'], short)}
+            P['suites'][n] = {'inputs': r['inputs'], 'env': env, 'when': r.get('when'), 'by': r.get('by') or by}
+            if SUITES[n][1] != 'logic' and made[n] != chromium(env): P['suites'][n]['chromium'] = made[n]
             taken.append(n)
         save_passes(P)
-    print(head + ': %d passes taken%s' % (len(taken), '; not taken, as their inputs here are not what they were there: ' + ', '.join(differ) if differ else ''))
-    return taken
+    return taken, differ, other
+
+# ---------- GitHub's first job: what is left to run there, and how it is shared out (since 28 Dec 2026) ----------
+# the seconds a page suite takes there, two at a time on four cores (runs of 28 Dec): what the machines are shared out by. A suite
+# not named: 20. The three of the 3D check (ridepage, filmpage, threepage) count double: software WebGL takes every core, and they are
+# the ones that swing most from one of its machines to the next (threepage and ridepage as one took 11 minutes to 30)
+SECS = {'ridepage': 1300, 'filmpage': 1280, 'threepage': 1050, 'lookpage': 262, 'drawfree': 252, 'armspage': 240, 'act1page': 237, 'optionspage': 204,
+        'hudpage': 182, 'finalepage': 166, 'lightpage': 159, 'castpage': 151, 'bootpage': 133, 'dom': 122, 'savepage': 38, 'soundpage': 37,
+        'gorepage': 28, 'stylespage': 26, 'arcpage': 22}
+MACHINE, MACHINES = 1200, 4   # a machine for every so many seconds of suites, and at most how many
+
+def github_last(env, need):
+    """(On GitHub) the passes the last runs made, of any branch of this repository, for inputs that are what this commit's are: a push to
+    main of what a candidate just passed, or of documents alone, has nothing left to run. A pull request's runs are not asked: a
+    stranger's could say anything."""
+    slug, me = repo_slug(), os.environ.get('GITHUB_RUN_ID')
+    runs = (api('/repos/%s/actions/workflows/checks.yml/runs?per_page=30' % slug) or {}).get('workflow_runs')
+    if runs is None: print("github: GitHub's API did not answer (%s): every suite runs" % SIGN.get('why')); return
+    runs = [r for r in runs if str(r['id']) != me and r.get('event') != 'pull_request' and (r.get('head_repository') or {}).get('full_name', '').lower() == slug.lower()]
+    asked = 0
+    for r in sorted(runs, key=lambda r: r.get('created_at') or '', reverse=True):
+        P = passes()
+        now = digests(all_keys(P))
+        if asked >= 6 or not [n for n in need if stale(n, P, now, env, live=False)]: break
+        got = [D for D in (job_passes(slug, x) for x in run_jobs(slug, r['id'])) if D]
+        if not got: continue
+        asked += 1
+        have = [n for n in need if not stale(n, P, now, env, live=False)]
+        # (what stands already is newer: only the rest is asked of an older run)
+        for D in got: D['suites'] = {n: v for n, v in (D.get('suites') or {}).items() if n not in have}
+        taken, _, _ = take(got, env, 'GitHub run %d (%s)' % (r['id'], r['head_sha'][:7]), ('logic', 'page', 'live'))
+        print('github: run %d, %s %s: %d passes stand here' % (r['id'], r.get('head_branch'), r['head_sha'][:7], len(taken)), flush=True)
+
+def share(names):
+    """The page suites shared out among as many machines as they are worth, the longest first, each to the one with least to do."""
+    k = max(1, min(MACHINES, -(-sum(SECS.get(n, 20) for n in names) // MACHINE), len(names)))
+    parts = [[] for _ in range(k)]
+    for n in sorted(names, key=lambda n: -SECS.get(n, 20)): min(parts, key=lambda q: sum(SECS.get(m, 20) for m in q)).append(n)
+    return parts
+
+def plan(every, t0):
+    """(GitHub's first job) the logic suites whose pass does not stand, run here; the page suites', shared out among the jobs that follow."""
+    env = RUN['env'] = env_key()
+    if not every: github_last(env, ORDER)
+    P = passes()
+    RUN['start'] = digests(all_keys(P))
+    why = {n: 'asked for all' if every else stale(n, P, RUN['start'], env, live=False) for n in ORDER}
+    due = [n for n in ORDER if why[n]]
+    if len(due) < len(ORDER): print('passes that stand, not run again (%d): %s' % (len(ORDER) - len(due), ', '.join(n for n in ORDER if not why[n])))
+    for n in due: print('  %-11s %s' % (n, why[n]))
+    res = run_many([n for n in due if n in LOGIC])
+    ok = all(r['ok'] for r in res)
+    parts = share([n for n in due if n not in LOGIC]) if ok and any(n not in LOGIC for n in due) else []
+    for i, q in enumerate(parts): print('machine %d: %s (about %d s of suites)' % (i + 1, ', '.join(q), sum(SECS.get(n, 20) for n in q)))
+    if os.environ.get('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as f: f.write('parts=%s\n' % json.dumps([{'n': i + 1, 'suites': ' '.join(q)} for i, q in enumerate(parts)]))
+    print('plan: %s in %.1f min (%d suites run, %d passes standing, %d page suites on %d machines)' % (
+        'PASS' if ok else 'FAIL: ' + ', '.join(r['name'] for r in res if not r['ok']), (time.time() - t0) / 60, len(res), len(ORDER) - len(due),
+        sum(map(len, parts)), len(parts)))
+    return 0 if ok else 1
 
 # ---------- running ----------
 def verdict(name, code, text):
@@ -630,6 +743,8 @@ def main():
             for n in due: print('  %-11s %s' % (n, why[n]))
         else: print("every suite's last pass stands (%d suites; live checks the published page whenever it runs)" % len(why))
         by = sorted(set(P['suites'][n].get('by') for n in why if not why[n] and P['suites'].get(n, {}).get('by')))
+        old = [n for n in why if not why[n] and P['suites'].get(n, {}).get('chromium')]
+        if old: print("  (%d of them in Chromium %s, where this machine's is %s)" % (len(old), ', '.join(sorted(set(str(P['suites'][n]['chromium']) for n in old))), chromium(env)))
         if by: print('  (%d of them made by %s)' % (sum(1 for n in why if not why[n] and P['suites'].get(n, {}).get('by')), ', '.join(by)))
         lk, lwhy = look_stale(P, now, env)
         print('the look review: ' + ('its last pass stands' if not lk else '%s to do (%s)' % (LOOK_DO[lk], lwhy)))
@@ -641,6 +756,7 @@ def main():
     mode = args[0] if args and args[0] in ('quick', 'affected', 'full', 'perf', 'look', 'places', 'github') else ('named' if args else 'quick')
     t0 = time.time()
     if not static(): print('stopped: the static check found problems'); return 1
+    if '--plan' in flags: return plan(every, t0)
     if mode == 'github':
         if '--wait' in flags:
             got = github_take(env_key(), wait=True)

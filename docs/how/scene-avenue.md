@@ -20,3 +20,5 @@
   size until the new place's are drawn. `S.whip` lasts only into the stage it whips toward (`storyDuel`), and a skip, a retry or a
   chapter started at the Tower Road come in from black as before. With reduced motion there is no smear, the old picture only
   fading. The ambient bed is the Avenue's in both, so the sound runs on.
+  The smear is of the game's own canvas, which on the sheets holds only what is over the figures, so while `S.whip` is on the picture is painted flat (`why`,
+  spike/layers/layers.js; V137: with the sheets on there was no smear before).

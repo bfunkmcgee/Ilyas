@@ -437,7 +437,9 @@ function stageReady(st){return!!st&&(!STORY_READY||STORY_READY.includes(st.key))
 function storyStage(key){const st=STAGES[stageIx(key)];if(!stageReady(st)){storyEnd(true);return;}
   const SV=S.story;SV.i=stageIx(key);SV.key=key;SV.step='card';SV.flagsAt=JSON.stringify(SV.flags);SV.hpAt=SV.hp;
   storyDuel(st);S.card=st.cardDur===0?null:{num:st.num,title:st.title,sub:st.sub,t0:S.t,dur:st.cardDur??2.6};S.hooks.story('stage',st);
-  cutStart(st.key+':intro',(function*(){if(S.card){yield* wait(S.card.dur-.6);S.card.out=S.t;}yield* st.intro(st);})(),{skip:st.introSkip?()=>{S.card=null;st.introSkip(st);}:null,then:()=>{if(S.story&&S.story.step!=='fight')storyFight();}});}
+  cutStart(st.key+':intro',(function*(){if(S.card){yield* wait(S.card.dur-.6);S.card.out=S.t;}yield* st.intro(st);})(),{skip:st.introSkip?()=>{S.card=null;st.introSkip(st);}:null,then:()=>{if(S.story&&S.story.step!=='fight')storyFight();}});
+  // (a stage with no card is cut to: its scene has its camera and its shot up before anything of it is drawn)
+  if(!S.card)cutStep();}
 // every enemy down: the stage's closing scene, then the next stage
 function storyCleared(){const SV=S.story,st=STAGES[SV.i];SV.step='outro';SV.outroT0=S.t;SV.hp=hero().hp;
   const g=S.game;g.phase='cut';g.ex=null;g.aiAt=null;for(const f of S.F)f.intent=null;S.hooks.status();
