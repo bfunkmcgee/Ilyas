@@ -500,7 +500,7 @@ V11UI.init.push(()=>{const sd=S.hooks.sound;S.hooks.sound=(k,v)=>{
 // it over from another origin without leave), it plays as a plain element at that volume, from where it had got to; so does the
 // page opened as a local file, where the audio graph would hear only silence. Sound off or the page hidden holds it where it is;
 // leaving the story fades it out and lets it go; beginning the prologue again starts it from the top. A chapter picked from the
-// menu does not start it.
+// menu does not start it. As it dies away its two loops come up under it (BED, below), and they play to the end of the prologue.
 // (duck: how far it steps back while a line is said, sk_voui.js)
 const MUSIC={src:'music/lepers_ascent.mp3',lvl:.5,fade:1,el:null,node:null,g:null,plain:true,on:false,lv:-1,offAt:0,t:0,trying:false,blocked:false,duck:1};
 function musicDrop(){const M=MUSIC,el=M.el;M.el=null;if(M.node){try{M.node.disconnect();}catch(e){}M.node=null;}
@@ -509,26 +509,63 @@ function musicDrop(){const M=MUSIC,el=M.el;M.el=null;if(M.node){try{M.node.disco
 function musicLoad(plain){const M=MUSIC;musicDrop();
   const graph=!plain&&!!AC&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol),el=new Audio();
   el.preload='auto';if(graph)el.crossOrigin='anonymous';el.src=M.src;M.el=el;M.plain=true;M.lv=-1;M.trying=false;
-  el.addEventListener('ended',()=>{if(M.el===el)M.on=false;});
+  el.addEventListener('ended',()=>{if(M.el!==el)return;if(bedCan()){BED.on=true;musicDrop();}else M.on=false;});
   // (it will not load for the graph: again as a plain element, from where it had got to)
   el.addEventListener('error',()=>{if(M.el!==el||M.plain)return;const t=el.currentTime||0;musicLoad(true);try{M.el.currentTime=t;}catch(e){}musicSync();});
   if(graph)try{if(!M.g){M.g=AC.createGain();M.g.connect(AC.destination);}M.g.gain.value=0;M.node=AC.createMediaElementSource(el);M.node.connect(M.g);M.plain=false;}
     catch(e){M.node=null;}}
-function musicStart(){if(typeof Audio!=='function')return;const M=MUSIC;ensureAudio();
+function musicStart(){if(typeof Audio!=='function')return;const M=MUSIC;ensureAudio();bedDrop();M.fade=1;
   if(!M.el)musicLoad(false);else try{M.el.currentTime=0;}catch(e){}
   M.on=true;M.blocked=false;musicSync();}
 // each frame, and at the moments that change it: the level, playing or held, and let go once the story is left or the song is over
-function musicSync(){const M=MUSIC,el=M.el;if(!el)return;const now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-M.t)),
+function musicSync(){const M=MUSIC,el=M.el;if(!el&&!BED.on)return;const now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-M.t)),
     hidden=typeof document!=='undefined'&&!!document.hidden,hear=M.on&&S.soundOn&&!hidden,lv=hear?M.lvl*(M.duck??1):0;M.t=now;
   // (stepping back under a line and up again after it, more slowly than coming in)
   if(lv!==M.lv){const duck=hear&&M.lv>0;M.lv=lv;M.offAt=now;if(!M.plain&&M.g&&AC)M.g.gain.setTargetAtTime(lv,AC.currentTime,duck?.15:hear?.02:M.fade/4);}
-  if(M.plain)el.volume=hear?lv:Math.max(0,Math.min(el.volume,M.lvl)-dt*M.lvl/M.fade);
-  if(hear){if(el.paused&&!el.ended&&!M.trying&&!M.blocked){M.trying=true;let p=null;try{p=el.play();}catch(e){p=null;}
+  if(M.plain&&el)el.volume=hear?lv:Math.max(0,Math.min(el.volume,M.lvl)-dt*M.lvl/M.fade);
+  if(hear){if(el&&bedCan()){const left=el.duration-el.currentTime;if(left<BED.early)bedLoad(BED.i);if(left<BED.under)BED.on=true;}
+    if(BED.on)bedPlayOn();
+    if(el&&el.paused&&!el.ended&&!M.trying&&!M.blocked){M.trying=true;let p=null;try{p=el.play();}catch(e){p=null;}
       if(p&&p.then)p.then(()=>{M.trying=false;},()=>{M.trying=false;M.blocked=true;});else M.trying=false;}
     return;}
   // quiet: held where it is once it has faded (at once while the page is hidden); let go if the story is left or the song is over
-  if(hidden||now-M.offAt>=M.fade){if(!el.paused)el.pause();if(!M.on)musicDrop();}}
-{const sh=S.hooks.story;S.hooks.story=(k,a)=>{sh(k,a);if(k==='stage'&&a&&a.key===STAGES[0].key)musicStart();else if(k==='quit')MUSIC.on=false;};}
+  if(hidden||now-M.offAt>=M.fade){if(el&&!el.paused)el.pause();bedHold();if(!M.on){musicDrop();bedDrop();}}}
+// ---------- the song's two loops ----------
+// Instrumentals of the song (made with Suno, the author's), a quiet one and a driving one, 48 bars each in its key and near its tempo.
+// They are cut as one ring, the first into the second and round again, in pieces of 12 bars (half a minute), so only the one that is
+// playing and the next are held decoded. A piece's file has PAD seconds more on either side; one hands over to the next on the audio
+// clock, the two overlapping by X seconds of the same music. They go out through the song's own gain, so a line said over them, the
+// sound switch, a hidden page and leaving the story do to them what they do to the song. A piece that will not load is asked for
+// three times, then the music ends there.
+const BED={ring:[['loop_a1',30.058],['loop_a2',30.058],['loop_a3',30.058],['loop_a4',30.058],['loop_b1',29.683],['loop_b2',29.683],['loop_b3',29.683],['loop_b4',29.683]],
+  PAD:.1,X:.012,early:40,under:1.6,rise:2.5,on:false,ran:false,i:0,at:0,fresh:true,v:[],bufs:{},loading:{},tries:{},wait:0};
+function bedCan(){return !MUSIC.plain&&!!MUSIC.g&&!!AC&&typeof fetch==='function'&&!(BED.tries[BED.i]>=3);}
+function bedLoad(i){const B=BED,a=AC;if(B.bufs[i]||B.loading[i]||B.tries[i]>=3||performance.now()<B.wait)return;const job=B.loading[i]={};
+  const done=b=>{if(B.loading[i]!==job)return;delete B.loading[i];if(b){B.bufs[i]=b;B.tries[i]=0;}else{B.tries[i]=(B.tries[i]||0)+1;B.wait=performance.now()+3000;}};
+  fetch('music/'+B.ring[i][0]+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})
+    .then(ab=>new Promise((ok,no)=>{const p=a.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no);})).then(b=>done(b),()=>done(null));}
+// piece i from `from` seconds into it, at `when` on the audio clock, coming up over `rise` seconds
+function bedPiece(i,when,from,rise){const B=BED,a=AC,len=B.ring[i][1]-from,src=a.createBufferSource(),g=a.createGain(),p=g.gain;
+  src.buffer=B.bufs[i];p.setValueAtTime(0,when);p.linearRampToValueAtTime(1,when+Math.min(rise,len));p.setValueAtTime(1,when+len);p.linearRampToValueAtTime(0,when+len+B.X);
+  src.connect(g);g.connect(MUSIC.g);src.start(when,B.PAD+from,len+B.X);const V={src,g,i,t0:when-from,end:when+len};B.v.push(V);
+  src.onended=()=>{try{g.disconnect();}catch(e){}};}
+// each frame while they are heard: what is over let go, the next piece loaded, and set going on the clock before this one ends
+function bedPlayOn(){const B=BED,n=B.ring.length;if(!AC||AC.state!=='running')return;const now=AC.currentTime;
+  B.v=B.v.filter(V=>V.end+B.X>now);let L=B.v[B.v.length-1];
+  // (nothing playing: at the start, after being held, or a next piece that came too late)
+  if(!L){if(B.ran){B.i=(B.i+1)%n;B.at=0;B.ran=false;}
+    if(!B.bufs[B.i]){if(B.tries[B.i]>=3){B.on=false;if(!MUSIC.el)MUSIC.on=false;return;}bedLoad(B.i);return;}
+    bedPiece(B.i,now+.03,B.at,B.fresh?B.rise:.15);B.fresh=false;B.ran=true;L=B.v[0];}
+  const nx=(B.i+1)%n;if(L.end-now<14)bedLoad(nx);
+  if(L.end-now<5&&B.bufs[nx]&&L.end>now+.01){bedPiece(nx,L.end,0,B.X);B.i=nx;}
+  for(const k of Object.keys(B.bufs))if(+k!==(B.i+1)%n&&!B.v.some(V=>V.i===+k))delete B.bufs[k];}
+// held where they are, to go on from there
+function bedHold(){const B=BED;if(!B.v.length)return;const now=AC.currentTime,V=B.v.find(V=>V.end>now)||B.v[B.v.length-1];
+  B.i=V.i;B.at=clamp(now-V.t0,0,B.ring[V.i][1]-.05);B.ran=false;for(const q of B.v)try{q.src.stop();}catch(e){}B.v=[];}
+function bedDrop(){const B=BED;for(const q of B.v)try{q.src.stop();}catch(e){}Object.assign(B,{on:false,i:0,at:0,fresh:true,ran:false,v:[],bufs:{},loading:{},tries:{},wait:0});}
+{const sh=S.hooks.story;S.hooks.story=(k,a)=>{sh(k,a);if(k==='stage'&&a&&a.key===STAGES[0].key)musicStart();else if(k==='quit')MUSIC.on=false;
+  // (the prologue is over: Act I opens without it)
+  else if(k==='stage'&&a&&a.act&&MUSIC.on){MUSIC.fade=2.4;MUSIC.on=false;}};}
 // a browser lets sound start only from a press: a start it held back tries again at the next one
 if(typeof window!=='undefined'&&window.addEventListener)for(const ev of ['click','keydown','touchend'])
   window.addEventListener(ev,()=>{if(MUSIC.blocked){MUSIC.blocked=false;musicSync();}},true);
