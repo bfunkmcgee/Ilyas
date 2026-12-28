@@ -16,7 +16,7 @@ function read(A,D,res){const fa=Math.sign(D.station-A.station)||A.facing,F=S.F.f
   // the nearest other man, and whether he is at Ilyas's back
   let E=null,ed=1e9;for(const o of F){const d=Math.abs(o.station-A.station)+Math.abs(o.lane-A.lane)*.6;if(d<ed){ed=d;E=o;}}
   return{fa,gap,slab,E:ed<230?E:null,ed,eback:!!E&&(E.station-A.station)*fa<0,
-    hurt:clamp(1-A.hp/(A.maxHp*.6),0,1),shaky:clamp((3-A.foot)/3,0,1),flow:S.chain&&S.chain.live?S.chain.n:0,alone:!F.length||ed>330,
+    hurt:clamp(1-A.hp/(A.maxHp*.6),0,1),shaky:clamp((3-A.foot)/3,0,1),flow:Math.max(S.chain&&S.chain.live?S.chain.n:0,G_DUEL()&&A===hero()?G_DUEL().spent:0),alone:!F.length||ed>330,
     match:clamp((D.skill||1)/Math.max(1,A.skill||3),0,1.4),brk:res&&res.table==='break'&&slab&&slab.t,long:D.wp.len>74,short:D.wp.len<34};}
 
 // ---------- the page a phrase is written on ----------
@@ -680,13 +680,24 @@ function remember(c){const key=c.beats.join('>');MEM.n++;MEM.phr[key]=MEM.n;for(
 // The one that suits the moment best, less what is worn out: but only out of those that do suit it (within REACH of the best of them)
 const G_DUEL=()=>window.DUEL&&DUEL.live&&DUEL.live()?DUEL:null;
 const REACH=1.7;
-function pickBeat(c,slot,rnd,min){const du=G_DUEL(),L=[];let top=-1e9;for(const k in B){const Q=B[k];if(Q.slot!==slot||c.beats.includes(k)||!fitsWhip(c,Q)||(du&&!du.knows(c.A,k))||(Q.can&&!Q.can(c)))continue;const[w0,y]=Q.want(c.m,c);let w=w0+((Q.for||{})[c.cmd]||0);if(CH.memory&&slot==='mid'&&k!=='bluff')w-=.5*Math.min(2,((c.D._seen||{})[k]||0));if(min!=null&&w<min)continue;if(w>top)top=w;L.push({b:Q,why:y,w});}
+// What the man is about, by the new fight rules (DUEL.state, as the player saw it when he chose), leans the picking: what is done about a guard,
+// about an opening, about a man on his way in and about one with his weapon drawn right back are four different things to watch. A few words
+// to each go in the log, as the beats' own do. [the lean, for the beats it leans]
+const LEAN={guard:['his guard is up, so that goes first',{high:.9,wguard:1.2,stalk:.5,rush:-1.2,hammer:2.2,bind:1.4,grab:1.3,lock:1.4,rap:1,rise:1.6,under:.9,trade:-.8,forearm:1.4,kneels:.6,ring:.8,brk:1,around:1.2,thigh:.8}],
+  open:['he is open, and there is no time to waste on him',{rush:1.8,point:1.1,high:.5,wdart:.8,wreel:1.2,stalk:-1.8,wait:-4,trade:-3,take:-3,bluff:-3,feint:-2.4,hammer:-1.6,bind:-1.4,rap:-1,pommel:1.1,boot:1,needles:1.4,rain:1.5,wheel:1,barge:.6,scythe:1.2,hook:.5}],
+  coming:['he is on his way in, so let him come',{wait:3.6,slide:1.4,wankle:1.6,stalk:-2.2,rush:-1.6,high:-.6,slip:1.8,stamp:.8,hook:1.2,under:1.2,boot:1,wrist:.8,braced:2,ontoit:1.4,heelpull:1,close:1,throat:.6}],
+  wind:['it is drawn right back, so get inside it first',{rush:2,slide:1.6,wdart:1.2,wcrack:1.2,wankle:1,wait:-5,stalk:-3,high:-.6,trade:-4,take:-4,hammer:-2.4,rap:-1.6,bind:-.8,grab:2.2,wrist:2.6,boot:1.8,barge:2,under:1.2,pommel:1,lock:.6,forearm:2.6,ring:1,rise:1.4,braced:1}]};
+const lean=(c,k)=>c.st&&LEAN[c.st]?LEAN[c.st][1][k]||0:0;
+function pickBeat(c,slot,rnd,min){const du=G_DUEL(),L=[];let top=-1e9;for(const k in B){const Q=B[k];if(Q.slot!==slot||c.beats.includes(k)||!fitsWhip(c,Q)||(du&&!du.knows(c.A,k))||(Q.can&&!Q.can(c)))continue;const[w0,y]=Q.want(c.m,c);const ln=lean(c,k);let w=w0+((Q.for||{})[c.cmd]||0)+ln;if(CH.memory&&slot==='mid'&&k!=='bluff')w-=.5*Math.min(2,((c.D._seen||{})[k]||0));if(min!=null&&w<min)continue;if(w>top)top=w;L.push({b:Q,why:ln>=.8?LEAN[c.st][0]:y,w});}
   let q=null;for(const o of L){if(o.w<top-REACH)continue;o.s=o.w-(CH.memory?stale(o.b.k)+((c.avoid&&c.avoid[o.b.k])||0):.35*CH.used.slice(-6).filter(u=>u===o.b.k).length)+rnd()*.35+(CH.memory&&(slot==='mid'||slot==='end'||slot==='cut')?.75*taste(o.b.k):0);if(!q||o.s>q.s)q=o;}
   return q;}
 // a phrase he has not played in this fight, if there is one to be had; failing that, the one longest ago
 function composeNew(A,D,res,cmd,wound,miss){if(!MEM.taste)MEM.taste=(res.seed>>>0)||1;let best=null,old=1e9;const avoid={};for(let i=0;i<(CH.memory?6:1);i++){const c=compose(A,D,res,cmd,wound,miss,i,avoid);if(!c||(wound||miss)&&!c.live)return best||c;const at=MEM.phr[c.beats.join('>')]||0;if(!at){best=c;break;}if(at<old){old=at;best=c;}for(const k of c.beats)if(B[k].slot==='mid'||B[k].slot==='in'||B[k].slot==='part'||B[k].slot==='after'||B[k].slot==='end'||B[k].slot==='cut')avoid[k]=(avoid[k]||0)+.7;}
   if(best)remember(best);return best;}
-function compose(A,D,res,cmd,wound,miss,tryN,avoid){const m=read(A,D,res),c=sheet(A,D,m,cmd||'slash'),rnd=mulberry32((res.seed^0x51ed270b^((tryN||0)*7919))>>>0);c.avoid=avoid||null;c.beats=[];c.log=[];c.wound=!!wound;c.kd=!!(wound&&res.kd);c.miss=!!miss;c.out=res.out;c.ans=D.react||null;c.gb=!!res.guardBreak&&res.out==='block';c.slip=null;c.elf=miss&&res.out==='dodge'&&elfRate(D)>1&&!D.mount?evadeStyle({A,D,res,plan:{Timp:1,strikeX:D.station-m.fa*66}}):null;c.K=clamp(res.knock||0,0,70);c.live=null;{const T=res.tech||{};c.tech=T.key||'std';c.fl=T.flair||null;c.whip=!!T.wh;c.loose=false;{const du=G_DUEL();c.rk=du?A.skill:5;if(du){c.pace*=du.pace(A);if(!du.knows(A,'wcrack'))c.whip=false;}}c.zone=wound&&typeof hitZone==='function'?hitZone(res):null;}
+// Flow, spent: the man gets his weapon back in front of him, and it is taken from him again. (Every beat that makes an opening asks for a man
+// with something to open, so without this a sequence was one opening long however much was put into it.)
+function regain(c){if(!c.off&&!c.low||c.air||c.laid||c.down||c.behind||c.over||c.swap)return;const{fa}=c;c.him(.12,{x:c.dx+fa*7,c:.8,l:-.03,f:.4,b:-.36},{h:[.44,-.16],w:-.62,o:[.32,.02],t:-.05},eOut);c.go(.1);c.off=c.low=c.bow=c.up=false;}
+function compose(A,D,res,cmd,wound,miss,tryN,avoid){const m=read(A,D,res),c=sheet(A,D,m,cmd||'slash'),rnd=mulberry32((res.seed^0x51ed270b^((tryN||0)*7919))>>>0);c.avoid=avoid||null;c.beats=[];c.log=[];c.wound=!!wound;c.kd=!!(wound&&res.kd);c.miss=!!miss;c.out=res.out;c.ans=D.react||null;c.gb=!!res.guardBreak&&res.out==='block';c.slip=null;c.elf=miss&&res.out==='dodge'&&elfRate(D)>1&&!D.mount?evadeStyle({A,D,res,plan:{Timp:1,strikeX:D.station-m.fa*66}}):null;c.K=clamp(res.knock||0,0,70);c.live=null;{const T=res.tech||{};c.tech=T.key||'std';c.fl=T.flair||null;c.whip=!!T.wh;c.loose=false;{const du=G_DUEL();c.rk=du?A.skill:5;c.st=du?(D._duW?'wind':du.state(D)):null;if(du){c.pace*=du.pace(A);if(!du.knows(A,'wcrack'))c.whip=false;}}c.zone=wound&&typeof hitZone==='function'?hitZone(res):null;}
   // (a mid beat of a blow that comes to nothing opens nothing: he trades, or takes what is coming down on him first)
   const put=(slot,min)=>{const q=pickBeat(c,slot,rnd,min);if(!q)return null;c.beats.push(q.b.k);c.log.push([q.b.n,q.why,+c.t.toFixed(2)]);q.b.do(c);return q.b;};
   put('in');
@@ -694,7 +705,7 @@ function compose(A,D,res,cmd,wound,miss,tryN,avoid){const m=read(A,D,res),c=shee
   // (the new fight rules, spike/duel/duel.js: his rank and his run make a sequence longer or shorter)
   const more=G_DUEL()?G_DUEL().more(A):0;
   // how long he lasts: a man as good as he is gets two, a hurt Ilyas one. Only a Slash trades: the other three make one opening and use it
-  const n=c.cmd==='slash'?Math.max(1,Math.round(1+m.match*(1-m.hurt))):1;for(let i=0;i<Math.max(0,(wound&&!m.alone?1:n)+more);i++)if(!put('mid',i<n?.35:-.6))break;
+  const n=c.cmd==='slash'?Math.max(1,Math.round(1+m.match*(1-m.hurt))):1;for(let i=0;i<Math.max(0,(wound&&!m.alone?1:n)+more);i++){if(i>=n)regain(c);if(!put('mid',i<n?.35:-.6))break;}
   // (both feet from under him is what a Sweep does with a bare floor: but not every time)
   if(CH.memory&&c.cmd==='sweep')c.nofeet=stale('feet')>.3||rnd()<.45;
   if(!m.brk||!wound)put('turn',.8);
