@@ -29,9 +29,10 @@ __pycache__/
 /uiwork/qa_full.*
 /uiwork/qa_test.html
 
-# Screenshots and recordings anywhere
+# Screenshots and recordings anywhere (but his reference pictures: docs/art/README.md)
 *.png
 *.jpg
+!/docs/art/*.jpg
 *.gif
 *.webm
 *.mp4

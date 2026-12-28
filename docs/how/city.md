@@ -2,7 +2,8 @@
 
 **The city is one picture, drawn by one kit (since V136; envx/env_look.js).** Asked for on 27 December 2026, after his picture of the
 Arclight Sprawl's skyline: ranks of organ pipes in sea-green glass climbing to one tall shaft, over a drowned plain. He chose the tower
-from four pictures and passed the whole of it on 28 December.
+from four pictures and passed the whole of it on 28 December. The pictures, what to take from each, their colours and a list to check a
+place against are in [docs/art](../art/README.md): open them before drawing or changing any place the city is seen from.
 
 - **What it says.** The tall shaft is SkyTier, who own the house, so its head stands over Hallowell Tower's roof wherever both
   are seen, though it is further off (the house's own spires can reach past it). The
