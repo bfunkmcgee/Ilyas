@@ -2,6 +2,13 @@
 
 ## Screenshots
 Build a copy first (`python3 build.py --qa`) and point the tools at it with `PAGE=uiwork/qa_test.html` so checks can run meanwhile.
+- `node uiwork/film.js <out> <stage> [--list] [--scene intro|outro|<set piece>|none] [--shots a,b] [--fight secs] [--fps 60|30|12|6]
+  [--size 412x714] [--join secs] [--reduce]` (since 28 December 2026, for the cinematic reviewer): a scene filmed from the published page
+  as a player sees it (the 3D, the layers, the bars, his pace of the lines). Its shot list with lengths and words (`--list`, seconds), a
+  board of every shot, the two pictures either side of each cut, every picture of a shot in a strip, film.mp4, and at 60 a second the
+  joints that jump, the feet that slide and the pictures that pop. It goes through once undrawn to learn the shots, then again and draws
+  only what is asked for. `node uiwork/film.js <out> --close 21.33,21.38 [--box x0,y0,x1,y1] [--name x]` puts pictures already filmed side by
+  side, enlarged. Its head says what each number is worth. Nothing fails. It films ragdoll-skirmish-lab.html as it stands: build first.
 - `node uiwork/survey.js <out> [w h dpr] [grounds]`: every ground at a fighting moment.
 - `node uiwork/story_tour.js <out> [w h]`: each story stage in its fight and opening scene.
 - `node uiwork/stage_shot.js <out> <stage> [frames per still] [stills]`: one stage stepped.
