@@ -531,13 +531,14 @@ function musicSync(){const M=MUSIC,el=M.el;if(!el&&!BED.on)return;const now=perf
   // quiet: held where it is once it has faded (at once while the page is hidden); let go if the story is left or the song is over
   if(hidden||now-M.offAt>=M.fade){if(el&&!el.paused)el.pause();bedHold();if(!M.on){musicDrop();bedDrop();}}}
 // ---------- the song's two loops ----------
-// Instrumentals of the song (made with Suno, the author's), a quiet one and a driving one, 48 bars each in its key and near its tempo.
-// They are cut as one ring, the first into the second and round again, in pieces of 12 bars (half a minute), so only the one that is
-// playing and the next are held decoded. A piece's file has PAD seconds more on either side; one hands over to the next on the audio
+// Instrumentals of the song (made with Suno, the author's), in its key and near its tempo: Embers (loop_a, 44 bars), the quiet one, and
+// Steel (loop_b, 36 bars), the driving one, each from the start of a phrase to the end of one. They are cut as one ring, the first into
+// the second and round again (3:19), in pieces of 11 or 12 bars (half a minute), so only the one that is playing and the next are held
+// decoded. A piece's file has PAD seconds more on either side; one hands over to the next on the audio
 // clock, the two overlapping by X seconds of the same music. They go out through the song's own gain, so a line said over them, the
 // sound switch, a hidden page and leaving the story do to them what they do to the song. A piece that will not load is asked for
 // three times, then the music ends there.
-const BED={ring:[['loop_a1',30.058],['loop_a2',30.058],['loop_a3',30.058],['loop_a4',30.058],['loop_b1',29.683],['loop_b2',29.683],['loop_b3',29.683],['loop_b4',29.683]],
+const BED={ring:[['loop_a1',27.5265],['loop_a2',27.5265],['loop_a3',27.5265],['loop_a4',27.5265],['loop_b1',29.677],['loop_b2',29.677],['loop_b3',29.677]],
   PAD:.1,X:.012,early:40,under:1.6,rise:2.5,on:false,ran:false,i:0,at:0,fresh:true,v:[],bufs:{},loading:{},tries:{},wait:0};
 function bedCan(){return !MUSIC.plain&&!!MUSIC.g&&!!AC&&typeof fetch==='function'&&!(BED.tries[BED.i]>=3);}
 function bedLoad(i){const B=BED,a=AC;if(B.bufs[i]||B.loading[i]||B.tries[i]>=3||performance.now()<B.wait)return;const job=B.loading[i]={};
