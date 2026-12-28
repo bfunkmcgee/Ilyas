@@ -125,7 +125,7 @@ function draw(){const K=hero();if(!live()||!K||!build())return;const ok=human(),
   if(o.source!=='react'){if(k==='hold')return'';if(!ATTACKS.includes(k)||o.f.clinch)return oh.apply(this,arguments);const q=DU.odds(o.f,o.opp,k,0);return pct(q.h)+(q.kill?', kills':q.down?', drops '+him(o.opp):'');}
   const p=100-reactPct(o,k)+'%';const P=k==='turn'?turnPartner(o.f,o.opp):null;
   return k==='counter'?p+', cuts back':k==='ward'?p+', 1 Aether':P?p+', into '+P.name:p;};}
-{const h=S.hooks.opening;S.hooks.opening=function(o){const r=h.apply(this,arguments);if(live()&&o&&o.source==='react'){const n=openingChoices(o).length,e=$('opBtns');if(e)e.style.setProperty('--du-n',n);$('opSub').textContent='the chance that each works';}return r;};}
+{const h=S.hooks.opening;S.hooks.opening=function(o){const r=h.apply(this,arguments);if(live()&&o&&o.source==='react'){const n=openingChoices(o).length,e=$('opBtns');if(e)e.style.setProperty('--du-n',n);$('opSub').textContent='the chance that each works';if(o.opp._duB)$('opTitle').textContent='Big blow, '+Math.round(DU.threat(o.opp).dmg);}return r;};}
 // ---------- the way in, and the rank to look at ----------
 const RANKS=['His own','Novice','Trained','Veteran','Expert','Master'];
 try{const r=+localStorage.getItem('sk_duel_rank');if(r>0&&r<6)DU.rank=r;}catch(e){/* nothing kept */}

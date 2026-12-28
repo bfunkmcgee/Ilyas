@@ -162,11 +162,15 @@ RULES.add({id:'duel.blow',src:'New rules',on:'dmg',when:at,edit:x=>{const r=x.r,
 RULES.add({id:'duel.flow.down',src:'New rules',on:'dmg',label:'Flow put into it',when:x=>put2(x)&&x.D.downed&&(x.r.out==='hit'||x.r.out==='crit'),add:x=>Math.round(x.r.dmg*N.flow.dmg*spentOn(x.A))});
 // what puts a man down
 function downs(k,s){return k==='sweep'?s==='coming'||s==='open'||s==='wind':k==='overhead'?s==='open':false;}DU.downs=downs;
+// (a parry of his that works has worked: an Overhead breaks a guard it is stopped by, but not his. What he sees is a man taking it on his blade)
+RULES.add({id:'duel.parry.holds',src:'New rules',on:'dmg',label:'he holds it',when:x=>live()&&x.D===hero()&&x.r.out==='block'&&!!x.r.guardBreak,edit:x=>{x.r.guardBreak=false;return['he holds it',0];}});
 RULES.add({id:'duel.foe',src:'New rules',on:'dmg',when:x=>live()&&x.D===hero()&&!!x.A&&x.A.team===1,edit:x=>{const d0=x.r.dmg;if(!d0)return;x.r.dmg=Math.round(d0*N.foe.dmg*(x.A._duB?x.r.out==='crit'?N.wind.crit:N.wind.dmg:1));return[x.A._duB?'a big blow':'the room is harder',x.r.dmg-d0];}});
 // (what they show him is worth believing: a blow he has seen coming and done nothing about mostly lands)
 RULES.add({id:'duel.foe.hit',src:'New rules',on:'attack',to:'hit',label:'he means it',when:x=>live()&&x.D===hero()&&!!x.A&&x.A.team===1&&ATTACKS.includes(x.kind),v:()=>N.foe.hit});
 RULES.add({id:'duel.wind.hit',src:'New rules',on:'attack',to:'hit',label:'a big blow',when:x=>live()&&x.D===hero()&&!!x.A&&!!x.A._duB,v:()=>N.wind.hit});
-RULES.add({id:'duel.wind.parry',src:'New rules',on:'attack',to:'def',label:'too heavy to parry',when:x=>live()&&x.D===hero()&&!!x.A&&!!x.A._duB&&x.D.react==='parry',v:()=>N.wind.parry});
+// what is good against a big blow goes by what it is done with: a spear is too heavy to parry (slip it), a dagger is not, and a man with a club
+// in his hand can be stepped back from. If he held, he is on his way back already
+RULES.add({id:'duel.wind.parry',src:'New rules',on:'attack',to:'def',label:'what he has in his hands',when:x=>live()&&x.D===hero()&&!!x.A&&!!x.A._duB&&(x.D.react==='parry'||x.D.react==='back'),v:x=>{const L=x.A.wp.len,p=x.D.react==='parry';return p?(L>60?N.wind.parry:L<40?2:-1):(L>=40&&L<=60?2:0)+(DU.held?3:0);}});
 RULES.add({id:'duel.counter',src:'New rules',on:'attack',to:'def',label:'he is cutting, not covering',when:x=>live()&&x.D===hero()&&x.D.react==='counter',v:()=>N.counter});
 RULES.add({id:'duel.hold',src:'New rules',on:'attack',to:'def',label:'he held',when:x=>live()&&x.D===hero()&&DU.held&&!!x.A&&x.A.team===1,v:x=>x.A._duB?N.hold.big:N.hold.def});
 for(const k in N.tempo)RULES.add({id:'duel.tempo.'+k,src:'New rules',on:'tempo',label:k==='slash'||k==='wait'||k==='withdraw'?'quick':'slow',when:x=>x.cmd===k&&mine(x.f),mul:N.tempo[k]});
@@ -187,7 +191,8 @@ for(const k of['flourish','whirlPartner','cleavePartner','backThrustInfo'])eval(
 {const pt=pickTechnique;pickTechnique=function(A,D,kind){const T=pt.apply(this,arguments);if(!mine(A)||!foe(D)||D.downed||!WHIP[kind]||!whipOK(A,D))return T;const W=WHIP[kind];
   return{...T,key:'whip',name:W[0],why:'He is out of reach of the blade, so the segments come loose and the whip goes to him.',tags:['Whip'],acc:0,dmg:1,cost:0,along:null,ang:null,amp:1,overlap:0,reach:null,anchor:W[1],kick:false,vault:false,around:null,
     rising:false,descend:false,windCap:null,passing:false,flair:null,multi:null,knock:.15,kdEase:0,lash:true,move:true,wh:true,hook:kind==='overhead',recov:false};};}
-{const sh=stopHitFor;stopHitFor=function(A,D,cmd){return mine(A)&&ATTACKS.includes(cmd)&&whipOK(A,D)?false:sh.apply(this,arguments);};}
+// (nor does his own point stop a man who comes with a big blow: what he does about that is the player's to say)
+{const sh=stopHitFor;stopHitFor=function(A,D,cmd){return live()&&A&&A._duB&&D===hero()||mine(A)&&ATTACKS.includes(cmd)&&whipOK(A,D)?false:sh.apply(this,arguments);};}
 
 // ---------- follow-ups: one timed choice a turn, and the rest is the man's state ----------
 const cap=()=>1;

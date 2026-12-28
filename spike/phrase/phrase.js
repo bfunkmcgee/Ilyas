@@ -749,6 +749,8 @@ function canMiss(A,D,res){return CH.misses&&(res.out==='block'||res.out==='dodge
 CH.misses=true;CH.canMiss=canMiss;
 function canWound(A,D,res){return CH.wounds&&(res.out==='hit'||res.out==='crit')&&D.hp-res.dmg>0&&!res.drive&&!res.wallRes&&!res.divRes&&(res.table!=='break'||tableIntact())&&!res.weaponHit&&!D.downed&&!(res.tech&&(chained(res.tech)||res.tech.onHit||res.tech.murder||res.tech.beard||res.tech.pinWall))&&FEEL.kit.resolveBlow(A,D,{...res,dmg:1e9,tech:{...res.tech,lash:false,fin:res.tech.fin||{type:'none'}}});}
 CH.wounds=true;CH.canWound=canWound;
+// (what spike/duel/bigblow.js writes its own sequences with)
+CH.big={sheet,read,act,clash,blade,aside};
 {const pa=planAttack;planAttack=function(A,D,kind,res,opts){
   const miss=CH.on&&!S.warming&&!(opts&&opts.res2)&&canMiss(A,D,res);
   if(!miss&&(!CH.on||S.warming||(opts&&opts.res2)||!canWound(A,D,res)))return pa.apply(this,arguments);
