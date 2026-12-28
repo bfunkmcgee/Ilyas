@@ -29,7 +29,7 @@ RULES.add({id:'act1.foot',src:'Act I',on:'footmax',label:'four pips, a crew man\
 // which), and what he wears in the Pit (st.wear, drawn by the look: nothing of the Noir Gilt suit is left on him after scene 1). The
 // tears the prologue put in his clothes went with the clothes.
 V11.duelStart.push(()=>{const st=act1Stage();if(!st)return;const K=S.F[0];
-  K.drain=1;K.eyeLit=0;K.coatOff=true;K.sidearm=null;K.stow=false;K.arc=null;K.armTear=0;
+  K.drain=1;K.eyeLit=0;K.burn=null;K.coatOff=true;K.sidearm=null;K.stow=false;K.arc=null;K.armTear=0;
   K.wear=st.wear?JSON.parse(JSON.stringify(st.wear)):null;K.seared=false;K.rips=[];K.hemTears=[];
   if(st.wound){K.armOff=true;K.oneArm=false;}else{K.armOff=false;K.oneArm=true;}
   K.build();K.foot=footMaxOf(K);S.act1=S.act1||{};});

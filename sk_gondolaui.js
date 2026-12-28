@@ -14,13 +14,19 @@ V11UI.init.push(()=>{if(typeof FXL==='undefined'||!FXL.lights)return;
 
 // ---------- the sounds ----------
 // the cradle's steel creaking on its ropes, a rope creaking under him as he climbs, the wind going past a body falling away
-V11UI.init.push(()=>{const snd=S.hooks.sound,OWN=new Set(['creak','rope_creak','fall_away']);
+V11UI.init.push(()=>{const snd=S.hooks.sound,OWN=new Set(['creak','rope_creak','fall_away','wire_ping','hand_rail','hand_slip','plate_stab','glass_kick','glass_step']);
   const later=(ms,fn)=>setTimeout(()=>{try{fn();}catch(e){}},ms);
   S.hooks.sound=(k,v,c)=>{if(!OWN.has(k)){snd(k,v,c);return;}
     if(!S.soundOn||typeof AC==='undefined'||!AC||AC.state!=='running')return;
     try{
       if(k==='creak'){for(let i=0;i<3;i++)later(i*170+uiRand()*60,()=>{tone(.22,'sawtooth',180+uiRand()*60,120,.05*v);nz(.14,'bandpass',700,420,6,.08*v);});}
       else if(k==='rope_creak'){for(let i=0;i<6;i++)later(i*420,()=>{tone(.16,'triangle',320+uiRand()*80,240,.04);nz(.08,'bandpass',1400,900,4,.05);});}
+      else if(k==='wire_ping'){tone(.34,'triangle',1900+uiRand()*700,900,.10*v);nz(.05,'bandpass',4200,2600,3,.14*v);}
+      else if(k==='hand_rail'){nz(.07,'lowpass',900,300,1,.30*v);tone(.22,'triangle',240,150,.09*v);}
+      else if(k==='hand_slip'){nz(.34,'bandpass',2100,900,5,.12*v);}
+      else if(k==='plate_stab'){nz(.09,'bandpass',2600,900,2,.30*v);tone(.30,'sawtooth',310,170,.07*v);}
+      else if(k==='glass_kick'){nz(.10,'lowpass',700,180,1,.34*v);tone(.26,'sine',120,70,.16*v);}
+      else if(k==='glass_step'){for(let i=0;i<4;i++)later(i*60+uiRand()*50,()=>nz(.05,'highpass',3600,5200,2,.09*v));}
       else if(k==='fall_away'){nz(1.6,'bandpass',900,300,1.2,.18*v);}
     }catch(e){}};});
 // ===== THE GONDOLA ON THE PAGE END =====

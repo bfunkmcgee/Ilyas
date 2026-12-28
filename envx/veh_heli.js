@@ -91,6 +91,9 @@ function bodyPaint(c,L){const P=paths();
   c.fillStyle=lgr(c,94,90,200,170,[[0,'#06181c'],[.45,'#0f3e44'],[1,'#071a1e']]);c.fill(P.screen);c.fill(P.chin);
   c.save();c.clip(P.screen);c.fillStyle=rgba('#000000',.7);c.beginPath();c.ellipse(132,118,10,13,0,0,TAU);c.fill();c.fillRect(124,100,16,22);
   c.fillStyle=rgba('#04080a',.85);c.beginPath();c.ellipse(134,140,12,8,0,0,TAU);c.fill();c.restore();
+  // (the roof's lights lying across it, and the instruments' glow on the inside of it low down: seen close the glass was one flat dark)
+  c.save();c.clip(P.screen);c.lineCap='round';c.strokeStyle=rgba('#9adfe0',.2);c.lineWidth=2.2;c.beginPath();for(const [x,y,l] of [[104,112,44],[113,104,58],[128,98,60],[159,96,44],[170,95,36]]){c.moveTo(x,y);c.lineTo(x+l*.34,y+l);}c.stroke();
+  c.strokeStyle=rgba('#d6fbff',.3);c.lineWidth=1.05;c.beginPath();for(const [x,y,l] of [[108,122,34],[118,108,50],[164,100,36]]){c.moveTo(x,y);c.lineTo(x+l*.34,y+l);}c.stroke();c.restore();
   c.strokeStyle='#050507';c.lineWidth=2.6;c.beginPath();c.moveTo(150,90);c.lineTo(138,170);c.stroke();c.lineWidth=1.6;c.stroke(P.screen);c.stroke(P.chin);
   for(const w of [P.win,P.winAft]){c.fillStyle=lgr(c,0,114,0,160,[[0,'#f0c080'],[1,'#8a5a28']]);c.fill(w);c.strokeStyle=K.goldD;c.lineWidth=1.6;c.stroke(w);}
   // the gold pinstripes from nose to tail, and the crest on the fin
@@ -131,6 +134,9 @@ function rotor(c,H,o){const now=o.now??0,a=H.rotor||0,R=DIM.rotorR,[hx,hy]=DIM.h
   c.fillStyle=lgr(c,hx-R,0,hx+R,0,[[0,'rgba(12,12,18,0)'],[.15,'rgba(12,12,18,.35)'],[.5,'rgba(18,18,26,.5)'],[.85,'rgba(12,12,18,.35)'],[1,'rgba(12,12,18,0)']]);
   c.beginPath();c.ellipse(hx,hy+2,R,7,0,0,TAU);c.fill();
   c.globalCompositeOperation='lighter';c.strokeStyle=rgba('#c8d4ff',.12*sp);c.lineWidth=.8;c.beginPath();c.ellipse(hx,hy+2,R,7,0,Math.PI*1.05,Math.PI*1.95);c.stroke();c.restore();
+  // the wash off it, seen close: the mist it drags down past the cabin, in threads
+  const Tc=c.getTransform();if(sp>.6&&Math.hypot(Tc.a,Tc.b)>1.4*(typeof cv!=='undefined'&&typeof cssW!=='undefined'&&cssW?cv.width/cssW:1)){c.lineCap='round';for(const [al,o0] of [[.13,0],[.2,.5]]){c.strokeStyle=rgba('#a8b0d8',al*sp);c.lineWidth=1.05;c.beginPath();
+    for(let i=0;i<60;i++){const x=-215+i*7.4+((i*37)%9),v=((now*(1.5+(i%5)*.22)+i*.618+o0)%1),y=hy-4-v*62,l=10+(i%4)*5,f=.05+.0009*x;c.moveTo(hx+x,y);c.lineTo(hx+x+f*l*2,y-l*(1-.4*v));}c.stroke();}}
   // four blades: their length along the frame is their turn's cosine; the near ones sit a touch lower
   c.lineCap='round';for(let k=0;k<4;k++){const b=a+k*TAU/4,x=Math.cos(b)*R,y=Math.sin(b)*5;const vis=sp>.6?.35:1;
     c.strokeStyle=rgba('#07070b',vis);c.lineWidth=3.2;c.beginPath();c.moveTo(hx,hy);c.lineTo(hx+x,hy+2+y);c.stroke();

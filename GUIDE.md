@@ -52,10 +52,10 @@ A branch started before then may carry changes to the old page. Keep this index 
 - [The ride between the two bike fights](docs/how/scene-ride.md): the pack leader, the lorry under the viaduct, how the bikes lean, slow time.
 - [The Tower Road](docs/how/scene-highway.md): the highway chase, the ramp, its cost.
 - [Lamplight Street, the Lantern and the kitchen](docs/how/scene-lantern.md): the street, the set pieces, the gas, the lift and the explosion.
-- [Under the city](docs/how/scene-under-the-city.md): the train, the pump trolley and the Deep Station.
+- [Under the city](docs/how/scene-under-the-city.md): the train, the pump trolley and the Deep Station, and how a film ends on the fight's own view.
 - [The lobby](docs/how/scene-lobby.md): his coat shot to rags, how it is filmed, the coat drawn like a cape, the office's side of the room.
-- [The window cleaners' cradle](docs/how/scene-cradle.md): the fight outside the office glass.
-- [The fall](docs/how/scene-fall.md): the Pit's walls and wind, how it is filmed, the desert in his head, the camera.
+- [The window cleaners' cradle](docs/how/scene-cradle.md): the fight outside the office glass, the rope parting as it is filmed, a body held in the round, the rope, the room he swings into.
+- [The fall](docs/how/scene-fall.md): the shot on the roof and the burn it leaves, the Pit's walls and wind, how it is filmed, the desert in his head, the camera.
 
 ## Act I
 

@@ -39,6 +39,9 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
   looks and how his wheels go round given him (`T3.face`, `T3.run`).
 - **The lobby** (volley.js, lobby.js, cape.js, lead.js, V133) is filmed as the train is: scene-lobby.md. His coat drawn across him there is a cloth of its
   own (`T3.cape`).
+- **The window cleaners' platform** (hang.js and what it films, V134): scene-cradle.md. **The shot on the roof** (roof.js, V134): scene-fall.md. Whoever hangs, climbs or falls in them is
+  held in the round (hold.js, weight.js), which the game's side-on joints cannot say. A film that hands over to a fight ends on the page's own view (home.js, page.js, V134:
+  scene-under-the-city.md).
 - **When it cannot be had** the painting is drawn in its place, a man at a time: no WebGL, a failure in the drawing (`THREED.err`, for the
   visit), the graphics card taken from a page put away (`THREED.lost`, until it is given back). The row "3D figures" in Options turns it off
   and is kept (`sk_look2`, `three`); `?three=0` does for a tool.
@@ -53,7 +56,7 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **To look at it**: `python3 spike/three/build_three.py` makes the test page (one of them at a time beside his painting, standing, walking,
   turning, cutting; any fight). `INJ=spike/three/out/three.js node uiwork/look/audit.js ...` is the look audit with them in.
 - **Its check** is `threepage` (sk_three_page.js, about nine minutes here, thirteen or more on GitHub): the prologue's fights with nobody painted, the ride between the
-  bike fights (scene-ride.md), three fights the same in 3D and painted, the fall and the train (every picture drawn, what happens the same, his feet on the floor), the carrier and the cars, the row in Options, the card taken away and given back, no WebGL.
+  bike fights (scene-ride.md), three fights the same in 3D and painted, the filmed scenes (every picture drawn, what happens the same, his feet on the floor, the join where one hands over), the carrier and the cars, the row in Options, the card taken away and given back, no WebGL.
 - **The look audit with them in** (V128, an upright phone, the prologue's 47 frames): his outline reads as well as the painting's or better in
   most, and the ground round him is as it was. Two frames are under the rule's two thirds: dining f5 (.62; painted .59) and kitchen f2 (.64;
   painted .69), where his dark hem is on the dark floor. Looked at and let stand.

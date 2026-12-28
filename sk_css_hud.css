@@ -502,7 +502,11 @@ body.story .wrap.hud .side-col{display:flex}
 /* in a scene only the menu stays; at the title and the end card none of it */
 .wrap.hud[data-hud="cut"] .hud-top>:not(#menuBtn),.wrap.hud[data-hud="cut"] .frow{visibility:hidden}
 .wrap.hud[data-hud="cut"] .commands,.wrap.hud[data-hud="cut"] .bill{display:none}
+/* (out of a film that ends on the fight's own view, they come up over it: sk_underui.js) */
+.wrap.hud[data-home="1"][data-hud="play"] .hud-top>:not(#menuBtn),.wrap.hud[data-home="1"][data-hud="play"] .frow,.wrap.hud[data-home="1"][data-hud="play"] .commands,
+.wrap.hud[data-home="1"][data-hud="play"] .bill,.wrap.hud[data-home="1"][data-hud="play"] .stage::after{animation:hud-up .5s ease-out both}
+@keyframes hud-up{from{opacity:0}to{opacity:1}}
 .wrap.hud[data-hud="title"] .hud-top,.wrap.hud[data-hud="title"] .commands,.wrap.hud[data-hud="title"] .bill,
 .wrap.hud[data-hud="end"] .hud-top,.wrap.hud[data-hud="end"] .commands,.wrap.hud[data-hud="end"] .bill{display:none}
 
-@media (prefers-reduced-motion: reduce){.wrap.hud .log,.wrap.hud .side-col,.wrap.hud .cmd::before{transition:none}.wrap.hud .bill.bump{animation:none}}
+@media (prefers-reduced-motion: reduce){.wrap.hud[data-home="1"][data-hud="play"] *{animation:none!important}.wrap.hud .log,.wrap.hud .side-col,.wrap.hud .cmd::before{transition:none}.wrap.hud .bill.bump{animation:none}}

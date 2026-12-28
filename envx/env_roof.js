@@ -302,7 +302,7 @@ function live(){const t=S.t,Dr=drain();ctx.save();
   if(Dr.d>0&&GILT){ctx.globalCompositeOperation='multiply';ctx.fillStyle=TARN;ctx.strokeStyle=TARN;ctx.lineCap='round';
     for(let g=0;g<4;g++){const a=Dr.g[g];if(!(a>0))continue;ctx.globalAlpha=a;ctx.fill(GILT.f[g]);for(const L of GILT.s)if(L.g===g){ctx.lineWidth=L.w;ctx.stroke(L.p);}
       ctx.save();ctx.transform(1,0,PSX,-PSY,0,GB);ctx.fill(GILT.pl[g]);ctx.restore();}
-    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Dr.g[0];ctx.strokeStyle=rgba(C.cyan,.32+.5*Dr.f);ctx.lineWidth=.8+.8*Dr.f;ctx.stroke(GILT.cy);
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Dr.g[0];ctx.strokeStyle=rgba(C.cyan,.32+.5*Dr.f);ctx.lineWidth=1.03+.57*Dr.f;ctx.stroke(GILT.cy);
     ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
   // the rack of cloud high up, going by fast, its underside warm with the city's light
   {const cl=cloudLit();for(const w of RACK){const x=((w.ph+t*w.sp)%2100)-400;ctx.globalAlpha=w.a;ctx.drawImage(cl,x-w.rx,w.y-w.ry*4,w.rx*2,w.ry*8);}ctx.globalAlpha=1;}

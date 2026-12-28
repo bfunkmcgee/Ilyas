@@ -1,5 +1,28 @@
 # The fall
 
+**The shot on the roof, filmed in the round (since V134; spike/three/roof.js).** Asked for on 27 December 2026: "zoom up to the man in white, have him say a
+new line, then fire, then show the shot hit Illyas in the chest and have him fall off, going into the already existing cut scene. Make sure a chest wound is
+shown from the shot that has a glowing magic burn to it". The talk before it is the page's own; from the man in white's "It never is." it is filmed, some eleven
+seconds.
+- **Who says what.** `ROOF_T` (sk_story.js) is how long each picture is up; the roof's intro cues them (`ufilm`). A name is a function in `SHOTS` (roof.js): `near`,
+  over Ilyas's shoulder and up to the man in the door, with his line; `bore`, down the barrel; `round`, with the round across to him; `hit`; `burn`, the hole and then his
+  face; `back`, from behind the man who fired; `over`. The two of them are held bodies (hold.js, weight.js): `him(T)` and `white(T)` say how from when the round goes, one
+  way through all seven, so nothing jumps at a cut.
+- **The line** is "By morning, you were never ours.", which the fall's "Let the family deny this." answers. His mouth moves as he says it: `SAID` is when each sound of it
+  opens it and how far, `talk` in ink.js lets the jaw down. Nothing on the roof is voiced.
+- **The place** stands in the fall's own set and its terms (roof.js says how the page's places go over into them): the deck, the pad, the parapet, the mast and the crown as
+  envx/env_roof.js has them, the tower and the city the fall's. So `over` ends at the fall's first place for the lens (`lip`, film.js), with him where the fall has him,
+  and the cut does not show. If either is moved, the other has to be. The machine turns its open door to him as it is filmed; on the page it stays nose on.
+- **The burn** is `K.burn` ({t0}), from the hit to the end of the fall. cuts.js holds it to his breast, and to his back where the round went out; ink.js draws it into
+  whatever he has on: the hole with its light in it, a rim of ember, the cloth black and cracked with the same light, threads of it going on into him, still creeping at first. It is
+  hottest at the hit and never quite dies. The light in his tattoos burns out from there (`src`). `wound` (smoke.js) is the glow that stands off it, hidden by an arm that
+  passes before it. The painted figure has a small one (sk_lookui.js). It is not blood: it shows with the blood turned off. Act I has none of it (`K.burn` null, sk_pit.js).
+- **Without the 3D** the same beats are played from the side (`roofCut`, sk_fallcut.js): in on the man in white in his door, the round, the burn, the steps back, the tip.
+  The steps of the game are the same either way; only the painted tip is slowed. The lens is as near to the man in white there as the page goes, so the painted helicopter
+  (envx/veh_heli.js) has light lying across its glass, and, seen that close alone, the mist its rotor drags down past the cabin.
+- **Its checks** are in `threepage` ("the shot on the roof": every picture drawn, the line on the screen and the mouth, the burn seen close to and in the fall, the roof's last
+  picture beside the fall's first, the same painted). The look review shoots the painted one (`roof_t35.5`, `_t39.2`, `_t41.8`).
+
 **The fall in the round (since V130; spike/three/film.js, set.js, blows.js, pit.js).** Asked for on 25 December 2026: the fall "more impact
 full and cinematic", then "the points where he hits the objects on the way down more cinematic". Where there is WebGL and the 3D figures
 are on, the whole fall is filmed by a camera that stands in the place itself. The side-on shots of V116 (below) still run under it, and
@@ -50,7 +73,7 @@ standing in set winds; `node uiwork/wind/shots.js <out> <stage> w h dpr <frame,.
 then the desert in his head made clearer and more dramatic. The roof's last seconds and the fall are a scene with a camera now: the
 same twelve thoughts at the same lengths, the same Pit. sk_fallcut.js stands in for the roof's intro from the shot on and the
 fall's setup and intro (`FallCut.state.on` false runs them as they were to V115); sk_fallcutui.js draws what it asks for.
-- The roof: the stage's own script runs to the moment he is let go, with a push in on the shot and the steps back held close; the
+- The roof (its beats are V134's now, above): the stage's own script runs to the moment he is let go, with a push in on the shot and the steps back held close; the
   steps end with his heels on the coping, and the tip over it is played, not fallen (`tip`), slowed; no black. To V115 he never
   went over: `K.station` stayed where he stood, and the limp body was drawn back to it across the roof before the cut to black.
   On an upright phone the roof's close shots and the tip look lower (`dyn`): at the roof and the drop, not the sky over them.

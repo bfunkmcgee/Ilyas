@@ -10,6 +10,8 @@
 //      he walks on his soles where he is filmed walking; the carrier and the police cars are solid.
 //   2c. The opening's ride (V132) and the lobby (V133), the same way, and skipped: his wheels turn; he draws the coat across him as a cape; the
 //      office's glass where a second city window was.
+//   2d. The window cleaners' platform and the shot on the roof (V134), the same way; and where a film hands over to a fight or to another film, the last
+//      picture of the one beside the first of the other.
 //   3. The row in the Options panel: off, everyone is painted; on, 3D again; kept for the next visit.
 //   4. The graphics card taken away and given back: painted meanwhile, then 3D. No WebGL at all: painted, the page goes on.
 // The pictures come from Chromium's software WebGL, so nothing here is timed.
@@ -92,23 +94,31 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
     expect('the fall in the round: every picture the cut asks for is drawn, each blow in the Pit from beside it, at it and after it, to the arm on the spike at the last',A.ended==='fall'&&!A.missed.length&&!A.err&&!A.pe.length&&A.asked.slice(0,3).join(' ')==='lip hand eye'&&pit==='mouth beam beamHit beamOff boards glass tail pipe spout sign signOff slab reach caught face over under land hay up last',J([A.asked.join(' '),A.missed,A.err,A.pe]));
     expect('and it is only filmed: painted, and with the blows not slowed, he strikes the same things with the same limbs at the same steps, and lies where he lay',A.blows.length>12&&A.blows.join('|')===B.blows.join('|')&&A.at===B.at&&!B.err&&!B.pe.length,A.blows.join('|')===B.blows.join('|')?A.blows.length+' blows':J([A.blows.slice(0,4),B.blows.slice(0,4),A.t,B.t]));});
 
+  // (a film that hands over, 'home', the platform's 'in', the roof's 'over': the picture's middle, small, at the film's last and at the next that is not
+  // its own, and how far apart the two are, of 255; and how far that next one is from where the last shot began, which is what a plain cut would read, 20
+  // to 45. The deep station reads the most, 18: the fight's own lens is already on its way)
+  const JOIN=()=>{const c=document.createElement('canvas');c.width=24;c.height=16;const x=c.getContext('2d',{willReadFrequently:true});let last=null,first=null;window.__joins=[];
+    const take=()=>{x.drawImage(cv,cv.width*.06,cv.height*.24,cv.width*.88,cv.height*.46,0,0,24,16);return x.getImageData(0,0,24,16).data;},far=(a,q)=>{let d=0;for(let i=0;i<a.length;i++)if(i%4<3)d+=Math.abs(a[i]-q[i]);return +(d/a.length*4/3).toFixed(1);};
+    window.joinFirst=()=>{first=take();};window.joinLast=()=>{last=take();};window.joinNext=name=>{const q=take();__joins.push([name,last?far(last,q):-1,first?far(first,q):-1]);first=last=null;};};
+  const joined=(L,n)=>L.length===n&&L.every(([k,d,cut])=>d>=0&&d<22&&d<cut*.65);
   // (the train filmed in the round, spike/three/reel.js, and how he walks in it, walk.js: from the platform to the lobby on auto, in 3D and painted.
   // The numbers are his soles' in the shot down the flatcar's deck: over the deck, and how far a foot that lies flat moves from one picture to the next)
   await part('the train',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
       await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
       await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
-      await p.evaluate(()=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='';Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;
+      await p.evaluate(JOIN);await p.evaluate(()=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='',ending=false;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;
         const T=window.THREED,R=render,o=window.__o={asked:[],drawn:{},marks:[],low:9,high:-9,slide:0,feet:0};if(T)T.reel.st.auto=false;let was=[null,null];
         const soles=()=>{const G=T.reel.st.at,h=G&&G.R.him;if(!h)return;let least=9;h.f.shoe.forEach((m,i)=>{m.updateWorldMatrix(true,false);const P=m.geometry.attributes.position,v=m.position.clone();let lo=1e9,toe=-1e9,heel=1e9,ty=0,hy=0;for(let k=0;k<P.count;k++){v.fromBufferAttribute(P,k).applyMatrix4(m.matrixWorld);lo=Math.min(lo,v.y);if(v.x>toe){toe=v.x;ty=v.y;}if(v.x<heel){heel=v.x;hy=v.y;}}
           o.low=Math.min(o.low,lo);least=Math.min(least,lo);const flat=hy<1.15&&ty<1.3?heel:null;if(flat!=null&&was[i]!=null){o.slide=Math.max(o.slide,Math.abs(flat-was[i]));o.feet++;}was[i]=flat;});o.high=Math.max(o.high,least);};
         S.storyAuto=true;S.auto=true;storyBegin('platform',{auto:true});
-        window.run=k=>{try{while(k-->0&&n<16000&&S.story&&S.story.key!=='lobby'&&!S.story.ended){n++;now+=1000/60;const v=UFILM.view&&UFILM.view.name,cut=v!==last;last=v;if(v&&cut)o.asked.push(v);const deck=T&&v==='deck';if(!deck)was=[null,null];
-            render=T&&cut&&v||deck&&n%2===0||n%300===0?()=>{R();if(T&&v&&T.reel.st.shot===v)o.drawn[v]=1;if(deck&&UFILM.view&&UFILM.view.name==='deck')soles();}:()=>{};const f=window.__raf;window.__raf=null;f(now);
+        window.run=k=>{try{while(k-->0&&n<16000&&S.story&&S.story.key!=='lobby'&&!S.story.ended){n++;now+=1000/60;const v=UFILM.view&&UFILM.view.name,cut=v!==last;last=v;if(v&&cut)o.asked.push(v);const deck=T&&v==='deck',end=T&&v==='home'&&S.t-UFILM.view.t0>UFILM.view.dur-.05,next=ending&&!v;ending=!!end||ending&&!!v;if(!deck)was=[null,null];
+            render=T&&cut&&v||end||next||deck&&n%2===0||n%300===0?()=>{R();if(cut&&v==='home')joinFirst();if(end&&UFILM.view)joinLast();if(next)joinNext(S.story.key);if(T&&v&&(v==='home'?T.reel.home:T.reel.st).shot===v)o.drawn[v]=1;if(deck&&UFILM.view&&UFILM.view.name==='deck')soles();}:()=>{};const f=window.__raf;window.__raf=null;f(now);
             const w=S.story.key+'/'+S.story.step;if(w!==at){at=w;o.marks.push(w+' '+S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+f.hp+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|'));}}}finally{render=R;}return n<16000&&S.story&&S.story.key!=='lobby'&&!S.story.ended;};});
-      while(await p.evaluate(()=>run(600)));const out=await p.evaluate(three=>Object.assign(__o,{end:S.story.key,err:three?THREED.err:null}),three);await p.context().close();return Object.assign(out,{pe});};
+      while(await p.evaluate(()=>run(600)));const out=await p.evaluate(three=>Object.assign(__o,{end:S.story.key,joins:__joins,err:three?THREED.err:null}),three);await p.context().close();return Object.assign(out,{pe});};
     const A=await run(true),B=await run(false),missed=A.asked.filter(k=>!A.drawn[k]),k=A.marks.findIndex((m,i)=>m!==B.marks[i]);
     expect('the train in the round: every picture its three places ask for is drawn, from the lift\'s doors to the lift going up',A.end==='lobby'&&A.asked.length>30&&!missed.length&&!A.err&&!A.pe.length&&A.asked.slice(0,4).join(' ')==='doors blast reveal deck'&&A.asked.slice(-2).join(' ')==='rise up',J([A.asked.join(' '),missed,A.err,A.pe]));
     expect('and it is only filmed: painted, everyone is where he was to a hundredth of a unit as each part of each place begins',k<0&&A.marks.length===B.marks.length&&A.marks.length>6&&!B.pe.length,k<0?A.marks.length+' of them':J([A.marks[k].slice(0,120),(B.marks[k]||'').slice(0,120)]));
+    expect('the line\'s film and the deep station\'s end on the picture the fight begins with',joined(A.joins,2),J(A.joins));
     expect('he walks down the flatcar on his soles: never a unit into the deck nor both feet off it, and a foot that lies flat stays where it is',A.feet>20&&A.low>-1&&A.high<.8&&A.slide<.3,J({low:+A.low.toFixed(2),high:+A.high.toFixed(2),slide:+A.slide.toFixed(2),feet:A.feet}));});
 
   // (the opening, filmed as a ride: spike/three/dusk.js. The wheels' numbers are how far round the front one goes from one picture to the next at sixty
@@ -136,11 +146,11 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
   await part('the lobby',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
       await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
       await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
-      const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='';Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;
+      await p.evaluate(JOIN);const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='',ending=false;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;
         const T=window.THREED,R=render,C=T&&T.reel.coat,o={asked:[],drawn:{},marks:[],hand:[],skips:{}},frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;f(now);};if(C)C.auto=false;
         const go=()=>{storyMenu(false);S.storyAuto=true;S.auto=true;storyBegin('lobby',{auto:true});};
-        try{go();while(n<6000&&!(S.story.key==='lobby'&&S.story.step==='fight')){n++;const v=UFILM.view&&UFILM.view.name,cut=v!==last;last=v;if(v&&cut)o.asked.push(v);const his=T&&(v==='take'||v==='sweep'||v==='veil');
-            frame(T&&cut&&v||his&&n%2===0||n%400===0);if(T&&v&&C.shot===v)o.drawn[v]=1;
+        try{go();while(n<6000&&!(S.story.key==='lobby'&&S.story.step==='fight')){n++;const v=UFILM.view&&UFILM.view.name,cut=v!==last;last=v;if(v&&cut)o.asked.push(v);const his=T&&(v==='take'||v==='sweep'||v==='veil'),end=T&&v==='home'&&S.t-UFILM.view.t0>UFILM.view.dur-.05,next=ending&&!v;ending=!!end||ending&&!!v;
+            frame(T&&cut&&v||end||next||his&&n%2===0||n%400===0);if(cut&&v==='home')joinFirst();if(end&&UFILM.view)joinLast();if(next)joinNext('lobby');if(T&&v&&(v==='home'?T.reel.home:C).shot===v)o.drawn[v]=1;
             if(his&&n%2===0&&C.shot===v&&C.at.R.him.f.capeTop){const h=C.at.R.him,f=h.f,q=h.at(f.j3.H[0]),g=f.cape.g,E=h.eyes.map(e=>e.p),top=f.capeTop,N=(g.R-1)*g.C;let hem=0,over=99;for(let c=0;c<g.C;c++)hem+=g.get(g.R-1,c)[1]/g.C;const M=f.root.matrix.elements[13];
               for(const e of E)for(const w of top)if(w[0]+f.root.matrix.elements[12]>e.x&&Math.abs(w[2]+f.root.matrix.elements[14]-e.z)<3)over=Math.min(over,e.y-w[1]-M);
               o.hand.push([v,S.t,q.x-h.head.x,q.y-h.head.y,q.z-h.head.z,hem+M,over]);}
@@ -148,16 +158,65 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
           if(three)for(const k of ['guns','sweep','dark','throw']){go();let i=0;while(i++<4000&&!(UFILM.view&&UFILM.view.name===k&&S.t-UFILM.view.t0>.3))frame(0);S.cut.skipNow=true;for(let j=0;j<6;j++)frame(j===5);const K=hero();o.skips[k]=S.story.step==='fight'&&K.coatOff&&!K.coatShield&&!(K.action&&K.action.end>9)&&!K.offstage&&!UFILM.view&&!(S.slowT>.06)&&!T.cape&&S.F.slice(2,5).every(f=>f.weaponKey==='baton');}
           // (the painted room: the glass each side of his doors)
           const c=document.createElement('canvas');c.width=1000;c.height=420;const x=c.getContext('2d',{willReadFrequently:true});EnvLook.S.lobby.paint(x);const A=EnvLook.S.lobby.wins().a,tint=(x0,x1,y0,y1)=>{const d=x.getImageData(x0,y0,x1-x0,y1-y0).data;let r=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];b+=d[i+2];}return +(r/b).toFixed(2);};o.glass=[tint(Math.round(A.x0),Math.round(A.x1),Math.round(A.y0),Math.round(A.y0+(A.y1-A.y0)*.6)),tint(750,892,66,226)];}
-        finally{render=R;}return Object.assign(o,{err:T?T.err:null});},three);await p.context().close();return Object.assign(out,{pe});};
+        finally{render=R;}return Object.assign(o,{joins:__joins,err:T?T.err:null});},three);await p.context().close();return Object.assign(out,{pe});};
     const A=await run(true),B=await run(false),missed=A.asked.filter(k=>!A.drawn[k]),k=A.marks.findIndex((m,i)=>m!==B.marks[i]);
     const H=A.hand,far=H.filter(h=>h[3]>5&&Math.hypot(h[2],h[4])>40),up=Math.max(...H.map(h=>h[5])),z=H[H.length-1]||[],step=Math.max(...H.slice(1).map((h,i)=>Math.hypot(h[2]-H[i][2],h[3]-H[i][3],h[4]-H[i][4])));
-    expect('the lobby in the round: every shot is drawn, from the lift to his last line',A.asked.join(' ')==='cage boots guns eyes take sweep veil slug bite storm stand brass dark rags dry hush throw bare falls sable bill'&&!missed.length&&!A.err&&!A.pe.length,J([A.asked.join(' '),missed,A.err,A.pe]));
+    expect('the lobby in the round: every shot is drawn, from the lift to his last line',A.asked.join(' ')==='cage boots guns eyes take sweep veil slug bite storm stand brass dark rags dry hush throw bare falls sable bill home'&&!missed.length&&!A.err&&!A.pe.length,J([A.asked.join(' '),missed,A.err,A.pe]));
+    expect('and it ends on the picture the fight begins with',joined(A.joins,1),J(A.joins));
     expect('he draws the coat across him as a cape is drawn: from his hip, out to the side and over his head, the cloth up off the floor with it, and in front of his face, his eyes over the edge of it, the hem down again; his hand never jumps',
       H.length>60&&H[0][3]<-50&&far.length>1&&up>75&&z[2]>12&&Math.abs(z[3])<14&&Math.abs(z[4])<12&&z[5]<35&&z[6]>0&&z[6]<20&&step<20,J({n:H.length,from:H[0]&&+H[0][3].toFixed(0),far:far.length,up:+up.toFixed(0),to:z.slice(2).map(v=>+v.toFixed(1)),step:+step.toFixed(1)}));
     expect('skipped from the guns, from the sweep, from behind the coat or as he throws it, the fight begins with the coat off, the guns down and nothing of the scene left',Object.values(A.skips).length===4&&Object.values(A.skips).every(Boolean),J(A.skips));
     expect('and it is only filmed: painted, everyone is where he was to a hundredth of a unit as the fight begins',k<0&&A.marks.length===B.marks.length&&A.marks.length>=2&&!B.pe.length,k<0?A.marks.length+' of them':J([A.marks[k].slice(0,120),(B.marks[k]||'').slice(0,120)]));
     expect('in the painted room the night city is in the window by the lift alone, and past the brass doors is the lit glass of his office',A.glass[0]<.9&&A.glass[1]>1.5,J(A.glass));
   });
+
+  // (the window cleaners' platform, filmed: spike/three/hang.js, hoist.js, tower.js; the held bodies hold.js and weight.js, the rope cable.js, the braid
+  // braid.js, the room he swings back into page.js. Kade's braid is said from his chest, along the way he faces: behind him is less than nothing; Ilyas's
+  // arms by how near one comes to the other as he climbs)
+  await part('the platform',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
+      await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
+      await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
+      await p.evaluate(JOIN);const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='',fin=0,hurt=false,ending=false;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;
+        const T=window.THREED,R=render,C=T&&T.reel.hang,o={asked:[],drawn:{},marks:[],braid:[],arms:[],skips:{}},frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;f(now);};if(C)C.auto=false;
+        const sub=(p,q)=>p.map((v,i)=>v-q[i]),dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],gap=(p,q,r,s)=>{let m=1e9;for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){const d=[0,1,2].map(k=>p[k]+(q[k]-p[k])*i/8-r[k]-(s[k]-r[k])*j/8);m=Math.min(m,Math.hypot(...d));}return m;};
+        const go=()=>{storyMenu(false);S.storyAuto=true;S.auto=true;hurt=false;storyBegin('gondola',{auto:true});},hit=()=>{if(!hurt&&S.story.key==='gondola'&&S.story.step==='fight'){hurt=true;S.story.gTurns=3;S.F[1].hp=Math.ceil(S.F[1].maxHp*.3);}},on=()=>['gondola','officeback'].includes(S.story.key)&&!S.story.ended;
+        try{go();while(n<14000&&on()&&!(S.story.key==='officeback'&&S.finale&&S.finale.t0!=null&&fin++>40)){n++;hit();const v=UFILM.view&&UFILM.view.name,cut=v!==last;last=v;if(v&&cut)o.asked.push(v);const kd=T&&['low','crawl','both','groan','cut'].includes(v),up=T&&(v==='rope'||v==='floors'),end=T&&v==='in'&&S.t-UFILM.view.t0>UFILM.view.dur-.05,next=ending&&!v;ending=!!end||ending&&!!v;
+            frame(T&&cut&&v||end||next||(kd||up)&&n%4===0||n%400===0);if(cut&&v==='in')joinFirst();if(end&&UFILM.view)joinLast();if(next)joinNext('officeback');if(T&&v&&C.shot===v)o.drawn[v]=1;
+            if(kd&&n%4===0&&C.R.k&&C.R.K){const f=C.R.k.f,x=f.braid.x,K=C.R.K;for(let i=4;i<10;i++)o.braid.push(+dot(sub([x[i*3],x[i*3+1],x[i*3+2]],K.C),K.f).toFixed(1));}
+            if(up&&n%4===0&&C.R.i){const j=C.R.i.f.j3,A=j.E[0],B=j.H[0],D=j.E[1],E=j.H[1];o.arms.push(+Math.min(gap(A,B,D,E),gap(j.S[0],A,D,E),gap(A,B,j.S[1],D)).toFixed(1));}
+            const w=S.story.key+'/'+(S.cut?S.cut.name:S.story.step);if(w!==at){at=w;o.marks.push(w+' '+S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+Math.round(f.hp)+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|'));}}
+          if(three)for(const k of ['gone','crawl','heel','rope','in']){go();let i=0;while(i++<9000&&on()&&!(UFILM.view&&UFILM.view.name===k&&S.t-UFILM.view.t0>.2)){hit();frame(0);}if(!S.cut||!S.cut.skip){o.skips[k]='no skip in '+(S.cut&&S.cut.name);continue;}for(let j=0;j<900&&on()&&!(S.story.key==='officeback'&&(!S.cut||!S.cut.skip||S.cut.name!=='officeback:intro'));j++){if(S.cut&&S.cut.skip)S.cut.skipNow=true;frame(0);}for(let j=0;j<3;j++)frame(j===2);const K=hero(),Kd=S.F.find(f=>f.name==='Kade');o.skips[k]=S.story.key==='officeback'&&!Kd&&!K.pin&&!K.hanging&&!K.hidden&&!K.offstage&&!K.clipRect&&K.station===668&&!(S.slowT>.06)&&!UFILM.view||[S.story.key,!!Kd,!!K.pin,!!K.hanging,!!K.hidden,!!K.offstage,!!K.clipRect,K.station,S.slowT,UFILM.view&&UFILM.view.name,S.cut&&S.cut.name].join();}}
+        finally{render=R;}return Object.assign(o,{joins:__joins,end:S.story.key,err:T?T.err:null});},three);await p.context().close();return Object.assign(out,{pe});};
+    const A=await run(true),B=await run(false),missed=A.asked.filter(k=>!A.drawn[k]),k=A.marks.findIndex((m,i)=>m!==B.marks[i]);
+    expect('the platform in the round: every shot is drawn, from the wire that parts to the boards of the office',A.asked.join(' ')==='wire look gone run hand swing over low crawl both groan cut grip slip eyes heel let fall alone haul rope floors drop out in'&&!missed.length&&!A.err&&!A.pe.length,J([A.asked.join(' '),missed,A.err,A.pe]));
+    expect('Kade\'s braid stays down his back all the way up',A.braid.length>60&&Math.max(...A.braid)<0,J([A.braid.length,Math.max(...A.braid)]));
+    expect('Ilyas\'s arms never pass through each other as he climbs the rope',A.arms.length>20&&Math.min(...A.arms)>4.5,J([A.arms.length,Math.min(...A.arms)]));
+    expect('he comes down in Hallowell\'s office as the page has it: the film ends on the picture the scene goes on with',joined(A.joins,1),J(A.joins));
+    expect('skipped from any part of it, and the climb after it, he stands in the office with nothing of it left on him',Object.values(A.skips).length===5&&Object.values(A.skips).every(v=>v===true),J(A.skips));
+    expect('and it is only filmed: painted, everyone is where he was to a hundredth of a unit as each part begins',k<0&&A.marks.length===B.marks.length&&A.marks.length>4&&!B.pe.length,k<0?A.marks.length+' of them':J([A.marks[k].slice(0,160),(B.marks[k]||'').slice(0,160)]));});
+
+  // (the shot on the roof, filmed: spike/three/roof.js, which hands him to the fall, film.js. The burn it leaves is K.burn: cuts.js puts it on him)
+  await part('the shot on the roof',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
+      await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
+      await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
+      await p.evaluate(JOIN);const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='',word=null,over=false;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;
+        const T=window.THREED,R=render,C=T&&T.reel.roof,o={asked:[],drawn:{},marks:[],talk:0,said:null,burn:[],hot:{}},frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;f(now);};if(C)C.auto=T.film.st.auto=false;
+        // (how much of the picture is the burn's own light: violet, and bright)
+        const c=document.createElement('canvas');c.width=103;c.height=178;const x=c.getContext('2d',{willReadFrequently:true}),violet=()=>{x.drawImage(cv,0,0,103,178);const d=x.getImageData(0,0,103,178).data;let k=0;for(let i=0;i<d.length;i+=4)if(d[i+2]>150&&d[i]>90&&d[i+1]<d[i]*.88&&d[i+1]<d[i+2]*.72)k++;return k;};
+        const mark=w=>o.marks.push(w+' '+S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+Math.round(f.hp)+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|'));
+        try{storyMenu(false);S.storyAuto=true;S.auto=true;storyBegin('roof',{auto:true});while(n<9000&&!(S.story.key==='fall'&&FallCut.V.view&&FallCut.V.view.name==='hand'&&S.t-FallCut.V.view.t0>.8)){n++;const roof=S.story.key==='roof',V=roof?UFILM.view:FallCut.V.view,v=V&&V.name,cut=v!==last;last=v;if(v&&cut&&roof){o.asked.push(v);mark(v);}
+            const say=S.say&&/never ours/.test(S.say.text)&&S.t-S.say.t0,said=say>1.7&&!o.said,end=T&&v==='over'&&S.t-V.t0>V.dur-.05,first=T&&v==='lip'&&over,burn=T&&(v==='burn'||v==='hand')&&!o.hot[v]&&S.t-V.t0>.7;
+            if(!roof&&at!=='fall'){at='fall';mark('fall');}
+            frame(T&&cut&&v||end||first||burn||said||say&&n%6===0||n%400===0);if(cut&&v==='over')joinFirst();if(end){joinLast();over=true;}if(first){over=false;joinNext('lip');}if(T&&v&&roof&&C.shot===v)o.drawn[v]=1;if(burn)o.hot[v]=violet();if(T&&say&&roof)o.talk=Math.max(o.talk,C.at&&C.at.talk||0);
+            if(said){const e=document.getElementById('stSay'),r=e.getBoundingClientRect();o.said=!e.hidden&&r.height>20&&r.bottom<=innerHeight+1&&/never ours/.test(document.getElementById('stLine').textContent);}
+            const K=hero();if(!!K.burn!==(word===true)){word=!!K.burn;o.burn.push(v+' '+(roof?'roof':'fall'));}}}
+        finally{render=R;}return Object.assign(o,{joins:__joins,drain:hero().drain,err:T?T.err:null});},three);await p.context().close();return Object.assign(out,{pe});};
+    const A=await run(true),B=await run(false),missed=A.asked.filter(k=>!A.drawn[k]),k=A.marks.findIndex((m,i)=>m!==B.marks[i]);
+    expect('the shot on the roof in the round: every picture is drawn, up to the man in white and over the edge',A.asked.join(' ')==='near bore round hit burn back over'&&!missed.length&&!A.err&&!A.pe.length,J([A.asked.join(' '),missed,A.err,A.pe]));
+    expect('his line is on the screen as he says it, and his mouth moves with it',A.said===true&&B.said===true&&A.talk>.5,J([A.said,B.said,+A.talk.toFixed(2)]));
+    expect('the round leaves a burn in Ilyas\'s breast that glows: from the hit, close to, and still as he falls past the windows',A.burn.join()==='hit roof'&&A.hot.burn>120&&A.hot.hand>12&&A.drain===1,J([A.burn,A.hot,A.drain]));
+    expect('and the fall takes him up where the roof lets him go',joined(A.joins,1),J(A.joins));
+    expect('and it is only filmed: painted, everyone is where he was to a hundredth of a unit as each picture and the fall begin',k<0&&A.marks.length===B.marks.length&&A.marks.length===8&&!B.pe.length,k<0?A.marks.length+' of them':J([A.marks[k].slice(0,160),(B.marks[k]||'').slice(0,160)]));});
 
   // (the page as it is played, on its sheets: the rest of this suite runs without them. A film is drawn with the page's own painting inside an
   // empty clip; left on the plate, the place behind the next fight stayed black)

@@ -20,6 +20,12 @@ under it, and is what is seen without it, with the classic look, or with the 3D 
 - **The wrecked station behind the fight with Ixet** (stand.js) is the same solid place, seen square on as the game sees everything and
   painted once into the page's still layer; the painter's lamps, drips and dust move over it. That one picture is a long frame as the
   fight opens. The tunnel behind the fight on the Line is still the painted one.
+- **A film ends on the fight's own view (since V134; home.js, page.js, `filmHome` in sk_story.js).** Asked for on 27 December 2026: "I love the seamless transition back into the
+  gameplay, any of the other cutscenes should do that as well where it makes sense to". A last shot, `home` (`HOME_T`, 1.7 s), goes from down among them up and back until the
+  lens sees as the page does: the place is the page's painting laid back on its walls (`Page`), everyone where the game has him, and at the end drawn front on as the page
+  has them (`lean`). The panels fade in over it (`data-home` on `#wrap`, sk_underui.js, by the game's clock). The line's opening, the trolley, the deep station's opening
+  and the lobby's end so. The station behind the fight with Ixet is solid already, so there `home` films that one (`settled`, stand.js). The sundown ride and the fall do not:
+  the one ends in the next place's dark, the other on a card. A scene's skip must take the shot down (`ufilm(null)`).
 - The engine's core goes up as he lands from the leap (V131, `S.booms`), in the painted picture too.
 - **Its check** is in `threepage`: every picture asked for is drawn, everyone is where he was painted, his soles stay on the deck.
 

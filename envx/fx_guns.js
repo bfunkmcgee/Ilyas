@@ -448,7 +448,7 @@ function hexDraw(c,o){const R=hexPaths(),ch=clamp(o.charge||0,0,1),now=o.now||0,
   const glow=ch>0;c.lineWidth=.44;c.lineCap='round';
   for(let i=0;i<10;i++){const u=6.6+i*1.55;c.strokeStyle=glow?rgba('#f2e6ff',.4+.6*ch*(.6+.4*Math.sin(now*14-i*.9))):rgba(K.gold,.55);c.save();c.translate(u,0);FxLook.glyph(c,i+7,.9);c.restore();}
   if(glow){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=ch;c.strokeStyle=rgba('#b98cff',.32);c.lineWidth=1.3+ch*.5;c.beginPath();c.moveTo(6,0);c.lineTo(22.4,0);c.stroke();
-    c.strokeStyle=rgba('#f6eeff',.75);c.lineWidth=.3;c.beginPath();c.moveTo(6,0);c.lineTo(22.4,0);c.stroke();
+    c.strokeStyle=rgba('#f6eeff',.6);c.lineWidth=.66;c.beginPath();c.moveTo(6,0);c.lineTo(22.4,0);c.stroke();
     const g=c.createRadialGradient(1.4,2.75,0,1.4,2.75,2.4+ch*2.2);g.addColorStop(0,rgba('#e6d4ff',.6*ch));g.addColorStop(1,rgba('#b98cff',0));c.fillStyle=g;c.beginPath();c.arc(1.4,2.75,2.4+ch*2.2,0,TAU);c.fill();
     // sparks crawl along the barrel
     c.fillStyle=rgba('#ffe2a3',ch);for(let i=0;i<6;i++){const u=6+((now*9+i*2.9)%16.4),v=Math.sin(now*23+i*2)*1.6;c.fillRect(u,v,.35,.35);}

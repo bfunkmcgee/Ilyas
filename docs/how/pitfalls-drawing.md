@@ -247,3 +247,11 @@
   early in `render()` is not undone by a restore on `ctx` later. The filmed scenes' empty clip (`UnderFilm`, sk_underui.js) stayed on
   the plate that way from V131 to V133: after a film the place behind the next fight was black. Keep the context that was saved and
   restore that one. Most of the page suites run with the sheets off (`?host=0&layers=0`); threepage has one part with them on.
+- A depth pass with a plain material closes the holes a shader cuts. The helicopter's door is cut out of its skin by the skin's own shader, so
+  with one material over the whole machine the man in the doorway was behind a wall that was not there (V134, `roof.js`). For what is
+  before what, draw the thing with its own materials and their colour turned off (`colorWrite`).
+- What a figure is marked with (cuts.js) is given in its own terms, which is what the page's flat view wants. A film's lens wants them in its
+  own: `seen` (film.js) turns them. Left as they were, nothing is wrong and nothing shows.
+- A scene that is filmed must take its shot down when it is skipped (`ufilm(null)` in its skip). The line's, the deep station's and the trolley's
+  left theirs set until V134: a film is only up while a scene plays, so the picture was right, but whatever else asks which shot is up (the
+  panels' fade after `home`, sk_underui.js) was told of one long gone.

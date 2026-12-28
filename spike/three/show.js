@@ -2,7 +2,7 @@
 // there and back, a slow turn on the spot, his guard and a cut; and the Kitchen's own fight, played with either. Not part of the game.
 import { cl, ease, TAU } from './shape.js';
 /* global readyAction, rollUpAction, S, STAGES, stageIx, hero, KaelLook, V11, V11UI, V11FX, wait, goTo, camTo, letter, standEasy, stowBlade, easyBody, easyArm, storyGo, pickTechnique, resolveForced, planAttack, prjX, prjY, cam, camTop, cv, camNarrow */
-const T3 = window.THREED, VW = { view: 'both', scene: null, who: 'Ilyas', fight: 'lobby' }, GAP = 128, Z = 112, X0 = 284, X1 = 366;
+const T3 = window.THREED, VW = { view: 'both', scene: null, who: 'Ilyas', fight: 'gondola' }, GAP = 128, Z = 112, X0 = 284, X1 = 366;
 let HC = null, twin = null, prox = null, act = null;   // the pose the 3D one was last drawn in, and the man who shows it painted
 const spin = { on: false, t0: 0, dur: 1 };
 const spinAt = () => { if (!spin.on) return 0; const u = cl((S.t - spin.t0) / spin.dur, 0, 1); return TAU * (u - Math.sin(TAU * u) * .07); };
@@ -16,7 +16,7 @@ const CAST = { Orrin: el3('Orrin', 'sword', 7201), Hesk: el3('Hesk', 'sword', 72
   Ixet: el3('Ixet', 'glaive', 8501, { beast: 'lizard', temper: 'brute' }) };
 const WHO = ['Ilyas', ...Object.keys(CAST)];
 // the story's fights, played with the 3D figures
-const FIGHTS = { lobby: 'The Lobby', sundown: 'The road at sundown', field: 'The Field', chase: 'The Avenue', highway: 'The Tower Road', roadblock: 'The Checkpoint', platform: 'The Platform', line: 'The Line', deep: 'The Deep Station', kitchen: 'The Kitchen', dining: 'The Dining Room', vargo: 'Lamplight Street', office: 'The Office', roof: 'The Roof and the fall', fall: 'The Fall' };
+const FIGHTS = { gondola: 'The platform breaks', lobby: 'The Lobby', sundown: 'The road at sundown', field: 'The Field', chase: 'The Avenue', highway: 'The Tower Road', roadblock: 'The Checkpoint', platform: 'The Platform', line: 'The Line', deep: 'The Deep Station', kitchen: 'The Kitchen', dining: 'The Dining Room', vargo: 'Lamplight Street', office: 'The Office', roof: 'The Roof and the fall', fall: 'The Fall' };
 // (the one shown is S.F's first man for Ilyas; for Orrin it is an enemy, and Ilyas waits out of sight)
 STAGES.push({ key: 'three', num: '', title: '', sub: '', arena: 'restaurant', room: 'kitchen', table: true, next: null, cardDur: 0, spawn: [[X0, Z], [X0 - GAP, Z, 1], [900, 40, 1], [900, 60, 1]],
   get foes() { const w = VW.who; return [CAST[w] || CAST.Orrin, w === 'Hesk' ? CAST.Orrin : CAST.Hesk, w === 'Odile' ? CAST.Orrin : CAST.Odile]; },
@@ -95,4 +95,6 @@ T3.go = go; T3.view = view; T3.VW = VW;
 V11UI.tick.push(() => { const on = VW.scene === 'show' && S.story && S.story.key === 'three', r = on && cv.getBoundingClientRect(); for (const k in tag) tag[k].hidden = !on || (k === 'today' ? VW.view === '3d' : k === 'd3' ? VW.view === 'today' : !word); if (!on) return; S.callouts = []; S.popups = []; tag.word.textContent = word;
   const K = act, s = r.width / cam.viewW, L = cam.x - cam.viewW / 2, T = camTop(), put = (e, x) => { e.style.left = (r.left + (prjX(x, K.dep) - L) * s) + 'px'; e.style.top = (r.top + (prjY(K.gr(x), K.dep) - T) * s + 14) + 'px'; }; put(tag.today, K.p[0].x - (VW.view === 'both' ? GAP : 0)); put(tag.d3, K.p[0].x); });
 V11.step.push(() => { if (VW.scene === 'fight' && S.story && (S.story.key === 'kitchen' || S.story.key === 'dining' || S.story.key === 'vargo')) { const K = hero(); if (K) K.coatOff = false; } });
+// the platform's fight is short here: Kade comes to it nearly beaten, so the rope parts at the first chance
+let soon = null; V11.step.push(() => { const v = S.story; if (VW.scene === 'fight' && v && v.key === 'gondola' && v.step === 'fight' && soon !== v) { soon = v; v.gTurns = 3; const K = S.F[1]; if (K) K.hp = Math.min(K.hp, Math.ceil(K.maxHp * .3)); } });
 export function start() { for (const k in tag) document.body.appendChild(tag[k]); document.body.appendChild(bar); go('show'); }

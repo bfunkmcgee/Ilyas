@@ -12,6 +12,7 @@
   document has getElementById and createElement but no querySelector: reach a part by an element's querySelector (V93's drawer
   line first used document.querySelector), and nothing there has parentNode or classList.contains: a part kept on the page is kept
   on the element it hangs from (V94's count on his plate, `fr._fm`) and shown or hidden with `hidden`.
+  (V134: `getAttribute` is not among them. A mark on `#wrap` that is read back every frame goes on its `dataset`, which the stub has.)
 - Seed both of the game's dice handles in a check: `Math.random=...;S.rng=Math.random;`. The game keeps its own handle (S.rng, set
   at load); a check that only replaces Math.random is not reproducible (the finale suite was like that until Oct 20). (Since V122
   the physics asks `simRand()`, which asks a seeded `Math.random`: rule 2. A check that wants the game's own stream sets

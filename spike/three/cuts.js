@@ -15,7 +15,10 @@ function bone(j, a, b) { if (a > b) { const q = bone(j, b, a); return q && Objec
 export class Cuts {
   constructor() { this.v = new Float32Array(16 * CUTS); this.n = 0; }
   // skip: the marks something else shows (the tears in Ilyas's own clothes)
-  set(f, marks, skip) { const j = f.j3, v = this.v, ca = Math.cos(f.a), sa = Math.sin(f.a); let n = 0; const R = p => [p[0] * ca - p[2] * sa, p[1], p[0] * sa + p[2] * ca];
+  // burn: { t0 }, the round of the old pistol, where it went through him (BURN): in at his breast, out at his back
+  set(f, marks, skip, burn) { const j = f.j3, v = this.v, ca = Math.cos(f.a), sa = Math.sin(f.a); let n = 0; const R = p => [p[0] * ca - p[2] * sa, p[1], p[0] * sa + p[2] * ca]; this.b = null;
+    if (burn) { const B = bone(j, PEL, CHE), ax = nrm(sub(B.B, B.A)), F = nrm(madd(B.f, ax, -dot(B.f, ax))), Z = nrm(madd(B.z, ax, -dot(B.z, ax), F, -dot(B.z, F))), u = S.t - burn.t0, grown = cl(1 - Math.exp(-Math.max(0, u) * .9), .001, 1), heat = cl((.50 + .50 * Math.exp(-Math.max(0, u) * .30)) * (1 + .10 * Math.sin(S.t * 5.1) + .06 * Math.sin(S.t * 13.7)), 0, 1) * (burn.k ?? 1);   /* global S */
+      for (const s of [1, -1]) { const N = nrm(madd([0, 0, 0], F, s, Z, -.16)), D = ax, o = n++ * 16, W = f.W(madd(mix(B.A, B.B, .80), Z, -3.0)); v.set(W, o); v[o + 3] = grown * (s > 0 ? 1 : .8); v.set(R(N), o + 4); v[o + 7] = B.r + 4; v.set(R(D), o + 8); v[o + 11] = heat; v.set(R(Z), o + 12); v[o + 15] = 4; if (s > 0) this.b = { p: W, n: R(N), r: 11.5 * j.sz }; } }
     for (let i = marks.length; i-- && n < CUTS;) { const m = marks[i]; if (skip && skip(m)) continue; const B = bone(j, m.a, m.b); if (!B) continue; const ax = nrm(sub(B.B, B.A)), F = nrm(madd(B.f, ax, -dot(B.f, ax))), Z = nrm(madd(B.z, ax, -dot(B.z, ax), F, -dot(B.z, F)));
       // (the side of him he was struck on is the one we saw him from; a little round from its middle, forward or back as the game has it, or by chance)
       let s = SIDE.get(m); if (!s) { const o = [sa, 0, ca], q = Math.atan2(dot(o, Z), dot(o, F)), h = fr(m.u * 57.3 + (m.ang || 0) * 3.1), w = m.off ? Math.asin(cl(m.off / 9, -.9, .9)) : (h - .5) * 1.1; SIDE.set(m, s = { ph: q - Math.sign(q || 1) * w, run: 3 + 4.5 * fr(m.u * 91.7), low: ax[1] > 0 ? -1 : 1 }); }

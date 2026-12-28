@@ -1,5 +1,32 @@
 # The window cleaners' cradle
 
+**The rope parting, filmed in the round (since V134; spike/three/hang.js, tower.js, hoist.js, hold.js, weight.js, cable.js, braid.js, page.js).** Asked
+for on 27 December 2026: "a better cinematic sequence for when the platform breaks during the fight with Kade and he tries to crawl up and you kick him
+down then climb the cable back up back into the building". What happens is as it was (V106's, below); it is seen from beside them now.
+- **Who says what.** `CRADLE` (sk_gondola.js) is how long each shot is by the game's clock; the script cues each (`cradleFilm`: `shot`, `ufilm`) and holds
+  time slow in some (`slowly`). A name is a function in `SHOTS` (hang.js): how the two of them hold themselves, where the lens is, the light. In order:
+  `wire`, `look`, `gone`, `run`, `hand`, `swing`, `over`; `low`, `crawl`, `both`, Kade on his way up; `groan`, `cut`, `grip`, `slip`, `eyes`, `heel`, `let`,
+  `fall`; `alone`; then the closing scene's `haul`, `rope`, `floors`, `drop`, `out`, and `in`, which is the office's opening. All of it can be skipped, a scene
+  at a time.
+- **A body held any way in the round** (hold.js). The game has them from the side, so a shot says where his hips, chest, hands and feet are, what he looks at
+  and what his hands are closed on, and `hold` poses his figure so and stands him there. Nothing of it goes back to the game. His head is turned to what he
+  looks at first and then tipped (`neck`): tipped alone, a man looking up past his shoulder had his face to the sky. His elbows go as an arm's do by where the
+  hand is, then each is swung about its own arm clear of the other arm, his head and his chest (`elbows`).
+- **His weight** (weight.js) is laid over what he means to do: his chest hangs from the hands that have hold, his hips follow late, a leg with nothing under it
+  trails, his head comes round after his eyes. It is stepped at a 1/120 of a second from when the shot came up, so a moment looks the same at any frame rate.
+- **The rope** (cable.js) is a string of weights: straight and hard under him while he is on it, slack above a hand that lets go, whipped when the drum lets go
+  of its foot, and he is the weight at its end on the swing (`swingAt`). He climbs it hand over hand, his boots with the rope between them (`handOver`).
+- **Kade's braid** (braid.js) hangs from the nape of his neck and is kept behind him: when he turns his head it goes round to his back, not over his shoulder.
+  It is his in every fight too.
+- **The room he swings into is the page's own** (page.js; asked for: "make the room he swings into look like the same place he enters in Halloway's office").
+  `Page` lays the painting of a place back on its floor, walls and ceiling and stands its furniture up in it, taken out of the painting by drawing it twice, on
+  black and on grey. `crane` is a lens that ends seeing as the page does. He lands by the desk with the blade rolled up and draws it there (`INSPOT`). From outside
+  the gap shows the same room (`office`, tower.js) and the same broken edges of the pane (`paneTeeth`).
+- **Outside** the tower's face, its lit rooms and the rain on it are one shader (`FACE`), and the city under it is the fall's (set.js).
+- **Without the 3D** the side-on scene plays as before, on the same script.
+- **Its checks** are in `threepage` ("the platform": every shot drawn, the braid behind him, the arms clear of each other, skipped from five shots, the film's
+  last picture beside the room's first, the same painted). The look review shoots the painted one.
+
 - The window cleaners' cradle (since V106, asked for: Kade kicks Ilyas through the office glass and both land on the window-cleaning
   gondola outside the tower; they finish the duel there while a cable snaps and the platform hangs vertical; then Ilyas climbs back in
   to deal with Hallowell): sk_gondola.js and sk_gondolaui.js. The office's fight has a set piece (`kick`, due soon: two turns in with
