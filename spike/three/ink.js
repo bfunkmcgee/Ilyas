@@ -7,20 +7,27 @@ export const ids = { torso: 1, skirt: 2, lining: 3, armR: 4, armL: 5, cuffR: 6, 
 export const machine = 64;   // from here up a part is a machine's: lacquer and chrome, not cloth (127 at most)
 export const CUTS = 10;       // the most cuts one body shows
 const VS = `precision highp float;precision highp int;
-in vec3 position,normal,color;in vec2 uv,idem;uniform mat4 modelViewMatrix,projectionMatrix;uniform mat3 normalMatrix;uniform vec3 lean;
-out vec3 vN,vC,vW;out vec2 vU;flat out vec2 vI;out float vZ;
-void main(){vN=normalMatrix*normal;vC=color;vU=uv;vI=idem;vec4 p=modelViewMatrix*vec4(position,1.);vZ=p.z;vW=vec3(p.x,p.y+.16*p.z,p.z);p.xy+=lean.xy*(p.z-lean.z);gl_Position=projectionMatrix*p;}`;
+in vec3 position,normal,color;in vec2 uv,idem;uniform mat4 modelViewMatrix,projectionMatrix;uniform mat3 normalMatrix;uniform vec3 lean;uniform float talk;
+out vec3 vN,vC,vW;out float vJ;out vec2 vU;flat out vec2 vI;out float vZ;
+void main(){vN=normalMatrix*normal;vC=color;vU=uv;vI=idem;vec3 at=position;vJ=0.;
+ // (his jaw as he speaks: what of his face is under the line of his lips goes down, and back a little; between them it is dark)
+ if(talk>.01&&idem.x>13.5&&idem.x<14.5&&at.x>-2.){float s=smoothstep(2.0,3.8,abs(at.z)),k=1.-smoothstep(mix(-5.24,-7.6,s),mix(-4.96,-4.0,s),at.y),f=clamp((at.x+2.)/9.,0.,1.);vJ=(1.-smoothstep(1.9,3.0,abs(at.z)))*step(6.,at.x)*smoothstep(-5.34,-5.18,at.y)*(1.-smoothstep(-5.02,-4.90,at.y))*step(.05,talk);at.y-=talk*1.25*k*f;at.x-=talk*.35*k*f;}
+ vec4 p=modelViewMatrix*vec4(at,1.);vZ=p.z;vW=vec3(p.x,p.y+.16*p.z,p.z);p.xy+=lean.xy*(p.z-lean.z);gl_Position=projectionMatrix*p;}`;
 const FS = `precision highp float;precision highp int;
-in vec3 vN,vC,vW;in vec2 vU;flat in vec2 vI;in float vZ;uniform sampler2D map;uniform float useMap,backId,zAt,bare,wet,seed;uniform vec2 cut;uniform vec3 backCol,bareCol,bl0,bl1,under,dull;uniform vec4 card;uniform sampler2D dmg;uniform float useDmg,thru,skin,ink,drain,eyeDr,soot,tintK,zR,nCut,tone,zMe;uniform vec3 tint,g0,g1,g2,wash;uniform vec4 haze;uniform mat4 cuts[${CUTS}];
+in vec3 vN,vC,vW;in float vJ;in vec2 vU;flat in vec2 vI;in float vZ;uniform sampler2D map;uniform float useMap,backId,zAt,bare,wet,seed;uniform vec2 cut;uniform vec3 backCol,bareCol,bl0,bl1,under,dull;uniform vec4 card;uniform sampler2D dmg;uniform float useDmg,thru,skin,ink,drain,eyeDr,soot,tintK,zR,nCut,tone,zMe;uniform vec3 tint,g0,g1,g2,wash;uniform vec4 haze,src;uniform mat4 cuts[${CUTS}];
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
+// a burnt thing's cracks: how far p is from the edge between the two pieces nearest it
+float crack(vec2 p){vec2 i=floor(p),f=p-i;float a=9.,b=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),q=i+g;vec2 h=fract(sin(vec2(dot(q,vec2(127.1,311.7)),dot(q,vec2(269.5,183.3))))*43758.5453);float d=length(g+h*.86-f);if(d<a){b=a;a=d;}else b=min(b,d);}return b-a;}
 void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y;
  if(card.x>0.){vec4 t=texture(map,vU*card.xz+card.yw);if(t.a<.5)discard;c=t.rgb;}   // (a weapon wearing its own picture)
  else if(useMap>.5)c=texture(map,vU).rgb;
  if(tintK>.5)c=tint;if(soot>.01)c=mix(c,vec3(.030,.026,.026)+c*.10,soot*.86);
  if(bare>.01&&vU.y>bare){c=bareCol;id=19.;}
+ if(vJ>.35)c=vec3(.020,.008,.012);
  float sk=skin>.5&&id!=19.?1.:0.;
  // ink in the skin, and the crystals in a vest: light, until it is burned out of him (drain): an ember, then a scar
- if(ink>.5){bool cy=c.g>c.r*1.3&&c.g>.25,go=sk>.5&&c.r>.45&&c.r>c.b*1.4;if(cy||go){vec3 q=mix(c,vec3(1.,.55,.25),sin(3.1416*drain)*.8);c=mix(q,dull,smoothstep(.4,.95,drain));if(cy&&drain<.6)em=1.;}}
+ if(ink>.5){bool cy=c.g>c.r*1.3&&c.g>.25,go=sk>.5&&c.r>.45&&c.r>c.b*1.4;if(cy||go){float dr=src.w>0.?clamp(drain*2.5-length(vW-src.xyz)/src.w,0.,1.):drain;   // (src: burned out of him from there outward)
+  vec3 q=mix(c,vec3(1.,.55,.25),sin(3.1416*dr)*.8);c=mix(q,dull,smoothstep(.4,.95,dr));if(cy&&dr<.6||src.w>0.&&dr>.12&&dr<.62)em=1.;}}
  if(id==17.&&eyeDr>0.){c=mix(c,vec3(.231,.263,.286),eyeDr);if(eyeDr>.6)em=0.;}
  // what has been done to the cloth: burns, holes (right through it, or to what is under), torn edges, the wound inside
  if(useDmg>.5){vec3 w=texture(dmg,vU).rgb;c=mix(c,vec3(.022,.014,.010),w.g*.9);if(w.g>.5)em=0.;
@@ -34,6 +41,18 @@ void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y;
    c=mix(c,mix(bl0,bl1,smoothstep(.2,.8,.5+.5*sin(s*44.+vU.y*3.+seed))*.8),w);}}
  // cuts and bruises (cuts.js): each a place on a bone of his, which way out of it, which way the cut runs and which way its blood does
  for(int i=0;i<${CUTS};i++){if(float(i)>=nCut)break;mat4 M=cuts[i];float g=M[3].w;
+  // the old pistol's round: a hole with its light still in it, a rim of ember, the cloth round it black and cracked with the same light, and burning
+  // outward still at its edge (M[0].w how far it has got, M[2].w how hot it is)
+  if(g>3.5){if(!(id<1.5||id>17.5&&id<19.5))continue;vec3 r=vW-M[0].xyz,N=M[1].xyz,D=M[2].xyz;float dp=dot(r,N);if(dp<-1.||dp>M[1].w)continue;float al=dot(r,D),ac=dot(r,cross(N,D)),d=length(vec2(al,ac)),an=atan(ac,al),gr=M[0].w,ht=M[2].w;if(d>19.)continue;
+   float w1=1.+.15*sin(an*3.+1.)+.11*sin(an*7.+2.6)+.07*sin(an*12.+.4),w2=1.+.17*sin(an*2.+4.)+.13*sin(an*5.+.7)+.10*sin(an*9.+3.)+.06*sin(an*17.);float R0=2.5*w1*smoothstep(0.,.10,gr),R1=R0+(1.0+3.7*gr)*w2,x=(d-R0)/(R1-R0);
+   if(d<R0){float t=d/R0;c=mix(vec3(1.,.94,1.),mix(vec3(.80,.52,1.),vec3(.50,.20,.92),smoothstep(.55,1.,t)),smoothstep(.10,.62,t+.10*sin(an*5.+ht*9.)));c=mix(vec3(.16,.05,.20),c,smoothstep(.05,.55,ht));em=1.;}
+   else if(d<R0+.75){c=mix(vec3(.30,.06,.10),mix(vec3(1.,.90,.72),vec3(1.,.50,.26),(d-R0)/.75),smoothstep(.0,.5,ht));em=1.;}
+   else if(d<R1){vec2 k=vec2(al,ac);k+=.9*sin(k.yx*1.1+vec2(1.,4.))+.35*sin(k.yx*2.9);float e=crack(k*.42+3.),w=(.15*(1.-x)*(1.-x)+.018)*(.35+.8*ht);c=mix(vec3(.026,.016,.034),vec3(.050,.034,.052),step(.45,e));em=0.;sk=0.;if(e<w){c=mix(vec3(.78,.50,1.),vec3(.46,.20,.86),x)*(.35+.75*ht);if(e<w*.4)c=mix(vec3(1.,.93,1.),vec3(.72,.42,1.),x)*(.5+.5*ht);em=1.;}}
+   else if(d<R1+.55&&sin(an*13.+gr*7.)+.8*sin(an*5.+ht*9.)>-.25){float f=.5+.5*sin(an*11.+ht*40.);c=mix(vec3(.22,.05,.05),mix(vec3(1.,.46,.16),vec3(.80,.46,1.),f),smoothstep(.30,.9,ht)*(.5+.5*f));em=1.;}
+   else {float o=d-R1,q=an+.16*sin(d*.9+an*3.)+.05*sin(d*2.7),v=abs(sin(q*3.5+.8)),L=2.4+4.4*gr*(.5+.5*sin(floor((q*3.5+.8)/3.14159+.5)*2.4));c*=mix(.20,1.,smoothstep(.2,5.0,o+1.1*sin(an*6.+2.)));
+    // (and threads of it going on into him from the edge)
+    if(v*d<.62*(1.-o/L)&&o<L){c=mix(vec3(.86,.62,1.),vec3(.46,.20,.90),o/L)*(.35+.75*ht);em=1.;}}
+   continue;}
   if(id>20.5&&id<23.5||(g<.5?id>3.5&&id<17.5:g<1.5?id<3.5||id>9.5&&id<18.5:g<2.5?id>3.5&&id<9.5||id>13.5&&id<20.5:id<13.5))continue;
   vec3 r=vW-M[0].xyz,N=M[1].xyz,D=M[2].xyz,Y=M[3].xyz;float dp=dot(r,N);if(dp<1.||dp>M[1].w)continue;
   float al=dot(r,D),ac=dot(r,cross(N,D)),h=M[0].w,s=M[0].x*0.+M[2].w*7.3;
@@ -51,7 +70,7 @@ void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y;
 const NOCUT = new Float32Array(16 * CUTS);
 // the blood's colours, everyone's: dark, middling, and the open cut's
 export const G0 = new THREE.Vector3(.2, .02, .05), G1 = new THREE.Vector3(.45, .05, .11), G2 = new THREE.Vector3(.8, .1, .2);
-export function mat(o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { map: { value: o.map || null }, useMap: { value: o.map ? 1 : 0 }, backId: { value: o.back || 0 }, backCol: { value: new THREE.Vector3(...(o.backCol || [0, 0, 0])) }, zAt: { value: 0 }, tone: { value: 1 }, zMe: { value: 0 }, lean: { value: new THREE.Vector3() }, wash: { value: new THREE.Vector3(1, 1, 1) }, haze: { value: new THREE.Vector4(0, 0, 0, 0) }, bare: { value: o.bare || 0 }, wet: { value: 0 }, seed: { value: 0 }, cut: { value: new THREE.Vector2(9, 9) }, bl0: { value: new THREE.Vector3(.36, .035, .086) }, bl1: { value: new THREE.Vector3(.65, .075, .17) }, bareCol: { value: new THREE.Vector3(...(o.bareCol || [0, 0, 0])) }, card: { value: new THREE.Vector4(0, 0, 0, 0) }, dmg: { value: o.dmg || null }, useDmg: { value: 0 }, thru: { value: o.thru || 0 }, under: { value: new THREE.Vector3(...(o.under || [.012, .010, .016])) }, skin: { value: 0 }, ink: { value: 0 }, drain: { value: 0 }, eyeDr: { value: 0 }, soot: { value: 0 }, tintK: { value: 0 }, zR: { value: 150 }, nCut: { value: 0 }, cuts: { value: NOCUT }, g0: { value: G0 }, g1: { value: G1 }, g2: { value: G2 }, tint: { value: new THREE.Vector3(1, 1, 1) }, dull: { value: new THREE.Vector3(.373, .298, .337) } } }); }
+export function mat(o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { map: { value: o.map || null }, useMap: { value: o.map ? 1 : 0 }, backId: { value: o.back || 0 }, backCol: { value: new THREE.Vector3(...(o.backCol || [0, 0, 0])) }, zAt: { value: 0 }, tone: { value: 1 }, zMe: { value: 0 }, lean: { value: new THREE.Vector3() }, talk: { value: 0 }, wash: { value: new THREE.Vector3(1, 1, 1) }, haze: { value: new THREE.Vector4(0, 0, 0, 0) }, src: { value: new THREE.Vector4(0, 0, 0, 0) }, bare: { value: o.bare || 0 }, wet: { value: 0 }, seed: { value: 0 }, cut: { value: new THREE.Vector2(9, 9) }, bl0: { value: new THREE.Vector3(.36, .035, .086) }, bl1: { value: new THREE.Vector3(.65, .075, .17) }, bareCol: { value: new THREE.Vector3(...(o.bareCol || [0, 0, 0])) }, card: { value: new THREE.Vector4(0, 0, 0, 0) }, dmg: { value: o.dmg || null }, useDmg: { value: 0 }, thru: { value: o.thru || 0 }, under: { value: new THREE.Vector3(...(o.under || [.012, .010, .016])) }, skin: { value: 0 }, ink: { value: 0 }, drain: { value: 0 }, eyeDr: { value: 0 }, soot: { value: 0 }, tintK: { value: 0 }, zR: { value: 150 }, nCut: { value: 0 }, cuts: { value: NOCUT }, g0: { value: G0 }, g1: { value: G1 }, g2: { value: G2 }, tint: { value: new THREE.Vector3(1, 1, 1) }, dull: { value: new THREE.Vector3(.373, .298, .337) } } }); }
 const PV = `precision highp float;in vec3 position;out vec2 u;uniform vec2 part;void main(){u=(position.xy*.5+.5)*part;gl_Position=vec4(position.xy,0.,1.);}`;
 const PF = `precision highp float;in vec2 u;out vec4 o;uniform sampler2D A,B;uniform vec2 px;uniform float unit,rimK,inkOn,sleeve,gapK,farK;uniform vec3 key;uniform vec2 dir;uniform vec3 L;
 const vec3 VIOLET=vec3(.170,.128,.262);

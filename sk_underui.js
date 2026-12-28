@@ -53,7 +53,7 @@ V11UI.init.push(()=>{const snd=S.hooks.sound;
 // it does under the fall's (sk_fallcutui.js), and the shot's picture is put down in its place, under the story's bars and words.
 const UnderFilm=(()=>{let CLIP=null;
   // (alone: the cradle's scene is over and its climb about to begin, with a breath between them that is no scene's)
-  const up=()=>!!UFILM.view&&(!!S.cut||UFILM.view.name==='alone')&&['sundown','platform','line','deep','lobby','gondola','officeback'].includes(S.story&&S.story.key)&&typeof THREED!=='undefined'&&!!THREED.reel&&THREED.on&&!THREED.err&&!THREED.lost&&!S.classicLook;
+  const up=()=>!!UFILM.view&&(!!S.cut||UFILM.view.name==='alone')&&['sundown','platform','line','deep','lobby','gondola','officeback','roof'].includes(S.story&&S.story.key)&&typeof THREED!=='undefined'&&!!THREED.reel&&THREED.on&&!THREED.err&&!THREED.lost&&!S.classicLook;
   // (the clip is taken off the canvas it was put on: under the sheets, spike/layers/layers.js, a frame starts on one and ends on another)
   function unclip(){if(!CLIP)return;const c=CLIP;CLIP=null;c.restore();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
   V11UI.screen.unshift(()=>{const on=CLIP;unclip();if(!on||!up())return;THREED.reel.now=false;ctx.save();ctx.setTransform(1,0,0,1,0,0);
@@ -61,8 +61,8 @@ const UnderFilm=(()=>{let CLIP=null;
       if(at&&typeof EnvLook!=='undefined'&&EnvLook.finish)EnvLook.finish(Object.assign({glow:at.glow,streak:at.glow*.6,streakCol:at.col||'#8fe0d8',edges:0},at.finish));}finally{ctx.restore();}});
   // (the ride at sundown is mostly sky, and the lobby is black stone: the view's own dark corners, spike/phaser/host.js, are drawn back while
   // either is up)
-  const corners=on=>{if(typeof PHOST!=='undefined'&&PHOST)PHOST.corners=on?.2:1;};   /* global PHOST */
-  const r0=render;render=function(){const film=up();corners(film&&UFILM.view.name!=='home'&&(S.arenaKey==='outskirts'||S.room==='lobby'||S.arenaKey==='gondola'));   // (home: the page's own view of the place)
+  const corners=on=>{if(typeof PHOST!=='undefined'&&PHOST)PHOST.corners=typeof on==='number'?on:on?.2:1;};   /* global PHOST */
+  const r0=render;render=function(){const film=up();corners(film&&S.arenaKey==='roof'?THREED.reel.corners():film&&UFILM.view.name!=='home'&&(S.arenaKey==='outskirts'||S.room==='lobby'||S.arenaKey==='gondola'));   // (home: the page's own view of the place)
    if(!film)return r0();   // eslint-disable-line no-global-assign
     CLIP=ctx;ctx.save();ctx.beginPath();ctx.rect(0,0,0,0);ctx.clip();THREED.reel.now=true;try{r0();}finally{THREED.reel.now=false;unclip();}};
   // (a film that hands over to a fight, 'home': the fight's panels come up out of nothing over the picture it ends on, sk_css_hud.css)

@@ -396,7 +396,7 @@ function storyDuel(st){
   storyRoster(st);
   const sp=st.spawn,K=S.F[0],hw=S.cfg.hero.weapon;S.cfg.hero.weapon=STORY_KAEL.weapon;
   S.F.forEach((f,i)=>initFighter(f,sp[i],sp));S.cfg.hero.weapon=hw;K.stow=false;K.arcRev=null;K.perch=null;K.grenade=S.story.flags.grenade?'coat':null;K.coatOpen=0;K.nadeUp=0;K.nadeAng=0;K.nadePin=false;
-  K.zMax=null;K.zMin=null;K.hidden=false;K.pitClip=null;K.coatOff=!!S.story.flags.coatOff;K.coatShield=0;K.coatShred=0;K.charge=S.story.flags.coatOff&&!S.story.flags.charged?'belt':null;K.rideLift=false;K.drain=0;K.eyeLit=0;
+  K.zMax=null;K.zMin=null;K.hidden=false;K.pitClip=null;K.coatOff=!!S.story.flags.coatOff;K.coatShield=0;K.coatShred=0;K.charge=S.story.flags.coatOff&&!S.story.flags.charged?'belt':null;K.rideLift=false;K.drain=0;K.eyeLit=0;K.burn=null;
   // between stages he gets some of his breath back: a third of his strength, never more than all of it
   K.maxHp=ruleNum('hpmax',{f:K},()=>STORY_KAEL.hp);K.hp=SV.hp==null?K.maxHp:Math.min(K.maxHp,Math.round(SV.hp+K.maxHp*(SV.healAt===SV.key?0:.3)));SV.healAt=SV.key;K.sidearm='sheathed';
   for(const f of S.F)if(f.team===1&&f.storyHp){f.maxHp=f.hp=f.storyHp;}
@@ -1466,6 +1466,9 @@ function* blinkLand(f,x,z){const g=S.arena.ground(x,z),H=f.leg+f.body.torso+f.bo
   if(typeof addMotes==='function')addMotes(x,g-40,z,12,{spread:80,vy:-50});
   yield* until(()=>!f.action,1.2);}
 const WHITE='The man in white';
+// how long each picture of the shot is up (spike/three/roof.js): up to him in the door and his line, down the bore, the round on its way, in him, the hole and
+// his face over it, the steps back from behind the man who fired, and over
+const ROOF_T={near:4,bore:.95,round:.5,hit:.95,burn:1.8,back:1.5,over:1.3};
 if(typeof ELVES!=='undefined')ELVES[WHITE]={cm:191,bulk:1.02,min:1};
 STAGES.push({key:'roof',num:'XI',title:'The Roof',sub:'Midnight, at the top of the tower',arena:'roof',next:'fall',noFight:true,
   foes:[],spawn:[[690,112]],
@@ -1499,30 +1502,38 @@ STAGES.push({key:'roof',num:'XI',title:'The Roof',sub:'Midnight, at the top of t
     M.setWeapon('hexpistol');M.charge=0;S.hooks.sound('charge',1);
     yield* until(()=>{M.charge=Math.min(1,M.charge+DT*.9);return M.charge>=1;},2);
     yield* speak(HERO_NAME,'Thirty years I carried the family’s cup.',{dur:2.4});
+    camTo(520,640,.45);
     yield* speak(WHITE,'And tonight the family drinks first. Nothing personal, Ilyas. It never is.',{dur:3.4,col:'#f2ece0'});
-    M.action={t0:S.t,end:3,body:[{t:0,v:()=>M.guardBody()}],arm:[{t:0,v:M.curArm||M.guardArm()},{t:.4,v:()=>aimArmAt(M,aimPoint(K),0),e:eOut},{t:3,v:()=>aimArmAt(M,aimPoint(K),0)}]};
-    yield* wait(.65);
+    // filmed in the round from here where the page can (spike/three/roof.js: UFILM's shots, and how long each is up, ROOF_T): up to him in the door, his line, the
+    // pistol, the round, and what it does. The page's own picture of the same moments is sk_fallcut.js's
+    const D=ROOF_T,sh=S.story.shot={t0:S.t,fired:false},to=t=>until(()=>S.t>=sh.t0+t,t+1);let T1=D.near;ufilm('near',D.near);
+    M.action={t0:S.t,end:9,body:[{t:0,v:()=>M.guardBody()}],arm:[{t:0,v:M.curArm||M.guardArm()},{t:.9,v:()=>aimArmAt(M,aimPoint(K),0),e:eOut},{t:9,v:()=>aimArmAt(M,aimPoint(K),0)}]};
+    yield* to(1.5);yield* speak(WHITE,'By morning, you were never ours.',{dur:2.25,timed:true,gap:.05,col:'#f2ece0'});yield* to(T1);
+    ufilm('bore',D.bore);S.hooks.sound('click',1);yield* to(T1+=D.bore);
     // the round: through him, and every bit of the magic in him goes out with it
-    S.slowT=Math.max(S.slowT,2.2);
-    const T=aimPoint(K);fireAt(M,T,{dep:K.dep});M.charge=0;S.hooks.sound('hex',1);
-    yield* wait(.22);
+    ufilm('round',D.round);sh.fired=true;const T=aimPoint(K);fireAt(M,T,{dep:K.dep});S.tracers[S.tracers.length-1].dur=D.round;M.charge=0;S.hooks.sound('hex',1);
+    yield* to(T1+=D.round);ufilm('hit',D.hit);yield* to(T1+.06);
     const fa=Math.sign(K.station-M.station)||1;
-    S.impacts.push({x:T.x,y:T.y,dep:K.dep,t0:S.t,kind:'flesh',ang:0});S.hooks.sound('hex_wound',1);bleed(T,fa,30,K.dep,1.3);flash(T,60,'#d8c8ff',K.dep);
+    S.impacts.push({x:T.x,y:T.y,dep:K.dep,t0:S.t,kind:'flesh',ang:0});S.hooks.sound('hex_wound',1);bleed(T,fa,30,K.dep,1.3);flash(T,60,'#d8c8ff',K.dep);S.shake=Math.max(S.shake,7);
+    // (what it leaves in him: a hole that burns with its light, through the whole of the fall. How it looks: spike/three/cuts.js, ink.js, and sk_lookui.js)
+    K.burn={t0:S.t};
     // out through his back, still burning
     S.tracers.push({a:{x:T.x,y:T.y,dep:K.dep},b:{x:T.x+fa*700,y:T.y-60,dep:K.dep},dep:K.dep,dep1:K.dep,t0:S.t,kind:'hex',dur:.25});
     for(let i=0;i<K.p.length;i++){if(i===TIP)continue;const q=K.p[i];q.px-=fa*(i===CHE?260:120)*DT;q.py+=40*DT;}
     K.drain=0;K.hp=Math.max(1,Math.round(K.hp*.15));S.hooks.status();
-    S.hooks.sound('aether_drain',1);const drain=(function*(){const t0=S.t;while(S.t<t0+1.6){K.drain=sstep((S.t-t0)/1.6);yield;}K.drain=1;})();
-    // he goes back, a step at a time, to the edge (the camera easing after him, so that the gilt going dark on him and the edge he goes
-    // over are in the picture, and he is not pressed into its darkened side)
-    standEasy(K);const x0=K.station,edge=ROOF_EDGE+14;camTo(700,900,1.4);
-    K.action={t0:S.t,end:2.2,body:[{t:0,v:()=>({...easyBody(K),px:x0,lean:-.2,crouch:.86})},{t:.6,v:()=>({...easyBody(K),px:lerp(x0,edge,.3),lean:-.05,crouch:.8}),e:eOut},
-      {t:1.4,v:()=>({...easyBody(K),px:lerp(x0,edge,.72),lean:-.3,crouch:.82}),e:sstep},{t:2.2,v:()=>({...easyBody(K),px:edge,lean:-.6,crouch:.8}),e:sstep}],
-      arm:[{t:0,v:K.curArm},{t:.4,v:{hand:{sh:[.1*a,.1*a]},wAng:1.2,off:{sh:[.05*a,.08*a]},tilt:.3},e:eOut},{t:2.2,v:{hand:{sh:[-.2*a,.3*a]},wAng:1.6,off:{sh:[.2*a,.1*a]},tilt:.2}}]};
+    const drain=(function*(){const t0=S.t+.55;yield* wait(.5);S.hooks.sound('aether_drain',1);while(S.t<t0+1.9){K.drain=sstep(clamp((S.t-t0)/1.9,0,1));yield;}K.drain=1;})();
+    // he stands with it, a hand to it, and looks at the man who did it; then he goes back, a step at a time, to the edge (the camera easing after him, so
+    // that the gilt going dark on him and the edge he goes over are in the picture, and he is not pressed into its darkened side)
+    standEasy(K);const x0=K.station,edge=ROOF_EDGE+14,held={...easyBody(K),px:x0,lean:.14,crouch:.91},hand={hand:{sh:[.1*a,.1*a]},wAng:1.2,off:{sh:[.05*a,.08*a]},tilt:.3};camTo(700,900,1.4);
+    K.action={t0:S.t,end:9,body:[{t:0,v:()=>({...easyBody(K),px:x0,lean:-.2,crouch:.86})},{t:.7,v:held,e:eOut},{t:9,v:held}],arm:[{t:0,v:K.curArm},{t:.5,v:hand,e:eOut},{t:9,v:hand}]};
     K.offstage=true;K.facing=-fa;
-    yield* all(drain,(function*(){yield* wait(2.1);})());
+    yield* all(drain,(function*(){yield* to(T1+=D.hit);ufilm('burn',D.burn);yield* to(T1+=D.burn);ufilm('back',D.back);
+      K.action={t0:S.t,end:2.2,body:[{t:0,v:held},{t:.45,v:()=>({...easyBody(K),px:lerp(x0,edge,.34),lean:-.05,crouch:.8}),e:eOut},
+        {t:.95,v:()=>({...easyBody(K),px:lerp(x0,edge,.74),lean:-.3,crouch:.82}),e:sstep},{t:D.back,v:()=>({...easyBody(K),px:edge,lean:-.6,crouch:.8}),e:sstep},{t:2.2,v:()=>({...easyBody(K),px:edge,lean:-.6,crouch:.8})}],
+        arm:[{t:0,v:hand},{t:D.back,v:{hand:{sh:[-.2*a,.3*a]},wAng:1.6,off:{sh:[.2*a,.1*a]},tilt:.2}},{t:2.2,v:{hand:{sh:[-.2*a,.3*a]},wAng:1.6,off:{sh:[.2*a,.1*a]},tilt:.2}}]};
+      yield* to(T1+=D.back);})());
     // and over: nothing under him but the city
-    K.motor=.05;K.knockUntil=S.t+99;for(const q of K.p){q.px-=fa*90*DT;q.py+=60*DT;}S.hooks.sound('over_edge',1);
+    ufilm('over',D.over);K.motor=.05;K.knockUntil=S.t+99;for(const q of K.p){q.px-=fa*90*DT;q.py+=60*DT;}S.hooks.sound('over_edge',1);
     yield* wait(.9);
     S.fade=1;yield* wait(.5);},
   introSkip:null});
@@ -1861,7 +1872,7 @@ function pitBirdStep(P){const R=P.R;
 // ---------- the stage ----------
 STAGES.push({key:'fall',num:'',title:'',sub:'',arena:'fall',next:null,noFight:true,noWarm:true,cardDur:0,foes:[],spawn:[[450,PIT_DEP]],
   setup(st){const K=hero();S.fade=1;S.scrollY=0;S.scrollYV=0;S.pit=pitNew();stowBlade(K);K.station=440;K.lane=K.dep=K.stepDep=PIT_DEP;K.offstage=true;K.facing=1;K.build();
-    K.motor=0;K.knockUntil=S.t+999;K.drain=1;K.eyeLit=0;K.hp=Math.max(1,K.hp);K.armOff=false;K.armTear=0;
+    K.motor=0;K.knockUntil=S.t+999;K.drain=1;K.eyeLit=0;K.burn={t0:S.t-3};K.hp=Math.max(1,K.hp);K.armOff=false;K.armTear=0;
     // he starts in the middle of the picture, tumbling
     const cy=FALL_Y,d0=cy-K.p[PEL].y;for(const q of K.p){q.y+=d0;q.py+=d0;}
     for(let i=0;i<K.p.length;i++){const q=K.p[i],rx=q.x-K.p[PEL].x,ry=q.y-K.p[PEL].y;q.px=q.x-(-ry*.05);q.py=q.y-(rx*.05);}},

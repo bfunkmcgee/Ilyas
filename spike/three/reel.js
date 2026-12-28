@@ -150,7 +150,7 @@ export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS
   ink.u.gapK.value = 150 / zR; ink.u.farK.value = 0; ink.u.sleeve.value = 1; ink.size(pw, ph); try { ink.film(scenes, cam, unit, { key: li.col.map((v, i) => lerp([1, .84, .58][i], v, .55)), dir: [D[0] / n, D[1] / n], L: lv.map(v => v / ln), k: Math.min(1.1, .55 + li.k * .5) }, r => pl.depth(r, cam)); } finally { ink.u.gapK.value = 1; ink.u.farK.value = 1; for (const e of them) for (const M of e.f.mats) lit0(M); }
   ink.put(c, 0, B.y0, w0, h0); FX.front(G, them); FX.flash(G); c.restore(); film.shot = view.name; film.n++; film.ms += (performance.now() - t0 - film.ms) * .1; film.at = G; return { glow: q.glow ?? .5 }; }
 // a figure's materials as the game's own picture of him wants them
-export function lit0(M) { const u = M.uniforms; u.zMe.value = 0; u.tone.value = 1; u.wash.value.set(1, 1, 1); u.haze.value.set(0, 0, 0, 0); u.lean.value.set(0, 0, 0); }
+export function lit0(M) { const u = M.uniforms; u.zMe.value = 0; u.tone.value = 1; u.wash.value.set(1, 1, 1); u.haze.value.set(0, 0, 0, 0); u.lean.value.set(0, 0, 0); u.talk.value = 0; }
 // what is standing, finished (stand.js)
 export function standing() { const st = station(); while (!st.warm()) ; return { st, tr: train() }; }
 // a piece a call

@@ -125,25 +125,31 @@ const FallCut = (() => {
     C.footMax = s.deep || S.arenaKey !== 'fall' ? null : 596; }
 
   // ---------- the roof: the shot, the lip, the tip ----------
+  const filmed = () => typeof UnderFilm !== 'undefined' && UnderFilm.up();   // (the round version of it is up: roof.js)
   // The stage's own script runs as it is, a step at a time, up to the moment he is let go at the edge. From the shot on, the camera is
   // this cut's; the steps back are his own again but end with his heels on the coping, not past it; and then the stage's script is
   // left where it stands (its wait and its black) and the tip is played here.
-  function* roofCut(st, orig) { const K = hero(), g = orig.call(st, st); let shotOn = false, mine = null;
-    while (true) { const r = g.next(); if (r.done) { return; }
-      if (!shotOn && S.slowT > 1.5 && S.arenaKey === 'roof') { shotOn = true; EYE.set = false; eyeStep(K, 1); shot('roof: the shot', { w: 460, wn: 300, dx: -46, dxn: -10, dy: -14, dyn: 62, k: 2.6 }); }
+  function* roofCut(st, orig) { const K = hero(), g = orig.call(st, st); let shotOn = false, mine = null, up = false;
+    while (true) { const r = g.next(), sh = S.story && S.story.shot, M = S.story && S.story.white; if (r.done) { return; }
+      if (!up && sh && M) { up = true; shot('roof: the man in white', { w: 300, wn: 170, at: () => ({ x: prjX(M.p[HEAD].x + 16, M.dep), y: prjY(M.p[HEAD].y + 26, M.dep) }), dyn: 20, k: 1.7 }); }
+      if (!shotOn && sh && sh.fired) { shotOn = true; EYE.set = false; eyeStep(K, 1); shot('roof: the shot', { w: 460, wn: 300, dx: -46, dxn: -10, dy: -14, dyn: 62, cut: true }); SHOT.k = 2.6; }
+      if (up && !shotOn) { camStep(); }
       if (shotOn) { eyeStep(K, .2);
         // (the stage sets its own camera after the hit: this cut's again, on the same frame)
         if (S.camCut && S.camCut.snap === undefined) { S.camCut = { snap: false, k: SHOT.k, fc: true }; }
-        if (K.action && K.action !== mine && K.action.end === 2.2) { mine = K.action = stepsBack(K, K.action.t0); shot('roof: the gilt goes out', { w: 420, wn: 280, dx: 30, dxn: 12, dy: -10, dyn: 62, k: 1.6 }); }
+        if (K.burn && SHOT.name === 'roof: the shot') { shot('roof: the gilt goes out', { w: 420, wn: 250, dx: 30, dxn: 12, dy: -10, dyn: 50, k: 1.6 }); }
+        if (K.action && K.action !== mine && K.action.end === 2.2) { mine = K.action = stepsBack(K, K.action.t0); shot('roof: the steps back', { w: 420, wn: 280, dx: 30, dxn: 12, dy: -10, dyn: 62, k: 1.6 }); }
         camStep();
         if (K.knockUntil > S.t + 50) { break; } }
       yield; }
-    yield* tip(K); }
+    yield* tip(K);
+    // (filmed in the round, the picture of it is up a little longer than the page's own tip takes)
+    if (filmed()) { const V = UFILM.view; yield* until(() => S.t >= V.t0 + V.dur, V.dur); } }
   // back to the edge a step at a time, a hand at the wound: the last step leaves his heels on the coping and him leaning out over it
-  function stepsBack(K, t0) { const a = K.arm, x0 = K.station, lip = ROOF_EDGE - 22;
-    return { t0, end: 2.2, body: [{ t: 0, v: () => ({ ...easyBody(K), px: x0, lean: -.2, crouch: .86 }) }, { t: .6, v: () => ({ ...easyBody(K), px: lerp(x0, lip, .34), lean: -.04, crouch: .8 }), e: eOut },
-      { t: 1.35, v: () => ({ ...easyBody(K), px: lerp(x0, lip, .74), lean: -.24, crouch: .83 }), e: sstep }, { t: 2.2, v: () => ({ ...easyBody(K), px: lip, lean: -.34, crouch: .9 }), e: sstep }],
-      arm: [{ t: 0, v: K.curArm }, { t: .4, v: { hand: { sh: [.1 * a, .1 * a] }, wAng: 1.2, off: { sh: [.05 * a, .08 * a] }, tilt: .3 }, e: eOut },
+  function stepsBack(K, t0) { const a = K.arm, x0 = K.station, lip = ROOF_EDGE - 22, D = ROOF_T.back;
+    return { t0, end: 2.2, body: [{ t: 0, v: () => ({ ...easyBody(K), px: x0, lean: .14, crouch: .91 }) }, { t: D * .28, v: () => ({ ...easyBody(K), px: lerp(x0, lip, .34), lean: -.04, crouch: .8 }), e: eOut },
+      { t: D * .62, v: () => ({ ...easyBody(K), px: lerp(x0, lip, .74), lean: -.24, crouch: .83 }), e: sstep }, { t: D, v: () => ({ ...easyBody(K), px: lip, lean: -.34, crouch: .9 }), e: sstep }, { t: 2.2, v: () => ({ ...easyBody(K), px: lip, lean: -.34, crouch: .9 }) }],
+      arm: [{ t: 0, v: K.curArm }, { t: D * .3, v: { hand: { sh: [.1 * a, .1 * a] }, wAng: 1.2, off: { sh: [.05 * a, .08 * a] }, tilt: .3 }, e: eOut },
         { t: 2.2, v: { hand: { sh: [.06 * a, .14 * a] }, wAng: 1.3, off: { sh: [.3 * a, -.02 * a] }, tilt: .2 } }] }; }
   function* tip(K) { const fa = 1, p = K.p, B = ACT.B = bonesOf(K); actOff();
     // nothing holds him to his mark any more. The tip is played, not fallen: the heel nearer the edge finds the lip, and he goes back
@@ -156,14 +162,14 @@ const FallCut = (() => {
       poseSet(K, B, ps, x, y, ang, true);
       if (blend < 1) { for (let i = 0; i < p.length; i++) { const q = p[i]; q.x = lerp(from[i].x, q.x, blend); q.y = lerp(from[i].y, q.y, blend); q.px = q.x; q.py = q.y; } } };
     shot('roof: the edge', { w: 400, wn: 270, at: () => ({ x: prjX(ROOF_EDGE + 10, K.dep), y: prjY(GB - 64, K.dep) }), dyn: 88, k: 2.4 });
-    S.slowT = Math.max(S.slowT, .2);
+    const slow = d => { if (!filmed()) { S.slowT = Math.max(S.slowT, d); } }; slow(.2);
     const t0 = S.t; let last = null;
     yield* until(() => { const u = clamp((S.t - t0) / T, 0, 1); last = p.map(q => ({ x: q.x, y: q.y })); at(u, sstep(clamp((S.t - t0) / .14, 0, 1))); camStep();
-      if (S.t > t0 + .06) { S.slowT = Math.max(S.slowT, .3); } return u >= 1; });
+      if (S.t > t0 + .06) { slow(.3); } return u >= 1; });
     // let go: he keeps the turn and the fall he had
     for (let i = 0; i < p.length; i++) { p[i].px = last[i].x - 40 * DT; p[i].py = last[i].y; }
     ACT.from = POSES.tip; act({ pose: 'reach', over: .5, k: .16 });
-    const t1 = S.t; yield* until(() => { actStep(K); camStep(); S.slowT = Math.max(S.slowT, .3); return p[PEL].y > GB + 36 || S.t > t1 + .5; });
+    const t1 = S.t; yield* until(() => { actStep(K); camStep(); slow(.3); return p[PEL].y > GB + 36 || S.t > t1 + .5; });
     S.slowT = 0; }
 
   // ---------- the tower: his thoughts ----------

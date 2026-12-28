@@ -993,7 +993,13 @@ FigKit.folds(c,L.tb,env,far?foldFar:foldCol);tear(side>0?'legN':'legF',L.tb.p,fa
     if(side>=0){
       sheathedDagger(c,side?(a,bb)=>AT(a,bb/sz):(a,bb)=>add(add(P0,mul(u0,a)),mul(n0,bb)),look,lod,k,F.sidearm==='sheathed');
       if(F.charge==='belt')beltCharge(c,(a,bb)=>AT(T*.02+a*sz,3.4+bb),sz,look,lod,k,now);
-      tear('torso',vp.p,colOf('lining','#1d625c'),c,side?AT:null);}};
+      tear('torso',vp.p,colOf('lining','#1d625c'),c,side?AT:null);}
+    // the round of the old pistol, where it went through him (F.burn; in the round: spike/three/ink.js): the cloth black round it and cracked with its
+    // light, the hole still burning; in at the breast, out at the back
+    if(F.burn)for(const s0 of [5.2,-5.8]){const q=AT(T*.57,s0),u=Math.max(0,now-F.burn.t0),g=1-Math.exp(-u*.9),h=(.5+.5*Math.exp(-u*.3))*(1+.1*Math.sin(now*5.1)+.06*Math.sin(now*13.7));if(q.h)continue;
+      const R=i=>(1.6+3.2*g)*sz*(1+.22*Math.sin(i*2.1+1)+.14*Math.sin(i*4.7)),r=(1+.7*g)*sz,at=(i,rr)=>({x:q.x+Math.cos(i/12*TAU)*rr,y:q.y+Math.sin(i/12*TAU)*rr});c.save();c.clip(vp.p);c.fillStyle='#08050a';c.beginPath();for(let i=0;i<12;i++){const w=at(i,R(i));i?c.lineTo(w.x,w.y):c.moveTo(w.x,w.y);}c.closePath();c.fill();
+      c.strokeStyle='rgba(150,92,240,'+(.9*h).toFixed(3)+')';c.lineWidth=Math.max(.35,.42*sz);c.beginPath();for(let i=0;i<12;i+=2){const a=at(i,r),b=at(i+.35,R(i)*.62),e=at(i-.25,R(i)*1.05);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineTo(e.x,e.y);}c.stroke();c.restore();
+      c.fillStyle='#ff8a4a';c.beginPath();c.arc(q.x,q.y,r*1.25,0,TAU);c.fill();c.fillStyle='#f0e2ff';c.beginPath();c.arc(q.x,q.y,r*.9,0,TAU);c.fill();c.save();c.globalCompositeOperation='lighter';const G=c.createRadialGradient(q.x,q.y,0,q.x,q.y,13*sz);G.addColorStop(0,'rgba(200,160,255,'+(.62*h).toFixed(3)+')');G.addColorStop(.35,'rgba(150,96,250,'+(.26*h).toFixed(3)+')');G.addColorStop(1,'rgba(120,70,240,0)');c.fillStyle=G;c.fillRect(q.x-13*sz,q.y-13*sz,26*sz,26*sz);c.restore();}};
   // the jacket (or the coat's body): the lapel, the collar, the breast pocket and its square, the buttons, the gold trim
   const jacketDetails=(AT,side,jk)=>{
     // the lapel: the satin band along the front, from the collar down to the button
@@ -1477,7 +1483,7 @@ function snap(f,extra={}){
   return Object.assign({p:f.p.map(q=>V(q.x,q.y)),facing:f.facing,body:{...f.body},scarf:(f.scarf||[]).map(q=>V(q.x,q.y)),weaponKey:f.weaponKey,
     arcSt:st?{...st}:null,sidearm:f.sidearm,dead:f.dead,downed:f.downed,severed:f.severed,lookBack:f.look&&typeof tacLook==='function'?tacLook(f)<-.4:false,
     ground:Math.max(f.gr(f.p[FTF].x),f.gr(f.p[FTB].x)),t:typeof S!=='undefined'?S.t:0,dep:f.dep,opening:typeof S!=='undefined'&&S.opening&&S.opening.f===f,
-    coatShield:f.coatShield,coatOpen:f.coatOpen,nade:f.grenade==='coat',coatShred:f.coatShred,coatOff:f.coatOff,charge:f.charge,hemTears:f.hemTears,armOff:f.armOff,armTear:f.armTear,wear:f.wear,oneArm:f.oneArm,seared:f.seared,drain:f.drain,eyeLit:f.eyeLit,phantom:f.phantom},extra);}
+    coatShield:f.coatShield,coatOpen:f.coatOpen,nade:f.grenade==='coat',coatShred:f.coatShred,coatOff:f.coatOff,charge:f.charge,hemTears:f.hemTears,armOff:f.armOff,armTear:f.armTear,wear:f.wear,oneArm:f.oneArm,seared:f.seared,burn:f.burn,drain:f.drain,eyeLit:f.eyeLit,phantom:f.phantom},extra);}
 // drawing needs Path2D and a context that reports its transform; without them (the headless checks) Kael keeps the old figure
 const ok=typeof Path2D==='function'&&typeof CanvasRenderingContext2D!=='undefined'&&!!CanvasRenderingContext2D.prototype.getTransform;
 return{blade,coatStep,layerOpen,layerClose,shieldShape,pitLook,scarfRibbon,ripShape,draw,snap,cfg,ok,rng,LOOKS,OUTFITS,HAIRS,seen:SEEN,capsule,piece,coatTargets,hemLine,COAT,coatCloth,coatClothStep,coatFly,CLOTH,armPiece,windK,WIND,bareTube,armFront,MUS};
