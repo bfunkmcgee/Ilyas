@@ -51,9 +51,9 @@ A full run that passes also records the sources it passed with (test_out/last_pa
 GitHub (since Nov 8). `test.py github` pushes the working tree as a commit of its own (the index and HEAD untouched) to the branch
 try/candidate; GitHub's checks run on it, and each of its jobs ends by packing its passes and their outputs into its log
 (`test.py --export`). `test.py full` and `--status` read those logs over GitHub's API and take each pass whose inputs here hold what
-they held there, as a pass made here (marked "by"), when the machine there ran the same Playwright, Chromium build and node major;
-the timing checks and the look review are this machine's alone. GitHub's own runs take them from each other the same way (since 28 Dec:
-`--plan`), so nothing runs there twice.
+they held there, as a pass made here (marked "by"), when the machine there ran the same Playwright and node major (its Chromium may
+be another build, since 28 Dec: the pass says which); the timing checks and the look review are this machine's alone. GitHub's own
+runs take them from each other the same way (since 28 Dec: `--plan`), so nothing runs there twice.
 """
 import os, sys, re, json, time, hashlib, subprocess, threading, shutil, zlib, base64, urllib.request, urllib.error
 
@@ -497,7 +497,7 @@ def github_take(env, wait=False):
     got = [D for D in (job_passes(slug, x) for x in J) if D]
     if not got: print(head + ': no passes to take'); return []
     taken, differ, other = take(got, env, 'GitHub run %d (%s)' % (run['id'], short))
-    if other and not taken: print(head + ': its Chromium, Playwright or node is not this machine\'s (%s against %s): no passes taken' % (other, env)); return []
+    if other and not taken: print(head + ': its Playwright or node is not this machine\'s (%s against %s): no passes taken' % (other, env)); return []
     print(head + ': %d passes taken%s' % (len(taken), '; not taken, as their inputs here are not what they were there: ' + ', '.join(differ) if differ else ''))
     return taken
 
@@ -509,26 +509,29 @@ def job_passes(slug, job):
     if job.get('status') != 'completed' or job.get('conclusion') == 'skipped': return None
     return unpack(api('/repos/%s/actions/jobs/%d/logs' % (slug, job['id']), text=True))
 
+def chromium(e):
+    """A machine's Chromium build: a runner's is Playwright's own, the revision its browsers.json names; this machine's folder is named for its."""
+    if e.get('chromium') == "Playwright's own":
+        try: return next(b['revision'] for b in json.load(open(path('node_modules', 'playwright-core', 'browsers.json')))['browsers'] if b['name'] == 'chromium')
+        except Exception: return None
+    return (re.findall(r'chromium[-_](\d+)', e.get('chromium') or '') or [None])[-1]
+
 def same_tools(there, env):
-    """The same Playwright, the same Chromium build and node's major version. A runner's Chromium is Playwright's own, the revision its
-    browsers.json names, the one this machine's folder is named for."""
-    def build(e):
-        if e.get('chromium') == "Playwright's own":
-            try: return next(b['revision'] for b in json.load(open(path('node_modules', 'playwright-core', 'browsers.json')))['browsers'] if b['name'] == 'chromium')
-            except Exception: return None
-        return (re.findall(r'chromium[-_](\d+)', e.get('chromium') or '') or [None])[-1]
-    return (there.get('playwright') == env.get('playwright') and build(there) is not None and build(there) == build(env)
+    """The same Playwright and node's major version. The Chromium may be another build (his word, 28 Dec 2026: the workspace's had moved
+    on from Playwright's own, and every finish ran every page suite twice); the pass then says which it was made in. The timing checks
+    and the look review are never taken, so this machine's Chromium still draws every place that is reviewed."""
+    return (there.get('playwright') == env.get('playwright')
             and (there.get('node') or 'x').split('.')[0] == (env.get('node') or 'y').split('.')[0])
 
 def take(got, env, by, kinds=('logic', 'page')):
     """Each pass in what the jobs packed (got) kept as this machine's, where every input it rests on holds here what it held there and
     its output meets the verdict. Gives the suites taken, those whose inputs differ, and the tools of a machine that is not like this one."""
-    S, outs, other = {}, {}, None
+    S, outs, made, other = {}, {}, {}, None
     for D in got:
         if not same_tools(D.get('env') or {}, env): other = D.get('env'); continue
         for n, r in (D.get('suites') or {}).items():
             if n in SUITES and SUITES[n][1] in kinds and (n not in S or (r.get('when') or 0) > (S[n].get('when') or 0)):
-                S[n], outs[n] = r, (D.get('outputs') or {}).get(n)
+                S[n], outs[n], made[n] = r, (D.get('outputs') or {}).get(n), r.get('chromium') or chromium(D.get('env') or {})
     now = digests(sorted(set(k for r in S.values() for k in r['inputs'])))
     taken, differ = [], []
     with LOCK:
@@ -540,6 +543,7 @@ def take(got, env, by, kinds=('logic', 'page')):
                 differ.append(n); continue
             open(os.path.join(OUT, n + '.txt'), 'w').write(text)
             P['suites'][n] = {'inputs': r['inputs'], 'env': env, 'when': r.get('when'), 'by': r.get('by') or by}
+            if SUITES[n][1] != 'logic' and made[n] != chromium(env): P['suites'][n]['chromium'] = made[n]
             taken.append(n)
         save_passes(P)
     return taken, differ, other
@@ -739,6 +743,8 @@ def main():
             for n in due: print('  %-11s %s' % (n, why[n]))
         else: print("every suite's last pass stands (%d suites; live checks the published page whenever it runs)" % len(why))
         by = sorted(set(P['suites'][n].get('by') for n in why if not why[n] and P['suites'].get(n, {}).get('by')))
+        old = [n for n in why if not why[n] and P['suites'].get(n, {}).get('chromium')]
+        if old: print("  (%d of them in Chromium %s, where this machine's is %s)" % (len(old), ', '.join(sorted(set(str(P['suites'][n]['chromium']) for n in old))), chromium(env)))
         if by: print('  (%d of them made by %s)' % (sum(1 for n in why if not why[n] and P['suites'].get(n, {}).get('by')), ', '.join(by)))
         lk, lwhy = look_stale(P, now, env)
         print('the look review: ' + ('its last pass stands' if not lk else '%s to do (%s)' % (LOOK_DO[lk], lwhy)))

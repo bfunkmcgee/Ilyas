@@ -60,9 +60,10 @@ the timing checks and the look review, whose limits are set for this machine. Si
 Each suite's output is kept with the run. The page there loads its Google fonts, which this machine's network refuses. Each job ends by
 packing its passes and their outputs into its log (`python3 test.py --export`), and `test.py full` and `--status` here read those logs
 over GitHub's API (since Nov 8): each pass whose inputs here hold what they held there is taken as one made here (marked `by` in
-passes.json, its output written to test_out), when the runner had the same Playwright, the same Chromium build and node's major
-version. **On 28 Dec the workspace's Chromium is build 1243 and Playwright 1.56's own is 1194, so none is taken here and `full` runs
-every suite again.** A candidate is the working tree pushed by `python3 test.py github` to the branch try/candidate, as a commit of its
+passes.json, its output written to test_out), when the runner had the same Playwright and node's major version. Its Chromium may
+be another build (his ruling, 28 Dec: the workspace's was 1243 and Playwright 1.56's own is 1194, so none was taken and every finish
+ran every page suite again here); the pass says which it was made in, and `--status` says how many are. A fault only the newer build
+shows can get by the suites that way: the timing checks and the look review still run in this machine's own. A candidate is the working tree pushed by `python3 test.py github` to the branch try/candidate, as a commit of its
 own on HEAD (test_out/github.json names the last); a newer push cancels a run still going on the one before. The workspace's network
 lets GitHub's API through, its job logs too, but not the storage its run artifacts download from: the log carries the passes for that
 reason.
