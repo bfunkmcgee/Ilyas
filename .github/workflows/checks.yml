@@ -46,7 +46,7 @@ jobs:
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 test.py --plan ${{ github.event_name == 'workflow_dispatch' && '--all' || '' }}
+        run: python3 test.py --plan --all
       - name: The passes, for the next run and for test.py on the machine the game is made on
         if: always()
         run: python3 test.py --export
