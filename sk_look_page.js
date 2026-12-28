@@ -279,6 +279,16 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
     storyQuit();return r;});
   expect('the fall: his twelve thoughts in order; he ends face up in the hay with a faint light in his eye and no gilt lit; the picture ends on the arm on the spike, still lit',
     fallEnd.ended==='fall'&&fallEnd.inOrder&&fallEnd.eyeLit===FALL_EYE_T&&fallEnd.drain===1&&fallEnd.faceUp&&fallEnd.look&&fallEnd.armY>300&&fallEnd.armY<420&&fallEnd.armDrain===0,JSON.stringify({...fallEnd,dream:undefined}));
+  // and whichever way the hay takes him: where it leaves him turns on the rounding in the last place (each machine its own), so his body is
+  // put into it with the trunk and the head thrown six ways each, and given a second and a half
+  const fallRest=await ev(()=>{const R0=render;render=()=>{};storyGo('fall');S.storyAuto=true;S.auto=true;step(2);let n=0;while(!(S.pit&&S.pit.stage==='landed')&&n++<9000)step(1);
+    const K=hero(),P=S.pit,p=K.p,I=S.cut.it,b=K.body,bad=[];let N=0,worst=1;S.cut.it={next:()=>({done:false})};
+    const at={x:p[PEL].x,y:p[PEL].y},put=(q,x,y)=>{q.x=q.px=x;q.y=q.py=y;};
+    for(let i=0;i<6;i++)for(let j=0;j<6;j++){const t=Math.PI*(.04+i*.184),h=t+Math.PI*(j/3+.05);P.stage='drop';P.hay=[];put(p[PEL],at.x,at.y);put(p[CHE],at.x+Math.cos(t)*b.torso,at.y-Math.sin(t)*b.torso);
+      put(p[HEAD],p[CHE].x+Math.cos(h)*b.neck,p[CHE].y-Math.sin(h)*b.neck);pitLand(K);for(let k=0;k<180;k++)simStep();
+      N++;const ux=(p[HEAD].x-p[CHE].x)*-K.facing/b.neck;worst=Math.min(worst,ux);if(ux<.4)bad.push([i,j,+ux.toFixed(2)]);}
+    S.cut.it=I;render=R0;storyQuit();return{N,worst:+worst.toFixed(2),bad};});
+  expect('the fall: whichever way the hay takes him, his trunk and head thrown six ways each, he is lying face up in it a second and a half later',fallRest.N===36&&!fallRest.bad.length,JSON.stringify(fallRest));
   {const d=fallEnd.dream,k=d.Dk;
     expect('the desert in his head as he falls: none at the first thought, deeper with the wire and the wells, back a little with the Sprawl, all of it by the wire again; the face slows and is back to full speed for the Pit; the first blow wakes him, and it is drawn while it lasts and not after',
       k.length===12&&k[0]===0&&k[2]>=.3&&k[3]>k[4]&&k[11]>=.95&&d.min<900&&d.open>=1700&&d.same&&d.after===0&&d.drawn>40&&d.drawnAfter===0,JSON.stringify(d));
