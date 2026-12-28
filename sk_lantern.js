@@ -502,5 +502,5 @@ function lanternUp(){const D=bistroDoor(),O=bistroOpenings(),t=S.t;S.lanternUp={
   const R=O.find(o=>o.kind==='roof');if(R)S.booms.push({x:R.x,y:R.y,dep:R.dep,t0:t+.05,size:2.3,seed:4401,kind:'fuel'});
   // and the fire left burning in the two windows and the doorway below (upstairs the rooms burn behind their empty frames: the street's
   // painter's)
-  O.forEach((o,i)=>{if(o.kind==='roof'||o.kind==='up')return;S.fires.push({x:o.x,y:o.y,dep:o.dep,w:o.w,h:o.h,seed:31+i*7,k:o.kind==='door'?1:.85});});}
+  O.forEach((o,i)=>{if(o.kind==='roof'||o.kind==='up')return;S.fires.push({x:o.x,y:o.y,dep:o.dep,w:o.w,h:o.h,seed:31+i*7,k:o.kind==='door'?1:.85,street:true});});}
 // ===== THE LANTERN'S SET PIECES END =====

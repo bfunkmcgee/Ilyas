@@ -350,4 +350,9 @@ function finish(o){const x=typeof ctx!=='undefined'?ctx:null,cv0=x&&x.canvas;if(
   x.restore();}
 return{TAU,lerp,clamp,ss,rng,C,pp,poly,line,rect,lin,rad,rgba,mix,glow,beam,softCone,softSpill,softSpr,haze,vine,scroll,windowPane,bricks,setts,flags,wetStreak,stars,moon,cloudBank,nightDeck,skyline,hallTower,sprawl,tideflat,oldTown,ferry,above,NEAR,FOOT,fallOff,fallKeep,finish,finishLast:FN.last,S:{}};
 })();
+// A place's picture read into an image: from the page itself (data:), or from its file beside the live page (pics/, tools/wrap_page.py),
+// fetched as the sounds are and handed over as the page's own, so that a canvas it is drawn on can still be read. A file that does not
+// come is the image's own error, and its place goes on being painted in code.
+EnvLook.picture=(im,u)=>{if(/^data:/.test(u)||typeof fetch!=='function'){im.src=u;return im;}
+  fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob();}).then(b=>{const o=URL.createObjectURL(b);im.addEventListener('load',()=>setTimeout(()=>URL.revokeObjectURL(o),4000),{once:true});im.src=o;}).catch(()=>{if(im.onerror)im.onerror();});return im;};
 // ===== ENV LOOK END =====

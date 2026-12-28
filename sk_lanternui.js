@@ -145,7 +145,8 @@ V11UI.world.push(()=>{const U=S.lanternUp;if(!U||S.arenaKey!=='street'||S.classi
   // the flames: tongues standing behind the ridge (their feet hidden by it: the hole is on its far side), each on its own clock, and
   // their bright cores over them
   ctx.beginPath();ctx.rect(q.x-300,q.y-600,600,600);ctx.clip();
-  const T=[];for(let i=0;i<n;i++)T.push({x:q.x+(i/(n-1)-.5)*140+(R()-.5)*12,h:(64+R()*56)*kf,sp:6+R()*5,ph:R()*TAU,w:.42+R()*.16,v:i%3});
+  // (where the street is made of pictures the roof burns with the windows' own fire)
+  const own=!!(L.roofFire&&L.roofFire(u)),T=[];for(let i=0;i<n&&!own;i++)T.push({x:q.x+(i/(n-1)-.5)*140+(R()-.5)*12,h:(64+R()*56)*kf,sp:6+R()*5,ph:R()*TAU,w:.42+R()*.16,v:i%3});
   for(const pass of [0,1]){ctx.globalCompositeOperation=pass?'lighter':'source-over';
     for(const f of T){const h=f.h*(.72+.28*Math.sin(t*f.sp+f.ph))*(pass?.55:1),w=h*f.w*(pass?.8:1);if(h<2)continue;ctx.globalAlpha=pass?.6:.92;ctx.drawImage(K.tongueSpr(f.v),f.x-w/2,q.y+18-h,w,h);}}
   ctx.globalAlpha=1;

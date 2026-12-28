@@ -12,7 +12,7 @@ let on=true;try{on=new URLSearchParams(location.search).get('street')!=='painted
 // and the darkened edges of the frame, less than the painted places' as the pictures have their own
 const A=globalThis.AVENUE={on,ready:false,err:null,img:{},bulbs:P.bulbs,top:'#091318',wet:.66,finish:{glow:.10,edges:.24,edgeCol:'#030504'},set:v=>{A.on=!!v;}};
 A.loading=Promise.all(Object.keys(P.img).map(n=>new Promise((ok,no)=>{const im=new Image();
-  im.onload=()=>{A.img[n]=im;(im.decode?im.decode():Promise.resolve()).then(ok,ok);};im.onerror=()=>no(new Error('the picture '+n+' cannot be read'));im.src=P.img[n];P.img[n]=null;})))
+  im.onload=()=>{A.img[n]=im;(im.decode?im.decode():Promise.resolve()).then(ok,ok);};im.onerror=()=>no(new Error('the picture '+n+' cannot be read'));if(typeof EnvLook!=='undefined'&&EnvLook.picture)EnvLook.picture(im,P.img[n]);else im.src=P.img[n];P.img[n]=null;})))
   .then(()=>{A.ready=true;},e=>{A.err=String(e&&e.message||e);});
 })();
 // ===== THE AVENUE'S STREET END =====

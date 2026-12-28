@@ -92,7 +92,7 @@ SUITES = {
     'arcpage':    (['node', 'sk_arc_page.js'], 'page', 'the arc-blade'),
     'finalepage': (['node', 'sk_v12finale_page.js'], 'page', "the finale's panels and choice in the page"),
     'hudpage':    (['node', 'sk_hud_page.js'], 'page', 'the HUD by screen, the plates, tabs, drawers, riposte dock'),
-    'lightpage':  (['node', 'sk_light_page.js'], 'page', 'the lighting and effects; the rendered Avenue: read, refused, and the same ride on it as on the painted one'),
+    'lightpage':  (['node', 'sk_light_page.js'], 'page', 'the lighting and effects; the rendered Avenue and Lamplight Street\'s pictures: read, refused, and the same game on them as on the painted ones; the Lantern\'s windows ablaze only as the house goes up'),
     'drawfree':   (['node', 'probes/draw_free.js'], 'page', 'the prologue and Act I played through and seven fights, the same drawn or not'),
     'act1page':   (['node', 'sk_act1_page.js'], 'page', 'Act I: every scene on auto, their lines, cards and rules, walking about by hand, the Pit look'),
     'soundpage':  (['node', 'sk_sound_page.js'], 'page', 'the held sounds heard: the bike\'s engine while it runs, and silent once the bike part is over; the prologue\'s song, from a file and over http; the recorded sounds over http (loading, the calls, the held ones, the sound switch, footsteps); the cast\'s voices (every line its file, word for word; over http loading, playing, the song stepping back, stopping, the switch, the hold)'),
