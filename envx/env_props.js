@@ -85,6 +85,42 @@ function fieldTable(style){const T=S.table;if(!T||!T.on||T.state==='broken')retu
       ctx.fillStyle=C.gold;ctx.fillRect(-1.3,-8.5,2.6,2.4);ctx.fillStyle='#e8dcc0';ctx.fillRect(-2.6,0,5.2,2.8);ctx.fillStyle=rgba('#ffffff',.35);ctx.fillRect(-2,-2.5,.7,5);}
     ctx.restore();}
   ctx.restore();return true;}
-return{divPlane,divFace,plankFence,fieldTable};
+// ---------- Hallowell's crates: stained boards and cleats, what is in them cut through a plate in pale paint ----------
+// One sheet of their faces (CRATE: where each is on it), made once: the painter of the line lays them on the car (cargo), and the solid places take the
+// same sheet (spike/three/crates.js). CARGO: what is lashed down the far side of the family's flatcars, the same at both stations and on the line: which car
+// (0 the first behind the engine), how far back from its front its middle is, how high it stands, its width and height, its face. All are CARGO_D deep, at the far rail.
+const CRATE={a:[0,0,512,160],b:[512,0,512,160],c:[0,160,512,160],top:[512,160,512,160],end:[0,320,192,192],end2:[192,320,192,192],raw:[384,320,512,160]};
+const CARGO=[[0,52,0,64,18,'a'],[0,52,18,64,18,'b'],[0,54,36,58,16,'c'],[0,186,0,64,18,'c'],[0,184,18,64,18,'a'],[0,258,0,64,18,'b'],[1,60,0,64,18,'a'],[1,62,18,60,18,'c'],[1,150,0,64,18,'c'],[1,150,18,64,18,'a'],[1,147,36,58,16,'b'],[1,236,0,64,18,'a']],CARGO_D=14;
+let SHEET=null;
+function crateSheet(){if(SHEET)return SHEET;const cv=SHEET=document.createElement('canvas');cv.width=1024;cv.height=512;const g=cv.getContext('2d'),S=EnvSigns,PALE='#e6d6a4';
+  const wood=(k,rows,seed,fn)=>{const [x,y,w,h]=CRATE[k],r=rng(seed);g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,h);g.clip();const bh=h/rows;
+    for(let i=0;i<rows;i++){g.fillStyle=mix('#4b4029','#5f5034',r());g.fillRect(0,i*bh,w,bh);for(let j=0;j<16;j++){const yy=(i+r())*bh,a=r()*w*.6,b=a+w*(.15+.5*r());g.strokeStyle=rgba(r()<.6?'#2a2214':'#7d6a44',.10+.22*r());g.lineWidth=.8+r()*1.4;g.beginPath();g.moveTo(a,yy);g.quadraticCurveTo((a+b)/2,yy+(r()-.5)*7,b,yy+(r()-.5)*4);g.stroke();}
+      if(r()<.8){const a=30+r()*(w-60),b=(i+.5)*bh;g.strokeStyle=rgba('#2a2012',.55);g.lineWidth=1.6;for(const q of [3,6]){g.beginPath();g.ellipse(a,b,q*1.6,q*.8,0,0,TAU);g.stroke();}}
+      g.fillStyle='#120e08';g.fillRect(0,(i+1)*bh-2.4,w,2.8);g.fillStyle=rgba('#a08a5c',.30);g.fillRect(0,i*bh+1,w,1.4);}
+    if(fn)fn(w,h,r);
+    // (years of being dragged about: scuffs, damp at the foot)
+    for(let i=0;i<18;i++){g.strokeStyle=rgba(r()<.5?'#a8946a':'#1a140c',.16+.2*r());g.lineWidth=1+r()*2;const a=r()*w,b=r()*h;g.beginPath();g.moveTo(a,b);g.lineTo(a+(r()-.5)*70,b+(r()-.5)*18);g.stroke();}
+    g.fillStyle=lin(g,0,h*.55,0,h,[[0,rgba('#0a0806',0)],[1,rgba('#0a0806',.42)]]);g.fillRect(0,0,w,h);g.restore();};
+  const cleat=(x,w,h)=>{g.fillStyle='#6a5938';g.fillRect(x,0,w,h);g.fillStyle=rgba('#c0a874',.35);g.fillRect(x,0,2.4,h);g.fillStyle='#17120a';g.fillRect(x+w-2.6,0,2.8,h);for(const y of [.12,.38,.62,.88])for(const u of [.32,.68]){g.fillStyle='#16130e';g.beginPath();g.arc(x+w*u,h*y,2.6,0,TAU);g.fill();g.fillStyle=rgba('#c8c0a8',.5);g.fillRect(x+w*u-1.4,h*y-1.6,1.6,1.2);}};
+  const fit=(t,size,wd)=>S.fit(t,size,wd,{hand:'works'}),put=(t,x,y,size,wd,o)=>{const f=fit(t,size,wd);S.stencil(g,t,x,y,f.size,(o&&o.col)||PALE,{x:f.x,wear:.3,a:.94,seed:7,...o});};
+  const face=(k,seed,fn)=>wood(k,4,seed,(w,h,r)=>{cleat(8,38,h);cleat(w-46,38,h);fn(w,h,r);});
+  face('a',11,(w,h)=>{put('HALLOWELL',w/2,82,58,390);put('ARMS COMPANY',w/2,130,28,300,{seed:9});});
+  face('b',23,(w,h)=>{put('HALLOWELL',w/2,82,58,390,{seed:3});put('ARMS COMPANY',w/2,130,28,300,{seed:4});
+    // (what the ledger says became of it, stamped on before it left)
+    g.save();g.translate(w*.52,h*.52);g.rotate(-.13);g.strokeStyle=rgba('#c2452e',.95);g.lineWidth=6;g.strokeRect(-178,-34,356,68);const f=fit('LOST IN TRANSIT',44,326);g.fillStyle=rgba('#2a1c10',.55);g.fillRect(-174,-30,348,60);S.stencil(g,'LOST IN TRANSIT',0,21,f.size,'#dc5438',{x:f.x,wear:.25,a:.98,seed:5,bridge:false});g.restore();});
+  face('c',37,(w,h)=>{g.save();g.translate(104,h*.5);S.stencil(g,'H',0,40,82,PALE,{wear:.3,seed:2,bridge:false});g.restore();put('GUARDIAN NINE',w*.61,76,38,268,{seed:6});put('24 PISTOLS',w*.61,126,30,210,{seed:8});});
+  wood('top',5,41,(w,h)=>{cleat(60,34,h);cleat(w-94,34,h);});wood('raw',4,53,(w,h)=>{cleat(8,38,h);cleat(w-46,38,h);});
+  const end=(k,seed,fn)=>wood(k,4,seed,(w,h)=>{g.strokeStyle='#6a5938';g.lineWidth=22;g.strokeRect(11,11,w-22,h-22);g.strokeStyle='#17120a';g.lineWidth=2;g.strokeRect(22,22,w-44,h-44);fn(w,h);});
+  end('end',61,(w,h)=>S.stencil(g,'H',w/2,h/2+42,84,PALE,{wear:.3,seed:4,bridge:false}));end('end2',67,(w,h)=>{put('NO 24',w/2,86,34,124);put('KEEP DRY',w/2,132,26,124,{seed:3});});
+  return cv;}
+// the line's painter lays them on the car: at(car, back) the screen's x of a place on it; q the ground's own projection; d0 the near face's depth; only: one car's alone
+function cargo(c,at,q,g,d0,only){const T=crateSheet(),dx=CARGO_D*PSX,dy=CARGO_D*PSY;for(const [car,back,y,w,h,k] of CARGO){if(only!=null&&car!==only)continue;const x=at(car,back)-w/2,p=q(x,g-y,d0),f=CRATE[k],t=CRATE.top,e=CRATE.end;
+    if(!y){c.fillStyle=rgba('#000000',.4);c.beginPath();c.moveTo(p.x-3,p.y+2);c.lineTo(p.x+w+2,p.y+2);c.lineTo(p.x+w+dx+3,p.y-dy);c.lineTo(p.x+dx,p.y-dy);c.fill();}
+    c.save();c.transform(1,0,-dx/dy,1,0,0);c.translate((dx/dy)*(p.y-h),0);c.drawImage(T,...t,p.x,p.y-h-dy,w,dy);c.fillStyle=rgba('#120a04',.38);c.fillRect(p.x,p.y-h-dy,w,dy);c.restore();
+    c.save();c.transform(1,-dy/dx,0,1,0,(p.x+w)*dy/dx);c.drawImage(T,...e,p.x+w,p.y-h,dx,h);c.fillStyle=rgba('#050406',.5);c.fillRect(p.x+w,p.y-h,dx,h);c.restore();
+    c.drawImage(T,...f,p.x,p.y-h,w,h);c.fillStyle=rgba('#120a04',.46);c.fillRect(p.x,p.y-h,w,h);c.strokeStyle='#0a0806';c.lineWidth=1.5;c.strokeRect(p.x,p.y-h,w,h);c.strokeStyle=rgba('#c9b98a',.3);c.lineWidth=1.5;c.beginPath();c.moveTo(p.x,p.y-h);c.lineTo(p.x+w,p.y-h);c.stroke();}
+  // the straps over each stack
+  const tops=new Map();for(const [car,back,y,w,h] of CARGO){if(only!=null&&car!==only)continue;const k=car+'|'+Math.round(back/20),t=tops.get(k)||{car,back,top:0};t.top=Math.max(t.top,y+h);tops.set(k,t);}for(const t of tops.values())for(const o of [-15,15]){const p=q(at(t.car,t.back)+o,g,d0);c.strokeStyle='#0c0a09';c.lineWidth=1.8;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x,p.y-t.top);c.lineTo(p.x+dx,p.y-t.top-dy);c.stroke();}}
+return{divPlane,divFace,plankFence,fieldTable,CRATE,CARGO,CARGO_D,crateSheet,cargo};
 })();
 // ===== ENV PROPS END =====

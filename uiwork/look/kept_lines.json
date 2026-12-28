@@ -2200,5 +2200,35 @@
 "src": ");c.strokeStyle=rgba(mix(C.gold,C.goldL,.6),.95);c.lineWidth=Math.max(.4,.62*s*k);c.stroke();}",
 "med": 0.545,
 "why": "the tower's two gold edges: a bright hairline doubled on the darker gold line under it (1.7 of its units), scaled with its distance"
+},
+{
+"file": "envx/env_props.js",
+"src": "yle=rgba(r()<.6?'#2a2214':'#7d6a44',.10+.22*r());g.lineWidth=.8+r()*1.4;g.beginPath();g.moveTo(a,yy);g.quadraticCurveTo((a+b)/2,yy+",
+"med": 0.039,
+"why": "the gun crates' own faces (V140): the wood's grain and knots, a stamp's border and an end's frame are texture on one painted sheet, laid small on the crates along the line's far rail; the crates' outlines and top edges are drawn at 1.5"
+},
+{
+"file": "envx/env_props.js",
+"src": "0),b=(i+.5)*bh;g.strokeStyle=rgba('#2a2012',.55);g.lineWidth=1.6;for(const q of [3,6]){g.beginPath();g.ellipse(a,b,q*1.6,q*.8,0,0,T",
+"med": 0.042,
+"why": "the gun crates' own faces (V140): the wood's grain and knots, a stamp's border and an end's frame are texture on one painted sheet, laid small on the crates along the line's far rail; the crates' outlines and top edges are drawn at 1.5"
+},
+{
+"file": "envx/env_props.js",
+"src": "g.rotate(-.13);g.strokeStyle=rgba('#c2452e',.95);g.lineWidth=6;g.strokeRect(-178,-34,356,68);const f=fit('LOST IN TRANSIT',44,326);",
+"med": 0.155,
+"why": "the gun crates' own faces (V140): the wood's grain and knots, a stamp's border and an end's frame are texture on one painted sheet, laid small on the crates along the line's far rail; the crates' outlines and top edges are drawn at 1.5"
+},
+{
+"file": "envx/env_props.js",
+"src": ")=>wood(k,4,seed,(w,h)=>{g.strokeStyle='#6a5938';g.lineWidth=22;g.strokeRect(11,11,w-22,h-22);g.strokeStyle='#17120a';g.lineWidth=2",
+"med": 0.569,
+"why": "the gun crates' own faces (V140): the wood's grain and knots, a stamp's border and an end's frame are texture on one painted sheet, laid small on the crates along the line's far rail; the crates' outlines and top edges are drawn at 1.5"
+},
+{
+"file": "envx/env_props.js",
+"src": "okeRect(11,11,w-22,h-22);g.strokeStyle='#17120a';g.lineWidth=2;g.strokeRect(22,22,w-44,h-44);fn(w,h);});",
+"med": 0.053,
+"why": "the gun crates' own faces (V140): the wood's grain and knots, a stamp's border and an end's frame are texture on one painted sheet, laid small on the crates along the line's far rail; the crates' outlines and top edges are drawn at 1.5"
 }
 ]

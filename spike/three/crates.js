@@ -1,0 +1,20 @@
+// Hallowell's crates in the round, from the one sheet of their faces the page paints (EnvProps.crateSheet, envx/env_props.js). A place that has them puts the
+// sheet on its own atlas; HOST says where on it, and how big that atlas is.
+import { MT } from './place.js';
+import { Solid } from './shape.js';
+import { slab, box } from './bike.js';
+/* global EnvProps */
+export const sheet = () => EnvProps.crateSheet(), CARGO = () => EnvProps.CARGO, CD = 14;
+const uvOf = (k, H) => { const [x, y, w, h] = EnvProps.CRATE[k], a = (H.x + x) / H.w, b = (H.x + x + w) / H.w, t = 1 - (H.y + y) / H.h, u = 1 - (H.y + y + h) / H.h; return [[a, u], [b, u], [b, t], [a, t]]; };
+// a crate standing at (x, y, z), w long, h high, d deep, turned r; face: what its two long sides say; end: its ends; open: no lid, its boards seen inside
+export function crate(M, H, [x, y, z], [w, h, d], { face = 'a', back = 'raw', end = 'end', r = 0, tint = 1, open = false } = {}) { const C = Math.cos(r), S = Math.sin(r), P = (a, b, c) => [x + a * C + c * S, y + b, z - a * S + c * C], u = w / 2, v = d / 2, t = [tint, tint, tint], q = (Q, k, c = t, ao = [.62, .62, 1, 1]) => M.quad(Q, MT.pic, c, { uv: uvOf(k, H), ao });
+  q([P(-u, 0, v), P(u, 0, v), P(u, h, v), P(-u, h, v)], face); q([P(u, 0, -v), P(-u, 0, -v), P(-u, h, -v), P(u, h, -v)], back); q([P(u, 0, v), P(u, 0, -v), P(u, h, -v), P(u, h, v)], end); q([P(-u, 0, -v), P(-u, 0, v), P(-u, h, v), P(-u, h, -v)], end);
+  if (!open) q([P(-u, h, v), P(u, h, v), P(u, h, -v), P(-u, h, -v)], 'top', t, [1, 1, 1, 1]);
+  else { const i = 1.6, k = t.map(s => s * .5), a = [.2, .2, .8, .8]; q([P(u - i, 2, -v + i), P(-u + i, 2, -v + i), P(-u + i, h, -v + i), P(u - i, h, -v + i)].reverse(), 'raw', k, a.slice().reverse()); q([P(-u + i, 2, v - i), P(u - i, 2, v - i), P(u - i, h, v - i), P(-u + i, h, v - i)].reverse(), 'raw', k, a.slice().reverse()); for (const s of [-1, 1]) q([P(s * (u - i), 2, -v + i), P(s * (u - i), 2, v - i), P(s * (u - i), h, v - i), P(s * (u - i), h, -v + i)], 'raw', k, a); for (const [p0, p1] of [[[-u, v], [u, v]], [[-u, -v], [u, -v]]]) { const s = Math.sign(p0[1]); M.quad([P(p0[0], h, p0[1]), P(p1[0], h, p1[1]), P(p1[0], h, p1[1] - s * i), P(p0[0], h, p0[1] - s * i)], MT.wood, [.42, .34, .22].map(c => c * tint)); } for (const s of [-1, 1]) M.quad([P(s * u, h, -v), P(s * u, h, v), P(s * (u - i), h, v), P(s * (u - i), h, -v)], MT.wood, [.42, .34, .22].map(c => c * tint)); }
+  return P; }
+// what is lashed on a car, in the car's own frame: f its front, D its deck, zf the near face of the crates
+export function cargo(M, H, car, f, D, zf) { const top = new Map(); for (const [c, back, y, w, h, k] of CARGO()) { if (c !== car) continue; crate(M, H, [f - back, D + y, zf - CD / 2], [w, h, CD], { face: k, end: y ? 'end' : 'end2' }); const g = Math.round(back / 20), t = top.get(g) || { x: f - back, h: 0 }; t.h = Math.max(t.h, y + h); top.set(g, t); }
+  for (const { x, h } of top.values()) for (const o of [-15, 15]) { M.box([x + o - 1, D, zf], [x + o + 1, D + h + .5, zf + .5], MT.plain, [.05, .045, .04]); M.box([x + o - 1, D + h, zf - CD], [x + o + 1, D + h + .5, zf], MT.plain, [.05, .045, .04]); } }
+// a Guardian Nine lying on its side: at p, turned a, how far over it leans
+export function pistol(S, [x, y, z], a, id) { const C = Math.cos(a), s = Math.sin(a), T = new Solid(); slab(T, box(-7, 0, 8, 3.4), -1.1, 1.1, .3, '#3a3d46', id); slab(T, [[-6, .4], [-2, .4], [-3.6, -8], [-8.2, -7.2]], -1.2, 1.2, .3, '#17171c', id + 1); slab(T, [[-1.6, .3], [2.6, .3], [2.2, -2.6], [-1.8, -2.4]], -.4, .4, .1, '#24262c', id); slab(T, box(7.4, 1.2, 8.6, 2.6), -.5, .5, .1, '#a8812f', id + 1);
+  for (let i = 0; i < T.p.length; i += 3) { const X = T.p[i], Y = T.p[i + 1], Z = T.p[i + 2], N = [T.n[i], T.n[i + 1], T.n[i + 2]]; S.p.push(x + X * C + Y * s, y + Z + 1.1, z - X * s + Y * C); S.n.push(N[0] * C + N[1] * s, N[2], -N[0] * s + N[1] * C); } const o = S.c.length / 3; S.c.push(...T.c); S.d.push(...T.d); for (let i = 0; i < T.i.length; i += 3) S.i.push(o + T.i[i], o + T.i[i + 2], o + T.i[i + 1]); }

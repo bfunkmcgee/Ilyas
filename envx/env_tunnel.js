@@ -49,12 +49,15 @@ function tread(){if(TREAD)return TREAD;const cv=mk(60,49,6),c=cv.getContext('2d'
   c.fillStyle='#34343f';for(let x=3;x<w;x+=6){c.beginPath();c.arc(x,2.3,.55,0,TAU);c.fill();}for(let y=6;y<h;y+=6){c.beginPath();c.arc(2.3,y,.55,0,TAU);c.fill();}
   for(let k=0;k<5;k++){c.fillStyle=rgba(r()<.5?'#3a1e10':'#0a0806',.18+.2*r());c.beginPath();c.ellipse(r()*w,r()*h,2+r()*7,1+r()*3,r()*3,0,TAU);c.fill();}
   return TREAD=cv;}
+// the fronts of the three cars whose deck it is, the first behind the engine 0: the plates over the couplings between them are seen in it
+const CARF=i=>914-i*316;
 function deck(c){const X0=REAR,X1=DX1;
   c.save();floorT(c,0);c.fillStyle=patAt(c,tread(),0,0,1/6);c.fillRect(X0,DN,X1-X0,DF-DN);
   // dark toward both edges, a worn lane down the middle where boots go
   c.fillStyle=lin(c,0,DN,0,DF,[[0,rgba('#030305',.5)],[.22,rgba('#050507',.3)],[.55,rgba('#06060a',.26)],[1,rgba('#030305',.6)]]);c.fillRect(X0,DN,X1-X0,DF-DN);
   c.fillStyle=rgba('#9aa4c0',.05);c.fillRect(X0,62,X1-X0,46);
   {const r=rng(29);for(let i=0;i<40;i++){const x=X0+r()*(X1-X0),d=DN+8+r()*(DF-DN-16);c.fillStyle=rgba(r()<.6?'#050406':'#2a1408',.14+.16*r());c.beginPath();c.ellipse(x,d,8+r()*40,3+r()*10,r()*.4,0,TAU);c.fill();}}
+  for(const i of [1,2]){const x=CARF(i);c.fillStyle='#15151b';c.fillRect(x-5,DN+3,26,DF-DN-6);c.fillStyle=rgba('#000000',.55);c.fillRect(x-6,DN+3,1.6,DF-DN-6);c.fillRect(x+20.6,DN+3,1.6,DF-DN-6);c.fillStyle=rgba(C.gold,.4);c.fillRect(x-4,DN+3,1.3,DF-DN-6);c.fillRect(x+18.8,DN+3,1.3,DF-DN-6);c.fillStyle=rgba('#7a7a8c',.5);for(let d=DN+12;d<DF-6;d+=14)for(const u of [1,14]){c.beginPath();c.arc(x+u,d,.9,0,TAU);c.fill();}}
   // the iron angle along both edges, and the stake pockets in it
   c.fillStyle='#0a0a0e';c.fillRect(X0,DN,X1-X0,3);c.fillRect(X0,DF-3,X1-X0,3);c.fillStyle=rgba(C.gold,.42);c.fillRect(X0,DN+3,X1-X0,.8);c.fillRect(X0,DF-3.8,X1-X0,.8);
   for(const d of [DN+1.5,DF-1.5])for(let x=X0+20;x<X1;x+=64){c.fillStyle='#030304';c.fillRect(x-3,d-1.4,6,2.8);}
@@ -145,13 +148,15 @@ function vaultTile(k){const sc=bucket(k)*.5;if(VT&&VT.sc===sc)return VT;
 // the far rail along the deck's far edge: posts in their pockets and a top rail, the car's lantern on its hook (made once a scale)
 let RT=null;
 function railTile(k){const sc=bucket(k);if(RT&&RT.sc===sc)return RT;
-  const x0=REAR-20,x1=1180,a=q(0,GB,DF),y0=a.y-44,y1=a.y+3,cv=mk(x1-x0,y1-y0,sc),c=cv.getContext('2d');c.scale(sc,sc);c.translate(-x0,-y0);
+  const x0=REAR-20,x1=1180,a=q(0,GB,DF),y0=a.y-44,y1=a.y+18,cv=mk(x1-x0,y1-y0,sc),c=cv.getContext('2d');c.scale(sc,sc);c.translate(-x0,-y0);
   for(let x=REAR+4;x<DX1;x+=64){const p=q(x,GB,LANTERN.d);c.fillStyle='#0b0b10';c.fillRect(p.x-1.8,p.y-24,3.6,24);c.fillStyle=rgba(C.goldD,.85);c.fillRect(p.x-2.4,p.y-24.5,4.8,2.4);c.fillStyle=rgba('#8a94b0',.16);c.fillRect(p.x+1,p.y-22,.7,20);}
   const L=q(REAR+2,GB,LANTERN.d),R=q(DX1,GB,LANTERN.d);c.strokeStyle='#121218';c.lineWidth=2.2;c.beginPath();c.moveTo(L.x,L.y-22);c.lineTo(R.x,R.y-22);c.stroke();
   c.strokeStyle=rgba(C.gold,.5);c.lineWidth=.99;c.beginPath();c.moveTo(L.x,L.y-23.2);c.lineTo(R.x,R.y-23.2);c.stroke();
   for(const Ln of LANTERNS){const p=q(Ln.x,GB,Ln.d);c.strokeStyle='#14141a';c.lineWidth=1.51;c.beginPath();c.moveTo(p.x,p.y-22);c.lineTo(p.x+4,p.y-31);c.stroke();
     c.fillStyle='#16120c';c.fillRect(p.x+1,p.y-41,8,10);c.fillStyle=C.goldD;c.fillRect(p.x,p.y-42,10,2);c.fillRect(p.x+2,p.y-31,6,1.4);c.fillStyle=rgba('#ffe7b0',.9);c.fillRect(p.x+3,p.y-39,4,6);}
   lit(cv,c,x0,x1,true);
+  // Hallowell's crates, lashed along it (EnvProps.cargo): the same ones as stand on the cars at both stations (over the lamps' green, or they are no longer wood)
+  EnvProps.cargo(c,(car,back)=>CARF(car)-back,q,GB,DF-18);
   RT={sc,cv,x0,y0,w:x1-x0,h:y1-y0};return RT;}
 
 // ---------- the old station at Lamplight Street, made once a scale, and its smear ----------
@@ -372,8 +377,8 @@ function live(){const t=S.t,v=Math.abs(S.scrollV||0),s0=S.scroll||0,sh=yS(),wb=y
   brakeGear(ctx,t);}
 // ---------- the car's tail, and the line behind it (since V105) ----------
 // The flatcar's tail is in the picture: its deck ends at REAR (the game's LINE_REAR), and behind it the line goes away into the dark,
-// its bed 43 under the deck (RTOP) with its sleepers in their beat and its two rails (TRK: the car's own). On the tail: the end beam's
-// two buffers, the coupling hook, a red tail lamp at the near corner, its light on the line behind. Behind it, from the line's second
+// its bed 43 under the deck (RTOP) with its sleepers in their beat and its two rails (TRK: the car's own). On the tail: the
+// coupling hook, a red tail lamp at the near corner, its light on the line behind. Behind it, from the line's second
 // turn, the goblins' trolley (S.trolley); where the line crosses the old cistern, the trestle instead of the bed.
 const REAR=typeof LINE_REAR!=='undefined'?LINE_REAR:-30,RTOP=typeof LINE_RT!=='undefined'?LINE_RT:GB+43,TRK=[16,170],DX1=1160;
 // the deck and its near side on the screen (what is behind the tail or under the car is drawn outside it: notDeck)
@@ -403,11 +408,9 @@ function lineDark(c,vx0,vx1,s0){const a=q(REAR,GB,DN),x1=a.x+DF*PSX;if(vx0>x1)re
   const Cs=S.cistern;if(Cs){c.beginPath();c.rect(vx0-600,-3000,x1-vx0+700,6000);cisPath(c,Cs.x0-s0,Cs.x1-s0);c.clip('evenodd');}
   c.fillStyle=lin(c,REAR-580,0,REAR-190,0,[[0,rgba('#020203',.96)],[.6,rgba('#020203',.5)],[1,rgba('#020203',0)]]);c.fillRect(vx0-500,yDF()-60,x1-vx0+500,E.FOOT-yDF()+60);
   c.restore();}
-// the car's tail: the end beam's two buffers out behind the deck, the coupling hook hanging between them, and the tail lamp at the near
+// the car's tail: the coupling hook hanging from the end beam, and the tail lamp at the near
 // corner, its red lens to the line behind
 function tail(c,t){
-  for(const d of [40,146]){const p=q(REAR,GB+9,d);c.fillStyle='#121218';c.fillRect(p.x-13,p.y-4.5,13,9);c.fillStyle=rgba('#8a94b0',.24);c.fillRect(p.x-13,p.y-4.5,13,1.2);
-    c.fillStyle='#1c1c24';c.beginPath();c.ellipse(p.x-13,p.y-1,2.8,7.2,.25,0,TAU);c.fill();c.strokeStyle=rgba(C.goldD,.85);c.lineWidth=1.5;c.stroke();}
   {const p=q(REAR,GB+11,93);c.strokeStyle='#121218';c.lineWidth=3;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-14,p.y+1);c.stroke();
     c.strokeStyle='#22222a';c.lineWidth=2.2;c.beginPath();c.arc(p.x-17,p.y+3.4,3.6,-Math.PI*.2,Math.PI*1.3);c.stroke();}
   {const p=q(REAR-1,GB+4,DN+4),f=.88+.12*Math.sin(t*5.1)*Math.sin(t*1.3+2);c.fillStyle='#09090b';c.fillRect(p.x-6,p.y-7,7.5,13);c.fillStyle=rgba(C.goldD,.75);c.fillRect(p.x-6,p.y-7,7.5,1.5);

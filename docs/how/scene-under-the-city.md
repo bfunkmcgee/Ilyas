@@ -1,5 +1,31 @@
 # Under the city
 
+**The train itself (since V140; spike/three/train.js, envx/veh_train.js).** Asked for on 28 December 2026: "the platform train looks way too much like a toy choo
+choo, can we redesign it to fit the lore and its location in the world". Until then it was a small steam engine's shape: a round lamp, a red beam, a cowcatcher, a cab.
+- **What it is.** A closed hull of black lacquer and glass cut to the bore (100 wide, 240 high) and filling it as a piston does. No boiler, chimney, dome or cab, and
+  no round lamp: anything that gives it a face makes a toy of it again. Nobody drives it, so nobody is aboard when the brakes are cut.
+- **The nose** is a chisel, two planes of dark glass that meet in a gold edge (`KEEL`: how far back it has leaned at a height). Round it, where the planes meet the
+  hull, runs Hallowell's ring of light (docs/art/README.md), here an arch, since the bore is one (`arch`). It is the lamp and what drives it: a ring, so its light
+  is a string of small glows and never one white disc (`head`, smoke.js; `round` leaves out what the hull hides).
+- **The flanks** carry green glass organ pipes: the city's trams run on sound. Their mouths are lit slots. **The back** is what a rider sees: Hallowell's plate
+  with a lit H bolted over the Sareths' roundel, as on the stations' walls. The line was theirs (signs.md).
+- **The measures are written twice**, in train.js and veh_train.js: change both. The game's own (`TRAIN`, sk_story.js) did not move: the engine is 236 long.
+
+**The deck is one length everywhere (since V140).** Asked for the same day: "make sure the long platform is apparent at both stations, otherwise it looks like in motion
+the train gets long but when it stops the platform is short". On the line it is 944 long (`LINE_REAR` to 914); at the stations it was one car of 300. Now it is three
+cars at both (`TRAIN_CARS`, sk_story.js; `DIM.n`, train.js), 932 long, coupled close with a plate over each coupling, and the line's deck shows the same two plates.
+- He boards the last car; the engine is at the far end (`PLATFORM_NOSE`). In a wreck only the first car jumps its rails.
+- The solid stations are as long as that needs (`PITS`, `ENDS`, `SPAN`, station.js): at the lantern the whole train stands in the pit; at the tower the pit runs back
+  438 further than the painted one, to the bore she came out of. The game's own marks there (`LAYOUT.MAIN`) did not move, so the scene's timing is as it was.
+- The painted lantern has no room for the engine: her cars run on out of the picture to the right (`pitClip`). The painted tower shows the first car, back to its bore.
+- The gold line along the deck's edges is lit, so that her length is seen in the dark. `filmpage` holds the length.
+
+**Hallowell's gun crates (since V140; `CRATE`, `CARGO`, `crateSheet`, `cargo`, envx/env_props.js; spike/three/crates.js).** Asked for the same day. The lore has his pistols
+"stolen" into the underlevels in bulk; this line is how they got there. One sheet of painted faces, stencilled by `EnvSigns`, serves the painter and the solid places
+(`HOST`: where the sheet lies on a place's atlas). `CARGO` is what is lashed down the far side of the first two cars, the same at both stations and in the fight on the
+line: 14 deep at the far rail, clear of where a man can stand but for his last step (`DEP_MAX`). More stand on the lantern's platform (`guns`, one open with its pistols
+in straw), the goblins have had some (`loot`) and built others into the barricade. The red LOST IN TRANSIT on some is this version's own invention; he was told so and passed the whole.
+
 **The train in the round (since V131; spike/three/reel.js, station.js, line.js, train.js, place.js, smoke.js, walk.js, stand.js).** Asked for on
 25 December 2026: "the train platform 3d" and "the action sequences in it more cinematic". Where there is WebGL and the 3D figures are on, every
 cut scene of the Platform, the Line and the Deep Station is filmed by a camera that stands in the place. The side-on picture (below) still runs
@@ -15,7 +41,7 @@ under it, and is what is seen without it, with the classic look, or with the 3D 
   (`F.steps`) in the round, Ilyas only: he faces the way he goes, a foot that is down stays where it came down (heel, flat, off its toe), one
   that swings clears the floor, his hips ride as high as his legs let them, and he squares up a foot at a time as he stops. Only what is
   drawn is moved. A shot that has him walk needs nothing of its own for this.
-- **The flatcar** has its near rail open at the tail, where it is boarded, so that nothing crosses his legs in the blast; its end sill is
+- **The last flatcar** has its near rail open at the tail, where it is boarded, so that nothing crosses his legs in the blast; its end sill is
   flush with the deck, since he walks over it.
 - **The wrecked station behind the fight with Ixet** (stand.js) is the same solid place, seen square on as the game sees everything and
   painted once into the page's still layer; the painter's lamps, drips and dust move over it. That one picture is a long frame as the
@@ -33,7 +59,7 @@ under it, and is what is seen without it, with the classic look, or with the 3D 
   flipping; the line crossing a flooded cistern on a chewed trestle that goes down a section at a time right behind the flatcar; the
   goblins cutting the brakes, the train smashing through the buffer stop into Ixet's camp, Ilyas leaping clear at the last second):
   sk_under.js and sk_underui.js. The flatcar's tail is in the line's picture now (`LINE_REAR`: the tunnel painter's deck ends there,
-  with the end beam's buffers, the coupling and a red tail lamp; behind it the line's bed at `LINE_RT` with its sleepers and the car's
+  with the end beam's coupling and a red tail lamp (its buffers went in V140); behind it the line's bed at `LINE_RT` with its sleepers and the car's
   own rails, `behind`, and the dark down the line laid over it and over the trolley a little way back, `lineDark`). A body off the back
   of the car stands and lies on that bed (`f.offCar`, Fighter.gr; `f.offstage` too, so the world's edge at x 8 does not hold it) and is
   left behind at the line's speed (`f.leftBehind`). A scene's camera can look past the stage's left edge (`S.camCut.x0`: how far left

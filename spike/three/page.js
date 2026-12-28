@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { raw } from './set.js';
 import { cl } from './shape.js';
-/* global S, PSX, PSY, GB, RC, LINE_REAR, EnvLook, cam, cv, camTarget, reduceMotion, SCENE_FINISH, SCENE_WORLD, TABLE_COL, STONE */
+/* global S, PSX, PSY, GB, RC, LINE_REAR, EnvLook, EnvProps, cam, cv, camTarget, reduceMotion, SCENE_FINISH, SCENE_WORLD, TABLE_COL, STONE */
 /* global drawRoom, drawSky, drawFloor, drawSpills, drawLampPools, drawStains, drawRestingShards, drawEnvShadows, envItems, drawEnvItem, drawItem, drawTable, drawDebrisPiece, drawFighterItem */
 /* global ctx:writable */
 const lend = (c, fn) => { const o = ctx; ctx = c; try { fn(); } finally { ctx = o; } };   // eslint-disable-line no-global-assign
@@ -18,13 +18,17 @@ const still = () => typeof reduceMotion !== 'undefined' && reduceMotion;
 const up = (d, h0, h1, x0, x1, o) => Object.assign({ q: [[x0, h0, d], [x1, h0, d], [x1, h1, d], [x0, h1, d]] }, o), flat = (h, d0, d1, x0, x1, o) => Object.assign({ q: [[x0, h, d0], [x1, h, d0], [x1, h, d1], [x0, h, d1]] }, o);
 const high = (r, d) => GB - d * PSY - r.y0, near = (r, h) => (GB - h - r.y1) / PSY, wide = (r, d) => [r.x0 - d * PSX, r.x1 - d * PSX];
 const room = (d, r) => { const w = wide(r, d), n = near(r, 0); return [up(d, 0, high(r, d), ...w, { soft: 1 }), { q: [[r.x0 - n * PSX, 0, n], [r.x1 - n * PSX, 0, n], [w[1], 0, d], [w[0], 0, d]] }]; };
+// (the solid station's pit runs further back than the painted one's: station.js)
+// (the crates on the line's far side stand up off the deck: each has its own upright and its own top)
+const stacks = () => EnvProps.CARGO.flatMap(([c, back, y, w, h]) => { const x = 914 - c * 316 - back; return [up(168, y, y + h, x - w / 2, x + w / 2), flat(y + h, 168, 182, x - w / 2, x + w / 2)]; });
+const pit = () => { const E = EnvLook.S.station; return E.round && E.round() ? -260 : 178; };
 export const PLACES = {
   office: { blur: 1.9, up: 50, walls: r => room(236, r), top: [271, 10, -90, 180], night: () => { const N = EnvLook.S.office.win(); return { x0: N.x0 - N.m.l, y0: N.y0 - N.m.t, w: N.x1 - N.x0 + N.m.l, h: N.y1 - N.y0 + N.m.t + N.m.b, at: [520, N.y1 - 30], d: 306 }; }, hold: [up(236, 0, 26, -900, 1600), up(236, 253, 900, -900, 1600), up(236, 0, 900, -900, 604), flat(0, -600, 236, -900, 1600)] },
   lobby: { blur: 1.1, up: 66, walls: r => room(236, r), top: [251, 42, -90, 264], night: () => { const { a: A, m: M } = EnvLook.S.lobby.wins(); return { x0: A.x0 - M.x, y0: A.y0 - M.t, w: A.x1 - A.x0 + 2 * M.x, h: A.y1 - A.y0 + M.t + M.b, at: [500, A.y0 + (A.y1 - A.y0) * .6], d: 306 }; } },
   // the car on the line: the wall going by, the bed under it all, the deck, and the car's near side
-  tunnel: { moves: 1, walls: r => [up(250, -40, high(r, 250), ...wide(r, 250), { soft: 1 }), flat(-40, -260, 250, r.x0 - 60, r.x1 + 60), flat(0, 0, 186, LINE_REAR, 1160), up(0, -40, 0, LINE_REAR, 1160)] },
+  tunnel: { moves: 1, walls: r => [up(250, -40, high(r, 250), ...wide(r, 250), { soft: 1 }), flat(-40, -260, 250, r.x0 - 60, r.x1 + 60), flat(0, 0, 186, LINE_REAR, 1160), ...stacks(), up(0, -40, 0, LINE_REAR, 1160)] },
   // the deep station: its wall, the pit the engine is in, the platform, the lower floor before it
-  station: { walls: r => [up(286, -44, high(r, 286), ...wide(r, 286), { soft: 1 }), flat(-44, 186, 286, 178, 706), flat(0, 186, 286, r.x0 - 60, 178), flat(0, 186, 286, 706, r.x1), flat(-22, -260, 8, r.x0, r.x1 + 60), flat(0, 8, 186, r.x0 - 40, r.x1)], fore: 112 },
+  station: { walls: r => [up(286, -44, high(r, 286), ...wide(r, 286), { soft: 1 }), flat(-44, 186, 286, pit(), 706), flat(0, 186, 286, r.x0 - 60, pit()), flat(0, 186, 286, 706, r.x1), flat(-22, -260, 8, r.x0, r.x1 + 60), flat(0, 8, 186, r.x0 - 40, r.x1)], fore: 112 },
 };
 const VS = `precision highp float;in vec3 position;in vec2 uv;in float gain;uniform mat4 viewMatrix,projectionMatrix;out vec2 q;out float g;void main(){q=uv;g=gain;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
 // a surface with its part of a picture on it (soft: how far out of the lens's focus it is, in halvings of the picture)
