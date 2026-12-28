@@ -121,6 +121,19 @@ const ev=(p,f,a)=>p.evaluate(f,a);
     r.fast==='full'&&r.slow==='lite'&&r.note&&r.chosen==='full',JSON.stringify(r));
   await p.context().close();}
 
+// ---- a place made of pictures (V138, docs/how/picture-places.md): the dining room is drawn in code until its pictures are in, then from
+// them, and everything that stands in it has its picture
+{const p=await open();
+  const r=await ev(p,async()=>{const D=EnvLook.S.dining,A=EnvLook.ART.dining,first=D.key();pose('dining',300,80,430,62);const up0=D.upTile;
+    for(let i=0;i<200&&!/:art/.test(D.key());i++)await new Promise(q=>setTimeout(q,50));
+    step(3);const k0=D.key(),L=S.lamps.find(l=>l.lit);L.lit=false;const k1=D.key();L.lit=true;
+    const want=new Set(['chairl','lantern','lanternd','chain','dtable','dtabler','dtablel','dtableb',...S.props.map(q=>q.type),...S.wares.map(w=>'w_'+w.kind)]);
+    for(const w of S.divs){const n={paper:'d_paper_',glass:'d_glass_',booth:'d_booth_'}[w.mat];if(n)want.add(n+'0');}
+    return{first,k0,out:k1!==k0,code:up0>0,pics:D.upTile===0,miss:[...want].filter(n=>!A.at[n]),n:want.size,src:Object.keys(A.src).length};});
+  expect('the dining room is drawn in code until its pictures are in, and from them after; a lantern going out paints it again; every thing in it has its picture',
+    !/:art/.test(r.first)&&/:art/.test(r.k0)&&r.out&&r.code&&r.pics&&!r.miss.length&&r.n>12,JSON.stringify(r));
+  await p.context().close();}
+
 for(const l of rep)console.log(l);
 console.log('errors',errs.length,JSON.stringify(errs));
 await b.close();})();
