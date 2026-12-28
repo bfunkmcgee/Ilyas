@@ -1,0 +1,10 @@
+const G='/home/claude/bfunkmcgee/ilyas/';const {chromium}=require(G+'node_modules/playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});const p=await b.newPage();await p.route(/^https?:/,r=>r.abort());await p.goto('file://'+G+'uiwork/qa_test.html');await p.waitForTimeout(1500);
+const shot=async(name,w,h,js)=>{const u=await p.evaluate(([w,h,js])=>{const K=8,cn=document.createElement('canvas');cn.width=w*K;cn.height=h*K;const c=cn.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,cn.width,cn.height);c.scale(K,K);const r=new Function('c','E','SG','w','h',js)(c,EnvLook,EnvSigns,w,h);return[cn.toDataURL(),r];},[w,h,js]);fs.writeFileSync('w_'+name+'.png',Buffer.from(u[0].split(',')[1],'base64'));console.log(name,u[1]);};
+const S=(t,size,o)=>`const g=SG.set(${JSON.stringify(t)},${size},${JSON.stringify(o)});c.fillStyle='#fff';c.translate((w-g.w)/2,h/2+${size}*.5);c.fill(g.p);return g.w;`;
+await shot('name',110,18,S('LANTERN BISTRO',7.25,{hand:'lamp',space:.075,x:.80}));
+await shot('apoth',110,16,S('APOTHECARY',7.4,{hand:'trade',space:.16,x:1}));
+await shot('pawn',70,16,S('PAWN',7.6,{hand:'trade',space:.24,x:1}));
+await shot('post',100,16,S('NIGHT POST',6.6,{hand:'trade',space:.16,x:1}));
+await shot('tonight',30,14,"const g=SG.run('tonight',4.4,{taper:1,bold:1.1});c.fillStyle='#fff';c.translate((w-g.w)/2,8.5);c.fill(g.p);return g.w;");
+await b.close();})();

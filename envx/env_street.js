@@ -236,6 +236,10 @@ const DIN=[[BG.W1,92,['watch','duck','leave'],.7],[BG.W2,93,['leave','watch','du
       dir:i===0?-1:i===2?1:(r()<.5?-1:1),rise:Math.max(0,Math.min(9,hy0-top*s-(yc+16)))};});
   const mw=w*.36,mh=h*.2,mx=x0+w*mir-mw/2,my=y0+h*.34;
   return{x0,x1,w,h,y0,y1,yc,rod,cx:(x0+x1)/2,ds,waiter:wi===1,lan:[0,1].map(i=>({x:x0+w*(.18+i*.64),y:y0+h*.265})),sc:[{x:mx-2.4*DK,y:my+mh*.3},{x:mx+mw+2.4*DK,y:my+mh*.3}]};});
+// (the same people behind the windows of the picture: they sit at the tables along its sill, behind its bars and its curtains, DINP)
+const DINP=DIN.map((W,i)=>{const [x0,x1]=i?[351.7,439.4]:[115.7,203.4],y0=104,y1=246,rod=240.5,w=x1-x0,m=(x0+x1)/2;
+  return{...W,x0,x1,w,h:y1-y0,y0,y1,yc:y0+w/2,rod,cx:m,lan:i?[{x:386.5,y:180},{x:403,y:183}]:[{x:158.8,y:187},{x:165.4,y:181}],sc:i?[]:[{x:131,y:195}],
+    ds:W.ds.map((d,j)=>({...d,src:d,s:d.s*1.08,x:x0+w*[.33,.52,.70][j]+(d.x-W.x0-W.w*(.2+.3*j))*.6,rise:d.temper==='duck'?9:20}))};});
 // ---------- the diners, drawn by the cast (since V85) ----------
 // Each diner and the waiter is one of the game's people, drawn by CastLook (planes, a rim of the candle's light, an elf's eyes
 // alight; a jacket's piping, a tie, a sash, hair in its shape) into a sprite once for each way he is seen: at supper in profile,
@@ -306,7 +310,7 @@ function dinAlarm(t){const st=S.story,g=S.game;
   return{a:g&&['intro','input','exchange'].includes(g.phase)?1:0,ft:30,out:null,lab:true};}
 function liveDining(t,calm){const A=dinAlarm(t);let P=0;
   if(!calm)for(const e of S.flashes||[]){const u=1-e.age/(e.life||.24);if(u>0)P=Math.max(P,u*clamp((e.r||12)/22,.4,1));}
-  for(const W of DIN){ctx.save();archPath(ctx,W.x0,W.y0,W.x1,W.y1,0);ctx.clip();
+  const PA=!!art();for(const W of PA?DINP:DIN){ctx.save();archPath(ctx,W.x0,W.y0,W.x1,W.y1,0);ctx.clip();
     const fl=calm?.5:.5+.5*Math.sin(t*5.3+W.x0)*Math.sin(t*2.1+W.x0*.3);
     for(const q of W.lan)glow(ctx,q.x,q.y+DK,18*DK,'#ffc070',.04+.07*fl);
     for(const q of W.sc)glow(ctx,q.x,q.y,6*DK,'#ffc070',.1+.16*fl);
@@ -314,11 +318,13 @@ function liveDining(t,calm){const A=dinAlarm(t);let P=0;
     ctx.beginPath();ctx.rect(W.x0-1,W.y0,W.w+2,W.rod-1.3-W.y0);ctx.clip();
     if(W.waiter)liveWaiter(W,A,t,P,calm);
     for(const d of W.ds)liveDiner(W,d,A,t,P,calm);
+    if(PA){ctx.restore();continue;}
     // the sash's middle bar and the sheen on the glass, in front of them again
     ctx.strokeStyle='#120604';ctx.lineWidth=1.5*BG.k;ctx.beginPath();ctx.moveTo(W.cx,W.yc);ctx.lineTo(W.cx,W.rod);ctx.stroke();
     ctx.strokeStyle=rgba(C.rim,.18);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W.cx+.8*BG.k,W.yc+2*BG.k);ctx.lineTo(W.cx+.8*BG.k,W.rod);ctx.stroke();
     glassSheen(ctx,W.x0,W.y0,W.w,W.h,.04,true);
-    ctx.restore();}}
+    ctx.restore();}
+  if(PA)lay(ctx,'bars');}
 // a diner: over supper a bob as he eats and talks, his head turned to whoever is across the table, a glass up now and then; with
 // the fight on, turned to the window and up out of his chair (the watcher on his feet, the one who ducks half up and down behind
 // the curtain at every blow), and going: off to the back of the room, smaller as he goes
@@ -330,7 +336,7 @@ function liveDiner(W,d,A,t,P,calm){
     bob=calm?0:Math.sin(t*1.9+d.ph)*.25*s*(1-look)+Math.sin(t*3.1+d.ph*2)*.12*s,fl=(d.temper==='duck'?6:2.2)*s*P*look,
     hx=d.x+d.dir*gone*W.w*.55,hy=W.rod-4.2*s-1-d.rise*up+bob+fl,face=look>.5,sd=calm?d.sd:(Math.sin(t*.23+d.ph)>=0?1:-1)*d.sd;
   ctx.globalAlpha=1-gone*gone;
-  const SP=dinerSprites(),DV=SP&&SP.diners.get(d);
+  const SP=dinerSprites(),DV=SP&&SP.diners.get(d.src||d);
   if(DV){// at supper: a glass up to his lips now and then; with the fight on, turning to the window and up on his feet to see it
     let v=DV.sit;if(look>=.55)v=DV.watch;else if(look>=.2)v=DV.turn;else if(d.glass&&look<.3){const q=Math.sin(t*.55+d.ph);if(q>.62)v=DV.drink;else if(q>.5)v=DV.lift;}
     dPut(v,hx,hy-1.6*s,s,look>=.2?d.sd:sd);
@@ -735,10 +741,10 @@ function lampStump(c,lx){const x=fx(lx,LAMPD),base=fy(LAMPD),cut=typeof LAMP_FEL
 // the street draws it (at its scale LK), px pixels a world unit; in world units about the cut on the post's middle, the picture's
 // corner at (x0, y0), w by h, and the lantern's middle at (lanX, lanY)
 let POSTSP={};
-function postSprite(lx){const cut=typeof LAMP_FELL!=='undefined'?LAMP_FELL.cut:24,key=lx+':'+cut;if(POSTSP[key])return POSTSP[key];
+function postSprite(lx){const cut=typeof LAMP_FELL!=='undefined'?LAMP_FELL.cut:24,A=!!art(),key=lx+':'+cut+(A?':art':'');if(POSTSP[key])return POSTSP[key];
   const px=3,x=fx(lx,LAMPD),base=fy(LAMPD),u0=-10,u1=26,v0=-158,v1=-cut,cv=document.createElement('canvas');
   cv.width=Math.ceil((u1-u0)*LK*px);cv.height=Math.ceil((v1-v0)*LK*px);const c=cv.getContext('2d');
-  c.setTransform(LK*px,0,0,LK*px,-LK*px*(x+u0),-LK*px*(base+v0));c.beginPath();c.rect(x+u0,base+v0,u1-u0,v1-v0);c.clip();lampPost(c,lx);
+  c.setTransform(LK*px,0,0,LK*px,-LK*px*(x+u0),-LK*px*(base+v0));c.beginPath();c.rect(x+u0,base+v0,u1-u0,v1-v0);c.clip();if(A){c.setTransform(px,0,0,px,-px*u0*LK,-px*v0*LK);piece(c,'lamp');}else lampPost(c,lx);
   return POSTSP[key]={cv,px,x0:u0*LK,y0:(v0-v1)*LK,w:(u1-u0)*LK,h:(v1-v0)*LK,lanX:16*LK,lanY:(-141+cut)*LK};}
 // the bistro's lanterns, hung from gilt brackets
 function lantern(c,lx,ly){c.strokeStyle='#09080c';c.lineWidth=1.2;c.beginPath();c.moveTo(lx,ly-10);c.lineTo(lx+9,ly-10);c.stroke();scroll(c,lx+3,ly-6,3,1,C.gold,.6,1.2);
@@ -773,8 +779,31 @@ function coalHole(c,x,d){c.save();c.transform(1,0,PSX,-PSY,0,g0());c.translate(x
   for(const rr of [1.3,2.5,3.5]){c.beginPath();c.arc(0,0,rr,0,TAU);c.stroke();}for(let k=0;k<8;k++){const a=k/8*TAU;c.beginPath();c.moveTo(Math.cos(a)*1.3,Math.sin(a)*1.3);c.lineTo(Math.cos(a)*3.5,Math.sin(a)*3.5);c.stroke();}
   c.strokeStyle=rgba(C.rim,.3);c.lineWidth=.5;c.beginPath();c.arc(0,0,4.2,Math.PI*1.15,Math.PI*1.85);c.stroke();c.restore();}
 function grate(c,x){c.save();c.transform(1,0,PSX,-PSY,0,GB);c.fillStyle='#040306';c.fillRect(x,113,16,6);c.fillStyle=rgba('#b8a898',.24);for(let k=0;k<7;k++)c.fillRect(x+1+k*2.2,113.6,1,4.8);c.restore();}
+// ---------- the street as pictures (envx/art_street.js; a sketch of 28 Dec) ----------
+// Loaded once, soon after the page is up; until every one of them is in, and wherever pictures cannot be loaded, the painters below
+// draw the street as they always did. The key changes when they are in, so the still layer is painted again from them.
+const PIC={st:0,im:{}};
+function art(){if(PIC.st)return PIC.st===2&&!PIC.off?PIC:null;const D=E.ART&&E.ART.street;if(!D||typeof Image==='undefined'||typeof document==='undefined'||!document.body)return null;
+  PIC.st=1;PIC.at=D.at;PIC.box=D.box;let n=0;const K=Object.keys(D.src);for(const k of K){const i=new Image();i.onload=()=>{PIC.im[k]=i;if(++n===K.length)PIC.st=2;};i.onerror=()=>{PIC.st=3;};i.src=D.src[k];}return null;}
+if(typeof window!=='undefined'&&typeof setTimeout==='function'&&typeof Image!=='undefined')setTimeout(()=>{try{art();}catch(e){}},1000);
+// one of the things on the pavement, its foot at the context's 0,0; a picture laid on its own box
+function piece(c,n){const a=PIC.at[n];if(!a)return false;c.drawImage(PIC.im.sheet,a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7]);return true;}
+const lay=(c,k)=>{const b=PIC.box[k];c.drawImage(PIC.im[k],b[0],b[1],b[2],b[3]);};
+function paintArt(c){const X0=-160,X1=W+240,I=PIC.im,bl=blown(),base=fy(DF),g=g0();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.fillStyle='#07090c';c.fillRect(X0,-150,X1-X0,1100);
+  lay(c,'far');lay(c,'ground');
+  // what each lamp that burns lays on the wet street
+  c.save();c.beginPath();c.rect(X0,base,X1-X0,600);c.clip();c.globalCompositeOperation='screen';
+  LAMPX.forEach((lx,i)=>{if(lx===cutLamp())return;const b=PIC.box.lamp,q=I.lamps.width/5;c.drawImage(I.lamps,i*q,0,q,I.lamps.height,fx(lx,LAMPD)+22-b[0],b[1],b[2],b[3]);});c.restore();
+  lay(c,'wall');if(bl)lay(c,'blown');
+  const at=(X,d,n)=>{c.save();c.translate(X,fy(d));piece(c,n);c.restore();};
+  {const s0=BG.steps[0].d;at(BG.steps[0].X0-s0*PSX,DF-s0,'steps');if(bl){c.save();c.globalAlpha=.6;c.fillStyle='#050404';c.beginPath();c.rect(BG.steps[0].X0-6,fy(DF)-9,120,24);c.clip();c.filter='none';c.globalCompositeOperation='multiply';c.fillRect(BG.steps[0].X0-6,fy(DF)-9,120,24);c.restore();}}
+  if(bl)pavementBlown(c,g);
+  for(const lx of LAMPX){const cut=lx===cutLamp();c.save();c.translate(fx(lx,LAMPD),fy(LAMPD));if(cut){const h=(typeof LAMP_FELL!=='undefined'?LAMP_FELL.cut:24)*LK;c.beginPath();c.rect(-20,-h,40,h+20);c.clip();}piece(c,'lamp');c.restore();}
+  if(bl){at(BG.DR[0]-24-4,205,'baydown');at(BG.DR[1]+24,205,'baychar');at(152,202,'menudown');}
+  else{at(BG.DR[0]-24,205,'bayl');at(BG.DR[1]+24,205,'bayr');at(148,202,'menu');}}
 // ---------- the scene ----------
-function paint(c){SPILL=[];
+function paint(c){if(art()){paintArt(c);return;}SPILL=[];
   const X0=-160,X1=W+240,T0=-110,base=fy(DF),H=h=>base-h;
   // the night sky, warmer down toward the roofs where the city lights it
   c.fillStyle=lin(c,0,T0,0,base,[[0,C.night0],[.18,'#0a0d1a'],[.38,'#1a1a2a'],[.6,'#34222c'],[1,'#4a2c26']]);c.fillRect(X0,T0,X1-X0,base-T0+4);
@@ -908,6 +937,7 @@ function live(){const t=S.t,bt=typeof S.bistroBlast==='number'?t-S.bistroBlast:-
   if(!blown())liveDining(t,calm);
   const dip=bt>=0&&bt<.7?(calm?.5:.5+.5*Math.sin(bt*60))*(1-bt/.7):0;
   for(const lx of LAMPX){if(lx===cutLamp())continue;const q=lampAt(lx),x=q.x,y=q.y,f=(.93+.07*Math.sin(t*7+lx)*Math.sin(t*3.1+lx*.3))*(1-.6*dip);
+    if(PIC.st===2&&art()){glow(ctx,x,y,17*LK,'#ffe2ae',.75*f);glow(ctx,x,y,60*LK,'#ffb866',.26*f);beam(ctx,x,y+8*LK,10*LK,110*LK,190,'#ffcf86',.035*f);continue;}
     glow(ctx,x,y,22*LK,'#fff0cc',.9*f);glow(ctx,x,y,70*LK,'#ffb866',.3*f);beam(ctx,x,y+8*LK,10*LK,110*LK,190,'#ffcf86',.06*f);}
   if(blown())liveBlown(t);
   if(bt>=0)liveBlast(t);
@@ -930,7 +960,7 @@ function liveBlown(t){const D=doorG(),{x0,x1,base,cx,yc,ar}=D,k=BG.k,f=.78+.12*M
     ctx.fillStyle=rad(ctx,x,y,0,R,[[0,rgba(smokeCol(u),a)],[1,rgba(smokeCol(u),0)]]);ctx.beginPath();ctx.arc(x,y,R,0,TAU);ctx.fill();}
   for(let i=0;i<26;i++){const P=2.2+r()*1.6,u=((t/P)+r())%1,x=cx+(r()-.5)*ar*1.6+Math.sin(u*5+i)*6*k+u*14*k,y=base-8*k-r()*30*k-u*(70+r()*80)*k,fl=.5+.5*Math.sin(t*19+i*3);
     ctx.fillStyle=rgba(r()<.6?'#ffb050':'#ff7a2a',(1-u)*.85*fl);ctx.fillRect(x,y,1.2,1.2);}
-  {const [a,b]=BG.piers[2],lx=(a+b)/2+3.2*k,ly=BG.lanY-3.6*k,on=Math.max(0,Math.sin(t*9.1)*Math.sin(t*3.7+.6)*Math.sin(t*17.3+1.1));if(on>.05){glow(ctx,lx,ly,9*k,'#ffd28a',.75*on);glow(ctx,lx,ly,26*k,'#ffb060',.3*on);}}}
+  {const [a,b]=BG.piers[2],A=!!art(),lx=A?340.3:(a+b)/2+3.2*k,ly=A?185:BG.lanY-3.6*k,on=Math.max(0,Math.sin(t*9.1)*Math.sin(t*3.7+.6)*Math.sin(t*17.3+1.1));if(on>.05){glow(ctx,lx,ly,9*k,'#ffd28a',.75*on);glow(ctx,lx,ly,26*k,'#ffb060',.3*on);}}}
 // the instant of the blast (S.bistroBlast is when, in S.t), over some three seconds: the front lit white and then the colour of the
 // fire; a shock ring over the flags and a ring through the air, the dust it raises; fire rolling out of the doorway a beat after the
 // flash and licking up out of both windows; the glass of the windows and the fanlight bursting out over the flags in glinting pieces
@@ -998,11 +1028,13 @@ function bistroUpper(){const base=fy(DF),cx=(BIST.x0+BIST.x1)/2,x0=inX(BIST.x0,c
   for(let j=0;j<cols;j++){const wx=x0+(j+.5)*w/cols-ww/2;wins.push({x0:O(wx),x1:O(wx+ww),y0:OY(wy),y1:OY(wy+wh)});}
   for(let dx=x0+18;dx<x1-14;dx+=BIST.dorm)dorms.push({x0:O(dx-3.5),x1:O(dx+3.5),y0:OY(top-BIST.rh+9),y1:OY(top-BIST.rh+19)});
   return{wins,dorms,roof:OY(top-BIST.rh),top:OY(top),cx};}
-let BUP=null;const bup=()=>BUP||(BUP=bistroUpper());
+let BUP=null;const bup=()=>art()?BUPP:BUP||(BUP=bistroUpper());
+const BUPP=(()=>{const X=p=>278+(p-1287)/3.5,Y=p=>fy(DF)-(1108-p)/3.5,wins=[[760,826,106],[935,998,106],[1193,1262,48],[1309,1378,48],[1577,1637,106],[1750,1812,106]].map(([a,b,t])=>({x0:X(a),x1:X(b),y0:Y(t),y1:Y(288)}));
+  const x=p=>X(556)+(p-738)/2.665,y=p=>Y(0)-(411-p)/2.665,dorms=[818,961,1143,1284,1424,1604,1746].map(a=>({x0:x(a),x1:x(a+50),y0:y(296),y1:y(350)}));return{wins,dorms,roof:y(242),top:Y(0),cx:278};})();
 // the openings the fire burns in, for the game (world x and y at the front's depth, how wide and how high its flames): the two windows
 // and the door below, the windows upstairs, and the roof's middle where the fireball goes up
 function openings(){const U=bup(),d=DF-1,W=(sx,sy,w,h,kind)=>({x:sx-d*PSX,y:sy+d*PSY,dep:d,w,h,kind}),g=BG,out=[];
-  for(const [a,b] of [g.W1,g.W2])out.push(W((a+b)/2,g.y1w-6,(b-a)*.86,150,'win'));
+  for(const [a,b] of [g.W1,g.W2])out.push(W((a+b)/2,(art()?247:g.y1w)-6,(b-a)*.86,150,'win'));
   out.push(W(g.dcx,g.dBase-2,(g.DR[1]-g.DR[0])*.9,170,'door'));
   for(const w of U.wins)out.push(W((w.x0+w.x1)/2,lerp(w.y0,w.y1,.62),(w.x1-w.x0)*1.05,62,'up'));
   out.push(W(U.cx,U.roof+4,90,60,'roof'));return out;}
@@ -1097,6 +1129,9 @@ function doorAt(){const g=BG,d=DF-2;return{x:g.dcx-d*PSX,dep:d,y:g.dBase,top:g.y
 // during a fight here, if it can (the bistro's fascia)
 // the light on the fight (the style guide's rule 8, sceneSet in sk_scene_glue.js): the sodium lamps' light on the flags and the fronts behind the fight
 const SET={col:'#ffd6a7',soft:.8,y:[GB-360,GB-280,GB-60,GB+20]};
-E.S.street={set:SET,paint,live,light,key:()=>'street:'+(blown()?'blown':'intact')+(cutLamp()!=null?':lamp'+cutLamp():''),lamps:LAMPX,lampAt,postSprite,doorAt,openings,lookUp:BG.gTop-10,div:it=>it.dv.mat==='plank'&&typeof EnvProps!=='undefined'?EnvProps.plankFence(it,'town'):false,table:()=>typeof EnvProps!=='undefined'?EnvProps.fieldTable('town'):false};
+// (over the still layer an upright phone sees more of the night: that is a picture too)
+const higher=T=>{if(!art())return false;if(T<-329){ctx.fillStyle='#0c131b';ctx.fillRect(-160,T,W+400,-329-T);}lay(ctx,'hi');return true;};
+const SETP={...SET,soft:.28},FINP={glow:.12,edges:.30,edgeCol:'#04050a'};
+E.S.street={set:()=>art()?SETP:SET,finish:()=>art()?FINP:SCENE_FINISH.city,paint,live,light,noLift:()=>!!art(),higher,pictures:on=>{PIC.off=!on;},key:()=>'street:'+(art()?'art:':'')+(blown()?'blown':'intact')+(cutLamp()!=null?':lamp'+cutLamp():''),lamps:LAMPX,lampAt,postSprite,doorAt,openings,lookUp:BG.gTop-10,div:it=>it.dv.mat==='plank'&&typeof EnvProps!=='undefined'?EnvProps.plankFence(it,'town'):false,table:()=>typeof EnvProps!=='undefined'?EnvProps.fieldTable('town'):false};
 })();
 // ===== ENV STREET END =====
