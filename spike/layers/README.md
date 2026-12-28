@@ -240,7 +240,7 @@ frames) in the published page and pictures it flat, flat again, on the sheets wi
 | | |
 |---|---|
 | In layers | 17 of 21: the road at sundown, the field, the chase, the highway, the checkpoint, the street, the dining room, the kitchen, the platform, the line, the deep station, the lobby, the office (three stages), the gondola, the roof |
-| Flat, and why | the fire on the lift, the Lantern going up, the shaft alight (`FIRE`: all fire, added light); the fall (it finishes its own picture) |
+| Flat, and why | any place while a whip smears it (`S.whip`); the fire on the lift, the Lantern going up, the shaft alight (`FIRE`: all fire, added light); the fall (it finishes its own picture) |
 | Focus | every place in layers (`PLACES`). A fight's wall is its set: it stays as sharp as the floor at its foot (`room` 0). What rises beyond it goes soft, to half the full softness (`cap` .5) |
 | Lamps | the yard lists its own. Every other place has them read off its picture (`seeLamps`): four at most, a fifth of a lamp's strength, on the stage alone. None where an eighth of the picture is light |
 | Dust | the yard's motes and puffs; a foot's puff on the road at sundown and in the field (`AIRS`). Elsewhere the game's own light module has motes, mist, rain or fireflies already |

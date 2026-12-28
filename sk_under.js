@@ -121,7 +121,7 @@ setPiece({stage:'line',key:'trolley',
         {t:1.14,v:{hand:{sh:[-.16*a,.44*a]},wAng:1.6,off:{sh:[.84*a,.3*a]},tilt:.12},e:eOut},{t:1.5,v:()=>K.guardArm(),e:sstep}]};
     G.downed=true;G.knockUntil=Infinity;G.motor=.02;G.wasDown=true;G.action=null;G.posture='off';
     // (in his fist from the grip to the throw: it hangs from his hand by the neck and goes where the hand goes, its legs running, one hand
-    // round his wrist. Until V136 it went up on a curve of its own, with no hand near it)
+    // round his wrist. Before V137 it went up on a curve of its own, with no hand near it)
     yield* wait(.2);const tg=S.t;G.pin=()=>scruffPose(G,K.p[HAB],S.t-tg);
     // (on the near side of him, where that hand is)
     yield* until(()=>{G.lane=G.dep=G.stepDep=gz-17*sstep((S.t-tg)/.12);return S.t>=tg+.42-DT/2;},.5);

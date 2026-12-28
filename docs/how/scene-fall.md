@@ -88,7 +88,9 @@ fall's setup and intro (`FallCut.state.on` false runs them as they were to V115)
   waiting at the Sump's roof, a push to his face, the look up, and the dark closing on the arm (`V.last`).
 - The desert: three memories, each the whole picture, on the lines that speak of it (`FallCut.V.kind`): the inking (a Ranger's hand
   and a needle of light down his arm, the lines taking light behind it, his eye last), the wire (him small at a post, the posts to
-  the horizon), the well and the people with their jars. In through his eye (`V.eye`, `V.white`), out torn upward in strands
+  the horizon), the well and the people with their jars. (The needle is dark and drawn over its own light, its point on
+  the skin; the hand draws back out of the picture when the lines are lit; his eye takes a glint, `EYE_AT`. V137: a pale needle was lost against the noon, and
+  the hand looked to be at his brow.) In through his eye (`V.eye`, `V.white`), out torn upward in strands
   (`V.strip`). On "I can wait" a dune under him in the world's own terms (`dune`), which the vow's first "For" tears away. Each
   is a plate painted once at the screen's size (`plates`: no more than 1.7 million pixels, painted a piece at a time from the stage's
   start by `warmTick`, let go when the Pit has him), him in them drawn by his own painter as he was (`rangerOf`, `bakeFigure`).

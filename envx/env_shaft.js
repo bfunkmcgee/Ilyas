@@ -295,7 +295,7 @@ function fore(c){c=c||ctx;const s=st();if(!s)return;const t=S.t,K=KIT(),lt=LITE(
     c.save();clip();
     // the shaft above it full of it: dark fire going to soot
     // (warm right down into its front, so that nothing of the dark shaft shows between its puffs)
-    {const y1=front+12;if(y1>YT){const h=y1-(front-430),f=v=>clamp(1-v/h,0,1);c.fillStyle=lin(c,0,front-430,0,y1,[[0,'#120806'],[f(258),'#3a1208'],[f(110),'#7a2a10'],[f(56),'#b8481a'],[1,rgba('#c8521c',0)]]);c.fillRect(x0,YT,x1-x0,y1-YT);}}
+    {const y1=front+12;if(y1>YT){const h=y1-(front-430),f=v=>clamp(1-v/h,0,1);c.fillStyle=lin(c,0,front-430,0,y1,[[0,'#0e0605'],[f(258),'#260c06'],[f(170),'#48190a'],[f(110),'#7a2a10'],[f(56),'#b8481a'],[1,rgba('#c8521c',0)]]);c.fillRect(x0,YT,x1-x0,y1-YT);}}
     // (the middle leads until it is on the roof; then what is either side of the car pours on down past it)
     const past=clamp(1-s.ballH/120,0,1),beside=col=>{const x=lerp(x0,x1,col);return clamp(Math.max(carL-x,x-carR)/26,0,1);},
       lead=col=>30*(1-past)*Math.exp(-((col-.5)**2)/.06)+14*Math.sin(col*9+t*2.6)+8*Math.sin(col*23-t*4.1)+66*past*past*beside(col);
@@ -306,6 +306,8 @@ function fore(c){c=c||ctx;const s=st();if(!s)return;const t=S.t,K=KIT(),lt=LITE(
       P.sort((p,q2)=>q2.a-p.a);const ops=[];
       for(const p of P){const al=Math.min(1,p.a*14+.25);K.heatOps(ops,1-p.a*1.15,p.i%4,p.x,p.y,p.r,.95*al,p.i);
         if(p.a>.5)ops.push({s:K.puffSpr((p.i+1)%4,K.SOOT[0],K.SOOT[1],1),x:p.x+p.r*.1,y:p.y-p.r*.25,r:p.r*1.05,a:clamp((p.a-.5)*2,0,.82),rot:p.i*1.7});}
+      // (over it, where it has gone by: soot rolling on up the shaft, slow and wide)
+      {const R2=rng(217);for(let i=0;i<(lt?5:9);i++){const w=(t*.3+R2())%1,r=(54+44*R2())*(.8+.5*w);ops.unshift({s:K.puffSpr(i%4,K.SOOT[0],K.SOOT[1],1),x:lerp(x0,x1,R2())+Math.sin(t*.8+i*2)*10,y:front-150-w*250,r,a:.62*Math.sin(w*Math.PI),rot:i*1.1});}}
       K.soft(c,'sfb',ops,3);
       // the heat over its front, laid on bright, and the tongues reaching down out of it ahead of it
       c.globalCompositeOperation='lighter';for(let i=0;i<9;i++){const col=(i+.5)/9;K.stamp(c,K.glowSpr('#ffd27a'),lerp(x0+8,x1-8,col),front+lead(col)-10,64,.45*(.85+.15*Math.sin(t*17+i*1.3)));}
