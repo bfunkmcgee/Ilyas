@@ -148,8 +148,10 @@ function drawStoryScreen(){
   drawWhip();
   ST_LB+=((S.letter?1:0)-ST_LB)*.08;
   if(ST_LB>.002){const bh=h*.105*ST_LB;ctx.fillStyle='#000';ctx.fillRect(0,0,w,bh);ctx.fillRect(0,h-bh,w,bh);}
-  // the black of a cut between scenes, under the stage's card so a chapter's title shows on it
-  if(S.fade>0){ctx.fillStyle=`rgba(0,0,0,${clamp(S.fade,0,1).toFixed(3)})`;ctx.fillRect(0,0,w,h);}
+  // the black of a cut between scenes, under the stage's card so a chapter's title shows on it (and a chapter that opens lit is black
+  // until its card is up, then comes up dim behind it: it stood there bright for the card's first half second before)
+  {const C=S.card,u=C?S.t-C.t0:0,k=Math.max(S.fade||0,C&&!C.pre?1-sstep((u-.5)/.9):0);
+    if(k>0){ctx.fillStyle=`rgba(0,0,0,${clamp(k,0,1).toFixed(3)})`;ctx.fillRect(0,0,w,h);}}
   const C0=S.card;if(C0){const pre=C0.pre&&S.t<C0.t0+C0.pre.dur,C=pre?C0.pre:C0,t0=pre?C0.t0:C0.pre?C0.t0+C0.pre.dur:C0.t0,u=S.t-t0,
       out=pre?S.t-(C0.t0+C0.pre.dur-.5):C0.out!=null?S.t-C0.out:0,a=clamp(u/.5,0,1)*(pre?clamp(1-out/.5,0,1):C0.out!=null?clamp(1-out/.6,0,1):1);
     if(a>0){ctx.save();ctx.globalAlpha=a;ctx.fillStyle='rgba(2,2,6,.82)';ctx.fillRect(0,0,w,h);
@@ -535,7 +537,8 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 // ---------- every frame ----------
 // (every place is taken as a camera takes it before the words and the bars go over it: the shared finish, run from drawFx in
 // sk_ui.js, the fall's at its own strengths)
-V11UI.screen.push(drawStoryScreen);
+// (by its name when it is called: the ride's page wraps it, sk_rideui.js, for the light the ramp is cut on)
+V11UI.screen.push(()=>drawStoryScreen());
 V11UI.world.push(storyDust);
 // (each frame, drawn or not: the engine, the rails and the song follow the scene, and a chapter card that has faded out is done)
 // the wind over the rise at sundown: a held voice, soft, rising and falling slowly, while the opening is on the outskirts (the sand that

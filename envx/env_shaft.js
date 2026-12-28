@@ -221,7 +221,10 @@ function gas(c,t){const s=st();if(!s||!(s.gas>0))return;const a=s.gas,x0=SX0+4,x
 // ---------- over everything ----------
 // the spark, the flame going up, the fireball coming down and its light, the pan, the brakes
 function fore(c){c=c||ctx;const s=st();if(!s)return;const t=S.t,K=KIT(),lt=LITE(),x0=SX0,x1=SX1+SB*PSX,base=ROOF-CD0*PSY;c.save();
-  const clip=()=>{c.beginPath();c.rect(SX0,YT,SX1-SX0+SB*PSX,base-YT);c.clip();};
+  // (the fire's own room: the shaft over the car, and on down either side of it, past the roof; the car's face and its side stand in
+  // front of it. Cut off at the roof right across the shaft it ended in a ruled line)
+  const DOWN=170,carL=CX0+CD0*PSX-1,carR=CX1+CD1*PSX+1,
+    clip=()=>{c.beginPath();c.rect(x0,YT,x1-x0,base+DOWN-YT);c.rect(carL,base,carR-carL,DOWN);c.clip('evenodd');};
   // the spark: an arc off the blade's tip up into the steel of the roof, forking as it goes (a new path every sixtieth of a second, held
   // still with reduced motion), the spot it struck gone white and then red, and the sparks: some up through the vent into the gas, the
   // rest skittering over the roof's plate, bouncing, and off its edges (since V114: the forks, the spot, the bounce; before, one arc and
@@ -256,7 +259,7 @@ function fore(c){c=c||ctx;const s=st();if(!s)return;const t=S.t,K=KIT(),lt=LITE(
       c.save();clip();c.globalCompositeOperation='lighter';
       // the front: a rolling band of flame, gold and orange behind its leading edge (a soft layer, laid on bright)
       if(K&&front>YT-90){const ops=[],n=lt?9:14;for(let row=2;row>=0;row--)for(let i=0;i<n;i++){const x=lerp(x0+8,x1-8,(i+.5)/n)+(R()-.5)*18,lob=Math.sin(i*1.7+u*9)*15+Math.sin(i*.6-u*5)*9,
-          y=front+lob+row*(26+R()*16)+R()*8,r=(row===0?16:row===1?26:34)+R()*14,T=row===0?.9:row===1?.55:.25,gap=R()<.22;if(gap||y-r>base||y+r<YT)continue;
+          y=front+lob+row*(26+R()*16)+R()*8,r=(row===0?16:row===1?26:34)+R()*14,T=row===0?.9:row===1?.55:.25,gap=R()<.22;if(gap||y-r>base+DOWN||y+r<YT)continue;
           K.heatOps(ops,T,(i+row)%4,x,y,r,(row===0?.62:row===1?.42:.26)*hot*(.7+.3*R()),i*1.3+row);}
         K.soft(c,'shl',ops,3,'lighter');
         // its leading edge eating into the gas: blue tongues pointing up
@@ -293,10 +296,12 @@ function fore(c){c=c||ctx;const s=st();if(!s)return;const t=S.t,K=KIT(),lt=LITE(
     // the shaft above it full of it: dark fire going to soot
     // (warm right down into its front, so that nothing of the dark shaft shows between its puffs)
     {const y1=front+12;if(y1>YT){const h=y1-(front-430),f=v=>clamp(1-v/h,0,1);c.fillStyle=lin(c,0,front-430,0,y1,[[0,'#120806'],[f(258),'#3a1208'],[f(110),'#7a2a10'],[f(56),'#b8481a'],[1,rgba('#c8521c',0)]]);c.fillRect(x0,YT,x1-x0,y1-YT);}}
-    const lead=col=>30*Math.exp(-((col-.5)**2)/.06)+14*Math.sin(col*9+t*2.6)+8*Math.sin(col*23-t*4.1);
+    // (the middle leads until it is on the roof; then what is either side of the car pours on down past it)
+    const past=clamp(1-s.ballH/120,0,1),beside=col=>{const x=lerp(x0,x1,col);return clamp(Math.max(carL-x,x-carR)/26,0,1);},
+      lead=col=>30*(1-past)*Math.exp(-((col-.5)**2)/.06)+14*Math.sin(col*9+t*2.6)+8*Math.sin(col*23-t*4.1)+66*past*past*beside(col);
     if(K){const n=lt?30:56,P=[];
       for(let i=0;i<n;i++){const col=(i+.5)/n+(R()-.5)*.06,rate=.55+R()*.5,a=(t*rate+R())%1,size=.85+R()*.5,back=130+R()*80,wob=R()*TAU;
-        const y=front+lead(col)-a*back+Math.sin(t*3+wob)*6,x=lerp(x0+4,x1-4,col)+Math.sin(t*1.7+wob)*12*a,r=(26+a*46)*size;if(y-r>base||y+r<YT)continue;P.push({a,x,y,r,i});}
+        const y=front+lead(col)-a*back+Math.sin(t*3+wob)*6,x=lerp(x0+4,x1-4,col)+Math.sin(t*1.7+wob)*12*a,r=(26+a*46)*size;if(y-r>base+DOWN||y+r<YT)continue;P.push({a,x,y,r,i});}
       // the oldest first, the hottest last: the front's white-hot puffs over the rest
       P.sort((p,q2)=>q2.a-p.a);const ops=[];
       for(const p of P){const al=Math.min(1,p.a*14+.25);K.heatOps(ops,1-p.a*1.15,p.i%4,p.x,p.y,p.r,.95*al,p.i);
