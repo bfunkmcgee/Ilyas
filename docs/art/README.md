@@ -1,0 +1,161 @@
+# The Sprawl's art direction: his pictures, and what to take from them
+
+Burt's reference pictures for the Arclight Sprawl and Hallowell Tower, sent 27 December 2026, with what each is for. Open them before
+drawing or changing any place the city or the tower can be seen from. How the game draws them is in
+[docs/how/city.md](../how/city.md); how anything in the game looks is in [look-rules.md](../how/look-rules.md) and
+[drawing-rules.md](../how/drawing-rules.md). **Where a picture and those rules disagree, the rules win**; the known cases are under
+"What not to take".
+
+What he decided: the skyline is the reference for the prologue's backgrounds; the tower is the fourth picture with the changes listed
+under it; and he passed the result in the game (V136, 28 December). The rest is read from the pictures and is open to his correction.
+Anything marked *proposed* is a suggestion he has not ruled on.
+
+## The look in six lines
+
+1. **Organ pipes.** The Sprawl is a city that runs on sound. Its towers are bundles of round, fluted pipes standing at stepped heights.
+2. **One swell.** The skyline is a single shape: a long climb from almost nothing to one tall shaft, a quick fall, then lone towers.
+3. **Sea-green glass, warm light.** Green belongs to the glass. The light in it and on it is gold or lamp orange. Never pink or purple.
+4. **A drowned plain.** Old towns on islands, church spires, black water, small ferries. The rich city stands dry behind them.
+5. **Hallowell is an advertisement.** A sheet of black glass with gold edges, beautiful from the front, bare concrete and scaffold behind.
+6. **The Pit is at its foot.** The ugly side of the tower faces the people who live under it.
+
+## The city: `sprawl-skyline.jpg`
+
+![The Sprawl at dusk: green pipe towers climbing to one shaft, over a flooded plain of old towns](sprawl-skyline.jpg)
+
+**This is the reference.** It is his two skylines joined: the city of the first over the water of the second.
+
+- **The swell.** The horizon is 72% of the way down the picture. The climb starts a little further from the shaft than the shaft is tall
+  (1.1 to 1). A third of the way along it is 12% of the shaft's height, two thirds along just under 30%, beside the shaft about 60%. It bends upward;
+  it is never a straight ramp.
+- **The shaft** is SkyTier, whose owners hold Hallowell Arms. It is a cluster of pipes in three steps, about an eighth as wide as it is
+  tall. One thin spire stands close beside it at nearly the same height.
+- **The fall.** Past the shaft the ranks break up into single towers at half its height and less, with sky between them.
+- **Small clusters** stand far off on the other side of the plain, paler, older in shape. The Sprawl was once four cities.
+- **The light** comes from one side, low. It runs down the edges of a few pipes in long gold strips and leaves the rest dark. Windows are
+  tiny and stand in columns, thicker near the street.
+- **The foot is lost in haze.** The towers never meet the ground in a hard line.
+- **The plain.** Steep roofs packed shoulder to shoulder on low islands, twin-spired churches above them, reed beds and mudbanks, smoke
+  lying over the roofs. The ferries are what tells you how big the rest is.
+
+### The two it was made from
+
+![First skyline: the city with its lights, over dry farmland](sprawl-skyline-1-the-city.jpg)
+
+**The first.** Take the towers, the window lights and the gold strips. Do not take the ground: it is dry farmland and a river, and the
+Sprawl is drowned.
+
+![Second skyline: the flooded plain, the towers planted on a stepped hill](sprawl-skyline-2-the-water.jpg)
+
+**The second.** Take the water, the islands, the bridge and the ferries, and how clearly the pipes step up in ranks. Do not take the hill
+under the towers: it was meant as stacked streets and it reads as rock. Its towers have lost their lights.
+
+## Hallowell Tower: `tower-4-curved-page.jpg`
+
+![The chosen tower: a sheet of dark glass curling out at its foot, gold spires in a ring, over the Pit](tower-4-curved-page.jpg)
+
+**The one he chose.** A sheet of glossy paper stood on end, curling out at the foot like a turned page, held up from behind by gold
+scaffolding. Four changes to it, which he agreed:
+
+| In the picture | In the game | Why |
+|---|---|---|
+| The curve faces the Pit | The curve faces the city; the sheer back faces the Pit | He falls straight down the back. Down the curve he would slide |
+| Spires cover the whole roof | Spires at the back corner, the rest flat | The roof needs its helipad |
+| A thin ring | The thick bright ring of picture 1 | It has to show when the tower is an inch tall |
+| A small outlined H | The solid bold H of picture 1, without its circle | The same |
+
+- **Proportions to hold.** The curl takes up the lower half to two thirds. The H is about a tenth of the tower's height and sits just over
+  a tenth of the way down. The ring is twice as wide as the tower's top and floats just above the roof, round the spires.
+- **What names it from far off,** in this order: the ring, the gold edge with its curl, the H. If only one can be drawn, draw the ring.
+- **Seen from the side,** or the curl disappears.
+
+![The tower as the game draws it, beside SkyTier, over the drowned plain](tower-as-drawn.jpg)
+
+**The same tower as the game draws it** (the sheet he passed). When a place's tower looks wrong, compare it with this first.
+
+### The three he did not choose, and what they are still good for
+
+![Split spire with a wide bright ring](tower-1-split-spire.jpg)
+
+**1, the split spire.** Its ring and its H were taken. Also a good picture of how the ring lights the air under it. The body looks like a
+weapon, not a company.
+
+![Stepped tower over a deep terraced quarry](tower-2-stepped.jpg)
+
+**2, the stepped tower.** The best picture of **the Pit** by night: benches cut in steps all the way down, shacks along every ledge with a
+light here and there, headframes standing up out of the dark, one long incline slanting down to the floor. The tower is the old tower made
+richer.
+
+![Leaning slab beyond a strip of water](tower-3-leaning-slab.jpg)
+
+**3, the leaning slab.** Its Pit shows the benches as long level lines with haze lying between them, which is the simplest way to draw
+depth there. The slab looks as if it is falling, and water cuts it off from the Pit.
+
+## Colours
+
+Measured from the pictures (the darkest fifth, the middle, the lightest), beside what the game uses.
+
+| | In the pictures | In the game |
+|---|---|---|
+| Pipes at dusk | `#3b423b` `#51594c` `#a39979` | `#231d22` `#3a4a42` `#566a5c` `#a9a486` (`sprawl`, `hour: 'dusk'`) |
+| Pipes at night | `#2a322d` `#323a34` `#575d48` | `#070f10` `#123029` `#1f4d42` `#467f6e` (`SG`): greener, so it still reads as green when small |
+| Light on the pipes | `#b9a17a` to `#fdfaeb` | `#ffd9a0` at dusk, `#ffc27a` at night |
+| Windows | gold, a few pale | `#ffcf86`, one in five pale `#dff2ea` or `#8fe0cf` |
+| Water | near `#131a10`, far `#48493e` | near `#0c1116`, far `#2c3038` |
+| Old town roofs | `#1a1b11` `#27271d` | `#0a0b11`, lamps `#ffb25e` |
+| Hallowell's glass | `#30302d` `#363632` | near black, gold edges `#e2b65a` |
+| The ring | `#ecfefe`, its air `#62846e` | cyan `#7ff3e3` with a near white core |
+| The Pit's rock | dark `#222626`, lit `#5c5541` `#988d74` | the Pit's own rules: look-rules.md, rule 4 |
+
+**The order of brightness matters more than any one colour.** The ring and the H are the brightest things on the skyline. The pipes stay
+well under elven cyan, so Ilyas's tattoos and blade are the brightest cold thing in any fight.
+
+## What not to take
+
+- **The photograph.** The game is ink and flat colour with a gilt edge. Take the shapes, the order of light and the colours. Leave the
+  surface grime, the lens flare and the photographic clouds.
+- **Gold in the Pit.** The pictures light it gold. In the game gold is the family's money and the Pit has none: its lamps are sodium
+  orange (`#ffb25e`, `#ff8a3c`).
+- **Rings on other towers** (picture 4 has several). The ring is Hallowell's mark.
+- **Pink and purple neon,** the red banners (picture 2) and the aircraft (pictures 2 and 3). None of them is from the lore.
+- **The dusk sky everywhere.** Only the ride in is at sundown. The rest of the prologue is after dark: hold the shapes and use the night
+  colours.
+
+## When a place shows the city
+
+- [ ] The skyline is one swell with one highest point, SkyTier's.
+- [ ] SkyTier's head stands over Hallowell Tower's roof. The house's spires may reach past it.
+- [ ] The towers are round pipes in stepped ranks, not boxes.
+- [ ] Their foot is in haze, and there is water or old roofs in front of them.
+- [ ] The tower is seen from the side, its curl toward the city and its bare back toward the Pit.
+- [ ] Shrunk to an inch tall on an upright phone, the ring, the gold curl and the H still read.
+- [ ] Nothing green on the skyline is as bright as his tattoos.
+- [ ] It is drawn with `sprawl`, `hallTower`, `tideflat`, `oldTown` and `ferry`, not a new painter. A change to those changes every place
+      that uses them: the list is in [city.md](../how/city.md).
+
+## Still open
+
+- **The Pit under the filmed roof and cradle** is still the old grid of lit streets. *Proposed:* pictures 2 and 3 are the reference for it.
+- **Stacked districts and the Halo Tram** are in the lore and in none of the pictures. *Proposed:* leave both out of wide views, where they
+  turn to clutter, and show them in places seen close.
+- **The other parts of the Sprawl** (the underlevels, SkyTier's inside, Echo Row) have no picture yet.
+
+## Making another picture that belongs with these
+
+These came out of Midjourney. Give a new one `sprawl-skyline.jpg` as its style reference so that it lands in the same city, and
+`tower-4-curved-page.jpg` as the image reference when the tower is in it. Two prompts to start from:
+
+The city:
+
+```
+Vast megacity of stacked terraced districts rising out of a drowned coastal plain, rooftops of older towns breaking the tidal water below, towers fluted like colossal organ pipes, sea-green glass facades with bands of pale light rippling across them where the wind passes, soot-black stone and aged brass, overcast dawn, tiny ferries for scale, cinematic environment concept art --ar 21:9 --raw --s 200 --no magenta
+```
+
+The tower, with the four changes (written for it; no picture came back from this one):
+
+```
+Monumental corporate skyscraper like a single sheet of black glass standing upright and curling outward at its foot like a turned page, seen in side profile so the curve is clear, edges trimmed in gold, one large bright glowing gold letter H near the top, flat roof with a helipad and a cluster of gold spires at one corner, a thick bright ring of pale cyan light floating around the spires, its sheer raw concrete back covered in ducts and gold scaffolding dropping straight to the rim of a deep terraced quarry slum, sea-green towers fluted like organ pipes beyond, rainy night, cinematic architectural concept art --ar 2:3 --raw --s 200
+```
+
+A new picture goes in this folder with a plain name, a paragraph here on what to take and what to leave, and his decision on it if he made
+one. Pictures he turned down stay, marked as such, so that nobody proposes them again.
