@@ -5,6 +5,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 One line each: the date, the branch, what it is, what is still open.
 
 - Since V136, the city's skyline and the new Hallowell Tower (`docs/how/city.md`): the streets under the filmed roof and cradle (set.js, `CITY`) are still the old lit grid, seen on a wide screen over the roof's edge too; the sand in the windows of the desert dream (the fall) has not been looked at against the new tower; Act I is as it was. No phone has been timed.
+- 28 Dec, `claude/cradle-faults`: the platform scene's faults the cinematic reviewer found (spike/three/hang.js alone): Kade's sword thrown clear in the run, the catch seen, the cut clear of the deck with its spark on the blade, the kick carried into `let`, the fall clear of the platform. Open: his verdict; no suites run.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
 - 11 Nov, `claude/fine-figures`: the finer figures (hands, boots, faces, plaited braids). Open: his verdict.
