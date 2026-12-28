@@ -10,7 +10,7 @@ seconds.
   way through all seven, so nothing jumps at a cut.
 - **The line** is "By morning, you were never ours.", which the fall's "Let the family deny this." answers. His mouth moves as he says it: `SAID` is when each sound of it
   opens it and how far, `talk` in ink.js lets the jaw down. Nothing on the roof is voiced.
-- **The place** stands in the fall's own set and its terms (roof.js says how the page's places go over into them): the deck, the pad, the parapet, the mast and the crown as
+- **The place** stands in the fall's own set and its terms (roof.js says how the page's places go over into them): the deck, the pad, the parapet, the mast and the crown (`crownOn`, tower.js; city.md) as
   envx/env_roof.js has them, the tower and the city the fall's. So `over` ends at the fall's first place for the lens (`lip`, film.js), with him where the fall has him,
   and the cut does not show. If either is moved, the other has to be. The machine turns its open door to him as it is filmed; on the page it stays nose on.
 - **The burn** is `K.burn` ({t0}), from the hit to the end of the fall. cuts.js holds it to his breast, and to his back where the round went out; ink.js draws it into

@@ -77,8 +77,8 @@
   (`hwyHands`: the fight's start sets every fighter's own guard) and stay out of the scroll camera's framing (`f.camSkip`, read by
   the road's camera in sk_storyui.js and `camBand` in sk_ui.js). The blasts fall behind the riders slowly at first, then at the
   road's pace; a fire on the road goes by with it, a fire on the truck with the truck. The place: the deck between its parapets,
-  four lanes, sodium lamps on the far parapet; past it the drop to the city far below and the skyline with the Hallowell tower on
-  the left; strips slid by S.scroll as the avenue's are. The set pieces are painted once while they can be seen and let go once the
+  four lanes, sodium lamps on the far parapet; past it the drop to the drowned plain far below, old towns lit on black water, and the skyline with the Hallowell tower on
+  the left (since V136: city.md); strips slid by S.scroll as the avenue's are. The set pieces are painted once while they can be seen and let go once the
   road has taken them (`pieces`, `drop`): the garage beyond the drop with the flyover's piers behind it and the ramp's deck (with
   the road), the flyover over both; the garage and the flyover go by at a little over half the road's pace. The garage's parapet
   and rail are drawn among the riders (`front`, an item at the deck's depth: in front of those still on the deck, behind those in

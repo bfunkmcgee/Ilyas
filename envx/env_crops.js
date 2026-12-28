@@ -8,7 +8,7 @@
 // crown of cyan light. Chaff drifts in the moonlight, the wind runs over the crop tops, and the tower's red light blinks.
 (()=>{const E=EnvLook,{C,pp,poly,line,lin,rad,rgba,mix,glow,haze,stars,moon,hallTower,rng,lerp,clamp,TAU}=E;
 const FAR=278,EY=()=>GB-FAR*PSY;
-const MOON={x:132,y:70,r:14},TOWER={x:598,base:224,top:48,w:28},HOR=218;
+const MOON={x:132,y:70,r:14},TOWER={x:602,base:224,top:44,w:36},HOR=218;
 const CROP_D=232,FENCE_D=224;                 // the crop's near edge and the fence in front of it, in plane depth
 const GATE={x0:330,x1:374};                   // the gate's opening in the fence, in plane x
 const GAP={x0:292,x1:418};                    // the gap in the crop where the track goes on (leaves reach in from either side)
@@ -17,18 +17,6 @@ const BYRE={x:772,base:252};                  // the farm on the right horizon: 
 const MILL={x:884,y:188,r:11};                // the windmill's wheel (turned in live)
 function patAt(c,cv,x,y,u,rot){const p=c.createPattern(cv,'repeat');if(p.setTransform){let m=new DOMMatrix().translate(x,y);if(rot)m=m.rotate(rot);p.setTransform(m.scale(u));}return p;}
 const g2=(x,d)=>pp(x,GB,d);
-// ---------- the city on the horizon: rows of blocks, lit floors, hazed by distance ----------
-function cityRow(c,x0,x1,base,o){const r=rng(o.seed),far=o.far,col=mix(o.col||'#121427','#2a2436',far*.7);let x=x0;
-  while(x<x1){const w=(o.w0||8)+r()*(o.w1||20),h=(o.h0||10)+Math.pow(r(),1.6)*(o.h1||50),top=base-h,k=r();c.fillStyle=col;c.fillRect(x,top,w,h+2);
-    if(k<.12){c.fillRect(x+w*.4,top-h*.3,w*.2,h*.3);c.beginPath();c.moveTo(x+w*.4,top-h*.3);c.lineTo(x+w*.5,top-h*.52);c.lineTo(x+w*.6,top-h*.3);c.fill();}
-    else if(k<.2){c.beginPath();c.arc(x+w/2,top,w*.32,Math.PI,0);c.fill();c.fillRect(x+w/2-.5,top-w*.32-5,1,5);}
-    else if(k<.34){c.fillRect(x+w*.2,top-4-r()*4,2,6);c.fillRect(x+w*.62,top-3-r()*4,2,5);}
-    else c.fillRect(x-.6,top-1.2,w+1.2,1.4);
-    const fw=3,fh=4,cols=Math.max(1,Math.floor((w-2)/fw)),rows=Math.max(1,Math.floor((h-3)/fh));
-    for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){if(r()>(o.lit||.3))continue;c.fillStyle=rgba(r()<.88?'#ffcf86':'#dfeeff',(.3+.55*r())*(1-far*.55));c.fillRect(x+1.4+j*fw,top+2.2+i*fh,1.1,1.5);}
-    c.fillStyle=rgba('#ffcf86',.07*(1-far));c.fillRect(x+w-1,top,1,h);
-    x+=w+(r()<.2?r()*10:.5);}
-  haze(c,x0,x1,base-(o.hazeH||40),base+2,'#3a2a36',o.hazeA==null?.45:o.hazeA);}
 // ---------- the farm: a gambrel barn with one lit window and a lamp over its door, a silo, a windmill's lattice tower ----------
 function farm(c){const x=BYRE.x,b=BYRE.base,dark='#06070c';
   // the barn
@@ -110,19 +98,20 @@ function paint(c,only){
       if(kc>0){c.globalCompositeOperation='lighter';c.fillStyle=rad(c,0,ry*3,0,rx,[[0,rgba('#ff9a5a',.18*kc)],[1,rgba('#ff9a5a',0)]]);c.beginPath();c.arc(0,ry*1.5,rx,0,TAU);c.fill();}c.restore();}
   moon(c,MOON.x,MOON.y,MOON.r,{});
   // ---- the city on the horizon, the Hallowell tower among its towers
-  cityRow(c,300,X1,HOR-2,{seed:12,far:.9,h0:18,h1:84,w0:8,w1:20,lit:.22,hazeH:60,hazeA:.5});
-  cityRow(c,330,X1,HOR+2,{seed:19,far:.72,h0:10,h1:46,w0:9,w1:22,lit:.3,hazeH:38,hazeA:.42});
+  E.sprawl(c,262,543,X1,HOR+5,24,{S:1.2,hour:'night',far:.26,hazeCol:'#2c2838',footCol:'#4a3440',hazeA:.55});
   hallTower(c,TOWER.x,TOWER.base,TOWER.top,TOWER.w,{lit:.95});
-  cityRow(c,360,X1,HOR+7,{seed:5,far:.5,h0:5,h1:18,w0:12,w1:28,lit:.36,col:'#0e101c',hazeH:16,hazeA:.35});
   glow(c,760,HOR+4,330,'#ff9a5a',.13,.3);}
   if(mid){
   // ---- the land before the city: dark fields in long bands, hedges, a farm road with a light or two on it
   c.fillStyle=lin(c,0,HOR+4,0,cb,[[0,'#0d0f18'],[1,'#0b0c10']]);c.fillRect(X0,HOR+5,X1-X0,cb-HOR);
-  {const rh=rng(8);c.strokeStyle=rgba('#05060a',.9);c.lineWidth=1.51;for(let k=0;k<7;k++){const y=HOR+8+k*k*1.6;c.beginPath();c.moveTo(X0,y);for(let x=X0;x<=X1;x+=12)c.lineTo(x,y+Math.sin(x*.02+k)*1.2+rh()*.6);c.stroke();}
-    for(let i=0;i<14;i++){const x=300+rh()*800,y=HOR+8+rh()*30;c.fillStyle=rgba('#ffcf86',.5);c.fillRect(x,y,.9,.9);glow(c,x,y,6,'#ffb866',.2);}}
+  E.tideflat(c,X0,X1,HOR+5,HOR+36,{lx0:300,lx1:900,n:150,la:.42,far:'#3a3040',mid:'#1a1c28',near:'#0c1016',bars:22});
+  E.oldTown(c,372,470,HOR+15,{S:.62,seed:3,spires:[.62]});E.oldTown(c,640,742,HOR+19,{S:.72,seed:9,spires:[.35]});E.oldTown(c,470,575,HOR+27,{S:.9,seed:14,spires:[.3]});E.oldTown(c,120,250,HOR+20,{S:.75,seed:21,spires:[.5]});E.ferry(c,612,HOR+29,.62);E.ferry(c,440,HOR+24,.5);
+  c.fillStyle='#090b0e';c.beginPath();c.moveTo(X0,HOR+37);for(let x=X0;x<=X1;x+=8)c.lineTo(x,HOR+34.5+Math.sin(x*.03)*.8+Math.sin(x*.11)*.5);c.lineTo(X1,HOR+44);c.lineTo(X0,HOR+44);c.fill();
+  {const rh=rng(8);c.strokeStyle=rgba('#05060a',.9);c.lineWidth=1.51;for(let k=4;k<7;k++){const y=HOR+12+k*k*1.6;c.beginPath();c.moveTo(X0,y);for(let x=X0;x<=X1;x+=12)c.lineTo(x,y+Math.sin(x*.02+k)*1.2+rh()*.6);c.stroke();}
+    for(let i=0;i<8;i++){const x=300+rh()*800,y=HOR+38+rh()*18;c.fillStyle=rgba('#ffcf86',.5);c.fillRect(x,y,.9,.9);glow(c,x,y,6,'#ffb866',.2);}}
   poles(c,1,POLES.length-1);farm(c);
   // the track beyond the gate, running away over the fields toward the city
-  {const gq0=g2(GATE.x0,CROP_D),gq1=g2(GATE.x1,CROP_D),vx=436,vy=HOR+5;c.fillStyle=lin(c,0,vy,0,gq0.y,[[0,rgba('#2a2520',.4)],[1,'#2c261e']]);c.beginPath();c.moveTo(gq0.x+6,gq0.y);c.lineTo(vx-2,vy);c.lineTo(vx+2,vy);c.lineTo(gq1.x-4,gq1.y);c.closePath();c.fill();
+  {const gq0=g2(GATE.x0,CROP_D),gq1=g2(GATE.x1,CROP_D),vx=436,vy=HOR+35;c.fillStyle=lin(c,0,vy,0,gq0.y,[[0,rgba('#2a2520',.4)],[1,'#2c261e']]);c.beginPath();c.moveTo(gq0.x+6,gq0.y);c.lineTo(vx-2,vy);c.lineTo(vx+2,vy);c.lineTo(gq1.x-4,gq1.y);c.closePath();c.fill();
     c.strokeStyle=rgba('#c8d4ff',.08);c.lineWidth=.5;c.beginPath();c.moveTo(gq0.x+12,gq0.y);c.lineTo(vx-1,vy);c.moveTo(gq1.x-10,gq1.y);c.lineTo(vx+1,vy);c.stroke();}
   // (the land alone runs on a little under the crop, which covers it: the band is set down a little smaller in a close view)
   if(only==='mid'){c.fillStyle='#0b0c10';c.fillRect(X0,cb-1,X1-X0,44);}}

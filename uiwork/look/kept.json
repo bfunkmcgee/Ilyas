@@ -25,7 +25,9 @@
   "officeback": "the office again: its coffered walnut ceiling (a coffer every 124 units) and its wall of glass, built, so they may repeat (drawing rule 6), as the office's (V106)",
   "lab_street": "Lamplight Street's arches and the beat of its gas lamps, machine-made (judged in V82)",
   "roadblock": "not a repeat: the two searchlight beams cross f4's band of sky about 77 px apart on a phone (r .75), in V99, whose longer spoken lines start the fight later and the sweep has them there; the sky between them is plain",
+  "highway_f4@412x714": "not a repeat: two masts, the Hallowell tower's and SkyTier's, stand 74 px apart (twice the 37 it reads) in f4's band of sky on a phone (r .92), the sky round them plain; since the skyline of V136",
   "highway_t4@412x714": "the highway's lane dashes, one every 120 of the world, across the near lane in front of the ramp's foot (V110: the shot rides with him there, the lane clear): built, so they repeat exactly (drawing rule 6)",
+  "roof_t10@412x714": "not a repeat: the crown's tallest spire and the head of SkyTier next door stand 170 px apart (twice the 84 it reads) in t10's band of sky on a phone (r .79), the sky between them plain; since the crown of V136",
   "chase_f8@412x714": "not a repeat: the Regent's dome and Hallowell Tower stand about 87 px apart in f8's band of sky over the roofs on a phone (r .88), the sky between them plain; in V115, whose crews' sizes move the picture a few pixels (V114's frame of the same moment, the same street, read under .7)"
 },
 "outline": {

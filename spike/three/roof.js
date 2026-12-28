@@ -10,6 +10,7 @@ import { cl, lerp, ease, madd, mix, nrm, sub, add, len, cross } from './shape.js
 import { Place, Mesh3, MT, NL, rgb } from './place.js';
 import { HEAD, VW, raw } from './set.js';
 import { theSet, seen } from './film.js';
+import { crownOn } from './tower.js';
 import { heli, LAMPS } from './heli.js';
 import { hold } from './hold.js';
 import { Weight } from './weight.js';
@@ -42,6 +43,7 @@ void main(){vec2 p=vec2(vP.z+${EDGE.toFixed(1)},vP.x+${DEP0.toFixed(1)});vec3 V=
   vec3 hv=normalize(l+V);float sp=pow(max(0.,dot(N,hv)),mix(60.,420.,pud))*mix(.9,3.4,pud);c+=Lc[i]*at*(a*n*1.5+vec3(sp)*(.25+fr*2.));}
  for(int i=-1;i<2;i++){float cx=(floor(p.y/46.)+float(i)+.5)*46.;vec2 l=vec2(p.x-857.,p.y-cx);float D=dot(l,l);c+=vec3(.55,.78,1.)*(exp(-D/6.)*1.5+exp(-D/260.)*.16);}
  c=mix(fogC,c,exp(-dist*fogK));o=vec4(c,1.);}`;
+const SWELLF = HEAD + `in vec3 vP;out vec4 o;uniform sampler2D m;uniform vec3 fog;void main(){vec4 t=texture(m,vec2((vP.x+3220.)/6800.,(vP.y+1300.)/4370.));if(t.a<.02)discard;o=vec4(mix(fog,min(t.rgb*1.35,vec3(.62,.50,.34)+.25*t.rgb),.88),t.a);}`;
 const X0 = -900, X1 = 124, Z0 = -1500;
 export class Roof {
   constructor(ink) { this.ink = ink; const P = this.P = new Place(ink); this.g = new THREE.Group(); this.g.visible = false; this.left = [() => this.build(), () => this.crown(), () => heli(), () => this.prime()]; }
@@ -61,17 +63,19 @@ export class Roof {
     // the sock on its pole, by the edge
     { const [a, , c] = W(812, 0, 204); M.pipe([[a, 0, c], [a, 128, c]], 1.5, MT.iron, dk); const Q = [[0, 0, 0], [3, -2, 16], [2, -7, 34], [5, -10, 52]].map(([x, y, z]) => [a + x, 122 + y, c + z]); M.pipe(Q, [8, 6.6, 5.2, 4], MT.plain, rgb('#8a5a22'), 12); }
     this.P.add(M, this.g); }
-  // the tower's crown: a drum of glass with the house's light in it, blades of brass bent in round it, a ring where they meet
-  crown() { const M = new Mesh3(), [a, , c] = W(250, 0, 292), gi = rgb('#b98a3e'), dk = rgb('#3a2c16'); M.pipe([[a, 0, c], [a, 10, c]], 66, MT.stone, rgb('#1c1c24'), 28); M.pipe([[a, 8, c], [a, 150, c]], 40, MT.glow, [.10, .30, .29], 28); M.pipe([[a, 8, c], [a, 146, c]], [40.4, 40.4], MT.glow, [.16, .46, .43], 28); for (const y of [44, 82, 120]) M.pipe([[a, y, c], [a, y + 3, c]], 42, MT.brass, gi, 28); for (let k = 0; k < 18; k++) { const t = k / 18 * TAU, x = Math.cos(t), z = Math.sin(t), R = [[62, 0], [60, 70], [52, 130], [40, 176], [30, 206]].map(([r, y]) => [a + x * r, y, c + z * r]); for (let i = 1; i < R.length; i++) M.bar(R[i - 1], R[i], 6.6 - i * .8, MT.brass, k % 2 ? gi : dk, 2.6); } M.pipe([[a, 204, c], [a, 210, c]], 33, MT.brass, gi, 28); this.P.add(M, this.g); }
+  // the tower's crown (tower.js), and the swell of the city beyond it, painted once (envx/env_look.js, sprawl) and stood far off
+  crown() { const M = new Mesh3(), [a, , c] = W(250, 0, 292); crownOn(M, a, 0, c); this.P.add(M, this.g);
+    const cv = document.createElement('canvas'); cv.width = 1400; cv.height = 900; EnvLook.sprawl(cv.getContext('2d'), -100, 1040, 1420, 900, 40, { S: 5.6, hour: 'night', far: .40, hazeCol: '#1d1828', footCol: '#1e1522', hazeH: 420, hazeA: .8, atop: true });   /* global EnvLook */
+    const t = this.far = new THREE.CanvasTexture(cv); t.colorSpace = THREE.NoColorSpace; const q = new THREE.Mesh(new THREE.PlaneGeometry(6800, 4370), raw(VW, SWELLF, { m: { value: t }, fog: this.S.fog }, { transparent: true, depthWrite: false })); q.frustumCulled = false; q.position.set(180, 885, -3600); this.g.add(q); }
   prime() { const c = new THREE.PerspectiveCamera(60, 1, 3, 70000); c.position.set(-100, 90, 40); c.lookAt(0, 60, -400); c.updateMatrixWorld(true); this.lamps([[0, 60, -100, 300, [1, 1, 1]]]); this.draw(c, {}, 16, 16, 0); }
   lamps(L) { this.P.lamps(L.slice(0, NL)); }
   at(p, cam) { return this.P.at(p, cam); }
-  own() { return [[150, 110, -618, 760, [.42, 1.5, 1.35]], [98, 108, -200, 620, [1.25, 1.4, 1.6]], [98, 108, -690, 520, [1.0, 1.15, 1.35]], [60, 60, -838, 260, [1.6, 1.0, .45]]]; }
+  own() { return [[120, 250, -520, 760, [.62, 1.75, 1.60]], [98, 108, -200, 620, [1.25, 1.4, 1.6]], [98, 108, -690, 520, [1.0, 1.15, 1.35]], [60, 60, -838, 260, [1.6, 1.0, .45]]]; }
   draw(cam, Q, w, h, now) { const u = this.P.u, S0 = this.S; u.eye.value.copy(cam.position); u.T.value = now % 600; u.amb.value.set(.20, .21, .29); u.sky.value.set(.17, .19, .30); u.fogC.value.set(...(Q.fog || [.115, .078, .105])); u.fogK.value = .00008; u.wet.value = 0; this.du.amb.value.set(1, 1.05, 1.35); const rm = typeof reduceMotion !== 'undefined' && reduceMotion; this.g.visible = true;
     try { S0.draw(cam, Object.assign({ D: 9000, ph: 0, roof: 0, slabs: false, pit: true, stars: 1, fog: [.115, .078, .105], fogK: .00008, dim: 1.3, edge: .5, gain: .7, grade: [1.10, 1.08, 1.14] }, Q, { air: rm ? null : Q.air || null }), w, h, now); } finally { this.g.visible = false; } }
   // its depth, into whatever is being drawn into
   depth(r, cam) { const s = this.S.scene, V = s.children.map(m => [m, m.visible]); this.g.visible = true; for (const m of s.children) if (m !== this.g && m !== this.S.front && m !== this.S.flank) m.visible = false; s.overrideMaterial = this.P.zMat; try { r.render(s, cam); } finally { s.overrideMaterial = null; for (const [m, v] of V) m.visible = v; this.g.visible = false; } }
-  free() { this.g.removeFromParent(); this.g.traverse(m => { if (m.geometry) m.geometry.dispose(); }); this.P.free(); } }
+  free() { if (this.far) this.far.dispose(); this.g.removeFromParent(); this.g.traverse(m => { if (m.geometry) m.geometry.dispose(); }); this.P.free(); } }
 let roof = null; const place = () => roof || (roof = new Roof(inkOf()));
 export function warm() { return place().warm(); }
 export function release() { if (roof) { roof.free(); roof = null; } }

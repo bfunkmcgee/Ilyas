@@ -2188,5 +2188,17 @@
 "src": "const x0=pt(4,-9),x1=pt(0,-4);c.strokeStyle=gc;c.lineWidth=1.2;c.beginPath();c.moveTo(x0.x,x0.y);c.lineTo(x1.x,x1.y);c.stroke();",
 "med": 0.958,
 "why": "the figure tier: his own drawing's fine lines (the small gold guard of the hilt on his belt, 1.2 of his units), held to the fighters' drawing budgets (V84); under the rule since V117, when the review began to read a sprite's own scale each time it is set down (.96 for 1.14 before)"
+},
+{
+"file": "envx/env_look.js",
+"src": "c.strokeStyle=rgba(C.goldD,.9);c.lineWidth=Math.max(.4,.62*s);c.stroke(P);c.strokeStyle=rgba(C.gold,.85);c.lineWi",
+"med": 0.569,
+"why": "the Hallowell tower's gilt scaffold as a far tower wears it (hallTower, s about .9): a lattice of fine texture drawn in a loop, scaled with its distance; at the checkpoint, where the tower stands near, its bars are 1.7"
+},
+{
+"file": "envx/env_look.js",
+"src": ");c.strokeStyle=rgba(mix(C.gold,C.goldL,.6),.95);c.lineWidth=Math.max(.4,.62*s*k);c.stroke();}",
+"med": 0.545,
+"why": "the tower's two gold edges: a bright hairline doubled on the darker gold line under it (1.7 of its units), scaled with its distance"
 }
 ]

@@ -34,13 +34,10 @@ function night(c,vx1,t){const x0=q(CORNER,0,FACE).x;if(x0>vx1)return;const top=-
   {const r=rng(8807),w=vx1-x0+400;for(let i=0;i<560;i++){const y=lerp(hz-1100,hz-10,Math.pow(r(),.85)),x=x0+r()*w,L=40+r()*320,hh=2+r()*7;
       c.fillStyle=r()<.55?rgba('#8a7aa0',.03+.07*r()):rgba('#020308',.06+.12*r());c.fillRect(x,y,L,hh);}
     for(let i=0;i<160;i++){const x=x0+r()*w,y=lerp(top+200,hz-200,r());c.fillStyle=rgba('#dfe8ff',.25+.5*r());c.fillRect(x,y,1.5,1.5);}}
-  // the towers across the river, their windows
-  const r=rng(8801);for(let i=0;i<14;i++){const x=x0+20+r()*(vx1-x0+300),w=18+r()*34,h=60+r()*200,y=hz-h;c.fillStyle=mix('#0a0c16','#161826',r());c.fillRect(x,y,w,h+200);
-    for(let j=0;j<10;j++){const wx=x+3+r()*(w-6),wy=y+6+r()*(h-10);if(r()<.6){c.fillStyle=rgba(r()<.7?'#ffcf8a':'#bfe0ff',.35+.4*r());c.fillRect(wx,wy,2,2.6);}}
-    if(r()<.4){const bx=x+w/2,by=y-8,f=.6+.4*Math.sin(t*2+i);glow(c,bx,by,9,'#ff4a3a',.6*f);c.fillStyle='#ff6a5a';c.fillRect(bx-1,by-1,2,2);}}
-  // the river and the lamps along it, a long way down
-  {const ry=hz+120;c.fillStyle=lin(c,0,ry-10,0,ry+40,[[0,'#0c1220'],[1,'#060a12']]);c.fillRect(x0,ry-10,vx1-x0+400,50);
-    for(let i=0;i<40;i++){const x=x0+(i*37.3)%(vx1-x0+300),y=ry-12+(i%3)*2;c.fillStyle=rgba('#ffc070',.7);c.fillRect(x,y,1.6,1.6);c.fillStyle=rgba('#ffc070',.18);c.fillRect(x-.5,y+4,2.6,10);}}
+  // the Sprawl past the corner: the swell of pipes, the drowned plain at its foot; painted once
+  {let N=night.cv;const w=760,h=900,q=1.4;if(!N){N=night.cv=document.createElement('canvas');N.width=w*q;N.height=h*q;const g=N.getContext('2d');g.scale(q,q);const B=690;EnvLook.sprawl(g,-420,190,w,B,60,{S:4.2,hour:'night',far:.36,hazeCol:'#262a3e',footCol:'#3a2c3c',hazeH:260,hazeA:.7});
+      EnvLook.tideflat(g,0,w,B,h,{n:240,la:.45,far:'#2a2636',mid:'#10141c',near:'#06080c'});EnvLook.oldTown(g,20,230,B+34,{S:1.3,seed:3,spires:[.4]});EnvLook.oldTown(g,300,620,B+52,{S:1.7,seed:9,spires:[.55]});EnvLook.oldTown(g,-60,200,B+104,{S:2.3,seed:14,spires:[.7]});EnvLook.ferry(g,270,B+84,1.8);}
+    c.drawImage(N,x0,hz-690,w,h);}
   // the face's own corner: its edge lit by the city, the return face going away
   {const a=q(CORNER,top,FACE),b=q(CORNER,foot,FACE);c.fillStyle=lin(c,a.x,0,a.x+14,0,[[0,'#1a1e2c'],[1,'#0a0c14']]);c.fillRect(a.x,top,14,foot-top);
     line(c,[{x:a.x+.8,y:top},{x:b.x+.8,y:foot}],rgba('#9ab0d8',.35),1.5);}}
@@ -59,16 +56,10 @@ function reflPic(){if(REFL.cv)return REFL.cv;const k=.6,w=Math.round(REFL.W*k),h
   for(let i=0;i<260;i++){const y=hz-4-Math.pow(r(),1.6)*hz*.55,x=r()*w,L=30+r()*260,hh=1.5+r()*4;c.fillStyle=r()<.6?`rgba(200,160,190,${.04+.08*r()})`:`rgba(10,10,30,${.05+.1*r()})`;c.fillRect(x-L/2,y,L,hh);}
   // the city: its haze, then its lights
   {const g=c.createLinearGradient(0,hz,0,h);g.addColorStop(0,'rgba(190,140,120,.4)');g.addColorStop(.25,'rgba(90,80,110,.2)');g.addColorStop(1,'rgba(30,40,70,.12)');c.fillStyle=g;c.fillRect(0,hz,w,h-hz);}
-  // the avenues: lines of light running into the horizon toward a point far off
-  const vx=w*.58;for(let i=0;i<9;i++){const x1=(r()*1.6-.3)*w,n=90;for(let j=0;j<n;j++){const u=Math.pow(j/n,1.6),x=lerp(vx,x1,u),y=lerp(hz+1,h,u);
-      c.fillStyle=r()<.7?'rgba(255,196,120,.75)':'rgba(230,240,255,.6)';const sz=.6+u*1.6;c.fillRect(x+(r()-.5)*2,y,sz,sz*.8);}}
-  // the carpet of lights, thick toward the horizon
-  for(let i=0;i<5200;i++){const u=Math.pow(r(),2.2),y=hz+2+u*(h-hz),x=r()*w,sz=.5+u*1.8,v=r();
-    c.fillStyle=v<.55?`rgba(255,200,130,${.35+.5*r()})`:v<.85?`rgba(220,232,255,${.3+.45*r()})`:`rgba(120,230,240,${.3+.4*r()})`;c.fillRect(x,y,sz,sz*.8);}
-  // towers' tops standing up into the glow, their windows
-  for(let i=0;i<16;i++){const x=r()*w,tw=8+r()*22,th=10+r()*44,y=hz+6-th*(.3+r()*.7);c.fillStyle='rgba(18,22,40,.85)';c.fillRect(x,y,tw,hz+30-y);
-    for(let j=0;j<12;j++){if(r()<.5)continue;c.fillStyle=r()<.7?'rgba(255,205,140,.8)':'rgba(200,225,255,.7)';c.fillRect(x+2+r()*(tw-4),y+3+r()*(hz+20-y),1.2,1.4);}
-    if(r()<.4){c.fillStyle='rgba(255,80,70,.9)';c.fillRect(x+tw/2-1,y-2,2,2);}}
+  // the drowned plain in the glass: the swell and SkyTier on the horizon, the old towns' lights in islands on black water
+  {EnvLook.sprawl(c,w*.10,w*.50,w*.98,hz+2,hz-h*.36,{S:1.75,hour:'night',far:.42,hazeCol:'#2a2f48',footCol:'#7a5a6a',hazeH:90,hazeA:.55});EnvLook.tideflat(c,0,w,hz+2,h,{n:420,la:.5,far:'#2c2838',mid:'#0e1320',near:'#080b13',bars:26});
+   {c.fillStyle=lin(c,0,hz-14,0,hz+26,[[0,'rgba(150,110,140,0)'],[.4,'rgba(150,110,140,.38)'],[1,'rgba(150,110,140,0)']]);c.fillRect(0,hz-14,w,40);}
+   const q=rng(77);for(let i=0;i<13;i++){const u=.03+Math.pow(q(),1.5)*.72,S=.8+u*3.4,x=q()*w,L=(60+q()*90)*S;EnvLook.oldTown(c,x-L/2,x+L/2,hz+8+u*(h-hz),{S,seed:Math.floor(q()*999),spires:q()<.5?[.2+.6*q()]:[],col:'#0c0e16'});}}
   return REFL.cv=cv;}
 
 // ---------- the tower's face ----------

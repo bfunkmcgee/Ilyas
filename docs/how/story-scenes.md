@@ -18,7 +18,7 @@
 - The opening, `sundown` (since V58; no number, no title, so not a chapter: Begin plays it), is a ride filmed in the round since V132:
   [scene-opening.md](scene-opening.md). Under it, and seen where there is no 3D, is the painted road outside the Sprawl (arena `outskirts`,
   envx/env_outskirts.js: the sun going down behind hills on the left, `sunNow()` sinking it over the scene from `S.story.sun.t0`, the city with
-  the Hallowell tower on the right, poplars on the brow, the road along the rise bending over it on the right: `SUNDOWN.road`). It opens on the
+  the Hallowell tower (city.md) on the right, poplars on the brow, the road along the rise bending over it on the right: `SUNDOWN.road`). It opens on the
   sky under the prologue's title (`S.story.title`, drawn in drawStoryScreen with no card behind it) and tilts down (`sundownTilt` eases the
   band between `SUNDOWN.shots`); he rides through, left to right; the picture closes in on the sun while he speaks; it turns to the city and
   his tail light crosses the valley toward it (`S.story.far`, drawn by the painter's live, hidden behind the fence's posts) as the screen

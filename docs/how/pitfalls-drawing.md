@@ -95,10 +95,10 @@
   office was 63% sodium to 6% gold). The Pit has none: the landing's hay is straw (under .45 saturation in the gold hues, env_sumproof.js),
   and the yard's lamplight at night is the poor's orange, its door and window painted dark because the yard's set light (a dodge)
   lifts what is painted by its pools, and a bright orange lifted that way clips to yellow (gold in the yard at night 1.5% to .3%).
-  The roof's betrayal drains the gold: paint() keeps each gold shape as it draws it (`GILT` in env_roof.js: the crown's blades and
-  mullions, the coping, the stair head's trim, the pad's ring and H in the deck's plane, the edge's lip and the line by it), in
+  The roof's betrayal drains the gold: paint() keeps each gold shape as it draws it (`GILT` in env_roof.js: the crown's spires and
+  the lips of the stone they stand on, the back's scaffold, the coping, the stair head's trim, the pad's ring and H in the deck's plane, the edge's lip and the line by it), in
   four rings out from the crown, and live() lays a dark tarnish (multiply, #2a2e36) over each ring as hero().drain rises after the
-  round (sk_story.js: 0 to 1 over 1.6 s), the crown's cyan left on the dead blades; the crown flares cyan as the round lands, read
+  round (sk_story.js: 0 to 1 over 1.6 s), the crown's cyan left on the dead spires; the crown flares cyan as the round lands, read
   back from how far the drain has gone (nothing kept a frame), and the roof's `light(f)` turns the rim to the crown's cyan while it
   lasts. The helicopter keeps its trim (the family's). The camera eases after him as he backs to the edge (sk_story.js), so the
   gilt going dark on him is in the picture. The audit's roof has frames as the round lands (t32.9, at 32.1: the game slows there)
@@ -151,9 +151,8 @@
   - Warm by the fight: in the story's field the driver's truck (env_crops.js `TRUCK`) faces the fight from the clearing's far side,
     its headlamps' beams across the ground (two softSpills and a softCone); in the lab, the plank fence's lantern pools on the ground
     under it (env_props.js) and the wall's gate fire runs down the wet setts of the road toward us (a softSpill).
-  - The roof: the far city in the band an upright phone sees between the horizon and the parapet, each avenue a straight line of
-    lamps out to the vanishing point, closing up and dimming as it goes, cross streets crowding toward the horizon, and the city's
-    glow rising into the haze over it.
+  - The roof: the far city in the band an upright phone sees between the horizon and the parapet. (Since V136 it is the drowned plain,
+    old towns' lights in islands on black water, with SkyTier standing over it: city.md.)
   - The line (env_tunnel.js): the old station every 8400 (it was 12600; every nine seconds or so at speed); a signal halfway between
     each two lamps (`SIG`, red, one in three green, a streak at speed); two heavy cables over the spring on hooks in the rings; a
     second lantern on the far rail (`LANTERNS`) and each lantern's warm pool on the wall it passes; and the lamps' light thrown up

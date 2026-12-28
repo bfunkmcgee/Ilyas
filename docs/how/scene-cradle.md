@@ -39,8 +39,8 @@ down then climb the cable back up back into the building". What happens is as it
   with no finisher, as st.spare does in the Pit; a death with no exchange on the books, a scene's or a test's, goes through). The cradle
   is a stage of the office's chapter with no card (`gondola`, `part:'office'`): its own place (`storyArena('gondola')`,
   envx/env_gondola.js: the tower's curtain wall, a floor every `GOND.floor`, its glass giving back the city far below, `reflPic`, a
-  picture made once: the horizon at his eye, the sky dark over it, a carpet of lights under it running to it, the avenues in lines of
-  light, a few towers' tops; behind the glass a room lit here and there, its desk, lamp, chair and blind, and the bays the right rope
+  picture made once: the horizon at his eye, the sky dark over it, the swell of the city and SkyTier on it, the drowned plain's lights in islands
+  under it (since V136: city.md); behind the glass a room lit here and there, its desk, lamp, chair and blind, and the bays the right rope
   runs up past lit, `ROPE_BAY`; the work lamps' pools on the glass, `lampPools`, a picture made once with the rain running down the
   glass in it (a smooth pool read as a flat patch, and rain laid over the whole face cost a phone some 20 ms a frame); the rain going
   past; the street's light coming up the face; the night past its corner, its haze and stars; the cradle's deck, rails, stirrups,
