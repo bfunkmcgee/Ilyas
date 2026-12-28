@@ -5,7 +5,9 @@
 // engine went on at full strength after every bike had stopped, from the opening to the end of the story.) The prologue's song
 // (music/lepers_ascent.mp3, sk_storyui.js): it starts with the first scene and only there, plays on into the field, is held by the
 // sound switch and let go when the story is left; over http (a server started here, as the published page has it) it goes through
-// the audio graph at its level, and a copy handed over from another origin without leave plays on as a plain element.
+// the audio graph at its level, and a copy handed over from another origin without leave plays on as a plain element. Its two loops
+// (music/loop_*.mp3, BED, since V141): every piece is there at its length, they come up under the song's last notes and play on when it
+// is over, a piece starts where the one before it ends, the sound switch holds them, and they are let go when Act I opens.
 // The recorded sounds (sfx/, sk_sfxui.js, since V69): a page opened as a file has none and plays the synthesized ones. Over http the
 // fights' own and the stage's load beside the page; a call plays its recording, or the one it names, and is silent when it says
 // another carries it; the stage's background plays, the bike's recordings take over from the synthesized engine, the sound switch
@@ -97,12 +99,16 @@ await p.evaluate(()=>{storyQuit();step(2);});
 // without leave: it will not load for the graph, and plays on as a plain element at its level
 {const http=require('http'),fs=require('fs'),path=require('path'),root=process.cwd(),types={'.html':'text/html','.mp3':'audio/mpeg'};
   let away=false,portB=0;
-  const send=(res,f)=>fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);res.end();return;}
+  // (a part of a file when it is asked for, as the published page's host does: the song is moved near its end below)
+  const send=(res,f,q)=>fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);res.end();return;}
+    const m=/^bytes=(\d+)-(\d*)$/.exec(q&&q.headers.range||'');
+    if(m){const a=+m[1],z=m[2]?Math.min(+m[2],d.length-1):d.length-1;res.writeHead(206,{'Content-Type':types[path.extname(f)]||'application/octet-stream','Content-Range':'bytes '+a+'-'+z+'/'+d.length,
+      'Content-Length':z-a+1,'Accept-Ranges':'bytes','Cache-Control':'no-store'});res.end(d.subarray(a,z+1));return;}
     res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream','Content-Length':d.length,'Cache-Control':'no-store'});res.end(d);});
   const listen=fn=>new Promise(r=>{const s=http.createServer(fn);s.listen(0,'127.0.0.1',()=>r(s));});
   const A=await listen((q,res)=>{const u=decodeURIComponent(q.url.split('?')[0]);
     if(away&&u==='/'+'music/lepers_ascent.mp3'){res.writeHead(302,{Location:'http://127.0.0.1:'+portB+'/song.mp3','Cache-Control':'no-store'});res.end();return;}
-    const f=path.join(root,path.normalize(u));if(!f.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}send(res,f);});
+    const f=path.join(root,path.normalize(u));if(!f.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}send(res,f,q);});
   const B=await listen((q,res)=>send(res,path.join(root,'music','lepers_ascent.mp3')));portB=B.address().port;
   const h=await (await b.newContext({viewport:{width:1100,height:620}})).newPage();
   h.on('pageerror',e=>errs.push('http page: '+e.message));
@@ -218,7 +224,30 @@ await p.evaluate(()=>{storyQuit();step(2);});
   expect('the dining room: its voiced lines load with it, and Brask\'s plays as he says it',
     ['dining_1','dining_2','dining_3'].every(k=>dv0.have.includes(k))&&!dv0.bad.length&&dv1.vo==='dining_1'&&dv1.cur==='dining_1'&&dv2>HEARD,JSON.stringify({dv0,dv1,level:dv2}));
   await h.evaluate(()=>{storyQuit();step(2);});await h.waitForTimeout(1300);await h.evaluate(()=>step(2));
-  away=true;
+  // the song's two loops (since V141): their files, then the end of the song into the first, one piece into the next, held, and over
+  const m0=await h.evaluate(async()=>{const bad=[];for(const [k,len] of BED.ring){try{const r=await fetch('music/'+k+'.mp3');if(!r.ok)throw new Error(r.status);
+      const b=await AC.decodeAudioData(await r.arrayBuffer()),off=b.duration-len-2*BED.PAD;if(off<-.002||off>.08)bad.push(k+' '+b.duration.toFixed(3));}catch(e){bad.push(k+': '+e.message);}}
+    return{n:BED.ring.length,bad};});
+  expect('the loops: every piece is there, as long as the ring says with its margins',m0.n===7&&!m0.bad.length,JSON.stringify(m0));
+  const bedAt=()=>h.evaluate(()=>{step(1);const n=AC.currentTime,V=BED.v.find(v=>v.end>n);return{on:MUSIC.on,el:!!MUSIC.el,bed:BED.on,i:V?V.i:-1,at:V?+(n-V.t0).toFixed(2):-1,n:BED.v.length,held:Object.keys(BED.bufs).length};});
+  const bedUntil=async(pred,ms)=>{let r;for(let t=0;t<ms;t+=100){r=await bedAt();if(pred(r))break;await h.waitForTimeout(100);}return r;};
+  const bedLevel=async()=>{await h.evaluate(()=>{if(!window.__ban){window.__ban=AC.createAnalyser();window.__ban.fftSize=4096;}MUSIC.g.connect(window.__ban);});await h.waitForTimeout(250);
+    return h.evaluate(()=>{const an=window.__ban,d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);let s=0;for(const v of d)s+=v*v;return+Math.sqrt(s/d.length).toFixed(5);});};
+  await h.evaluate(()=>{storyGo(null);S.storyAuto=true;S.auto=true;step(2);});await bedUntil(r=>r.el,2000);
+  await h.evaluate(async()=>{const e=MUSIC.el;for(let k=0;k<60&&!(e.duration>0);k++)await new Promise(r=>setTimeout(r,50));e.currentTime=e.duration-5;});
+  const m1=await bedUntil(r=>r.i===0,9000),m2=await bedUntil(r=>!r.el,6000),m3=await bedLevel();
+  expect('the loops: the first comes up under the song\'s last notes, and plays on when the song is over',m1.el&&m1.bed&&m1.i===0&&!m2.el&&m2.on&&m2.i===0&&m3>HEARD,JSON.stringify({m1,m2,level:m3}));
+  await h.evaluate(()=>{bedHold();BED.at=BED.ring[0][1]-6;BED.i=0;});
+  const m4=await bedUntil(r=>r.n===2,5000),m5=await h.evaluate(()=>{const[a,b]=BED.v;return a&&b?{i:[a.i,b.i],gap:Math.abs(b.t0-a.end)}:null;}),m6=await bedUntil(r=>r.i===1,8000);
+  expect('the loops: the next piece is set going where the one before it ends, no more than three held decoded',!!m5&&m5.i.join()==='0,1'&&m5.gap<1e-6&&m6.i===1&&m4.held<=3&&m6.held<=3,JSON.stringify({m4,m5,m6}));
+  await h.evaluate(()=>{S.soundOn=false;step(2);});await bedUntil(r=>r.n===0,3000);
+  const m7=await h.evaluate(()=>({i:BED.i,at:+BED.at.toFixed(2),n:BED.v.length,on:BED.on})),m8=await bedLevel();await h.evaluate(()=>{S.soundOn=true;step(2);});const m9=await bedUntil(r=>r.i>=0,3000);
+  expect('the loops: sound off holds them where they are, and sound on carries them on from there',m7.on&&!m7.n&&m8<QUIET&&m9.i===m7.i&&m9.at>m7.at-.05&&m9.at<m7.at+1,JSON.stringify({m7,level:m8,m9}));
+  await h.evaluate(()=>{storyStage('fall');step(2);});const m10=await bedAt();await h.evaluate(()=>{storyStage('roof1');step(2);});const m11=await bedUntil(r=>!r.bed,5000);
+  expect('the loops: they play on into the fall, and are let go when Act I opens',m10.on&&m10.i>=0&&!m11.on&&!m11.bed&&!m11.n,JSON.stringify({m10,m11}));
+  await h.evaluate(()=>{storyQuit();step(2);});await h.waitForTimeout(1300);await h.evaluate(()=>step(2));
+  // (asked for by another address: Chromium keeps a song it could take in parts, and would play that one without asking again)
+  away=true;await h.evaluate(()=>{MUSIC.src+='?away';});
   await h.evaluate(()=>{storyGo(null);S.storyAuto=true;S.auto=true;step(2);});await h.waitForTimeout(1500);
   const f2=await h.evaluate(()=>{step(2);const M=MUSIC,e=M.el;return{plain:M.plain,node:!!M.node,playing:!!e&&!e.paused,t:e?+e.currentTime.toFixed(2):-1,vol:e?+e.volume.toFixed(2):-1};});
   expect('the song over http, handed over from another origin without leave: a plain element plays it on, at its level',f2.plain&&!f2.node&&f2.playing&&f2.vol===.5,

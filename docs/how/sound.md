@@ -17,6 +17,20 @@
   graph would hear zeros). Sound off or the page hidden holds it; the 'quit' hook fades it out and drops it; a play() the browser
   refuses (no press yet) tries again at the next click, key or touch. The page loads it beside itself by a relative path: the
   published page needs the file published with it (see "Publishing"), and uiwork/qa_*.html have none (it simply does not play).
+- The song's two loops (since V141, `BED` in sk_storyui.js): when the song is over, two instrumentals of it play one after the other
+  and round again to the end of the fall (3:19 a round), and fade as Act I opens. They follow the song only, so a chapter from the menu
+  and Continue have none. Embers (music/loop_a1 to a4.mp3, 44 bars, the quiet one) and Steel (loop_b1 to b3.mp3, 36 bars, the driving one)
+  are Suno covers of the song made through the author's connector (clips 1d40ab4b-8be8-4991-815a-174e382bd340 and
+  221014b6-5400-4896-90fd-041e63c4e131), in its key (D minor) and near its 96 beats a minute. They are cut from his WAVs at Suno's own bar
+  lines (audio-analysis; the files' beats sit on them within a millisecond), 20.350 to 130.456 s and 31.348 to 120.379 s, each from the
+  start of a phrase to the end of one: a cut on a bar line in the middle of a phrase measured as a much rougher join. Embers is brought to
+  -19.5 LUFS and Steel to -19 (the song is -16.7), and the two are laid end to end as one ring, each coming in over 25 ms before its bar line while
+  the other dies away over .35 s past it, and cut into seven pieces of 11 or 12 bars, each file with .1 s of the ring more on either side
+  (`BED.PAD`; MP3, 160 kbit/s). In pieces because the whole ring decoded is over 70 MB, too much for a phone; at most three are held.
+  `bedPlayOn`, each frame, sets the next piece going on the audio clock before the one playing ends, .012 s of the same music
+  overlapping, so the join is exact whatever the frame rate. They go out through `MUSIC.g`: a line said, the sound switch, a hidden page
+  and quitting do to them what they do to the song. A page opened as a file has none, and a piece that will not load is asked for three
+  times, then the music ends there. New loops: change `ring` to the files and their lengths without the margins.
 - The recorded sounds (since V69): sk_sfxui.js plays the prologue's sounds from recordings, "The Long Night Sound List" (153 sounds)
   made in code by tools/sfx. One file a sound in sfx/ (its takes one after another, or a loop with a margin each side), and
   `SFX_MAN` says where each take sits (`{t:[[offset, length, LUFS], ...]}`) or a loop's window (`{l:[start, end]}`). Over http(s)
