@@ -62,15 +62,17 @@ const css=document.createElement('style');css.textContent=`
 document.head.appendChild(css);
 const live=()=>DU.live(),human=()=>{const g=S.game,K=hero();return!!g&&g.phase==='input'&&g.active===0&&!isAI(0)&&!S.opening&&!!K&&!K.dead;};
 const plain=K=>!!K&&!K.downed&&!K.clinch&&K.weaponKey==='elven';
-const pct=x=>Math.round(x*100)+'%';
+const pct=x=>Math.round(x*20)*5+'%';   // (to the nearest five: the dice are twenty-sided, and no finer than that)
 const chip=(f,t)=>'<s class="du-chip" style="--c:'+f.color+';text-decoration:none">'+(t||f.name[0])+'</s>';
 // who acts before he does again: a chip a man, and again for a man who acts twice
 const next=L=>L.length?L.slice(0,4).map(f=>chip(f)).join(''):'again';
 // what a blow does, in as few words as there are
-function what(o,D,k){const d=Math.round(o.dmg);if(o.kill)return'<q>Kills him</q>';
-  const w=k==='overhead'&&D._duW?'stops him':o.brk?'breaks guard':o.down?'drops him':k==='sweep'&&o.s==='guard'?'opens guard':o.may?'may kill':'';return'<s class="n">'+d+' </s>'+(w?'<q>'+w+'</q>':'damage');}
+// (Iyla is a woman, names.md; the others in this room are men)
+const him=D=>D.name==='Iyla'?'her':'him';
+function what(o,D,k){const d=Math.round(o.dmg);if(o.kill)return'<q>Kills '+him(D)+'</q>';
+  const w=D._duW&&(k==='overhead'||o.down)?'stops '+him(D):o.brk?'breaks guard':o.down?'drops '+him(D):k==='sweep'&&o.s==='guard'?'opens guard':o.may?'may kill':'';return'<s class="n">'+d+' </s>'+(w?'<q>'+w+'</q>':'damage');}
 // what the room offers: in full when there is one thing, short when there are two side by side
-const room=(m,two)=>m.cmd==='hurl'?(two?m.D.name+' into '+m.E.name:'Hurl '+m.D.name+' into '+m.E.name):m.cmd==='pane'?(two?m.D.name+' through it':'Put '+m.D.name+' through '+divThe(m.w)):m.cmd==='flip'?(two?'Flip the table':m.on?'Flip '+m.D.name+' off the table':'Flip the table on '+m.D.name):(two?'Lamp on '+m.D.name:'Drop the lamp on '+m.D.name);
+const room=(m,two)=>m.cmd==='hurl'?(two?m.D.name+' into '+m.E.name:'Hurl '+m.D.name+' into '+m.E.name):m.cmd==='pane'?(two?m.D.name+' through '+divThe(m.w).replace(/^the /,''):'Put '+m.D.name+' through '+divThe(m.w)):m.cmd==='flip'?(two?'Flip the table':m.on?'Flip '+m.D.name+' off the table':'Flip the table on '+m.D.name):(two?'Lamp on '+m.D.name:'Drop the lamp on '+m.D.name);
 let dock=null,spells=false,memo='';
 function build(){if(dock)return dock;const c=$('commands');if(!c)return null;dock=document.createElement('div');dock.id='duDock';c.appendChild(dock);
   dock.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!human())return;const k=b.dataset.k,x=b.dataset.x;
@@ -91,8 +93,8 @@ function draw(){const K=hero();if(!live()||!K||!build())return;const ok=human(),
   h+='<div class="du-grid'+(oth?' du-few':'')+'" style="--n:'+(oth?Math.min(6,Math.max(2,oth.length)):spells?3:4)+'">';
   if(oth)h+=oth.map(([k,a,b,t])=>'<button type="button" class="du-c" data-k="'+k+'"><b>'+a+'</b><em>'+b+'</em><span>'+t+'</span></button>').join('')||'<button type="button" class="du-c du-full" data-k="wait"><b>Wait</b></button>';
   else if(spells)for(const k in SPELLS){const q=$('mg-'+k);if(!q||q.hidden)continue;const inf=spellInfo(K,D,k),m=/\d+%/.exec(inf.h||'');h+='<button type="button" class="du-c" data-s="'+k+'"'+(q.disabled?' disabled':'')+'><b>'+SPELLS[k].name+'</b><em>'+(m?m[0]:'')+'</em><span>'+(ae<SPELLS[k].cost?'Needs '+SPELLS[k].cost+' Aether':SPELLS[k].cost+' Aether')+'</span></button>';}
-  else for(const k of ATTACKS){if(!cmdValid(K,D,k)){h+='<button type="button" class="du-c" disabled><b>'+ACTIONS[k].name+'</b><em></em><span>Cannot reach him</span></button>';continue;}
-    const o=DU.odds(K,D,k,n),L=DU.before(K,o.cost,D,DU.delayOf(k,o,D),o.kill?D:null),w=what(o,D,k);
+  else for(const k of ATTACKS){if(!cmdValid(K,D,k)){h+='<button type="button" class="du-c" disabled><b>'+ACTIONS[k].name+'</b><em></em><span>Out of reach</span></button>';continue;}
+    const o=DU.odds(K,D,k,n),L=DU.after(K,k,D,o),w=what(o,D,k);
     h+='<button type="button" class="du-c" data-k="'+k+'"><b>'+ACTIONS[k].name+(K.foot-o.foot<2?'<i>◆</i>':'')+'</b><em>'+pct(o.h)+'</em><span>'+w+'</span><u>'+next(L)+'</u></button>';}
   h+='</div>';
   if(p){const st=DU.steps(K),short=footMaxOf(K)-K.foot,mage=$('magic')&&!$('magic').hidden,mx=DU.N.flow.max;
@@ -117,12 +119,13 @@ function draw(){const K=hero();if(!live()||!K||!build())return;const ok=human(),
 {const i=V11UI.world.indexOf(drawRoomGuides),g=drawRoomGuides;if(i>=0)V11UI.world[i]=()=>{if(!live())g();};}
 
 // ---------- the answers to a blow ----------
-// what each one is for, beside how often the blow still lands
+// what each one is for, beside how often it works. (The game's own window says how often the blow still lands; here every number on every
+// button is the chance that he does what it says, so more is always better)
 {const oh=openingHint;openingHint=function(o,k){if(!live()||!o||o.f!==hero())return oh.apply(this,arguments);
-  if(o.source!=='react'){if(k==='hold')return'';if(!ATTACKS.includes(k)||o.f.clinch)return oh.apply(this,arguments);const q=DU.odds(o.f,o.opp,k,0);return pct(q.h)+(q.kill?', kills':q.down?', drops him':'');}
-  const p=reactPct(o,k)+'%';const P=k==='turn'?turnPartner(o.f,o.opp):null;
+  if(o.source!=='react'){if(k==='hold')return'';if(!ATTACKS.includes(k)||o.f.clinch)return oh.apply(this,arguments);const q=DU.odds(o.f,o.opp,k,0);return pct(q.h)+(q.kill?', kills':q.down?', drops '+him(o.opp):'');}
+  const p=100-reactPct(o,k)+'%';const P=k==='turn'?turnPartner(o.f,o.opp):null;
   return k==='counter'?p+', cuts back':k==='ward'?p+', 1 Aether':P?p+', into '+P.name:p;};}
-{const h=S.hooks.opening;S.hooks.opening=function(o){const r=h.apply(this,arguments);if(live()&&o&&o.source==='react'){const n=openingChoices(o).length,e=$('opBtns');if(e)e.style.setProperty('--du-n',n);$('opSub').textContent='the chance it hits, by how he meets it';}return r;};}
+{const h=S.hooks.opening;S.hooks.opening=function(o){const r=h.apply(this,arguments);if(live()&&o&&o.source==='react'){const n=openingChoices(o).length,e=$('opBtns');if(e)e.style.setProperty('--du-n',n);$('opSub').textContent='the chance that each works';}return r;};}
 // ---------- the way in, and the rank to look at ----------
 const RANKS=['His own','Novice','Trained','Veteran','Expert','Master'];
 try{const r=+localStorage.getItem('sk_duel_rank');if(r>0&&r<6)DU.rank=r;}catch(e){/* nothing kept */}
