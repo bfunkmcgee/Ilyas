@@ -8,4 +8,5 @@ It needs `pip install bpy OpenEXR opencv-python-headless pillow numpy torch==2.7
 `/home/claude/art` with his pictures as `p1.jpg` to `p4.jpg` and `exr.py` from `spike/avenue/render`; the paths are to be made their own if this is finished.
 
 Order: `clean4.py`, `clean_rest.py`, `fixdoor.py` (his pictures cleared); `node words.js` (the signs' letters, from EnvSigns; the page built with `--qa`);
-`city.py`, `plate.py` (the wall); `tex.py`, `all.sh` (the ground, 9 minutes on two cores); `props.py 4 96`; `blown_front.py` (after the grenade); `pack.py`.
+`city.py`, `plate.py` (the wall); `tex.py`, `all.sh` (the ground, 9 minutes on two cores); `props.py 4 96`; `grenade_front.py` (after the grenade: the doors in, the glass broken, no blaze) and
+`blown_front.py` (the house on fire); `pack.py`.

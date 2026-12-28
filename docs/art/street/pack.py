@@ -14,9 +14,10 @@ def grade(a,g=.90,gain=1.10,sat=1.12):
     L=a.max(2,keepdims=True);a=a*np.clip((np.maximum(L,1e-4)**g*gain)/np.maximum(L,1e-4),1,1.9);l=a@np.array([.11,.59,.3],np.float32);return np.clip(l[...,None]+(a-l[...,None])*sat,0,1)
 def cut(C,x0,x1,y0,y1,k=K):
     a=C[int(round((y0-Y0)*P)):int(round((y1-Y0)*P)),int(round((x0-X0)*P)):int(round((x1-X0)*P))];return cv2.resize(a,(int(round((x1-x0)*k)),int(round((y1-y0)*k))),interpolation=cv2.INTER_AREA)
-C=np.load('plate.npy');B=np.load('plate_blown.npy');W_=grade(cut(C,X0,X1,-90,BASE));sh=W_-cv2.GaussianBlur(W_,(0,0),1.1);W_=np.clip(W_+sh*.35,0,1)
+C=np.load('plate.npy');B=np.load('plate_grenade.npy');BU=np.load('plate_blown.npy');W_=grade(cut(C,X0,X1,-90,BASE));sh=W_-cv2.GaussianBlur(W_,(0,0),1.1);W_=np.clip(W_+sh*.35,0,1)
 out['wall']=u(webp(W_,82));out['hi']=u(webp(grade(cut(C,X0,X1,Y0,-88)),80))
-BX=(60,500,-32,BASE);b=grade(cut(B,*BX));b=np.clip(b+(b-cv2.GaussianBlur(b,(0,0),1.1))*.3,0,1);out['blown']=u(webp(b,80))
+BX=(60,500,40,BASE);b=grade(cut(B,*BX));b=np.clip(b+(b-cv2.GaussianBlur(b,(0,0),1.1))*.3,0,1);out['blown']=u(webp(b,82))
+BB=(60,500,40,BASE);b=grade(cut(BU,*BB));b=np.clip(b+(b-cv2.GaussianBlur(b,(0,0),1.1))*.3,0,1);out['burnt']=u(webp(b,78))
 Z=np.load('blown_front.npz');FB=(112,443,104,BASE);fa=cut(Z['a'],*FB);fc=grade(cut(Z['c'],*FB));out['bfront']=u(webp(np.dstack([fc,fa]),84,True))
 # ---- the ground: his lamps come down the wet road in streaks: the bright of it drawn out toward us
 GN=read('g_base_n.exr')[...,:3];h=int(round(354*K));GN=cv2.resize(GN,(3072,h),interpolation=cv2.INTER_CUBIC)[...,::-1];GN=np.clip(GN,0,None)
@@ -63,7 +64,7 @@ for _ in range(4):
     wt=cv2.blur(kn.astype(np.float32),(3,3));sm=cv2.blur(c*kn[...,None],(3,3));f=(~kn)&(wt>0);c[f]=(sm/np.maximum(wt,1e-3)[...,None])[f];kn|=f
 AT[...,:3]=c;out['sheet']=u(webp(AT,90,True))
 at={n:[*pos[n],*[round(v,3) for v in meta[n]]] for n in pos}
-box=dict(wall=[X0,-90,1280,BASE+90],hi=[X0,Y0,1280,242],blown=[BX[0],BX[2],BX[1]-BX[0],BX[3]-BX[2]],ground=[X0,286,1280,354],far=[X0,636,1280,244],bfront=[FB[0],FB[2],FB[1]-FB[0],FB[3]-FB[2]],bars=[WB[0],WB[2],WB[1]-WB[0],WB[3]-WB[2]],lamp=[170,286,340,474])
+box=dict(wall=[X0,-90,1280,BASE+90],hi=[X0,Y0,1280,242],blown=[BX[0],BX[2],BX[1]-BX[0],BX[3]-BX[2]],ground=[X0,286,1280,354],far=[X0,636,1280,244],burnt=[BB[0],BB[2],BB[1]-BB[0],BB[3]-BB[2]],bfront=[FB[0],FB[2],FB[1]-FB[0],FB[3]-FB[2]],bars=[WB[0],WB[2],WB[1]-WB[0],WB[3]-WB[2]],lamp=[170,286,340,474])
 js='''// ===== ART STREET =====
 // Lamplight Street as pictures (a sketch, 28 December 2026: "recreate the outside of the Bistro with higher quality"). Made by scripts, not by hand: the bistro is his
 // fourth picture of its outside, its slates and the apothecary his second's, the club his first's, the long shop his third's; the city, the wet street, the lamps

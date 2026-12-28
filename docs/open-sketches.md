@@ -8,7 +8,7 @@ One line each: the date, the branch, what it is, what is still open.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
 - 11 Nov, `claude/fine-figures`: the finer figures (hands, boots, faces, plaited braids). Open: his verdict.
-- 28 Dec, `claude/bistro-street`: Lamplight Street made of pictures, from his four of the bistro's outside (`docs/art/street`, `envx/art_street.js`; the painter stays as the fallback). Private test page: https://claude.ai/artifact/29LSwL2quSUUwKjeA5Cbjw. He said it looks great (28 Dec) and asked for the fire in the windows to move: it does now (`liveFire`, `liveFireUp`, `roofFire`), after the grenade and as the house goes up. Open: his word to finish; the debris on the flags is still the painted one; whether pictures load as files beside the page (this is the third place, 1.2 MB); no phone timed, no suites run.
+- 28 Dec, `claude/bistro-street`: Lamplight Street made of pictures, from his four of the bistro's outside (`docs/art/street`, `envx/art_street.js`; the painter stays as the fallback). Private test page: https://claude.ai/artifact/29LSwL2quSUUwKjeA5Cbjw. He said it looks great (28 Dec) and asked for the fire in the windows to move: it does now (`liveFire`, `liveFireUp`, `roofFire`), and by his word only as the house goes up: the grenade just blows the doors in (glass broken, a few small flames). Open: his word to finish; the debris on the flags is still the painted one; whether pictures load as files beside the page (this is the third place, 1.2 MB); no phone timed, no suites run.
 
 ## Faults seen, not started
 
