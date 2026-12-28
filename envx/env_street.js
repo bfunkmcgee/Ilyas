@@ -3,7 +3,7 @@
 // among them under its lanterns; elven gas lamps along the far kerb; wet flagstones, granite kerbs and a road of granite setts
 // with tram rails; beyond the roofs the city and the Hallowell tower with its ring of cyan light. Brick, stucco, dressed stone,
 // mahogany, canvas and paving come from EnvTex, made once pixel by pixel and laid on as patterns.
-(()=>{const E=EnvLook,{C,pp,poly,line,rect,lin,rad,rgba,mix,glow,beam,softSpill,haze,vine,scroll,gilt,windowPane,wetStreak,stars,moon,cloudBank,skyline,hallTower,rng,lerp,clamp,TAU}=E;
+(()=>{const E=EnvLook,{C,pp,poly,line,rect,lin,rad,rgba,mix,glow,beam,softSpill,haze,vine,scroll,windowPane,wetStreak,stars,moon,cloudBank,skyline,hallTower,rng,lerp,clamp,TAU}=E;
 const TX=()=>EnvTex;
 const DF=212,KB=22,LAMPD=200,LAMPX=[60,290,520,750,980];
 const g0=()=>GB-KB,fy=d=>g0()-d*PSY,fx=(x,d)=>x+d*PSX;
@@ -59,7 +59,8 @@ function fascia(c,x,y,w,h,o){c.fillStyle=lin(c,0,y,0,y+h,[[0,'#121118'],[.4,'#07
   c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.globalCompositeOperation='lighter';c.fillStyle=rgba('#ffe8d0',.045);
   for(let sx=x+w*.18;sx<x+w+h;sx+=Math.max(24,w*.33)){c.beginPath();c.moveTo(sx,y);c.lineTo(sx+h*.35,y);c.lineTo(sx-h*.25,y+h);c.lineTo(sx-h*.6,y+h);c.closePath();c.fill();}c.restore();
   c.strokeStyle=rgba(C.gold,.7);c.lineWidth=.63;c.strokeRect(x+1.3,y+1.3,w-2.6,h-2.6);c.fillStyle=rgba(C.gold,.85);c.fillRect(x,y+h-.8,w,.8);c.fillRect(x,y,w,.6);
-  if(o.name)gilt(c,o.name,x+w/2,y+h*.74,o.size||8.5,{style:o.style||'700',track:o.track||1.2,glow:o.glowName});}
+  if(o.name==='LANTERN BISTRO')EnvSigns.leaf(c,o.name,x+w/2,y+h*.5+7,14,{hand:'lamp',shade:'#8a1f1c',space:.2,glow:o.glowName*.55,seed:6});
+  else if(o.name)EnvSigns.shop(c,o.name,x,y,w,h,{k:.6});}
 // glass seen from the street at night: a long sheen sliding across it, its top in the shade of the fascia
 function glassSheen(c,x,y,w,h,a,noShade){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.globalCompositeOperation='lighter';c.fillStyle=rgba('#fff0e0',a||.05);
   for(let sx=x+w*.12;sx<x+w+h;sx+=Math.max(30,w*.42)){c.beginPath();c.moveTo(sx,y);c.lineTo(sx+4,y);c.lineTo(sx+4-h*.45,y+h);c.lineTo(sx-h*.45,y+h);c.closePath();c.fill();}
@@ -74,12 +75,6 @@ function shopDoor(c,o,dx,dy,dw,base,lit){const h=base-dy,th=Math.min(15,h*.17);t
   c.fillStyle=lin(c,0,base-5,0,base-1.6,[[0,C.goldL],[1,C.goldD]]);c.fillRect(dx+1.2,base-5,dw-2.4,3.2);
   c.fillStyle=C.goldL;c.beginPath();c.arc(dx+dw-3.4,ly+gh+2.8,.95,0,TAU);c.fill();c.fillStyle=rgba(C.goldD,.9);c.fillRect(dx+dw-4.2,ly+gh+4.4,1.6,2.4);
   stone(c,dx-2,base-1.2,dw+4,2.4,{lit:.38});}
-// letters on an arc, the way gold leaf is laid on a shop window
-function arcText(c,text,cx,cy,R,size,o){o=o||{};c.save();c.font=(o.style||'700')+' '+size+'px "Alegreya SC", Georgia, serif';c.textBaseline='alphabetic';
-  const tr=o.track||0,ch=[...text],ws=ch.map(s=>c.measureText(s).width),tot=ws.reduce((a,b)=>a+b,0)+tr*(ch.length-1);let a=-tot/2/R;
-  for(let i=0;i<ch.length;i++){const m=a+ws[i]/2/R;c.save();c.translate(cx+Math.sin(m)*R,cy+R-Math.cos(m)*R);c.rotate(m);
-    c.fillStyle='rgba(0,0,0,.55)';c.fillText(ch[i],-ws[i]/2+size*.05,size*.07);c.fillStyle=lin(c,0,-size*.8,0,0,[[0,C.goldL],[.5,C.gold],[1,C.goldD]]);c.fillText(ch[i],-ws[i]/2,0);c.restore();a+=(ws[i]+tr)/R;}
-  c.restore();}
 // ---------- the houses ----------
 // a facade across the street: x0..x1 on screen at the facade line, top on screen; floors of windows; a shopfront on the ground.
 // facade() lays it out on screen and draws its body in the houses' scale (facadeBody, in that frame's numbers), then the lamps' light on
@@ -412,7 +407,7 @@ function bistroArch(c,o,x0,y0,x1,y1,seed,words,k){k=k||1;const w=x1-x0,h=y1-y0,a
   c.save();clip();c.clip();
   cafeCurtain(c,x0,x1,rod,y1,k);
   c.fillStyle=lin(c,0,y1-h*.3,0,y1,[[0,rgba('#d8d0c8',0)],[1,rgba('#d8d0c8',.09)]]);c.fillRect(x0,y1-h*.3,w,h*.3);
-  if(words)words.forEach((wd,i)=>{if(wd)arcText(c,wd,lerp(x0,cx,.5)+i*ar,yc+8.5*k,90*k,3.9*k,{track:.4*k});});
+  if(words)words.forEach((wd,i)=>{if(wd)EnvSigns.leaf(c,wd,lerp(x0,cx,.5)+i*ar,yc+9*k,3.5*k,{hand:'lamp',arc:60*k,space:.1,shade:'#3a0c0c'});});
   c.restore();
   // the sash: mahogany bars, the sunburst in the fanlight, a bar at the rod and one low down
   c.strokeStyle='#120604';c.lineWidth=2.4*k;clip();c.stroke();
@@ -448,7 +443,7 @@ function bistroDoor(c,o,x0,y0,x1,base,k){k=k||1;const w=x1-x0,ar=w/2,yc=y0+ar,cx
   // where the leaves meet, a bead down the join; the transom rail; the monogram in gold leaf across the glass
   c.fillStyle=rgba('#000000',.55);c.fillRect(cx-.5*k,yc+k,k,base-yc-k);c.fillStyle=rgba(C.rim,.22);c.fillRect(cx+.5*k,yc+k,.4*k,base-yc-k);
   timber(c,o,x0,yc-k,w,2.6*k);c.fillStyle=rgba(C.rim,.3);c.fillRect(x0,yc-k,w,.5*k);
-  gilt(c,'L·B',cx,yc+2.5*k+(base-yc)*.17,6.5*k,{style:'700'});
+  EnvSigns.leaf(c,'L',cx-4.6*k,yc+2.5*k+(base-yc)*.17,5*k,{hand:'lamp',shade:'#3a0c0c'});EnvSigns.leaf(c,'B',cx+5*k,yc+2.5*k+(base-yc)*.17,5*k,{hand:'lamp',shade:'#3a0c0c'});
   archFrame(c,o,cx,yc,ar,base,7,k);
   SPILL.push({x0,x1,a:.6});}
 // a brass lantern hung on a scrolled iron bracket from the face of a pier (k: its size, about the lantern)
@@ -497,7 +492,7 @@ function bistroFront(c){const g=BG,o=BISTRO,k=g.k,{x0,x1,P,gTop,fh,W1,DR,W2,st,y
     c.fillStyle=rgba('#3a2208',.85);for(let i=0;i<6;i++)c.fillRect(px+1.4,py+3+i*3.3,(pw-5.2)*(i%3===2?.6:1),.7);c.strokeStyle=rgba('#3a2208',.9);c.lineWidth=.8;c.strokeRect(px+.6,py+.6,pw-3.6,ph-1.2);
     for(const [sx,sy] of [[px+1,py+1],[px+pw-3.4,py+1],[px+1,py+ph-1],[px+pw-3.4,py+ph-1]]){c.fillStyle='#3a2208';c.beginPath();c.arc(sx,sy,.45,0,TAU);c.fill();}}
   {const [a,b]=g.piers[2],cxp=(a+b)/2,py=g.lanY+30;c.fillStyle='#07060a';c.beginPath();c.ellipse(cxp,py,4.6,6,0,0,TAU);c.fill();c.strokeStyle=C.gold;c.lineWidth=1.01;c.stroke();
-    gilt(c,'17',cxp,py+2.4,6.4,{style:'700'});}}
+    EnvSigns.leaf(c,'17',cxp,py+2.6,5.2,{hand:'lamp',shade:false,x:.8});}}
 // the two granite steps up to the door, out on the flags (in the ground's plane), worn hollow in the middle and wet; blackened and
 // cracked after the blast
 function bistroSteps(c){const g=BG,bl=blown();
@@ -769,7 +764,7 @@ function chalkMenu(c,x,d){const q=pp(x,g0(),d),bw=10,bh=13,tx=q.x-bw/2,ty=q.y-bh
   c.fillStyle=patAt(c,TX().wood(17,256,128,BISTRO.wood),tx,ty,.25,90);c.beginPath();c.moveTo(tx+.8,ty);c.lineTo(tx+bw-.8,ty);c.lineTo(tx+bw,q.y);c.lineTo(tx+bw-1.4,q.y);c.lineTo(tx+bw-1.7,ty+bh);c.lineTo(tx+1.7,ty+bh);c.lineTo(tx+1.4,q.y);c.lineTo(tx,q.y);c.closePath();c.fill();
   c.fillStyle=rgba('#000000',.3);c.fill();c.fillStyle=rgba(C.rim,.32);c.fillRect(tx+.8,ty,bw-1.6,.5);
   c.fillStyle=lin(c,0,ty,0,ty+bh,[[0,'#1a1c20'],[1,'#101216']]);c.fillRect(tx+1.5,ty+1.4,bw-3,bh-2.8);
-  c.save();c.font='italic 700 2.7px "Alegreya SC", Georgia, serif';c.textAlign='center';c.fillStyle=rgba('#ece6da',.82);c.fillText('ce soir',q.x,ty+4.2);c.restore();
+  EnvSigns.paint(c,'tonight',q.x,ty+4.6,3,'#ece6da',{run:1,taper:1,a:.75});
   const r=rng(5);c.strokeStyle=rgba('#ece6da',.5);c.lineWidth=.54;for(let k=0;k<4;k++){const ly=ty+5.8+k*1.8,l=4+r()*2.4;c.beginPath();c.moveTo(q.x-l/2,ly);for(let s=0;s<=l;s+=.6)c.lineTo(q.x-l/2+s,ly+(r()-.5)*.35);c.stroke();}
   c.fillStyle=rgba('#e8c060',.7);c.beginPath();c.arc(q.x,ty+bh-2.2,.6,0,TAU);c.fill();}
 // a coal-hole cover set into the flags, and a drain grate in the gutter: iron, wet, catching the light

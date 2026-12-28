@@ -6,7 +6,7 @@
 | `npm install` | once, in a new clone: three.js and esbuild (the build), ESLint (the static check) and Playwright (the page suites). The suites use this machine's Chromium at /opt/pw-browsers/chromium where it is, else `SK_CHROMIUM`, else Playwright's own (`npx playwright install chromium`) | 30 s |
 | `python3 build.py` | builds the page and everything the checks load | 1 s |
 | `python3 build.py --qa` | the same into uiwork/qa_*.html, for screenshots while checks run on test_page.html | 1 s |
-| `python3 check.py` | build, then the static check: ESLint over the assembled script, the two dice rules (no Math.random in a UI file, none in a game file), CSS braces. Messages name the source file and line | 6 s |
+| `python3 check.py` | build, then the static check: ESLint over the assembled script, the two dice rules (no Math.random in a UI file, none in a game file), no sign of the prologue set in a typeface (signs.md), CSS braces. Messages name the source file and line | 6 s |
 | `python3 test.py` | quick tier: the static check and the fifteen game-logic suites (the dice with them since V122, the feel of a fight since V124) | 2.5 min |
 | `python3 test.py affected` | the static check, then the suites that cover what changed since the last full pass (game rules: everything; drawing or page: the page suites it touches) | varies |
 | `python3 test.py github` | (since Nov 8) pushes the working tree, as it is, as a candidate to the branch try/candidate (nothing is committed here: a commit of its own, HEAD and the index untouched); GitHub's checks run every suite but the timing checks on it (below). `--wait` waits for that run and takes its passes. Push before every publish | seconds (12 to 18 min there) |

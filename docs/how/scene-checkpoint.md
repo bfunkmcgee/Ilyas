@@ -23,7 +23,7 @@ Without WebGL, with the classic look or with the 3D figures off the painted ones
   the tail, 0, to the nose, 300; y up from the road; `crP`, `crBody`, `crGlass`, `crDoors` in env_roadblock.js): a full-size sedan
   on its tyres in their wells (black steel wheels, chrome caps, a contact shadow under each), the carrier's black-navy lacquer with a
   hard horizon at the crease (the street mirrored darker below it), the tripod's flood bright along its top toward the nose and the
-  sodium lamp warm on the roof, white doors with POLICE across them at 12 units, Hallowell's gold H on the rear quarter and a gold
+  sodium lamp warm on the roof, white doors with CONSTABULARY across them in cut letters (signs.md), Hallowell's gold H on the rear quarter and a gold
   line along the crease, shut lines, handles, the mirror and a pillar spotlight, dark glass with the cabin in it (headrests, the
   cage, the wheel, a terminal's screen), a push bar, two antennas, beads of rain along the top, runs down the doors, spray behind the
   wheels, and its lamps in the wet road. live() flashes the lightbar lamp by lamp (each side twice in its half turn) with its colour

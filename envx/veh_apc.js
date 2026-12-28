@@ -2,7 +2,7 @@
 // The city police tactical unit's armoured carrier, which Hallowell owns, in the Noir Gilt look: a six-wheeled steel box in black-navy
 // paint, a sloped glacis and a short armoured hood, a ram on the nose, vision blocks along the sides, a side door with its step, a spare
 // wheel on the back. On the roof: the gunner's ring with its hatch lid standing open, a heavy machine gun on a pintle behind a gun
-// shield, a lightbar (amber and cold blue), a spotlight and two whip aerials. CITY POLICE and TACTICAL UNIT stencilled on its flank
+// shield, a lightbar (amber and cold blue), a spotlight and two whip aerials. CONSTABULARY and TOWER DISTRICT stencilled on its flank
 // beside a gold badge. A.wreck takes it to a burnt-out wreck: soot and heat-blued steel, the armour torn open and glowing inside, the
 // door gone, the tyres burnt to the rims, the gun bent on its broken mount; A.burn sets flames licking out of every tear.
 // It is drawn in its own frame, x forward along A.fa and y up from the ground, set into the floor at (A.x, A.gy, A.dep) with the game's
@@ -74,9 +74,7 @@ function rimFill(c,P,fill,L,w,a,col){c.fillStyle=rgba(col||K.rim,a);c.fill(P);c.
 function stroke(c,pts,col,w){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))c.lineTo(q[0],q[1]);c.stroke();}
 // words on the flank, readable whichever way the carrier faces (the frame is mirrored for fa -1 and turned y up)
 // (x is where the word starts for a carrier facing right; facing left, the word is set from its other end so it covers the same plates)
-function word(c,fa,txt,x,y,size,col,o){o=o||{};c.save();c.font=`${o.w||800} ${size}px ${o.font||'Arial, sans-serif'}`;c.textAlign='left';if(o.track)c.letterSpacing=o.track+'px';
-  const w=c.measureText(txt).width;c.translate(fa>0?x:x+w,y);c.scale(fa,-1);
-  if(o.shadow){c.fillStyle=o.shadow;c.fillText(txt,.6,.6);}c.fillStyle=col;c.fillText(txt,0,0);c.restore();}
+function word(c,fa,txt,x,y,size,a){const w=EnvSigns.set(txt,size,{hand:'works'}).w;c.save();c.translate(fa>0?x:x+w,y);c.scale(fa,-1);EnvSigns.stencil(c,txt,0,0,size,'#d4dae6',{align:'left',a,wear:.5});c.restore();}
 
 // ---------- caches: the hull is painted once for each facing, light (to an eighth of a turn) and scale ----------
 const CACHE=new Map(),BUDGET=40e6;let BYTES=0;
@@ -155,10 +153,10 @@ function hull(c,L,fa,wr){const P=paths(),W=wr?1:0,col=(a,b)=>W?b:a;
     c.fillStyle='#0a0b10';c.fillRect(-30,86,8,3.4);c.fillStyle=rgba('#9aa2b2',.5);c.fillRect(-30,88.6,8,.8);}
   c.fillStyle=col('#0d0f15','#090706');c.fillRect(-42,34,72,5);c.fillStyle=rgba(col('#6a7488','#4a3a30'),.4);c.fillRect(-42,38.4,72,.7);
   stroke(c,[[-46,70],[-48,72],[-48,118],[-46,120]],col('#0a0b10','#080605'),2.4);
-  // the stencils: CITY POLICE, TACTICAL UNIT, the number, the gold badge with the house's H on it
-  {const a=W?.22:.82,pale=rgba('#d4dae6',a);word(c,fa,'CITY POLICE',-198,96,15,pale,{w:800,track:1.6,shadow:rgba('#000000',.4)});
-    word(c,fa,'TACTICAL UNIT',-198,80,8.4,rgba('#d4dae6',a*.8),{w:700,track:2.6});
-    word(c,fa,'T-07',104,98,10,rgba('#d4dae6',a*.75),{w:800,track:1});
+  // the stencils: CONSTABULARY, TOWER DISTRICT, the number, the gold badge with the house's H on it
+  {const a=W?.22:.86;word(c,fa,'CONSTABULARY',-198,96,11.6,a);
+    word(c,fa,'TOWER DISTRICT',-198,82.4,6.6,a*.85);
+    word(c,fa,'T-07',104,98,7.6,a*.85);
     // the badge: a gilt shield, a star round the H
     c.save();c.translate(62,100);if(W)c.globalAlpha=.35;c.fillStyle=lg(c,0,-12,0,12,[[0,K.goldL],[.5,K.gold],[1,K.goldD]]);c.beginPath();c.moveTo(0,12);c.lineTo(9.6,7.4);c.lineTo(8.6,-6);c.lineTo(0,-12.4);c.lineTo(-8.6,-6);c.lineTo(-9.6,7.4);c.closePath();c.fill();
     c.strokeStyle=rgba('#3a2a10',.9);c.lineWidth=1.48;c.stroke();c.fillStyle='#3a2a10';c.fillRect(-4.2,-5,1.8,10.4);c.fillRect(2.4,-5,1.8,10.4);c.fillRect(-4.2,-.8,8.4,1.6);

@@ -64,11 +64,10 @@ function cabin(c){const {x0,x1,sill,top}=DIM.door;
   c.fillStyle='#2a1a0e';c.fillRect(x0,sill,x1-x0,6);}
 function lgr(c,x0,y0,x1,y1,st){const g=c.createLinearGradient(x0,y0,x1,y1);for(const [o,col] of st)g.addColorStop(o,col);return g;}
 function rgr(c,x,y,r0,r1,st){const g=c.createRadialGradient(x,y,r0,x,y,r1);for(const [o,col] of st)g.addColorStop(o,col);return g;}
-// the house's crest: a gold H in a ring of laurel, under a small crown
+// the family's crest: its cup in a ring of laurel
 function crest(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);c.strokeStyle=K.gold;c.lineWidth=1.6;c.beginPath();c.arc(0,0,13,0,TAU);c.stroke();
   c.lineWidth=1.13;c.strokeStyle=K.goldL;for(let k=0;k<12;k++){const a=Math.PI*.15+k/12*Math.PI*.7;for(const sd of [-1,1]){const ax=Math.cos(a)*16*sd,ay=-Math.sin(a)*16;c.beginPath();c.ellipse(ax,ay,2.6,1.2,a*sd,0,TAU);c.stroke();}}
-  c.fillStyle=K.gold;c.fillRect(-7,-8,3.2,16);c.fillRect(3.8,-8,3.2,16);c.fillRect(-7,-1.4,14,2.8);
-  c.beginPath();c.moveTo(-6,15);c.lineTo(-4,21);c.lineTo(0,17);c.lineTo(4,21);c.lineTo(6,15);c.closePath();c.fill();c.restore();}
+  c.scale(1,-1);EnvSigns.cup(c,0,.4,18,K.gold);c.restore();}
 // the whole still body, in frame units (y up); L is the light's direction in the frame (unit, pointing toward the light)
 function bodyPaint(c,L){const P=paths();
   // the skid and its tubes behind the body

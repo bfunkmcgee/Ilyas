@@ -16,7 +16,7 @@
 6. Machine-made things may repeat exactly, lived-in things never; a tile repeats no more than once across 900 units; the Pit's
    pieces vary by up to a quarter in size, 6 degrees in lean and two fifths in spacing; every choice comes from a seed.
 7. People who are not fighting are drawn with the figure kit's planes and rim, busy and in overlapping groups; world text is
-   Alegreya SC or hand-drawn, never the HUD's Barlow; props tell the place's story or serve the fight.
+   drawn by hand in what it is made of (signs.md; Act I's still in Alegreya SC), never the HUD's Barlow; props tell the place's story or serve the fight.
 8. (Added Nov 14, asked for, from the yard's rounds; judged from stills, not measured by the review.) The man is the measure:
    Ilyas stands 154 units (knee 45, hip 78, shoulder 126), so a metre is about 85. A thing's size is its size in life, and he is
    shown standing beside each new thing before it is detailed. A thing is made bigger about its foot (`zoom`, a layout entry's

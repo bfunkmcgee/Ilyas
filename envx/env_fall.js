@@ -577,11 +577,13 @@ let PUFF=null;function puff(){if(PUFF)return PUFF;const cv=document.createElemen
 // a neon word, its glow worked out once into its own canvas
 const NEON={};
 function neonImg(text,col,size){const key=text+col+size;if(NEON[key])return NEON[key];
-  const cv=document.createElement('canvas'),g=cv.getContext('2d'),font='700 '+size+'px "Alegreya SC", Georgia, serif';g.font=font;const tw=g.measureText(text).width,pad=size*.7,w=tw+pad*2,h=size*1.5+pad,s=3;
-  cv.width=Math.ceil(w*s);cv.height=Math.ceil(h*s);g.scale(s,s);g.font=font;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.globalCompositeOperation='lighter';
-  for(const [lw,a] of [[size*.55,.06],[size*.32,.12],[size*.16,.28]]){g.strokeStyle=rgba(col,a);g.lineWidth=lw;g.strokeText(text,w/2,h/2);}
-  g.strokeStyle=rgba(col,.95);g.lineWidth=size*.075;g.strokeText(text,w/2,h/2);g.strokeStyle='rgba(255,246,236,.8)';g.lineWidth=size*.025;g.strokeText(text,w/2,h/2);
+  const cv=document.createElement('canvas'),g=cv.getContext('2d'),cap=size*.74,G=EnvSigns.set(text,cap,{hand:'pen',seed:text.length}),pad=size*.7,w=G.w+pad*2,h=size*1.5+pad,s=3;
+  cv.width=Math.ceil(w*s);cv.height=Math.ceil(h*s);g.scale(s,s);g.lineJoin=g.lineCap='round';g.globalCompositeOperation='lighter';g.translate(pad,h/2+cap/2);g.beginPath();neonPath(g,G);
+  for(const [lw,a] of [[size*.55,.05],[size*.32,.11],[size*.18,.26]]){g.strokeStyle=rgba(col,a);g.lineWidth=lw;g.stroke();}
+  g.strokeStyle=rgba(col,.95);g.lineWidth=size*.085;g.stroke();g.strokeStyle='rgba(255,246,236,.8)';g.lineWidth=size*.03;g.stroke();
   return NEON[key]={cv,w,h};}
+// (a tube's bends: the middles of the letters' strokes)
+function neonPath(g,G){for(const P of G.lines){g.moveTo(P[0][0],P[0][1]);for(const q of P)g.lineTo(q[0],q[1]);}}
 function neonAt(text,col,size,x,y,a){const N=neonImg(text,col,size);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.drawImage(N.cv,x-N.w/2,y-N.h/2,N.w,N.h);ctx.restore();}
 function pitLive(rimY,top,bot,t,v){const L=pitLayout(),P=S.pit,farRim=HOR+(rimY-HOR)*KF;jkFrame();if(farRim>bot+60){jkAhead(rimY,top,bot,v,L);return;}
   pitDraw(rimY,top,bot,t,v,L,P,farRim);jkLater();}
@@ -1056,7 +1058,7 @@ function drawNeon(it,rimY,t){const c0=it.caps[0],y=rimY+c0[1],dead=!!it.dead;
   ctx.fillStyle='#160d14';ctx.fillRect(-90,22,180,50);ctx.strokeStyle='#3a2632';ctx.lineWidth=2;ctx.strokeRect(-90,22,180,50);
   if(!dead){const fl=Math.sin(t*23)*Math.sin(t*7.3)>.85?.35:1;neonAt('ROOMS','#ff4fd2',30,0,48,fl);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rgba('#ff4fd2',.06*fl);ctx.fillRect(-140,-10,280,120);ctx.restore();
     ctx.strokeStyle=rgba('#7ff3e3',.8*fl);ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-74,64);ctx.lineTo(74,64);ctx.stroke();}
-  else{ctx.font='700 30px "Alegreya SC", Georgia, serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.strokeStyle='#3a1a30';ctx.lineWidth=2;ctx.strokeText('ROOMS',0,48);
+  else{const G=EnvSigns.set('ROOMS',22,{hand:'pen',seed:5});ctx.save();ctx.translate(-G.w/2,59);ctx.strokeStyle='#3a1a30';ctx.lineWidth=2;ctx.beginPath();neonPath(ctx,G);ctx.stroke();ctx.restore();
     ctx.strokeStyle='#1e1a1c';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-74,64);ctx.lineTo(-10,64);ctx.moveTo(20,66);ctx.lineTo(74,64);ctx.stroke();
     if(hsh(Math.floor(t*5),3)<.22){const sx=-70+hsh(Math.floor(t*5),4)*140;glow(ctx,sx,48,14,'#ffd0f4',.7);}}
   ctx.restore();}

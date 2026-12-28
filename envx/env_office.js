@@ -4,7 +4,7 @@
 // black ring brushed on it over an ivory ash credenza; brass sconces throwing their scallops of light; a wall of glass on the night city,
 // the tower's own cyan ring glancing off the head of the glass. Honey oak herringbone underfoot and a pale rug under the desk.
 // On the left the door Kael blew in from the lobby gapes, scorched, the lobby's black and gold beyond it and its smoke coming through.
-(()=>{const E=EnvLook,{C,pp,line,lin,rad,rgba,mix,glow,beam,haze,scroll,gilt,rng,lerp,clamp,TAU}=E;
+(()=>{const E=EnvLook,{C,pp,line,lin,rad,rgba,mix,glow,beam,haze,scroll,rng,lerp,clamp,TAU}=E;
 const TX=()=>EnvTex,OT=()=>OfficeTex;
 const FAR=236,yB=()=>GB-FAR*PSY,OXf=()=>FAR*PSX;
 // (a smoked walnut, browner than red, so the gold the lamps lay on it is what reads: the family's top room is lit gold, the style

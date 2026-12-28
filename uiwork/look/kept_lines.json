@@ -595,7 +595,7 @@
 },
 {
 "file": "envx/env_props.js",
-"src": "',bw/2,bh*.82);ctx.strokeStyle=rgba(C.gold,.6);ctx.lineWidth=.8;ctx.strokeRect(1,1,bw-2,bh-2);});",
+"src": ":'hall',x:.8});ctx.strokeStyle=rgba(C.gold,.6);ctx.lineWidth=.8;ctx.strokeRect(1,1,bw-2,bh-2);});",
 "med": 0.386,
 "why": "kept in V83's pass (the remediation list's T1): a run of fine texture drawn in a loop, a hairline doubled, or a width the caller gives"
 },

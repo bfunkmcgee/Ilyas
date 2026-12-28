@@ -12,9 +12,10 @@ What it checks:
   - and that the game rolls none but its own (since V122): no Math.random in the game's files either, save in the dice themselves
     (sk_core.js, the lines that name SimDice): everything else asks simRand() or S.rng.
   - each stylesheet's braces and comments are closed.
+  - no painter of the prologue sets a sign in a typeface (since V135): the world's words are drawn by EnvSigns (docs/how/signs.md).
 Exit status 0 when clean, 1 when not.
 """
-import os, sys, json, subprocess, time, re, bisect
+import os, sys, json, subprocess, time, re, bisect, glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 def path(*p): return os.path.join(HERE, *p)
@@ -76,6 +77,17 @@ def css_balance(mods):
         if depth > 0: out.append('%s: %d { left open' % (f, depth))
     return out
 
+# (Act I's painters: their signs are type still)
+TYPE_STILL = {'env_backroom.js', 'env_shelf.js', 'env_stairs.js', 'env_sumpkitchen.js', 'env_sumproof.js', 'env_yard.js'}
+def typeset():
+    out = []
+    for f in sorted(glob.glob(path('envx', '*.js')) + glob.glob(path('spike', 'three', '*.js'))):
+        if os.path.basename(f) in TYPE_STILL: continue
+        for i, l in enumerate(open(f, encoding='utf-8').read().split('\n'), 1):
+            if re.search(r'\b(fillText|strokeText)\(', l) and not l.lstrip().startswith('//'):
+                out.append('%s:%d a sign set in a typeface: letter it with EnvSigns (docs/how/signs.md)' % (os.path.relpath(f, HERE), i))
+    return out
+
 def main():
     t0 = time.time()
     if '--no-build' not in sys.argv:
@@ -83,7 +95,7 @@ def main():
         if r.returncode: print('build failed:\n' + r.stderr); return 1
     starts = json.load(open(path('build_map.json')))
     mods = json.load(open(path('build_modules.json')))
-    probs = eslint(starts) + ui_dice(mods) + sim_dice(mods) + css_balance(mods)
+    probs = eslint(starts) + ui_dice(mods) + sim_dice(mods) + css_balance(mods) + typeset()
     for p in probs: print(p)
     print('static check: %s (%d script files, %d stylesheets, %.1f s)' % ('clean' if not probs else '%d problem%s' % (len(probs), 's' if len(probs) > 1 else ''),
           len(mods['core']) + len(mods['ui']), len(mods['css']), time.time() - t0))

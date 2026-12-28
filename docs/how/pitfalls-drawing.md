@@ -171,8 +171,8 @@
   are faint, 76 are hairlines, 72 texture or a caller's width; the figure tier's 201 aside). Kept as they are: faint lines (alpha under .2, tone rather
   than marks), runs of fine texture drawn in a loop (spokes, grilles, grain, mortar, stitching), widths that come in as a variable
   from the caller, and the figure tier (its own pass in V84, below). The kit's gilt
-  vine and wrought scroll never go under 1. No frame's light moved more than .006 for it. World text is Alegreya SC: the checkpoint's
-  POLICE markings and its tape; its message board's letters are drawn lamp by lamp on the board's own grid, five by seven and 12
+  vine and wrought scroll never go under 1. No frame's light moved more than .006 for it. World text was Alegreya SC (the prologue's is drawn by
+  hand since V135: signs.md). The checkpoint's message board's letters are drawn lamp by lamp on the board's own grid, five by seven and 12
   units tall (`boardFace`: CHECK POINT, then STOP and arrows); the platform's plaque; NO ENTRY on the sealed door at 12, the station's
   direction boards at 12. Signs that are read are 12 units: the Shelf's stall names and THE FLOOR (a second line at 8), the
   stair-streets' way boards and stands (the price as well), FISH, CHOIRHOUSE, FREE MENDING (the Mendery's hanging sign moved clear),

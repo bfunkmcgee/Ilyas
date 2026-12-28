@@ -4,7 +4,7 @@
 // of the tower's cyan elven light inside it; a reception desk fronted in honey onyx lit from behind; brass lift doors under a floor
 // dial; the executive's doors in Macassar ebony inlaid with a gold sunburst, between alabaster sconces; tall windows on the city far
 // below. The floor is a calm grey marble with brass let into its seams and the ring inlaid in it, polished enough to hold the lights.
-(()=>{const E=EnvLook,{C,lin,rad,rgba,mix,glow,gilt,stars,moon,skyline,haze,rng,lerp,clamp,TAU}=E,LT=()=>LobbyTex;
+(()=>{const E=EnvLook,{C,lin,rad,rgba,mix,glow,stars,moon,skyline,haze,rng,lerp,clamp,TAU}=E,LT=()=>LobbyTex;
 const FAR=236,yB=()=>GB-FAR*PSY,OX=()=>FAR*PSX,pp=E.pp;
 const GOLD=C.gold,GL=C.goldL,GD=C.goldD,GDD=C.goldDD,CYAN=C.cyan||'#7ff3e3';
 // two slabs of Portoro serve the whole room: the walls' (and every other piece of black stone), and the feature wall's
@@ -187,9 +187,7 @@ function featureWall(c,x0,x1,top,bt){const cx=(x0+x1)/2,cy=top+68,R=40;
   c.fillStyle=rgba('#000000',.5);c.fillRect(cx,cy-R+5,2.4,R-6);c.fillStyle=lin(c,cx-1.2,0,cx+1.2,0,[[0,GD],[.5,GL],[1,GD]]);c.fillRect(cx-1.2,cy-R+4,2.4,R-6);
   c.restore();
   // the name in brass letters, set off the stone with their shadows
-  c.save();c.font='700 13px "Alegreya SC", Georgia, serif';c.textAlign='center';
-  [...'HALLOWELL'].forEach((ch,i)=>{const x=cx+(i-4)*15.5,y=cy+R+34;c.fillStyle=rgba('#000000',.6);c.fillText(ch,x+.8,y+1.2);c.fillStyle=lin(c,0,y-10,0,y,[[0,GL],[.5,GOLD],[1,GD]]);c.fillText(ch,x,y);});
-  c.restore();brassH(c,cx-70,cy+R+42,140,1.2);}
+  EnvSigns.cast(c,'HALLOWELL',cx,cy+R+35,12.5,{hand:'hall',space:.16,line:.05,off:.16,hi:GL,col:GOLD,lo:GD});brassH(c,cx-70,cy+R+42,140,1.2);}
 // ---------- the reception desk: honey onyx lit from behind, between brass pilasters, under a black marble top ----------
 function desk(c){const x0=272,x1=538,dF=196,dB=224,h=46,t0=pp(x0,GB-h,dF),t1=pp(x1,GB-h,dF),b0=pp(x0,GB-h,dB),b1=pp(x1,GB-h,dB),f0=pp(x0,GB,dF),f1=pp(x1,GB,dF),g1=pp(x1,GB,dB);
   // its shadow and the glow it throws on the floor

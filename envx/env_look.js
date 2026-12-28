@@ -74,13 +74,6 @@ function vine(c,pts,o){o=o||{};const col=o.col||C.gold,w=o.w||1,amp=o.amp==null?
 // a wrought scroll: a spiral of iron or gold that ends in a leaf
 function scroll(c,x,y,r,dir,col,w,turns){c.save();c.strokeStyle=col;c.lineWidth=Math.max(1,w);c.lineCap='round';c.beginPath();const T=turns||1.6;
   for(let a=0;a<=TAU*T;a+=.12){const rr=r*(1-a/(TAU*T+.6)),q={x:x+dir*Math.cos(a)*rr,y:y-Math.sin(a)*rr};a?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y);}c.stroke();c.restore();}
-// lettering in gold leaf: a dark bed, the gilt, a bright edge on top
-function gilt(c,text,x,y,size,o){o=o||{};c.save();c.font=(o.style||'italic 700')+' '+size+'px '+(o.font||'"Alegreya SC", Georgia, serif');c.textAlign=o.align||'center';c.textBaseline='alphabetic';
-  if(o.track){c.letterSpacing=o.track+'px';}
-  c.fillStyle='rgba(0,0,0,.6)';c.fillText(text,x+size*.04,y+size*.06);
-  c.fillStyle=lin(c,0,y-size*.8,0,y,[[0,o.hi||C.goldL],[.5,o.col||C.gold],[1,o.lo||C.goldD]]);c.fillText(text,x,y);
-  if(o.glow){c.globalCompositeOperation='lighter';c.globalAlpha=o.glow;c.fillStyle=o.col||C.gold;c.shadowColor=o.col||C.gold;c.shadowBlur=size*.6;c.fillText(text,x,y);}
-  c.restore();}
 // ---------- windows ----------
 // a window at (x, y) w by h, in screen units. lit 0..1; o.arch rounds the top; o.mull the panes; o.curtain draws drapes; o.figure a
 // silhouette inside; o.cool a cold lit window
@@ -260,6 +253,6 @@ function finish(o){const x=typeof ctx!=='undefined'?ctx:null,cv0=x&&x.canvas;if(
   if(q==='full'&&typeof cssW==='number'&&cssW>=640){const pt=grainPat(x),f=(typeof S!=='undefined'&&S._rf)||0,rm=typeof reduceMotion!=='undefined'&&reduceMotion,ox=rm?0:(f*53)%128,oy=rm?0:(f*97)%128,y0=Math.floor(H2*.105*fnBars());
     x.globalCompositeOperation='source-over';x.globalAlpha=.05;x.fillStyle=pt;x.translate(-ox,-oy);x.fillRect(ox,y0+oy,W2,H2-2*y0);}
   x.restore();}
-return{TAU,lerp,clamp,ss,rng,C,pp,poly,line,rect,lin,rad,rgba,mix,glow,beam,softCone,softSpill,softSpr,haze,vine,scroll,gilt,windowPane,bricks,setts,flags,wetStreak,stars,moon,cloudBank,nightDeck,skyline,hallTower,NEAR,FOOT,fallOff,fallKeep,finish,finishLast:FN.last,S:{}};
+return{TAU,lerp,clamp,ss,rng,C,pp,poly,line,rect,lin,rad,rgba,mix,glow,beam,softCone,softSpill,softSpr,haze,vine,scroll,windowPane,bricks,setts,flags,wetStreak,stars,moon,cloudBank,nightDeck,skyline,hallTower,NEAR,FOOT,fallOff,fallKeep,finish,finishLast:FN.last,S:{}};
 })();
 // ===== ENV LOOK END =====

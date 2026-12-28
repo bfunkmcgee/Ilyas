@@ -18,6 +18,7 @@ A branch started before then may carry changes to the old page. Keep this index 
 
 - [The look's rules (the style guide)](docs/how/look-rules.md): framing, colour, light, finish, words, darkness, outlines, walking about, lamps, layers.
 - [The drawing's rules (the drawing guide)](docs/how/drawing-rules.md): how things are drawn: depth, scale, shapes, materials, repetition, people and signs.
+- [The world's signs](docs/how/signs.md): how a sign is lettered without a typeface, what each is made of, who makes which, what they say.
 - [The look review](docs/how/look-review.md): what `test.py look` measures and how a frame is judged or kept.
 - [The figures](docs/how/figures.md): Ilyas and the cast as drawn: stands, build, finer figures, skins, crews, the coat off.
 - [The 3D figures](docs/how/figures-3d.md): the prologue's people as models inked to look drawn: who is covered, the fallback, making and letting go.

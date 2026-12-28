@@ -3,7 +3,7 @@
 // windows onto Lamplight Street at night, half-curtained in red velvet; the bistro's name in gilt on black glass over the kitchen
 // door; a long bar of dark wood and brass with its bottles lit from below and a gilt mirror; herringbone parquet and a red rug;
 // brass lanterns hung low over marble tables.
-(()=>{const E=EnvLook,{C,pp,poly,line,rect,lin,rad,rgba,mix,glow,beam,haze,vine,scroll,gilt,windowPane,bricks,stars,rng,lerp,clamp,TAU}=E;
+(()=>{const E=EnvLook,{C,pp,poly,line,rect,lin,rad,rgba,mix,glow,beam,haze,vine,scroll,windowPane,bricks,stars,rng,lerp,clamp,TAU}=E;
 const FAR=236,yB=()=>GB-FAR*PSY,OX=()=>FAR*PSX;
 const WIN=[[150,300]],DOORX=()=>DINING_DOOR.x+OX();
 function floorT(c){c.transform(1,0,PSX,-PSY,0,GB);}
@@ -294,11 +294,12 @@ function paint(c){
   {const sx=dX,sy=86;c.fillStyle=rgba('#000000',.55);c.fillRect(sx-74,sy-22,152,42);c.fillStyle='#0a0607';c.fillRect(sx-76,sy-26,152,42);c.fillStyle=lin(c,0,sy-24,0,sy+14,[[0,'#18121c'],[1,'#07050a']]);c.fillRect(sx-73,sy-23,146,36);
     c.fillStyle=lin(c,sx-73,sy-23,sx+73,sy+13,[[0,rgba('#ffffff',0)],[.4,rgba('#ffffff',.05)],[.45,rgba('#ffffff',.1)],[.5,rgba('#ffffff',0)],[1,rgba('#ffffff',0)]]);c.fillRect(sx-73,sy-23,146,36);
     c.strokeStyle=rgba(C.gold,.85);c.lineWidth=1;c.strokeRect(sx-70,sy-20,140,30);
-    gilt(c,'Lantern Bistro',sx,sy+1,14.5,{style:'italic 700',glow:.25});
+    EnvSigns.leaf(c,'Lantern Bistro',sx,sy+1.5,16,{run:1,taper:1,bold:1.4,shade:'#7a1c1a',glow:.18});
     vine(c,[{x:sx-62,y:sy+6},{x:sx-6,y:sy+6}],{w:.5,amp:.7,wave:7,leaf:1.2,every:2,seed:8,shadow:false});vine(c,[{x:sx+6,y:sy+6},{x:sx+62,y:sy+6}],{w:.5,amp:.7,wave:7,leaf:1.2,every:2,seed:9,shadow:false});
     c.fillStyle='#0a0607';c.beginPath();c.moveTo(sx-6,sy-30);c.lineTo(sx,sy-36);c.lineTo(sx+6,sy-30);c.fill();c.fillStyle=C.goldL;c.fillRect(sx-4,sy-30,8,9);c.fillStyle='#0a0607';c.fillRect(sx-5,sy-21,10,2);glow(c,sx,sy-26,18,'#ffc070',.6);
     for(const k of [-1,1]){const lx=sx+k*84,ly=sy-28;c.strokeStyle=C.goldD;c.lineWidth=1.51;c.beginPath();c.moveTo(lx,ly);c.lineTo(lx-k*10,ly+6);c.stroke();c.fillStyle=C.gold;c.beginPath();c.moveTo(lx-k*10-4,ly+6);c.lineTo(lx-k*10+4,ly+6);c.lineTo(lx-k*10,ly+10);c.fill();glow(c,lx-k*10,ly+12,26,'#ffcf86',.35);}
-    c.fillStyle=lin(c,0,yb-142,0,yb-134,[[0,C.goldL],[1,C.goldD]]);c.fillRect(dX-14,yb-142,28,8);c.fillStyle='#1a0c0b';c.font='700 6px "Alegreya SC",Georgia,serif';c.textAlign='center';c.fillText('KITCHEN',dX,yb-136);}
+    // (KITCHEN cut in a brass plate, waxed black, a screw at each end)
+    c.fillStyle='rgba(0,0,0,.5)';c.fillRect(dX-20,yb-143,41,11);c.fillStyle=lin(c,0,yb-144,0,yb-133,[[0,C.goldL],[.5,C.gold],[1,C.goldD]]);c.fillRect(dX-20.5,yb-144,41,11);c.strokeStyle=rgba('#3a2406',.5);c.lineWidth=1.5;c.strokeRect(dX-19.5,yb-143,39,9);EnvSigns.cut(c,'KITCHEN',dX,yb-135.8,5.4,{hand:'trade',x:.86});c.fillStyle='#4a3210';for(const s of [-18,18]){c.beginPath();c.arc(dX+s,yb-138.5,.9,0,TAU);c.fill();}}
   // the tank, floor to ceiling, between the kitchen door and the bar
   tankPaint(c);
   // the bar: a back bar of mahogany, glass shelves of bottles lit from below, an arched gilt mirror gone old, the counter and its brass
@@ -314,7 +315,7 @@ function paint(c){
     for(let i=0;i<5;i++){glow(c,mx-mw/2+10+i*19,top+70+(i%2)*8,9,'#ffcf86',.55);glow(c,mx-mw/2+10+i*19,top+70+(i%2)*8,22,'#ff9a50',.12);}
     c.fillStyle=rgba('#2a0c10',.45);c.fillRect(mx-mw/2,cy-36,mw,30);for(let i=0;i<12;i++){const bx=mx-mw/2+4+i*7.6;c.fillStyle=rgba('#0a0606',.7);c.fillRect(bx,cy-26-r()*10,3.6,30);}
     c.fillStyle=lin(c,mx-mw/2,top,mx+mw/2,cy,[[0,rgba('#ffffff',0)],[.3,rgba('#ffffff',.06)],[.34,rgba('#ffffff',.11)],[.4,rgba('#ffffff',.02)],[1,rgba('#ffffff',0)]]);c.fillRect(mx-mw/2,top-10,mw,cy-top+10);
-    gilt(c,'LB',mx,mtop+2,16,{style:'italic 700',glow:.15});c.restore();
+    EnvSigns.leaf(c,'LB',mx,mtop+4,13,{hand:'lamp',shade:'#3a1410',glow:.1});c.restore();
     // shelves of bottles either side, glass shelves on brass brackets, each lit from below
     const shelf=(sx0,sx1)=>{for(let row=0;row<3;row++){const sy=top+46+row*36;c.save();c.globalCompositeOperation='lighter';c.fillStyle=lin(c,0,sy-32,0,sy,[[0,rgba('#ffb866',0)],[1,rgba('#ffb866',.24)]]);c.fillRect(sx0,sy-32,sx1-sx0,32);c.restore();
         for(let x=sx0+3;x<sx1-6;){const h=14+r()*12,bw=3.8+r()*2.6;bottle(c,x,sy,bw,h,['#5a1a1a','#1a3a24','#6a4a1a','#2a1a3a','#4a0e14','#1a2a3a','#3a2a10','#6a6a50'][Math.floor(r()*8)],r);x+=bw+1.6+r()*3;}

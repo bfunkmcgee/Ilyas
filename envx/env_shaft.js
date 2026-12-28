@@ -57,7 +57,7 @@ const PLATES={};
 function plate(k){if(PLATES[k])return PLATES[k];const cv=document.createElement('canvas'),s=4;cv.width=22*s;cv.height=12*s;const c=cv.getContext('2d');c.scale(s,s);
   c.fillStyle=lin(c,0,0,0,12,[[0,C.goldL],[.5,C.gold],[1,C.goldD]]);c.fillRect(0,0,22,12);c.fillStyle=rgba('#000000',.35);c.fillRect(1,1,20,10);
   c.fillStyle=lin(c,0,1,0,11,[[0,'#d8b468'],[1,'#8a6a2e']]);c.fillRect(1.6,1.6,18.8,8.8);
-  c.font='700 7.4px "Alegreya SC", Georgia, serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#2a1c0c';c.fillText(NAMES[k]||'',11,6.4);
+  EnvSigns.cut(c,NAMES[k]||'',11,8.8,5.8,{hand:'reed'});
   c.fillStyle='#4a3818';for(const x of [2.6,19.4]){c.beginPath();c.arc(x,6,.8,0,TAU);c.fill();}
   return PLATES[k]=cv;}
 

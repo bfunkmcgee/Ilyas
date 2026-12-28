@@ -25,8 +25,7 @@ function lg(c,x0,y0,x1,y1,st){const g=c.createLinearGradient(x0,y0,x1,y1);for(co
 function rg(c,x,y,r0,r1,st){const g=c.createRadialGradient(x,y,r0,x,y,r1);for(const [o,col] of st)g.addColorStop(o,col);return g;}
 function rimFill(c,P,fill,L,w,a,col){c.fillStyle=rgba(col||K.rim,a);c.fill(P);c.save();c.clip(P);c.translate(-L.x*w,-L.y*w);c.fillStyle=fill;c.fill(P);c.restore();}
 // words on the door, readable whichever way the truck faces (the frame is mirrored for fa -1 and turned y up)
-function word(c,fa,txt,cx,y,size,col,o){o=o||{};c.save();c.font=`${o.w||700} ${size}px ${o.font||'"Alegreya SC", Georgia, serif'}`;c.textAlign='center';if(o.track)c.letterSpacing=o.track+'px';
-  c.translate(cx,y);c.scale(fa,-1);if(o.shadow){c.fillStyle=o.shadow;c.fillText(txt,.5,.5);}c.fillStyle=col;c.fillText(txt,0,0);c.restore();}
+function word(c,fa,txt,cx,y,size,col,o){o=o||{};c.save();c.translate(cx,y);c.scale(fa,-1);const h=o.hand||'trade',f=EnvSigns.fit(txt,size,o.fit||200,{hand:h});EnvSigns.paint(c,txt,0,0,f.size,o.col||K.cream,{hand:h,x:f.x,a:col,shade:o.shade,board:K.paint,wear:.35});c.restore();}
 
 let PATHS=null;
 function paths(){if(PATHS)return PATHS;const P={};
@@ -119,7 +118,7 @@ function body(c,L,fa,wr,own){const P=paths(),W=wr?1:0,col=(a,b)=>W?b:a,r=rng(31)
   // the exhaust stack behind the cab with its rain cap, soot round its mouth
   c.fillStyle=lg(c,266,0,272,0,[[0,'#16181d'],[.5,col('#4a4e58','#2a201a')],[1,'#0c0d10']]);c.fillRect(266,62,6,148);c.fillStyle='#0a0b0d';c.fillRect(264,208,10,3);c.fillStyle=rgba('#000000',.4);c.fillRect(266,196,6,12);
   // the door's lettering and the fleet number, the tail lamps, the reflectors along the bed
-  if(!W){word(c,fa,own?own.co:'SPRAWL HAULAGE',322,98,8.6,rgba(K.cream,.82),{track:.8,shadow:rgba('#000000',.5)});word(c,fa,own?own.no:'No. 14',322,85,6.6,rgba(K.cream,.62),{w:600,track:1});
+  if(!W){word(c,fa,own?own.co:'SPRAWL HAULAGE',322,95.5,7.4,.92,{fit:60,shade:'#7a2a18'});word(c,fa,own?own.no:'NO 14',322,83.6,5.6,.75,{hand:'block'});
     c.strokeStyle=rgba(K.gold,.5);c.lineWidth=1.1;c.beginPath();c.moveTo(300,106);c.lineTo(348,106);c.moveTo(300,79);c.lineTo(348,79);c.stroke();}
   c.fillStyle=col('#3a0c08','#120604');c.fillRect(0,48,5,10);c.fillStyle=col('#5a3a10','#120a04');for(const x of [70,130,190])c.fillRect(x,78,4,4);
   c.strokeStyle=K.ink;c.lineWidth=1.6;c.stroke(P.cab);
