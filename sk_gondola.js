@@ -53,14 +53,18 @@ function* backTo(f,x,z,v,fa){f.cutWalk=true;f.walkEnd={x,z};const t1=S.t+Math.hy
   while(true){const dx=x-f.station,dz=z-f.lane,d=Math.hypot(dx,dz),st=v*DT;f.facing=fa;if(d<=st||S.t>t1){f.station=x;f.lane=z;break;}
     f.station+=dx/d*st;f.lane+=dz/d*st;f.walkV={x:dx/d*v,z:dz/d*v};yield;}
   f.cutWalk=false;f.walkV=null;f.walkEnd=null;f.velX=0;}
-// (a body thrown out through the glass: its hips along a curve, its depth going on out past the glass, then dropping away)
-function* throwOut(f,dur,to,dep1){const p=f.p[PEL],z0=f.dep,t0=S.t;f.carry={t0,dur,from:{x:p.x,y:p.y},apex:{x:lerp(p.x,to.x,.4),y:Math.min(p.y,to.y)-34},to,spin:f.facing*-.9};
-  while(S.t<t0+dur){const u=(S.t-t0)/dur;f.lane=f.dep=f.stepDep=lerp(z0,dep1,sstep(u));yield;}}
+// (a body thrown out through the glass: its hips along a curve, lift high in the middle of it, its depth going on out past the glass
+// once it is late of the way along)
+function* throwOut(f,dur,to,dep1,lift=34,late=0){const p=f.p[PEL],z0=f.dep,t0=S.t;f.carry={t0,dur,from:{x:p.x,y:p.y},apex:{x:lerp(p.x,to.x,.4),y:Math.min(p.y,to.y)-lift},to,spin:f.facing*-.9};
+  while(S.t<t0+dur){const u=(S.t-t0)/dur;f.lane=f.dep=f.stepDep=lerp(z0,dep1,sstep((u-late)/(1-late)));yield;}}
+// (and down past the sill: nothing under him out there, the room's floor ends at its glass. f.hanging: no ground)
+function* fallOut(f){const p=f.p[PEL];f.hanging=true;f.carry={t0:S.t,dur:.7,from:{x:p.x,y:p.y},apex:{x:p.x+18,y:p.y-6},to:{x:p.x+34,y:p.y+440},spin:f.facing*-1.2};
+  yield* wait(.7);f.hidden=true;}
 setPiece({stage:'office',key:'kick',
   due(sv){const K=hero(),Kd=kadeOf(),n=sv.oTurns||0;return!!Kd&&setPieceFree(K,Kd)&&!K.mount&&(n>=2&&Kd.hp<Kd.maxHp*.92||n>=5);},
   *run(sv){const K=hero(),Kd=kadeOf(),G0=OFFICE_GLASS,pane=glassPane(G0.x0+G0.pane*(KICK.pane+.5)),kz=G0.d+KICK.dz,cx=KICK.x+KICK.dx;letter(1);
     for(const f of [K,Kd]){f.guarding=false;f.counter=false;f.intent=null;f.zMax=G0.d+140;}
-    camTo(KICK.x-40,640,1.1);Object.assign(S.camCut,{band:{top:GB-G0.head-90,foot:GB+40},bandN:{top:GB-G0.head-130,foot:GB+70},xn:KICK.x-20,wn:330});
+    camTo(KICK.x-40,640,1.1);Object.assign(S.camCut,{band:{top:GB-G0.head-90,foot:GB+40},bandN:{top:GB-G0.head-130,foot:GB+70},xn:KICK.x+34,wn:330});
     // driven back across the room to the glass, giving ground with his guard up
     yield* all(backTo(K,KICK.x,kz,170,-1),(function*(){yield* wait(.12);yield* stepTo(Kd,cx,kz,180);})());
     K.facing=-1;Kd.facing=1;K.station=KICK.x;K.lane=kz;Kd.station=cx;Kd.lane=kz;
@@ -71,21 +75,20 @@ setPiece({stage:'office',key:'kick',
     S.hooks.sound('crit',26,{s:'crit_blunt'});S.shake=Math.max(S.shake,7);S.freeze=Math.max(S.freeze,.07);
     // back through the pane, his hand closing on Kade's lapel, and Kade with him
     K.action=null;K.downed=true;K.knockUntil=Infinity;K.motor=.06;K.offstage=true;K.wasDown=true;
-    const pk=K.p[PEL],out1={x:pk.x+46,y:pk.y+6};
-    const goK=throwOut(K,.42,out1,G0.d+70);
+    const pk=K.p[PEL],out1={x:pk.x+50,y:pk.y+6};
+    const goK=(function*(){yield* throwOut(K,.42,out1,G0.d+70);yield* fallOut(K);})();
     const goKd=(function*(){yield* wait(.14);Kd.action=null;Kd.downed=true;Kd.knockUntil=Infinity;Kd.motor=.06;Kd.offstage=true;Kd.wasDown=true;
-      const p=Kd.p[PEL];yield* throwOut(Kd,.46,{x:p.x+90,y:p.y+14},G0.d+58);})();
+      // (he has the pane's edge to clear: along the room first, off his feet, and out over the sill once the whole of him is in the hole)
+      const p=Kd.p[PEL];yield* throwOut(Kd,.52,{x:p.x+118,y:p.y+2},G0.d+58,46,.4);S.hooks.sound('wind_in',1);yield* fallOut(Kd);})();
     const glass=until(()=>{if(K.dep>=G0.d-3&&!(S.story.glass)){glassBreak(K,pane);K.clipRect=glassRect();}if(Kd.dep>=G0.d-3&&S.story.glass)Kd.clipRect=glassRect();return!!K.clipRect&&!!Kd.clipRect;},1.2);
-    yield* all(goK,goKd,glass);
-    // and down out of the glass, the two of them
-    for(const f of [K,Kd]){const p=f.p[PEL];f.carry={t0:S.t,dur:.7,from:{x:p.x,y:p.y},apex:{x:p.x+20,y:p.y-10},to:{x:p.x+40,y:p.y+420},spin:f.facing*-1.4};}
-    S.hooks.sound('wind_in',1);yield* wait(.85);
+    // out, and down out of the picture past the sill, one after the other; the hole in the glass, a moment
+    yield* all(goK,goKd,glass);yield* wait(.15);
     gondolaGo(sv,K,Kd);},
   // (skipped: as if it had played)
   skip(sv){const K=hero(),Kd=kadeOf();gondolaGo(sv,K,Kd);}});
 // on to the cradle: his strength as it is (no breath got back between: the stage after is this one going on), Kade's, the pane
 function gondolaGo(sv,K,Kd){sv.flags.officePane=true;sv.flags.kadeHp=Kd?Kd.hp:null;sv.hp=K.hp;sv.healAt='gondola';
-  for(const f of [K,Kd])if(f){f.carry=null;f.clipRect=null;f.zMax=null;}storyStage('gondola');}
+  for(const f of [K,Kd])if(f){f.carry=null;f.clipRect=null;f.zMax=null;f.hanging=false;f.hidden=false;}storyStage('gondola');}
 
 // ---------- the cradle: the stage ----------
 const GOND_SPAWN=[[380,92],[560,100,1]];

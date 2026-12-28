@@ -278,6 +278,7 @@ const FallCutUI = (() => {
     c.fillStyle = '#935a34'; c.beginPath(); c.ellipse(hx - dx * 2.4 * s + nx * 2.6 * s, hy - dy * 2.4 * s + ny * 2.6 * s, 3.4 * s, 2.3 * s, sa + .9, 0, TAU); c.fill();
     c.strokeStyle = 'rgba(40,20,10,.5)'; c.lineWidth = dkw(.5 * s); c.beginPath(); for (let i = -1; i <= 1; i++) { c.moveTo(hx + dx * (.6 + i * 2.2) * s - nx * 2.6 * s, hy + dy * (.6 + i * 2.2) * s - ny * 2.6 * s); c.lineTo(hx + dx * (1.2 + i * 2.2) * s - nx * 4.4 * s, hy + dy * (1.2 + i * 2.2) * s - ny * 4.4 * s); } c.stroke();
     c.strokeStyle = 'rgba(255,214,160,.6)'; c.lineWidth = ltw(.6 * s); c.beginPath(); c.ellipse(hx + dx * 1.4 * s, hy + dy * 1.4 * s, 6.2 * s, 4.7 * s, sa, -1.2, .5); c.stroke(); }
+  const EYE_AT = { x: 6.4, y: .4 };   // (his near eye in that piece, from the middle of his head, in his units)
   // The inking (2.2 s): the needle goes down his arm from the shoulder to the wrist and the lines take light behind it; then the
   // stones on his breast, and last his eye.
   function drawInk(c, P, t) { const B = P.B, { w, h, u, y0, vh, tall } = B, I = P.ink, F = figs(P), L = F.inkLit, s = L.k, uu = clamp(t / 2.2, 0, 1), z = 1.07 - .06 * sstep(uu);
@@ -286,21 +287,25 @@ const FallCutUI = (() => {
     const M = putFig(c, L, CHE, w * (tall ? .24 : .31), y0 + vh * (tall ? .5 : .57)), sh = M.at(CHE), el = M.at(ELF), ha = M.at(HAF);
     c.drawImage(F.inkDark.cv, M.dx, M.dy);
     const a = sstep(clamp((t - .15) / 1.45, 0, 1)), f = lerp(F.quill ? .34 : .12, .97, a), tip = f < .5 ? { x: lerp(sh.x, el.x, f * 2), y: lerp(sh.y, el.y, f * 2) } : { x: lerp(el.x, ha.x, f * 2 - 1), y: lerp(el.y, ha.y, f * 2 - 1) };
-    tip.y -= 4.6 * s; tip.x += Math.sin(t * 21) * .5 * s;
+    tip.y -= lerp(4.6, .4, f) * s; tip.x += Math.sin(t * 21) * .5 * s;
     // (alight: his arm as far as the needle, then the rest of him in two more parts)
     const lit = (x0, y0q, x1, y1, al) => { if (al <= 0) { return; } c.save(); c.globalAlpha *= al; c.beginPath(); c.rect(x0, y0q, x1 - x0, y1 - y0q); c.clip(); c.drawImage(L.cv, M.dx, M.dy); c.restore(); };
     const armT = Math.min(sh.y, ha.y) - 12 * s, armB = Math.max(sh.y, ha.y) + 13 * s, bodyX = sh.x + 7 * s;
     if (t > .15) { lit(bodyX, armT, tip.x + 1.5 * s, armB, 1); }
     lit(M.dx, sh.y - 9 * s, bodyX, h, sstep(clamp((t - 1.5) / .35, 0, 1))); lit(M.dx, 0, bodyX + 30 * s, sh.y - 9 * s, sstep(clamp((t - 1.78) / .3, 0, 1)));
-    if (a < 1) { inker(c, tip.x, tip.y, s, t, F.quill);
-      // the point of light, and what flies off it
-      c.save(); c.globalCompositeOperation = 'lighter'; const g = 10 * s * (1 + .25 * Math.sin(t * 31)); c.drawImage(F.glow, tip.x - g, tip.y - g, g * 2, g * 2);
-      if (!reduceMotion) { c.lineCap = 'round'; c.lineWidth = ltw(.7 * s); const fr = Math.floor(t * 30);
-        for (let i = 0; i < 9; i++) { const an = -Math.PI * (.15 + .7 * hsh(i, fr)), l0 = (3 + 9 * hsh(i, fr + 7)) * s, l1 = l0 + (3 + 7 * hsh(i, fr + 13)) * s; c.strokeStyle = i % 3 ? 'rgba(190,246,255,.9)' : 'rgba(255,232,170,.9)';
+    // the point of light, the needle in it (over it: laid under, its own light hid the needle), and what flies off it
+    const spot = (g, al) => { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= al; c.drawImage(F.glow, tip.x - g, tip.y - g, g * 2, g * 2); c.restore(); };
+    if (a < 1) { spot(lerp(11, 4.6, f) * s * (1 + .25 * Math.sin(t * 31)), 1); }
+    // (the lines all alight, the hand lifts off and goes back the way it came, out of the picture)
+    const away = Math.pow(clamp((t - 1.62) / .5, 0, 1), 2); if (away < 1) { inker(c, tip.x + away * (w - tip.x + 60 * s), tip.y - away * vh * .16 - 5 * s * sstep(clamp((t - 1.58) / .16, 0, 1)), s, t, F.quill); }
+    if (a < 1) { spot(lerp(3.4, 2, f) * s, 1); c.save(); c.globalCompositeOperation = 'lighter';
+      if (!reduceMotion) { c.lineCap = 'round'; c.lineWidth = ltw(.36 * s); const fr = Math.floor(t * 30);
+        for (let i = 0; i < 9; i++) { const an = -Math.PI * (.15 + .7 * hsh(i, fr)), l0 = (2 + 6 * hsh(i, fr + 7)) * s, l1 = l0 + (1.5 + 3.5 * hsh(i, fr + 13)) * s; c.strokeStyle = i % 3 ? 'rgba(190,246,255,.9)' : 'rgba(255,232,170,.9)';
           c.beginPath(); c.moveTo(tip.x + Math.cos(an) * l0, tip.y + Math.sin(an) * l0); c.lineTo(tip.x + Math.cos(an) * l1, tip.y + Math.sin(an) * l1); c.stroke(); } }
       c.restore(); }
-    else { // the eye taking light: a breath of it over the whole picture
-      const e = clamp((t - 1.78) / .4, 0, 1), k = Math.sin(e * Math.PI); if (k > 0) { const hd = M.at(HEAD), g = 46 * s * (.5 + e); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= .7 * k; c.drawImage(F.glow, hd.x + 4 * s - g, hd.y - g, g * 2, g * 2); c.restore(); } }
+    else { // the eye taking light: a glint in it, a small star that opens and goes (a glow as wide as his head whited his face out)
+      const e = clamp((t - 1.8) / .4, 0, 1), k = Math.sin(e * Math.PI); if (k > 0) { const hd = M.at(HEAD), x = hd.x + EYE_AT.x * s, y = hd.y + EYE_AT.y * s, g = 5 * s * (.7 + .3 * k), r = 6.4 * s * k; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= .8 * k; c.drawImage(F.glow, x - g, y - g, g * 2, g * 2);
+        c.globalAlpha /= .8; c.fillStyle = '#f2ffff'; c.beginPath(); for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4, q = i % 2 ? r * .09 : i % 4 ? r * .55 : r; c.lineTo(x + Math.cos(an) * q, y + Math.sin(an) * q); } c.closePath(); c.fill(); c.restore(); } }
     sandWind(c, B, t, I.hz - vh * .05, y0 + vh, 26, .3, false); c.restore();
     sandWind(c, B, t + 3, y0 + vh * .55, y0 + vh, 7, .26, true); c.drawImage(P.glow, 0, 0, B.w, B.h); }
   // The wire: the land wide and the posts running out to the horizon, him small at the second of them, looking out along it.

@@ -309,7 +309,8 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
     const ft=CanvasRenderingContext2D.prototype.fillText;let W=null;
     CanvasRenderingContext2D.prototype.fillText=function(t){if(W&&((W.c&&t===W.c.text.toUpperCase())||(W.r&&t===W.r.text)))st.add(this.font.replace(/^\d+\s+/,'').replace(/\d+px/,'')+'|'+this.fillStyle);return ft.apply(this,arguments);};
     try{fight({arena:'restaurant',n:3,crew:true,ally:true,auto:true});
-      for(let i=0;i<900;i++){step(1);W=fightWords();if(i%10===0)render();out.frames++;out.max=Math.max(out.max,W.n);if(W.n===2)out.two++;
+      // (900 pictures, or on until a blow has landed: how the dice stand when it comes to this fight is what came before it)
+      for(let i=0;i<900||!out.withDmg&&i<3600;i++){step(1);W=fightWords();if(i%10===0)render();out.frames++;out.max=Math.max(out.max,W.n);if(W.n===2)out.two++;
         out.said=Math.max(out.said,S.popups.length+S.callouts.length);if(W.r&&/ \d+$/.test(W.r.text))out.withDmg++;}}
     finally{CanvasRenderingContext2D.prototype.fillText=ft;S.hooks.note=lg;}
     out.styles=[...st];out.lines=document.querySelectorAll('#log .lg-note').length-n0;return out;});

@@ -22,6 +22,9 @@ down then climb the cable back up back into the building". What happens is as it
   `Page` lays the painting of a place back on its floor, walls and ceiling and stands its furniture up in it, taken out of the painting by drawing it twice, on
   black and on grey. `crane` is a lens that ends seeing as the page does. He lands by the desk with the blade rolled up and draws it there (`INSPOT`). From outside
   the gap shows the same room (`office`, tower.js) and the same broken edges of the pane (`paneTeeth`).
+- **Blade and body** (V137, from the cinematic reviewer's faults): in the run Kade's sword is thrown clear; the open hand is seen to close on the rail (`hand`); the cut comes up
+  clear of the deck with its spark on the blade (`cut`), and `grip` starts where it ended; the kick is still going at the cut to `let`, which takes it on; the fall is seen from far enough
+  out to clear the platform. The blade is never nearer than 3 units to either of them in `run`, `cut`, `grip`, `heel` and `let`.
 - **Outside** the tower's face, its lit rooms and the rain on it are one shader (`FACE`), and the city under it is the fall's (set.js).
 - **Without the 3D** the side-on scene plays as before, on the same script.
 - **Its checks** are in `threepage` ("the platform": every shot drawn, the braid behind him, the arms clear of each other, skipped from five shots, the film's
@@ -32,7 +35,8 @@ down then climb the cable back up back into the building". What happens is as it
   to deal with Hallowell): sk_gondola.js and sk_gondolaui.js. The office's fight has a set piece (`kick`, due soon: two turns in with
   Kade hurt, or five turns in): Kade drives him back to the glass (`backTo`) and a front kick (`kickAction`: the anim's `kick` foot
   target) puts him back through a pane (`KICK`, the office's first pane, `glassBreak`), his hand on Kade's lapel, so both go out
-  (`throwOut`: a carry with the depth going on out past the glass; seen only through it, `clipRect`), and the scene goes straight on to
+  (`throwOut`: a carry with the depth going on out past the glass; seen only through it, `clipRect`; Kade goes along the room first and out late, so that the
+  whole of him is in the hole when he is cut to it) and then down past the sill (`fallOut`: `hanging`, for the room's floor goes on out there), and the scene goes straight on to
   the cradle's stage (`gondolaGo`: his strength as it is, `healAt`; Kade's, `flags.kadeHp`; the pane, `flags.officePane`). So that the
   duel is the cradle's and comes at all, Kade's strength in the office before the kick goes no lower than `KADE_KEEP` of it, and on the
   cradle before the rope parts no lower than a breath (`kadeFloor`: the blow is cut to it, one that would have killed puts him down,

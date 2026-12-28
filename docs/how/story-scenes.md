@@ -7,6 +7,14 @@
   share of its speed is moved straight into his body each step, so his saddle's springs follow only the rest): the field's ride-out
   (since V83, asked for) goes flat out to 1300 units a second in under a second with three quarters carried, the front up through
   the shift, a second rev, and off the edge of the picture.
+- Coming into a stage (V137). A stage with a title card is black until the card is up, and then its place comes up dim behind it: the page
+  draws that (`drawStoryScreen`), so a stage whose scene fades itself in (`S.fade` 1 in its setup) is as it was. A stage with no card
+  (`cardDur` 0) is cut to, and `storyStage` takes its scene's first step at once, so its camera or its filmed shot is up before
+  anything of it is drawn. A cut that must not drift into place has `S.camCut.snap`. What a stage's setup leaves out for its scene to
+  do at the start is therefore done by the time `storyStage` returns. Checks: `threepage`, "what the review found".
+- A scene that needs two people at one spot while the fight had them elsewhere puts them there (`shiftTo`, then `build()`, and
+  `curBody` and `curArm` set again): those two hold places in the room, and an action that starts from the old ones hauls the body
+  back across it. The cleaver's did, and dragged the block along.
 - An elf's dash in a scene (since V85, asked for): `dashTo(f, x, z, o)` (`dashPlan` the keys) drops him into the run, low and leaning
   with his arms trailing, carries his hips to the mark at an even pace (`lin` between the keys; `o.v` units a second, 600 unless
   said), bounds any concrete barrier on the way with his knees drawn up (`f.vaultDiv` lets him through it while he is over it), and

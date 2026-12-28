@@ -92,6 +92,11 @@ function trolleyGob(K){let best=null,bd=1e9;
   return best;}
 // the turns of the line's fight so far
 V11.turnStart.push(()=>{const sv=S.story;if(sv&&sv.key==='line'&&sv.step==='fight')sv.lineTurns=(sv.lineTurns||0)+1;});
+// a goblin hung from a fist at H by the back of its neck, u seconds in it: its chest under the hand, its legs running on nothing, a
+// hand round his wrist, its body left behind by where the hand goes (back over his shoulder, then thrown)
+function scruffPose(g,H,u){const b=g.body,fa=g.facing,cr=.74,run=Math.sin(u*24),k=sstep(u/.2),lean=lerp(.16,0,k)+lerp(0,-.5,sstep((u-.42)/.16))+lerp(0,1.3,sstep((u-.6)/.14)),
+    che={x:H.x+fa*b.torsoW*.8,y:H.y+b.neck*.2},pel={x:che.x-fa*Math.sin(lean)*b.torso,y:che.y+Math.cos(lean)*b.torso},reach=b.ua+b.fa;
+  return{x:pel.x,y:pel.y+g.leg*cr,crouch:cr,lean,up:.1-.12*run,hb:{x:H.x+fa*2,y:H.y-2},hf:{x:che.x+fa*reach*(.62+.2*run),y:che.y+reach*(.1-.34*run)},stF:.3+.34*run,stB:.22+.3*run,wAng:Math.PI/2-fa*(1.1+.5*run)};}
 setPiece({stage:'line',key:'trolley',
   due(sv){const K=hero();return(sv.lineTurns||0)>=5&&setPieceFree(K)&&!K.mount&&!!trolleyGob(K);},
   *run(sv){const K=hero(),G=sv.trolleyG=trolleyGob(K),a=K.arm,rear=LINE_REAR;letter(1);
@@ -103,25 +108,29 @@ setPiece({stage:'line',key:'trolley',
     // the goblin on the deck runs back to its tail to help them aboard; he goes after it
     const gx=rear+44,gz=TROLLEY.dep,kx=gx+46;
     yield* all(stepTo(G,gx,gz,190),(function*(){yield* wait(.25);yield* stepTo(K,kx,gz,175);})(),until(()=>{if(S.t-T.t0>1.45&&UFILM.view&&UFILM.view.name==='cart')ufilm('pump',1.2);return T.state==='chase';},2.6));
-    ufilm('scruff',.7);G.facing=-1;K.facing=-1;K.station=kx;K.lane=gz;G.station=gx;G.lane=gz;S.hooks.sound('squeal',1,{s:'goblin_squeal'});
-    // the scruff: up off its feet in his off hand, held out in front of him, and away over the tail
-    const grip=()=>({x:G.p[CHE].x+G.body.torsoW*.4,y:lerp(G.p[CHE].y,G.p[HEAD].y,.3)});
-    K.action={t0:S.t,end:1.15,body:[{t:0,v:()=>K.curBody||K.guardBody()},{t:.2,v:{px:kx,pz:gz,crouch:.8,lean:.3,stF:.34*K.leg,stB:-.36*K.leg,th:.32},e:eOut},
-        {t:.48,v:{px:kx+4,pz:gz,crouch:.88,lean:-.08,stF:.28*K.leg,stB:-.42*K.leg,th:.4},e:sstep},{t:.66,v:{px:kx-10,pz:gz,crouch:.8,lean:.36,stF:.42*K.leg,stB:-.4*K.leg,th:.36},e:eIn},
-        {t:1.15,v:()=>K.guardBody(),e:sstep}],
+    ufilm('scruff',.62);G.facing=-1;K.facing=-1;K.station=kx;K.lane=gz;G.station=gx;G.lane=gz;S.hooks.sound('squeal',1,{s:'goblin_squeal'});
+    // the scruff: up off its feet in his off hand, held out in front of him a moment, back over his shoulder, and away over the tail
+    const grip=()=>({x:G.p[CHE].x+G.body.torsoW*.4,y:lerp(G.p[CHE].y,G.p[HEAD].y,.3)}),UP={hand:{sh:[0,.4*a]},wAng:1.4,off:{sh:[.76*a,-.46*a]},tilt:-.1};
+    K.action={t0:S.t,end:1.5,body:[{t:0,v:()=>K.curBody||K.guardBody()},{t:.2,v:{px:kx,pz:gz,crouch:.8,lean:.3,stF:.34*K.leg,stB:-.36*K.leg,th:.32},e:eOut},
+        {t:.44,v:{px:kx+4,pz:gz,crouch:.9,lean:-.1,stF:.28*K.leg,stB:-.42*K.leg,th:.4},e:eOut},{t:.62,v:{px:kx+5,pz:gz,crouch:.9,lean:-.12,stF:.28*K.leg,stB:-.42*K.leg,th:.4},e:lin},
+        {t:.8,v:{px:kx+8,pz:gz,crouch:.84,lean:-.26,stF:.34*K.leg,stB:-.46*K.leg,th:.44},e:sstep},{t:.96,v:{px:kx-10,pz:gz,crouch:.8,lean:.42,stF:.46*K.leg,stB:-.42*K.leg,th:.36},e:eIn},
+        {t:1.14,v:{px:kx-12,pz:gz,crouch:.8,lean:.4,stF:.46*K.leg,stB:-.42*K.leg,th:.36}},{t:1.5,v:()=>K.guardBody(),e:sstep}],
       // (his off hand takes it by the scruff; the blade stays in the other, down at his side, out of the way)
-      arm:[{t:0,v:K.curArm},{t:.2,v:{hand:{sh:[.16*a,.5*a]},wAng:1.3,off:{fn:grip},tilt:.05},e:eOut},
-        {t:.48,v:{hand:{sh:[0,.36*a]},wAng:1.4,off:{sh:[.3*a,-.34*a]},tilt:-.12},e:sstep},
-        {t:.66,v:{hand:{sh:[.24*a,.46*a]},wAng:1.1,off:{sh:[.95*a,-.08*a]},tilt:.12},e:eIn},{t:1.15,v:()=>K.guardArm(),e:sstep}]};
-    // (off its feet: it goes with his hand, then flies)
+      arm:[{t:0,v:K.curArm},{t:.2,v:{hand:{sh:[.16*a,.5*a]},wAng:1.3,off:{fn:grip},tilt:.05},e:eOut},{t:.44,v:UP,e:eOut},{t:.62,v:{...UP,off:{sh:[.79*a,-.42*a]}},e:lin},
+        {t:.8,v:{hand:{sh:[.1*a,.42*a]},wAng:1.4,off:{sh:[-.12*a,-.74*a]},tilt:-.16},e:sstep},{t:.96,v:{hand:{sh:[-.2*a,.44*a]},wAng:1.7,off:{sh:[.98*a,-.16*a]},tilt:.14},e:eIn},
+        {t:1.14,v:{hand:{sh:[-.16*a,.44*a]},wAng:1.6,off:{sh:[.84*a,.3*a]},tilt:.12},e:eOut},{t:1.5,v:()=>K.guardArm(),e:sstep}]};
     G.downed=true;G.knockUntil=Infinity;G.motor=.02;G.wasDown=true;G.action=null;G.posture='off';
-    G.carry={t0:S.t+.2,dur:.28,from:{x:G.p[PEL].x,y:G.p[PEL].y},apex:{x:kx-8,y:K.p[CHE].y-4},to:{x:kx-18,y:K.p[CHE].y-14},spin:-.6};
-    yield* wait(.5);
-    // onto the beam, end over end
+    // (in his fist from the grip to the throw: it hangs from his hand by the neck and goes where the hand goes, its legs running, one hand
+    // round his wrist. Before V137 it went up on a curve of its own, with no hand near it)
+    yield* wait(.2);const tg=S.t;G.pin=()=>scruffPose(G,K.p[HAB],S.t-tg);
+    // (on the near side of him, where that hand is)
+    yield* until(()=>{G.lane=G.dep=G.stepDep=gz-17*sstep((S.t-tg)/.12);return S.t>=tg+.42-DT/2;},.5);
+    // over his shoulder and out of his hand, onto the beam, end over end
     // (off the car: out of the stage's own bounds, onto the line's ground: offstage, offCar)
-    const B=trolleyBeam(T),lev={x:B.pv.x+2,y:B.pv.y-8},p=G.p[PEL],air=.5;G.offCar=true;G.offstage=true;
+    const air=.5;ufilm('hurl',.33+air);S.hooks.sound('swing',2,{s:'swing_heavy',delay:.16});yield* wait(.33);
+    const B=trolleyBeam(T),lev={x:B.pv.x+2,y:B.pv.y-8},p=G.p[PEL];G.pin=null;G.offCar=true;G.offstage=true;
     G.carry={t0:S.t,dur:air,from:{x:p.x,y:p.y},apex:{x:lerp(p.x,lev.x,.45),y:Math.min(p.y,lev.y)-46},to:lev,spin:-Math.PI*2.1};G.station=lev.x;G.zMax=null;
-    S.hooks.sound('swing',2,{s:'swing_heavy'});ufilm('hurl',air);S.slowT=Math.max(S.slowT,.5);
+    S.slowT=Math.max(S.slowT,.5);
     yield* wait(air);ufilm('flip',.6);
     // the beam stops dead on it, the front wheels dig in, and over it goes, its crew thrown off
     T.state='flip';T.flipT=S.t;T.stuck=T.stuck??trolleyBeam(T).rock;crewFling(T);S.slowT=Math.max(S.slowT,1.2);S.shake=Math.max(S.shake,6);S.freeze=Math.max(S.freeze,.06);
@@ -133,7 +142,7 @@ setPiece({stage:'line',key:'trolley',
     yield* wait(.5);K.facing=-1;ufilm('gone',1);lookAt(K,-.6,1.2);
     yield* wait(.9);yield* filmHome({x:445,w:890,xn:435,wn:880},{u:[.3,-.22],high:84});},
   // (skipped: the trolley gone, and the goblin he took gone with it)
-  skip(sv){const T=S.trolley;ufilm(null);if(T)T.state='gone';const G=sv.trolleyG;if(G){if(!G.dead){const ns=S.stains.length,ni=S.items.length;sceneKill(G,-1);S.stains.length=ns;S.items.length=ni;}G.carry=null;G.hidden=true;G.leftBehind=false;}
+  skip(sv){const T=S.trolley;ufilm(null);if(T)T.state='gone';const G=sv.trolleyG;if(G){G.pin=null;if(!G.dead){const ns=S.stains.length,ni=S.items.length;sceneKill(G,-1);S.stains.length=ns;S.items.length=ni;}G.carry=null;G.hidden=true;G.leftBehind=false;}
     const K=hero();K.action=null;K.zMax=null;}});
 
 // ---------- the trestle ----------
