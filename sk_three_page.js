@@ -15,13 +15,17 @@
 //   3. The row in the Options panel: off, everyone is painted; on, 3D again; kept for the next visit.
 //   4. The graphics card taken away and given back: painted meanwhile, then 3D. No WebGL at all: painted, the page goes on.
 // The pictures come from Chromium's software WebGL, so nothing here is timed.
-// usage: node sk_three_page.js    (needs ragdoll-skirmish-lab.html from build.py). Ends with "errors 0 []".
+// usage: node sk_three_page.js [figures|films]    (needs ragdoll-skirmish-lab.html from build.py). Ends with "errors 0 []".
+//        Two suites of test.py (since 28 Dec 2026), so that GitHub can give each a machine: `films` (filmpage) is what is filmed, 2b to 2d,
+//        and `figures` (threepage) all the rest. Neither named: both, one after the other.
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const PAGE='file://'+path.join(__dirname,process.env.PAGE||'ragdoll-skirmish-lab.html');
 const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
-(async()=>{const exe=process.env.SK_CHROMIUM||(fs.existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':undefined),errs=[],rep=[],T0=Date.now();
+const FILMS=['the fall','the train','the opening','the lobby','the platform','the shot on the roof','the place after a film'],HALF=process.argv[2];
+if(HALF&&HALF!=='films'&&HALF!=='figures'){console.log('FAIL no such half: '+HALF+' (figures or films)');process.exit(1);}
+(async()=>{const exe=process.env.SK_CHROMIUM||(fs.existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':undefined),errs=[],rep=[],done=[],T0=Date.now();
   const expect=(label,cond,info)=>{rep.push((cond?'ok   ':'FAIL ')+label+(process.env.SK_TIMING?' ['+((Date.now()-T0)/1000).toFixed(0)+'s]':'')+(info?'  '+info:''));if(!cond)errs.push(label+(info?' ('+info+')':''));};
-  const J=o=>JSON.stringify(o),part=async(name,fn)=>{try{await fn();}catch(e){expect(name+': the steps ran to their end',false,String(e&&e.message||e).split('\n')[0].slice(0,240));}};
+  const J=o=>JSON.stringify(o),part=async(name,fn)=>{if(HALF&&(HALF==='films')!==FILMS.includes(name))return;done.push(name);try{await fn();}catch(e){expect(name+': the steps ran to their end',false,String(e&&e.message||e).split('\n')[0].slice(0,240));}};
   let b=await chromium.launch({executablePath:exe,args:GL});
   const open=async(q,ctx)=>{const c=ctx||await b.newContext({viewport:{width:412,height:714},deviceScaleFactor:1}),p=await c.newPage(),pe=[];
     p.on('pageerror',e=>pe.push(e.message.slice(0,200)));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load|GL Driver|WebGL|THREE/.test(m.text()))pe.push(m.text().slice(0,200));});
@@ -269,4 +273,6 @@ const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshade
     const r=await p2.evaluate(async()=>{S.soundOn=false;S.storyAuto=true;S.auto=true;storyGo('kitchen');const t=S.t;await new Promise(f=>setTimeout(f,2500));return{n:THREED.n,ran:S.t!==t,row:LOOK2.three,err:String(THREED.err).slice(0,60)};});
     expect('a device without WebGL has the painted figures and the page goes on',r.n===0&&r.ran&&!pe.length,J([r,pe.slice(0,2)]));await c.close();});
   await b.close();
+  // (a part renamed would drop out of the films without a word)
+  if(HALF==='films')expect('every filmed part was run',FILMS.every(n=>done.includes(n)),J(FILMS.filter(n=>!done.includes(n))));
   console.log(rep.join('\n'));console.log('errors',errs.length,JSON.stringify(errs));process.exit(errs.length?1:0);})();

@@ -1,13 +1,18 @@
 # Every push to main, every candidate (python3 test.py github pushes the working tree to try/candidate), every pull request, and by
-# hand from the Actions tab ("Run workflow"):
-#   quick  the build, the static check and the game-logic suites (no browser, about two minutes)
-#   pages  once quick has passed: every suite in Playwright's Chromium and the live check (python3 test.py full --no-timing, 10 to
-#          16 minutes). Not the timing checks or the look review: both time the drawing against limits set on the machine the game
-#          is made on (GUIDE.md, "Tests"), and a runner's timings are not that machine's. They run there before each version is
-#          published. It ends by packing its passes and their outputs into its log (python3 test.py --export), where test.py full and
-#          --status on that machine take those whose inputs hold there what they held here. Each suite's output (test_out/*.txt) is
-#          kept with the run for two weeks too, passed or failed; the checks that failed are printed in the log ("What failed").
+# hand from the Actions tab ("Run workflow", which runs every suite whatever passed before):
+#   quick  the build and the static check; then what is left to run (python3 test.py --plan, since 28 Dec 2026). It takes the passes of
+#          the last runs, of any branch, whose inputs are what this commit's are: main after a candidate that passed, or a change to
+#          documents alone, leaves nothing. It runs the game-logic suites that are left (no browser) and shares the page suites that
+#          are left out among up to three machines.
+#   pages  one job for each of those machines, once quick has passed: its suites in Playwright's Chromium (python3 test.py NAME ...).
+#          Not the timing checks or the look review: both time the drawing against limits set on the machine the game is made on
+#          (docs/how/tests.md), and a runner's timings are not that machine's.
+# Every job ends by packing its passes and their outputs into its log (python3 test.py --export), where the next run's quick, and
+# test.py full and --status on the machine the game is made on, take those whose inputs hold there what they held here. Each suite's
+# output (test_out/*.txt) is kept with the run for two weeks too, passed or failed; the checks that failed are printed in the log
+# ("What failed").
 # A newer push to the same branch cancels a run still going.
+# In a private repository every minute of every job counts against the account's month, and the machines have half the cores.
 name: checks
 on:
   push:
@@ -17,10 +22,16 @@ on:
 concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
 jobs:
   quick:
-    runs-on: ubuntu-latest
+    # (24.04, not ubuntu-latest: Playwright 1.56, whose Chromium the game is made with, will not install on Ubuntu 26.04)
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      parts: ${{ steps.plan.outputs.parts }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,13 +42,25 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
-      - run: python3 build.py
-      - run: python3 test.py
+      - name: The static check, the game-logic suites, and what is left for the pages
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 test.py --plan ${{ github.event_name == 'workflow_dispatch' && '--all' || '' }}
+      - name: The passes, for the next run and for test.py on the machine the game is made on
+        if: always()
+        run: python3 test.py --export
   pages:
     needs: quick
-    # (24.04, not ubuntu-latest: Playwright 1.56, whose Chromium the game is made with, will not install on Ubuntu 26.04)
+    if: needs.quick.outputs.parts != '' && needs.quick.outputs.parts != '[]'
+    name: pages ${{ matrix.part.n }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      # (one machine's failure leaves the others to say what they find)
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.quick.outputs.parts) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,19 +79,19 @@ jobs:
       - name: Install Chromium and what it needs
         run: npx playwright install --with-deps chromium
       - name: The page suites
-        run: python3 test.py full --no-timing --here
+        run: python3 test.py ${{ matrix.part.suites }}
       # (since V117: the checks that failed, in the log itself. The kept outputs cannot always be fetched where the game is made)
       - name: What failed
         if: failure()
         run: 'grep -H -m 20 "^FAIL" test_out/*.txt | cut -c1-3000 || true'
-      - name: The passes, for test.py on the machine the game is made on
+      - name: The passes, for the next run and for test.py on the machine the game is made on
         if: always()
         run: python3 test.py --export
       - name: Keep each suite's output
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-output
+          name: test-output-${{ matrix.part.n }}
           path: test_out/*.txt
           if-no-files-found: ignore
           retention-days: 14
