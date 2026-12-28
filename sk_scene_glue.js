@@ -19,7 +19,7 @@ function sceneLayerH(k){const X=k&&EnvLook.S[k],dp=X&&X.deep;return dp?(dp>1?dp:
 function sceneLayer(k){const need=sceneScale(),lh=sceneLayerH(k),v=EnvLook.S[k].key?EnvLook.S[k].key():'';let L=SCENE_LY;
   if(!L||L.k!==k||L.v!==v||L.lh!==lh||Math.abs(need/L.sc-1)>.15){if(L){L.cv.width=L.cv.height=0;SCENE_LY=null;}
     const cn=document.createElement('canvas');cn.width=Math.ceil(RC.w*need);cn.height=Math.ceil(lh*need);
-    const c=cn.getContext('2d'),t0=performance.now();c.setTransform(need,0,0,need,-RC.x0*need,-RC.y0*need);EnvLook.S[k].paint(c);if(SCENE_NIGHT[k])sceneNightLift(c,cn);
+    const c=cn.getContext('2d'),t0=performance.now();c.setTransform(need,0,0,need,-RC.x0*need,-RC.y0*need);EnvLook.S[k].paint(c);if(SCENE_NIGHT[k]&&!(EnvLook.S[k].noLift&&EnvLook.S[k].noLift()))sceneNightLift(c,cn);
     if(!EnvLook.S[k].setLive){const G=setOf(k);if(G)setDraw(c,G,RC.x0,RC.w);}
     const B=sceneBandOf(cn,lh);L=SCENE_LY={k,v,cv:cn,sc:need,lh,ms:performance.now()-t0,foot:B.foot,top:B.top,bot:B.bot,gnd:sceneGrid(cn,lh),row:sceneTopOf(cn)};SCENE_WARM.planned[k]=true;}
   return L;}
@@ -52,7 +52,7 @@ function sceneNightLift(c,cn){try{const s=cn.width/RC.w,d=c.getImageData(0,0,cn.
 // below(c, x0, x1, y0, y1), its floor run on under the layer's foot into the dark (else the page's dark, render() in sk_ui.js).
 function sceneDraw(k,T){const L=sceneLayer(k),X=EnvLook.S[k];
   if(T-40<RC.y0){if(X.upTile)sceneUp(L,T-40,X.upTile);
-    else{sceneTopFill(L,T-40);if(SCENE_NIGHT[k])sceneStars(T-40,RC.y0+2);}}
+    else{if(!(X.higher&&X.higher(T-40))){sceneTopFill(L,T-40);if(SCENE_NIGHT[k])sceneStars(T-40,RC.y0+2);}}}
   ctx.drawImage(L.cv,RC.x0,RC.y0,RC.w,L.lh);
   if(X.below){const B=T+cv.height*cam.viewW/Math.max(1,cv.width)+40;if(B>L.foot)X.below(ctx,RC.x0,RC.x0+RC.w,L.foot-1,B);}}
 function sceneUp(L,T,h){const sh=Math.max(1,Math.round(h*L.sc)),top=RC.y0-h*6;

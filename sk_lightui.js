@@ -45,7 +45,7 @@ function pool(){let s=SPR.get('dark');if(s)return s;s=mk(64,32);const g=s.getCon
 const SC={
   street:{wet:.5,blur:1,rip:1,rain:1,mist:'#7d6c8e'},
   roadblock:{wet:.45,blur:1,rip:1,rain:1,mist:'#7c88a4'},
-  chase:{wet:.2,blur:1,rip:1},
+  chase:{get wet(){const A=globalThis.AVENUE;return A&&A.on&&A.ready?A.wet:.2;},blur:1,rip:1},
   dining:{wet:.1,motes:'#ffdcaa'},kitchen:{wet:.07,motes:'#ffe6c4',steam:1},
   lobby:{wet:.2,motes:'#ffe8bc'},office:{wet:.08,motes:'#ffdcaa'},
   field:{flies:1,mist:'#8a98bc'},hill:{flies:1,mist:'#8a98bc'},crops:{flies:1},outskirts:{motes:'#ffd8a0'},
@@ -213,8 +213,11 @@ function groundY(f){const fx=(f.p[FTF].x+f.p[FTB].x)/2;return dY(prjY(f.gr(fx),f
 const RB={cv:null,g:null};
 function reflections(){
   const wet=CFG.wet||0;if(!(wet>0))return;const t=S.t,N=CFG.rip?8:5;
-  for(const f of ORDER){const R=REC.get(f);if(!R||!grounded(f))continue;
-    const Gd=groundY(f),span=Math.min(Gd-R.y,170*V.s);if(!(span>4))continue;
+  const V9=KEY==='chase'?globalThis.AVENUE:null,A=V9&&V9.on&&V9.ready?V9:null;
+  // (on the rendered street the road is a mirror: a man on his bike hangs in it too, from his wheels, down to our own kerb)
+  if(A){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.rect(0,0,cv.width,dY(474));ctx.clip();}
+  for(const f of ORDER){const R=REC.get(f),up=A&&f.mount&&!f.hidden&&!f.inHeli&&!f.clipRect;if(!R||!(up||grounded(f)))continue;
+    const Gd=up?dY(prjY(f.mount.gy!=null?f.mount.gy:GB,f.dep)):groundY(f),span=Math.min(Gd-R.y,170*V.s);if(!(span>4))continue;
     let src=R.cv,q=1;
     // the street's is soft: taken from a copy at half size
     if(CFG.blur){q=2;const w=Math.ceil(R.w/2),h=Math.ceil(R.h/2);if(!RB.cv){RB.cv=mk(w,h);RB.g=RB.cv.getContext('2d');}
@@ -228,6 +231,7 @@ function reflections(){
       const rip=CFG.rip?Math.sin(t*2.4+i*1.9+R.x*.017)*(.4+i*.55)*V.s*.45:0;
       ctx.globalAlpha=al;ctx.drawImage(src,0,sy/q,R.w/q,sh/q,R.x+rip,R.y+sy,R.w,sh);}
     ctx.restore();}
+  if(A)ctx.restore();
 }
 
 // ---------- shadows ----------

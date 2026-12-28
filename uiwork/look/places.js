@@ -37,7 +37,8 @@ function pageSetup(){S.soundOn=false;let a=5;Math.random=()=>{a=(a*1103515245+12
   const real=window.__realNow=window.__realNow||performance.now.bind(performance);
   window.__now=Math.max(10000,real()+1000);performance.now=()=>window.__now;window.step=k=>{for(let i=0;i<k;i++){window.__now+=16.7;const f=window.__raf;window.__raf=null;if(f)f(window.__now);}};
   window.R0=window.render;window.drawing=on=>{window.render=on?window.R0:()=>{};};window.__costN=window.__costN||6;
-  window.cost=()=>{const n=window.__costN,T=[];for(let i=0;i<n;i++){ctx.getImageData(0,0,1,1);const s0=real();window.R0();ctx.getImageData(0,0,1,1);T.push(real()-s0);}T.sort((x,y)=>x-y);return+((T[(n-1)>>1]+T[n>>1])/2).toFixed(1);};}
+  window.cost=()=>{const n=window.__costN,T=[];for(let i=0;i<n;i++){ctx.getImageData(0,0,1,1);const s0=real();window.R0();ctx.getImageData(0,0,1,1);T.push(real()-s0);}T.sort((x,y)=>x-y);return+((T[(n-1)>>1]+T[n>>1])/2).toFixed(1);};
+  return globalThis.AVENUE&&AVENUE.loading;}   // (the Avenue's pictures read: a tool waits for this)
 // (in the page) a lab ground fought free: two fighters a side on auto until an exchange has run two seconds, undrawn, then two
 // seconds drawn (what eases in settles)
 function labShot(g){S.arenaKey=g;S.backroom=false;S.deep=false;S.introOn=false;S.cfg.n=2;S.cfg.crew=false;S.cfg.ally.on=true;S.auto=true;S.allyAuto=true;S.F=[];rosterBuild();restart();

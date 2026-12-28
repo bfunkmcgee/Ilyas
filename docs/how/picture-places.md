@@ -5,7 +5,7 @@ A place in the game may now look like a finished painting or a film still, not o
 ## What he decided, and what is open
 
 - **Allowed**: a place's walls, floor, furniture and light may be made of pictures: his own Midjourney picture cleaned up, a 3D model of the place rendered in the game's view, or both. Photographic surface, worn wood, real reflections and fine ornament are wanted there.
-- **Passed**: the Lantern's dining room (scene-lantern.md). It is the frame to match for the next one.
+- **Passed**: the Lantern's dining room (scene-lantern.md). It is the frame to match for the next one. The Avenue's street the same day (V139, scene-avenue.md): rendered whole from a model, as [rendered-places.md](rendered-places.md) tells.
 - **Not ordered**: the other places. An inked place is not wrong and is not converted on the way past. Each one is his to ask for, and is sketched and shown first like any other look.
 - **People are as they were**: inked, lit along one edge, in the figure kit's planes or the 3D figures that follow it. He has seen them stand in a picture and passed it. Do not repaint them to match.
 
@@ -63,7 +63,7 @@ Its scripts and the order to run them are in [docs/art/bistro](../art/bistro/REA
 
 ## What it costs
 
-The dining room's pictures add 1.5 MB to the page (9.0 to 10.5 MB). A frame costs no more than it did, since the wall and floor are one picture each and a chair is one stamp where it was fifty strokes. Three more places like it would add half the page again: before a second one is finished, settle with him whether pictures are to load as files beside the page, as the voices do.
+The dining room's pictures add 1.5 MB to the page (9.0 to 10.5 MB). A frame costs no more than it did, since the wall and floor are one picture each and a chair is one stamp where it was fifty strokes. Three more places like it would add half the page again: before a second one is finished, settle with him whether pictures are to load as files beside the page, as the voices do. (The second, the Avenue, was finished beside this one on the same day, with 2 MB of its own: the page is 12.4 MB with both. Settle it before a third.)
 
 ## Before one is called right
 

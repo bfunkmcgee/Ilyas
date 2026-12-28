@@ -8,7 +8,7 @@ seen from. How the game draws the city is in
 "What not to take".
 
 **Two ways to draw a place** (his ruling, 28 December). In ink, as most of the game is; or made of pictures, with the surface of a painting
-or a film still, as the dining room is. Both are right. People are inked in both. When a place is made of pictures, and how, is in
+or a film still, as the dining room and the Avenue's street (V139) are. Both are right. People are inked in both. When a place is made of pictures, and how, is in
 [picture-places.md](../how/picture-places.md).
 
 What he decided: the skyline is the reference for the prologue's backgrounds; the tower is the fourth picture with the changes listed

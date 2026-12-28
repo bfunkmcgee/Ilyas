@@ -112,6 +112,19 @@ const ev=(p,f,a)=>p.evaluate(f,a);
     Object.entries(r).every(([k,n])=>k.startsWith('full')?n>=3:n===0),JSON.stringify(r));
   await p.context().close();}
 
+// ---- the Avenue's street is its rendered pictures (spike/avenue), the painted one where they are not wanted or cannot be read, and the
+// ---- same ride on either
+{const st=async(q,bad)=>{const p=await open(412,714);if(bad)await p.addInitScript(()=>{let v;Object.defineProperty(window,'AVENUE_PICS',{get:()=>v,set:x=>{x.img.mid='data:image/webp;base64,AAAA';v=x;}});});
+    if(q||bad){await p.goto('file://'+process.cwd()+'/'+PAGE+q);await p.waitForTimeout(250);}
+    const r=await ev(p,async()=>{await AVENUE.loading;S.soundOn=false;let n=window.__now||performance.now()+1000;performance.now=()=>n;let a=7;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seedNext=41;SimDice.own=true;S.storyAuto=true;S.auto=true;storyGo('chase');
+      const R=window.render;for(let i=0;i<1200;i++){n+=16.7;const f=window.__raf;window.__raf=null;window.render=i%60===59?R:()=>{};if(f)f(n);window.render=R;}
+      return{key:EnvLook.S.chase.key(),err:AVENUE.err,ready:AVENUE.ready,step:S.story.step,t:S.t.toFixed(3),h:S.F.map(f=>[f.hp,Math.round(f.station*100),f.p.map(q=>Math.round(q.x*10)+','+Math.round(q.y*10)).join(';')].join('|')).join('#')};});
+    await p.context().close();return r;};
+  const a=await st(''),o=await st('?street=painted'),x=await st('',true),say=r=>JSON.stringify({key:r.key,ready:r.ready,err:r.err,step:r.step,t:r.t});
+  expect('the Avenue is drawn from its rendered pictures once they are read; ?street=painted keeps to the painted street, and so does a page one of whose pictures cannot be read',
+    a.key==='rendered'&&a.ready&&!a.err&&o.key===''&&x.key===''&&!x.ready&&/mid/.test(x.err||''),[a,o,x].map(say).join(' '));
+  expect('the same ride, frame for frame, on the rendered street and the painted one (every joint and hit point)',a.h===o.h&&a.t===o.t&&a.h===x.h&&a.step==='fight',[a,o,x].map(say).join(' '));}
+
 // ---- a device that cannot keep up goes down to Lite on its own, unless the player has chosen
 {const p=await open();
   const r=await ev(p,()=>{const T=window.SK_TEST;window.SK_TEST=0;FXL.set('full');
