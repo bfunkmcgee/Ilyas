@@ -541,9 +541,9 @@ def take(got, env, by, kinds=('logic', 'page')):
     return taken, differ, other
 
 # ---------- GitHub's first job: what is left to run there, and how it is shared out (since 28 Dec 2026) ----------
-# the seconds a page suite takes there, two at a time on four cores (runs of 28 Dec; the half again of it or more on two): what the
-# machines are shared out by. A suite not named: 20
-SECS = {'threepage': 950, 'filmpage': 620, 'lookpage': 262, 'drawfree': 252, 'act1page': 237, 'optionspage': 204, 'hudpage': 182,
+# the seconds a page suite takes there, two at a time on four cores (runs of 28 Dec): what the machines are shared out by. A suite
+# not named: 20
+SECS = {'threepage': 675, 'filmpage': 535, 'lookpage': 262, 'drawfree': 252, 'act1page': 237, 'optionspage': 204, 'hudpage': 182,
         'armspage': 180, 'castpage': 151, 'bootpage': 133, 'dom': 122, 'lightpage': 122, 'finalepage': 107, 'soundpage': 37}
 MACHINE, MACHINES = 900, 3   # a machine for every so many seconds of suites, and at most how many
 

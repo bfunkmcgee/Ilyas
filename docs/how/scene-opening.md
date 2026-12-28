@@ -30,5 +30,5 @@ rise and talked. The stage is still `sundown` (no number, no title: Begin plays 
   the ground. On a slow phone the place is drawn less fine (`film.fine`). No phone's frame time has been read.
 - **Without the 3D** (no WebGL, the classic look, the 3D figures off) the painted road is seen (story-scenes.md): the sky and the title, him going
   through, the sun going down while he speaks, and his tail light on its way to the city. The script is the same.
-- **Its checks** are in `threepage` ("the opening": every shot drawn, the wheels turning, the words on the screen, skipped from three shots, the
+- **Its checks** are in `filmpage` ("the opening": every shot drawn, the wheels turning, the words on the screen, skipped from three shots, the
   same painted), `lookpage` (the painted one, his lines, the sand) and `soundpage` (the engine). The look review shoots the painted one.

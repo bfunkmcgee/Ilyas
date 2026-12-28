@@ -27,5 +27,5 @@ About 34 seconds on the screen; it can be skipped at any moment (`introSkip`: th
 - **Its last shot** is the one that ends on the fight's own view (`home`, since V134: scene-under-the-city.md).
 - **Without the 3D** (no WebGL, the classic look, the 3D figures off) the side-on picture is brought in close (`camTo`), and the script is the same.
 - **What it costs.** No phone's frame time has been read. On a slow one the room is drawn less fine (`film.fine`).
-- **Its checks** are in `threepage` ("the lobby": every shot drawn, the way of his hand and the cloth, skipped from four shots, the same painted, the two
+- **Its checks** are in `filmpage` ("the lobby": every shot drawn, the way of his hand and the cloth, skipped from four shots, the same painted, the two
   windows of the painted room). The look review shoots the painted one.

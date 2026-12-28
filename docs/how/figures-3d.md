@@ -55,7 +55,7 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
   each: within a hundredth of a unit.
 - **To look at it**: `python3 spike/three/build_three.py` makes the test page (one of them at a time beside his painting, standing, walking,
   turning, cutting; any fight). `INJ=spike/three/out/three.js node uiwork/look/audit.js ...` is the look audit with them in.
-- **Its check** is `threepage` (sk_three_page.js, about nine minutes here, thirteen or more on GitHub): the prologue's fights with nobody painted, the ride between the
+- **Its checks** are `threepage` and `filmpage` (sk_three_page.js, eight and a half and five and a half minutes here): the prologue's fights with nobody painted, the ride between the
   bike fights (scene-ride.md), three fights the same in 3D and painted, the filmed scenes (every picture drawn, what happens the same, his feet on the floor, the join where one hands over), the carrier and the cars, the row in Options, the card taken away and given back, no WebGL.
 - **The look audit with them in** (V128, an upright phone, the prologue's 47 frames): his outline reads as well as the painting's or better in
   most, and the ground round him is as it was. Two frames are under the rule's two thirds: dining f5 (.62; painted .59) and kitchen f2 (.64;

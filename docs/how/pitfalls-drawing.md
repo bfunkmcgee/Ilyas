@@ -245,7 +245,7 @@
 - With the page on its sheets (`spike/layers/layers.js`) a frame starts on one canvas and ends on another, so what is saved on `ctx`
   early in `render()` is not undone by a restore on `ctx` later. The filmed scenes' empty clip (`UnderFilm`, sk_underui.js) stayed on
   the plate that way from V131 to V133: after a film the place behind the next fight was black. Keep the context that was saved and
-  restore that one. Most of the page suites run with the sheets off (`?host=0&layers=0`); threepage has one part with them on.
+  restore that one. Most of the page suites run with the sheets off (`?host=0&layers=0`); filmpage has one part with them on.
 - A depth pass with a plain material closes the holes a shader cuts. The helicopter's door is cut out of its skin by the skin's own shader, so
   with one material over the whole machine the man in the doorway was behind a wall that was not there (V134, `roof.js`). For what is
   before what, draw the thing with its own materials and their colour turned off (`colorWrite`).

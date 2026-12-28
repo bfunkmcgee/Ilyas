@@ -21,7 +21,9 @@ What a pass rests on (since V99). The checks are seeded and run on a fake clock,
 and a suite that passed need not run again while all of that is as it was. Each node suite runs with tools/test_reads.js, which
 notes every file of the repository it reads, every folder it lists and every file it looks at; test.py keeps its pass with them and
 what each held (test_out/passes.json), along with what it rests on without reading it: its own file; for a page suite the page
-(test_page.html, which Chromium opens) and the song the page loads beside it (a page opened as a file loads no other recording); and
+(test_page.html, which Chromium opens), the published page too where the suite names it (since 28 Dec: until then a change to its own
+parts alone left bootpage, optionspage, hudpage and threepage standing), and the song the page loads beside it (a page opened as a
+file loads no other recording); and
 the machine's node, Chromium and Playwright. Scripts, styles and pages are compared by tools/canon.js, which leaves out comments and
 spacing (keeping where a line break can end a statement). A suite runs again when any of that differs, when it last failed, or when
 its kept output no longer meets the verdict; `live` always runs. So: a change to the game runs the suites that read it (the
@@ -37,17 +39,31 @@ the page, the song or what takes them changed; when it failed on a cost it times
 pictures again and judges, so a fail put right by a keep or a cost that wandered over its line costs minutes, not a whole review.
 The machine matters to the review's costs: a different one can move the fall's dearest frame and the frames timed against it (V99).
 Each suite's output is in test_out/NAME.txt. uiwork/qa_build.py calls `build.py --qa`. Always run long things under `timeout`. The
-machine has two cores and about 7 GB. GitHub runs the quick tier on every push to main, every candidate and every pull request, and
-once it passes every suite in Playwright's Chromium (`python3 test.py full --no-timing --here`: every suite but the timing checks and
-the look review, whose limits are set for this machine; 10 to 16 minutes on its runners, against 17 here), keeping each suite's
-output with the run (.github/workflows/checks.yml; "Run workflow" on the Actions tab starts it by hand). The page there loads its
-Google fonts, which this machine's network refuses. Its page job ends by packing its passes and their outputs into its log
-(`python3 test.py --export`), and `test.py full` and `--status` here read that log over GitHub's API (since Nov 8): each pass whose
-inputs here hold what they held there is taken as one made here (marked `by` in passes.json, its output written to test_out), when
-the runner had the same Playwright, the same Chromium build and node's major version. A candidate is the working tree pushed by
-`python3 test.py github` to the branch try/candidate, as a commit of its own on HEAD (test_out/github.json names the last); a newer
-push cancels a run still going on the one before. The workspace's network lets GitHub's API through, its job logs too, but not the
-storage its run artifacts download from: the log carries the passes for that reason.
+machine has two cores and about 7 GB.
+
+GitHub runs the checks on every push to main, every candidate and every pull request (.github/workflows/checks.yml), every suite but
+the timing checks and the look review, whose limits are set for this machine. Since 28 Dec 2026:
+- **Nothing runs there twice.** Its first job, `quick` (`python3 test.py --plan`), takes the passes of the last runs, of any branch,
+  whose inputs are what this commit's are, by the same rule as here (what a pass rests on, above). So main after a candidate that
+  passed, or a change to documents alone, leaves nothing to run and ends in about a minute; a run cut short or failed leaves what had
+  not passed. A pull request's runs are never asked: a stranger's could say anything.
+- **What is left is shared out.** The game-logic suites run in that job; the page suites go to as many as three machines at once
+  (`pages 1`, `pages 2`, `pages 3`), by the seconds in `SECS` (test.py). A suite that has grown much wants its number there put right.
+- **To run it all whatever passed before**: "Run workflow" on the Actions tab.
+- **The 3D check is two suites**, since it was more than half of every run: `threepage` (the figures and the fights) and `filmpage` (the
+  filmed scenes), both sk_three_page.js.
+- **In a private repository** every minute of every job counts against the account's month, and each machine has two cores, not four. The
+  runner signs in to GitHub's API with GH_TOKEN, GITHUB_TOKEN or gh's own sign-in.
+
+Each suite's output is kept with the run. The page there loads its Google fonts, which this machine's network refuses. Each job ends by
+packing its passes and their outputs into its log (`python3 test.py --export`), and `test.py full` and `--status` here read those logs
+over GitHub's API (since Nov 8): each pass whose inputs here hold what they held there is taken as one made here (marked `by` in
+passes.json, its output written to test_out), when the runner had the same Playwright, the same Chromium build and node's major
+version. **On 28 Dec the workspace's Chromium is build 1243 and Playwright 1.56's own is 1194, so none is taken here and `full` runs
+every suite again.** A candidate is the working tree pushed by `python3 test.py github` to the branch try/candidate, as a commit of its
+own on HEAD (test_out/github.json names the last); a newer push cancels a run still going on the one before. The workspace's network
+lets GitHub's API through, its job logs too, but not the storage its run artifacts download from: the log carries the passes for that
+reason.
 
 ## Writing checks
 - Page suites step the real page with a fake clock: `window.step(k)` runs k frames and draws **one in eight** by default
