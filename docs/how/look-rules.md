@@ -80,4 +80,4 @@ Qadir fight onto the bistro's flags; V76 (Nov 3) finished the push-in's rows (P5
    in any other: the layout is the game's, the ground behind the fight still aims for .28 (his pictures are darker, so the shadows are
    opened), colours keep their meanings, a lamp's light goes out with the lamp. Letters and vines are the game's own, never the
    generator's. Other places stay as they are until he asks. How, and the check list: picture-places.md.
-   The Avenue's street is the second (V139): rendered whole from a model, how in rendered-places.md.
+   The Avenue's street is the second (V139): rendered whole from a model, how in rendered-places.md. Lamplight Street is the third (V142).

@@ -333,7 +333,7 @@ function liveTank(t){const G=tankG(),{x0,x1,y0,y1}=G,w=x1-x0,h=y1-y0,T=tankS(),s
 // below draw the room as they always did. The key changes when they are in, so the still layer is painted again from them.
 const PIC={st:0,im:{}};
 function art(){if(PIC.st)return PIC.st===2?PIC:null;const D=E.ART&&E.ART.dining;if(!D||typeof Image==='undefined'||typeof document==='undefined'||!document.body){return null;}
-  PIC.st=1;PIC.at=D.at;let n=0;const K=Object.keys(D.src);for(const k of K){const i=new Image();i.onload=()=>{PIC.im[k]=i;if(++n===K.length)PIC.st=2;};i.onerror=()=>{PIC.st=3;};i.src=D.src[k];}return null;}
+  PIC.st=1;PIC.at=D.at;let n=0;const K=Object.keys(D.src);for(const k of K){const i=new Image();i.onload=()=>{PIC.im[k]=i;if(++n===K.length)PIC.st=2;};i.onerror=()=>{PIC.st=3;};E.picture(i,D.src[k]);}return null;}
 // (asked for soon after the page is up, so that they are in before he is through the door)
 if(typeof window!=='undefined'&&typeof setTimeout==='function'&&typeof Image!=='undefined')setTimeout(()=>{try{art();}catch(e){}},1200);
 const WALLP={x:-150,y:-90,w:1282,h:383,k:2.28},LAMPP=[[330,50],[600,34],[330,152],[600,152],[420,92],[560,90],[240,92],[112,74],[780,96]];
