@@ -50,21 +50,21 @@ const SHOTS = {
   doors(t, d, R) { const u = t / d; return { p: at([34, 18, -120], [44, 26, -146], u), t: at([62, 84, -290], [63, 80, -290], u), fov: 50, who: [R.K], focus: [62, 70, -300], roll: .03 }; },
   // out toward the lens, and the fire comes down the shaft behind him; he does not look round
   blast(t, d, R) { const h = R.him, x = h.pel.x, z = h.pel.z, k = ease(t / .7); return { p: [lerp(x + 74, x + 108, k), lerp(34, 24, k), lerp(z + 92, z + 66, k)], t: [x - 10, 84, z - 14], fov: 54, roll: -.06, who: [R.K], shake: S.liftBurn != null ? 6 * Math.exp(-(R.t - S.liftBurn) * 3) : .3 }; },
-  // the family's railway: the whole of it, from over the sidings
-  reveal(t, d, R) { const u = ease(t / d); return { p: at([300, 206, 132], [270, 120, 22], u), t: at([232, 92, -240], [372, 84, -240], u), fov: 72, who: [R.K], zR: 1500, amb: [.16, .18, .20], sky: [.10, .12, .14] }; },
+  // the family's railway, from over the sidings: him at the lift, then along her to the nose
+  reveal(t, d, R) { const u = ease(t / d); return { p: at([300, 206, 132], [690, 58, -22], u), t: at([232, 92, -240], [572, 82, -240], u), fov: 72, who: [R.K], zR: 1500, amb: [.16, .18, .20], sky: [.10, .12, .14] }; },
   // down the deck to us, the lift burning at the other end of it
   deck(t, d, R) { const h = R.him; return { p: [R.T.x - 250, 30 + 12 * t / d, -214], t: [h.pel.x - 60, 86, -242], fov: 50, who: [R.K] }; },
   // her lamp, from inside the bore she is to go into
   lamp(t, d, R) { const u = t / d; return { p: [R.T.x + 190 - 26 * u, 10, -258], t: [R.T.x - 20, 78, -234], fov: 56, who: [R.K], roll: .04, zR: 900 }; },
   // she pulls out past the lens, with him on her
   leave(t, d, R) { return { p: [404, 26, -128], t: [lerp(R.T.x - 150, R.him.pel.x + 10, ease(t / 1.7)), 88, -236], fov: 62, who: [R.K], zR: 900, shake: .8 }; },
-  // and away down the bore, him against the light of her cab
-  away(t, d, R) { const u = t / d; return { p: [R.him.pel.x - lerp(150, 120, u), 58, -212], t: [R.him.pel.x + 60, 84, -238], fov: 54, who: [R.K], zR: 900, shake: 1 }; },
+  // and away down the bore, the house's H over him
+  away(t, d, R) { const u = t / d; return { p: [R.him.pel.x - lerp(146, 118, u), 50, -166], t: [R.him.pel.x + 70, 88, -236], fov: 54, who: [R.K], zR: 900, shake: 1 }; },
   // ----- the deep station -----
   // between the rails, low, looking up the bore: her light far down it, then all of her
   rails(t, d, R) { const x = R.T.x, k = cl((x - 150) / 250, 0, 1); return { p: [462, -27, -240], t: [100, lerp(26, 50, k), -236], fov: 52, who: [R.K], focus: [Math.min(x, 420), 40, -236], zR: 1300, shake: .5 + 5 * k * k, roll: -.03 * k }; },
   // the end of the line in his eyes
-  sees(t, d, R) { const h = R.him; return { p: [h.head.x + 27 - 8 * t, h.head.y - 13, h.head.z + 37], t: [h.head.x - 2, h.head.y - 3, h.head.z - 2], soft: .5, fov: 62, who: [R.K], shake: 2.2, roll: .06 }; },
+  sees(t, d, R) { const h = R.him; return { p: [h.head.x + 20 - 6 * t, h.head.y - 13, h.head.z + 38], t: [h.head.x - 2, h.head.y - 3, h.head.z - 2], soft: .5, fov: 65, who: [R.K], shake: 2.2, roll: .06 }; },
   // the leap: from the platform's edge, the train going by behind him
   leap(t, d, R) { const h = R.him, u = cl(t / .5, 0, 1); return { p: [302 + 26 * u, 5, -156 + 20 * u], t: [h.chest.x + 8, h.chest.y - 10, h.chest.z + 4], fov: 80, who: [R.K], shake: 1.6, roll: lerp(.08, -.05, u), zR: 900 }; },
   // the engine through the stop and into the camp, from inside it
