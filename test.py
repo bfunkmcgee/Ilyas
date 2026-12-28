@@ -542,10 +542,12 @@ def take(got, env, by, kinds=('logic', 'page')):
 
 # ---------- GitHub's first job: what is left to run there, and how it is shared out (since 28 Dec 2026) ----------
 # the seconds a page suite takes there, two at a time on four cores (runs of 28 Dec): what the machines are shared out by. A suite
-# not named: 20
-SECS = {'threepage': 675, 'filmpage': 535, 'lookpage': 262, 'drawfree': 252, 'act1page': 237, 'optionspage': 204, 'hudpage': 182,
-        'armspage': 180, 'castpage': 151, 'bootpage': 133, 'dom': 122, 'lightpage': 122, 'finalepage': 107, 'soundpage': 37}
-MACHINE, MACHINES = 900, 3   # a machine for every so many seconds of suites, and at most how many
+# not named: 20. The two halves of the 3D check count double (675 and 535 alone): software WebGL takes every core, and beside
+# others threepage took 1193, so each is left a machine to itself while there are machines
+SECS = {'threepage': 1350, 'filmpage': 1070, 'lookpage': 262, 'drawfree': 252, 'armspage': 240, 'act1page': 237, 'optionspage': 204,
+        'hudpage': 182, 'finalepage': 166, 'lightpage': 159, 'castpage': 151, 'bootpage': 133, 'dom': 122, 'savepage': 38, 'soundpage': 37,
+        'gorepage': 28, 'stylespage': 26, 'arcpage': 22}
+MACHINE, MACHINES = 1200, 4   # a machine for every so many seconds of suites, and at most how many
 
 def github_last(env, need):
     """(On GitHub) the passes the last runs made, of any branch of this repository, for inputs that are what this commit's are: a push to

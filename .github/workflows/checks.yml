@@ -3,7 +3,7 @@
 #   quick  the build and the static check; then what is left to run (python3 test.py --plan, since 28 Dec 2026). It takes the passes of
 #          the last runs, of any branch, whose inputs are what this commit's are: main after a candidate that passed, or a change to
 #          documents alone, leaves nothing. It runs the game-logic suites that are left (no browser) and shares the page suites that
-#          are left out among up to three machines.
+#          are left out among up to four machines.
 #   pages  one job for each of those machines, once quick has passed: its suites in Playwright's Chromium (python3 test.py NAME ...).
 #          Not the timing checks or the look review: both time the drawing against limits set on the machine the game is made on
 #          (docs/how/tests.md), and a runner's timings are not that machine's.

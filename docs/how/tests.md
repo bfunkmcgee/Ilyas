@@ -47,8 +47,8 @@ the timing checks and the look review, whose limits are set for this machine. Si
   whose inputs are what this commit's are, by the same rule as here (what a pass rests on, above). So main after a candidate that
   passed, or a change to documents alone, leaves nothing to run and ends in about a minute; a run cut short or failed leaves what had
   not passed. A pull request's runs are never asked: a stranger's could say anything.
-- **What is left is shared out.** The game-logic suites run in that job; the page suites go to as many as three machines at once
-  (`pages 1`, `pages 2`, `pages 3`), by the seconds in `SECS` (test.py). A suite that has grown much wants its number there put right.
+- **What is left is shared out.** The game-logic suites run in that job; the page suites go to as many as four machines at once
+  (`pages 1` to `pages 4`), by the seconds in `SECS` (test.py). A suite that has grown much wants its number there put right.
 - **To run it all whatever passed before**: "Run workflow" on the Actions tab.
 - **The 3D check is two suites**, since it was more than half of every run: `threepage` (the figures and the fights) and `filmpage` (the
   filmed scenes), both sk_three_page.js.
