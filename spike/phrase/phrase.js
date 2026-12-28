@@ -660,7 +660,8 @@ const B={
 for(const k in B)B[k].k=k;CH.B=B;
 // (what whip.js writes its beats with. wh: 'in', a way in for the whip; 'far', a beat played from out at the end of it, for as long as he stays there)
 CH.kit={act,reel,opens,is,hands,aside,clash,blade,beyond,stand,hurtAt,bowl,armed,turnIn,hopIn};
-const fitsWhip=(c,Q)=>Q.wh==='in'?!!c.whip:Q.wh==='far'?!!c.loose:Q.slot==='in'?!c.whip:!(c.loose&&['mid','turn','end','cut','ans'].includes(Q.slot));
+// (the new fight rules say which blows keep him out there: DUEL.stays)
+const fitsWhip=(c,Q)=>Q.wh==='in'?!!c.whip&&(!G_DUEL()||c.m.brk||(Q.k==='wfar')===G_DUEL().stays(c.cmd,c.miss)):Q.wh==='far'?!!c.loose:Q.slot==='in'?!c.whip:!(c.loose&&['mid','turn','end','cut','ans'].includes(Q.slot));
 
 // ---------- choosing ----------
 // ---------- what has been played in this fight, and who has seen it ----------
