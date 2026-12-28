@@ -6,7 +6,7 @@ Ragdoll Skirmish Lab, the game whose hero is Ilyas (Kael in the code): a turn-ba
 
 - `GUIDE.md` is the index of `docs/how/`, a file a part. Read the part a change touches before changing it, and keep it true in the same commit. Never read them all.
 - In a long file, find the section first (`grep -n '^- \|^\*\*' docs/how/<part>.md | cut -c1-120`), then read that.
-- Anything seen: `docs/how/look-rules.md` and `docs/how/drawing-rules.md`, the rules it touches; where the city or Hallowell Tower shows, his reference pictures in `docs/art/README.md` too. A failing or odd check: grep `docs/how/pitfalls-*.md` for its name first.
+- Anything seen: `docs/how/look-rules.md` and `docs/how/drawing-rules.md`, the rules it touches; where the city, Hallowell Tower or the Lantern shows, his reference pictures in `docs/art/README.md` too. A place is drawn in ink or made of pictures (`docs/how/picture-places.md`, his ruling of 28 December 2026); both are allowed, people stay inked, and a place changes from one to the other only when he asks. A failing or odd check: grep `docs/how/pitfalls-*.md` for its name first.
 - `docs/open-sketches.md` is what is unfinished. Read it before starting in an area.
 
 ## How we work: sketch, then finish

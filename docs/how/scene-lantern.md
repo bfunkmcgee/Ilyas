@@ -131,3 +131,16 @@
   foot clipped behind the roof's top. At the platform the burning car pours smoke out of the top of its doorway (`FxLook.smoke`, lit),
   with a gout of flame over the doorway's head in the first moment and embers (sk_lanternui.js). Costs by turns against V110's build (412x714):
   the fireball's x2.6 about 45 ms (59.7 before), the Lantern's x1.4 a ms or two over, its x3.2 four to six over.
+- The dining room made of pictures (since V138, asked for: "on par with what's in the images I sent"; how such a place is made and what it
+  keeps, picture-places.md). `EnvLook.ART.dining` (envx/art_dining.js, packed by docs/art/bistro) holds the wall, the floor, the light each
+  of the nine lanterns lays on the boards, the ceiling, the wreck (`blownw`, the wall from the street door to the second window; `blownf`,
+  the boards before it; `dry`, the tank with its water gone) and one sheet of pieces. env_dining.js asks for them a little over a second
+  after the page opens (`art()`: null until every one is in, and the room is drawn in code until then; `key()` carries it and
+  `lampMask()`, so the layer is painted again when they come and when a lantern goes out). `paintArt` lays the wall, the floor and the
+  burning lanterns' light (`screen`, .3); `liveArt` the ceiling going up past the layer, the kitchen's leaves cut out of the wall and
+  swung with the light behind them, the sconces' breath and the tank's life. `piece(c, name)` stamps a piece about its foot; the
+  furniture (`propArt`), the lanterns and their chains, the wares and the dividers' slices (`d_paper_N`, `d_glass_N`, `d_booth_N`, front
+  to back) go in the draw list as before, on the game's own feet and depths. The long table is four pieces, stood up, on either end and
+  on its back (`dtable`, `dtabler`, `dtablel`, `dtableb`): the nearest to its tilt is turned the rest of the way. What stays drawn in code: the flames, the
+  bubbles, the cracks and the teeth of the tank's glass where the 3D's own is not on, the flood, and what a broken chair or table comes
+  apart into. In code too, and older than all this: the room as seen from Lamplight Street (`bistroInside`).
