@@ -22,7 +22,7 @@ Live sources (the only files to edit for the game):
   beastui elfui hudui lightui reactui roomui stancesui spellsui stylesui orderui ... sfxui, in FEAT order), then sk_ui.js last (its frame loop starts
   the game).
 - Page: sk_head.txt, sk_body.html, the sk_css_*.css in build.py's CSS list.
-- Music: music/lepers_ascent.mp3, the prologue's song. Not built into the page: published beside it (see "Publishing").
+- Music: music/lepers_ascent.mp3, the prologue's song, and its two loops, music/loop_a1.mp3 to loop_b3.mp3. Not built into the page: published beside it (see "Publishing").
 - Sounds: sfx/*.mp3, the prologue's 153 recorded sounds, made in code by tools/sfx (see "The recorded sounds" under "How the code is
   put together"). Not built into the page: published beside it (see "Publishing").
 - Scenes: envx/*.js painters named in build.py's SCENES, plus sk_scene_glue.js. **sk_sceneui.js is generated from them: never edit it.**
