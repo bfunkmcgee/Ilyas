@@ -5,7 +5,7 @@ A place in the game may now look like a finished painting or a film still, not o
 ## What he decided, and what is open
 
 - **Allowed**: a place's walls, floor, furniture and light may be made of pictures: his own Midjourney picture cleaned up, a 3D model of the place rendered in the game's view, or both. Photographic surface, worn wood, real reflections and fine ornament are wanted there.
-- **Passed**: the Lantern's dining room (scene-lantern.md). It is the frame to match for the next one. The Avenue's street the same day (V139, scene-avenue.md): rendered whole from a model, as [rendered-places.md](rendered-places.md) tells. Lamplight Street the same day (V141, scene-lantern.md): four of his pictures cleaned up and joined for the houses, models for the wet street and what stands on it.
+- **Passed**: the Lantern's dining room (scene-lantern.md). It is the frame to match for the next one. The Avenue's street the same day (V139, scene-avenue.md): rendered whole from a model, as [rendered-places.md](rendered-places.md) tells. Lamplight Street the same day (V142, scene-lantern.md): four of his pictures cleaned up and joined for the houses, models for the wet street and what stands on it.
 - **Not ordered**: the other places. An inked place is not wrong and is not converted on the way past. Each one is his to ask for, and is sketched and shown first like any other look.
 - **People are as they were**: inked, lit along one edge, in the figure kit's planes or the 3D figures that follow it. He has seen them stand in a picture and passed it. Do not repaint them to match.
 
@@ -67,7 +67,7 @@ Its scripts and the order to run them are in [docs/art/bistro](../art/bistro/REA
 
 A frame costs about what it did, since the wall and floor are one picture each and a chair is one stamp where it was fifty strokes. (Lamplight Street after the grenade: 2.3 ms of live drawing against 1.7 painted, measured here; no phone timed.)
 
-**On the live page the pictures are files, since V141** (he was told twice that the finish would do it, and did not object). Three places hold 3.5 MB of them, 4.7 MB as text: the page went from 13.8 MB to 9.3 MB. `tools/wrap_page.py` takes them out as it wraps the page, into `pics/<name>.webp`; the name comes from what is in the file, so a changed picture is a new file and an unchanged one is not sent again. The page fetches them as it does its sounds and hands them over as its own (`EnvLook.picture`), so a canvas they are drawn on can still be read. One that does not come leaves its place painted in code.
+**On the live page the pictures are files, since V142** (he was told twice that the finish would do it, and did not object). Three places hold 3.5 MB of them, 4.7 MB as text: the page went from 13.8 MB to 9.3 MB. `tools/wrap_page.py` takes them out as it wraps the page, into `pics/<name>.webp`; the name comes from what is in the file, so a changed picture is a new file and an unchanged one is not sent again. The page fetches them as it does its sounds and hands them over as its own (`EnvLook.picture`), so a canvas they are drawn on can still be read. One that does not come leaves its place painted in code.
 
 **The built page keeps them inside,** and so do test_page.html and a test page: the checks open them as files, where a fetch is refused. `wrap_page.py --whole` leaves them in for a test page.
 

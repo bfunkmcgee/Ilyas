@@ -62,7 +62,7 @@ the game. What can break or be lit differently is left out of it and drawn by th
 
 - To make: 11 to 17 minutes a block on two cores at 2.4 pixels a unit, about 50 for the whole street; 2.5 for a draft of all of it.
 - In the page: the Avenue is 1.4 MB of pictures, 2 MB as text. On the live page they are files beside it since
-  V141 (picture-places.md, What it costs).
+  V142 (picture-places.md, What it costs).
 - To draw: as before. The bands are canvases of the same size however they were made.
 
 ## What went wrong, so it need not again

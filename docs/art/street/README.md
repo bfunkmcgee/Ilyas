@@ -1,4 +1,4 @@
-# Lamplight Street's pictures: how they are made (V141, 28 December 2026)
+# Lamplight Street's pictures: how they are made (V142, 28 December 2026)
 
 What makes `envx/art_street.js`. His four pictures of the bistro's outside are one folder up (`lantern-street-1.jpg` to `-4.jpg`). The front is his fourth, which
 lands on the game's own door and windows at one scale (3.5 pixels a unit); the slates and the apothecary are his second's, the club his first's, the long

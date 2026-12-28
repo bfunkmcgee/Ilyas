@@ -779,7 +779,7 @@ function coalHole(c,x,d){c.save();c.transform(1,0,PSX,-PSY,0,g0());c.translate(x
   for(const rr of [1.3,2.5,3.5]){c.beginPath();c.arc(0,0,rr,0,TAU);c.stroke();}for(let k=0;k<8;k++){const a=k/8*TAU;c.beginPath();c.moveTo(Math.cos(a)*1.3,Math.sin(a)*1.3);c.lineTo(Math.cos(a)*3.5,Math.sin(a)*3.5);c.stroke();}
   c.strokeStyle=rgba(C.rim,.3);c.lineWidth=.5;c.beginPath();c.arc(0,0,4.2,Math.PI*1.15,Math.PI*1.85);c.stroke();c.restore();}
 function grate(c,x){c.save();c.transform(1,0,PSX,-PSY,0,GB);c.fillStyle='#040306';c.fillRect(x,113,16,6);c.fillStyle=rgba('#b8a898',.24);for(let k=0;k<7;k++)c.fillRect(x+1+k*2.2,113.6,1,4.8);c.restore();}
-// ---------- the street as pictures (envx/art_street.js, since V141: docs/how/scene-lantern.md) ----------
+// ---------- the street as pictures (envx/art_street.js, since V142: docs/how/scene-lantern.md) ----------
 // Loaded once, soon after the page is up; until every one of them is in, and wherever pictures cannot be loaded, the painters below
 // draw the street as they always did. The key changes when they are in, so the still layer is painted again from them.
 const PIC={st:0,im:{}};
