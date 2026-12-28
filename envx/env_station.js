@@ -446,7 +446,7 @@ function fore(c){c=c||ctx;if(ROUND)return;const t=S.t;c.save();
     const k=lampLight(L,t);if(k<.02)continue;c.globalCompositeOperation='lighter';glow(c,p.x,p.y,26,'#e8c88a',.3*k);c.fillStyle=rgba(C.cyanL,.95*k);c.beginPath();c.moveTo(p.x,p.y-13);c.lineTo(p.x+6,p.y-3);c.lineTo(p.x,p.y+7);c.lineTo(p.x-6,p.y-3);c.closePath();c.fill();c.globalCompositeOperation='source-over';}
   if(LIFT_FRONT_LATER&&!FRONT_BY_DEPTH&&END()==='tower')cageFront(c);c.restore();}
 // a body standing in the main line's pit (the train) shows only above the platform's far edge and between the pit's ends: clip for it
-function pitClip(c,d){c=c||ctx;d=d??GAUGE_C;const y=GB-EDGE*PSY;c.beginPath();c.rect(MAIN.x0+d*PSX,-1e4,MAIN.x1-MAIN.x0,y+1e4);c.clip();}
+function pitClip(c,d){c=c||ctx;d=d??GAUGE_C;const y=GB-EDGE*PSY;c.beginPath();c.rect(MAIN.x0+d*PSX,-1e4,MAIN.x1-MAIN.x0+(S.stationEnd==='lantern'?2000:0),y+1e4);c.clip();}   // (at the lantern her cars go on past the pit's end and out of the picture: the engine is at the far end of the platform)
 // where things are, for the scenes: in front of the kitchen lift's doors; the freight cage's floor centre (y rises with S.liftY)
 function kitLiftAt(){return{x:KL.x,dep:WALL-22};}
 function liftAt(){return{x:(CAGE.x0+CAGE.x1)/2,dep:(CAGE.d0+CAGE.d1)/2,y:GB-(S.liftY||0)};}

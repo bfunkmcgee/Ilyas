@@ -44,6 +44,7 @@ the camera are the game's own.
 | `hold.js`, `weight.js`, `braid.js` | a body held any way in the round: how it is posed, what its weight makes of it; Kade's braid |
 | `reel.js`, `walk.js` | the train: the camera and everything it films; how he walks where he is filmed walking |
 | `place.js`, `station.js`, `line.js`, `train.js`, `smoke.js` | what it is filmed in: solid places lit by their own lamps; the station at either end of the line; the tunnel, the cistern and the trolley; the engine and the flatcar; light, fire, smoke and sparks |
+| `crates.js` | Hallowell's gun crates, from the page's own sheet of their faces (`EnvProps.crateSheet`), and the pistols in them |
 | `stand.js` | the wrecked station behind the fight with Ixet, painted once into the page's still layer |
 | `plates.js`, `carrier.js`, `cruiser.js`, `checkpoint.js` | things of flat plate and the pictures laid on them; the armoured carrier, whole and burnt out; the police car; both put into the Checkpoint |
 | `shape.js` | small vectors and the grids every soft part is made of |

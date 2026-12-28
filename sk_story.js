@@ -1070,7 +1070,8 @@ STAGES.push({key:'kitchen',num:'VI',title:'The Kitchen',sub:'Behind the swing do
 // waits with its one flatcar. Since V104 the shaft comes before it (sk_lantern.js): the scene opens on the lift's doors at the foot
 // with no fade, the fire a few feet over the car; he walks out, and the fire comes down onto the car and out of its doors behind him
 // (liftFire), and the car burns in its doorway. He crosses to the flatcar, and the train pulls out for the tower.
-const PLATFORM_NOSE=660;
+// (the train is three flatcars long at both ends, as long as its deck is on the line; he boards the last of them, and the engine is at the far end of the platform)
+const PLATFORM_NOSE=1292,TRAIN_CARS=3;
 // The train's scenes are filmed in the round where the page can (spike/three/reel.js): UFILM.view is the shot that is up (its name, since when,
 // how long it is to be), called for by the scenes as they go (ufilm), and nothing else in the game reads it. The scene's own side-on
 // camera (camTo) goes on under it, for a page without 3D.
@@ -1091,7 +1092,7 @@ STAGES.push({key:'platform',num:'',title:'',sub:'',arena:'station',next:'line',n
   setup(st){const K=hero(),SL=stationLook(),kl=kitLiftSpot(),LY=SL&&SL.LAYOUT||{};
     S.stationEnd='lantern';S.kitLift=0;S.lift=0;S.liftY=0;S.fade=0;if(SL&&SL.liftFrontLater)SL.liftFrontLater(false);
     standEasy(K);stowBlade(K);K.zMax=290;K.station=kl.x;K.lane=K.dep=K.stepDep=kl.dep+4;K.facing=1;K.offstage=true;K.hidden=true;K.build();
-    S.story.train=trainNew({x:PLATFORM_NOSE,gy:LY.trainGy??GB+TRAIN.deck,dep:LY.trainDep??236,fa:1,cars:1,lamp:.55});},
+    S.story.train=trainNew({x:PLATFORM_NOSE,gy:LY.trainGy??GB+TRAIN.deck,dep:LY.trainDep??236,fa:1,cars:TRAIN_CARS,lamp:.55});},
   *intro(st){const K=hero(),T=S.story.train,kl=kitLiftSpot();
     // (on an upright phone the picture comes in on him, the lift and the flatcar, 700 units of the station's height between the bars)
     letter(1);camTo(330,780,0);S.camCut.fitH=700;ufilm('doors',1);
@@ -1102,8 +1103,8 @@ STAGES.push({key:'platform',num:'',title:'',sub:'',arena:'station',next:'line',n
     // the fire comes down onto the car behind him and out of its doors; he does not look round
     yield* all(goTo(K,kl.x+72,T.dep-8,120),(function*(){yield* wait(.28);ufilm('blast',1.2);yield* wait(.22);liftFire(kl);S.slowT=Math.max(S.slowT,1.5);})());K.offstage=false;
     // the family's own railway, and the train with its lamp low, waiting
-    lookAt(K,1,1.6);yield* wait(.45);ufilm('reveal',2.4);yield* wait(1.6);
-    const D=trainDeck(T,0);
+    lookAt(K,1,1.6);yield* wait(.45);ufilm('reveal',2.3);yield* wait(2.3);
+    const D=trainDeck(T,TRAIN_CARS-1);
     ufilm('deck',2);yield* goTo(K,clamp(D.x0+170,D.x0+40,D.x1-40),T.dep-8,84);K.facing=1;T.riders.push(K);K.pitClip=T.dep;
     yield* wait(.35);
     // the lamp comes up, and the train pulls out for the tower with him on it
@@ -1212,7 +1213,7 @@ STAGES.push({key:'deep',num:'VIII',title:'The Deep Station',sub:'Under Hallowell
       // (they are in the camp when the train comes: out of sight until it has been through, Ixet at its edge)
       if(f.beast==='lizard'){f.station=718;f.lane=f.dep=f.stepDep=176;}f.build();f.hidden=true;f.offstage=true;}});
     // the train comes in off the line with him on its flatcar's front, at speed, with no brakes (sk_under.js)
-    const T=trainNew({x:DEEP_IN,gy:LY.trainGy??GB+TRAIN.deck,dep:LY.trainDep??236,fa:1,cars:1,lamp:1});S.story.train=T;
+    const T=trainNew({x:DEEP_IN,gy:LY.trainGy??GB+TRAIN.deck,dep:LY.trainDep??236,fa:1,cars:TRAIN_CARS,lamp:1});S.story.train=T;
     standEasy(K);stowBlade(K);K.zMax=290;K.station=T.x+DEEP_FRONT;K.lane=K.dep=K.stepDep=T.dep-8;K.facing=1;K.offstage=true;K.build();
     T.riders.push(K);K.pitClip=T.dep;
     storyCrew({room:'deep',beast:'goblin',name:'Goblin',color:'#a7c98a',hp:16,queue:[0,1].map(i=>goblinCfg(8600,i)),arrive:f=>dropIn(f,200)});},

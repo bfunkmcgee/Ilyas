@@ -23,4 +23,4 @@ type (`typeset`); Act I's painters are let off by name until they are done.
   shut line (x 167.2) goes through, so it cuts no letter: after the T on the side whose nose is to the right, after the B on the other. Move the
   line, the size or the place of the word, and the gap has to be found again.
 - **The 3D places** take the same signs: spike/three/plates.js has `word` (the stencil) and `livery` (the cars); station.js, train.js and lobby.js
-  call `EnvSigns` themselves. In a frame whose y goes up, turn it over first (`scale(1, -1)`).
+  call `EnvSigns` themselves, and so does the crates' sheet (`crateSheet`, env_props.js: scene-under-the-city.md). In a frame whose y goes up, turn it over first (`scale(1, -1)`).
