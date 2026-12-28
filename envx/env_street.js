@@ -741,10 +741,10 @@ function lampStump(c,lx){const x=fx(lx,LAMPD),base=fy(LAMPD),cut=typeof LAMP_FEL
 // the street draws it (at its scale LK), px pixels a world unit; in world units about the cut on the post's middle, the picture's
 // corner at (x0, y0), w by h, and the lantern's middle at (lanX, lanY)
 let POSTSP={};
-function postSprite(lx){const cut=typeof LAMP_FELL!=='undefined'?LAMP_FELL.cut:24,A=!!art(),key=lx+':'+cut+(A?':art':'');if(POSTSP[key])return POSTSP[key];
+function postSprite(lx){const cut=typeof LAMP_FELL!=='undefined'?LAMP_FELL.cut:24,A=!!art(),out=A&&S.lampFall&&S.lampFall.down,key=lx+':'+cut+(A?':art':'')+(out?':out':'');if(POSTSP[key])return POSTSP[key];
   const px=3,x=fx(lx,LAMPD),base=fy(LAMPD),u0=-10,u1=26,v0=-158,v1=-cut,cv=document.createElement('canvas');
   cv.width=Math.ceil((u1-u0)*LK*px);cv.height=Math.ceil((v1-v0)*LK*px);const c=cv.getContext('2d');
-  c.setTransform(LK*px,0,0,LK*px,-LK*px*(x+u0),-LK*px*(base+v0));c.beginPath();c.rect(x+u0,base+v0,u1-u0,v1-v0);c.clip();if(A){c.setTransform(px,0,0,px,-px*u0*LK,-px*v0*LK);piece(c,'lamp');}else lampPost(c,lx);
+  c.setTransform(LK*px,0,0,LK*px,-LK*px*(x+u0),-LK*px*(base+v0));c.beginPath();c.rect(x+u0,base+v0,u1-u0,v1-v0);c.clip();if(A){c.setTransform(px,0,0,px,-px*u0*LK,-px*v0*LK);piece(c,'lamp');if(out){poly(c,[{x:15.6,y:-203.6},{x:29.2,y:-203.6},{x:27,y:-189.4},{x:17.8,y:-189.4}]);c.fillStyle='rgba(13,14,19,.9)';c.fill();c.strokeStyle='rgba(190,200,215,.4)';c.lineWidth=.7;c.beginPath();c.moveTo(18,-199);c.lineTo(22,-193);c.lineTo(20.4,-190);c.moveTo(27.6,-201);c.lineTo(24.6,-196.5);c.stroke();}}else lampPost(c,lx);
   return POSTSP[key]={cv,px,x0:u0*LK,y0:(v0-v1)*LK,w:(u1-u0)*LK,h:(v1-v0)*LK,lanX:16*LK,lanY:(-141+cut)*LK};}
 // the bistro's lanterns, hung from gilt brackets
 function lantern(c,lx,ly){c.strokeStyle='#09080c';c.lineWidth=1.2;c.beginPath();c.moveTo(lx,ly-10);c.lineTo(lx+9,ly-10);c.stroke();scroll(c,lx+3,ly-6,3,1,C.gold,.6,1.2);
@@ -784,7 +784,7 @@ function grate(c,x){c.save();c.transform(1,0,PSX,-PSY,0,GB);c.fillStyle='#040306
 // draw the street as they always did. The key changes when they are in, so the still layer is painted again from them.
 const PIC={st:0,im:{}};
 function art(){if(PIC.st)return PIC.st===2&&!PIC.off?PIC:null;const D=E.ART&&E.ART.street;if(!D||typeof Image==='undefined'||typeof document==='undefined'||!document.body)return null;
-  PIC.st=1;PIC.at=D.at;PIC.box=D.box;let n=0;const K=Object.keys(D.src);for(const k of K){const i=new Image();i.onload=()=>{PIC.im[k]=i;if(++n===K.length)PIC.st=2;};i.onerror=()=>{PIC.st=3;};i.src=D.src[k];}return null;}
+  PIC.st=1;PIC.at=D.at;PIC.box=D.box;let n=0;const K=Object.keys(D.src);for(const k of K){const i=new Image();i.onload=()=>{PIC.im[k]=i;if(++n===K.length){PIC.st=2;setTimeout(()=>{try{fireTables();}catch(e){}},400);}};i.onerror=()=>{PIC.st=3;};i.src=D.src[k];}return null;}
 if(typeof window!=='undefined'&&typeof setTimeout==='function'&&typeof Image!=='undefined')setTimeout(()=>{try{art();}catch(e){}},1000);
 // one of the things on the pavement, its foot at the context's 0,0; a picture laid on its own box
 function piece(c,n){const a=PIC.at[n];if(!a)return false;c.drawImage(PIC.im.sheet,a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7]);return true;}
@@ -949,7 +949,57 @@ function live(){const t=S.t,bt=typeof S.bistroBlast==='number'?t-S.bistroBlast:-
 // after the grenade: the fire inside breathing in the hole and the smashed windows and out across the flags, smoke rolling out of the
 // arch and up the front, embers, one lantern still sputtering on its pier
 const smokeCol=u=>u<.3?mix('#b8683a','#7a6a68',u/.3):mix('#7a6a68','#3e3842',clamp((u-.3)/.7,0,1));
-function liveBlown(t){const D=doorG(),{x0,x1,base,cx,yc,ar}=D,k=BG.k,f=.78+.12*Math.sin(t*11.3)*Math.sin(t*4.7+1)+.1*Math.sin(t*23.1+2),g=g0();
+// ---------- the fire in the windows and the doorway, burning (the picture has only the burnt room and its embers) ----------
+// One small sheet holds the three fires, worked out again each frame from two tables of cloud that run up past each other: how high
+// a place is over its sill against the cloud there says how hot it burns, and how hot says its colour. It is laid in the openings,
+// the charred curtains, bars and chairs (`bfront`) over it, and turned over, faint, in the wet street. It grows up out of the blast.
+// Every tongue is a function of the moment (nothing is kept from frame to frame), on dice of its own; with reduced motion it stands.
+const FIRES=(()=>{const Y=p=>fy(DF)-(1108-p)/3.5,X=p=>278+(p-1287)/3.5;return[{x:X(719),w:88,y:Y(957),hf:84,h:140,ph:0,yt:Y(462),ys:Y(612)},{x:X(1544),w:88,y:Y(957),hf:88,h:140,ph:41.7,yt:Y(462),ys:Y(612)},{x:X(1168),w:69,y:fy(DF)-7,hf:46,h:140,ph:83.1,door:1}];})();
+let FT=null;
+function fireTables(){if(FT)return FT;const N=128,M=256,mk=(cx,cy,oct,seed)=>{const r=rng(seed),o=new Float32Array(N*M);let a=1;
+    for(let q=0;q<oct;q++,cx*=2,cy*=2,a*=.55){const g=new Float32Array(cx*cy);for(let i=0;i<g.length;i++)g[i]=(r()+r()+r()-1.5)*1.6;
+      for(let y=0;y<M;y++){const v=y/M*cy,j=v|0,fv=v-j,sv=fv*fv*(3-2*fv),j0=j%cy*cx,j1=(j+1)%cy*cx;for(let x=0;x<N;x++){const h=x/N*cx,i=h|0,fh=h-i,sh=fh*fh*(3-2*fh),i1=(i+1)%cx;
+        o[y*N+x]+=a*((g[j0+i]*(1-sh)+g[j0+i1]*sh)*(1-sv)+(g[j1+i]*(1-sh)+g[j1+i1]*sh)*sv);}}}
+    let s=0,s2=0;for(const v of o){s+=v;s2+=v*v;}const m=s/o.length,d=Math.sqrt(s2/o.length-m*m)||1;for(let i=0;i<o.length;i++)o[i]=(o[i]-m)/d;return o;};
+  // how hot: its colour and how much of what is behind it shows
+  const L=new Uint8ClampedArray(256*4),st=[[0,40,8,3,0],[.16,70,14,4,0],[.34,140,28,6,150],[.52,216,66,10,225],[.72,255,132,30,245],[.88,255,190,82,250],[1,255,232,164,255]];
+  for(let i=0;i<256;i++){const v=Math.pow(i/255,1.25);let k=0;while(k<st.length-2&&v>st[k+1][0])k++;const u=clamp((v-st[k][0])/(st[k+1][0]-st[k][0]),0,1);for(let c=0;c<4;c++)L[i*4+c]=lerp(st[k][c+1],st[k+1][c+1],u);}
+  let w=0,h=0;for(const F of FIRES){F.sx=w;w+=F.w+2;h=Math.max(h,F.h);}const cn=document.createElement('canvas');cn.width=w;cn.height=h;const c=cn.getContext('2d');
+  return FT={N,M,A:mk(8,6,5,611),B:mk(3,10,3,612),L,cn,c,im:c.createImageData(w,h),w,h,t:-9,rf:FIRES.map(F=>{const q=document.createElement('canvas');q.width=34;q.height=44;return q;}),rm:(()=>{const q=document.createElement('canvas');q.width=34;q.height=44;const x=q.getContext('2d'),d=x.createImageData(34,44);for(let j=0;j<44;j++)for(let i=0;i<34;i++){const e=clamp(Math.min(i,33-i)/9,0,1),f=clamp(j/12,0,1)*clamp((43-j)/9,0,1);d.data[(j*34+i)*4+3]=255*e*e*(3-2*e)*f;}x.putImageData(d,0,0);return q;})()};}
+function fireStep(t,grow){const T=fireTables();if(T.t===t)return T;T.t=t;const {N,M,A,B,L,im,w,h}=T,D=new Uint32Array(im.data.buffer),C32=T.C32||(T.C32=new Uint32Array(L.buffer));D.fill(0);
+  const LU=S.lanternUp,up=LU?clamp((t-LU.t0)*3,0,1):0;for(const F of FIRES){const hf=F.hf*(.22+.78*grow)*(1+up*(F.door?.85:.28))*(1+.07*Math.sin(t*2.3+F.ph)+.05*Math.sin(t*5.9+F.ph*2)),p=t+F.ph,s1=(p*74)%M,s2=(p*121)%M,s3=(p*38)%M,H1=Math.min(F.h,Math.ceil(hf*1.5));
+    for(let j=0;j<H1;j++){const u=j/hf,a=Math.min(1.9,u*1.6+.25)*.34,b0=1.02-u-.9*Math.max(0,(j-H1+38)/38),row=(h-1-j)*w+F.sx,sw=Math.sin(j*.055-p*4.1)*3.2*u,
+        y1=((j*-1+s1+M*4)|0)%M,f1=(-j+s1+M*4)%1,y1b=(y1+1)%M,y2=((j*-1.25+s2+M*4)|0)%M,y3=((-j+s3+M*4)|0)%M,o1=y1*N,o1b=y1b*N,o2=y2*N,o3=y3*N,xo=(sw+N*2+F.ph*3)|0,xf=(sw+N*2+F.ph*3)-xo;
+      for(let i=0;i<F.w;i++){const x=(i+xo)&127,x1=(x+1)&127,n=(A[o1+x]*(1-xf)+A[o1+x1]*xf)*(1-f1)+(A[o1b+x]*(1-xf)+A[o1b+x1]*xf)*f1,v=b0+a*(n*.78+A[o2+((i*1.3+xo+37)|0)%N]*.62)+.2*B[o3+((i+xo)&127)];
+        if(v>.16){const e=Math.min(1,Math.min(i,F.w-1-i)*.25+.35);D[row+i]=C32[(v>=1?255:v*255)*e|0];}}}}
+  T.c.putImageData(im,0,0);
+  // (what the wet street gives back: each fire small and soft, its sides feathered away)
+  FIRES.forEach((F,i)=>{const x=T.rf[i].getContext('2d');x.globalCompositeOperation='copy';x.drawImage(T.cn,F.sx,h-F.h,F.w,F.h,5,0,24,44);x.globalCompositeOperation='destination-in';x.drawImage(T.rm,0,0);});return T;}
+function liveFire(t){const calm=typeof reduceMotion!=='undefined'&&reduceMotion,lite=typeof FXL!=='undefined'&&!FXL.full(),bt=typeof S.bistroBlast==='number'?t-S.bistroBlast:9,g=clamp(bt/1.5,0,1),grow=g*g*(3-2*g),
+    tt=calm?11.3:lite?Math.floor(t*30)/30:t,T=fireStep(tt,grow);ctx.save();ctx.imageSmoothingEnabled=true;
+  // in the openings, cut to the windows' arches
+  ctx.save();ctx.beginPath();for(const F of FIRES){if(F.door){ctx.rect(F.x,F.y-F.h,F.w,F.h);continue;}const r=F.w/2;ctx.moveTo(F.x,F.y);ctx.lineTo(F.x,F.ys);ctx.arc(F.x+r,F.ys,r,Math.PI,0);ctx.lineTo(F.x+F.w,F.y);ctx.closePath();}ctx.clip();
+  for(const F of FIRES)ctx.drawImage(T.cn,F.sx,T.h-F.h,F.w,F.h,F.x,F.y-F.h,F.w,F.h);
+  ctx.restore();lay(ctx,'bfront');
+  // each window's light on its own frame, moving with it
+  for(const F of FIRES){const f=.62+.2*Math.sin(tt*9.7+F.ph)*Math.sin(tt*4.3+F.ph*2)+.18*Math.sin(tt*17.3+F.ph*3);glow(ctx,F.x+F.w/2,F.y-F.hf*.38,F.door?44:66,'#ff7a2c',.2*f*grow,.85);}
+  // in the wet: the flags show the foot of each, the road the rest of it, drawn out toward us
+  const y0=fy(DF),yk=fy(126),yr=GB-120*PSY;ctx.globalCompositeOperation='lighter';
+  for(const [a,b,m,al] of [[y0,yk,2*y0,.34],[yr,yr+170,2*(y0+KB),.42]]){ctx.save();ctx.beginPath();ctx.rect(-160,a,W+400,b-a);ctx.clip();ctx.globalAlpha=al*grow;FIRES.forEach((F,i)=>{ctx.save();ctx.translate(0,m-F.y);ctx.scale(1,-1.2);ctx.drawImage(T.rf[i],F.x-F.w*.3,-F.h,F.w*1.6,F.h);ctx.restore();});ctx.restore();}
+  ctx.restore();}
+// upstairs, once the house has gone up: the same fire behind each empty frame, and licking out over its head
+function liveFireUp(u,U){const T=fireTables(),a=Math.min(1,u*8);ctx.save();ctx.globalAlpha=a;
+  [...U.wins,...U.dorms].forEach((w,i)=>{const F=FIRES[i&1],ww=w.x1-w.x0,h=w.y1-w.y0,r=ww/2,win=i<U.wins.length,sx=F.sx+6+(i*23)%44,sh=win?96:58;ctx.save();ctx.beginPath();
+    if(win){ctx.moveTo(w.x0,w.y1);ctx.lineTo(w.x0,w.y0+r);ctx.arc(w.x0+r,w.y0+r,r,Math.PI,0);ctx.lineTo(w.x1,w.y1);}else ctx.rect(w.x0,w.y0,ww,h);ctx.clip();
+    ctx.fillStyle='#1c0704';ctx.fillRect(w.x0,w.y0,ww,h);ctx.fillStyle='rgba(190,62,14,.42)';ctx.fillRect(w.x0,w.y0+h*.35,ww,h*.65);ctx.drawImage(T.cn,sx,T.h-sh,34,sh,w.x0-1,w.y0-h*.12,ww+2,h*1.14);ctx.restore();});
+  if(u>.3){ctx.globalCompositeOperation='lighter';for(let i=0;i<U.wins.length;i++){const w=U.wins[i],ww=w.x1-w.x0,m=.5*Math.min(1,(u-.3)*2.5);ctx.globalAlpha=m;ctx.drawImage(T.rf[i%2],w.x0-ww*.34,w.y0-32,ww*1.68,50);}}
+  ctx.restore();}
+// the roof burning where the fireball went up through it: a ragged line of the same fire, its foot lost in the slates (drawn with the
+// world's things, over the fireball's smoke: sk_lanternui.js)
+function roofFire(u){if(!art()||!FT)return false;const U=bup(),T=FT,a=Math.min(1,(u-.8)*1.4);ctx.save();
+  for(const pass of [0,1]){ctx.globalCompositeOperation=pass?'lighter':'source-over';ctx.globalAlpha=a*(pass?.45:.95);for(let i=0;i<7;i++){const e=1-Math.abs(i-3)/4.2,h=(38+46*e)*(.86+.14*Math.sin(S.t*(3.1+i*.4)+i*2)),w=46+18*e;ctx.drawImage(T.rf[(i*2+(i>3?1:0))%3],U.cx+(i-3)*25-w/2,U.roof+15-h,w,h);}}
+  glow(ctx,U.cx,U.roof-10,120,'#ff7a2c',.3*a,.6);ctx.restore();return true;}
+function liveBlown(t){if(art())liveFire(t);const D=doorG(),{x0,x1,base,cx,yc,ar}=D,k=BG.k,f=.78+.12*Math.sin(t*11.3)*Math.sin(t*4.7+1)+.1*Math.sin(t*23.1+2),g=g0();
   glow(ctx,cx,base-12*k,34*k,'#ff6a26',.42*f,.9);glow(ctx,cx+6*k,base-5*k,16*k,'#ffc070',.38*f);
   for(const wx of BG.wcx)glow(ctx,wx,BG.y1w-30*k,30*k,'#ff5a20',.16*f,.9);
   {const a=pp(x0-DF*PSX-6*k,g,DF),b=pp(x1-DF*PSX+6*k,g,DF),e=pp(x1-DF*PSX+40*k,g,DF-60*k),h=pp(x0-DF*PSX-40*k,g,DF-60*k);ctx.save();ctx.globalCompositeOperation='lighter';
@@ -1030,7 +1080,7 @@ function bistroUpper(){const base=fy(DF),cx=(BIST.x0+BIST.x1)/2,x0=inX(BIST.x0,c
   return{wins,dorms,roof:OY(top-BIST.rh),top:OY(top),cx};}
 let BUP=null;const bup=()=>art()?BUPP:BUP||(BUP=bistroUpper());
 const BUPP=(()=>{const X=p=>278+(p-1287)/3.5,Y=p=>fy(DF)-(1108-p)/3.5,wins=[[760,826,106],[935,998,106],[1193,1262,48],[1309,1378,48],[1577,1637,106],[1750,1812,106]].map(([a,b,t])=>({x0:X(a),x1:X(b),y0:Y(t),y1:Y(288)}));
-  const x=p=>X(556)+(p-738)/2.665,y=p=>Y(0)-(411-p)/2.665,dorms=[818,961,1143,1284,1424,1604,1746].map(a=>({x0:x(a),x1:x(a+50),y0:y(296),y1:y(350)}));return{wins,dorms,roof:y(242),top:Y(0),cx:278};})();
+  const x=p=>X(556)+(p-738)/2.665,y=p=>Y(0)-(411-p)/2.665,dorms=[799,941,1123,1264,1404,1585,1727].map(a=>({x0:x(a),x1:x(a+51),y0:y(296),y1:y(350)}));return{wins,dorms,roof:y(242),top:Y(0),cx:278};})();
 // the openings the fire burns in, for the game (world x and y at the front's depth, how wide and how high its flames): the two windows
 // and the door below, the windows upstairs, and the roof's middle where the fireball goes up
 function openings(){const U=bup(),d=DF-1,W=(sx,sy,w,h,kind)=>({x:sx-d*PSX,y:sy+d*PSY,dep:d,w,h,kind}),g=BG,out=[];
@@ -1053,9 +1103,10 @@ function liveInferno(t){const L=S.lanternUp;if(!L)return;const u=t-L.t0,U=bup(),
   if(u<0){const a=clamp(1+u/.42,0,1),f=calm?1:.7+.3*Math.abs(Math.sin(t*47)*Math.sin(t*13));for(const w of U.wins)glow(ctx,(w.x0+w.x1)/2,(w.y0+w.y1)/2,34,'#ffb060',.6*a*a*f);for(const wx of BG.wcx)glow(ctx,wx,BG.yc+20*k,60,'#ffa050',.4*a*a*f);
     const R=rng(1717);ctx.fillStyle=rgba('#a89888',.3*a);for(let i=0;i<n(24);i++){const sx=lerp(BG.x0,BG.x1,R()),y0=R()<.5?U.top-2:BG.gTop,v=(40+R()*60),w=(a*.42+R()*.1)%.42;ctx.fillRect(sx,y0+v*w,.8*k,(4+R()*6)*k);}return;}
   // upstairs: the rooms burning behind the empty frames (the flames in them are the game's fires)
-  ctx.save();for(const w of U.wins){const f=.8+.12*Math.sin(t*9.7+w.x0)*Math.sin(t*4.1+w.y0)+.08*Math.sin(t*23+w.x0),a=Math.min(1,u*10);
+  const PA=!!art();if(PA)liveFireUp(u,U);
+  ctx.save();if(!PA)for(const w of U.wins){const f=.8+.12*Math.sin(t*9.7+w.x0)*Math.sin(t*4.1+w.y0)+.08*Math.sin(t*23+w.x0),a=Math.min(1,u*10);
     ctx.globalAlpha=a;ctx.fillStyle=lin(ctx,0,w.y0,0,w.y1,[[0,'#1a0605'],[.35,mix('#5a1608','#8a2a10',f)],[1,mix('#c8501c','#ff9a40',f)]]);ctx.fillRect(w.x0,w.y0,w.x1-w.x0,w.y1-w.y0);}
-  ctx.globalAlpha=1;for(const D of U.dorms){ctx.fillStyle=mix('#7a2a10','#ff8a3a',.5+.5*Math.sin(t*11+D.x0));ctx.fillRect(D.x0,D.y0,D.x1-D.x0,D.y1-D.y0);}ctx.restore();
+  ctx.globalAlpha=1;if(!PA)for(const D of U.dorms){ctx.fillStyle=mix('#7a2a10','#ff8a3a',.5+.5*Math.sin(t*11+D.x0));ctx.fillRect(D.x0,D.y0,D.x1-D.x0,D.y1-D.y0);}ctx.restore();
   // the soot already on the brick over each window, more as it goes
   ctx.save();for(const w of U.wins){const a=clamp(u*.5,0,.55),cx=(w.x0+w.x1)/2;ctx.fillStyle=rad(ctx,cx,w.y0,0,40,[[0,rgba('#050303',a)],[1,rgba('#050303',0)]]);ctx.fillRect(cx-40,w.y0-46,80,50);}ctx.restore();
   // the shock of it: a ring over the flags from the foot of the house, and (not for reduced motion) a ring through the air off it
@@ -1085,7 +1136,7 @@ function liveInferno(t){const L=S.lanternUp;if(!L)return;const u=t-L.t0,U=bup(),
   // a steady breath of fire out of the top of each window after
   // (and, since V114, flames licking out of the top of each and up the brick, each on its own clock)
   {const f=.75+.25*Math.sin(t*7.3);for(const w of U.wins){const cx=(w.x0+w.x1)/2;glow(ctx,cx,w.y0+4,26,'#ff8a3a',.35*f*Math.min(1,u*2),1.2);}
-    if(K&&u>.45){const kf=Math.min(1,(u-.45)*2.5),R=rng(2323),ww=U.wins[0].x1-U.wins[0].x0;for(const w of U.wins)for(let i=0;i<(lite?1:2);i++){const sp=7+R()*6,ph=R()*TAU,x=lerp(w.x0,w.x1,.3+i*.4+(R()-.5)*.1),
+    if(K&&!PA&&u>.45){const kf=Math.min(1,(u-.45)*2.5),R=rng(2323),ww=U.wins[0].x1-U.wins[0].x0;for(const w of U.wins)for(let i=0;i<(lite?1:2);i++){const sp=7+R()*6,ph=R()*TAU,x=lerp(w.x0,w.x1,.3+i*.4+(R()-.5)*.1),
         h=(14+R()*14)*k*kf*(.65+.35*Math.sin(t*sp+ph)),wd=ww*(.55+R()*.2);if(h<2)continue;ctx.globalAlpha=.85;ctx.drawImage(K.tongueSpr((i+Math.round(w.x0))%3),x-wd/2,w.y0+6-h,wd,h);}ctx.globalAlpha=1;}}
   // the orange on the flags and the road in front of the house, and the burning windows standing in the wet: streaks of their light
   // down the flags toward us, trembling in the rain (since V114: the streaks)
@@ -1132,6 +1183,6 @@ const SET={col:'#ffd6a7',soft:.8,y:[GB-360,GB-280,GB-60,GB+20]};
 // (over the still layer an upright phone sees more of the night: that is a picture too)
 const higher=T=>{if(!art())return false;if(T<-329){ctx.fillStyle='#0c131b';ctx.fillRect(-160,T,W+400,-329-T);}lay(ctx,'hi');return true;};
 const SETP={...SET,soft:.28},FINP={glow:.12,edges:.30,edgeCol:'#04050a'};
-E.S.street={set:()=>art()?SETP:SET,finish:()=>art()?FINP:SCENE_FINISH.city,paint,live,light,noLift:()=>!!art(),higher,pictures:on=>{PIC.off=!on;},key:()=>'street:'+(art()?'art:':'')+(blown()?'blown':'intact')+(cutLamp()!=null?':lamp'+cutLamp():''),lamps:LAMPX,lampAt,postSprite,doorAt,openings,lookUp:BG.gTop-10,div:it=>it.dv.mat==='plank'&&typeof EnvProps!=='undefined'?EnvProps.plankFence(it,'town'):false,table:()=>typeof EnvProps!=='undefined'?EnvProps.fieldTable('town'):false};
+E.S.street={set:()=>art()?SETP:SET,finish:()=>art()?FINP:SCENE_FINISH.city,paint,live,light,noLift:()=>!!art(),burns:()=>!!art(),roofFire,higher,pictures:on=>{PIC.off=!on;},key:()=>'street:'+(art()?'art:':'')+(blown()?'blown':'intact')+(cutLamp()!=null?':lamp'+cutLamp():''),lamps:LAMPX,lampAt,postSprite,doorAt,openings,lookUp:BG.gTop-10,div:it=>it.dv.mat==='plank'&&typeof EnvProps!=='undefined'?EnvProps.plankFence(it,'town'):false,table:()=>typeof EnvProps!=='undefined'?EnvProps.fieldTable('town'):false};
 })();
 // ===== ENV STREET END =====

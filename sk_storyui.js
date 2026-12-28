@@ -297,7 +297,9 @@ function drawApcStub(A){const bx=apcBox(A),g=A.gy,d=A.dep,wr=A.wreck||0,j=(A.jol
   if(A.lights&&!wr){const l=pt((bx.l+bx.r)/2,bx.t-4),on=Math.sin(S.t*9)>0;ctx.fillStyle=on?'#ffb347':'#6fb7ff';ctx.fillRect(l.x-10,l.y-4,20,4);}
   ctx.restore();}
 // fire on a wreck, and a blast, from FxLook when the page has it
-function drawFire(F){if(typeof FxLook!=='undefined'&&FxLook.fire&&!S.classicLook){ctx.save();FxLook.fire(ctx,F,{now:S.t});ctx.restore();return;}
+// (the Lantern's own three burn in the street's picture where it is one: envx/env_street.js, liveFire. Their light is still these)
+function drawFire(F){if(F.street&&typeof envKey==='function'&&envKey()==='street'&&EnvLook.S.street.burns&&EnvLook.S.street.burns())return;
+  if(typeof FxLook!=='undefined'&&FxLook.fire&&!S.classicLook){ctx.save();FxLook.fire(ctx,F,{now:S.t});ctx.restore();return;}
   const q=P(F.x,F.y,F.dep),n=7;ctx.save();ctx.globalCompositeOperation='lighter';
   for(let i=0;i<n;i++){const ph=S.t*5+i*1.7+F.seed,x=q.x+(i/(n-1)-.5)*F.w*.8,h=F.h*(.55+.45*Math.sin(ph))*F.k,g=ctx.createLinearGradient(x,q.y,x,q.y-h);
     g.addColorStop(0,'rgba(255,170,60,.75)');g.addColorStop(.6,'rgba(255,90,30,.4)');g.addColorStop(1,'rgba(255,60,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,q.y-h/2,F.w*.09,h/2,0,0,TAU);ctx.fill();}

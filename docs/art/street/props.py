@@ -1,6 +1,6 @@
 # what stands on the pavement, each on clear film, in the game's view: python3 props.py <pixels a unit> <samples> [names]
 import sys,bpy,math,json,numpy as np
-sys.path[:0]=['/home/claude/art','/home/claude/bfunkmcgee/ilyas/docs/art/bistro'];import bl,things as T
+sys.path[:0]=['/home/claude/art','/home/claude/ilyas/docs/art/bistro'];import bl,things as T
 PX,SP=float(sys.argv[1]),int(sys.argv[2]);ON=sys.argv[3:];A='/home/claude/art/';S=.01
 def board(at=(0,0),flat=False):
     O=[];W=T.OAK();x,y=at

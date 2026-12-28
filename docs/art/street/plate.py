@@ -73,7 +73,7 @@ m=cv2.erode(m,np.ones((7,7),np.uint8));m[242-RY0:]=1;m[225-RY0:246-RY0,1046-RX0:
 r=warm(r,(.74,.92,1.12),1.12,.92,.9);sr=(RX1-RX0)/(gx(bx1)-gx(bx0));put(r,gx(bx0),EA-(RY1-RY0)/sr,gx(bx1),EA+.4,a=m);print('roof',sr,'slates top',EA-(RY1-242)/sr,'eave',EA)
 
 # ---- the words, in the game's own hand, gilt
-import sys;sys.path.insert(0,'/home/claude/bfunkmcgee/ilyas/docs/art/bistro');import gild as G
+import sys;sys.path.insert(0,'/home/claude/ilyas/docs/art/bistro');import gild as G
 G.SX=G.SY=P;G.OX=-X0*P;G.OY=-Y0*P
 Z=C*255;W_=lambda n:cv2.imread('w_%s.png'%n,0).astype(np.float32)/255
 fy_=lambda p:BASE-(1108-p)/SB

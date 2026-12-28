@@ -1,6 +1,6 @@
 # the wet street under the front, seen as the game sees it: python3 ground.py <what> <pixels a unit> <samples>
 import sys,os,bpy,math,numpy as np
-sys.path[:0]=['/home/claude/art','/home/claude/bfunkmcgee/ilyas/docs/art/bistro'];import bl,things as T
+sys.path[:0]=['/home/claude/art','/home/claude/ilyas/docs/art/bistro'];import bl,things as T
 WHAT,PX,SP=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]);A='/home/claude/art/';S=.01;KB=22;DF=212
 bl.reset();s=bpy.context.scene;s.cycles.samples=SP;s.cycles.max_bounces=5;s.cycles.glossy_bounces=3;s.cycles.sample_clamp_indirect=6;s.cycles.blur_glossy=.3
 def texmat(n,c,h=None,r=None,m=None,bump=.6,dist=.012,ext='REPEAT',cb=.35):

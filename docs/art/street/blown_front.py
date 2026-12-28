@@ -14,8 +14,8 @@ FIRE=[(0,(.006,.007,.012)),(.18,(.012,.022,.075)),(.38,(.015,.075,.36)),(.58,(.0
 def fire(x0,y0,x1,y1,hf,seed):
     "tongues standing on y1, hf high"
     w,h=int(x1-x0),int(y1-y0);n=fbm(w,h,46,120,6,seed);n2=fbm(w,h,150,70,3,seed+9);u=(np.arange(h)[::-1]/hf)[:,None];v=1.02-u+.34*n*np.clip(u*1.6+.25,0,1)+.22*n2;v=np.clip(v,0,1)**1.25
-    room=.10+.16*np.exp(-u*.9)+.05*n2;return np.maximum(v,np.clip(room,0,.30))
-O=C.copy();holes=np.zeros((H,W),np.float32);INT=np.zeros_like(C)
+    room=.10+.16*np.exp(-u*.9)+.05*n2;global BED;BED=np.clip(room*.86+.20*np.exp(-u*5.5)*(1+.3*n),0,.46);return np.maximum(v,np.clip(room,0,.30))
+Kp=dict(s=np.zeros((H,W),np.float32),i=np.zeros_like(C));O=C.copy();holes=np.zeros((H,W),np.float32);INT=np.zeros_like(C)
 def opening(kind,x0,x1,ytop,yspr,ybot,seed):
     m=np.zeros((H,W),np.uint8);cv2.rectangle(m,(int(ux(x0)),int(uy(yspr))),(int(ux(x1)),int(uy(ybot))),255,-1);c=((ux(x0)+ux(x1))/2,uy(yspr));cv2.ellipse(m,(int(c[0]),int(c[1])),(int((x1-x0)/2*K),int((yspr-ytop)*K)),0,180,360,255,-1)
     a,b,t,d=int(ux(x0))-2,int(ux(x1))+3,int(uy(ytop))-2,int(uy(ybot))+2;v=fire(a,t,b,d,(d-t)*(.60 if kind=='win' else .27),seed);im=ramp(v,FIRE)
@@ -26,7 +26,7 @@ def opening(kind,x0,x1,ytop,yspr,ybot,seed):
         for k in range(4):
             aa=an+k*1.35;p=(int(cx),int(cy));e=(int(cx+l*.8*np.cos(aa)),int(cy-abs(l*.8*np.sin(aa))));cv2.line(s,p,e,1,int(r.integers(3,6)),cv2.LINE_AA)
         cv2.ellipse(s,(int(cx),int(cy)),(int(l*.55),int(5)),float(np.degrees(an)*.5),0,360,1,-1,cv2.LINE_AA)
-    s=cv2.GaussianBlur(s,(0,0),1.6);im=im*(1-.80*s[...,None]);INT[t:d,a:b]=im;mm=(m>0).astype(np.float32);return mm,(a,b,t,d),c
+    s=cv2.GaussianBlur(s,(0,0),1.6);im=im*(1-.80*s[...,None]);INT[t:d,a:b]=im;Kp['s'][t:d,a:b]=s;Kp['i'][t:d,a:b]=ramp(BED,FIRE);mm=(m>0).astype(np.float32);return mm,(a,b,t,d),c
 def shards(m,box,n,seed):
     a,b,t,d=box;r=np.random.default_rng(seed);cs,_=cv2.findContours((m>0).astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE);c=max(cs,key=len)[:,0].astype(np.float32);mid=np.array([(a+b)/2,(t+d)/2],np.float32)
     g=np.zeros((H,W),np.float32);ed=np.zeros((H,W),np.float32)
@@ -54,9 +54,13 @@ for kind,x0,x1,yt,ys,yb,sd,side in (('win',719,1026,462,612,957,5,1),('win',1544
     keepall=np.maximum(keepall,cv2.GaussianBlur(keep.astype(np.float32),(0,0),.8))
     g,ed=shards(m,box,34 if kind=='win' else 10,sd*3);G=np.maximum(G,g);ED=np.maximum(ED,ed)
 char=np.clip(.40+.10*nz,.12,.7)[...,None]*np.array([.7,.82,1.0],np.float32)
-inside=INT*(1-keepall[...,None])+C*char*keepall[...,None]*1.15
 glow=cv2.GaussianBlur(INT*allm[...,None],(0,0),16)
-inside=inside*(1-.22*G[...,None])+G[...,None]*np.array([.05,.09,.14],np.float32)+ED[...,None]*np.array([.24,.46,.72],np.float32)*.8+em[...,None]*np.array([.03,.34,1.0],np.float32)*.9
+fc=np.zeros_like(C);fa=np.zeros((H,W,1),np.float32)
+def over(col,a):
+    global fc,fa
+    a=np.clip(a,0,1)[...,None]*allm[...,None];fc=fc*(1-a)+np.asarray(col,np.float32)*a;fa=fa*(1-a)+a
+over(np.array([.004,.005,.008]),.82*Kp['s']);over(np.clip(C*char*1.15,0,1),keepall);over(np.array([.10,.16,.24]),.24*G);over(np.array([.40,.66,.90]),ED*.62);over(np.array([.05,.42,1.0]),em*.9)
+inside=Kp['i']*(1-fa)+fc
 # soot: a fan over each hole and up the wall, thickest at the hole
 S=np.zeros((H,W),np.float32)
 for cx,top,wd,k,rise in ((872,462,170,.80,200),(1697,462,170,.80,200),(1287,520,170,1.0,290)):
@@ -70,3 +74,5 @@ O=O+O*np.clip(glow*7,0,3)+glow*np.array([.03,.05,.07],np.float32)
 O=O*(1-allm[...,None])+inside*allm[...,None]
 O=np.clip(O,0,1).astype(np.float32);np.save('plate_blown.npy',O);a,b,t,d=int((60-X0)*P),int((500-X0)*P),int((-40-Y0)*P),H
 cv2.imwrite('blown.png',(O[t:d,a:b]*255).astype(np.uint8))
+
+np.savez_compressed('blown_front.npz',c=np.where(fa>1e-3,fc/np.maximum(fa,1e-3),0).astype(np.float32),a=fa[...,0].astype(np.float32))

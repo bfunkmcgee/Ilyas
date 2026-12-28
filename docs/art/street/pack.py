@@ -17,6 +17,7 @@ def cut(C,x0,x1,y0,y1,k=K):
 C=np.load('plate.npy');B=np.load('plate_blown.npy');W_=grade(cut(C,X0,X1,-90,BASE));sh=W_-cv2.GaussianBlur(W_,(0,0),1.1);W_=np.clip(W_+sh*.35,0,1)
 out['wall']=u(webp(W_,82));out['hi']=u(webp(grade(cut(C,X0,X1,Y0,-88)),80))
 BX=(60,500,-32,BASE);b=grade(cut(B,*BX));b=np.clip(b+(b-cv2.GaussianBlur(b,(0,0),1.1))*.3,0,1);out['blown']=u(webp(b,80))
+Z=np.load('blown_front.npz');FB=(112,443,104,BASE);fa=cut(Z['a'],*FB);fc=grade(cut(Z['c'],*FB));out['bfront']=u(webp(np.dstack([fc,fa]),84,True))
 # ---- the ground: his lamps come down the wet road in streaks: the bright of it drawn out toward us
 GN=read('g_base_n.exr')[...,:3];h=int(round(354*K));GN=cv2.resize(GN,(3072,h),interpolation=cv2.INTER_CUBIC)[...,::-1];GN=np.clip(GN,0,None)
 # (the club's bright porch and the ring kept under the bistro in the wet; the kerb's face let out of the dark)
@@ -62,7 +63,7 @@ for _ in range(4):
     wt=cv2.blur(kn.astype(np.float32),(3,3));sm=cv2.blur(c*kn[...,None],(3,3));f=(~kn)&(wt>0);c[f]=(sm/np.maximum(wt,1e-3)[...,None])[f];kn|=f
 AT[...,:3]=c;out['sheet']=u(webp(AT,90,True))
 at={n:[*pos[n],*[round(v,3) for v in meta[n]]] for n in pos}
-box=dict(wall=[X0,-90,1280,BASE+90],hi=[X0,Y0,1280,242],blown=[BX[0],BX[2],BX[1]-BX[0],BX[3]-BX[2]],ground=[X0,286,1280,354],far=[X0,636,1280,244],bars=[WB[0],WB[2],WB[1]-WB[0],WB[3]-WB[2]],lamp=[170,286,340,474])
+box=dict(wall=[X0,-90,1280,BASE+90],hi=[X0,Y0,1280,242],blown=[BX[0],BX[2],BX[1]-BX[0],BX[3]-BX[2]],ground=[X0,286,1280,354],far=[X0,636,1280,244],bfront=[FB[0],FB[2],FB[1]-FB[0],FB[3]-FB[2]],bars=[WB[0],WB[2],WB[1]-WB[0],WB[3]-WB[2]],lamp=[170,286,340,474])
 js='''// ===== ART STREET =====
 // Lamplight Street as pictures (a sketch, 28 December 2026: "recreate the outside of the Bistro with higher quality"). Made by scripts, not by hand: the bistro is his
 // fourth picture of its outside, its slates and the apothecary his second's, the club his first's, the long shop his third's; the city, the wet street, the lamps
@@ -71,7 +72,7 @@ EnvLook.ART=EnvLook.ART||{};
 EnvLook.ART.street='''+json.dumps(dict(src=out,at=at,box=box),separators=(',',':'))+''';
 // ===== ART STREET END =====
 '''
-open('/home/claude/bfunkmcgee/ilyas/envx/art_street.js','w').write(js);print({k:len(v)//1024 for k,v in out.items()},'KB in all',len(js)//1024)
+open('/home/claude/ilyas/envx/art_street.js','w').write(js);print({k:len(v)//1024 for k,v in out.items()},'KB in all',len(js)//1024)
 # a look at it all together
 D=lambda k:cv2.imdecode(np.frombuffer(base64.b64decode(out[k].split(',')[1]),np.uint8),-1).astype(np.float32)/255
 V=np.zeros((int((760+90)*K),3072,3),np.float32);V[:W_.shape[0]]=D('wall');g=D('ground');y=int(376*K);V[y:y+g.shape[0]]=g;f=cv2.resize(D('far'),(3072,int(244*K)));y=int((636+90)*K)+9;V[y:]=f[9:9+V.shape[0]-y]
