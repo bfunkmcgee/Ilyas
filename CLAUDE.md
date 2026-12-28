@@ -46,10 +46,10 @@ No new suite runner, probe, reviewer, plan page or ledger unless he asks. Use wh
 
 ## The cinematic reviewer
 
-`.claude/agents/cinematic-reviewer.md` (asked for, 28 December 2026) judges how a scene is filmed and how its people move, and did not make it. It films the scene itself with `uiwork/film.js`. Send it when he asks for it, for one of two things:
+`.claude/agents/cinematic-reviewer.md` (asked for, 28 December 2026) judges how a scene is filmed and how its people move, and did not make it. It films the scene itself with `uiwork/film.js`. It runs only when he asks for it (his ruling, 28 December 2026): never as a step of a finish, and not offered at each one. One of two things:
 
 - `critique`: where a scene loses force and what would lift it most. For a sketch, or an old scene. Its ideas go to him, not into the game.
-- `check`: is anything broken. At a finish that changed a filmed scene or how someone moves. A fault it finds is put right or goes to him; its notes go to him as they are.
+- `check`: is anything broken. For something about to go out. A fault it finds is put right or goes to him; its notes go to him as they are.
 
 Give it the mode, the stage, the shots or the scene, and in one line what the scene has to tell; never what each shot was meant to do or why it is good. Once a scene, and one `re-check` of the faults it named. A session started before the file was there does not list it: have a plain agent read the file and follow it.
 
