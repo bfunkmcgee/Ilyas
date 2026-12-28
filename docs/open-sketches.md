@@ -5,6 +5,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 One line each: the date, the branch, what it is, what is still open.
 
 - Since V136, the city's skyline and the new Hallowell Tower (`docs/how/city.md`): the streets under the filmed roof and cradle (set.js, `CITY`) are still the old lit grid, seen on a wide screen over the roof's edge too; the sand in the windows of the desert dream (the fall) has not been looked at against the new tower; Act I is as it was. No phone has been timed.
+- 28 Dec, `claude/combat-phrases`: each of Ilyas's blows played as a short sequence of beats (`spike/phrase/phrase.js`, a part of the page there; Options, Fight phrases), for kills, wounds, blocks, misses and fumbles. Private test page: https://claude.ai/artifact/EB4yv3dDpUwGNu5i9PY3Bu. Open: his verdict; the pace (a turn is about 23% longer); enemies' turns, whip moves, two men at once and blows at a man on the floor play as before; a phrase can leave the two standing elsewhere than the game's own blow, or a second man down, and that is not in `RULES` yet. No suite has run and no phone has been timed.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
 - 11 Nov, `claude/fine-figures`: the finer figures (hands, boots, faces, plaited braids). Open: his verdict.

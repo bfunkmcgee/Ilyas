@@ -542,4 +542,6 @@ function pick(A,T,kind,res){const V=VERS[T.key];if(!V||V.kind!==kind)return null
   return P;};}
 
 FEEL.KILLS=KILLS;FEEL.used=used;
+// (the short keys and the helpers the kills are written in, for the phrase sketch: spike/phrase)
+FEEL.kit={mix,chest,belly,core,neck,gore,bod,arm,track,through,runIn,after,push,TOP,dying,spray,wet,wallAt,slabAt,wallHit,streak,crash,lay,grip,resolveBlow:canKill};
 })();

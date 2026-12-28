@@ -139,7 +139,8 @@ def game_page(html):
     game = html[i + len('<script>'):j]
     if not game.startswith('\n') or html[j:] != '</script>\n': sys.exit('the page does not end in its script as game_page expects')
     build_three()
-    MOVE = MOVE_PARTS[:-1] + (('spike', 'three', 'out', 'three.js'),) + MOVE_PARTS[-1:]
+    # (the phrase sketch, spike/phrase: Ilyas's blows as short sequences. It goes over the game's planner, so after everything but the switches)
+    MOVE = MOVE_PARTS[:-1] + (('spike', 'three', 'out', 'three.js'), ('spike', 'phrase', 'phrase.js')) + MOVE_PARTS[-1:]
     names = ['phaser'] + [n[:-3] for n in LOOK_PARTS] + [n[-1][:-3] for n in MOVE]
     extra = [read(os.path.join('vendor', 'phaser.min.js'))] + [read(os.path.join('spike', 'phaser', n)) for n in LOOK_PARTS] + [read(os.path.join(*n)) for n in MOVE]
     loader = read(os.path.join('boot', 'loader.js'))
