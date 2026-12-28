@@ -1,8 +1,8 @@
 // ===== ENV SIGNS =====
 // The world's signs, made the way the world makes them. No typeface: every letter is a skeleton of strokes drawn here, and a hand (HAND)
 // is how someone's tool goes over it: a signwriter's flat brush, the Lantern's own lettering, Hallowell's cut brass, the Constabulary's
-// stencil plate, the desert elves' reed pen. What it is made of is the second half: gold leaf on painted glass (leaf), a bent glass tube
-// (tube), elven light in the glass (elven), metal letters on pins (cast), a cut in brass (cut), a stencil and a spray (stencil), glass
+// stencil plate and the clean letters cut for its cars, the desert elves' reed pen. What it is made of is the second half: gold leaf on painted glass (leaf), a bent glass tube
+// (tube), elven light in the glass (elven), metal letters on pins (cast), a cut in brass (cut), a stencil and a spray (stencil), sheet cut and laid on (vinyl), glass
 // tesserae (mosaic), chalk (chalk), ink on paper (ink). A sign is painted into a place's still layer, so what it costs is paid once.
 // Letters are laid from their baseline (y) and set about x unless o.align is 'left'. size is the height of a capital, in world units.
 const EnvSigns=(()=>{const E=EnvLook,{TAU,lerp,clamp,rng,C,lin,rad,rgba,mix,glow}=E;
@@ -75,6 +75,49 @@ const REED={
   T:()=>[.76,'M0 .84 K.06 1 .2 .98 L.56 .98 K.7 1 .76 .84','<M.38 .98 L.38 0'],
   V:()=>[.76,'M0 1 K.04 .5 .38 0','M.38 0 K.72 .5 .76 1'],
 };
+// the letters on the Constabulary's cars, as a coachworks cuts them from sheet by machine: a heavy narrow sans, every upright the one
+// weight and every bar a sixth lighter. Drawn to their outsides: a bar's middle stands half its own thickness in from the line (.08),
+// so corners come out square and tops level, and a round letter goes a hair over
+// (KERN: the pairs closed up or let out by eye, so the light between the letters of the words it carries is even)
+const KERN={CO:-.015,ST:.055,TA:.085,LA:.085,UL:.015,RY:.01,AR:-.005,TO:.05,OW:.03,WE:.03,TR:.02,CT:.05,RI:.01,'14':.03,'21':.01};
+const LIVERY={
+  A:()=>[.6,'M.01 0 L.3 1','M.3 1 L.59 0','-M.1 .25 L.5 .25'],
+  B:()=>[.52,'M0 0 L0 1','-M0 .92 L.25 .92 K.49 .92 .49 .72 K.49 .52 .25 .52 L0 .52','-M.2 .52 L.27 .52 K.52 .52 .52 .3 K.52 .08 .27 .08 L0 .08'],
+  C:()=>[.5,'M.5 .67 K.5 .93 .25 .93 K0 .93 0 .66 L0 .34 K0 .07 .25 .07 K.5 .07 .5 .33'],
+  D:()=>[.52,'M0 0 L0 1','-M0 .92 L.22 .92 K.52 .92 .52 .64 L.52 .36 K.52 .08 .22 .08 L0 .08'],
+  E:()=>[.42,'M0 0 L0 1','<M0 .92 L.43 .92','<M0 .52 L.38 .52','<M0 .08 L.44 .08'],
+  F:()=>[.42,'M0 0 L0 1','<M0 .92 L.43 .92','<M0 .5 L.38 .5'],
+  G:()=>[.51,'M.5 .68 K.5 .93 .25 .93 K0 .93 0 .66 L0 .34 K0 .07 .25 .07 K.51 .07 .51 .32 L.51 .5','<M.6 .47 L.3 .47'],
+  H:()=>[.53,'M0 0 L0 1','M.53 0 L.53 1','-M0 .52 L.53 .52'],
+  I:()=>[0,'M0 0 L0 1'],
+  J:()=>[.38,'M.38 1 L.38 .32 K.38 .07 .18 .07 K-.02 .07 -.02 .3'],
+  K:()=>[.54,'M0 0 L0 1','>M.52 1 L.04 .4','<M.18 .56 L.55 0'],
+  L:()=>[.41,'M0 0 L0 1','<M0 .08 L.43 .08'],
+  M:()=>[.72,'M0 0 L0 1','-M.02 1 L.36 .22','-M.36 .22 L.7 1','M.72 0 L.72 1'],
+  N:()=>[.54,'M0 0 L0 1','-M.013 1 L.527 0','M.54 0 L.54 1'],
+  O:()=>[.52,'-M.26 .93 K0 .93 0 .66 L0 .34 K0 .07 .26 .07 K.52 .07 .52 .34 L.52 .66 K.52 .93 .26 .93'],
+  P:()=>[.51,'M0 0 L0 1','-M0 .92 L.26 .92 K.51 .92 .51 .69 K.51 .46 .26 .46 L0 .46'],
+  Q:()=>[.52,'-M.26 .93 K0 .93 0 .66 L0 .34 K0 .07 .26 .07 K.52 .07 .52 .34 L.52 .66 K.52 .93 .26 .93','<M.3 .19 L.57 .08'],
+  R:()=>[.53,'M0 0 L0 1','-M0 .92 L.26 .92 K.51 .92 .51 .7 K.51 .48 .26 .48 L0 .48','<M.29 .48 L.535 0'],
+  S:()=>[.49,'M.47 .69 K.47 .93 .24 .93 K.01 .93 .01 .73 K.01 .6 .15 .555 L.34 .465 K.49 .4 .49 .27 K.49 .07 .245 .07 K0 .07 0 .31'],
+  T:()=>[.52,'M-.02 .92 L.54 .92','<M.26 .92 L.26 0'],
+  U:()=>[.52,'M0 1 L0 .34 K0 .07 .26 .07 K.52 .07 .52 .34 L.52 1'],
+  V:()=>[.58,'M0 1 L.29 0','M.29 0 L.58 1'],
+  W:()=>[.84,'M0 1 L.21 0','M.21 0 L.42 .94','M.42 .94 L.63 0','M.63 0 L.84 1'],
+  X:()=>[.56,'M0 1 L.56 0','M.55 1 L.01 0'],
+  Y:()=>[.58,'M0 1 L.29 .42 L.29 0','M.58 1 L.29 .42 L.29 0'],
+  Z:()=>[.48,'M0 .92 L.5 .92','-M.385 .9 L.095 .1','M-.02 .08 L.5 .08'],
+  0:()=>[.49,'-M.245 .93 K0 .93 0 .66 L0 .34 K0 .07 .245 .07 K.49 .07 .49 .34 L.49 .66 K.49 .93 .245 .93'],
+  1:()=>[.26,'<M.26 .89 L.02 .8','M.24 0 L.24 1'],
+  2:()=>[.49,'M0 .67 K0 .93 .24 .93 K.48 .93 .48 .7 K.48 .55 .36 .42 L.1 .13','-M-.03 .08 L.52 .08'],
+  3:()=>[.49,'M.01 .7 K.01 .93 .24 .93 K.47 .93 .47 .73 K.47 .52 .2 .52','<M.18 .52 K.49 .52 .49 .29 K.49 .07 .24 .07 K0 .07 0 .31'],
+  4:()=>[.55,'-M.34 1 L.05 .3','-M-.06 .27 L.57 .27','M.41 0 L.41 1'],
+  5:()=>[.49,'<M.05 .92 L.46 .92','-M.05 1 L.03 .5','<M.03 .5 K.08 .6 .25 .6 K.49 .6 .49 .34 K.49 .07 .24 .07 K0 .07 0 .3'],
+  6:()=>[.49,'M.47 .7 K.47 .93 .25 .93 K0 .93 0 .66 L0 .32 K0 .07 .245 .07 K.49 .07 .49 .31 K.49 .55 .25 .55 K.03 .55 .02 .36'],
+  7:()=>[.48,'M-.03 .92 L.49 .92','<M.385 .9 L.15 0'],
+  8:()=>[.5,'-M.25 .93 K.02 .93 .02 .725 K.02 .52 .25 .52 K.48 .52 .48 .725 K.48 .93 .25 .93','-M.25 .52 K0 .52 0 .295 K0 .07 .25 .07 K.5 .07 .5 .295 K.5 .52 .25 .52'],
+  9:()=>[.49,'M.02 .3 K.02 .07 .24 .07 K.49 .07 .49 .34 L.49 .68 K.49 .93 .245 .93 K0 .93 0 .69 K0 .45 .24 .45 K.46 .45 .485 .6'],
+};
 // ---------- the running hand: skeletons for a tube or a brush that never leaves the word ----------
 // A small letter is 1 high, a tall one 2.1, a tail goes to -.9. Each starts low on the left (0, .3) and ends reaching for the next (w, .3).
 const RUN={
@@ -124,6 +167,7 @@ const HAND={
   lamp:{w:.135,thin:.3,pen:.42,waist:.6,flare:.75,fl:.2,kap:.6,x:1,tr:.36,jit:.006,face:LANT},    // the Lantern's
   hall:{w:.165,thin:1,pen:0,waist:.3,flare:0,fl:.1,kap:.5523,x:1.02,tr:.4,jit:0},                 // Hallowell's: cut by a machine
   works:{w:.18,thin:.94,pen:0,waist:.5,flare:0,fl:.1,kap:0,x:.8,tr:.3,jit:.003},                 // a stencil plate's
+  livery:{w:.19,thin:.84,pen:0,waist:.52,flare:0,fl:.1,kap:.66,x:1,tr:.355,kern:KERN,jit:0,face:LIVERY},      // the Constabulary's cars: cut by machine, no hand in it
   reed:{w:.15,thin:.24,pen:.7,waist:.58,flare:.5,fl:.2,kap:.62,x:.96,tr:.34,jit:.01,face:REED},   // the desert elves' reed pen
   bill:{w:.2,thin:.5,pen:.05,waist:.5,flare:.7,fl:.12,kap:.72,x:.66,tr:.29,jit:.008},             // wood type, for bills
   pen:{w:.1,thin:.5,pen:.6,waist:.5,flare:.2,fl:.1,kap:.58,x:.86,tr:.25,jit:.03},                  // chalk, a quick hand
@@ -161,7 +205,7 @@ const TUCK=/^(AT|TA|AV|VA|AW|WA|AY|YA|LT|LY|LV|PA|FA|TO|RT|RY|AC|KO|OK|LO|EY|TC)
 // {p: its outline (a Path2D from (0, 0), y down as the screen has it), w: how wide, lines: its strokes' middles, at: where each letter
 // stands}. Kept by what it is, so a word painted again is not worked out again.
 const SET=new Map();
-function set(text,size,o){o=o||{};const hand=o.hand||'trade',H=HAND[hand],seed=o.seed||1,sp=o.space||0,nar=o.x||1,key=[text,size,hand,seed,sp,nar,o.arc||0,o.bold||1].join('|');let g=SET.get(key);if(g)return g;
+function set(text,size,o){o=o||{};const hand=o.hand||'trade',H=HAND[hand],seed=o.seed||1,sp=o.space||0,nar=o.x||1,key=[text,size,hand,seed,sp,nar,o.arc||0,o.bold||1,o.part||0].join('|');let g=SET.get(key);if(g)return g;
   const r=rng(seed*97+text.length*13),polys=[],lines=[],at=[];let x=0;const up=text.toUpperCase();
   for(let i=0;i<up.length;i++){const ch=up[i];if(ch===' '){x+=.3*nar+sp;continue;}
     if(ch==='·'){x-=.1*nar;const cx=x+.1,s=.085,cy=.44;polys.push([[cx,cy+s*1.3],[cx+s,cy],[cx,cy-s*1.3],[cx-s,cy]].map(q=>[q[0]*size,-q[1]*size]));lines.push([[(cx-.02)*size,-cy*size],[(cx+.02)*size,-cy*size]]);x+=.2+(H.tr+sp);continue;}
@@ -169,7 +213,7 @@ function set(text,size,o){o=o||{};const hand=o.hand||'trade',H=HAND[hand],seed=o
     for(const st of G.S){const P=walk(st,H.kap,X),wob=1+(r()-.5)*H.jit*5,hw=H.w/2*wob*(o.bold||1);
       polys.push(ribbon(P,(th,s,T)=>{let k=H.thin+(1-H.thin)*Math.abs(Math.sin(th-H.pen));if(H.flare){if(st.a&&s<H.fl)k*=1+H.flare*(1-s/H.fl)**2;if(st.b&&T-s<H.fl)k*=1+H.flare*(1-(T-s)/H.fl)**2;}return hw*k;},true).map(q=>[q[0]*size,-q[1]*size]));
       lines.push(P.map(q=>[q[0]*size,-q[1]*size]));}
-    x+=G.w*kx+(H.tr+sp)-(sb[1]*.7+(TUCK.test(ch+up[i+1])?.07:0))*nar;}
+    x+=G.w*kx+(H.tr+sp)-(sb[1]*.7+(H.kern?H.kern[ch+up[i+1]]||0:TUCK.test(ch+up[i+1])?.07:0))*nar;if(o.part&&o.part[0]===i)x+=o.part[1];}
   g=done(polys,lines,at,Math.max(0,x-(H.tr+sp))*size,size,o.arc);SET.set(key,g);return g;}
 // the running hand's word: one line from its first letter to its last, with the bars and the dots after. taper: a pen's (thick and thin,
 // its ends drawn out), else a tube's even width
@@ -258,6 +302,9 @@ function stencil(c,text,x,y,size,col,o){o=o||{};o.hand=o.hand||'works';const g=s
   sheet(c,X-pad,y-size-pad,g.w+2*pad,size+2*pad,o.a==null?1:o.a,s=>{s.translate(X,y);s.save();s.globalAlpha=.16;s.filter='blur('+(size*.07*Math.max(1,s.getTransform().a)).toFixed(1)+'px)';s.strokeStyle=col;s.lineWidth=size*.14;s.stroke(g.p);s.restore();
     s.fillStyle=col;s.fill(g.p);s.globalCompositeOperation='destination-out';if(o.bridge!==false)for(const a of g.at){const k=SHUT[a.ch];if(k)s.fillRect(a.x+a.w*(a.ch==='4'?.42:.5)-size*.04,-size*1.2,size*.08,size*1.5);}
     s.globalCompositeOperation='source-over';s.translate(-X,-y);worn(s,X,y-size*1.1,g.w,size*1.2,(o.wear==null?.4:o.wear)*12,seed*7+3,size/12);});return g;}
+// ---------- letters cut from sheet and laid on a car ----------
+// flat colour with a clean edge; o.part [i, k]: the word parted after its letter i by k of a capital's height, for a door's shut line to run through; o.key: a fine line of another colour all round it (o.kw how wide, of a capital's height); o.a how strong
+function vinyl(c,text,x,y,size,col,o){o={hand:'livery',...o};const g=set(text,size,o);c.save();c.globalAlpha*=o.a==null?1:o.a;c.translate(x0Of(g,x,o),y);if(o.lean)c.transform(1,0,-o.lean,1,0,0);if(o.key){c.strokeStyle=o.key;c.lineWidth=size*(o.kw||.05)*2;c.lineJoin='miter';c.miterLimit=3;c.stroke(g.p);}c.fillStyle=col;c.fill(g.p);c.restore();return g;}
 // ---------- glass tesserae ----------
 // The letters laid first, a tile at a time along each stroke, gold and paler gold, a few gone; the ground then filled in behind in
 // courses. t the tile.
@@ -338,6 +385,6 @@ function roundel(c,cx,cy,R,t,seed,plated){const r=rng(seed);c.fillStyle='#050506
 function mark(c,text,x,y,size,col,o){const g=set(text,size,{hand:'works',...o});c.save();c.translate(x0Of(g,x,o),y);c.fillStyle=col;c.fill(g.p);c.restore();return g;}
 const SPR=new Map();
 function sprite(c,key,x,y,w,h,draw){let s=SPR.get(key);if(!s){s=document.createElement('canvas');s.width=Math.ceil(w*4);s.height=Math.ceil(h*4);const g=s.getContext('2d');g.setTransform(4,0,0,4,0,0);draw(g);SPR.set(key,s);}c.drawImage(s,x,y,w,h);}
-return{shop,pic,tablet,plate,plateOver,roundel,mark,sprite,set,run,fit,leaf,paint,tube,elven,cast,cut,stencil,mosaic,tiles,chalk,cup,inCup,hMark,arrow,sheet,worn,HAND};
+return{shop,pic,tablet,plate,plateOver,roundel,mark,sprite,set,run,fit,leaf,paint,tube,elven,cast,cut,stencil,vinyl,mosaic,tiles,chalk,cup,inCup,hMark,arrow,sheet,worn,HAND};
 })();
 // ===== ENV SIGNS END =====

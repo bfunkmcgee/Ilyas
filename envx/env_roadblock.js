@@ -252,8 +252,9 @@ function cruiser(c){if(CARS.on()&&CARS.paint(c))return;const d=CRUISER.d,o=crP(0
   c.save();crDoors(c);c.fillStyle=lin(c,0,18,0,54.2,[[0,'#5c6370'],[.22,'#7d8491'],[.7,'#a0a6b3'],[.72,'#bdc2cc'],[1,'#cbd0d9']]);c.fill();c.clip();
   c.fillStyle=lin(c,0,18,0,29,[[0,rgba('#2a241e',.42)],[1,rgba('#2a241e',0)]]);c.fillRect(118,18,108,11);
   c.strokeStyle=rgba('#3c4352',.13);c.lineWidth=1.5;c.beginPath();for(let i=0;i<14;i++){const x=124+r()*96,l=5+r()*16;c.moveTo(x,54);c.lineTo(x+(r()-.5)*.8,54-l);}c.stroke();
-  c.fillStyle=rgba('#0d1326',.92);c.fillRect(128,23.4,92,1.6);
-  c.save();c.translate(174.5,28.4);c.scale(1,-1);{const f=EnvSigns.fit('CONSTABULARY',12,88,{hand:'works'});EnvSigns.stencil(c,'CONSTABULARY',0,0,f.size,'#0d1326',{x:f.x,wear:.2});}c.restore();
+  // the word, cut from sheet, set so that the doors' shut line runs between two letters and through none; a rule under it, as long
+  c.fillStyle='#0d1530';c.fillRect(131,23.6,88.9,1.5);
+  c.save();c.translate(132,28.2);c.scale(1,-1);{const o={hand:'livery',align:'left',part:[4,.18]},f=EnvSigns.fit('CONSTABULARY',10.6,87,o);EnvSigns.vinyl(c,'CONSTABULARY',0,0,f.size,'#0d1530',{...o,x:f.x});}c.restore();
   c.restore();
   // the light over the crease: the floods cold toward the nose, the sodium lamp overhead warm on the roof, a soft band under the top line
   c.globalCompositeOperation='lighter';
@@ -309,7 +310,7 @@ function cruiser(c){if(CARS.on()&&CARS.paint(c))return;const d=CRUISER.d,o=crP(0
     c.fillStyle='#3a2a10';c.fillRect(-3.4,-4.4,1.7,8.8);c.fillRect(1.7,-4.4,1.7,8.8);c.fillRect(-3.4,-.8,6.8,1.6);
     c.strokeStyle=rgba('#ffe2a3',.85);c.lineWidth=1;c.beginPath();c.moveTo(.4,8);c.lineTo(6.1,6.2);c.lineTo(5.2,-3);c.stroke();c.restore();}
   // the unit's number on the front wing, small
-  c.save();c.translate(279,26);c.scale(1,-1);EnvSigns.stencil(c,'214',0,0,6,'#d8dce6',{a:.8,wear:.2});c.restore();
+  c.save();c.translate(279,26);c.scale(1,-1);EnvSigns.vinyl(c,'214',0,0,6,'#d8dce6',{a:.85});c.restore();
   // the bumpers' rub strips, the push bar on the nose, its two lamps dark till they flash
   c.fillStyle='#07080c';c.fillRect(290.6,22,12.2,4.4);c.fillRect(-.3,22,8.2,4.4);
   c.strokeStyle=rgba('#cfe0ff',.3);c.lineWidth=1;c.beginPath();c.moveTo(291,26.9);c.lineTo(302.2,26.9);c.moveTo(0,26.9);c.lineTo(7.6,26.9);c.stroke();
