@@ -102,7 +102,8 @@ SUITES = {
     'gorepage':   (['node', 'sk_gore_page.js'], 'page', 'the blood as it is drawn: a blade in a body out of sight inside it, the wounds, the wet blade, drops, stains and marks in each setting, the stump'),
     'bootpage':   (['node', 'sk_boot_page.js'], 'page', 'the published page\'s loading card and loader: the card painted before the first script runs, the scripts in the page\'s order, the title menu in the card\'s place to the pixel, a file opened as ever'),
     'optionspage': (['node', 'sk_options_page.js'], 'page', 'the Options panel as a dialog on the published page, with real keys and taps: focus inside it and Tab round it, the rest inert, a fight\'s keys stopped, Escape its own, the pause held; the title screen; a phone by touch'),
-    'threepage':  (['node', 'sk_three_page.js', 'figures'], 'page', 'the 3D figures on the published page: the prologue\'s fights with nobody painted, the ride between, the same fight in 3D and painted, the checkpoint\'s machines, the row in Options, the graphics card taken away, no WebGL'),
+    'threepage':  (['node', 'sk_three_page.js', 'figures'], 'page', 'the 3D figures on the published page: the prologue\'s fights with nobody painted, the same fight in 3D and painted, the checkpoint\'s machines, the row in Options, the graphics card taken away, no WebGL'),
+    'ridepage':   (['node', 'sk_three_page.js', 'ride'], 'page', 'the ride from the Avenue to the Tower Road in 3D: the pack leader, under the lorry, the bend, skipped at any moment, the helicopter\'s end'),
     'filmpage':   (['node', 'sk_three_page.js', 'films'], 'page', 'the filmed scenes, 3D and painted: the fall, the train, the opening, the lobby, the platform, the shot on the roof, and the place after a film'),
     'flowpage':   (['node', 'sk_flow_page.js'], 'page', 'the flow test (a trial, off in the game\'s own page): the page built as the test, its fight, the smaller HUD, the quick answers and follow-ups, the full card kept for the big ones, motion by build, the panel'),
     'feelpage':   (['node', 'sk_feel_page.js'], 'page', 'the feel of a fight on a phone: the camera close in a blow and wide on his turn, the burst behind the man, Flow as chips with the next blow picked ahead, their rows in the panel, a special kill\'s name and line; none of it in the page without Flow\'s parts'),
@@ -115,7 +116,7 @@ PAGES = [n for n, s in SUITES.items() if s[1] == 'page']
 # the longest first, so the two lanes finish together
 # (seconds each in a full run, the other lane busy: drawfree 205, arms 195, look 185, cast 185, dom 180, light 150, finale 130,
 # sktest 50, hud 35, v12 30, v12finale 20, brawl 10, team 10, arc 10, live 5, env 5)
-ORDER = ['threepage', 'filmpage', 'drawfree', 'stnmotion', 'armspage', 'lookpage', 'castpage', 'dom', 'stances', 'lightpage', 'finalepage', 'sktest', 'act1page', 'hudpage', 'gorepage', 'v12',
+ORDER = ['ridepage', 'filmpage', 'threepage', 'drawfree', 'stnmotion', 'armspage', 'lookpage', 'castpage', 'dom', 'stances', 'lightpage', 'finalepage', 'sktest', 'act1page', 'hudpage', 'gorepage', 'v12',
          'v12finale', 'anim', 'brawl', 'dice', 'team', 'react', 'room', 'short', 'soundpage', 'savepage', 'growthpage', 'stylespage', 'beastpage', 'flowpage', 'optionspage', 'arcpage', 'bootpage', 'live', 'feel', 'feelpage', 'env', 'rules', 'growth', 'styles']
 
 # ---------- what covers what ----------
@@ -137,7 +138,7 @@ COVERS = [
     # (the published page's own parts, its loader and card, and what sets the title menu the card stands in for)
     (r'^boot/|^spike/(phaser|motion|layers|three)/[a-z_]+\.js$|^vendor/|^sk_storyui\.js$|^sk_css_.*\.css$|^sk_body\.html$|^sk_head\.txt$', ['bootpage']),
     # (the 3D figures: their own files, and the painters and poses they stand in for)
-    (r'^spike/(three|layers/options|motion/motion).*\.js$|^sk_(lookui|castui|beastui|figui|lightui|goreui|storyui|highwayui|rideui)\.js$|^sk_(highway|ride|fallcut|fallcutui)\.js$|^envx/(beasts|env_viaduct|veh_truck)\.js$', ['threepage', 'filmpage']),
+    (r'^spike/(three|layers/options|motion/motion).*\.js$|^sk_(lookui|castui|beastui|figui|lightui|goreui|storyui|highwayui|rideui)\.js$|^sk_(highway|ride|fallcut|fallcutui)\.js$|^envx/(beasts|env_viaduct|veh_truck)\.js$', ['threepage', 'ridepage', 'filmpage']),
     (r'^sk_flowui\.js$|^sk_css_flow\.css$|^tools/flow_test\.py$', ['flowpage', 'hudpage', 'dom']),
     (r'^sk_(feelui|flowui|ui|lightui)\.js$|^sk_css_(feel|flow)\.css$|^tools/flow_test\.py$', ['feelpage']),
     (r'^sk_feelui\.js$', ['flowpage', 'optionspage', 'dom']),
@@ -542,9 +543,9 @@ def take(got, env, by, kinds=('logic', 'page')):
 
 # ---------- GitHub's first job: what is left to run there, and how it is shared out (since 28 Dec 2026) ----------
 # the seconds a page suite takes there, two at a time on four cores (runs of 28 Dec): what the machines are shared out by. A suite
-# not named: 20. The two halves of the 3D check count double (675 and 535 alone): software WebGL takes every core, and beside
-# others threepage took 1193, so each is left a machine to itself while there are machines
-SECS = {'threepage': 1350, 'filmpage': 1070, 'lookpage': 262, 'drawfree': 252, 'armspage': 240, 'act1page': 237, 'optionspage': 204,
+# not named: 20. The three of the 3D check (ridepage, filmpage, threepage) count double: software WebGL takes every core, and they are
+# the ones that swing most from one of its machines to the next (threepage and ridepage as one took 11 minutes to 30)
+SECS = {'ridepage': 1300, 'filmpage': 1280, 'threepage': 1050, 'lookpage': 262, 'drawfree': 252, 'armspage': 240, 'act1page': 237, 'optionspage': 204,
         'hudpage': 182, 'finalepage': 166, 'lightpage': 159, 'castpage': 151, 'bootpage': 133, 'dom': 122, 'savepage': 38, 'soundpage': 37,
         'gorepage': 28, 'stylespage': 26, 'arcpage': 22}
 MACHINE, MACHINES = 1200, 4   # a machine for every so many seconds of suites, and at most how many

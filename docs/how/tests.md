@@ -50,8 +50,9 @@ the timing checks and the look review, whose limits are set for this machine. Si
 - **What is left is shared out.** The game-logic suites run in that job; the page suites go to as many as four machines at once
   (`pages 1` to `pages 4`), by the seconds in `SECS` (test.py). A suite that has grown much wants its number there put right.
 - **To run it all whatever passed before**: "Run workflow" on the Actions tab.
-- **The 3D check is two suites**, since it was more than half of every run: `threepage` (the figures and the fights) and `filmpage` (the
-  filmed scenes), both sk_three_page.js.
+- **The 3D check is three suites**, since it was more than half of every run and its machines swing (the same check, 11 minutes on one
+  and 28 on the next): `threepage` (the figures and the fights), `ridepage` (the ride between) and `filmpage` (the filmed scenes), all
+  sk_three_page.js.
 - **In a private repository** every minute of every job counts against the account's month, and each machine has two cores, not four. The
   runner signs in to GitHub's API with GH_TOKEN, GITHUB_TOKEN or gh's own sign-in.
 

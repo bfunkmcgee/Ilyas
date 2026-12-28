@@ -38,4 +38,4 @@
   about Ilyas are not drawn (they go by where he would sit upright).
 - Its sounds: the lorry's horn and the frame on the road are made in sk_rideui.js; the rest are recordings the road already had
   (the flare is `sizzle`). The leader's two lines are not voiced.
-- Checks: threepage, "the ride between" (the leader, the clearance, the lean, seven skips, the helicopter's end).
+- Checks: ridepage, "the ride between" (the leader, the clearance, the lean, seven skips, the helicopter's end).
