@@ -4,7 +4,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 
 One line each: the date, the branch, what it is, what is still open.
 
-- 27 Dec, `sketch/arclight-skyline`: the city after his skyline picture (green organ-pipe towers, drowned old towns, ferries) and Hallowell Tower as a curved sheet of glass with a scaffolded back, in the prologue. Open: his verdict; the streets under the filmed roof and cradle (set.js, CITY) are still the old lit grid; the desert dream's sand windows in the fall; the view over the roof's edge on a wide screen; Act I. No suites or look review run.
+- 27 Dec, `sketch/arclight-skyline`: the city after his skyline picture (green organ-pipe towers, drowned old towns, ferries) and Hallowell Tower as a curved sheet of glass with a scaffolded back, in the prologue. On his phone: the test page https://claude.ai/artifact/5BuSPDLP182xMwFPuK7pND (slug 21ea4ee5-08cd-426f-9751-ca6c97a1497a, its own page, not the live one; built from 653a94c). Open: his verdict; the streets under the filmed roof and cradle (set.js, CITY) are still the old lit grid; the desert dream's sand windows in the fall; the view over the roof's edge on a wide screen; Act I. No suites or look review run.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
 - 11 Nov, `claude/fine-figures`: the finer figures (hands, boots, faces, plaited braids). Open: his verdict.
