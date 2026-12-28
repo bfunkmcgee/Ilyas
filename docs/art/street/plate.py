@@ -51,7 +51,7 @@ put(warm(sh2,(.80,.95,1.12),.95,1.0,.95),XG,BASE-hgt,XG+wA,BASE);XP=XG+wA
 Q=f('c3.png');o3,oy3=180,380;s3=2.15;gy3=1128;q=Q[462-oy3:gy3-oy3,205-o3:640-o3]
 put(warm(q,(.86,.97,1.1),.95,.95,.85),XP,BASE-q.shape[0]/s3,XP+q.shape[1]/s3,BASE);print('post',XP,XP+q.shape[1]/s3)
 # ---- the square between them: his own fourth picture's old roofs and small lamps, down the far street
-Q=f('p4.jpg');q=Q[770:1112,2046:2352];m=np.ones(q.shape[:2],np.float32)
+Q=f('../lantern-street-4.jpg');q=Q[770:1112,2046:2352];m=np.ones(q.shape[:2],np.float32)
 import json
 rl=[(2046,806),(2080,800),(2110,794),(2150,808),(2195,804),(2255,800),(2262,800),(2290,812),(2352,822)]
 yy,xx=np.mgrid[770:1112,2046:2352];top=np.interp(xx[0],[a for a,_ in rl],[b for _,b in rl]);m=np.clip((yy-top[None,:])/12,0,1).astype(np.float32)
@@ -64,16 +64,15 @@ yh=np.arange(A.shape[0],dtype=np.float32)[:,None,None];hz=np.clip(1-yh/285,0,1)*
 bb=A[343:399,1112-O_:1466-O_];yy_,xx_=np.mgrid[0:56,0:354].astype(np.float32);fm=np.median(A[352:390,720-O_:940-O_].reshape(-1,3),0);g_=np.maximum(fm,.02).astype(np.float32)*(1.2-.5*yy_/56)[...,None]+np.array([.05,.09,.13],np.float32)*np.exp(-(((xx_-177)/120)**2+((yy_+4)/34)**2))[...,None]
 e_=np.clip(np.minimum(np.minimum(xx_-62,354-62-xx_)/10,np.minimum(yy_,55-yy_)/9),0,1)[...,None];bb[:]=bb*(1-e_)+g_*e_
 gx=lambda p:DCX+(p-1287)/SB
-A[340:402,1118-O:1462-O]=np.minimum(A[340:402,1118-O:1462-O],.0) if 0 else A[340:402,1118-O:1462-O]
 bx0,bx1=556,2032;q=A[0:1108,bx0-O:bx1-O];put(q,gx(bx0),BASE-1108/SB,gx(bx1),BASE);EA=BASE-1108/SB
-R=f('p2.jpg');RX0,RX1,RY0,RY1=738,1862,70,411;r=R[RY0:RY1,RX0:RX1].copy();m=np.zeros(r.shape[:2],np.float32);m[242-RY0:]=1
+R=f('../lantern-street-2.jpg');RX0,RX1,RY0,RY1=738,1862,70,411;r=R[RY0:RY1,RX0:RX1].copy();m=np.zeros(r.shape[:2],np.float32);m[242-RY0:]=1
 for poly in ([(1040,240),(1040,163),(1047,150),(1050,110),(1070,106),(1077,84),(1099,84),(1100,150),(1111,165),(1111,240)],[(1468,240),(1467,165),(1478,150),(1481,85),(1500,85),(1504,106),(1525,106),(1529,150),(1538,163),(1537,240)]):
     cv2.fillPoly(m,[np.array([(a-RX0,b-RY0) for a,b in poly],np.int32)],1)
 m=cv2.erode(m,np.ones((7,7),np.uint8));m[242-RY0:]=1;m[225-RY0:246-RY0,1046-RX0:1106-RX0]=1;m[225-RY0:246-RY0,1473-RX0:1532-RX0]=1;m=cv2.GaussianBlur(m,(0,0),.8)
 r=warm(r,(.74,.92,1.12),1.12,.92,.9);sr=(RX1-RX0)/(gx(bx1)-gx(bx0));put(r,gx(bx0),EA-(RY1-RY0)/sr,gx(bx1),EA+.4,a=m);print('roof',sr,'slates top',EA-(RY1-242)/sr,'eave',EA)
 
 # ---- the words, in the game's own hand, gilt
-import sys;sys.path.insert(0,'/home/claude/ilyas/docs/art/bistro');import gild as G
+import sys;sys.path.insert(0,'../bistro');import gild as G
 G.SX=G.SY=P;G.OX=-X0*P;G.OY=-Y0*P
 Z=C*255;W_=lambda n:cv2.imread('w_%s.png'%n,0).astype(np.float32)/255
 fy_=lambda p:BASE-(1108-p)/SB

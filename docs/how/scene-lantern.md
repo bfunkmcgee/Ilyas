@@ -143,4 +143,20 @@
   to back) go in the draw list as before, on the game's own feet and depths. The long table is four pieces, stood up, on either end and
   on its back (`dtable`, `dtabler`, `dtablel`, `dtableb`): the nearest to its tilt is turned the rest of the way. What stays drawn in code: the flames, the
   bubbles, the cracks and the teeth of the tank's glass where the 3D's own is not on, the flood, and what a broken chair or table comes
-  apart into. In code too, and older than all this: the room as seen from Lamplight Street (`bistroInside`).
+  apart into. In code too, and older than all this: the room as seen from Lamplight Street (`bistroInside`; behind the street's own
+  pictures since V141).
+- Lamplight Street made of pictures (since V141, asked for: "Analyze these images to recreate the outside of the Bistro with higher
+  quality", four Midjourney pictures of his: docs/art/README.md; how they are made, docs/art/street). `EnvLook.ART.street`
+  (envx/art_street.js, packed by docs/art/street) holds the houses (`wall`), what stands above the layer on an upright phone (`hi`), the
+  city (`far`), the wet street with no lamp's light on it (`ground`), what one lamp lays on it (`lamps`, five in a row: a felled one's is
+  left out), the bars of the windows (`bars`), a sheet of pieces (lamp, bay trees, steps, slate) and three of the front: `blown` after
+  the grenade, `burnt` once the house has gone up, `bfront` what stands before that fire. env_street.js asks for them as env_dining.js
+  does (`art()`; `key()` carries `art`), and the painters below draw the street until they are in. `paintArt` is the still layer. The
+  diners are the game's own, behind the picture's glass (`DINP`), and so is the upstairs (`BUPP`): the picture's windows are not quite
+  where the painter's are, so a place read off the front goes through `bup()`, `openings()` or the picture's numbers, never `BG` alone.
+- The fire in the Lantern's front, by his word (28 December): **the grenade only blows the doors in.** After it the glass is broken, the
+  room's lamps still burn, there is a little smoke, and small flames burn on the splintered threshold and at the hem of each curtain by the door;
+  the windows hold no blaze (`lightpage` counts it). **The house burns when it goes up after the kitchen** (`S.lanternUp`): `burnt` is laid
+  over the front and `liveFireUp` fills the windows, the door and the dormers, `roofFire` the roof. The flames are one small
+  sheet worked out each frame from two tables of cloud that run up past each other (`fireTables`, `fireStep`; 30 a second on Lite), laid
+  in each opening and cut to it, and turned over, faint, in the wet street. In `reduceMotion` they stand still. The game's own fires on that front carry `street: true` and are not drawn twice.

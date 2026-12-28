@@ -1,7 +1,7 @@
 # what stands on the pavement, each on clear film, in the game's view: python3 props.py <pixels a unit> <samples> [names]
-import sys,bpy,math,json,numpy as np
-sys.path[:0]=['/home/claude/art','/home/claude/ilyas/docs/art/bistro'];import bl,things as T
-PX,SP=float(sys.argv[1]),int(sys.argv[2]);ON=sys.argv[3:];A='/home/claude/art/';S=.01
+import sys,os,bpy,math,json,numpy as np
+HERE=os.path.dirname(os.path.abspath(__file__))+'/';sys.path[:0]=[HERE,HERE+'../bistro'];import bl,things as T
+PX,SP=float(sys.argv[1]),int(sys.argv[2]);ON=sys.argv[3:];A=HERE;S=.01
 def board(at=(0,0),flat=False):
     O=[];W=T.OAK();x,y=at
     im=bl.img(A+'board.png');m,N,L=bl.mat('slate');t=N.new('ShaderNodeTexImage');t.image=im;L.new(t.outputs[0],N['Principled BSDF'].inputs['Base Color']);N['Principled BSDF'].inputs['Roughness'].default_value=.6

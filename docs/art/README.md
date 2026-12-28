@@ -1,14 +1,14 @@
 # Art direction: his pictures, and what to take from them
 
-Burt's reference pictures: the Arclight Sprawl and Hallowell Tower, sent 27 December 2026, and the Lantern's dining room, sent 28
-December. What each is for is below. Open them before drawing or changing the dining room, or any place the city or the tower can be
+Burt's reference pictures: the Arclight Sprawl and Hallowell Tower, sent 27 December 2026, and the Lantern's dining room and its front on
+Lamplight Street, sent 28 December. What each is for is below. Open them before drawing or changing the dining room, the street, or any place the city or the tower can be
 seen from. How the game draws the city is in
 [docs/how/city.md](../how/city.md); how anything in the game looks is in [look-rules.md](../how/look-rules.md) and
 [drawing-rules.md](../how/drawing-rules.md). **Where a picture and those rules disagree, the rules win**; the known cases are under
 "What not to take".
 
 **Two ways to draw a place** (his ruling, 28 December). In ink, as most of the game is; or made of pictures, with the surface of a painting
-or a film still, as the dining room and the Avenue's street (V139) are. Both are right. People are inked in both. When a place is made of pictures, and how, is in
+or a film still, as the dining room, the Avenue's street (V139) and Lamplight Street (V141) are. Both are right. People are inked in both. When a place is made of pictures, and how, is in
 [picture-places.md](../how/picture-places.md).
 
 What he decided: the skyline is the reference for the prologue's backgrounds; the tower is the fourth picture with the changes listed
@@ -119,6 +119,32 @@ wet light along the boards. Leave the round tables and the painting where the ta
 **The second.** Take the coffered ceiling and the lit windows with a tower standing in them. Leave the panels of made-up writing, the
 small tank and the oil lamps.
 
+## A street made of pictures: the Lantern's front
+
+![The bistro's front as the game shows it: tiled wood, two arched windows, the lantern over the door](lantern-street-4.jpg)
+
+**The fourth is the front.** It was made from the game's own screenshot, and its door and windows land on the game's at one scale. He passed
+the street on 28 December, and the fire in it after two changes (below).
+
+- **Take** the carved front with its gilt, the lit windows with their half curtains, the brass lanterns, the bay trees in tubs, the light
+  lying in long streaks on wet stone.
+- **Changed for the game:** the shadows opened so that he reads; the name and the slate set by the game's own hand ("tonight" and chalk
+  strokes, nothing made up); the street and the lamps modelled, since a lamp is felled there; the people taken out, the diners the game's.
+- **The fire, his word:** the grenade "is really just blowing the doors open", so there is no blaze in the windows after it. The flames are for when
+  the house goes up, after the basement.
+
+![First picture of the street](lantern-street-1.jpg)
+
+**The first.** Its pillared house on the right is the club, next to the bistro. Leave the timbered house and the made-up signs.
+
+![Second picture of the street](lantern-street-2.jpg)
+
+**The second.** Its slate roof with the dormers and the green apothecary are in the game's street. Leave the trees in the foreground.
+
+![Third picture of the street](lantern-street-3.jpg)
+
+**The third.** Its green row on the left is the long shop past the square. Leave the blue dusk: the scene is after dark.
+
 ## Colours
 
 Measured from the pictures (the darkest fifth, the middle, the lightest), beside what the game uses.
@@ -169,7 +195,7 @@ well under elven cyan, so Ilyas's tattoos and blade are the brightest cold thing
 - **Stacked districts and the Halo Tram** are in the lore and in none of the pictures. *Proposed:* leave both out of wide views, where they
   turn to clutter, and show them in places seen close.
 - **The other parts of the Sprawl** (the underlevels, SkyTier's inside, Echo Row) have no picture yet.
-- **Which place is made of pictures next** is his to say. *Proposed:* the kitchen, since it is through the dining room's own door.
+- **Which place is made of pictures next** is his to say. *Proposed:* the kitchen, now the one place of the Lantern's still in ink.
 
 ## Making another picture that belongs with these
 

@@ -34,6 +34,9 @@ __pycache__/
 *.jpg
 !/docs/art/*.jpg
 *.gif
+/docs/art/*/*.exr
+/docs/art/*/*.npy
+/docs/art/*/*.pt
 *.webm
 *.mp4
 

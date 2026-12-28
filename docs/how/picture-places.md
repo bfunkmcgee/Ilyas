@@ -5,7 +5,7 @@ A place in the game may now look like a finished painting or a film still, not o
 ## What he decided, and what is open
 
 - **Allowed**: a place's walls, floor, furniture and light may be made of pictures: his own Midjourney picture cleaned up, a 3D model of the place rendered in the game's view, or both. Photographic surface, worn wood, real reflections and fine ornament are wanted there.
-- **Passed**: the Lantern's dining room (scene-lantern.md). It is the frame to match for the next one. The Avenue's street the same day (V139, scene-avenue.md): rendered whole from a model, as [rendered-places.md](rendered-places.md) tells.
+- **Passed**: the Lantern's dining room (scene-lantern.md). It is the frame to match for the next one. The Avenue's street the same day (V139, scene-avenue.md): rendered whole from a model, as [rendered-places.md](rendered-places.md) tells. Lamplight Street the same day (V141, scene-lantern.md): four of his pictures cleaned up and joined for the houses, models for the wet street and what stands on it.
 - **Not ordered**: the other places. An inked place is not wrong and is not converted on the way past. Each one is his to ask for, and is sketched and shown first like any other look.
 - **People are as they were**: inked, lit along one edge, in the figure kit's planes or the 3D figures that follow it. He has seen them stand in a picture and passed it. Do not repaint them to match.
 
@@ -40,12 +40,13 @@ The two guides' rules stay, but for the three lines under "What a picture replac
 | The ceiling going on up | An upright phone sees far above the picture |
 | Every piece of furniture, on one sheet, cut out | It moves, tips, is hidden behind and breaks |
 | Long dividers in slices, front to back | People walk past them at any depth |
-| Each broken state (a door blown in, windows shattered, a tank dry) | The story shows it. The dining room is only ever seen after the grenade |
+| Each broken state (a door blown in, windows shattered, a tank dry) | The story shows it. The dining room is only ever seen after the grenade; the street is seen whole, after the grenade, and on fire |
+| Fire | It moves, so it is never in a picture: the picture has the soot and the glow, the flames are drawn live over it |
 | A thing turned over, modelled so | A cloth turned upside down with its table stands in the air |
 
 ## How the dining room was made
 
-Its scripts and the order to run them are in [docs/art/bistro](../art/bistro/README.md). In short:
+Its scripts and the order to run them are in [docs/art/bistro](../art/bistro/README.md), Lamplight Street's in [docs/art/street](../art/street/README.md). In short:
 
 1. **Line the picture up.** His third picture was asked for with the game's own screenshot as its image reference, so it already had the room's layout. Match points between the two gave one scale and shift each way (2.28 pixels a unit), within about a pixel over the whole wall. A picture that needs more than that (a turn, a bend, one thing out of place) is better used as a guide for a model.
 2. **Clear it.** The furniture, chains, lanterns, fish and floor are masked and filled in by an inpainting model, by hand where it guessed badly, and the words and vines are put back from the game's kit.
@@ -58,12 +59,17 @@ Its scripts and the order to run them are in [docs/art/bistro](../art/bistro/REA
 
 - `envx/art_<place>.js` holds a place's pictures as WebP text in `EnvLook.ART.<place>` (`src`: the pictures; `at`: each piece's box on the sheet, and where that box stands about the piece's foot). It is generated: never edit it, change the scripts and pack again. build.py lists it before the place's painter.
 - The painter asks for the pictures soon after the page opens and draws the place in code until all of them are in (`art()` in env_dining.js). So the code painter stays, and must stay right: it is also what the suites on a stub page draw.
+- A picture is read with `EnvLook.picture(image, source)` (env_look.js), whether its source is text in the page or a file beside it. A new place's loader uses it, and its `EnvLook.ART.<place>=` goes in `PLACES` in tools/wrap_page.py.
 - The still layer's key says whether the pictures are in and which lamps burn, so it is painted again when either changes.
 - Nothing about a picture reaches the game: sizes, feet, what blocks and what breaks are the game's own numbers.
 
 ## What it costs
 
-The dining room's pictures add 1.5 MB to the page (9.0 to 10.5 MB). A frame costs no more than it did, since the wall and floor are one picture each and a chair is one stamp where it was fifty strokes. Three more places like it would add half the page again: before a second one is finished, settle with him whether pictures are to load as files beside the page, as the voices do. (The second, the Avenue, was finished beside this one on the same day, with 2 MB of its own: the page is 12.4 MB with both. Settle it before a third.)
+A frame costs about what it did, since the wall and floor are one picture each and a chair is one stamp where it was fifty strokes. (Lamplight Street after the grenade: 2.3 ms of live drawing against 1.7 painted, measured here; no phone timed.)
+
+**On the live page the pictures are files, since V141** (he was told twice that the finish would do it, and did not object). Three places hold 3.5 MB of them, 4.7 MB as text: the page went from 13.8 MB to 9.3 MB. `tools/wrap_page.py` takes them out as it wraps the page, into `pics/<name>.webp`; the name comes from what is in the file, so a changed picture is a new file and an unchanged one is not sent again. The page fetches them as it does its sounds and hands them over as its own (`EnvLook.picture`), so a canvas they are drawn on can still be read. One that does not come leaves its place painted in code.
+
+**The built page keeps them inside,** and so do test_page.html and a test page: the checks open them as files, where a fetch is refused. `wrap_page.py --whole` leaves them in for a test page.
 
 ## Before one is called right
 
@@ -77,5 +83,6 @@ The dining room's pictures add 1.5 MB to the page (9.0 to 10.5 MB). A frame cost
 ## Still open
 
 - Broken chairs and tables come apart into the old plain sticks (`breakProp`, `breakTable`), in ink.
-- The dining room seen from the street, through the Lantern's windows, is still the painted one.
+- The dining room seen from the street, through the Lantern's windows, is his street picture's own, with the game's diners in it; before the pictures are in it is the painted one.
+- What the grenade throws on the flags (planks, glass, the torn awning) is still drawn in ink over the pictured street.
 - The boards are lighter and less wet than in his picture, so that he reads against them.

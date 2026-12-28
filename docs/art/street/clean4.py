@@ -1,6 +1,6 @@
 import cv2,numpy as np
 from lama import fillp
-P=cv2.imread('p4.jpg');B=(480,0);A=P[0:1200,480:2110].copy()
+P=cv2.imread('../lantern-street-4.jpg');B=(480,0);A=P[0:1200,480:2110].copy()
 # the pavement first turned to plain dark so that nothing of it leaks up
 ops=[
  # rope barriers and their posts

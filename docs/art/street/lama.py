@@ -1,9 +1,9 @@
-import torch,numpy as np,cv2
+import torch,numpy as np,cv2,os
 torch.set_num_threads(2);M=None
 def lama(im,mask,pad=0):
     "im: BGR uint8, mask: uint8 >0 = fill"
     global M
-    if M is None:M=torch.jit.load('/home/claude/big-lama.pt',map_location='cpu').eval()
+    if M is None:M=torch.jit.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'big-lama.pt'),map_location='cpu').eval()
     h,w=im.shape[:2];H,W=(h+7)//8*8,(w+7)//8*8
     a=cv2.copyMakeBorder(im,0,H-h,0,W-w,cv2.BORDER_REFLECT);m=cv2.copyMakeBorder(mask,0,H-h,0,W-w,cv2.BORDER_REFLECT)
     t=torch.from_numpy(a[...,::-1].copy()).permute(2,0,1)[None].float()/255;mm=torch.from_numpy((m>0).astype(np.float32))[None,None]

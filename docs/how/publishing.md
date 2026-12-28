@@ -23,7 +23,10 @@ short label "V141 ..." (V140 was the last published; count on from it). Since V1
 the skins and the Phaser view built in (build.py `game_page`: above, under the flow test); test_page.html is not. Since V122 its scripts stand in it as text behind a loading card and a loader runs them ("The engine's housekeeping": served, after the card is painted; opened as a file, at once): it is still one file, wrapped and published as before. (V115's work went onto main the night before it was
 published, at the user's word, as a merge of its branch: the commit under V115's own.) Where the Artifact tool is not offered, the artifacts
 server's `publish_files` publishes it (slug 289f303f-7e57-4646-ab76-3e919649925f, the live version as `base_version`): it wants a
-whole document, so the page goes as index.html wrapped as the Artifact tool wraps it, `python3 tools/wrap_page.py <out.html>` (V88). The wrapped page is written under the home folder: `publish_files` does not take a file under /tmp (V119). The song and the recorded sounds are published beside the page
+whole document, so the page goes as index.html wrapped as the Artifact tool wraps it, `python3 tools/wrap_page.py <out.html>` (V88). Since V141
+that also takes the places' pictures out of the page into `pics/` beside `<out.html>` (picture-places.md, What it costs): **send every file of `pics/`
+that the artifact's list (`list_files`) does not hold, in the same call as the page,** each as `pics/<name>`. So the page is always sent wrapped with
+`publish_files`, never as the built file with the Artifact tool. A name no longer in the page can go in `remove`. The wrapped page is written under the home folder: `publish_files` does not take a file under /tmp (V119). The song and the recorded sounds are published beside the page
 as the artifact's files: `files: {"music/lepers_ascent.mp3": "music/lepers_ascent.mp3", "sfx/swing_mid.mp3": "sfx/swing_mid.mp3",
 ...}`, every file in sfx/ under its own path (153; one publish takes up to 255 files), and every file in vo/ (since V98). An update
 keeps the files it does not name, so pass them only when they change or when publishing to a new url (V68 sent the song, V69 the

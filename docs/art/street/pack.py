@@ -1,8 +1,8 @@
 # everything the street needs, graded together, as WebP text in envx/art_street.js: python3 pack.py
 import cv2,numpy as np,json,base64,io,glob,sys
 from PIL import Image
+sys.path[:0]=['.','../../../spike/avenue/render']
 from exr import read
-sys.path.insert(0,'.')
 P=3.0;K=2.4;X0,X1,Y0,BASE=-150,1130,-330,289
 lin=lambda v:np.where(v<=.04045,v/12.92,((np.clip(v,0,1)+.055)/1.055)**2.4).astype(np.float32);enc=lambda v:np.where(v<=.0031308,v*12.92,1.055*np.clip(v,1e-7,None)**(1/2.4)-.055).astype(np.float32)
 def webp(a,q,alpha=False):
@@ -73,7 +73,7 @@ EnvLook.ART=EnvLook.ART||{};
 EnvLook.ART.street='''+json.dumps(dict(src=out,at=at,box=box),separators=(',',':'))+''';
 // ===== ART STREET END =====
 '''
-open('/home/claude/ilyas/envx/art_street.js','w').write(js);print({k:len(v)//1024 for k,v in out.items()},'KB in all',len(js)//1024)
+open('../../../envx/art_street.js','w').write(js);print({k:len(v)//1024 for k,v in out.items()},'KB in all',len(js)//1024)
 # a look at it all together
 D=lambda k:cv2.imdecode(np.frombuffer(base64.b64decode(out[k].split(',')[1]),np.uint8),-1).astype(np.float32)/255
 V=np.zeros((int((760+90)*K),3072,3),np.float32);V[:W_.shape[0]]=D('wall');g=D('ground');y=int(376*K);V[y:y+g.shape[0]]=g;f=cv2.resize(D('far'),(3072,int(244*K)));y=int((636+90)*K)+9;V[y:]=f[9:9+V.shape[0]-y]

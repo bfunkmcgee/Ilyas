@@ -1,7 +1,7 @@
 # the wet street under the front, seen as the game sees it: python3 ground.py <what> <pixels a unit> <samples>
 import sys,os,bpy,math,numpy as np
-sys.path[:0]=['/home/claude/art','/home/claude/ilyas/docs/art/bistro'];import bl,things as T
-WHAT,PX,SP=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]);A='/home/claude/art/';S=.01;KB=22;DF=212
+HERE=os.path.dirname(os.path.abspath(__file__))+'/';sys.path[:0]=[HERE,HERE+'../bistro'];import bl,things as T
+WHAT,PX,SP=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]);A=HERE;S=.01;KB=22;DF=212
 bl.reset();s=bpy.context.scene;s.cycles.samples=SP;s.cycles.max_bounces=5;s.cycles.glossy_bounces=3;s.cycles.sample_clamp_indirect=6;s.cycles.blur_glossy=.3
 def texmat(n,c,h=None,r=None,m=None,bump=.6,dist=.012,ext='REPEAT',cb=.35):
     mt,N,L=bl.mat(n);b=N['Principled BSDF']
@@ -33,7 +33,7 @@ for x0,x1,d,h in ((180,292,197,4.5),(185,287,204.5,9)):box('step',x0,x1,d,DF+2,K
 # the houses: their picture stood up at the pavement's back, giving the light it shows
 P=np.load(A+'plate.npy');import cv2
 w=(P[int((-90+330)*3):]*1.0);lin=lambda v:np.where(v<=.04045,v/12.92,((np.clip(v,0,1)+.055)/1.055)**2.4);wl=lin(w);
-if not os.path.exists(A+'wallemit.exr') or True:
+if True:
     im=bpy.data.images.new('we',wl.shape[1]//2,wl.shape[0]//2,float_buffer=True,is_data=True);q=cv2.resize(wl.astype(np.float32),(wl.shape[1]//2,wl.shape[0]//2),interpolation=cv2.INTER_AREA)
     L_=q.max(2,keepdims=True);q=q*(1+3.2*np.clip((L_-.35)/.5,0,1))                      # a lamp is brighter than a picture of it can be
     b=np.ones((q.shape[0],q.shape[1],4),np.float32);b[...,:3]=q[::-1,:,::-1];im.pixels.foreach_set(b.ravel());im.pack()

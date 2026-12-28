@@ -2,7 +2,7 @@
 // menu, kept for the next visit, the vignette following it), the game never touched by them (the same fight to the last joint with the
 // effects on or off), each fighter drawn once a frame into his own sprite and set down exactly where he was drawn before, the shadows the
 // lamps throw, the reflections on a wet street, a man struck going white, a blow's light on the floor, Lite without sprites, every ground
-// and room drawn without an error, and a device that cannot keep up moved down to Lite on its own (and not when the player chose).
+// and room drawn without an error, Lamplight Street on its pictures and without them, and a device that cannot keep up moved down to Lite on its own (and not when the player chose).
 // usage: node sk_light_page.js   (needs test_page.html from build.py; PAGE=... for another build). Ends with "errors 0 []".
 // Every check here is about the picture, so this suite draws every frame (the others draw one in eight; see GUIDE.md).
 const SK_T0=Date.now();
@@ -124,6 +124,29 @@ const ev=(p,f,a)=>p.evaluate(f,a);
   expect('the Avenue is drawn from its rendered pictures once they are read; ?street=painted keeps to the painted street, and so does a page one of whose pictures cannot be read',
     a.key==='rendered'&&a.ready&&!a.err&&o.key===''&&x.key===''&&!x.ready&&/mid/.test(x.err||''),[a,o,x].map(say).join(' '));
   expect('the same ride, frame for frame, on the rendered street and the painted one (every joint and hit point)',a.h===o.h&&a.t===o.t&&a.h===x.h&&a.step==='fight',[a,o,x].map(say).join(' '));}
+
+// ---- Lamplight Street is his pictures (envx/art_street.js), the painted one where one of them cannot be read; the same fight on either;
+// ---- and the Lantern's windows hold no blaze after the grenade, only once the house goes up (his word, 28 December 2026)
+{const st=async bad=>{const p=await open(1300,860);
+    // (the dice and the clock fixed from before the page opens: what it threw as it loaded told in a fight a minute on. The page asks for the
+    // pictures a second after it opens, or as the street is first painted: held back, and one of them spoilt)
+    await p.addInitScript(bad=>{let q=5;Math.random=()=>{q=(q*1103515245+12345)&0x7fffffff;return q/0x7fffffff;};Date.now=()=>1.7e12;const T=window.setTimeout;if(bad)window.setTimeout=(f,ms,...o)=>T(f,ms===1000?9e5:ms,...o);},!!bad);
+    await p.goto('file://'+process.cwd()+'/'+PAGE);
+    if(bad){await ev(p,()=>{EnvLook.ART.street.src.burnt='data:image/webp;base64,AAAA';EnvLook.S.street.key();});await p.waitForTimeout(3000);}
+    else await p.waitForFunction(()=>EnvLook.S.street.burns(),null,{timeout:30000,polling:100}).catch(()=>{});
+    const r=await ev(p,bad=>{S.soundOn=false;let n=1e6;performance.now=()=>n;let a=7;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seedNext=41;SimDice.own=true;S.storyAuto=true;S.auto=true;storyGo('vargo');
+      const R=window.render,go=k=>{for(let i=0;i<k;i++){n+=16.7;const f=window.__raf;window.__raf=null;window.render=i%60===59||i>k-3?R:()=>{};if(f)f(n);window.render=R;}};for(let i=0;i<40&&S.story.step!=='fight';i++)go(60);go(900);
+      const out={key:EnvLook.S.street.key(),step:S.story.step,t:S.t.toFixed(3),h:S.F.map(f=>[f.hp,Math.round(f.station*100),f.p.map(q=>Math.round(q.x*10)+','+Math.round(q.y*10)).join(';')].join('|')).join('#')};
+      // how much of the two windows is flame (bright, and orange or yellow), in hundredths: as the house stands, after the grenade, on fire
+      const fire=()=>{const s=cv.width/cam.viewW,L=cam.x-cam.viewW/2,T=camTop(),g=cv.getContext('2d');let hot=0,all=0;for(const o of bistroOpenings().filter(o=>o.kind==='win')){const x=Math.round((prjX(o.x,o.dep)-o.w*.45-L)*s),y=Math.round((prjY(o.y,o.dep)-62-T)*s),w=Math.round(o.w*.9*s),h=Math.round(58*s);
+          const d=g.getImageData(x,y,w,h).data;for(let i=0;i<d.length;i+=4){all++;if(d[i]>205&&d[i+1]>105&&d[i+2]<150)hot++;}}return +(100*hot/all).toFixed(1);};
+      if(bad)return out;
+      storyQuit();storyMenu(false);S.auto=false;S.arenaKey='street';S.F=[];rosterBuild();restart();go(60);out.whole=fire();S.bistro='blown';S.bistroBlast=S.t-9;go(20);out.blown=fire();out.bkey=EnvLook.S.street.key();S.lanternUp={t0:S.t-3,go:S.t-3};go(20);out.up=fire();return out;},!!bad);
+    await p.context().close();return r;};
+  const a=await st(),x=await st(true),say=r=>JSON.stringify({...r,h:undefined});
+  expect('Lamplight Street is drawn from its pictures once they are read; where one of them cannot be, it stays the painted street',a.key==='street:art:intact'&&x.key==='street:intact',say(a)+' '+say(x));
+  expect('the same fight on Lamplight Street, frame for frame, on the pictures and on the painted street (every joint and hit point)',a.h===x.h&&a.t===x.t&&a.step==='fight',say(a)+' '+say(x));
+  expect('after the grenade the Lantern\'s windows hold no blaze (as little bright flame as with its lamps lit); once the house goes up they are full of it',a.bkey==='street:art:blown'&&a.blown<=a.whole+4&&a.up>15&&a.up>a.blown+12,say(a));}
 
 // ---- a device that cannot keep up goes down to Lite on its own, unless the player has chosen
 {const p=await open();

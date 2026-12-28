@@ -61,8 +61,8 @@ the game. What can break or be lit differently is left out of it and drawn by th
 ## What it costs
 
 - To make: 11 to 17 minutes a block on two cores at 2.4 pixels a unit, about 50 for the whole street; 2.5 for a draft of all of it.
-- In the page: the Avenue is 1.4 MB of pictures, 2 MB as text. With the dining room's the page is 12.4 MB, 9.0 before the two: whether pictures
-  are to load as files beside the page, as the sounds do, is his to settle before a third (picture-places.md, What it costs).
+- In the page: the Avenue is 1.4 MB of pictures, 2 MB as text. On the live page they are files beside it since
+  V141 (picture-places.md, What it costs).
 - To draw: as before. The bands are canvases of the same size however they were made.
 
 ## What went wrong, so it need not again
