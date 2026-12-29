@@ -4,6 +4,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 
 One line each: the date, the branch, what it is, what is still open.
 
+- 29 Dec, `claude/pit-people`: everyone in Act I in 3D (Tamm, Dob, Nim, the collectors, the keepers, the beggars, the townsfolk and children, Ilyas with one arm in all his gear: `spike/three/` folk.js, gear.js, drape.js). Seen in all of the act's scenes; the same fights from the same seeds. Test page: "Ilyas: the Pit in 3D" (`spike/three/show.js`). Made on main as it is, so the Pit's places are the inked ones: `claude/pit-pictures` (its places as pictures) and `claude/pit-floor-sketch` (the lane before the Sump) are apart from it. Open: his word on the people; then the finish (the suites, `threepage` to cover Act I, `figures-3d.md`). The crate, the bucket and the blanket are still painted. No phone has been timed.
 - Since V136, the city's skyline and the new Hallowell Tower (`docs/how/city.md`): the sand in the windows of the desert dream (the fall) has not been looked at against the new tower; Act I is as it was. No phone has been timed.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.

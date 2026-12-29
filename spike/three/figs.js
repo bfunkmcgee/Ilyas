@@ -16,7 +16,7 @@ export function figure(F, K) {
   FIGS.set(F, f); LIVE.set(F, f); return f; }
 // is it wiser to leave him out of this picture? The screen is black, he has no figure yet and one has been made already since the last
 export const later = (F, K) => S.fade >= 1 && madeAt === turn && !FIGS.has(F) && !SPARE.some(q => look(q.K) === look(K));   /* global S */
-function fresh(f) { f.m = { t: null }; f.trail = f.was = f.snapped = f.last = null; f.shown = f.coil = false; if (f.coat) f.coat.t = null; if (f.wear) f.wear.visible = true; }
+function fresh(f) { f.m = { t: null }; f.trail = f.was = f.snapped = f.last = null; f.shown = f.coil = false; f.still = null; if (f.coat) f.coat.t = null; if (f.wear) f.wear.visible = true; }
 function retire(F, f) { LIVE.delete(F); FIGS.delete(F); fresh(f); SPARE.push(f); while (SPARE.length > KEEP) free(SPARE.shift().scene); }
 // what the card holds of a figure: its shapes and its pictures (a picture two share is sent again when the other is next drawn; the
 // armoury's weapons are everyone's and stay). Never the materials: with the last of them would go the shader, to be built again
