@@ -22,6 +22,12 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
   man's shape: an orc and a child are a man's face bent by a rule (`ORC`, `KID`; `warp` in model.js takes the eyes, the brows and the ears with it),
   Nim's head is carved as the goblins' are. A skin there is what the dark leaves of it: `lit` gives what it is in the light. The hoods and Nim are
   carved as the act's scenes open (`folkAhead`).
+- **Steeliea Razorgrove** (silver.js, V150, from his picture of 29 December 2026; her story is Veil_lore LN12 to LN17). A main character to
+  be, in no scene yet. Her head is her own (silverface.js: sculpted from a drawn profile, `own` in model.js `head`), her face a picture
+  drawn on it (drawnface.js, `faceTex`). **The top half of her left ear is ornate silver**, cut off by the High Council as a punishment: `short`
+  ends the ear, `tip` is the silver, set on her head as one stiff piece (`onHead`). Her loose hair is tresses.js, the bare leg `bareLegs`,
+  the slit coat's two panels coat.js (`lens`, `ring`). All of it is asked for by her kit; nobody else's picture changed by a pixel (twelve of the
+  cast beside V147). What she needed of the shared body was first made for the woman in violet (violet.js), who is still a sketch.
 - **Ilyas with one arm** (gear.js, V146) is a kit for whatever `F.wear` holds, kept by what is in it; a new thing in the gear (sk_gear.js) wants its look
   there, and the check below fails until it is seen. The arm he has is his left, and it is the one the game fights with: he is made right-handed and
   mirrored (`q.mirror`, `zs` in figure.js), so in there index 0 is his left. Mind it in anything that goes from his frame to the room's by hand. While he
@@ -71,7 +77,7 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **To look at it**: `python3 spike/three/build_three.py` makes the test page (one of them at a time beside his painting, standing, walking,
   turning, cutting; any fight). `INJ=spike/three/out/three.js node uiwork/look/audit.js ...` is the look audit with them in.
 - **Its checks** are `threepage`, `ridepage` and `filmpage` (sk_three_page.js, seven, five and five and a half minutes here): the prologue's fights and every scene of Act I with nobody painted, everything
-  the gear has on him, which arm he has, the beggars not drawn again for nothing, the ride between the
+  the gear has on him, Steeliea and her ear, which arm he has, the beggars not drawn again for nothing, the ride between the
   bike fights (scene-ride.md), four fights the same in 3D and painted, the filmed scenes (every picture drawn, what happens the same, his feet on the floor, the join where one hands over), the carrier and the cars, the row in Options, the card taken away and given back, no WebGL.
 - **The look audit with them in** (V128, an upright phone, the prologue's 47 frames): his outline reads as well as the painting's or better in
   most, and the ground round him is as it was. Two frames are under the rule's two thirds: dining f5 (.62; painted .59) and kitchen f2 (.64;

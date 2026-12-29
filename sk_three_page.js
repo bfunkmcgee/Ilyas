@@ -4,6 +4,7 @@
 //      those who have gone are let go.
 //   1a. Act I, the Pit (V146): every scene of it the same way; each of its people seen, and Ilyas in everything the gear has; the arm he has is
 //      his left whichever way he faces; those who only sit or stand about are set down again, not drawn again; the crate in Tamm's arms.
+//   1c. Steeliea (V150), who is in no scene yet: drawn in 3D, the silver half of her left ear where it should be.
 //   1b. The ride from the Avenue to the Tower Road (since V129, sk_ride.js), played through and skipped: the pack leader cannot be killed on
 //      the one and leads the riders on the other; Ilyas goes under the lorry with room over him, leans over the bars through the bend, and
 //      nothing of the ride is left when the fight starts. And the helicopter goes with the man in white.
@@ -58,6 +59,16 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
     expect('each kind has been seen: the named, the road\'s people, the station\'s goblins and Ixet, a guard',['Sable','Qadir','Iyla','Brask','Orrin','Hesk','Odile','Ixet','Kade'].every(w=>R.some(r=>r.who.includes(w)))&&R.some(r=>r.who.some(w=>/^Goblin/.test(w)))&&R.some(r=>r.who.some(w=>/^Guard/.test(w))),J([...new Set(R.flatMap(r=>r.who))]));
     expect('nothing failed in the drawing, and the page has no error',R.every(r=>!r.err)&&!pe.length,J([R.map(r=>r.err).filter(Boolean),pe.slice(0,3)]));
     expect('those who have gone are let go: never more than two figures beyond the men there are, at most six kept, and the card holds under 420 shapes',R.every(r=>r.over<=2&&r.spare<=6&&r.shapes<420),J(R.map(r=>[r.key,r.over,r.spare,r.shapes])));
+    await c.close();});
+
+  await part('who is in no scene yet',async()=>{const{p,c,pe}=await open();
+    // (Steeliea, V150: in no scene of the game, so she stands in Odile's place in the kitchen, looked at from either side)
+    const r=await p.evaluate(()=>{scene('kitchen',41);step(300,20);THREED.fell={};const F=S.F.find(f=>f.name==='Odile');if(!F)return{none:S.F.map(f=>f.name)};F.name='Steeliea';step(20,10);const n0=THREED.n,out=[];
+      for(const fa of [1,-1]){F.facing=fa;step(2,1);const f=THREED.figOf(F),tip=f&&f.onHead,head=f&&f.head;if(!tip){out.push(null);continue;}
+        const g=tip.geometry.attributes.position,q=[0,0,0];for(let i=0;i<g.count;i++){q[0]+=g.getX(i)/g.count;q[1]+=g.getY(i)/g.count;q[2]+=g.getZ(i)/g.count;}
+        out.push({kit:f.K.name,left:q[2]<-4,with:tip.matrix.elements.every((v,i)=>Math.abs(v-head.matrix.elements[i])<1e-6),seen:tip.visible!==false});}
+      return{out,drawn:THREED.n-n0,fell:Object.keys(THREED.fell),err:THREED.err};});
+    expect('Steeliea is drawn in 3D, the silver of her ear on the left side of her head and going with it, whichever way she faces',!!r.out&&r.out.every(o=>o&&o.kit==='Steeliea'&&o.left&&o.with&&o.seen)&&r.drawn>0&&!r.fell.length&&!r.err&&!pe.length,J([r,pe.slice(0,3)]));
     await c.close();});
 
   await part('the Pit',async()=>{const{p,c,pe}=await open();const R=[];
