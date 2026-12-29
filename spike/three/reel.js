@@ -3,6 +3,7 @@
 // is on it are inked with the people (train.js), and everyone is as the game has him: posed by his own drawing, then stood in the room, so what
 // is filmed is what is happening. Without WebGL none of this is drawn, and the side-on picture that runs under it is what is seen.
 // The world is the game's: x its x, y up from the platform (GB), z toward us (minus its depth). Nothing here writes to the game.
+import { bind } from './solid.js';
 import * as THREE from 'three';
 import { inkOf } from './figs.js';
 import { MAXW, MAXH } from './ink.js';
@@ -19,7 +20,7 @@ export const film = { shot: null, n: 0, ms: 0, fine: 1, auto: true, slow: 0, was
 const SET = { st: null, end: null, tr: null };
 // what is standing for the scene that is on
 function station() { const end = S.arenaKey === 'tunnel' ? 'line' : S.stationEnd === 'lantern' ? 'lantern' : 'tower'; if (SET.st && SET.end !== end) { SET.st.free(); SET.st = null; } if (!SET.st) { SET.st = end === 'line' ? new Line(inkOf()) : new Station(inkOf(), end); SET.end = end; } return SET.st; }
-const train = () => SET.tr || (SET.tr = new Train3());
+const train = () => SET.tr ? (bind(SET.tr.m, station().place), SET.tr) : (SET.tr = new Train3(station().place));
 // ---------- who is in it ----------
 // each as his own drawing poses him (game.js: T3.pose collects them), then stood where he is: x and z in the room, up by the height of his feet
 const LAG = new WeakMap();
@@ -141,8 +142,10 @@ export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS
   const focus = q.focus ? V3(...q.focus) : them.length ? them[0].chest.clone() : V3(...q.t); { const rank = l => { const d = Math.hypot(l[0] - focus.x, l[1] - focus.y, l[2] - focus.z), e = Math.hypot(l[0] - P.x, l[1] - P.y, l[2] - P.z); return (l[4][0] + l[4][1] + l[4][2]) * l[3] / (160 + Math.min(d, e)); }; if (L.length > 8) L.sort((a, b) => rank(b) - rank(a)); pl.lamps(L.slice(0, 8)); }
   if (them.length && q.shade !== false) { const s = L.slice(0, 8).filter(l => l[1] > 20).sort((a, b) => { const g = l => (l[4][0] + l[4][1] + l[4][2]) * (1 - Math.min(1, Math.hypot(l[0] - focus.x, l[1] - focus.y, l[2] - focus.z) / l[3])) ** 2; return g(b) - g(a); })[0]; if (s) { const i = pl.L.indexOf(s); if (i > 0) { pl.L.splice(i, 1); pl.L.unshift(s); pl.lamps(pl.L); } pl.shadow(them.map(e => e.f.scene), s, V3(focus.x, 0, focus.z), q.shadeR || 130); } else pl.noShadow(); } else pl.noShadow();
   if (film.auto) { const dt = t0 - film.was; film.was = t0; if (dt > 4 && dt < 250) { film.slow += ((dt > 25 ? 1 : -.4) - film.slow) * .06; if (film.slow > .7 && film.fine > .5) { film.fine -= .12; film.slow = 0; } } }
-  if (!q.grade) q.grade = line ? [1.42, 1.42, 1.42] : [1.2, 1.2, 1.2];
-  const s = (q.soft || .82) * film.fine, fogC = q.fogC || [.022, .026, .032], fogK = q.fogK ?? .00075; Object.assign(q, { fogC, fogK, amb: q.amb || (line ? [.150, .166, .186] : [.105, .118, .132]), sky: q.sky || (line ? [.10, .12, .14] : [.070, .082, .098]), zoom: q.zoom ?? (line && !(S.cistern && S.cistern.x0 - st.s < 200 && S.cistern.x1 - st.s > 0) ? .13 * cl((S.scrollV || 0) / 900, 0, 1.2) : 0) }); pl.draw(cam, q, Math.max(8, Math.round(pw * s)), Math.max(8, Math.round(ph * s)), now);
+  if (q.grade && pl.u.phOn.value && !q.gradeP) q.grade = q.grade.map(v => v * 1.55);
+  if (!q.grade) q.grade = pl.u.phOn.value ? (line ? [2.75, 2.71, 2.66] : [2.55, 2.52, 2.48]) : line ? [1.42, 1.42, 1.42] : [1.2, 1.2, 1.2];
+  const s = (q.soft || .82) * film.fine, fogC = q.fogC || [.022, .026, .032], fogK = q.fogK ?? .00075; Object.assign(q, { fogC, fogK, amb: q.amb || (line ? [.150, .166, .186] : [.105, .118, .132]), sky: q.sky || (line ? [.10, .12, .14] : [.070, .082, .098]), zoom: q.zoom ?? (line && !(S.cistern && S.cistern.x0 - st.s < 200 && S.cistern.x1 - st.s > 0) ? .13 * cl((S.scrollV || 0) / 900, 0, 1.2) : 0) }); if (pl.u.phOn.value) { q.amb = q.amb.map(v => v * 1.45); q.sky = q.sky.map(v => v * 1.35); }   // (the pictures have more light in their shade)
+  if (q.mirror === undefined) q.mirror = !line; q.under = q.mirror ? them.map(e => e.f.scene).concat(tr ? tr.scene : [], st.inks) : []; pl.draw(cam, q, Math.max(8, Math.round(pw * s)), Math.max(8, Math.round(ph * s)), now);
   c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'medium'; ink.put(c, 0, B.y0, w0, h0); c.beginPath(); c.rect(0, B.y0, w0, h0); c.clip();
   const f1 = h0 / (2 * Math.tan(cam.fov * Math.PI / 360)), px = p => { const v = p.clone().applyMatrix4(cam.matrixWorldInverse), z = -v.z; if (z < 3) return { x: 0, y: 0, d: 1, on: false }; return { x: w0 / 2 + v.x * f1 / z, y: B.y0 + h0 / 2 - v.y * f1 / z, d: z, on: true }; }, G = { c, px, f1, B, cam, now, R, q, st, tr, focus, fz: focus.clone().applyMatrix4(cam.matrixWorldInverse).z };
   FX.back(G);
@@ -156,6 +159,6 @@ export function lit0(M) { const u = M.uniforms; u.zMe.value = 0; u.tone.value = 
 // what is standing, finished (stand.js)
 export function standing() { const st = station(); while (!st.warm()) ; return { st, tr: train() }; }
 // a piece a call
-export function warm() { const k = S.story && S.story.key; if (S.arenaKey === 'station' || S.arenaKey === 'tunnel') { if (!station().warm()) return false; train(); } return true; }
+export function warm() { const k = S.story && S.story.key; if (S.arenaKey === 'station' || S.arenaKey === 'tunnel') { if (!station().warm()) return false; train(); return station().dress(); } return true; }
 export function release() { if (SET.st) { SET.st.free(); SET.st = null; } if (SET.tr) { SET.tr.free(); SET.tr = null; } }
 void rnd; void WALL;

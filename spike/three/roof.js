@@ -8,7 +8,8 @@ import { inkOf } from './figs.js';
 import { MAXW, MAXH } from './ink.js';
 import { cl, lerp, ease, madd, mix, nrm, sub, add, len, cross } from './shape.js';
 import { Place, Mesh3, MT, NL, rgb } from './place.js';
-import { HEAD, VW, raw } from './set.js';
+import { HEAD, VW, NIGHT, raw } from './set.js';
+import { GLSL, SOLID, layer, picture } from './photo.js';
 import { theSet, seen } from './film.js';
 import { crownOn } from './tower.js';
 import { heli, LAMPS } from './heli.js';
@@ -26,29 +27,35 @@ const way = (Q, t) => { let i = 0; while (i < Q.length - 2 && t > Q[i + 1][0]) i
 // ---------- the place ----------
 // the roof's deck, as the page's painter has it: black granite in running bond with a line of brass at every third course, the pad's ring and its H, the
 // gilt lip and the lamps let into it; it is wet, so it gives back what light there is
-const DECK = HEAD + `in vec3 vP;out vec4 o;uniform vec3 eye,fogC,amb;uniform float T,fogK,smK;uniform sampler2D sm;uniform mat4 smM;uniform vec4 Lp[${NL}];uniform vec3 Lc[${NL}];
+const DECK = HEAD + GLSL + NIGHT + `in vec3 vP;out vec4 o;uniform sampler2D mir;uniform vec2 mS;uniform float mK;uniform vec3 eye,fogC,amb;uniform float T,fogK,smK;uniform sampler2D sm;uniform mat4 smM;uniform vec4 Lp[${NL}];uniform vec3 Lc[${NL}];
 float sh(vec3 p){vec4 s=smM*vec4(p,1.);vec2 q=s.xy*.5+.5;if(min(q.x,q.y)<.01||max(q.x,q.y)>.99)return 0.;float a=0.;for(int i=0;i<10;i++){float t=float(i)*.6283;a+=texture(sm,q+vec2(cos(t),sin(t))*(i%2==0?.0035:.0085)).r;}return a/10.;}
 void main(){vec2 p=vec2(vP.z+${EDGE.toFixed(1)},vP.x+${DEP0.toFixed(1)});vec3 V=eye-vP;float dist=length(V);V/=dist;float fw=max(fwidth(p.x),fwidth(p.y)),near=clamp(1.3-fw*.4,0.,1.);
  float r0=floor(p.y/26.),off=h1(r0*3.7)*52.;vec2 k=vec2(floor((p.x+off)/52.),r0),f=vec2(fract((p.x+off)/52.)*52.,fract(p.y/26.)*26.);float r=h2(k+3.),e=min(min(f.x,52.-f.x),min(f.y,26.-f.y));
  vec3 a=mix(vec3(.050,.050,.066),vec3(.100,.100,.130),r);a*=.78+.44*vn(p*.9)*near+.10*fb(p*.05);a*=mix(1.,.30,smoothstep(1.0,.3,e)*near);float gl=.5;
- float br=step(.5,mod(r0,3.)<.5?1.:0.)*smoothstep(1.3+fw,.5,f.y);a=mix(a,vec3(.42,.30,.13),br*.8);
+ // (as a photograph: slate, wet, its own joints)
+ float h0=1.;vec2 gb=vec2(0.);if(phOn>.5){vec2 u=p/286.;vec3 t=PH(u,${layer(SOLID, 'deck')});h0=PL(t);a=vec3(.074,.082,.092)*t*(.65+.7*fb(p*.018+7.));gb=PB(u,${layer(SOLID, 'deck')},h0,1.1)*near;}
+ float br=phOn>.5?0.:step(.5,mod(r0,3.)<.5?1.:0.)*smoothstep(1.3+fw,.5,f.y);a=mix(a,vec3(.42,.30,.13),br*.8);
  vec2 q=p-vec2(420.,104.);float d=length(q);float disc=smoothstep(112.+fw,112.-fw,d);a=mix(a,a*.55+vec3(.008),disc);float g=smoothstep(2.2+fw,2.2-fw,abs(d-104.))+smoothstep(1.+fw,1.-fw,abs(d-96.));
  vec2 h=abs(q);float H=max(step(abs(h.x-17.),5.5)*step(h.y,34.),step(h.y,5.)*step(h.x,17.));g=max(g,H);a=mix(a,vec3(.58,.42,.18),clamp(g,0.,1.)*.86);
  float lip=smoothstep(5.+fw,5.-fw,abs(p.x-857.));a=mix(a,vec3(.60,.44,.19),lip);
- float w=fb(p*.021+4.),pud=smoothstep(.50,.64,w);vec2 n2=(vec2(vn(p*.21+T*.6),vn(p*.21+9.-T*.5))-.5)*.10*pud+(vec2(vn(p*1.7),vn(p*1.7+5.))-.5)*.10*(1.-pud)*near;vec3 N=normalize(vec3(n2.y,1.,n2.x));
+ float w=fb(p*.021+4.),pud=smoothstep(.50,.64,w);vec2 n2=(vec2(vn(p*.21+T*.6),vn(p*.21+9.-T*.5))-.5)*.10*pud+(vec2(vn(p*1.7),vn(p*1.7+5.))-.5)*.10*(1.-pud)*near;vec3 N=normalize(vec3(n2.y+gb.y*(1.-pud)*.7,1.,n2.x+gb.x*(1.-pud)*.7));
  vec3 c=a*amb;float S=smK>0.?sh(vP):0.;vec3 R=reflect(-V,N);float fr=.05+.95*pow(1.-max(0.,dot(N,V)),4.);
- c+=mix(vec3(.20,.14,.17),vec3(.05,.055,.11),smoothstep(0.,.35,R.y))*fr*mix(.30,.9,pud);
+ // (the night in it, and what stands on the roof: drawn from under it, run out toward the eye where the stone is only damp)
+ if(skyOn>.5){vec3 rf=nightAt(normalize(vec3(R.x,max(R.y,.01),R.z)));if(mK>.5){vec2 q=gl_FragCoord.xy+N.zx*vec2(420.,420.);vec4 m=vec4(0.);float b=mix(8.,1.4,pud);for(int i=0;i<6;i++){float t=float(i)*1.047+h2(gl_FragCoord.xy)*.8;vec4 s=texture(mir,clamp((q+vec2(cos(t),sin(t)*2.8)*b*(i%2==0?1.:2.2))*mS,vec2(0.),vec2(1.)));m+=vec4(s.rgb,step(.1,s.a));}m/=6.;rf=rf*(1.-m.a)+m.rgb;}float F=.07+.93*pow(1.-max(0.,dot(N,V)),3.2);c=c*(1.-F*.5)+rf*F*mix(.60,1.15,pud);}
+ else c+=mix(vec3(.20,.14,.17),vec3(.05,.055,.11),smoothstep(0.,.35,R.y))*fr*mix(.30,.9,pud);
  for(int i=0;i<${NL};i++){float Rr=Lp[i].w;if(Rr<=0.)continue;vec3 l=Lp[i].xyz-vP;float D=length(l);if(D>Rr)continue;l/=D;float at=1.-D/Rr;at*=at/(1.+D*D*.00009);float n=max(0.,dot(N,l));if(i==0)at*=1.-smK*S;
   // (the light of it drawn out toward the eye along the wet stone)
   vec3 hv=normalize(l+V);float sp=pow(max(0.,dot(N,hv)),mix(60.,420.,pud))*mix(.9,3.4,pud);c+=Lc[i]*at*(a*n*1.5+vec3(sp)*(.25+fr*2.));}
  for(int i=-1;i<2;i++){float cx=(floor(p.y/46.)+float(i)+.5)*46.;vec2 l=vec2(p.x-857.,p.y-cx);float D=dot(l,l);c+=vec3(.55,.78,1.)*(exp(-D/6.)*1.5+exp(-D/260.)*.16);}
  c=mix(fogC,c,exp(-dist*fogK));o=vec4(c,1.);}`;
-const SWELLF = HEAD + `in vec3 vP;out vec4 o;uniform sampler2D m;uniform vec3 fog;void main(){vec4 t=texture(m,vec2((vP.x+3220.)/6800.,(vP.y+1300.)/4370.));if(t.a<.02)discard;o=vec4(mix(fog,min(t.rgb*1.35,vec3(.62,.50,.34)+.25*t.rgb),.88),t.a);}`;
+const SWELLF = HEAD + `in vec3 vP;out vec4 o;uniform sampler2D m;uniform float real;uniform vec3 fog;void main(){vec4 t=texture(m,vec2((vP.x+3220.)/6800.,(vP.y+1300.)/4370.));if(t.a<.02)discard;if(real>.5){float up=clamp((vP.y+300.)/2600.,0.,1.);o=vec4(mix(vec3(.080,.095,.100),t.rgb*1.05,mix(.55,.92,up)),t.a);return;}o=vec4(mix(fog,min(t.rgb*1.35,vec3(.62,.50,.34)+.25*t.rgb),.88),t.a);}`;
 const X0 = -900, X1 = 124, Z0 = -1500;
 export class Roof {
   constructor(ink) { this.ink = ink; const P = this.P = new Place(ink); this.g = new THREE.Group(); this.g.visible = false; this.left = [() => this.build(), () => this.crown(), () => heli(), () => this.prime()]; }
   warm() { if (!this.left.length) return true; const S0 = theSet(); if (!S0.warm()) return false; const f = this.left.shift(); f(); return !this.left.length; }
-  build() { const u = this.P.u, S0 = this.S = theSet(); S0.scene.add(this.g); this.du = { eye: S0.eye, fogC: S0.fog, fogK: S0.fogK, T: S0.T, amb: { value: V3(1, 1, 1) }, smK: u.smK, sm: u.sm, smM: u.smM, Lp: u.Lp, Lc: u.Lc };
+  // (the photographs: the night, the slate, and the towers beyond as the opening has them)
+  dress() { if (this.dressed) return true; const A = EnvLook.ART; if (!this.town && A && A.night && this.swell) { const t = picture('night', 'swell', { flip: true }); if (!t) return false; this.town = t; this.swell.material.uniforms.m.value = t; this.swell.material.uniforms.real.value = 1; } return this.dressed = this.S.dress() && this.P.photo.step(); }
+  build() { const u = this.P.u, S0 = this.S = theSet(); S0.scene.add(this.g); this.du = { eye: S0.eye, fogC: S0.fog, fogK: S0.fogK, T: S0.T, amb: { value: V3(1, 1, 1) }, smK: u.smK, sm: u.sm, smM: u.smM, Lp: u.Lp, Lc: u.Lc, ph: u.ph, phOn: u.phOn, skyP: S0.pho.skyP, skyOn: S0.pho.skyOn, mir: u.mir, mS: u.mS, mK: u.mK };
     const q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), raw(VW, DECK, this.du, { side: THREE.DoubleSide })); q.frustumCulled = false; q.rotation.x = -Math.PI / 2; q.scale.set(X1 - X0 + 8, -Z0, 1); q.position.set((X1 + X0) / 2 + 4, 0, Z0 / 2); this.g.add(q); this.deck = q;
     // (the lip of it is the set's own, as the fall has it: set.js, cop)
     const M = new Mesh3(), st = rgb('#26262f'), gi = rgb('#a67c38'), dk = rgb('#16161c');
@@ -66,18 +73,18 @@ export class Roof {
   // the tower's crown (tower.js), and the swell of the city beyond it, painted once (envx/env_look.js, sprawl) and stood far off
   crown() { const M = new Mesh3(), [a, , c] = W(250, 0, 292); crownOn(M, a, 0, c); this.P.add(M, this.g);
     const cv = document.createElement('canvas'); cv.width = 1400; cv.height = 900; EnvLook.sprawl(cv.getContext('2d'), -100, 1040, 1420, 900, 40, { S: 5.6, hour: 'night', far: .40, hazeCol: '#1d1828', footCol: '#1e1522', hazeH: 420, hazeA: .8, atop: true });   /* global EnvLook */
-    const t = this.far = new THREE.CanvasTexture(cv); t.colorSpace = THREE.NoColorSpace; const q = new THREE.Mesh(new THREE.PlaneGeometry(6800, 4370), raw(VW, SWELLF, { m: { value: t }, fog: this.S.fog }, { transparent: true, depthWrite: false })); q.frustumCulled = false; q.position.set(180, 885, -3600); this.g.add(q); }
+    const t = this.far = new THREE.CanvasTexture(cv); t.colorSpace = THREE.NoColorSpace; const q = new THREE.Mesh(new THREE.PlaneGeometry(6800, 4370), raw(VW, SWELLF, { m: { value: t }, real: { value: 0 }, fog: this.S.fog }, { transparent: true, depthWrite: false })); q.frustumCulled = false; q.position.set(180, 885, -3600); this.g.add(q); this.swell = q; }
   prime() { const c = new THREE.PerspectiveCamera(60, 1, 3, 70000); c.position.set(-100, 90, 40); c.lookAt(0, 60, -400); c.updateMatrixWorld(true); this.lamps([[0, 60, -100, 300, [1, 1, 1]]]); this.draw(c, {}, 16, 16, 0); }
   lamps(L) { this.P.lamps(L.slice(0, NL)); }
   at(p, cam) { return this.P.at(p, cam); }
   own() { return [[120, 250, -520, 760, [.62, 1.75, 1.60]], [98, 108, -200, 620, [1.25, 1.4, 1.6]], [98, 108, -690, 520, [1.0, 1.15, 1.35]], [60, 60, -838, 260, [1.6, 1.0, .45]]]; }
-  draw(cam, Q, w, h, now) { const u = this.P.u, S0 = this.S; u.eye.value.copy(cam.position); u.T.value = now % 600; u.amb.value.set(.20, .21, .29); u.sky.value.set(.17, .19, .30); u.fogC.value.set(...(Q.fog || [.115, .078, .105])); u.fogK.value = .00008; u.wet.value = 0; this.du.amb.value.set(1, 1.05, 1.35); const rm = typeof reduceMotion !== 'undefined' && reduceMotion; this.g.visible = true;
-    try { S0.draw(cam, Object.assign({ D: 9000, ph: 0, roof: 0, slabs: false, pit: true, stars: 1, fog: [.115, .078, .105], fogK: .00008, dim: 1.3, edge: .5, gain: .7, grade: [1.10, 1.08, 1.14] }, Q, { air: rm ? null : Q.air || null }), w, h, now); } finally { this.g.visible = false; } }
+  draw(cam, Q, w, h, now) { const u = this.P.u, S0 = this.S; u.eye.value.copy(cam.position); u.T.value = now % 600; u.amb.value.set(.20, .21, .29); u.sky.value.set(.17, .19, .30); u.fogC.value.set(...(Q.fog || [.115, .078, .105])); u.fogK.value = .00008; u.wet.value = 0; this.du.amb.value.set(1, 1.05, 1.35); const rm = typeof reduceMotion !== 'undefined' && reduceMotion; this.g.visible = true; u.mK.value = 0; if (this.dressed && cam.position.y > 2) { S0.eye.value.copy(cam.position); this.P.mirror(cam, w, h, Q.under || [], [this.deck, this.swell], this.g); u.eye.value.copy(cam.position); }
+    try { S0.draw(cam, Object.assign({ mate: u, D: 9000, ph: 0, roof: 0, slabs: false, pit: true, stars: 1, fog: [.115, .078, .105], fogK: .00008, dim: 1.3, edge: .5, gain: .7, grade: [1.10, 1.08, 1.14] }, Q, { air: rm ? null : Q.air || null }), w, h, now); } finally { this.g.visible = false; } }
   // its depth, into whatever is being drawn into
   depth(r, cam) { const s = this.S.scene, V = s.children.map(m => [m, m.visible]); this.g.visible = true; for (const m of s.children) if (m !== this.g && m !== this.S.front && m !== this.S.flank) m.visible = false; s.overrideMaterial = this.P.zMat; try { r.render(s, cam); } finally { s.overrideMaterial = null; for (const [m, v] of V) m.visible = v; this.g.visible = false; } }
-  free() { if (this.far) this.far.dispose(); this.g.removeFromParent(); this.g.traverse(m => { if (m.geometry) m.geometry.dispose(); }); this.P.free(); } }
+  free() { if (this.town) this.town.dispose(); if (this.far) this.far.dispose(); this.g.removeFromParent(); this.g.traverse(m => { if (m.geometry) m.geometry.dispose(); }); this.P.free(); } }
 let roof = null; const place = () => roof || (roof = new Roof(inkOf()));
-export function warm() { return place().warm(); }
+export function warm() { return place().warm() && place().dress(); }
 export function release() { if (roof) { roof.free(); roof = null; } }
 // ---------- the two of them ----------
 // where he stands, the sill the man in white stands on, how the machine lies to him (turned from nose-on to its open door as it comes round), and the shot's
@@ -146,7 +153,7 @@ function ring(G, p, n, r, a, w = 1) { if (a <= .01) return; const { c, px, f1 } 
 function rise(G, p, s, k) { if (s < 0) return; const { c } = G; c.save(); for (let i = 0; i < 6; i++) { const u = (s * .42 + i / 6) % 1, o = V3(p[0] + Math.sin(s * 1.9 + i * 2.1) * 3 * u, p[1] + 3 + 30 * u, p[2] - 3 + 6 * u); FX.stamp(G, FX.puff('40,34,46', '132,116,160', 1 + i % 3), o, 3 + 10 * u, .30 * Math.sin(Math.PI * u) * k, i * 2 + s * .4); } c.restore(); c.globalAlpha = 1; }
 function leaving(G, e, s, dur, n = 46) { if (s < 0 || s > dur + 1.6 || reduceMotion) return; const { c } = G, a = e.pel, b = e.head; c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < n; i++) { const t0 = dur * rnd(i + 61) ** 1.3, u = (s - t0) / (.8 + .8 * rnd(i + 17)); if (u < 0 || u > 1) continue; const k = rnd(i + 3), p = V3(lerp(a.x, b.x, k), lerp(a.y - 30, b.y, k), lerp(a.z, b.z, k)).add(V3((rnd(i + 7) - .5) * 34 + Math.sin(s * 3 + i) * 4 * u, 46 * u + 10 * u * u, (rnd(i + 11) - .5) * 26)); FX.stamp(G, FX.glow(i % 3 ? '255,206,120' : '127,243,227', 1), p, 2.6 * (1 - .5 * u), .85 * Math.sin(Math.PI * Math.min(1, u * 1.3 + .05)) * (1 - u)); } c.restore(); c.globalAlpha = 1; }
 // ---------- the picture ----------
-export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS[view.name] || film.cam && SHOTS.free; if (!fn) return null; const now = Math.max(view.t0, S.t - DT + (typeof acc === 'number' ? acc : DT)), t = now - view.t0, ink = inkOf(); while (!warm()) ;
+export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS[view.name] || film.cam && SHOTS.free; if (!fn) return null; const now = Math.max(view.t0, S.t - DT + (typeof acc === 'number' ? acc : DT)), t = now - view.t0, ink = inkOf(); while (!place().warm()) ; place().dress();
   const K = hero(), Mw = S.story && S.story.white, sh = S.story && S.story.shot, T = sh ? now - sh.t0 - ROOF_T.near - ROOF_T.bore : -5, R = { t, now, T, B, K };
   // the machine: hung over the pad, coming round, never quite still
   const H = heli(), a0 = turnAt(T), sway = reduceMotion ? [0, 0, 0] : [1.6 * Math.sin(now * .9), 2.0 * Math.sin(now * 1.27 + 1), 1.4 * Math.sin(now * .71 + 2)], SW = add(SILL, sway); RIG.rotor = now * 42; H.pose(RIG, 0, 0, 0, now); const HM = new THREE.Matrix4().makeTranslation(...SW).multiply(new THREE.Matrix4().makeRotationY(a0)); for (const r of H.root) { r.matrix.copy(HM); r.matrixWorldNeedsUpdate = true; } H.scene.updateMatrixWorld(true); H.over.updateMatrixWorld(true); const hp = p => V3(...p).applyMatrix4(H.M).applyMatrix4(HM);
@@ -164,7 +171,7 @@ export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS
   if (view.name === 'near' || view.name === 'bore') { const h = R.m ? v3(R.m.head) : SEE; L.unshift([h[0] + 46, h[1] + 26, h[2] + 70, 260, [1.7, 1.45, 1.25]]); } if (view.name === 'burn' || view.name === 'hit') L.unshift([-60, 176, KZ - 96, 260, [1.35, 1.4, 1.7]]);
   const focus = V3(...(q.focus || q.t)); pl.lamps(L); { const s = pl.P.L.find(l => l[3] > 600) || pl.P.L[0], i = pl.P.L.indexOf(s); if (cast.length && T < 5.4 && view.name !== 'burn') { pl.P.L.splice(i, 1); pl.P.L.unshift(s); pl.lamps(pl.P.L); pl.P.shadow(cast.filter(e => e.F === K).map(e => e.f.scene), s, V3(0, 0, R.k ? R.k.pel.z : KZ), 170); } else pl.P.noShadow(); }
   if (film.auto) { const dt = t0 - film.was; film.was = t0; if (dt > 4 && dt < 250) { film.slow += ((dt > 25 ? 1 : -.4) - film.slow) * .06; if (film.slow > .7 && film.fine > .5) { film.fine -= .12; film.slow = 0; } } }
-  const gone = view.name === 'over' ? ease((t - .35) / (view.dur - .5)) : 0, s = Math.min(q.soft || .82, .85) * film.fine, wh = Math.max(fl * (view.name === 'bore' || view.name === 'round' ? .9 : 0), T > IMP - .01 ? .80 * Math.exp(-Math.max(0, T - IMP) * 24) : 0); pl.draw(cam, Object.assign({}, q, { white: 0 }), Math.max(8, Math.round(pw * s)), Math.max(8, Math.round(ph * s)), now);
+  const gone = view.name === 'over' ? ease((t - .35) / (view.dur - .5)) : 0, s = Math.min(q.soft || .82, .85) * film.fine, wh = Math.max(fl * (view.name === 'bore' || view.name === 'round' ? .9 : 0), T > IMP - .01 ? .80 * Math.exp(-Math.max(0, T - IMP) * 24) : 0); pl.draw(cam, Object.assign({}, q, { white: 0, under: cast.map(e => e.f.scene).concat(H.scene) }), Math.max(8, Math.round(pw * s)), Math.max(8, Math.round(ph * s)), now);
   c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'medium'; ink.put(c, 0, B.y0, w0, h0); c.beginPath(); c.rect(0, B.y0, w0, h0); c.clip();
   const zn = Math.min(3, q.near || 3), f1 = h0 / (2 * Math.tan(cam.fov * Math.PI / 360)), px = p => { const v = p.clone().applyMatrix4(cam.matrixWorldInverse), z = -v.z; if (z < zn) return { x: 0, y: 0, d: 1, on: false }; return { x: w0 / 2 + v.x * f1 / z, y: B.y0 + h0 / 2 - v.y * f1 / z, d: z, on: true }; }, G = { c, px, f1, B, cam, now, R, q, t, focus };
   const dist = Math.max(14, focus.distanceTo(P)), zR = q.zR || cl(dist * 1.5, 240, 1300), fz = focus.clone().applyMatrix4(cam.matrixWorldInverse).z, unit = cl(f1 * k / dist, 1.0, 4.4), fogC = [.115, .078, .105], fogK = .00008, warmth = (l, m) => l.col.map(v => lerp(1, v, m));

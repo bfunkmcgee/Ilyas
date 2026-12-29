@@ -26,7 +26,8 @@ HEAD = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport conte
 TAIL = '\n</body></html>'
 
 
-PLACES = (b'globalThis.AVENUE_PICS=', b'EnvLook.ART.dining=', b'EnvLook.ART.street=')
+PLACES = (b'globalThis.AVENUE_PICS=',) + tuple(b'EnvLook.ART.%s=' % k for k in (
+    b'dining', b'street', b'kitchen', b'crops', b'lobby', b'roadblock', b'station', b'office', b'roof', b'tunnel', b'highway', b'gondola', b'shaft', b'viaduct', b'solid', b'land', b'west', b'hall', b'night'))
 
 
 def pictures_out(body, folder):

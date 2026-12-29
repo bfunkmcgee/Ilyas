@@ -1,0 +1,7 @@
+import json
+T='Turn this flat illustration into a photorealistic cinematic film still. Keep the camera, the layout and the position, size and shape of every object exactly the same: '
+json.dump([
+ {'out':'gen/viaduct.png','prompt':T+'an empty wet road at night running straight away from the camera to a hazy warm vanishing point under an elevated highway, the dark concrete underside of the highway deck filling the top, two solid pale lines at the edges of the road, out of focus city lights and dark low blocks to the left and right, wet asphalt with long sodium lamp reflections. Real concrete, wear, fine detail, deep shadow. No cars, no people, no columns, no text.','refs':['ref/viaduct.png'],'w':1280,'h':640,'seed':5},
+ {'out':'gen/tex_water.png','prompt':'A photograph of dark flood water in an unlit underground hall at night, seen from above at an angle, the water filling the whole frame edge to edge with no horizon and no shore: near black teal water with long gentle horizontal ripples, small broken pale glints along their crests, even across the frame. No objects, no people, no text.','w':1024,'h':768,'seed':23},
+ {'out':'gen/tex_column.png','prompt':'A flat, straight-on photograph of the face of a tall square concrete highway column at night, filling the whole frame edge to edge: grey board-marked concrete, rust streaks and soot running down it, water stains, small chips, a worn yellow painted band low down near its foot, dim even light, no sky, no ground, no text.','w':320,'h':1024,'seed':24},
+],open('gen/j6.json','w'),indent=1)

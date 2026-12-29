@@ -17,6 +17,8 @@ rise and talked. The stage is still `sundown` (no number, no title: Begin plays 
 - **One light.** `sun` in a shot is [how far round from straight behind him, how high, how wide], set for the picture as a cameraman would wait for
   it (`behind`); `hour` runs 0 to 1 over the ride and sets the sky (`HOURS`), the light and the city's windows. What stands throws a shadow, and
   so does he.
+- **What it is made of** (V144, picture-places.md, The filmed places): a photographed evening for the sky, turned about over the sun and faded into itself behind (`skyP`); the fields', verge's and road's own tiles, with a finer lay of each close to;
+  the trees, and the grass and wheat as cards in place of the blades (`cards`). With them in, the hours have colours of their own (`HOURSP`) and the light is lower. The verge is kept low enough to see his wheels.
 - **The dust** is not kept: puff n hangs over the place where he threw it up, and how old it is is how far he has gone since (`DV`). What is
   between him and the lens is drawn over him (`dustOver`). None where he is off the ground, more where he lands.
 - **His wheels** go round twelve times a second, which no picture shows, so they are drawn at a part of it (`TURN`), with the vanes drawn out into

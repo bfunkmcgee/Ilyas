@@ -282,5 +282,7 @@ function light(f){return{light:{x:MOON.x-f.dep*PSX,y:MOON.y+f.dep*PSY},col:'#c8d
 // the light on the fight (the style guide's rule 8, sceneSet in sk_scene_glue.js): the moon on the field and the crop behind the fight
 const SET={col:'#d6e0ff',soft:1,gain:1.15,y:[GB-340,GB-260,GB-60,GB+20]};
 E.S.crops={bands:1,HOR,cropY:()=>g2(0,CROP_D).y,set:SET,paint,live,light,div:it=>it.dv.mat==='plank'&&typeof EnvProps!=='undefined'?EnvProps.plankFence(it,'rustic'):false,table:()=>typeof EnvProps!=='undefined'?EnvProps.fieldTable('rustic'):false};
+// (as a picture, once it is in: env_pics.js)
+E.dress('crops',{set:{...SET,soft:.35,gain:1}});
 })();
 // ===== ENV CROPS END =====

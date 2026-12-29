@@ -38,6 +38,8 @@ are what is seen without it, with the classic look, or with the 3D figures off.
   Each thing he strikes is a solid at the game's place for it (`Junk`, pit.js) that breaks by how long ago he struck it: the girder rings,
   the floor goes board by board from where he went through, the car's back glass webs and falls in, the sign's letters die one by one, the
   heap gives. The spike is set where his forearm is (`armZ`). The shaft is some 1,700 shacks in one draw call.
+- **What it is made of** (V144, picture-places.md): the tower's back lit and dark (`tL`, `tD`), the streets from above, the storm sky and the Pit's wall are pictures (set.js, `NIGHT`, `dress`); what he strikes is `solid.js`. The memories have a photographed noon under them
+  (`noonPart`, sk_fallcutui.js). The haze low in the sky is the town's own, so that the streets end in it.
 - **The beats** (`BEAT` in `pitCut`): for each thing a picture from beside it from so far above it (`lead`), slowed for the last of the
   way (`near`), the blow held (`slow`, seconds of ours), then him going off it (`c`, `at`). **Only the clock is touched**: he strikes the
   same things at the same steps as with no slow motion at all (filmpage checks it). It makes the Pit about six seconds longer.

@@ -92,7 +92,10 @@ function fieldTable(style){const T=S.table;if(!T||!T.on||T.state==='broken')retu
 const CRATE={a:[0,0,512,160],b:[512,0,512,160],c:[0,160,512,160],top:[512,160,512,160],end:[0,320,192,192],end2:[192,320,192,192],raw:[384,320,512,160]};
 const CARGO=[[0,52,0,64,18,'a'],[0,52,18,64,18,'b'],[0,54,36,58,16,'c'],[0,186,0,64,18,'c'],[0,184,18,64,18,'a'],[0,258,0,64,18,'b'],[1,60,0,64,18,'a'],[1,62,18,60,18,'c'],[1,150,0,64,18,'c'],[1,150,18,64,18,'a'],[1,147,36,58,16,'b'],[1,236,0,64,18,'a']],CARGO_D=14;
 let SHEET=null;
-function crateSheet(){if(SHEET)return SHEET;const cv=SHEET=document.createElement('canvas');cv.width=1024;cv.height=512;const g=cv.getContext('2d'),S=EnvSigns,PALE='#e6d6a4';
+function crateSheet(){if(SHEET){
+    // (as a picture, once it is in with the old line's: env_pics.js; on the same sheet, so that the crates in the round wear it too)
+    if(!SHEET.pic){const A=EnvLook.pic&&EnvLook.pic('tunnel');if(A&&A.im.crates){SHEET.pic=true;const g=SHEET.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.drawImage(A.im.crates,0,0,1024,512);g.restore();}}
+    return SHEET;}const cv=SHEET=document.createElement('canvas');cv.width=1024;cv.height=512;const g=cv.getContext('2d'),S=EnvSigns,PALE='#e6d6a4';
   const wood=(k,rows,seed,fn)=>{const [x,y,w,h]=CRATE[k],r=rng(seed);g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,h);g.clip();const bh=h/rows;
     for(let i=0;i<rows;i++){g.fillStyle=mix('#4b4029','#5f5034',r());g.fillRect(0,i*bh,w,bh);for(let j=0;j<16;j++){const yy=(i+r())*bh,a=r()*w*.6,b=a+w*(.15+.5*r());g.strokeStyle=rgba(r()<.6?'#2a2214':'#7d6a44',.10+.22*r());g.lineWidth=.8+r()*1.4;g.beginPath();g.moveTo(a,yy);g.quadraticCurveTo((a+b)/2,yy+(r()-.5)*7,b,yy+(r()-.5)*4);g.stroke();}
       if(r()<.8){const a=30+r()*(w-60),b=(i+.5)*bh;g.strokeStyle=rgba('#2a2012',.55);g.lineWidth=1.6;for(const q of [3,6]){g.beginPath();g.ellipse(a,b,q*1.6,q*.8,0,0,TAU);g.stroke();}}

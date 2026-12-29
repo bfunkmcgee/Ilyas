@@ -6,6 +6,7 @@ import { Set3, HEAD, VW, raw } from './set.js';
 import { Place, Mesh3, MT, NL, rgb } from './place.js';
 import { lerp, cl } from './shape.js';
 import { Page } from './page.js';
+import { picture } from './photo.js';
 /* global paneTeeth */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = i => { const h = Math.sin(i * 127.1 + 3.7) * 43758.5453; return h - Math.floor(h); };
 // a bay, a floor, where a mullion is, the corner, the line of the cradle's floor (the office is two over it), the roof, how far down the street is, the office's bay
@@ -20,7 +21,7 @@ const SWELL = `
 float tall(float a){float u=(a+1.25)/1.60;float h=a<.35?.014+.19*pow(clamp(u,0.,1.),2.):.15*exp(-(a-.35)*7.)+.012;float s=abs(a-.33);h=max(h,s<.016?.40:s<.036?.335:s<.060?.235:0.);float t=floor(a*21.);if(a>.55&&h2(vec2(t,4.))>.66&&abs(fract(a*21.)-.5)<.17)h=max(h,.07+.10*h2(vec2(t,9.)));return h;}
 vec4 pipes(float a,float e,float w){float n=84.,hall=floor(a*n/4.),H=tall((hall+.5)*4./n)*(.95+.09*h2(vec2(hall,2.)));float p=fract(a*n)-.5;H-=.004*p*p*4.;float k=smoothstep(H+w,H-w,e)*step(-.004,e);float sh=mix(.35+1.05*smoothstep(-.5,-.12,p)*smoothstep(.5,.0,p),1.,smoothstep(.002,.006,w));
  vec3 c=vec3(.150,.430,.370)*sh;vec2 g=vec2(floor(a*n*3.),floor(e*260.));c+=vec3(1.,.72,.38)*step(.955,h2(g+11.))*1.1*(1.-smoothstep(.0015,.005,w));c=mix(vec3(.260,.170,.230),c,smoothstep(-.02,.10,e)*.92);return vec4(c,k);}`;
-const FACE = HEAD + SWELL + `in vec3 vP;out vec4 o;uniform vec3 eye,fog;uniform float fogK,T,side,gapOn;uniform vec4 Lp[${NL}];uniform vec3 Lc[${NL}];
+const FACE = HEAD + SWELL + `in vec3 vP;out vec4 o;uniform sampler2D faceP;uniform float faceOn;uniform vec3 eye,fog;uniform float fogK,T,side,gapOn;uniform vec4 Lp[${NL}];uniform vec3 Lc[${NL}];
 const float BAY=${BAY.toFixed(1)},FL=${FL.toFixed(1)},BX=${BX.toFixed(1)},F0=${F0.toFixed(1)},SILL=${SILL.toFixed(1)},TOP=${TOP.toFixed(1)};
 // what the glass gives back: the sky, its haze low down, and under that the city, a carpet of lights running to it
 vec3 seen(vec3 d,float w){float e=d.y;vec3 c=mix(vec3(.175,.112,.150),vec3(.040,.050,.120),smoothstep(-.01,.30,e));if(e>=-.004){float a=atan(d.x,max(d.z,.001));vec4 s=pipes(a,e,clamp(w*1.2,.0008,.012));c=mix(c,s.rgb,s.a);}if(e<.0){float k=smoothstep(0.,-.42,e);c=mix(vec3(.150,.098,.122),vec3(.018,.026,.044),smoothstep(0.,-.20,e));vec2 q=d.xz/max(.02,-e)*22.;float f=clamp(w*22./max(.02,-e*e),0.,1.5);vec2 i=floor(q),g=fract(q)-.5;float h=h2(i),n=smoothstep(.45,.58,fb(q*.055+3.))*1.1;vec3 L=h>.93?vec3(.70,.86,1.):vec3(1.,.70,.36);c+=L*step(.62,h)*smoothstep(.34,.06,length(g))*smoothstep(.30,.65,n)*(1.-smoothstep(.25,1.1,f))*.75+vec3(1.,.62,.32)*.10*smoothstep(.30,.65,n)*smoothstep(.2,1.1,f);
@@ -39,6 +40,8 @@ vec3 room(vec3 p,vec3 d,float r,float r2){vec3 lo=vec3(3.,-SILL+0.,-168.),hi=vec
 void main(){float ux=(side>.5?-vP.z:vP.x-BX);float b=floor(ux/BAY),k=floor((vP.y-F0)/FL),u=ux-b*BAY,v=vP.y-F0-k*FL;bool in1=side<.5&&eye.z<0.;vec3 V=vP-eye;float dist=length(V);V/=dist;vec3 N=side>.5?vec3(1.,0.,0.):vec3(0.,0.,1.);float fw=max(fwidth(vP.y),fwidth(ux));
  bool gl=v>SILL&&v<TOP;float mu=min(u,BAY-u);bool gap=gapOn>.5&&side<.5&&b==0.&&k==2.;if(gl&&mu>3.&&(gap||in1))discard;
  float r=h2(vec2(b+side*31.,k)+7.),r2=h2(vec2(b*3.1+2.,k*1.7+side*9.)),on=side<.5&&(b==0.||b==-1.)&&(k==0.||k==1.)?1.:step(.66,r);float q1=fract(r*7.3),far=smoothstep(3.,16.,fw);
+ // (the same glass as the fight on the cradle has it: that picture, three floors of nine bays, lying here as it lies there)
+ vec3 ph=vec3(0.);if(faceOn>.5){float X=mod(754.+BX+BAY-(side>.5?BX+ux:vP.x),972.),R=mod(634.-(vP.y-(F0+2.*FL+SILL)),990.);vec2 dx=vec2(dFdx(-ux)/1020.,dFdx(vP.y)/990.),dy=vec2(dFdy(-ux)/1020.,dFdy(vP.y)/990.);ph=textureGrad(faceP,vec2(X/1020.,1.-R/990.),dx,dy).rgb*1.25;}
  vec3 c;float spec=0.;
  // the rain on it: runs of it down the glass, that catch whatever light is near
  float cx=floor(ux/2.7),hx=h1(cx*1.37+side*5.),run=0.;if(fw<1.2){float fy=vP.y*.011+T*(.22+.5*hx)+hx*9.,g=fract(fy),wv=sin(vP.y*.09+hx*40.)*.55;float a=abs(fract(ux/2.7)-.5+wv*.32);run=smoothstep(.20,.04,a)*smoothstep(.02,.10,g)*smoothstep(.62,.12,g)*step(.42,hx);run*=1.-smoothstep(.5,1.2,fw);}
@@ -48,10 +51,11 @@ void main(){float ux=(side>.5?-vP.z:vP.x-BX);float b=floor(ux/BAY),k=floor((vP.y
   rm=mix(rm,on*(q1<.26?vec3(.30,.38,.48):vec3(.52,.36,.20))*.62+vec3(.012,.014,.024),far);
   // a blind part of the way down in some of them
   if(on>.5&&r2>.62){float bl=TOP-(TOP-SILL)*(.18+.42*q1);if(v>bl)rm=mix(vec3(.105,.088,.070)*(.7+.5*step(.4,fract(v/5.)))+rm*.16,rm,far);}
-  c=mix(rm*.92,rf,fr)+rf*.10;c+=vec3(.10,.12,.16)*drop*.6+vec3(.16,.19,.25)*run*.32;spec=1.;c*=1.-.35*smoothstep(8.,3.,mu);
+  c=mix(rm*.92,rf,fr)+rf*.10;if(faceOn>.5)c=mix(ph*(.80+.9*fr),rm*.92+ph*(.25+.6*fr),on*(1.-.75*far));c+=vec3(.10,.12,.16)*drop*.6+vec3(.16,.19,.25)*run*.32;spec=1.;c*=1.-.35*smoothstep(8.,3.,mu);
   c*=1.-.45*smoothstep(SILL+7.,SILL,v)-.35*smoothstep(TOP-9.,TOP,v);}
+ else if(faceOn>.5){c=ph*1.15;spec=.35;}
  else {float f=abs(fract(ux/13.5)-.5);c=mix(vec3(.052,.043,.046),vec3(.028,.024,.030),smoothstep(.30,.42,f)*(1.-far));c*=.8+.4*vn(vec2(ux*.05,vP.y*.21));float e=min(abs(v-TOP-3.),abs(v-SILL+3.));c=mix(vec3(.60,.42,.19),c,smoothstep(1.1,2.2+fw,e));spec=.35;}
- if(mu<3.&&gl){c=vec3(.040,.032,.030);}
+ if(mu<3.&&gl)c=faceOn>.5?ph:vec3(.040,.032,.030);
  if(in1)c=vec3(.055,.040,.030)*(gl?.6:1.);
  for(int i=0;i<${NL};i++){float Rr=Lp[i].w;if(Rr<=0.)continue;vec3 l=Lp[i].xyz-vP;float d=length(l);if(d>Rr)continue;l/=d;float a=1.-d/Rr;a*=a/(1.+d*d*.00009);float n=max(0.,dot(N,l)),h=max(0.,dot(N,normalize(l-V)));vec3 w=gl?vec3(.030*n+(.55*run+.9*drop)*(.25+pow(h,6.))+pow(h,90.)*.7):c*n*3.2+.03*n+.10*pow(h,24.);c+=Lc[i]*a*w;}
  float g=dist*fogK;c=mix(fog,c,exp(-g));o=vec4(c,1.);}`;
@@ -60,7 +64,9 @@ export class Tower {
   warm() { const f = this.left.shift(); if (f) f(); return !this.left.length; }
   // (the Pit's mouth is off to one side of here: under them are the lit streets)
   streets() { const S = this.S, h = S.hc.value.set(2500, 3300), g = S.blocks.geometry, a = g.getAttribute('at'), z = g.getAttribute('size'); for (let i = 0; i < a.count; i++) if (Math.hypot(a.getX(i) - h.x, a.getZ(i) - h.y) < 1950) z.setXYZ(i, 0, 0, 0); z.needsUpdate = true; }
-  face() { const S = this.S, u = this.P.u, mk = side => raw(VW, FACE, { eye: S.eye, fog: S.fog, fogK: S.fogK, T: S.T, side: { value: side }, gapOn: this.gapOn = this.gapOn || { value: 1 }, Lp: u.Lp, Lc: u.Lc }, { side: THREE.DoubleSide }), quad = (w, h, m, f) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); q.frustumCulled = false; f(q); S.scene.add(q); return q; }, H = F0 + 3 * FL + DOWN, y = F0 + 3 * FL - H / 2;
+  // (the photographs: the night's and the town's are the fall's own, the glass is the cradle's fight's, the rest a place's surfaces)
+  dress() { if (this.dressed) return true; const A = EnvLook.ART; if (!this.fu.faceOn.value && A && A.gondola) { const t = picture('gondola', 'face', { flip: true, wrap: 1, wrapT: 1 }); if (!t) return false; this.fu.faceP.value = t; this.fu.faceOn.value = 1; } return this.dressed = this.S.dress() && this.P.photo.step(); }   /* global EnvLook */
+  face() { const blank = this.P.blank; this.fu = { faceP: { value: blank }, faceOn: { value: 0 } }; const S = this.S, u = this.P.u, mk = side => raw(VW, FACE, { faceP: this.fu.faceP, faceOn: this.fu.faceOn, eye: S.eye, fog: S.fog, fogK: S.fogK, T: S.T, side: { value: side }, gapOn: this.gapOn = this.gapOn || { value: 1 }, Lp: u.Lp, Lc: u.Lc }, { side: THREE.DoubleSide }), quad = (w, h, m, f) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); q.frustumCulled = false; f(q); S.scene.add(q); return q; }, H = F0 + 3 * FL + DOWN, y = F0 + 3 * FL - H / 2;
     this.front = quad(2600, H, mk(0), q => q.position.set(CORNER - 1300, y, 0)); this.flank = quad(1500, H, mk(1), q => { q.rotation.y = Math.PI / 2; q.position.set(CORNER, y, -750); });
     // the mullions, standing out from it, and the ledge at each floor near them: bronze, gilt on the edge
     const M = new Mesh3(), br = rgb('#33261c'), gi = rgb('#8f6a30'); for (let b = -9; b <= 3; b++) { const x = BX + b * BAY, e = b === 3 ? 7 : 0; M.box([x - 3.4, -2600, -1], [x + 3.4 - e * .2, F0 + 3 * FL, 8], MT.iron, br, { skip: 'tub' }); M.box([x - 1, -2600, 8], [x + 1, F0 + 3 * FL, 9.2], MT.brass, gi, { skip: 'tub' }); }
@@ -93,8 +99,8 @@ export class Tower {
   own(inside) { return inside ? [[8, GAP.y + 170, -90, 640, [2.9, 2.2, 1.35]], [176, GAP.y + 120, -120, 460, [1.5, 1.15, .68]]] : [[8, GAP.y + 150, -110, 700, [9.5, 6.6, 3.5]]]; }
   // (from inside it is the room alone that is seen, and the night in its glass: page.js)
   draw(cam, Q, w, h, now) { const u = this.P.u, S = this.S; if (Q.inside) { const own = S.scene; S.scene = this.room.scene; try { S.draw(cam, Object.assign({ tower: false, city: false, pit: false, D: DOWN, ph: 0 }, Q), w, h, now); } finally { S.scene = own; } return; } u.eye.value.copy(cam.position); u.T.value = now % 600; u.amb.value.set(...(Q.amb || [.20, .20, .27])); u.sky.value.set(...(Q.sky || [.16, .18, .28])); u.fogC.value.set(...(Q.fog || [.115, .082, .115])); u.fogK.value = Q.fogK ?? .00006; u.wet.value = 0; this.gapOn.value = 1; const rm = typeof reduceMotion !== 'undefined' && reduceMotion;   /* global reduceMotion */
-    const q = Object.assign({ tower: false, D: DOWN, ph: 0, fog: [.105, .078, .118], fogK: .00006, dim: 1.8, pit: true, stars: 1, edge: .5, grade: [1.12, 1.10, 1.12] }, Q); q.air = rm ? null : Object.assign({ len: 46, a: .20, w: .34, col: [.72, .82, 1], mid: [cam.position.x, cam.position.y, Math.max(cam.position.z, 60)] }, Q.air || {}); q.go = 1e5 - now * 1500; S.draw(cam, q, w, h, now); }
+    const q = Object.assign({ mate: u, tower: false, D: DOWN, ph: 0, fog: [.105, .078, .118], fogK: .00006, dim: 1.8, pit: true, stars: 1, edge: .5, grade: [1.12, 1.10, 1.12] }, Q); q.air = rm ? null : Object.assign({ len: 46, a: .20, w: .34, col: [.72, .82, 1], mid: [cam.position.x, cam.position.y, Math.max(cam.position.z, 60)] }, Q.air || {}); q.go = 1e5 - now * 1500; S.draw(cam, q, w, h, now); }
   // (from inside, or with him going in at the gap (open), the sheet of glass hides nothing beyond it)
   depth(r, cam, open = false, inside = false) { if (inside) { this.room.depth(r, cam, this.P.zMat); return; } const s = this.S.scene, V = s.children.map(m => [m, m.visible]); for (const m of s.children) if (m.renderOrder < 0 || m.renderOrder > 4 || m === this.S.city || m === this.S.blocks || ((open || cam.position.z < 0) && this.pane.includes(m))) m.visible = false; s.overrideMaterial = this.P.zMat; try { r.render(s, cam); } finally { s.overrideMaterial = null; for (const [m, v] of V) m.visible = v; } }
-  free() { this.S.free(); this.P.free(); this.room.free(); } }
+  free() { if (this.fu && this.fu.faceOn.value) this.fu.faceP.value.dispose(); this.S.free(); this.P.free(); this.room.free(); } }
 void cl; void V3;
