@@ -416,13 +416,13 @@ Object.assign(CastLook.CAST,{'The man in white':{race:'elf',room:'office',role:'
     hair:'#dfe2e8',hairShade:'#80858f',hairHi:'#ffffff',hairLine:'#6a6e78',glasses:'#e2b65a',dark:'#0e0c14',eye:'#ffe6a8',accent:'#e2b65a',accentShade:'#8a6a2e',shoe:'#e6dfcf',shoeFar:'#b9b2a2'}),
   head:{skull:'old',ear:'swept',hair:'slick',glasses:1},
   outfit:{top:'suit',sleeves:'jacket',neck:'collar',tie:'tie',piping:0,square:1,watch:1,three:1},trail:null,build:{cm:191,bulk:1.02}}});
-// the woman in violet: from his picture of her (29 December 2026). In no scene yet; the painting is only what stands in where the 3D cannot be had
-Object.assign(CastLook.CAST,{'The woman in violet':{race:'elf',room:null,role:'In no scene yet',temper:null,
+// Tuiolet Hallowell, Mr. Hallowell's granddaughter (the user named her, 29 December 2026), from his picture of her. In no scene yet; the painting is only what stands in where the 3D cannot be had
+Object.assign(CastLook.CAST,{Tuiolet:{race:'elf',room:null,role:'Mr. Hallowell\u2019s granddaughter. In no scene yet',temper:null,
   col:CastLook.elfCol('#8a63b8',{hair:'#e4dfd2',hairShade:'#8f897c',hairHi:'#ffffff',dark:'#1d1526',eye:'#ffd9b0',button:'#3f6fe0'}),
   head:{skull:'soft',ear:'swept',hair:'longfall',scale:.96},
   outfit:{top:'coat',sleeves:'jacket',neck:'turtle',coat:{len:34},piping:1},trail:null,build:{cm:186,bulk:.94},
   shape:CastLook.shapeOf({chest:.96,waist:.82,hips:1.04,neck:.86,shoulder:.94,arms:.86,legs:.98}),heft:CastLook.HEFT}});
-if(typeof ELVES!=='undefined')ELVES['The woman in violet']={cm:186,bulk:.94,min:1};
+if(typeof ELVES!=='undefined')ELVES.Tuiolet={cm:186,bulk:.94,min:1};
 // Steeliea Razorgrove (Veil_lore, LN13): from his picture of her (29 December 2026). In no scene yet; the painting only stands in where the 3D cannot be had
 Object.assign(CastLook.CAST,{'Steeliea':{race:'elf',room:null,role:'In no scene yet',temper:null,
   col:CastLook.elfCol('#c3ccd8',{hair:'#dcd6c4',hairShade:'#8b8472',hairHi:'#ffffff',dark:'#1d1917',eye:'#9fd0ff',button:'#c3ccd8'}),

@@ -17,7 +17,7 @@ the violet coat with the spear Reservation, Qadir's second; Brask the small man 
 with their names. Each named fighter in the story carries `color`, the accent of their own clothes (sk_castui.js, `elfCol`), so a name
 on a plate, in the turn order or over a line is in the colour its owner wears; a fighter without one takes FOE_COLORS by his place.
 
-**Steeliea (since V150)** is Steeliea Razorgrove: `Steeliea` in the code and wherever her name is shown.
+**Steeliea (since V150)** is Steeliea Razorgrove: `Steeliea` in the code and wherever her name is shown. **Tuiolet** is Tuiolet Hallowell, Mr. Hallowell's granddaughter (he named her on 29 December 2026; until then the woman in violet).
 
 **Money (since V96).** The Pit's prices, the purse and Nim's line are in copper bits, the Crown's small money (the lore's coins are
 chimes gold, rings silver, bits copper, Book XI.6; the user's lore repo filed this game as rulings LN1 to LN11 on Nov 6). The code

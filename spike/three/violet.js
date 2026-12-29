@@ -1,4 +1,4 @@
-// The woman in violet, from his picture of her (29 December 2026): a boned violet dress edged in dark lace, puffed at the shoulders, its sleeves
+// Tuiolet Hallowell, Mr. Hallowell's granddaughter, from his picture of her (29 December 2026): a boned violet dress edged in dark lace, puffed at the shoulders, its sleeves
 // opening like bells; a tall lace choker with a blue stone; platinum hair parted on her left and let fall over her right shoulder; black heels.
 import * as M from './model.js';
 import { Solid, TAU, cl, lerp, ease, madd, nrm } from './shape.js';
@@ -123,7 +123,7 @@ export function pump(id, C = VC) { const S = new Solid(), F = -3 - HEEL, n = 16,
   return S.geo(); }
 
 const behind = ph => (1 - Math.cos(ph)) / 2;
-export const VIOLET = { name: 'The woman in violet', slim: true, half: 150, heel: HEEL, bareLegs: true, peau: true, skinHands: true, glow: [226, 222, 236], eyeGlow: .22,   // (her eyes are drawn: the halo everyone's have is only a breath on hers)
+export const VIOLET = { name: 'Tuiolet', slim: true, half: 150, heel: HEEL, bareLegs: true, peau: true, skinHands: true, glow: [226, 222, 236], eyeGlow: .22,   // (her eyes are drawn: the halo everyone's have is only a breath on hers)
  
   col: { cloth: C.cloth, cuff: C.cloth, trim: C.accent, trouser: C.skin, neck: '#5f3a2d', glove: C.skin, toe: C.shoe, puff: C.cloth, frill: C.cloth, frillEdge: C.lace, panel: C.clothLt, lining: C.lining },
   build: { fem: true, wide: .95, span: .81, stance: .90, chest: 1.0, waist: .96, hips: 1.02, belly: 1, back: 1, bust: .42, full: 6.6, part: 6.4, perk: 1, neck: .74, shoulder: .84, arms: .80, legs: .92, hands: .84, feet: .92 }, headK: 1.04, hem: HEM, cuffEdge: false, collar: false, weapon: null, reach: [4.5, 60], bareFrom: .80,

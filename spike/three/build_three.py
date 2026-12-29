@@ -4,7 +4,7 @@ standing, walking, turning, cutting) handed to its loader as one more part. The 
 
     python3 build.py                      (the game, as always)
     python3 spike/three/build_three.py    spike/three/out/three-test.html, and out/index.html wrapped for publishing
-    WHO='The woman in violet' python3 spike/three/build_three.py    the same, opening on one of them and named for them
+    WHO=Tuiolet python3 spike/three/build_three.py    the same, opening on one of them and named for them
     python3 spike/three/build_three.py --knife    the same with the test page of the knife Non Cado in place of the show (show_knife.js)
 """
 import json
