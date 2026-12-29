@@ -675,7 +675,10 @@ function blendArm(f,a,b,u){
   const ha=f.resolve(a.hand),hb=f.resolve(b.hand);let off;
   if(a.off==='grip'||b.off==='grip')off='grip';
   else{const oa=f.resolve(a.off),ob=f.resolve(b.off);off={w:{x:lerp(oa.x,ob.x,u),y:lerp(oa.y,ob.y,u)}};}
-  return{hand:{w:{x:lerp(ha.x,hb.x,u),y:lerp(ha.y,hb.y,u)}},wAng:lerp(a.wAng,a.rot||b.rot?turnNear(b.wAng,a.wAng):b.wAng,u),off,tilt:lerp(a.tilt||0,b.tilt||0,u),rot:a.rot||b.rot};
+  const o={hand:{w:{x:lerp(ha.x,hb.x,u),y:lerp(ha.y,hb.y,u)}},wAng:lerp(a.wAng,a.rot||b.rot?turnNear(b.wAng,a.wAng):b.wAng,u),off,tilt:lerp(a.tilt||0,b.tilt||0,u),rot:a.rot||b.rot};
+  // (ow: the angle of a second blade in her other hand, as wAng is the first's; owk: how much of the say it has over where that hand would hold it by itself)
+  if(a.ow!=null||b.ow!=null){o.ow=a.ow==null?b.ow:b.ow==null?a.ow:lerp(a.ow,turnNear(b.ow,a.ow),u);o.owk=lerp(a.ow==null?0:a.owk??1,b.ow==null?0:b.owk??1,u);}
+  return o;
 }
 
 function updateSteps(f,pelTX,bp){
@@ -772,7 +775,7 @@ function controlAndForces(f){
     if(k){d.ftB=fT;d.knB=knT;}else{d.ftF=fT;d.knF=knT;}
   }
   f.curBody={px:pelTX,pz:tz,crouch:bp.crouch,lean:bp.lean,stF:bp.stF,stB:bp.stB,th:bp.th??.2,top:bp.top??.96,lift:0,kw:0};
-  f.curArm={hand:{w:{x:hand.x,y:hand.y}},wAng:ap.wAng,off:ap.off==='grip'?'grip':{w:{x:off.x,y:off.y}},tilt:ap.tilt||0};
+  f.curArm={hand:{w:{x:hand.x,y:hand.y}},wAng:ap.wAng,off:ap.off==='grip'?'grip':{w:{x:off.x,y:off.y}},tilt:ap.tilt||0};if(ap.ow!=null){f.curArm.ow=ap.ow;f.curArm.owk=ap.owk??1;}
 }
 function integrate(f){
   for(const q of f.p){

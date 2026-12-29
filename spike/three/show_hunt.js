@@ -9,6 +9,13 @@ if (typeof saveWrite === 'function') saveWrite = function () { return false; }; 
 // [what it is called, what it is, the blow the rules have for it, how it comes out, the parts of the sequence, how far off he is, where she starts, his answer; his: the blow is his, how: what she does about it]
 const M = [
   ['Waiting', 'Her weight shifts from side to side, and her head does not move', null, null, {}, 150],
+  ['Up him, blade over blade', 'Thigh, ribs, shoulder, and at the top of him his neck', 'thrust', 'kill', { in: '', mid: '', cut: 'climb', after: 'perch' }, 160],
+  ['Over him, twice round', 'A blade out of either end of the ball', 'slash', 'hit', { in: '', mid: '', cut: 'saw', out: 'slink' }, 160, 180],
+  ['Both, across his neck', 'The heel brings him down, and a blade goes to either side', 'slash', 'kill', { in: '', mid: 'hook', cut: 'cross', after: 'perch' }, 160],
+  ['One keeps his blade', 'The left holds it down, the right opens his arm', 'thrust', 'hit', { in: '', mid: 'trap', cut: 'climb', out: 'spring' }, 155],
+  ['He comes down on her: between the two', 'Caught where the blades cross, and thrown aside', 'overhead', 'block', {}, 120, 0, 'parry', { his: true, how: 'cross' }],
+  ['The creep and the pounce', 'Both points go in, and she rides him down', 'thrust', 'kill', { in: 'creep', mid: '', cut: 'pounce', after: 'perch' }, 250],
+  ['Once over, and down', 'A somersault, and both points come down with her', 'overhead', 'hit', { in: '', mid: '', cut: 'somer', out: 'spring' }, 150],
   ['The heel over her own head', 'Down on her hands, and it comes over like a scorpion\u2019s sting', 'overhead', 'hit', { in: '', mid: '', cut: 'scorp', out: 'spring' }, 160],
   ['Both heels, from under him', 'Over on to her shoulders, and up under his ribs', 'thrust', 'hit', { in: '', mid: '', cut: 'both', out: 'slink' }, 165],
   ['Round his ankle, round to his neck', 'Off both hands with her back to him, low and then high', 'sweep', 'kill', { in: '', mid: 'hook', cut: 'wheel', after: 'perch' }, 160],
@@ -18,13 +25,11 @@ const M = [
   ['He cuts: under it', 'Flat on the floor, and it goes over', 'slash', 'dodge', {}, 120, 0, null, { his: true, how: 'flat' }],
   ['He thrusts: over backward', 'Off her hands, her heels past his face', 'thrust', 'dodge', {}, 125, 330, null, { his: true, how: 'over' }],
   ['He comes down on her: round it', 'Half a turn on her hands, to one side of it', 'overhead', 'dodge', {}, 120, 0, 'slip', { his: true, how: 'round' }],
-  ['He cuts: her heel stops it', 'Back on one hand, and the steel of her shoe takes the blade', 'slash', 'block', {}, 125, 0, 'parry', { his: true }],
+  ['He cuts: her heel stops it', 'Back on one hand, and the steel of her shoe takes the blade', 'slash', 'block', {}, 125, 0, 'parry', { his: true, how: 'heel' }],
   ['She is hit, and lands on her feet', 'Over once, and down as she stood', 'slash', 'crit', {}, 125, 330, null, { his: true }],
-  ['The creep and the pounce', 'She stops, her hips shift, and she goes', 'thrust', 'kill', { in: 'creep', mid: '', cut: 'pounce', after: 'perch' }, 250],
-  ['Once over, and down', 'A somersault, and the point comes down with her', 'overhead', 'hit', { in: '', mid: '', cut: 'somer', out: 'spring' }, 150],
   ['Two bounds, and past his leg', 'The tendon behind the knee, and then from behind him', 'sweep', 'kill', { in: 'bounds', mid: 'tendon', cut: 'nape', after: 'perch' }, 240],
   ['Under his swing', 'A roll inside his guard, and up from the floor', 'sweep', 'kill', { in: 'dive', mid: '', cut: 'risen', after: 'perch' }, 150],
-  ['A rake, and across him', 'She does not stop at him, she goes through where he is', 'slash', 'hit', { in: '', mid: 'rake', cut: 'by', out: 'slink' }, 130, 190],
+  ['Two rakes, and across him', 'One for each hand, and she goes through where he is', 'slash', 'hit', { in: '', mid: 'rake', cut: 'by', out: 'slink' }, 130, 190],
   ['Off his back', 'The tendon, his shoulder, and away', 'sweep', 'hit', { in: '', mid: 'tendon', cut: 'nape', out: 'leap' }, 130, 210],
   ['He blocks', 'Both heels on him, and off over backward', 'thrust', 'block', { in: '', ans: 'off', out: 'slink' }, 150, 0, 'parry'],
   ['He steps aside', 'Past him, a roll, and she is behind him', 'thrust', 'dodge', { in: '', ans: 'past', out: 'slink' }, 150, 190, 'slip'],
@@ -37,6 +42,8 @@ const ST = { on: false, force: null, react: null, A: null };
 { const co = considerOpening; considerOpening = function () { return ST.on ? undefined : co.apply(this, arguments); }; }   // eslint-disable-line no-global-assign
 { const cf = considerFlow; considerFlow = function () { return ST.on ? undefined : cf.apply(this, arguments); }; }   // eslint-disable-line no-global-assign
 { const cg = considerGang; considerGang = function () { return ST.on ? undefined : cg.apply(this, arguments); }; }   // eslint-disable-line no-global-assign
+// (and nothing is knocked out of a hand)
+{ const td = tryDisarm; tryDisarm = function () { return ST.on ? null : td.apply(this, arguments); }; }   // eslint-disable-line no-global-assign, no-undef
 { const so = startOpening; startOpening = function () { return ST.on ? undefined : so.apply(this, arguments); }; }   // eslint-disable-line no-global-assign, no-undef
 V11.turnStart.push(() => { if (ST.on) for (const f of S.F) if (f !== ST.A) f.ready = 1e6; });
 const run = { A: null, D: null, t: 0, went: false, done: 0, n: 0 };
