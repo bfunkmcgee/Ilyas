@@ -88,6 +88,7 @@ V11.duelStart.push(()=>{DU.on=DU.want;const st=STAGES.find(q=>q.key==='dining');
 // follow-up half a turn, a knock ten or fifteen, on both sides, and none of it was shown: who comes next was a guess.)
 {const oc=openCost;openCost=function(){return live()?0:oc.apply(this,arguments);};}
 const COST0=[REACT.cost,REACT.turnCost];V11.duelStart.push(()=>{[REACT.cost,REACT.turnCost]=live()?[0,0]:COST0;});
+FEEL.tier=(D,n,last)=>live()&&D.downed?3:null;   // (a man on the floor: any of the kills made there, and not by the count, which is spent here)
 DU.rankNow=()=>clamp(Math.floor((styleLevelFor(hero(),'sareth')-1)/4)+1,1,5);
 V11.turnStart.push(i=>{const f=S.F[i];if(!live()||!f)return;for(const q of S.F)q._duS=null;
   if(f===hero()){DU.carry=0;DU.held=false;DU.spent=0;DU.spend=0;DU.stat.own++;return;}
@@ -235,10 +236,18 @@ DU.stays=(cmd,miss)=>cmd==='slash'||cmd==='sweep'||(cmd==='thrust'&&miss);
 DU.pace=A=>[1.16,1.08,1.02,1,.97][clamp(A.skill,1,5)-1];
 const LEARNED={2:['trade','hammer','hook','bind','boot','rush','slide','wcrack','wcross','wankle','back','fling','wreel'],
   3:['under','pommel','feint','stamp','wheel','lock','wrist','flick','rap','scythe','heel','rise','table','landed','fall','lay','tip','shield','cast','moonfall','leapt','kneels','hipup','hipcut','drawn','close','braced','around','lowhigh','underhim','heelpull','ringout','ring','wkeep','whold','wguard','wdart','wtrip','wfar','bent'],
-  4:['bluff','barge','slip','grab','needles','feet','roll','skewer','drive','passing','rake','headoff','across','gone2','dart','again','ontoit','length','heeled','hauled','moon','thigh','wboth','wpoint'],
+  4:['whirled','whirledk','crescent','crescentk','k_throat','k_spine','k_throw','bluff','barge','slip','grab','needles','feet','roll','skewer','drive','passing','rake','headoff','across','gone2','dart','again','ontoit','length','heeled','hauled','moon','thigh','wboth','wpoint'],
   5:['rain','round','throat','reaped','brow','wtake']};
 const LEAST={};for(const r in LEARNED)for(const k of LEARNED[r])LEAST[k]=+r;DU.least=LEAST;
 DU.knows=(A,k)=>A.skill>=(LEAST[k]||1);
+// The flourishes were blows of their own, with their own odds and their own weight, and these rules threw none of them: a command had to be good
+// at one thing. So the Moonwheel, the reap, Falling moon, the Silver dart and the two-man cuts were not seen at all, nor what a sequence makes
+// of them. Here each is a way for a command to look and nothing else: when the moment suits it, more often with Flow in it, and never the one
+// he did last or the time before. (its ways in: phrase.js FL, kills.js)
+const FLAIR={slash:'spin',sweep:'spin',overhead:'leap',thrust:'burst'},ODDS={spin:.72,leap:.3,burst:.22};DU.flairs={};
+DU.flair=c=>{if(c.A!==hero()||c.A.skill<3||c.whip&&DU.stays(c.cmd))return null;const past=(CHOREO.mem.fl||[]).slice(-2),r=mulberry32((c.seed^0x71c3a9)>>>0),E=c.E,far=(c.dx-c.ax)*c.fa>125,f=FLAIR[c.cmd],more=DU.spent?.25:0;let k=null;
+  if((c.cmd==='slash'||c.cmd==='sweep')&&E&&!E._duW&&Math.abs(E.station-c.D.station)<150&&r()<.5+more)k='whirl';
+  if(!k||past.includes(k))k=r()<(ODDS[f]||0)+more+(far&&f!=='spin'?.3:0)?f:null;return k&&!past.includes(k)?k:null;};
 
 // ---------- his own judgement ----------
 // What a move is worth, in health, theirs and his: the damage it should do (more for a man it should kill: he hits nobody again), what it

@@ -459,7 +459,7 @@ function drawWords(){drawCallouts();drawResult();}
 function drawCallouts(){WORD_BOX=null;const c=fightWords().c;if(!c)return;const B=wordBounds(),f=S.F[c.i],u=c.age/c.life,h=f.p[HEAD],q=P(h.x+(c.dx||0),h.y-f.body.headR-34+(c.dy||0),f.dep);
   const a=u<.1?u/.1:u>.62?1-(u-.62)/.38:1,sc=1+.35*(1-eOut(Math.min(1,u/.1))),t=c.text.toUpperCase();
   ctx.save();ctx.textAlign='center';ctx.lineJoin='round';ctx.font=`800 ${WORD.name}px ${WORD.face}`;const m=ctx.measureText(t),w=((m&&m.width)||t.length*9)/2,k=eOut(Math.min(1,u/.3));
-  const x=B.r-B.l>2*w?clamp(q.x,B.l+w,B.r-w):q.x,y=Math.max(q.y-12*eOut(u),B.t+WORD.name);WORD_BOX={l:x-w-4,r:x+w+4,t:y-WORD.name-2,b:y+9};
+  const x=B.r-B.l>2*w?clamp(q.x,B.l+w,B.r-w):q.x,y=Math.max(q.y-12*eOut(u),B.t+WORD.name);WORD_BOX={l:x-w-4,r:x+w+4,t:y-WORD.name-2,b:y+9,f};
   ctx.globalAlpha=clamp(a,0,1);ctx.translate(x,y);ctx.scale(sc,sc);
   ctx.lineWidth=5;ctx.strokeStyle=WORD.edge;ctx.strokeText(t,0,0);ctx.fillStyle=WORD.ink;ctx.fillText(t,0,0);
   ctx.strokeStyle=f.color;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-w*k,6);ctx.lineTo(w*k,6);ctx.stroke();ctx.restore();}
@@ -470,9 +470,11 @@ function drawResult(){const R=fightWords().r;if(!R)return;const B=wordBounds(),b
   if(p.wt!==t){const m=ctx.measureText(t);p.w=((m&&m.width)||t.length*WORD.res*.55)/2+5;p.wt=t;}
   const x0=prjX(p.x,p.d),y1=prjY(p.y,p.d)+rise;p.ny=Math.max(0,B.t+WORD.res*.82-y1);const y0=y1+p.ny,tp=y0-WORD.res*.82,bt=y0+5;
   const inside=x=>B.r-B.l>2*p.w?clamp(x,B.l+p.w,B.r-p.w):x,over=x=>!!box&&tp<box.b&&bt>box.t&&x+p.w>box.l&&x-p.w<box.r;
-  let want=inside(x0);if(over(want)){const cand=[box.r+p.w+2,box.l-p.w-2].map(inside).filter(x=>!over(x)).sort((u,v)=>Math.abs(u-x0)-Math.abs(v-x0));if(cand.length)want=cand[0];}
-  p.nx=p.nx==null?want-x0:p.nx+(want-x0-p.nx)*.3;
-  ctx.globalAlpha=1-clamp((a-.95)/.38,0,1);ctx.translate(x0+p.nx,y0);ctx.scale(sc,sc);
+  let want=inside(x0),up=0;if(over(want)){const cand=[box.r+p.w+2,box.l-p.w-2].map(inside).filter(x=>!over(x)).sort((u,v)=>Math.abs(u-x0)-Math.abs(v-x0));if(cand.length)want=cand[0];
+    // (never aside to another man, who would read as the one hit: then over its own, above the name, or under it where the top bar is)
+    const by=x=>S.F.some(f=>f!==p.f&&f!==box.f&&!f.dead&&Math.abs(P(f.p[HEAD].x,0,f.dep).x-x)<Math.abs(x0-x));if(!cand.length||by(want)){want=inside(x0);up=(box.t-5-WORD.res*.82>B.t?box.t-5:box.b+WORD.res*.82+2)-y0;}}
+  p.nx=p.nx==null?want-x0:p.nx+(want-x0-p.nx)*.3;p.uy=p.uy==null?up:p.uy+(up-p.uy)*.3;
+  ctx.globalAlpha=1-clamp((a-.95)/.38,0,1);ctx.translate(x0+p.nx,y0+p.uy);ctx.scale(sc,sc);
   ctx.lineWidth=5;ctx.strokeStyle=WORD.edge;ctx.strokeText(t,0,0);ctx.fillStyle=WORD.ink;ctx.fillText(t,0,0);ctx.restore();}
 function intentLabel(f){const it=f.intent;if(!it)return'';const K=targetOf(f)||S.F[0];return ATTACKS.includes(it.cmd)?pickTechnique(f,K,it.cmd).name:DIRTY.includes(it.cmd)?dirtyTech(f,K,it.cmd).name:it.cmd==='wait'&&f.clinch?'Keep the hold':it.cmd==='wait'?'Hold':it.cmd==='grab'&&facingAway(K,f)?'Grab from behind':ACTIONS[it.cmd].name;}
 // on a narrow screen the scene carries its own HP bars, since the status panel sits below the commands

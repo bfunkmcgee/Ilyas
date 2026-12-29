@@ -359,7 +359,7 @@ const age=k=>{const i=used.lastIndexOf(k);return i<0?99:used.length-1-i;};
 const best=(L,kind)=>{const w=k=>{const b=KILLS[k].by.indexOf(kind);return Math.min(age(k),6)+(b===0?3:b===1?2:0)+(lean[k]||0);};return L.sort((a,b)=>w(b)-w(a))[0]||null;};
 function choose(A,D,kind,res){const fa=Math.sign(D.station-A.station)||A.facing,T=res.tech;
   if(FEEL.force)return fits(A,D,FEEL.force,fa)?FEEL.force:null;
-  const c=chainSt(),n=(c.live?c.n:0)+1,last=foes().filter(f=>f!==D).length===0,tier=tierOf(n,last),ok=KEYS.filter(k=>fits(A,D,k,fa)),at=x=>ok.filter(k=>KILLS[k].ctx===x);
+  const c=chainSt(),n=(c.live?c.n:0)+1,last=foes().filter(f=>f!==D).length===0,tier=(FEEL.tier&&FEEL.tier(D,n,last))||tierOf(n,last),ok=KEYS.filter(k=>fits(A,D,k,fa)),at=x=>ok.filter(k=>KILLS[k].ctx===x);
   // What the moment gives comes first, at any count, his first kill too: the chain in his hand, a man's back, the wall or the table
   // behind him, Close. The same one waits for others to come round.
   if(T.lash)return best(at('unbound').filter(k=>age(k)>1),kind);
