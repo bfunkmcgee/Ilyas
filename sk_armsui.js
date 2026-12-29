@@ -109,7 +109,7 @@ Build.prototype={
   // a dynamic hanging thing: a ribbon, a tassel, a strap loop
   ribbon(x,y,o){this.ribbons.push(Object.assign({x,y},o));return this;},
   glintAt(x0,x1,y){this.glint={x0,x1,y};return this;},
-  done(o){return Object.assign({ops:this.ops,rimE:this.rimE,rimS:this.rimS,rimCol:this.rimCol||'#ffffff',rimW:this.rimW,glint:this.glint,ribbons:this.ribbons},o||{});}};
+  done(o){return Object.assign({ops:this.ops,rimE:this.rimE,rimS:this.rimS,rimCol:this.rimCol||'#ffffff',rimW:this.rimW,glint:this.glint,ribbons:this.ribbons,faces:this.faces||null,dx:this.dx||0},o||{});}};
 // a blade painted: ink, body, the spine's shade, the edge's bevel (both edges if two), the ridge, the rims and the glint
 function paintBlade(B,G,m,o){o=o||{};B.part(G.out,m,{rule:o.rule});
   if(o.two){B.fill(bevel(G,-1,o.k||.3,0,1),m.s,.75);B.fill(bevel(G,1,o.k||.3,0,1),m.l,.55);B.fill(bevel(G,-1,(o.k||.3)*.45,0,1),m.l,.35);}
@@ -754,7 +754,10 @@ function draw(c,id,h,t,sd,o){const W=get(id);if(!W)return false;o=o||{};
   const dx=t.x-h.x,dy=t.y-h.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,s=sd<0?-1:1,nx=-uy*s,ny=ux*s,k=o.alpha==null?1:o.alpha;
   c.save();c.transform(ux,uy,nx,ny,h.x,h.y);c.lineCap='round';c.lineJoin='round';
   if(o.cut!=null){c.beginPath();c.rect(-60,-40,o.cut+60,80);c.clip();}
+  if(W.dx)c.translate(W.dx,0);
   paint(c,W,k);
+  // what is cut into one face of it and not the other (sk_noncadoui.js): the face he shows goes by the way he faces
+  if(W.faces)paint(c,{ops:W.faces[s>0?0:1]},k);
   // the rim on the side that faces the light, and the glint that slides along the blade as it turns
   const mid={x:h.x+dx*.5,y:h.y+dy*.5},Ld=toLight(o,mid),d=nx*Ld.x+ny*Ld.y;
   if(W.rimE&&W.rimS){c.globalCompositeOperation='lighter';c.strokeStyle=W.rimCol;c.lineWidth=W.rimW;c.globalAlpha=k*clamp(.15+Math.abs(d)*.75,0,.9);c.stroke(d>0?W.rimE:W.rimS);
@@ -782,6 +785,7 @@ function ribbons(c,W,h,ux,uy,nx,ny,o,k){const v=o.vel||{x:0,y:0},now=o.now||0;c.
 function scabbard(c,id,m,s,len,sd,o){const W=get(id);if(!W||!W.scab)return false;const S0=W.scab;if(S0.kind==='none')return true;o=o||{};
   const k=o.alpha==null?1:o.alpha,sg=sd<0?-1:1,nx=-s.y*sg,ny=s.x*sg,dg=W.kind==='dagger',w0=(dg?1.75:2.1)*(S0.wide?Math.min(1.25,S0.wide):1),w1=w0*.6,cv=S0.curve||0;
   c.save();c.transform(s.x,s.y,nx,ny,m.x,m.y);c.lineCap='round';c.lineJoin='round';
+  if(S0.paint){S0.paint(c,k,paint);c.restore();return true;}   // (one with a painter of its own)
   const N=12,top=[],bot=[];for(let i=0;i<=N;i++){const u=i/N,x=u*len,y=-cv*u*u,w=lerp(w0,w1,Math.pow(u,1.2));top.push([x,y-w*.8]);bot.push([x,y+w]);}
   const body=pPoly([...top,[len+2.6,-cv+.4],...bot.reverse()]),mat=M[S0.metal]||M.brass,bc=S0.body;
   c.globalAlpha=k;c.strokeStyle=mix(bc,'#000000',.8);c.lineWidth=2.48;c.stroke(body);c.fillStyle=S0.kind==='canvas'?bc:bc;c.fill(body);
@@ -796,13 +800,13 @@ function scabbard(c,id,m,s,len,sd,o){const W=get(id);if(!W||!W.scab)return false
   c.restore();return true;}
 // ---------- for the boards ----------
 function names(){return Object.values(D).map(d=>({key:d.key,kind:d.kind,name:d.name,what:d.what}));}
-return{draw,scabbard,get,spec,names,arc,ARC_NOIR,D,HOUSE,SIGKEY,M,mix,ok:typeof Path2D==='function'};
+return{draw,scabbard,get,spec,names,arc,ARC_NOIR,D,HOUSE,SIGKEY,M,mix,ok:typeof Path2D==='function',tools:{def,SC,M,mix,pPoly,pLine,pRound,pCmd,pCirc,matOf}};
 })();
 // ---------- in the game ----------
 // A fighter's weapon is drawn from its design (sk_arms.js says which, and carries it when the weapon changes hands). S.classicLook
 // brings back the old silhouettes; without Path2D (the headless checks) they stay.
 function armsOn(id){return!!id&&ArmsLook.ok&&!S.classicLook;}
-{const _dw=drawWeapon;drawWeapon=function(f){const id=f.wdes;if(!armsOn(id)||f.wp.unarmed)return _dw(f);
+{const _dw=drawWeapon;drawWeapon=function(f){const id=f.wdes;if(f.stow&&THIGH[f.name])return;if(!armsOn(id)||f.wp.unarmed)return _dw(f);
   const L=kaelLight(f),o={light:L.light,dir:L.dir,now:S.t};
   // on its way out of the scabbard: the grip in the hand and the blade as far as the scabbard's mouth
   if(f.sheath&&S.t<f.sheath.t0+f.sheath.out&&f.scab===f.weaponKey){const q=scabFrame(f),h=f.p[HAF],m=q.mouth,vis=Math.hypot(m.x-h.x,m.y-h.y);
@@ -820,7 +824,10 @@ function arcPal(){const L=typeof KaelLook!=='undefined'&&KaelLook.LOOKS?KaelLook
   ArmsLook.draw(ctx,it.wdes,h,b,1,{dir:{x:.2,y:-1},now:S.t});};}
 // the scabbard on the hip goes with the fighter's own weapon, whatever is in his hand now
 {const _ds=drawScabbard;drawScabbard=function(f){const id=S.hooks.arms(f,f.scab);if(!armsOn(id))return _ds(f);
-  const q=scabFrame(f);if(!ArmsLook.scabbard(ctx,id,q.mouth,{x:q.sx,y:q.sy},q.len,f.facing,{}))_ds(f);};}
+  const q=scabFrame(f);
+  // (worn on the thigh, the knife is in it until it is drawn)
+  if(f.stow&&f.wdes===id&&THIGH[f.name])ArmsLook.draw(ctx,id,{x:q.mouth.x-q.sx*q.grip,y:q.mouth.y-q.sy*q.grip},q.mouth,-f.facing,{light:kaelLight(f).light,dir:kaelLight(f).dir,now:S.t,cut:q.grip+1});
+  if(!ArmsLook.scabbard(ctx,id,q.mouth,{x:q.sx,y:q.sy},q.len,f.facing,{}))_ds(f);};}
 // Mr. Hallowell's sword-cane leans on the end of his desk, its crook over the edge; he never reaches for it
 {const _dd=drawDesk;drawDesk=function(Pp,back){_dd(Pp,back);if(back||!ArmsLook.ok||S.classicLook)return;
   const p=Pp.pts,d=Pp.dep,dz=Pp.dz,fr=d-dz*.8,x1=p[1].x,yt=p[0].y,g=p[2].y+2;

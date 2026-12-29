@@ -5,6 +5,7 @@
 //   1a. Act I, the Pit (V146): every scene of it the same way; each of its people seen, and Ilyas in everything the gear has; the arm he has is
 //      his left whichever way he faces; those who only sit or stand about are set down again, not drawn again; the crate in Tamm's arms.
 //   1c. Steeliea (V150), who is in no scene yet: drawn in 3D, the silver half of her left ear where it should be.
+//   1d. Her knife (V151, spike/three/thighrig.js): on her right thigh, drawn from it and put back, her hand on it and the blade inside its sheath all the way.
 //   1b. The ride from the Avenue to the Tower Road (since V129, sk_ride.js), played through and skipped: the pack leader cannot be killed on
 //      the one and leads the riders on the other; Ilyas goes under the lorry with room over him, leans over the bars through the bend, and
 //      nothing of the ride is left when the fight starts. And the helicopter goes with the man in white.
@@ -69,6 +70,26 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
         out.push({kit:f.K.name,left:q[2]<-4,with:tip.matrix.elements.every((v,i)=>Math.abs(v-head.matrix.elements[i])<1e-6),seen:tip.visible!==false});}
       return{out,drawn:THREED.n-n0,fell:Object.keys(THREED.fell),err:THREED.err};});
     expect('Steeliea is drawn in 3D, the silver of her ear on the left side of her head and going with it, whichever way she faces',!!r.out&&r.out.every(o=>o&&o.kit==='Steeliea'&&o.left&&o.with&&o.seen)&&r.drawn>0&&!r.fell.length&&!r.err&&!pe.length,J([r,pe.slice(0,3)]));
+    await c.close();});
+
+  await part('the knife on her thigh',async()=>{const{p,c,pe}=await open();
+    // (Non Cado, V151: a fight begun, in which she draws it, facing either way; then, the fight held, put back and drawn again as a scene has her do it. Each step is
+    // looked at in the sheath's own frame: how much of the blade is through the side of it, and how far her fist is from the handle while it is on its way)
+    const r=await p.evaluate(()=>{const NC=ArmsLook.NONCADO,T=[...NC.sheath,...NC.tail],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((v,i)=>v-b[i]),at=(m,i)=>[0,1,2].map(j=>m.matrix.elements[i*4+j]),
+        off=(P,A,B)=>{const d=sub(B,A),v=sub(P,A),t=Math.max(0,Math.min(1,dot(v,d)/dot(d,d)));return Math.hypot(...v.map((q,i)=>q-d[i]*t));};
+      const begin=()=>{if(S.story)storyQuit();document.body.classList.remove('story');Object.assign(S.cfg.foes[0],{seed:7391,weapon:'dagger',skill:5,temper:'plain'});S.cfg.n=1;S.cfg.crew=false;S.cfg.ally.on=false;S.backroom=S.deep=false;S.introOn=true;S.auto=true;S.arenaKey='restaurant';S.F=[];rosterBuild();S.F[1].name='Steeliea';restart();return S.F[1];};
+      const watch=F=>{const W={n:0,through:-9,fist:0,out:0,leg:0,other:99,words:99,in:false,hand:false,look(){step(1,1);const f=THREED.figOf(F),R=f&&f.thigh;if(!R){W.none=true;return;}const a=at(R.sheath,3),x=at(R.sheath,0),y=at(R.sheath,1),z=at(R.sheath,2),m=a.map((v,i)=>v+x[i]*9),J=f.j3;
+          W.leg=Math.max(W.leg,off(m,J.hip[0],J.K[0]));W.other=Math.min(W.other,off(m,J.hip[1],J.K[1]));W.in=R.knife.visible;W.hand=!R.knife.visible&&!!f.other;if(!W.in)return;
+          const X=at(R.knife,0),Y=at(R.knife,1),Z=at(R.knife,2),o=at(R.knife,3),e=-dot(sub(o,a),x)-NC.seat[0];W.out=Math.max(W.out,e);W.words=Math.min(W.words,-dot(Z,sub(a,J.hip[0])));
+          for(const b of NC.blade)for(const s of [b[1],b[2]]){const v=sub(o.map((q,i)=>q+X[i]*b[0]+Y[i]*s),a),u=dot(v,x);if(u<.3)continue;const q=NC.row(T,Math.min(u,23.3)),h=dot(v,y);W.through=Math.max(W.through,q[1]-h,h-q[2],Math.abs(dot(v,z))-q[3]);}
+          if(e>.25){W.n++;W.fist=Math.max(W.fist,Math.hypot(...sub(f.hand,o.map((q,i)=>q-X[i]*NC.hold))));}}};return W;},say=W=>({n:W.n,through:+W.through.toFixed(2),fist:+W.fist.toFixed(2),out:+W.out.toFixed(1),leg:+W.leg.toFixed(1),other:+W.other.toFixed(1),words:+W.words.toFixed(1),in:W.in,hand:W.hand,none:W.none});
+      const out={};let F=begin();{const W=watch(F);W.look();out.waits=W.in;for(let i=0;i<70&&!W.hand;i++)W.look();out.fight=say(W);out.des=F.wdes;out.name=F.wp.name;out.faces=F.facing;}
+      cutStart('hold',(function*(){for(;;)yield;})());F.action=null;F.sheath=null;F.facing=1;F.build();step(60);
+      for(const way of [false,true]){const W=watch(F),g=thighAct(F,way);for(let i=0;i<140&&!g.next().done;i++)W.look();step(20);W.look();out[way?'drawn':'back']=say(W);}
+      const m0=THREED.count().memory.geometries;out.err=THREED.err;out.shapes=m0;return out;});
+    const ok=w=>w&&!w.none&&w.n>=4&&w.out>12&&w.through<.2&&w.fist<2.2&&w.leg<9&&w.other>w.leg+3&&w.words>0;
+    expect('Steeliea carries Non Cado in its sheath on the outside of her right thigh, the words Non Cado outward',r.des==='crew:noncado'&&r.name==='Non Cado'&&r.waits&&[r.fight,r.back,r.drawn].every(w=>w&&w.leg<9&&w.other>w.leg+3&&w.words>0),J(r));
+    expect('she draws it as a fight begins, and in a scene puts it back and draws it again: her fist on the handle all the way, and no part of the blade through the side of its sheath',ok(r.fight)&&r.fight.hand&&ok(r.back)&&r.back.in&&ok(r.drawn)&&r.drawn.hand&&!r.err&&!pe.length,J([r,pe.slice(0,3)]));
     await c.close();});
 
   await part('the Pit',async()=>{const{p,c,pe}=await open();const R=[];
