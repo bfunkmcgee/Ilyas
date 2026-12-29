@@ -113,7 +113,7 @@ MOVE_PARTS = (('spike', 'motion', 'motion.js'), ('spike', 'layers', 'layers.js')
 # Not in test_page.html: the browser checks draw the painted figures, and the 3D has its own (sk_three_page.js, on the published page).
 THREE_OUT = os.path.join('spike', 'three', 'out', 'three.js')
 # (not in the game: the test page's own part, build_three.py)
-THREE_NOT = ('show.js', 'show_main.js', 'show_knife.js', 'show_knife_main.js', 'knife_view.js')
+THREE_NOT = ('show.js', 'show_main.js', 'show_knife.js', 'show_knife_main.js', 'knife_view.js', 'show_hunt.js', 'show_hunt_main.js')
 def build_three(force=False):
     here = path('spike', 'three'); out = path(THREE_OUT)
     srcs = [os.path.join(here, f) for f in sorted(os.listdir(here)) if f.endswith('.js') and f not in THREE_NOT] + [path('package-lock.json')]
@@ -147,7 +147,7 @@ def game_page(html):
     build_three()
     # Since V143 the fighting: Ilyas's blows as sequences (spike/phrase), and the dining room's fight rules, its panel and the men's own
     # sequences (spike/duel). They go over the game's planner, so after everything but the switches (docs/how/combat-sequences.md)
-    MOVE = MOVE_PARTS[:-1] + (('spike', 'three', 'out', 'three.js'), ('spike', 'phrase', 'phrase.js'), ('spike', 'phrase', 'whip.js'), ('spike', 'phrase', 'kills.js'), ('spike', 'duel', 'duel.js'), ('spike', 'duel', 'duelui.js'), ('spike', 'duel', 'crash.js'), ('spike', 'duel', 'bigblow.js'), ('spike', 'duel', 'blows.js')) + MOVE_PARTS[-1:]
+    MOVE = MOVE_PARTS[:-1] + (('spike', 'three', 'out', 'three.js'), ('spike', 'phrase', 'phrase.js'), ('spike', 'phrase', 'whip.js'), ('spike', 'phrase', 'kills.js'), ('spike', 'duel', 'duel.js'), ('spike', 'duel', 'duelui.js'), ('spike', 'duel', 'crash.js'), ('spike', 'duel', 'bigblow.js'), ('spike', 'duel', 'blows.js'), ('spike', 'phrase', 'prowl.js')) + MOVE_PARTS[-1:]
     names = ['phaser'] + [n[:-3] for n in LOOK_PARTS] + [n[-1][:-3] for n in MOVE[:-1]] + ['avenue', 'options']
     extra = [read(os.path.join('vendor', 'phaser.min.js'))] + [read(os.path.join('spike', 'phaser', n)) for n in LOOK_PARTS] + [read(os.path.join(*n)) for n in MOVE[:-1]] + [avenue_part(), read(os.path.join(*MOVE[-1]))]
     loader = read(os.path.join('boot', 'loader.js'))

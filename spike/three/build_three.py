@@ -6,6 +6,7 @@ standing, walking, turning, cutting) handed to its loader as one more part. The 
     python3 spike/three/build_three.py    spike/three/out/three-test.html, and out/index.html wrapped for publishing
     WHO=Tuiolet python3 spike/three/build_three.py    the same, opening on one of them and named for them
     python3 spike/three/build_three.py --knife    the same with the test page of the knife Non Cado in place of the show (show_knife.js)
+    python3 spike/three/build_three.py --hunt    the same with the test page of how Steeliea fights (show_hunt.js)
 """
 import json
 import os
@@ -20,7 +21,12 @@ ABOUT = ('A test page for the Ilyas RPG: its people as 3D models inked to look d
 
 
 KNIFE = '--knife' in sys.argv[1:]
+HUNT = '--hunt' in sys.argv[1:]
 NAME, ENTRY = ('Ilyas: the knife Non Cado', 'show_knife_main.js') if KNIFE else ('Ilyas: the Pit in 3D', 'show_main.js')
+if HUNT:
+    NAME, ENTRY = 'Ilyas: how Steeliea fights', 'show_hunt_main.js'
+    ABOUT = ('A test page for the Ilyas RPG: the dagger fighting style of Steeliea Razorgrove, an elf. She moves low like a tiger, lunges, somersaults and pounces. Each of her moves by itself, '
+             'at full speed or slowed, and a fight beside her or against her.')
 if KNIFE:
     ABOUT = ('A test page for the Ilyas RPG: the knife Non Cado, made from photographs of the real one and worn on the thigh by Steeliea, an elf. Turn it over in 3D, '
              'sheathe it, see her stand, walk, draw it, cut with it and put it back, and fight her or beside her.')
