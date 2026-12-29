@@ -1,12 +1,12 @@
 # The prologue's sounds made with Stable Audio (a sketch, 29 December 2026)
 
 Asked for: work out what sounds the prologue needs, make them the way Far Verge's were made, and give him a page to hear and pass them on.
-**Where it stands**: he has been through round 1 (196 kept, 21 left as they were, 12 to redo). The kept ones are in the game on this branch, and on a private test
-page. The 12 are remade and wait for him on the listening page, round 2.
+**Where it stands**: he has decided all 229: 208 kept (196 in round 1, the 12 he sent back in round 2) and 21 left as they were. The kept ones are in the game on this
+branch, and on a private test page. Open: his ear on them in play.
 
 - **The listening page**: "Ilyas prologue sounds", artifact `dbf534db-786c-4b30-b9a0-3beec46cc4d7` (private). His picks are in its database, collections `picks`
   (round 1) and `picks2` (round 2), one document a sound by its key: `keep` (take ids), `cur` (keep what the game has), `redo`, `note`. Read them with `db_list`.
-  Round 1's are also in `picks1.json`; he can still change them there.
+  Both are also here, `picks1.json` and `picks2.json`; he can still change them there.
 - **The test page**: "Ilyas with the new sounds: test", artifact `c5932df2-9cfb-44ae-b82b-4614239ebc27` (private): this branch's build, wrapped, its pictures under `p/` with
   short names. Never the live page.
 - **The list** (`list.json`, written by `sounds.py`): 229 sounds. 152 are the game's own (tools/sfx/list.json, all but `charge_beep`, which the
@@ -22,6 +22,6 @@ page. The 12 are remade and wait for him on the listening page, round 2.
   once this is on main it must be pointed at the commit before. `glare` and `lance_charge` hold the old `blink` and `hex_charge`, which he left as they were for those two.
 - The scripts expect to sit in `/home/claude/sa3` with ComfyUI, `models/` and `clap/` beside them, and the repo in `/home/claude/ilyas`.
 
-**Still to do**: his round 2 picks. `man_hurt`, `man_die` and `elf_dash` are called already and are silent until they have a file. `tools/sfx/render.py --install` writes the
+**Still to do**: `tools/sfx/render.py --install` writes the
 whole manifest from the code-made sounds, so before this goes to main it must be taught to leave the replaced ones alone. `docs/how/sound.md` is not changed yet. A stage
 now holds up to 81 MB of sound decoded (59 before), not timed on a phone.
