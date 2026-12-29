@@ -182,8 +182,12 @@ def tunnel():
             r=cv2.resize(rd('ref/m_ST.png'),(w,h),interpolation=cv2.INTER_CUBIC);f=w/942
             for x0,x1 in((232,390),(598,750)):
                 b=[int(136*f),int(161*f),int(x0*f),int(x1*f)];z=np.zeros(q.shape[:2],'f4');z[b[0]:b[1],b[2]:b[3]]=1;z=bl(z,2.5)[...,None];q=q*(1-z)+np.clip(r*.95,0,1)*z
-        src[n]=webp(curve(q,1.0,.01,1.15,.95),80)
-    if os.path.exists(W+'gen/crates.png'):src['crates']=webp(curve(up('crates',1024,512),.8,0,1.0,.95),84)
+        src[n]=webp(curve(q,1.0,.01,1.15,.9,(.90,.97,1.12) if n=='stn' else (1,1,1)),80)
+    b=up('tex_brick',768,768);b=soften(b);src['brick']=webp(curve(tileable(tileable(rs(b,512,512),40,0),40,1),1.0,.004,1.05,.85,(1.06,1,.95)),76)   # (the cistern's piers)
+    if os.path.exists(W+'gen/tex_water32.png'):   # (the cistern's water: its ripples evened out over the whole of it, in the hall's own cold colour)
+        v=lum(up('tex_water32',1152,864));d=v-bl(v,16);n=d/np.sqrt(bl(d*d,60)+1e-6);n=cv2.GaussianBlur(n,(0,0),.7);n=tileable(tileable(n,130,1),110,0)[...,None];n=n/n.std()
+        q=np.array([.036,.082,.098])*(1+.40*np.clip(n,-2,1.6))+np.array([.30,.42,.44])*np.clip(n-1.5,0,2)*.16;src['water']=webp(q,74);print('water',float(lum(q).mean()),q.shape)
+    if os.path.exists(W+'gen/crates.png'):src['crates']=webp(curve(up('crates',1024,512),.46,.004,1.12,.8,(1.06,.97,.82)),84)
     write('tunnel',src,at,None,'The old line under the city as pictures.')
 def highway():
     # (one step of the picture: 1536 x 384 for 1280 x 330)
@@ -233,10 +237,13 @@ def gondola():
 def tileable(a,f,axis):
     """a picture that goes on into itself along an axis: its last f pixels laid over its first"""
     a=np.moveaxis(a,axis,0);n=a.shape[0]-f;o=a[:n].copy();t=np.linspace(0,1,f);t=(t*t*(3-2*t)).reshape((-1,)+(1,)*(a.ndim-1));o[:f]=a[n:]*(1-t)+o[:f]*t;return np.moveaxis(o,0,axis)
+def soften(b):
+    # white lime run down a wall is a mark the eye finds again at every turn of a tile: most of it out
+    L=lum(b)[...,None];c=np.clip(L,0,.42);c=c+np.clip(L-.42,0,1)*.18;return b*(c/np.maximum(L,.02))
 def shaft():
     # the cut shaft put together from two flat surfaces, a wall of sooted brick and a cut through the ground, at the painter's own measures (SX0, SX1, SB, SW)
-    k=2;H=440;b=up('tex_brick',int(1536),int(1536));b=b-bl(b,90)+b.mean((0,1));e=up('tex_earth',1536,1152);e=e-bl(e,110)+e.mean((0,1))
-    b=cv2.resize(b,(620*2//2*2,int((H+60)*k*1.0)),interpolation=cv2.INTER_AREA) if 0 else cv2.resize(b,(1000,1000),interpolation=cv2.INTER_AREA);b=tileable(tileable(b,120,0),60,1);e=tileable(tileable(cv2.resize(e,(1400,1000),interpolation=cv2.INTER_AREA),120,0),120,1);assert b.shape[0]==H*k==e.shape[0]
+    k=2;H=440;b=soften(up('tex_brick',int(1536),int(1536)));b=b-bl(b,90)+b.mean((0,1));e=up('tex_earth',1536,1152);e=e-bl(e,110)+e.mean((0,1))
+    b=cv2.resize(b,(640,500),interpolation=cv2.INTER_AREA);b=tileable(tileable(b,60,0),40,1);b=np.concatenate([b,np.roll(b,b.shape[1]//2,1)],0);e=tileable(tileable(cv2.resize(e,(1400,1000),interpolation=cv2.INTER_AREA),120,0),120,1);assert b.shape[0]==H*k==e.shape[0]
     X=np.arange(1420*k)/k-260;Yp=np.arange(H*k);o=np.zeros((H*k,1420*k,3),'f4')
     m=(X<270)|(X>=630);o[:,m]=e[:,(X[m]*k).astype(int)%e.shape[1]]*.62;d=np.minimum(np.abs(X-270),np.abs(X-630));o[:,m]*=np.clip(.55+d[m]/60,.55,1)[None,:,None]
     for x0 in(270,600):
@@ -253,5 +260,13 @@ def shaft():
             al=np.asarray(Image.open(W+f'ref/{m}.png').convert('RGBA'))[...,3].astype('f4')/255;al=np.where(al>.97,al,0);al=bl(cv2.erode(al,np.ones((3,3))),.8);C[:h,X:X+540]=q[20:20+h,x:x+540]*(al[...,None]>.01);A[:h,X:X+540]=al;spr[n]={'b':[X,0,540,h],'w':box,'p':[[0,0]]}
         src['sheet']=webp(C,86,A)
     write('shaft',src,{},spr,'The lift shaft as pictures.')
+def viaduct():
+    a=up('viaduct',2800,1400);a=rs(a,2100,1050);w=1.5;v=lum(a)[...,None];a=v*.35+a*.65*np.array([1.03,.97,.98]);a=a/(1+1.5*np.clip(bl(v[...,0],30)[...,None]-.18,0,1));a=curve(a,.62,.006,1.12,.95,(1.05,.98,.9))   # (the light at the far end was a floodlight's)
+      # (1400 x 700 units, x -160 y -100; the road goes on down to 900)
+    n=int(300*w);t=a[-int(150*w):];t=cv2.resize(t,(2100,n),interpolation=cv2.INTER_LINEAR);f=int(40*w);g=np.linspace(0,1,f)[:,None,None];o=np.concatenate([a,t],0);
+    h=a.shape[0];o[h-f:h]=a[h-f:]*(1-g*.0);o[h:]*=np.linspace(1,.55,n)[:,None,None];o=topeven(o,20) if 0 else o
+    c=up('tex_column',640,2048)[140:1990,310:576];c=rs(c,160,1024);c=curve(c,.8,.004,1.15,.8,(1.04,1,.94));print('viaduct',float(lum(a).mean()),float(lum(c).mean()))
+    bm=np.rot90(c)[10:150,150:900];bm=np.concatenate([bm,bm[:,::-1]],1)*.8
+    print(bm.shape);write('viaduct',{'wall':webp(o,78),'column':webp(c,78),'beam':webp(rs(bm,1400,100),76)},{'wall':[-160,-100,1400,1000]},None,'Under the viaduct as pictures.')
 if __name__=='__main__':
     for n in sys.argv[1:]:globals()[n]()

@@ -485,7 +485,7 @@ function brakeGear(c,t){const B=S.brakeCut||{},X=typeof BRAKE!=='undefined'?BRAK
 // braces standing in the water every CW.sec. Behind the car's tail each section of the trestle goes down as the car leaves it
 // (falls[k], the game's: when), and its timbers float where it went in; the hall's near wall (where the tunnel comes in) shows its face
 // beyond the tunnel's own far wall.
-const WTR={w:760,b:230};
+const WTR={w:900,b:230};
 // old timber for the trestle, from the arms crates' own picture: a plank's grain, darkened (made once for as long as the picture is in)
 function timber(c,x){const PW=E.pic('tunnel');if(!PW||!PW.im.crates)return null;if(!PW.tp){const v=document.createElement('canvas'),im=PW.im.crates,k=im.width/1024;v.width=256;v.height=96;const g=v.getContext('2d');g.drawImage(im,430*k,332*k,400*k,136*k,0,0,256,96);g.fillStyle='rgba(8,8,10,.42)';g.fillRect(0,0,256,96);PW.tp=c.createPattern(v,'repeat');}
   PW.tp.setTransform(new DOMMatrix([0,.42,-.34,0,x,0]));return PW.tp;}

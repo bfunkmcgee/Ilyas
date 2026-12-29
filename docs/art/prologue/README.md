@@ -1,7 +1,7 @@
 # The prologue's other places as pictures: how they are made (a sketch, 28 December 2026)
 
 What makes `envx/art_crops.js`, `art_kitchen.js`, `art_lobby.js`, `art_roadblock.js`, `art_station.js`, `art_office.js`, `art_roof.js`, `art_tunnel.js`, `art_highway.js`,
-`art_gondola.js` and `art_shaft.js`. He asked for "that level of detail and visual style" (the Avenue's, Lamplight Street's and the dining room's) in all the prologue's
+`art_gondola.js`, `art_shaft.js` and `art_viaduct.js`. He asked for "that level of detail and visual style" (the Avenue's, Lamplight Street's and the dining room's) in all the prologue's
 other 2D places. How the game hangs them is `envx/env_pics.js`; what a place made of pictures keeps is docs/how/picture-places.md.
 
 The dining room had his own picture to start from and the Avenue a model. These have neither: **the game's own drawing of the place is the layout**. Each place's still
@@ -10,8 +10,8 @@ keeps every door, lamp, floor line and sign where the painter has them. So the f
 
 | Step | Script | What it does |
 |---|---|---|
-| 1 | `refs.js`, `refs2.js`, `props.js`, `shaftref.js`, `roofref.js`, `winref.js`, `crateref.js` | takes the places, the strips that scroll, and every loose piece of furniture alone, from the built page (`python3 build.py --qa`; `inst.py` opens the painters that keep theirs to themselves) |
-| 2 | `jobs3.py`, `jobs4.py` | what each is, in words, and its size |
+| 1 | `refs.js`, `refs2.js`, `props.js`, `shaftref.js`, `roofref.js`, `winref.js`, `crateref.js`, `viaref.js` | takes the places, the strips that scroll, and every loose piece of furniture alone, from the built page (`python3 build.py --qa`; `inst.py` opens the painters that keep theirs to themselves) |
+| 2 | `jobs3.py`, `jobs4.py`, `jobs5.json`, `jobs6.py`, `jobs7.py` | what each is, in words, and its size |
 | 3 | `gen.py jobs.json` | makes them: about 5 minutes for 1280 x 640 on two cores with AMX |
 | 4 | `clean.py`, `clean2.py` | what the making put in that the place does not have, out again (a second moon, lightning, rain standing still) |
 | 5 | `pack.py <place>` | sharpens to 2.4 pixels a unit (`up.py`, Real-ESRGAN), sets the game's own letters back, straightens floor tiles by the painter's own lines, grades, cuts the furniture out by the game's own outlines, and writes `envx/art_<place>.js` |
@@ -28,3 +28,4 @@ What was learned:
 - **A hard part is made again closer to** (Hallowell Tower at the checkpoint, the roof's upper half) and laid into the whole.
 - **A tile that scrolls is made of flat surfaces.** The shaft's running wall came back as a room seen in perspective, so it is put together in `pack.py` from two flat pictures, brick and cut earth, at the painter's own measures.
 - **A piece that moves over another is laid on its own outline.** Where the model shifted posts or edges, `pack.py` brings them back onto the painter's (the cradle's rail).
+- **What moves is made of surfaces, not of scenes.** The cistern's water, its piers, the trestle's timber and the viaduct's columns are plain textures laid on the painter's own moving shapes.
