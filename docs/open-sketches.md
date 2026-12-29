@@ -5,6 +5,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 One line each: the date, the branch, what it is, what is still open.
 
 - Since V136, the city's skyline and the new Hallowell Tower (`docs/how/city.md`): the sand in the windows of the desert dream (the fall) has not been looked at against the new tower; Act I is as it was. No phone has been timed.
+- 29 Dec, `claude/non-cado`: his own knife, Non Cado, made from his photographs of it: a dagger's design (`crew:noncado`; its measures and its painting in `sk_noncadoui.js`, in 3D in `spike/three/noncado.js`), and its sheath. Nobody carries it yet. Test page (`python3 spike/three/build_three.py --knife`): https://claude.ai/artifact/CDe9U2g5hcJxoXK7KtTp8L. Open: his verdict; who carries it; how thick it is and how deep it sits in the sheath, which the photographs do not show; put away, only its sheath shows on the hip, with no handle in it, as with every scabbard; no suite has been run and no phone timed. At the finish `sk_arms_page.js` has 40 designs to count, not 39.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
 - 11 Nov, `claude/fine-figures`: the finer figures (hands, boots, faces, plaited braids). Open: his verdict.

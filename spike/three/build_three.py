@@ -4,6 +4,7 @@ standing, walking, turning, cutting) handed to its loader as one more part. The 
 
     python3 build.py                      (the game, as always)
     python3 spike/three/build_three.py    spike/three/out/three-test.html, and out/index.html wrapped for publishing
+    python3 spike/three/build_three.py --knife    the same with the test page of the knife Non Cado in place of the show (show_knife.js)
 """
 import os
 import subprocess
@@ -16,8 +17,15 @@ ABOUT = ('A test page for the Ilyas RPG: its people as 3D models inked to look d
          '(stand, walk, full turn). Any scene of Act I, the Pit, and any fight of the prologue can be played with either.')
 
 
+KNIFE = '--knife' in sys.argv[1:]
+NAME, ENTRY = ('Ilyas: the knife Non Cado', 'show_knife_main.js') if KNIFE else ('Ilyas: the Pit in 3D', 'show_main.js')
+if KNIFE:
+    ABOUT = ('A test page for the Ilyas RPG: the knife Non Cado as a weapon, made from photographs of the real one. Turn it over in 3D, sheathe it, see it in '
+             "Ilyas's hand, and fight with it.")
+
+
 def main():
-    subprocess.check_call([os.path.join(ROOT, 'node_modules', '.bin', 'esbuild'), 'show_main.js', '--bundle', '--minify', '--format=iife', '--outfile=out/show.js',
+    subprocess.check_call([os.path.join(ROOT, 'node_modules', '.bin', 'esbuild'), ENTRY, '--bundle', '--minify', '--format=iife', '--outfile=out/show.js',
                            '--log-level=error'], cwd=HERE)
     page = open(os.path.join(ROOT, 'ragdoll-skirmish-lab.html'), encoding='utf-8').read()
     part = open(os.path.join(HERE, 'out', 'show.js'), encoding='utf-8').read()
@@ -29,7 +37,7 @@ def main():
     page = page.replace(END, '<script type="%s" data-sk-part="show">\n%s\n</script>\n<script>SKB.part()</script>\n%s' % (kind, part, END))
     title = '<title>Ragdoll Skirmish Lab</title>'
     if page.count(title) == 1:
-        page = page.replace(title, '<title>Ilyas: the Pit in 3D</title>\n<meta name="claude:search" content="' + ABOUT + '">')
+        page = page.replace(title, '<title>' + NAME + '</title>\n<meta name="claude:search" content="' + ABOUT + '">')
     p = os.path.join(HERE, 'out', 'three-test.html')
     open(p, 'w', encoding='utf-8').write(page)
     print('built %s (%d KB)' % (os.path.relpath(p, ROOT), len(page.encode('utf-8')) // 1024))

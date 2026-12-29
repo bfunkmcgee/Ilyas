@@ -22,6 +22,8 @@ const ARMS={
     street:{sword:[['machete','Machete']],dagger:[['flick','Flick knife'],['trench','Trench knife']],axe:[['fellingaxe','Felling axe']],
       spear:[['boathook','Boat hook']],club:[['pipe','Lead pipe'],['crowbar','Crowbar']]}}};
 const ARMS_NAME={};for(const r in ARMS.crew)for(const k in ARMS.crew[r])for(const [d,n] of ARMS.crew[r][k])ARMS_NAME['crew:'+d]=n;
+// a knife of the author's own (sk_noncadoui.js): nobody's yet
+ARMS_NAME['crew:noncado']='Non Cado';
 // the room a crew member works in: where he comes in, or the street outside the restaurant
 function armsRoom(f){return f.p2?'kitchen':f.p3?'lobby':S.arenaKey==='restaurant'?'dining':'street';}
 // the design of a fighter's own weapon of this kind, or null: Amri's weapons, bare hands, and whatever lies about the room keep

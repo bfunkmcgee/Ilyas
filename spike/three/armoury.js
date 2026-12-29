@@ -5,6 +5,7 @@ import { cl } from './shape.js';
 import { mat, ids } from './ink.js';
 import { mk } from './model.js';
 import { gunOf } from './guns.js';
+import { nonCado, nonCadoSheath } from './noncado.js';
 /* global BeastLook, ArmsLook, GunLook, drawWeaponAt, WEAPONS, ctx */
 const PX = 6, STEP = 3;     // pixels to a unit of the picture; pixels to a square of the sheet
 // paint(c): draws it on c with its grip at the origin, pointing along x, its edge toward +y (down the picture). box: x0, x1, y0, y1.
@@ -30,16 +31,21 @@ const keep = (k, make) => { if (!BUILT.has(k)) { let v = null; try { v = make();
 // the page's painters draw on the page's own canvas: lent another for the picture
 const lend = (c, fn) => { const o = ctx; ctx = c; try { fn(); } finally { ctx = o; } };   // eslint-disable-line no-global-assign
 const FORM = { sword: x => x < 4.5 ? [1.5, 1.35] : [2.3, .85], dagger: x => x < 3.2 ? [1.4, 1.3] : [1.9, .75], axe: x => x < 6 ? [1.3, 1.3] : [2.2, 1.25], spear: () => [1.3, 1.25], club: () => [2.2, 2.1] };
+// the designs made by hand in the round, not blown up from their picture, by their names (sk_arms.js): in a man's hand and in the hand of one made as
+// his own mirror (Ilyas in the Pit: gear.js), and the scabbard
+const MADE = { 'crew:noncado': { hand: () => nonCado(), left: () => nonCado({ flip: true }), scab: () => nonCadoSheath() } };
 // the weapon a man has in his hand, or null where there is no picture to be had
 export function weaponOf(F) { const key = F.weaponKey, wp = F.wp, id = F.wdes; if (!wp || wp.unarmed) return null; const D = { x: 1, y: 0 }, T = { x: wp.len, y: 0 }, O = { x: 0, y: 0 }, butt = wp.butt || 10;
   // (a goblin's: which of a kind it is goes by who has it)
   if (F.beast && typeof BeastLook !== 'undefined' && BeastLook.WEAPONS[key]) { const sd = F.seed || 0, k = BeastLook.WEAPONS[key].kind; return keep('beast|' + key + '|' + sd, () => solid(c => BeastLook.weapon(c, key, O, T, 1, { dir: { x: 0, y: -1 }, now: 0, seed: sd }), [-(wp.butt || 6) - 10, wp.len + 14, -26, 30], [k === 'club' ? 6 : k === 'axe' ? 30 : 4, wp.len], FORM[k] || FORM.club)); }
   // (a gun is made, not blown up from its picture: guns.js)
   if (typeof GunLook !== 'undefined' && GunLook.has(key)) return keep('gun|' + key, () => gunOf(key));
+  if (MADE[id]) { const s = F.oneArm ? 'left' : 'hand', m = keep('made|' + id + s, MADE[id][s]); if (m) return m; }
   const W = id && typeof ArmsLook !== 'undefined' && ArmsLook.ok ? ArmsLook.get(id) : null, box = [-Math.max(butt, 16) - 8, wp.len + 8, -20, 20], kind = W ? W.kind : key, form = FORM[kind] || (kind === 'baton' || wp.fam === 'blunt' ? FORM.club : FORM.sword), r = [kind === 'dagger' ? 3 : kind === 'spear' || form === FORM.club ? 6 : 4.5, wp.len];
   if (W) return keep(id + '|' + wp.len, () => solid(c => ArmsLook.draw(c, id, O, T, 1, { dir: D, glint: false }), box, r, form));
   if (typeof drawWeaponAt !== 'function') return null; return keep(key + '|' + wp.len, () => solid(c => lend(c, () => drawWeaponAt(key, O, T, 1)), box, r, form)); }
 // the scabbard on his hip, from its mouth along x
 export function scabOf(F) { const id = F.scabDes || F.wdes; if (!F.scab || !id || typeof ArmsLook === 'undefined' || !ArmsLook.ok) return null; const W = ArmsLook.get(id); if (!W || !W.scab || W.scab.kind === 'none') return null; const L = WEAPONS[F.scab] ? WEAPONS[F.scab].len + 1 : 46;
+  if (MADE[id]) { const m = keep('made|' + id + 'scab', MADE[id].scab); if (m) return m; }
   return keep('scab|' + id, () => solid(c => ArmsLook.scabbard(c, id, { x: 0, y: 0 }, { x: 1, y: 0 }, L, 1, {}), [-4, L + 6, -10, 12], [-3, L], () => [1.6, 1.35])); }
 export function arm(it) { if (it.gun) return mat(); const m = mat({ map: it.tex }); m.uniforms.card.value.set(...it.card); return m; }

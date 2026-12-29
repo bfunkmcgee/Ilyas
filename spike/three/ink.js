@@ -20,6 +20,7 @@ layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
 float crack(vec2 p){vec2 i=floor(p),f=p-i;float a=9.,b=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),q=i+g;vec2 h=fract(sin(vec2(dot(q,vec2(127.1,311.7)),dot(q,vec2(269.5,183.3))))*43758.5453);float d=length(g+h*.86-f);if(d<a){b=a;a=d;}else b=min(b,d);}return b-a;}
 void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y;
  if(card.x>0.){vec4 t=texture(map,vU*card.xz+card.yw);if(t.a<.5)discard;c=t.rgb;}   // (a weapon wearing its own picture)
+ else if(card.x<0.)c=texture(map,vC.xy).rgb;   // (one made by hand: where on its picture each point of it is, is in the point's colour)
  else if(useMap>.5)c=texture(map,vU).rgb;
  if(tintK>.5)c=tint;if(soot>.01)c=mix(c,vec3(.030,.026,.026)+c*.10,soot*.86);
  if(bare>.01&&vU.y>bare){c=bareCol;id=19.;}
