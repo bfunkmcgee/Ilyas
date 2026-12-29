@@ -5,6 +5,7 @@
 // for, the ladder that needs two hands), the end card, the menu in the Pit (what it holds as the act hands things over), and the
 // Pit's look (no gold on him anywhere). From scene 5 on: the list and the shop (the purse kept for the list), the toll, Tamm's fight and
 // the night (the goods given over, nobody walked through, his Flow drained), and Short Hand (a lesson ends even with nothing pressed).
+// The lane walked both ways, and the Pit's pictures with what the wind has hung on them.
 // usage: node sk_act1_page.js   (needs test_page.html from build.py; PAGE=... to point it at another copy)
 const SK_T0=Date.now();
 const {chromium}=require('playwright');
@@ -12,7 +13,7 @@ const rep=[],errs=[],ACT1_DOBTOP=26;
 function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.env.SK_TIMING?' ['+((Date.now()-SK_T0)/1000).toFixed(1)+'s]':'')+(info!==undefined&&info!==''?'  '+info:''));if(!cond)errs.push(label+(info!==undefined?' ('+info+')':''));}
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.SK_CHROMIUM||(require('fs').existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':undefined)}),pageErrs=[];
-  const open=async(vw,vh,dpr)=>{const p=await (await b.newContext({viewport:{width:vw,height:vh},deviceScaleFactor:dpr})).newPage();
+  const open=async(vw,vh,dpr,motion)=>{const p=await (await b.newContext({viewport:{width:vw,height:vh},deviceScaleFactor:dpr,reducedMotion:motion||'no-preference'})).newPage();
     p.on('pageerror',e=>pageErrs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_TUNNEL|Failed to load/.test(m.text()))pageErrs.push(m.text());});
     await p.addInitScript(e=>{window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};if(e)window.__drawEvery=e;},+process.env.SK_DRAW_EVERY||0);
     await p.goto('file://'+process.cwd()+'/'+(process.env.PAGE||'test_page.html'));await p.waitForTimeout(300);
@@ -270,7 +271,7 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
         if(k==='stairsdown'){beg=Math.max(beg,S.F.filter(f=>f.pitCast==='Beggar').length);if(A&&A.oldman&&Math.abs(hero().station-A.oldman.station)>40)face.add(A.oldman.facing);}
         if(A&&S.ex&&S.ex.on){let w=W[k];if(!w){w=W[k]={flight:A.flight||null,in:Math.round(hero().station),beg:S.F.filter(f=>f.pitCast==='Beggar').length,old:S.F.filter(f=>f.pitCast==='Old man').length,
             stand:S.F.filter(f=>f.npc&&(f.pitCast==='Collector'||f.pitCast==='Big collector')).length,map:typeof a1MapAt==='function'?a1MapAt(k):null};order.push(k);}w.out=Math.round(hero().station);}
-        return S.story.step==='done'||!['list','stairsup','shelfstair','shelf','stairsdown'].includes(k);},36000);
+        return S.story.step==='done'||!['list','lane1','stairsup','shelfstair','shelf','stairsdown'].includes(k);},36000);
       const E=S.act1.errand;out.keys=S.story.key;out.ended=S.story.ended;out.mapSeen=mapSeen;out.spike=spike;out.oldman=[...face].sort().join(',');out.way=W;out.order=order.join(' ');
       out.errand={got:Object.keys(E.got).sort().join(','),rice:riceWhere(),coin:E.coin,chits:E.chits,nim:E.nim,bag:E.bag.join(',')};out.beggars=beg;out.next5=STAGES[stageIx('stairsdown')].next;
       out.log=LOG.map(l=>l.key+' | '+l.who+': '+l.text);return out;});
@@ -282,15 +283,15 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
       r5.errand.got==='linen,oil,rice,salt,valve'&&r5.errand.rice==='bag'&&r5.errand.nim===3&&r5.errand.chits===2&&r5.errand.coin===3,JSON.stringify(r5.errand));
     if(r5.next5)expect('the way back at dusk: six beggars and the old man, who turns to follow him past; then on down into the toll',r5.beggars===6&&r5.oldman==='-1,1'&&r5.keys===r5.next5&&r5.n<36000,JSON.stringify({b:r5.beggars,o:r5.oldman,k:r5.keys,n:r5.n}));
     else expect('the way back at dusk: six beggars and the old man, who turns to follow him past; the scene ends on the end card',r5.beggars===6&&r5.oldman==='-1,1'&&r5.ended==='act1'&&r5.n<36000,JSON.stringify({b:r5.beggars,o:r5.oldman,e:r5.ended,n:r5.n}));
-    // one way there and back: the yard, the Lane stair, the Shelf stair, the Shelf, and down the Shelf stair again; up he goes in at
+    // one way there and back: the yard, the lane, the Lane stair, the Shelf stair, the Shelf, and down the Shelf stair again; up he goes in at
     // the left (on the landing at its foot) and out at the right of each stair, at the Shelf in and out at its left end, and down the Shelf stair from its right to
     // its left; the silent row is on the Shelf stair both times, the collectors' stand on the Lane stair by day; the map knows each
     {const w=r5.way,g=k=>w[k]||{};
-      expect('one way to the Shelf and back: the Lane stair (the collectors at their stand) and the Shelf stair (the row there by day and at dusk), each walked the same way both times',
-        r5.order==='list stairsup shelfstair shelf stairsdown'&&g('stairsup').flight==='lane'&&g('stairsup').stand===2&&g('shelfstair').flight==='shelf'&&g('stairsdown').flight==='shelf'&&
+      expect('one way to the Shelf and back: the lane (in by the yard\'s gate, out up its stair), the Lane stair (the collectors at their stand) and the Shelf stair (the row there by day and at dusk), each walked the same way both times',
+        r5.order==='list lane1 stairsup shelfstair shelf stairsdown'&&g('lane1').in<=180&&g('lane1').out>=960&&g('stairsup').flight==='lane'&&g('stairsup').stand===2&&g('shelfstair').flight==='shelf'&&g('stairsdown').flight==='shelf'&&
         g('shelfstair').beg===6&&g('shelfstair').old===1&&g('stairsdown').beg===6&&g('stairsdown').old===1&&g('stairsup').beg===0&&
         g('stairsup').in<=150&&g('stairsup').out>800&&g('shelfstair').in<=150&&g('shelfstair').out>800&&g('shelf').in<100&&g('shelf').out<100&&g('stairsdown').in>800&&g('stairsdown').out<100&&
-        g('list').map==='yard'&&g('stairsup').map==='lane'&&g('shelfstair').map==='shelfst'&&g('shelf').map==='shelf'&&g('stairsdown').map==='shelfst',JSON.stringify({o:r5.order,w}));}
+        g('list').map==='yard'&&g('lane1').map==='lane'&&g('stairsup').map==='lane'&&g('shelfstair').map==='shelfst'&&g('shelf').map==='shelf'&&g('stairsdown').map==='shelfst',JSON.stringify({o:r5.order,w}));}
     const shop=await ev(()=>{storyGo('shelf');S.storyAuto=false;S.auto=false;step(2);runUntil(()=>S.story.step==='explore',4000);const out={},E=errand();
       act1ShopOpen('oil');out.coinOil=act1ShopBuy('oil','coin');out.chitOil=act1ShopBuy('oil','chit');out.again=act1ShopBuy('oilcheap','coin');act1ShopClose();
       act1ShopOpen('grain');out.rice=act1ShopBuy('rice','coin');out.salt=act1ShopBuy('salt','coin');act1ShopClose();
@@ -482,7 +483,7 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
     hudMenu(false);
     go('list');out.listStart=ids();runUntil(()=>S.story.step==='explore',8000);hudMenu(true);out.list=menu();
     hudDrawerTab('satchel');pmFill();out.list.items=document.querySelectorAll('#pmList li').length;out.list.cells=document.querySelectorAll('#pmBag .a1-cell').length;out.list.purse=document.getElementById('pmPurse').textContent;
-    hudDrawerTab('map');pmFill();out.list.map=!!document.querySelector('#pmMap svg .a1m-you');hudMenu(false);
+    hudDrawerTab('map');pmFill();out.list.map=!!document.querySelector('#pmMap svg .p2-you');hudMenu(false);
     go('toll');out.tollStart=ids();runUntil(()=>S.story.step==='fight',8000);out.toll=ids();
     go('sh2');out.sh2=ids();hudMenu(true);out.sh2m=menu();hudDrawerTab('styles');pmFill();out.sh2m.cards=document.querySelectorAll('#pmCards .a9-card').length;hudMenu(false);
     storyQuit();go('field');hudMenu(true);out.pro=menu();hudMenu(false);storyQuit();restart();step(2);return out;});
@@ -516,6 +517,24 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
     KaelLook.draw=_d;storyQuit();return out;});
   expect('the Pit\'s look in each of his clothes and his gear (the helmet, the stab vest, the cap, the tyre plates, the jerkin): no gold on him (the Noir Gilt vest shows its gold in the same place), his pale hair still showing; he is drawn by his own look every frame',
     look.calls>=56&&look.vest.gold>=10&&['bare','shirt','coat','stab','plates','jerkin'].every(n=>look[n].gold<=2&&look[n].pale>10),JSON.stringify(look));
+
+  // ---- the lane, walked both ways, and the Pit's pictures ----
+  // the yard's gate and the lane's stair let him back the way he came; each place shows its pictures, with the washing and the flags
+  // hung on them apart: they move with the wind, and hang still for one who asked for less motion
+  const ways=await ev(()=>{const out={};storyGo('lane1');S.storyAuto=false;S.auto=false;step(2);runUntil(()=>S.story.step==='explore'&&!S.cut,4000);const at=()=>[S.story.key,Math.round(hero().station)];
+    out.first=at();exGo(110,470);runUntil(()=>S.story.key!=='lane1',2500);runUntil(()=>S.story.step==='explore'&&!S.cut,2000);out.yard=at();
+    exGo(840,120);runUntil(()=>S.story.key!=='yardroam',2500);runUntil(()=>S.story.step==='explore'&&!S.cut,2000);out.again=at();storyQuit();return out;});
+  expect('the lane lets him back into the yard by its gate, and the yard out to the lane again',ways.first[0]==='lane1'&&ways.yard[0]==='yardroam'&&ways.again[0]==='lane1'&&ways.again[1]<300,JSON.stringify(ways));
+  const hang=async q=>{const o={};for(const [k,box] of [['yardroam',[660,144,748,198]],['lane1',[138,86,196,108]],['stairsup',[612,56,788,112]],['shelfstair',[460,60,880,132]],['shelf',[122,110,876,130]]]){
+      await q.evaluate(k=>{storyGo(k);S.storyAuto=false;S.auto=false;step(2);runUntil(()=>S.story.step==='explore'&&!S.cut,4000);drawAll(()=>step(1));},k);
+      await q.waitForFunction(()=>EnvLook.pitPics(),null,{polling:100,timeout:20000}).catch(()=>{});
+      o[k]=await q.evaluate(b=>{if(!EnvLook.pitPics())return null;drawAll(()=>step(1));const A=EnvLook.S[envKey()],keep=ctx,t0=S.t,w=(b[2]-b[0])*2,h=(b[3]-b[1])*2,C=document.createElement('canvas');C.width=w;C.height=h;const g=C.getContext('2d',{willReadFrequently:true});
+        const shot=t=>{S.t=t;g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,w,h);g.setTransform(2,0,0,2,-b[0]*2,-b[1]*2);ctx=g;try{A.live();}finally{ctx=keep;S.t=t0;}return g.getImageData(0,0,w,h).data;};
+        const p=shot(40),q=shot(41.1);let on=0,mv=0;for(let i=0;i<p.length;i+=4){if(p[i]+p[i+1]+p[i+2]>60)on++;if(Math.abs(p[i]-q[i])+Math.abs(p[i+1]-q[i+1])+Math.abs(p[i+2]-q[i+2])>60)mv++;}return{on:+(on/(w*h)).toFixed(3),mv:+(mv/(w*h)).toFixed(4)};},box);}
+    await q.evaluate(()=>storyQuit());return o;};
+  const blown=await hang(p),still=await(async()=>{const q=await open(1100,700,1,'reduce'),r=await hang(q);await q.context().close();return r;})();
+  expect('the yard, the lane, both stairs and the Shelf are their pictures, the washing and the flags hung on them and moving with the wind; with reduced motion they hang still',
+    Object.values(blown).every(r=>r&&r.on>.05&&r.mv>.004)&&Object.values(still).every(r=>r&&r.on>.05&&r.mv<.0005),JSON.stringify([blown,still]));
 
   expect('no page errors',pageErrs.length===0,pageErrs.slice(0,3).join(' | '));
   console.log(rep.join('\n'));console.log(errs.length?`\n${errs.length} FAILED`:`\nall ${rep.length} checks passed`);
