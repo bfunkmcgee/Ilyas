@@ -920,7 +920,7 @@ function castSpec(f){
 function drawCast(f){
   const L=kaelLight(f),sp=castSpec(f);
   CastLook.draw(ctx,f,sp,{light:L.light,dir:L.dir,key:L.col,rimK:L.rk,now:S.t,yaw:f._yaw||0,headYaw:f._headYaw,latArm:f._latArm,latElbow:f._latElbow,latKnee:f._latKnee,latFoot:f._latFoot,apart:f._apart,spin:f._spinU,opening:!!(S.opening&&S.opening.f===f),lookBack:!!(f.look&&typeof tacLook==='function'&&tacLook(f)<-.4),
-    drawOther:drawWeapon,afterFarArm:f.sidearm==='offhand'?drawOffDagger:null,afterTorso:f.sidearm==='sheathed'?drawSheath:f.scab&&!f.dead?drawScabbard:null});
+    drawOther:drawWeapon,afterFarArm:f.sidearm==='offhand'||secondHeld(f)?drawOffDagger:null,afterTorso:f.sidearm==='sheathed'?drawSheath:f.scab&&!f.dead?drawScabbard:null});
   if(f.severed&&S.gore!=='off')drawStump(f);
   drawMarks(f);}
 // ===== CAST UI END =====
