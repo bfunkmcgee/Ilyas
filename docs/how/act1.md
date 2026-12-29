@@ -36,6 +36,7 @@ scene's card reads ACT I · SCENE n (`S.card.kick`); the Chapters menu groups th
   blunt 1 on the legs, footing +1, 2.6) and the rope sandals (footing −1); from the Shelf the quarry helmet (cut 2, blunt 3 on the
   head, 1.2), the stab vest (cut 2, thrust 3, blunt 1 on the body, 3.5), the tyre plates (cut 1, blunt 3 on the body, snag −1, 5), the
   shin guards (cut 1, blunt 2 on the legs, 1.2) and the grinder's gauntlet (grip +2, cut 1 on the body, .5).
+- In 3D since V146 (spike/three/gear.js: figures-3d.md, "Ilyas with one arm"); what follows is the painting, drawn where the 3D cannot be had.
 - The look (sk_lookui.js): `F.wear` = {top 'bare'|'shirt'|'jersey'|'under', coat 'oilcloth'|'canvas'|null, scarf, hands 'glove'|'wrap'|
   'gauntlet', feet 'boots'|'dock'|'sandals'|'bare', belt 'belt'|'rope', head 'cap'|'helmet'|null, vest 'jerkin'|'stab'|'tyre'|null, legs
   'shins'|null, bandage, pinned, gear} draws him in the Pit's colours (`pitLook`: PIT_COL over each
