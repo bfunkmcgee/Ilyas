@@ -10,7 +10,7 @@ const D = Math.PI / 180, HEEL = 7.2;
 const VC = { skin: '#7d4b3a', skinDk: '#4c2a21', skinLt: '#b0775c', cloth: '#33233f', clothLt: '#3e2c4d', clothDk: '#23182f', seam: '#150d1e', lace: '#170e15', laceLt: '#3d2a37', accent: '#7d5aa6', lining: '#180f22', shoe: '#0c0a10', hair: '#6d439e', hair2: '#613a90', hair3: '#7b51ae', scalp: '#59358a' }, C = VC;
 
 // ---------- her head ----------
-// her own (violetface.js): a heart of a face to a sharp little chin; long eyes tipped hard up at the corner under heavy lids, high thin brows, a
+// her own (violetface.js): a round face, full in the cheek; long eyes tipped hard up at the corner under heavy lids, high thin brows, a
 // dark mouth that smiles on one side only
 const head = () => M.head({ face: 'amri', drawn: true, skin: C.skin, scalp: C.scalp, dyed: true, ear: [.62, .20], earDrop: .5, bands: false, soft: .72, own: violetFace, hairline: (x, y, z) => Math.min(y - 9.3 + Math.max(0, 2.6 - x) * 1.7, y + 3),
   more: S => { // the top of her neck, up behind her jaw
@@ -21,7 +21,7 @@ const head = () => M.head({ face: 'amri', drawn: true, skin: C.skin, scalp: C.sc
 const EYES = { r: ['#eff5ea', '#a3b8aa', '#33423d', '#0a100f', '#b3b0ae', '#5a5557'], l: ['#ffd7b4', '#c4503f', '#4e1618', '#1c0607', '#c3aca6', '#694f50'] };
 function faceTex() { const F = new FacePaint(C.skin, 60), Dk = C.skinDk, Lt = C.skinLt, P = '#421633';     // (P: the plum on her lids)
   // what the light does not say by itself: warmth and light on her cheekbones, the hollow under them, each side of the bridge of her nose
-  F.sides(() => { F.soft(4.4, -1.9, 1.7, 1.1, '#a04a42', .34, .5); F.soft(4.2, -.80, 1.5, .50, Lt, .50, .40); F.soft(4.3, -4.0, 1.0, 2.2, Dk, .28, -.62); F.soft(1.25, .80, .55, 1.1, Dk, .46); F.soft(.84, -.6, .30, 1.0, Dk, .22);
+  F.sides(() => { F.soft(4.4, -1.9, 1.7, 1.1, '#a04a42', .34, .5); F.soft(4.2, -.80, 1.5, .50, Lt, .50, .40); F.soft(4.6, -4.4, 1.0, 1.9, Dk, .12, -.62); F.soft(1.25, .80, .55, 1.1, Dk, .46); F.soft(.84, -.6, .30, 1.0, Dk, .22);
     // her lids: plum laid on in a wing, darkest at the outer corner, a clean light under the brow
     F.soft(3.3, 1.22, 1.8, .58, P, .70, .24); F.soft(4.6, 1.55, 1.15, .56, P, .82, .50); F.soft(3.2, -.28, 1.6, .28, '#451d22', .46, .14); F.soft(3.9, 2.42, 1.0, .20, Lt, .44, .26); });
   // her nose: short, the light on its lifted tip, small nostrils
@@ -48,10 +48,10 @@ const lie = (d, up) => { d = nrm(d); const l = 1 / Math.hypot(d[0] / SR[0], d[1]
 // a line of hair over her head: from one way out, by another, to a third
 const comb = (a, b, c, t) => { const u = 1 - t; return [0, 1, 2].map(i => a[i] * u * u + b[i] * 2 * u * t + c[i] * t * t); };
 // the parting, from her brow (0) back over her crown (1)
-const part = (v, tuck = 0) => way(lerp(33, 86, Math.min(1, v * 1.5)) - Math.max(0, v - .667) * 90, tuck + lerp(-24, -62, Math.min(1, v * 1.5)) - Math.max(0, v - .667) * 330);
+const part = (v, tuck = 0) => way(lerp(29.5, 86, Math.min(1, v * 1.5)) - Math.max(0, v - .667) * 90, tuck + lerp(-24, -62, Math.min(1, v * 1.5)) - Math.max(0, v - .667) * 330);
 // how each lies on either side of it: v 0 the one nearest her face (the left goes in a little under the right, so no skin shows between them)
-const RIGHT = v => { const e = ease(v); return [part(v * .96), way(lerp(38, 62, e), lerp(26, 172, v ** .85)), way(lerp(4, 0, v), lerp(56, 196, v ** .92))]; };
-const LEFT = v => { const h = cl(v / .36, 0, 1), b = cl((v - .36) / .64, 0, 1), s = v < .36 ? way(lerp(15, 33.5, h ** .6), lerp(-68, -18, h)) : part(b * .96, 6); return [s, way(lerp(26, 64, v), lerp(-92, -168, v)), way(lerp(7, 0, v), lerp(-128, -196, v))]; };
+const RIGHT = v => { const e = ease(v); return [part(v * .96), way(lerp(34.5, 62, e), lerp(26, 172, v ** .85)), way(lerp(4, 0, v), lerp(56, 196, v ** .92))]; };
+const LEFT = v => { const h = cl(v / .36, 0, 1), b = cl((v - .36) / .64, 0, 1), s = v < .36 ? way(lerp(14, 30, h ** .6), lerp(-68, -18, h)) : part(b * .96, 6); return [s, way(lerp(26, 64, v), lerp(-92, -168, v)), way(lerp(7, 0, v), lerp(-128, -196, v))]; };
 const sweep = (f, v, t, up) => { const [a, b, c] = f(v); return lie(comb(a, b, c, t), up); };
 // what lies close to her head: a smooth sheet to either side of the parting, the comb's lines along it
 function hair() { const S = new Solid(), tone = [C.hair, C.hair2, C.hair, C.hair3, C.hair2, C.hair, C.hair3]; for (const [f, N, id, flip, high] of [[RIGHT, 73, H + 4, false, 1.10], [LEFT, 61, H + 11, true, .80]]) { const R = 18, g = new Grid(R, N, { flip }), no = new Float32Array(R * N * 3);
