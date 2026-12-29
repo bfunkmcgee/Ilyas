@@ -43,6 +43,7 @@ the camera are the game's own.
 | `volley.js`, `lobby.js`, `cape.js`, `lead.js` | the lobby: the shots of his coat shot to rags; the room, solid; the coat drawn across him as a cape is; the rounds, the brass and what flies off him |
 | `hang.js`, `tower.js`, `hoist.js`, `cable.js` | the window cleaners' platform: its shots; the tower's top from outside; the platform's parts and its ropes; the rope he climbs |
 | `roof.js` | the shot on the roof: its shots, the roof, the round |
+| `ram.js`, `block.js`, `town.js`, `blaze.js` | the jump at the Checkpoint: its shots and where everything is at each moment; the street it is filmed in and its light; the houses, and the page's picture of the city stood up; the fire |
 | `home.js`, `page.js` | the last shot of a film that hands over to a fight; a place of the page's laid back on its walls and floor, and a lens that ends as the page's |
 | `hold.js`, `weight.js`, `braid.js` | a body held any way in the round: how it is posed, what its weight makes of it; Kade's braid |
 | `reel.js`, `walk.js` | the train: the camera and everything it films; how he walks where he is filmed walking |

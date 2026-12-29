@@ -54,7 +54,7 @@ A branch started before then may carry changes to the old page. Keep this index 
 
 - [The story's stages and scenes](docs/how/story-scenes.md): STAGES, how a scene runs, the dash.
 - [The opening](docs/how/scene-opening.md): the ride at sundown, its shots, the country it is filmed in, the painted road under it.
-- [The Checkpoint](docs/how/scene-checkpoint.md): the carrier, the cruiser, a rifleman's stance.
+- [The Checkpoint](docs/how/scene-checkpoint.md): the jump off the bike, filmed, and the city that folds flat behind it; the carrier, the cruiser, a rifleman's stance.
 - [The Avenue](docs/how/scene-avenue.md): the street's strip, painted and rendered, the whip out of it. (The rendered one's files and scripts: [spike/avenue](spike/avenue/README.md).)
 - [The ride between the two bike fights](docs/how/scene-ride.md): the pack leader, the lorry under the viaduct, how the bikes lean, slow time.
 - [The Tower Road](docs/how/scene-highway.md): the highway chase, the ramp, its cost.
