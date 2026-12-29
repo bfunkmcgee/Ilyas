@@ -19,7 +19,7 @@ The prologue's ten still places made of pictures move (V147). Asked for on 29 De
 
 - **What stands, stands.** A map is nought on a tower, a post, a steeple or a wall, and a few units round it.
 - **Only drawing.** Everything is a function of `S.t`; no dice, nothing kept that the game reads. A fight is the same to the last joint with it and without.
-- **Still** under less motion (`reduceMotion`), with the effects Off, under a filmed scene, while a place is drawn in ink, and **where the processor stands in for a graphics card.** This machine and GitHub's are such, so every check and the look review see the places still, as they were passed. To see them move here: `EnvLook.moving('force')`, then `EnvLook.motionAsk()` until all the maps are in (for the audit, `INJ=<a file saying so>`).
+- **Still** under less motion (`reduceMotion`), with the effects Off, under a filmed scene (until the page comes up through the end of it: `UnderFilm.covers`), while a place is drawn in ink, and **where the processor stands in for a graphics card.** This machine and GitHub's are such, so every check and the look review see the places still, as they were passed. To see them move here: `EnvLook.moving('force')`, then `EnvLook.motionAsk()` until all the maps are in (for the audit, `INJ=<a file saying so>`).
 - **A live light drawn on a thing that swings goes with it:** `EnvLook.swing(place, x, y, how much)` (the stations' crystals).
 - The door leaves and wall sections cut from the layer (`EnvLook.blit`) are the still picture's.
 

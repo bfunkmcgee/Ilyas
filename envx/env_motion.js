@@ -10,7 +10,7 @@
 // Everything is a function of the moment S.t: nothing is kept from frame to frame, no dice of the game's are asked, nothing is written that
 // the game reads. Still under reduced motion (reduceMotion), with the effects Off, where the browser has no graphics card to draw it with
 // (WebGL 2 refused, or done by the processor: this machine and GitHub's, so the checks see the places still unless they say
-// EnvLook.moving('force')), while a place is drawn in ink (picsOff, or its pictures not in yet), under a filmed scene, and with
+// EnvLook.moving('force')), while a place is drawn in ink (picsOff, or its pictures not in yet), under a filmed scene (until the page comes up through it), and with
 // EnvLook.moving(false).
 (()=>{const E=EnvLook,{TAU,clamp,lerp,rng,glow}=E;let on=true,force=false,G=null,dead=false;
 const MAP={x:-150,y:-90,w:1280,h:960},TOPR={x:-150,y:-392,w:1280,h:340};
@@ -100,7 +100,7 @@ function pic(src,tag,kind){const g=G.g;let p=G.pics.find(q=>q.src===src&&q.tag==
 const FINE=[1,.66,.48];let fine=0,last=0,sum=0,cnt=0,was=0,settled=false,drawn=false;
 function pace(){const now=performance.now(),d=now-last;last=now;if(settled||!drawn||!(d>0&&d<160))return;drawn=false;sum+=d;if(++cnt<90)return;const a=sum/cnt;sum=cnt=0;
   if(was&&a>was*.9){fine--;settled=true;}else if(a>30&&fine<2){was=a;fine++;}else{was=0;if(a>30)settled=true;}}
-const calm=()=>!on||dead||typeof reduceMotion!=='undefined'&&reduceMotion||typeof WebGL2RenderingContext==='undefined'||typeof FXL!=='undefined'&&!FXL.on()||typeof UnderFilm!=='undefined'&&UnderFilm.up();
+const calm=()=>!on||dead||typeof reduceMotion!=='undefined'&&reduceMotion||typeof WebGL2RenderingContext==='undefined'||typeof FXL!=='undefined'&&!FXL.on()||typeof UnderFilm!=='undefined'&&UnderFilm.covers();
 // the parts of one picture that move, over it: src its canvas or image, box where that lies in the world, R the map's own box
 function warp(k,how,src,tag,box,R,t){if(!gl0())return false;const m=map(k,R);if(!m||!m.n)return false;const {g,u,cv}=G,T=ctx.getTransform(),W0=ctx.canvas.width,H0=ctx.canvas.height,q=(x,y)=>[T.a*x+T.c*y+T.e,T.b*x+T.d*y+T.f];
   let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const [x,y] of [[m.b[0],m.b[1]],[m.b[2],m.b[1]],[m.b[0],m.b[3]],[m.b[2],m.b[3]]]){const p=q(x,y);a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1]);}
