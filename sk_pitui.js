@@ -80,12 +80,15 @@ const ACT1_DRAW={
     ctx.globalAlpha=clamp(3-blk,0,1);
     // the top over him, the near side down to the edge of the cot, and the fall of it over the front
     ctx.fillStyle='#3e3b38';ctx.beginPath();ctx.moveTo(TT[0].x,TT[0].y);for(const q of TT)ctx.lineTo(q.x,q.y);for(let i=ed.length-1;i>=0;i--)ctx.lineTo(ed[i].x,ed[i].y);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#34312f';ctx.beginPath();ctx.moveTo(ed[0].x,ed[0].y);for(const q of ed)ctx.lineTo(q.x,q.y);for(let i=hang.length-1;i>=0;i--)ctx.lineTo(hang[i].x,hang[i].y);ctx.closePath();ctx.fill();
+    // (in a picture of the room it is of the same wool as the blanket in the picture, laid along him)
+    const wool=(top,x,y,w,h,k)=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of top){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y);}ctx.save();ctx.clip();const r=!!(EnvLook.pitSkin&&EnvLook.pitSkin(ctx,x,y,w,h,{x:x0,y:y0},{x:x1,y:y0},{x:x0,y:y1},k));ctx.restore();return r;};
+    const wl=wool(TT.concat(ed),256,284,62,40,0);
+    ctx.fillStyle='#34312f';ctx.beginPath();ctx.moveTo(ed[0].x,ed[0].y);for(const q of ed)ctx.lineTo(q.x,q.y);for(let i=hang.length-1;i>=0;i--)ctx.lineTo(hang[i].x,hang[i].y);ctx.closePath();ctx.fill();wool(ed.concat(hang),246,300,48,46,.22);
     // (its shape over him: the side toward the room a shade darker from the line of his body down, the light along that line)
     if(fl<1){ctx.fillStyle='rgba(20,18,16,.22)';ctx.beginPath();ctx.moveTo(T[0].x,T[0].y);for(const q of T)ctx.lineTo(q.x,q.y);for(let i=ed.length-1;i>=0;i--)ctx.lineTo(ed[i].x,ed[i].y);ctx.closePath();ctx.fill();
       ctx.strokeStyle=`rgba(230,224,212,${(.16*(1-fl)).toFixed(3)})`;ctx.lineWidth=1.2;ctx.lineJoin='round';ctx.beginPath();T.slice(0,-1).forEach((q,i)=>i?ctx.lineTo(q.x,q.y+.4):ctx.moveTo(q.x,q.y+.4));ctx.stroke();}
     // its stripe near the end (where the room's blanket has its own), the folds down its front, the light along the top of it
-    {const a=P(C.x1-28,MT-4,dR),b=P(C.x1-22,MT-4,dR),e=P(C.x1-20,GB-lg+8,C.d0-2),f=P(C.x1-26,GB-lg+8,C.d0-2);if(TT[TT.length-1].x>a.x){ctx.fillStyle='rgba(90,36,32,.7)';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(e.x,e.y);ctx.lineTo(f.x,f.y);ctx.closePath();ctx.fill();}}
+    {const a=P(C.x1-28,MT-4,dR),b=P(C.x1-22,MT-4,dR),e=P(C.x1-20,GB-lg+8,C.d0-2),f=P(C.x1-26,GB-lg+8,C.d0-2);if(!wl&&TT[TT.length-1].x>a.x){ctx.fillStyle='rgba(90,36,32,.7)';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(e.x,e.y);ctx.lineTo(f.x,f.y);ctx.closePath();ctx.fill();}}
     ctx.strokeStyle='rgba(26,24,22,.55)';ctx.lineWidth=1.53;ctx.beginPath();for(let i=1;i<TT.length-1;i+=2){const t=ed[i],h=hang[i];ctx.moveTo(t.x+1,t.y+1);ctx.quadraticCurveTo(t.x+4,(t.y+h.y)/2,h.x+1,h.y-2);}ctx.stroke();
     ctx.strokeStyle='rgba(216,212,204,.14)';ctx.lineWidth=1;ctx.beginPath();TT.forEach((q,i)=>i?ctx.lineTo(q.x,q.y+.6):ctx.moveTo(q.x,q.y+.6));ctx.stroke();
     ctx.globalAlpha=1;},

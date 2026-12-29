@@ -4,7 +4,7 @@ standing, walking, turning, cutting) handed to its loader as one more part. The 
 
     python3 build.py                      (the game, as always)
     python3 spike/three/build_three.py    spike/three/out/three-test.html, and out/index.html wrapped for publishing
-    WHO='The woman in violet' python3 spike/three/build_three.py    the same, opening on one of them and named for them
+    WHO=Tuiolet python3 spike/three/build_three.py    the same, opening on one of them and named for them
 """
 import json
 import os
@@ -14,8 +14,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 END = '<script>SKB.end()</script>'
-ABOUT = ('A test page for the Ilyas RPG: its hero as a 3D model inked to look drawn, beside the painted 2D one, in the Kitchen. Both make the '
-         'same moves (stand, walk, full turn, two cuts), and the Kitchen fight can be played with either.')
+ABOUT = ('A test page for the Ilyas RPG: its people as 3D models inked to look drawn, each beside the painted one, making the same moves '
+         '(stand, walk, full turn). Any scene of Act I, the Pit, and any fight of the prologue can be played with either.')
 
 
 def main():
@@ -34,7 +34,7 @@ def main():
         page = page.replace(END, END.replace('SKB.end()', 'window.T3WHO=' + json.dumps(who) + ';SKB.end()'))
     title = '<title>Ragdoll Skirmish Lab</title>'
     if page.count(title) == 1:
-        page = page.replace(title, '<title>' + (who + ' in 3D: test' if who else 'Ilyas in 3D: test') + '</title>\n<meta name="claude:search" content="' + ABOUT + '">')
+        page = page.replace(title, '<title>' + (who + ' in 3D: test' if who else 'Ilyas: the Pit in 3D') + '</title>\n<meta name="claude:search" content="' + ABOUT + '">')
     p = os.path.join(HERE, 'out', 'three-test.html')
     open(p, 'w', encoding='utf-8').write(page)
     print('built %s (%d KB)' % (os.path.relpath(p, ROOT), len(page.encode('utf-8')) // 1024))

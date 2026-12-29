@@ -231,6 +231,8 @@ function pullNow(){
   LY.pullAt=k>0?cl((c-LY.pull0)/Math.max(.01,LY.pull1-LY.pull0),0,1)*k:0;PK=LY.pullAt*cl(+LY.pullK||0,0,1);}
 // how soft a thing at depth x is, 0 to 1, before focusK: by its distance from the eye's depth, and by the pull
 const softD=(x,dF)=>{const a=Math.abs(x-dF)-LY.f0;return a<=0?0:cl(cl(a/LY.f1,0,1)*LY.fMax+PK*cl(a/Math.max(1,LY.pullSpan),0,1),0,1);};
+// (how much of the softness this place takes: all of it, or what its painter says, as a place made of pictures does)
+const focusK=()=>{const X=EnvLook.S[envKey()||''];return cl(+LY.focusK||0,0,1)*(X&&typeof X.focus==='function'?X.focus():1);};
 function focusNow(){
   let f=null;for(const g of S.F||[])if(g&&!g.gone&&!g.hidden&&g.p){f=g;break;}
   const want=f?f.dep:LY.focusAt,dt=tPrev==null?1e3:S.t-tPrev;tPrev=S.t;
@@ -238,7 +240,7 @@ function focusNow(){
   pullNow();
   const s=TR.s,ty=TR.ty,H=cv.height,far=(S.arena&&S.arena.far)||DEP_MAX+40,dF=LY.focusAt;
   const ek=envKey(),P0=PLACES[ek]||null,by=!TR.planes&&P0&&P0.wall?P0:null;
-  const K=cl(+LY.focusK||0,0,1);
+  const K=focusK();
   const key=[ek,s.toFixed(3),ty.toFixed(1),H,far,dF.toFixed(1),LY.f0,LY.f1,LY.fMax,LY.fTop,LY.fRoom,LY.fMid,K,TR.planes,PK.toFixed(3),LY.pullSpan].join('|');if(key===maskKey)return;maskKey=key;
   const i1=M1.g.createImageData(3,255),i2=M2.g.createImageData(3,255),soft=x=>softD(x,dF),yFar=(GB-PSY*far)*s+ty,mFar=soft(far),mid=cl(LY.fMid,.05,.95);
   let s1=0,s2=0;
@@ -337,7 +339,7 @@ function normalsFrame(){
 // piece set down, a glow, smoke, a gate, a bird: envx/env_yard.js), with room round a piece for what moves on it. It is noted
 // the first time the thing is drawn, sharp, and kept in the place's own units; a thing that tells nothing stays sharp. A piece
 // drawn at under half its size is taken from a copy of it made that small once (T.mp), so nothing has to be shrunk far.
-const softAt=d=>softD(d,LY.focusAt)*cl(+LY.focusK||0,0,1);
+const softAt=d=>softD(d,LY.focusAt)*focusK();
 function softF(d){const m=softAt(d),mid=cl(LY.fMid,.05,.95),r=m<mid?LY.blur1*m/mid:LY.blur1+(LY.blur2-LY.blur1)*(m-mid)/(1-mid),F=1+r*DPR*(+LY.softK||0);
   return F>=LY.softMin?Math.min(F,16):0;}
 // SCS: the pieces' small sheets, by the piece's place in the painter's list; SCF: the men's, by their turn in the frame. PB: each
@@ -650,7 +652,7 @@ function bandsSync(sc,live,dpr){
   if(!G.far||G.farW!==FAR.cv.width||G.farH!==FAR.cv.height){if(G.far)G.far.destroy();tex(sc,'lyFar',FAR.cv);G.far=im('lyFar',-64);G.farW=FAR.cv.width;G.farH=FAR.cv.height;G.farSeen=LY.n;}
   else if(G.farSeen!==LY.n){G.farSeen=LY.n;sc.textures.get('lyFar').source[0].update();}
   if(PX.up||!G.mid||G.px!==PX){PX.up=false;G.px=PX;if(G.mid)G.mid.destroy();tex(sc,'lyMid',PX.mid.cv);G.mid=im('lyMid',-62);}
-  const s=TR.s,K=cl(+LY.focusK||0,0,1);
+  const s=TR.s,K=focusK();
   {const up=G.w/FAR.cv.width,r=PX.soft?bandBlur(0)*K*dpr/(1.9*up):0;G.far.setScale(up,G.h/FAR.cv.height);G.far.bl.setActive(r>.02);G.far.bl.x=G.far.bl.y=r;}
   {const o=BT.mid,b=PX.mid,up=s*o.r/b.q,r=PX.soft?bandBlur(1)*K*dpr/(1.9*up):0;
     G.mid.setPosition((o.r*RECT.x0+o.tx)*s+TR.tx,(o.r*RECT.y0+o.ty)*s+TR.ty).setScale(up);G.mid.bl.setActive(r>.02);G.mid.bl.x=G.mid.bl.y=r;}}
