@@ -23,7 +23,7 @@ const ARMS={
       spear:[['boathook','Boat hook']],club:[['pipe','Lead pipe'],['crowbar','Crowbar']]}}};
 const ARMS_NAME={};for(const r in ARMS.crew)for(const k in ARMS.crew[r])for(const [d,n] of ARMS.crew[r][k])ARMS_NAME['crew:'+d]=n;
 // a knife of the author's own (sk_noncadoui.js), Steeliea's: she wears it on her thigh, whichever side she is on
-ARMS_NAME['crew:noncado']='Non Cado';
+ARMS_NAME['crew:noncado']='Non Cado';ARMS_NAME['crew:leafblade']='Leafblade';
 ARMS.own={Steeliea:{dagger:'crew:noncado'}};
 // the room a crew member works in: where he comes in, or the street outside the restaurant
 function armsRoom(f){return f.p2?'kitchen':f.p3?'lobby':S.arenaKey==='restaurant'?'dining':'street';}
@@ -60,16 +60,28 @@ function armsSigName(id){if(!id||!id.startsWith('sig:'))return null;const s=ARMS
 // ---------- a blade worn on the thigh ----------
 // (asked for, 29 December 2026: Non Cado, on Steeliea; in 3D spike/three/thighrig.js.) The mouth of its sheath is down her leading leg, at and fore units along and
 // before the bone, and her hand takes the handle grip units above it, and brings it away on a line that bows a little to the front (bow: how far, and how soon). In a fight it is drawn as any dagger is (readyAction); takeOut and putAway are for a scene.
-const THIGH={Steeliea:{at:11.5,fore:4.2,grip:11.5,len:23.4,bow:[1.7,2.2]}};
+const THIGH={Steeliea:{at:11.5,fore:2.4,grip:11.5,len:23.4,bow:[1.7,2.2],
+  // (asked for, 29 December 2026: a second one, "strapped to her same thigh as the other, she will use this one in her other hand". It hangs before the first, and her
+  // left hand comes across for it as her right goes down to the other: pull, how far it comes out)
+  second:{id:'crew:leafblade',at:9.4,fore:7.4,grip:3.7,len:24,pull:21}}};
+function secondOf(f){const w=f&&THIGH[f.name];return w&&w.second||null;}
+// whether it is out: whenever the first is
+function secondOut(f){return!!secondOf(f)&&!f.stow&&f.weaponKey==='dagger';}
+// (painted, where the 3D cannot be had: in her hand once the draw has begun)
+function secondHeld(f){return secondOut(f)&&!(f.sheath&&(f.sheath.back?S.t>=f.sheath.t0+f.sheath.out:S.t<(f.sheath.from??f.sheath.t0)));}
+// its sheath, as scabFrame has the other's; and her left hand on the handle, s units of the blade out
+function secondFrame(f){const w=secondOf(f),P=f.p[PEL],K=f.p[KNF],fa=f.facing,dx=K.x-P.x,dy=K.y-P.y,L=Math.hypot(dx,dy)||1,sx=dx/L,sy=dy/L;
+  return{mouth:{x:P.x+sx*w.at+sy*fa*w.fore,y:P.y+sy*w.at-sx*fa*w.fore},sx,sy,len:w.len,grip:w.grip,pull:w.pull};}
+function secondHilt(f,s){const q=secondFrame(f);return{x:q.mouth.x-q.sx*(q.grip+s),y:q.mouth.y-q.sy*(q.grip+s)};}
 {const _sf=scabFrame;scabFrame=function(f,k){const w=THIGH[f.name];if(!w||(k||f.scab)!=='dagger')return _sf.apply(this,arguments);
   const P=f.p[PEL],K=f.p[KNF],fa=f.facing,dx=K.x-P.x,dy=K.y-P.y,L=Math.hypot(dx,dy)||1,sx=dx/L,sy=dy/L;
   return{mouth:{x:P.x+sx*w.at+sy*fa*w.fore,y:P.y+sy*w.at-sx*fa*w.fore},sx,sy,len:w.len,ang:Math.atan2(sy,sx*fa),grip:w.grip,bow:w.bow,fx:sy*fa,fy:-sx*fa};};
   // (the knife is curved, so its handle does not come away along the line of the sheath but a little before it)
   const _ha=hiltAt;hiltAt=function(f,s){const h=_ha.apply(this,arguments),q=scabFrame(f);if(q.bow){const b=q.bow[0]*(1-Math.exp(-Math.max(0,s)/q.bow[1]));h.x+=q.fx*b;h.y+=q.fy*b;}return h;};}
 // (hilt: when her hand goes down to the handle and leaves it, from, by, from, by: the arm that hangs straight at her side bends for it. In a fight it is there from the start)
-{const _ra=readyAction;readyAction=function(f,t0,ev){const r=_ra(f,t0,ev);if(!THIGH[f.name])return r;f.hilt=null;if(f.scab==='dagger'&&f.sheath&&readyKind(f)==='draw'){const R=READY.draw.dagger;f.sheath.from=t0+R.grip;for(const k of f.action.arm)if(typeof k.v==='object'&&k.t<=R.grip+R.pull){const v=k.v;k.v=()=>({...v,wAng:scabFrame(f,'dagger').ang});}f.hilt=[t0-9,t0-8,t0+R.grip+R.pull,t0+R.grip+R.pull+R.swing];}return r;};}
+{const _ra=readyAction;readyAction=function(f,t0,ev){const r=_ra(f,t0,ev);if(!THIGH[f.name])return r;f.hilt=null;if(f.scab==='dagger'&&f.sheath&&readyKind(f)==='draw'){const R=READY.draw.dagger;f.sheath.from=t0+R.grip;for(const k of f.action.arm)if(typeof k.v==='object'&&k.t<=R.grip+R.pull){const v=k.v,w=secondOf(f),s=w&&k.t>R.grip?w.pull:0;k.v=()=>({...v,wAng:scabFrame(f,'dagger').ang,off:w?{fn:()=>secondHilt(f,s)}:v.off});}f.hilt=[t0-9,t0-8,t0+R.grip+R.pull,t0+R.grip+R.pull+R.swing];}return r;};}
 // her hand on the hilt, s units of the blade out of the sheath
-function atHilt(f,s){const q=scabFrame(f,f.weaponKey),G=f.guardArm();return{hand:{fn:()=>hiltAt(f,s)},wAng:q.ang,off:G.off,tilt:G.tilt||0};}
+function atHilt(f,s){const q=scabFrame(f,f.weaponKey),G=f.guardArm(),w=secondOf(f);return{hand:{fn:()=>hiltAt(f,s)},wAng:q.ang,off:w?{fn:()=>secondHilt(f,s>0?w.pull:0)}:G.off,tilt:G.tilt||0};}
 // taken out of its sheath: her hand down to it, a breath, the pull, and up into her guard. A scene steps it: yield* thighAct(f,true)
 function takeOut(f,t0){const t1=.24,t2=t1+.10,t3=t2+.20,end=t3+.36,len=f.wp.len-6,E={...f.guardArm()},gB=()=>f.guardBody();
   f.scab=f.weaponKey;f.action={t0,end,body:[{t:0,v:gB},{t:end,v:gB}],arm:[{t:0,v:E},{t:t1,v:()=>atHilt(f,0),e:sstep},{t:t2,v:()=>atHilt(f,0)},{t:t3,v:()=>atHilt(f,len),e:u=>u*u*(3-2*u)},{t:end,v:()=>f.guardArm(),e:eOut}]};f.sheath={t0:t0+t1,out:t3-t1,from:t0+t2};f.hilt=[t0,t0+t1,t0+t3,t0+end];return{end:t0+end,at:t0+t1};}

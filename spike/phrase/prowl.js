@@ -51,6 +51,8 @@ function fly(c,at,T,o){const{A}=c,fa=c.fa,d=A.body.torso*.45,n=Math.max(5,Math.r
   for(let i=1;i<=n;i++){const u=i/n,v=o.turn?o.turn(u):u,l=lerp(o.l0,o.l1,v),x=lerp(o.x0,o.x1,o.go?o.go(u):u),h=lerp(o.h0,o.h1,u)+4*k*u*(1-u),q=keys(o.knife,u),e=keys(o.free,u);
     c.me(at+T*u,{x:x-fa*Math.sin(l)*d,z:o.z0==null?c.z:lerp(o.z0,o.z1,u),...high(c,Math.max(9,h*s-Math.cos(l)*d)),l,lg:keys(o.legs,u),f:.4,b:-.4,rot:1},{h:own(l,q[0],q[1]),w:q[2]+l,o:own(l,e[0],e[1]),t:keys(o.nod||[[0,[0]],[1,[0]]],u)[0],rot:1},null);}}
 const slowMid=u=>u-Math.sin(TAU2*u)*.055,quickMid=u=>u-Math.sin(TAU2*u)*.10;
+// (the knife in her left hand, taken through a place: the hand short of it by as much as is out of her fist to the middle of the blade)
+const left=(A,pt,d,a)=>()=>{const q=pt();return{x:q.x-A.facing*Math.cos(a)*d,y:q.y-Math.sin(a)*d};};
 const floorAt=(A,dx)=>()=>({x:A.p[CHE].x+A.facing*dx,y:A.gr(A.p[CHE].x+A.facing*dx)-3});
 const puff=(c,t,k,who)=>c.at(t,()=>{const A=who||c.A;for(const i of[FTF,FTB])dust(A.p[i].x,A.gr(A.p[i].x),k||1,A.dep);});
 const rush=(c,t,v)=>c.at(t,()=>S.hooks.sound('swoosh',v||1.2,{A:c.A})),ghost=(c,t,d)=>c.at(t,()=>{c.A.flair={until:S.t+d,ghost:true,next:0,from:S.t};});
@@ -100,7 +102,7 @@ const B={
   // ---------- the opening ----------
   rake:{slot:'mid',n:'A rake at the thigh',for:{slash:1.2,thrust:.2,overhead:.2},can:c=>!c.low,want:m=>[.6,'his guard is up where she is not'],do(c){const{A,D,fa}=c,dx=c.dx,th=thigh(D);
     lo(c,.09,112,{c:.34,l:1.18,f:.40,b:-.72},{h:[-.42,.10],w:2.3,o:[.50,.76],t:-1.05});rush(c,.11,1.5);c.me(.18,at(c,84,{c:.34,l:1.06,f:.66,b:-.78,rot:1}),{...through(A,th,20,.30),o:[.10,.96],t:-.92,rot:1},eIn);cutAt(c,.18,th);
-    c.him(.12,{x:dx,c:.80,l:.10,f:.40,b:-.38},DOWNB);c.him(.32,{x:dx+fa*4,c:.70,l:.42,f:.14,b:-.44,th:.2},{h:[.48,.28],w:.6,o:[.30,.66],t:.3},eOut);c.me(.27,at(c,74,{z:c.z-12,c:.34,l:1.10,f:.50,b:-.70,rot:1}),{h:[.62,.44],w:.9,o:[.05,.98],t:-1.0,rot:1},eOut);lo(c,.36,88,{z:c.z-8,c:.38,l:1.08},{h:[-.05,.2],w:2.5});c.go(.36);c.off=true;c.near=true;}},
+    c.him(.12,{x:dx,c:.80,l:.10,f:.40,b:-.38},DOWNB);c.him(.32,{x:dx+fa*4,c:.70,l:.42,f:.14,b:-.44,th:.2},{h:[.48,.28],w:.6,o:[.30,.66],t:.3},eOut);c.me(.245,at(c,76,{z:c.z-10,c:.35,l:1.04,f:.56,b:-.72,rot:1}),{h:[.62,.40],w:.8,o:left(A,()=>mix(D.p[PEL],D.p[KNF],.30),13,-.15),t:-.95,rot:1},eIn);cutAt(c,.245,()=>mix(D.p[PEL],D.p[KNF],.30),7);c.me(.30,at(c,74,{z:c.z-12,c:.34,l:1.10,f:.50,b:-.70,rot:1}),{h:[.62,.44],w:.9,o:[.30,.86],t:-1.0,rot:1},eOut);lo(c,.36,88,{z:c.z-8,c:.38,l:1.08},{h:[-.05,.2],w:2.5});c.go(.36);c.off=true;c.near=true;}},
   tendon:{slot:'mid',n:'Past his leg, and the tendon',for:{sweep:2.4,slash:.2},can:c=>!c.low&&c.D.beast!=='lizard'&&CH.kit.beyond(c,70),want:m=>[.6,'there is nothing behind his knee but him'],do(c){const{A,D,fa}=c,dx=c.dx,k=ham(D),z0=c.z,zn=c.z-16;
     // flat, by him, under the whole of his guard; the blade is behind her and goes by last
     lo(c,.08,c.near?66:104,COIL,{...DRAWN,h:[-.3,.2]});ghost(c,.08,.34);puff(c,.09,1);rush(c,.12,1.2);
@@ -152,6 +154,7 @@ const B={
   by:{slot:'cut',n:'Across him, going by',as:'slash',for:{slash:3},can:c=>!c.behind&&CH.kit.beyond(c,136),want:()=>[.9,'she does not stop at him, she goes through where he is'],do(c){const{A,D,fa}=c,dx=c.dx,pt=ribs(D),zn=c.z-15,t0=.09;
     lo(c,t0,c.near?100:Math.max(112,Math.min(150,(dx-c.ax)*fa)),COIL,{...DRAWN,h:[-.44,.05],w:2.2});ghost(c,t0,.5);puff(c,t0+.01,1.2);rush(c,t0+.03,1.7);
     const Tk=t0+.12;c.me(Tk,{x:dx-fa*48,z:zn,c:.50,l:.98,f:.74,b:-.66,rot:1},{...through(A,pt,20,-.12),o:[-.30,.46],t:-.75,rot:1},eIn);c.Tk=c.t+Tk+.005;c.C=pt;c.him(Tk,{x:dx,c:.82,l:.02,f:.38,b:-.38},{h:[.44,-.10],w:-.6,o:[.30,-.05],t:.1});
+    c.me(Tk+.045,{x:dx-fa*16,z:zn,...high(c,49),l:1.12,lg:LEG.off,rot:1},{h:[.60,.20],w:.5,o:left(A,thigh(D),12,.1),t:-.7,rot:1},null);cutAt(c,Tk+.05,thigh(D),9);
     c.me(Tk+.07,{x:dx+fa*6,z:zn,...high(c,48),l:1.24,lg:LEG.off,rot:1},{h:[.50,.40],w:.9,o:[.50,.70],t:-.6,rot:1},null);
     roll(c,Tk+.07,.34,{x0:dx+fa*28,x1:dx+fa*122,z0:zn,z1:c.dz,l0:1.24,l1:TAU2+.75});const e=Tk+.41;c.at(e-.02,()=>{A.facing=-fa;});c.me(e+.09,{x:dx+fa*132,z:c.dz,c:.35,l:1.12,f:.46,b:-.80,rot:1},{h:[-.24,-.05],w:2.5,o:[.46,.80],t:-1.0,rot:1},eOut);
     // (her hand down to stop her, and the mark it leaves)
