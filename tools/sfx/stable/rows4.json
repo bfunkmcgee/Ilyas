@@ -1,0 +1,58 @@
+[
+ {
+  "key": "amb_field_loop",
+  "prompt": "Constant steady night crickets and wind rustling dry corn leaves, even continuous background ambience. Length: 23 seconds",
+  "secs": 23,
+  "n": 6,
+  "seed": 1438120858,
+  "base": 60
+ },
+ {
+  "key": "amb_street_loop",
+  "prompt": "Constant steady quiet city at night after rain, gentle dripping water and a low distant traffic hum, even continuous background ambience. Length: 23 seconds",
+  "secs": 23,
+  "n": 6,
+  "seed": 988125237,
+  "base": 60
+ },
+ {
+  "key": "amb_station_loop",
+  "prompt": "Constant steady deep hum in an empty underground station, faint echoing water drips, even continuous background ambience. Length: 23 seconds",
+  "secs": 23,
+  "n": 6,
+  "seed": 1729280390,
+  "base": 60
+ },
+ {
+  "key": "amb_desert_loop",
+  "prompt": "Constant steady dry desert wind with fine hissing sand, even continuous background ambience. Length: 23 seconds",
+  "secs": 23,
+  "n": 6,
+  "seed": 1078334888,
+  "base": 60
+ },
+ {
+  "key": "amb_avenue_loop",
+  "prompt": "Constant steady rushing wind and tires hissing on a wet road from a fast motorcycle, even continuous background sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 6,
+  "seed": 1913998108,
+  "base": 60
+ },
+ {
+  "key": "amb_highway_loop",
+  "prompt": "Constant steady strong wind rush and tire hum riding fast on an open highway, even continuous background sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 6,
+  "seed": 533582589,
+  "base": 60
+ },
+ {
+  "key": "amb_roof_loop",
+  "prompt": "Constant steady strong high wind howling on a skyscraper roof at night, even continuous background ambience. Length: 23 seconds",
+  "secs": 23,
+  "n": 6,
+  "seed": 876531271,
+  "base": 60
+ }
+]

@@ -1,0 +1,90 @@
+[
+ {
+  "key": "bolt_hit",
+  "prompt": "Small crystal glass bursting with a bright chime and a short sizzle, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1049865378,
+  "base": 40
+ },
+ {
+  "key": "glare",
+  "prompt": "Bright shimmering crystal burst with a high ringing tail, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 2016898713,
+  "base": 40
+ },
+ {
+  "key": "gilt_edge",
+  "prompt": "Crystalline wind chimes shimmering upward over a soft whoosh of flame, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1083796966,
+  "base": 40
+ },
+ {
+  "key": "ward_up",
+  "prompt": "Crystal bowl struck hard by metal, bright resonant glass ring, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1771266316,
+  "base": 40
+ },
+ {
+  "key": "eye_light",
+  "prompt": "Single soft high glass chime swelling and fading, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 689847271,
+  "base": 40
+ },
+ {
+  "key": "lamp_knock",
+  "prompt": "Metal lantern clanking and squeaking as it swings on a chain, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 852646948,
+  "base": 40
+ },
+ {
+  "key": "wind_in",
+  "prompt": "Howling wind whistling through a broken window. Length: 3 seconds",
+  "secs": 4,
+  "n": 8,
+  "seed": 1017706972,
+  "base": 40
+ },
+ {
+  "key": "tail_writhe",
+  "prompt": "Wet fish slapping and flopping on a tile floor, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 2005736888,
+  "base": 40
+ },
+ {
+  "key": "bike_rev_dirt",
+  "prompt": "Dirt bike engine revving hard and riding away, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 535910939,
+  "base": 40
+ },
+ {
+  "key": "amb_street_loop",
+  "prompt": "Rain dripping in a quiet city street at night, distant cars. Length: 23 seconds",
+  "secs": 23,
+  "n": 4,
+  "seed": 444064894,
+  "base": 40
+ },
+ {
+  "key": "gilt_line",
+  "prompt": "Taut metal string plucked hard with a fast whoosh, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1686833782,
+  "base": 40
+ }
+]

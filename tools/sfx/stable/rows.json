@@ -1,0 +1,1605 @@
+[
+ {
+  "key": "swing_light",
+  "prompt": "Short knife slashing fast through the air, quick thin whoosh, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 84303188
+ },
+ {
+  "key": "swing_mid",
+  "prompt": "Sword swung fast through the air, clean sharp whoosh with a faint blade hum, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 382248599
+ },
+ {
+  "key": "swing_heavy",
+  "prompt": "Heavy two-handed axe swung hard, deep rushing whoosh of a big blade, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 338525180
+ },
+ {
+  "key": "hit_cut",
+  "prompt": "Sword blade slicing into a body through thick clothing, quick wet slice and meaty thud, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 168578084
+ },
+ {
+  "key": "hit_blunt",
+  "prompt": "Heavy wooden club hitting a man's body, dull deep meaty thump through cloth, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 1929305200
+ },
+ {
+  "key": "hit_bullet",
+  "prompt": "A bullet striking a man's body through clothing, a sharp quick thump with a short cloth tear, close, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1168232400
+ },
+ {
+  "key": "crit_cut",
+  "prompt": "Brutal sword chop into a body, heavy impact with a bone crunch and wet slice, punchy, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 860143773
+ },
+ {
+  "key": "crit_blunt",
+  "prompt": "Crushing club blow, deep heavy thud with a sharp crack of bone, punchy, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 603439042
+ },
+ {
+  "key": "finish_through",
+  "prompt": "Sword driven all the way through a body, wet piercing stab with a crunch, then steel sliding out, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 7,
+  "seed": 226405232
+ },
+ {
+  "key": "finish_neck",
+  "prompt": "One clean heavy sword chop through flesh and bone, fast wet crunch, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 295998753
+ },
+ {
+  "key": "clang",
+  "prompt": "Two steel swords clashing hard, bright ringing impact with a short scrape, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 2100990106
+ },
+ {
+  "key": "shing",
+  "prompt": "A sword drawn fast from a leather scabbard with a metal throat, a bright scraping ring, close, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 481018359
+ },
+ {
+  "key": "thud_light",
+  "prompt": "Man landing on his feet from a jump, soft boot thump with a coat rustle, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 1387776989
+ },
+ {
+  "key": "thud",
+  "prompt": "Man's body falling flat onto a hard wooden floor, heavy thud with a cloth rustle, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 920167039
+ },
+ {
+  "key": "thud_heavy",
+  "prompt": "Body slammed very hard onto a floor, deep heavy impact with a low boom and rattle, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1134357877
+ },
+ {
+  "key": "arc_unroll",
+  "prompt": "Segmented steel blade unfolding fast, rapid run of tiny precise metal clicks rising in pitch, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 412232158
+ },
+ {
+  "key": "arc_lock",
+  "prompt": "Steel blade segments snapping rigid, one solid metal clack then a soft bright bell-like ring fading, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 486534298
+ },
+ {
+  "key": "arc_reroll",
+  "prompt": "Segmented metal blade folding back into its hilt, quick run of tiny metal clicks falling in pitch, ending in one seated click, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 1917266039
+ },
+ {
+  "key": "arc_lash",
+  "prompt": "Whip made of steel links thrown out, fast rattling chain whir ending in a sharp whip crack, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1168802427
+ },
+ {
+  "key": "bolt",
+  "prompt": "Bolt of golden magic light fired from a hand, bright crystalline shimmer rushing away in an airy whoosh, fantasy spell. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1079117253
+ },
+ {
+  "key": "bolt_hit",
+  "prompt": "Small burst of magic light on impact, bright glassy pop with a soft sizzle and tiny chime, fantasy spell. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1124605442
+ },
+ {
+  "key": "blink",
+  "prompt": "Magical teleport, soft glassy whoosh sucked inward then a bright shimmering pop, airy and crystalline, fantasy spell. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1207936185
+ },
+ {
+  "key": "vault",
+  "prompt": "Fast acrobatic leap, quick rush of air with a long coat fluttering, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 183990341
+ },
+ {
+  "key": "shot_pistol",
+  "prompt": "A single 9mm pistol shot on a wet city street at night, a sharp crack with a short slap of echo off the buildings. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 364750013
+ },
+ {
+  "key": "shot_rifle",
+  "prompt": "A powerful rifle shot in a city street at night, a hard cracking report with a muzzle brake bark, a faint crystalline ring, echo off buildings. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 1778436011
+ },
+ {
+  "key": "shot_smg",
+  "prompt": "Single submachine gun shot inside a marble hall, snappy compact crack with a hard bright echo. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 1082895324
+ },
+ {
+  "key": "shot_mg",
+  "prompt": "Single heavy machine gun shot outdoors on a city street, deep powerful thump and crack. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1868438634
+ },
+ {
+  "key": "bullet_metal",
+  "prompt": "Bullet striking chain mail armor, sharp metallic spang and zing, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 234514317
+ },
+ {
+  "key": "glass_small",
+  "prompt": "A wine glass shattering on a wooden floor, a bright delicate smash with tinkling shards, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 365893849
+ },
+ {
+  "key": "glass_large",
+  "prompt": "A large glass panel shattering, a loud crash with heavy shards falling and tinkling, indoors. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 971103092
+ },
+ {
+  "key": "table_break",
+  "prompt": "A wooden table smashed in half by a falling body, a loud crack and splintering, a heavy crash, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 906247644
+ },
+ {
+  "key": "prop_break",
+  "prompt": "A wooden chair smashed to pieces by a falling body, a loud splintering crash and clattering pieces, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 2067675739
+ },
+ {
+  "key": "bike_loop_low",
+  "prompt": "Cafe racer motorcycle idling, deep throaty rumble with a soft crystalline turbine hum under it, steady continuous engine. Length: 9 seconds",
+  "secs": 9,
+  "n": 3,
+  "seed": 1593246730
+ },
+ {
+  "key": "bike_loop_high",
+  "prompt": "Motorcycle engine at a constant high speed, smooth hard roar with a high crystalline turbine whine, steady continuous engine. Length: 9 seconds",
+  "secs": 9,
+  "n": 3,
+  "seed": 818798921
+ },
+ {
+  "key": "bike_rev",
+  "prompt": "A motorcycle revving hard on wet asphalt, a sharp throttle blip rising into a roar, tires hissing. Length: 2 seconds",
+  "secs": 3,
+  "n": 7,
+  "seed": 861383988
+ },
+ {
+  "key": "bike_crash",
+  "prompt": "A motorcycle crashing at speed on wet asphalt, an impact crunch, then metal scraping and sliding along the road with sparks. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 482912948
+ },
+ {
+  "key": "bike_into_apc",
+  "prompt": "A motorcycle slamming into the steel nose of an armored truck, a heavy metal crunch and boom, parts scattering. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 1687796321
+ },
+ {
+  "key": "boom_fuel",
+  "prompt": "A motorcycle fuel tank exploding under an armored truck, a huge fiery whoomp, tearing metal, debris and glass raining down, a rolling echo between city buildings. Length: 4 seconds",
+  "secs": 6,
+  "n": 6,
+  "seed": 1262545973
+ },
+ {
+  "key": "boom_grenade",
+  "prompt": "A hand grenade exploding on a restaurant's front steps, a sharp powerful blast, a wooden door and glass windows blown apart, debris clattering, an echo in a narrow wet street. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 1037134390
+ },
+ {
+  "key": "goblin_chitter",
+  "prompt": "Pack of feral goblin creatures chittering and hissing in a dark tunnel, small raspy throats and clicking teeth, near and far, echo. Length: 4 seconds",
+  "secs": 6,
+  "n": 6,
+  "seed": 2073573681
+ },
+ {
+  "key": "goblin_squeal",
+  "prompt": "Small wiry goblin creature shrieking, thin raspy high-pitched squeal, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 18638630
+ },
+ {
+  "key": "goblin_snarl",
+  "prompt": "Small goblin creature snarling as it lunges, quick raspy hiss and snarl, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 538698821
+ },
+ {
+  "key": "goblin_death",
+  "prompt": "Small goblin creature's dying screech, raspy and cut short, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1961708361
+ },
+ {
+  "key": "ixet_roar",
+  "prompt": "Huge lizard creature roaring in pain, deep ragged guttural bellow with a reptilian hiss, echoing in a tiled underground vault. Length: 2 seconds",
+  "secs": 3,
+  "n": 7,
+  "seed": 1869306062
+ },
+ {
+  "key": "ixet_hiss",
+  "prompt": "Huge reptile attacking, deep threatening hiss and growl, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1538380738
+ },
+ {
+  "key": "boom_breach",
+  "prompt": "A breaching charge blowing open heavy wooden double doors inside a marble lobby, a sharp concussive blast, splintering hardwood, a deep boom ringing in the hall, dust settling. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 1719953665
+ },
+ {
+  "key": "desk_slam",
+  "prompt": "Head slammed down onto a heavy wooden desk, brutal thud with a crack, glass and pens on the desk jumping. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 954619408
+ },
+ {
+  "key": "window_crash",
+  "prompt": "A man crashing through a huge plate glass window high on a skyscraper, an enormous shatter, glass bursting outward into the night, wind rushing in. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 891476747
+ },
+ {
+  "key": "heli_loop",
+  "prompt": "An executive twin turbine helicopter hovering close, a turbine whine, a heavy rotor thump and downwash wind, steady continuous sound. Length: 11 seconds",
+  "secs": 11,
+  "n": 3,
+  "seed": 1966428399
+ },
+ {
+  "key": "hex_charge",
+  "prompt": "An eerie magical charge building in an old pistol, a rising humming whine with crackling dark energy, tense, ending at a peak. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 457358794
+ },
+ {
+  "key": "hex_shot",
+  "prompt": "An old ornate pistol fired with a magical charge, a deep heavy gunshot fused with a dark ringing magical discharge and a falling eerie sweep, on a windy rooftop. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 1683010588
+ },
+ {
+  "key": "hex_wound",
+  "prompt": "A heavy round punching through a man's chest, a dull deep impact with a short wet tear, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1173554227
+ },
+ {
+  "key": "fall_wind_loop",
+  "prompt": "Free falling past a skyscraper at night, a roaring rush of wind, clothes flapping violently, steady continuous sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 2049379740
+ },
+ {
+  "key": "spike_impale",
+  "prompt": "Iron spike punching through a forearm, sudden wet puncture with a crunch of bone, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1201227224
+ },
+ {
+  "key": "arm_rip",
+  "prompt": "Limb torn off a body, violent wet tearing rip with a bone crunch, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1737186911
+ },
+ {
+  "key": "step_wet_stone",
+  "prompt": "Man walking on wet stone pavement in hard leather-soled shoes, slow even footsteps, close-up. Length: 5 seconds",
+  "secs": 7,
+  "n": 5,
+  "seed": 398290871
+ },
+ {
+  "key": "step_wood",
+  "prompt": "Man walking on a wooden floor in hard leather-soled shoes, slow even footsteps, close-up, indoors. Length: 5 seconds",
+  "secs": 7,
+  "n": 5,
+  "seed": 1194504085
+ },
+ {
+  "key": "whip_crack",
+  "prompt": "Single sharp whip crack with a fine steel ring on its tail, very fast hard transient, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 1849426852
+ },
+ {
+  "key": "elf_dash",
+  "prompt": "Superhuman sprint rushing past, fast low whoosh with a coat snapping in the wind and light quick footfalls, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1668862542
+ },
+ {
+  "key": "man_hurt",
+  "prompt": "Man grunting in pain from a heavy blow, short breathy pained grunt, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 1643836236
+ },
+ {
+  "key": "man_die",
+  "prompt": "Man's last pained groan as he is struck down, short choking exhale fading out, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 398394855
+ },
+ {
+  "key": "ily_hurt",
+  "prompt": "Man's restrained grunt of pain through clenched teeth, low and short, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 448048725
+ },
+ {
+  "key": "lorry_horn",
+  "prompt": "Large truck air horn blaring as it bears down fast and passes, loud and urgent, echoing under a concrete bridge. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 1089525476
+ },
+ {
+  "key": "lorry_skid",
+  "prompt": "Heavy truck skidding on wet asphalt, locked tires screeching and trailer groaning, under a concrete bridge. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 151161890
+ },
+ {
+  "key": "bike_slide",
+  "prompt": "Motorcycle sliding on its side along wet asphalt, long loud metal scrape with showering sparks, close-up. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 969913353
+ },
+ {
+  "key": "drum_land",
+  "prompt": "Full steel oil drum dropped onto asphalt, heavy hollow metal boom with a bounce and liquid sloshing inside. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 100124916
+ },
+ {
+  "key": "lance_fire",
+  "prompt": "Huge beam weapon firing a continuous ray of searing light, thunderous crack then a roaring sizzling beam sweeping past, science fantasy. Length: 2 seconds",
+  "secs": 3,
+  "n": 7,
+  "seed": 1696312961
+ },
+ {
+  "key": "blade_lock",
+  "prompt": "Two steel blades locked together grinding under pressure, slow tense metal scrape and creak, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1229703046
+ },
+ {
+  "key": "post_fall",
+  "prompt": "Tall cast iron street lamp groaning and toppling over, metal creaking and bending then a huge clanging crash on stone with breaking glass. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 121410510
+ },
+ {
+  "key": "tank_crack",
+  "prompt": "Thick aquarium glass cracking under impact, deep dull glass thunk with sharp cracks spreading and creaking, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 1186254801
+ },
+ {
+  "key": "tank_burst",
+  "prompt": "Huge aquarium bursting open, thick glass shattering and a massive rush of water flooding across a wooden floor, indoors. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 1068096597
+ },
+ {
+  "key": "cleaver_chop",
+  "prompt": "Meat cleaver slammed deep into a thick wooden butcher block, hard wooden chop with a steel ring, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 656749956
+ },
+ {
+  "key": "gas_hiss",
+  "prompt": "High pressure gas hissing out of a broken pipe, strong steady jet of gas, indoors. Length: 4 seconds",
+  "secs": 6,
+  "n": 6,
+  "seed": 1563492407
+ },
+ {
+  "key": "gas_ignite",
+  "prompt": "Gas igniting in an elevator shaft, sudden deep whoomp of flame racing upward, echoing. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 1627063039
+ },
+ {
+  "key": "boom_lantern",
+  "prompt": "Enormous gas explosion destroying a building, colossal fiery blast, windows blown out, masonry and timbers raining down on a street, long rolling echo. Length: 5 seconds",
+  "secs": 7,
+  "n": 6,
+  "seed": 2124614800
+ },
+ {
+  "key": "fire_down",
+  "prompt": "Fireball roaring down an elevator shaft toward the listener, growing rush of flame building to a deafening roar. Length: 4 seconds",
+  "secs": 6,
+  "n": 6,
+  "seed": 400241679
+ },
+ {
+  "key": "trolley_run",
+  "prompt": "Old railway handcar pumped furiously along rails in a tunnel, rhythmic squeaking lever and clanking iron wheels, getting closer. Length: 4 seconds",
+  "secs": 6,
+  "n": 6,
+  "seed": 963560999
+ },
+ {
+  "key": "trolley_crash",
+  "prompt": "Railway handcar derailing and tumbling end over end in a tunnel, iron and timber smashing and clattering. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 1701543064
+ },
+ {
+  "key": "trestle_break",
+  "prompt": "Large wooden trestle section snapping and collapsing, heavy timbers cracking and falling, cavernous echo. Length: 2 seconds",
+  "secs": 3,
+  "n": 10,
+  "seed": 584864644
+ },
+ {
+  "key": "hose_cut",
+  "prompt": "Pressurized air brake hose severed, sharp snap then a violent shriek of escaping air dying away, train underneath. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 401260042
+ },
+ {
+  "key": "train_crash",
+  "prompt": "Train smashing through a buffer stop into an underground station, colossal metal crash, iron buckling and grinding, wreckage tumbling, long echo in a tiled vault. Length: 5 seconds",
+  "secs": 7,
+  "n": 6,
+  "seed": 1382269289
+ },
+ {
+  "key": "cradle_creak",
+  "prompt": "Metal platform hanging from steel cables creaking and groaning as it sways, high wind. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 1591350843
+ },
+ {
+  "key": "wire_ping",
+  "prompt": "Single strand of a taut steel cable snapping, high sharp metallic ping with a ringing twang, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 357224443
+ },
+ {
+  "key": "cable_snap",
+  "prompt": "Thick steel cable under huge tension snapping, explosive metallic crack and a whipping twang through the air. Length: 2 seconds",
+  "secs": 3,
+  "n": 7,
+  "seed": 1531806971
+ },
+ {
+  "key": "plate_stab",
+  "prompt": "Sword punched through a thin steel plate, hard metallic stab with a rasping squeal, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 1580063715
+ },
+ {
+  "key": "chest_burn",
+  "prompt": "Embers and dark magic smoldering in a wound, low crackling sizzle with an eerie glowing hum, close-up. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 1191249466
+ },
+ {
+  "key": "clang_light",
+  "prompt": "A light knock of steel on brass, a small bright tink with a short ring, close, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1332101528
+ },
+ {
+  "key": "crack",
+  "prompt": "A thick wooden pole snapping in half, a sharp loud crack with splinters, close, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1910800976
+ },
+ {
+  "key": "bottle_smash",
+  "prompt": "A glass bottle smashed over a man's head, a sharp shatter with tinkling shards falling, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1127514811
+ },
+ {
+  "key": "drop_blade",
+  "prompt": "A sword dropped on a stone floor, a metallic clatter with a couple of short bounces, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 2021346043
+ },
+ {
+  "key": "drop_gun",
+  "prompt": "A heavy handgun dropped on a stone floor, a solid clatter of metal and polymer with a short bounce, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1614011903
+ },
+ {
+  "key": "thud_dirt",
+  "prompt": "A man falling onto dry dirt and corn stubble, a soft heavy thud with crunching dry stalks, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1394918080
+ },
+ {
+  "key": "thud_metal",
+  "prompt": "Body falling onto a hollow iron deck, booming metal thud with a ringing plate, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 2043634659
+ },
+ {
+  "key": "gale",
+  "prompt": "Sudden blast of magic wind pushed from a palm, deep rushing gust with swirling leaves and dust and a low thump, fantasy spell. Length: 2 seconds",
+  "secs": 3,
+  "n": 7,
+  "seed": 396556303
+ },
+ {
+  "key": "wow",
+  "prompt": "Cinematic slow motion swell, deep soft boom with a warm shimmering tail. Length: 2 seconds",
+  "secs": 3,
+  "n": 7,
+  "seed": 2005643354
+ },
+ {
+  "key": "gun_dryfire",
+  "prompt": "Pistol dry fire, small hollow metallic click of a hammer on an empty chamber, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 409008120
+ },
+ {
+  "key": "ricochet",
+  "prompt": "A bullet striking a concrete barrier, a sharp chip of stone with a whining ricochet, outdoors. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 743245376
+ },
+ {
+  "key": "bullet_ground",
+  "prompt": "A bullet hitting wet asphalt, a sharp thwack with a spray of grit and water, outdoors. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1443077746
+ },
+ {
+  "key": "casing",
+  "prompt": "Spent brass shell casing dropping and bouncing on a marble floor, small bright tinkles, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 1199484373
+ },
+ {
+  "key": "bullet_whiz",
+  "prompt": "A bullet whizzing past close to the ear, a fast sharp zip, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1064667405
+ },
+ {
+  "key": "glass_crunch",
+  "prompt": "A boot stepping on broken glass, a gritty crunch of shards, close, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1425058094
+ },
+ {
+  "key": "china",
+  "prompt": "A ceramic plate smashing on a wooden floor, a sharp crash with ringing ceramic shards, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 355005248
+ },
+ {
+  "key": "paper",
+  "prompt": "A body crashing through a paper screen, crisp tearing paper and a thin wooden lattice snapping, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1004360050
+ },
+ {
+  "key": "plaster",
+  "prompt": "A body slammed into a plaster wall, a heavy thud with cracking plaster and crumbling dust, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1994130907
+ },
+ {
+  "key": "door_swing",
+  "prompt": "A restaurant kitchen swing door pushed open and flapping shut, a wooden whump and the creak of a spring hinge. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 1912686662
+ },
+ {
+  "key": "table_topple",
+  "prompt": "A heavy restaurant table toppling onto a wooden floor, a crash with plates and cutlery rattling. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 412396032
+ },
+ {
+  "key": "prop_tumble",
+  "prompt": "A wooden chair knocked over, tumbling and clattering across a hard floor, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 2089087483
+ },
+ {
+  "key": "lamp_knock",
+  "prompt": "A hanging metal lamp knocked and swinging, a light metallic clank and the creak of its chain. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 968511478
+ },
+ {
+  "key": "lamp_fall",
+  "prompt": "A heavy brass lamp crashing to the floor, a metal clang, glass breaking, a rolling rattle of brass. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 1949472028
+ },
+ {
+  "key": "range_slam",
+  "prompt": "A body slammed against a cast iron stove, a heavy iron clang with rattling copper pots and pans. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 638293807
+ },
+ {
+  "key": "sizzle",
+  "prompt": "Skin pressed onto a hot iron stove, a loud sizzling hiss with a puff of steam, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 1267250562
+ },
+ {
+  "key": "amb_sundown_loop",
+  "prompt": "Warm evening wind over dry grass on a hilltop at sunset, a farm valley below, a few distant birds, calm and steady continuous sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 1667486987
+ },
+ {
+  "key": "bike_start",
+  "prompt": "A sleek cafe racer motorcycle starting, the starter whirring and the engine catching into a deep throaty idle, a faint crystalline hum under it. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 1415122916
+ },
+ {
+  "key": "bike_rev_dirt",
+  "prompt": "A motorcycle revving hard and pulling away on a dirt road, a rising throttle roar, the rear tire spitting dirt and gravel. Length: 2 seconds",
+  "secs": 3,
+  "n": 7,
+  "seed": 863638326
+ },
+ {
+  "key": "amb_field_loop",
+  "prompt": "Night at the edge of a maize field, wind running through tall dry maize leaves, crickets, a distant windmill creaking, a faint city hum, steady continuous sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 1832768723
+ },
+ {
+  "key": "maize_push",
+  "prompt": "Men pushing through tall dry maize stalks, heavy rustling and snapping leaves, close. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 1975388688
+ },
+ {
+  "key": "amb_avenue_loop",
+  "prompt": "Riding fast down a wet city avenue at night, rushing wind, tires hissing on wet asphalt, passing traffic and a city hum, steady continuous sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 2108504071
+ },
+ {
+  "key": "bike_rival_loop",
+  "prompt": "Street motorcycle engine at a constant speed, rough aggressive four-stroke growl, steady continuous engine. Length: 9 seconds",
+  "secs": 9,
+  "n": 3,
+  "seed": 49608983
+ },
+ {
+  "key": "road_tumble",
+  "prompt": "A body tumbling along asphalt at speed, heavy thumps and cloth scraping, rolling away. Length: 2 seconds",
+  "secs": 3,
+  "n": 7,
+  "seed": 1183557153
+ },
+ {
+  "key": "amb_checkpoint_loop",
+  "prompt": "A police checkpoint on a city street at night after rain, light drizzle, a floodlight's electric hum, steam hissing from a manhole, faint police radio chatter, steady continuous sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 1875684647
+ },
+ {
+  "key": "apc_idle_loop",
+  "prompt": "A heavy armored truck's diesel engine idling, a deep rumble and clatter, steady continuous sound. Length: 9 seconds",
+  "secs": 9,
+  "n": 3,
+  "seed": 336466795
+ },
+ {
+  "key": "rifle_draw",
+  "prompt": "A rifle pulled fast from a leather saddle scabbard, a leather slide, then a solid metal clack as it is shouldered. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1780834910
+ },
+ {
+  "key": "fire_loop",
+  "prompt": "A vehicle fire burning, roaring flames, crackling, occasional pops and hot metal ticking, steady continuous sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 712751578
+ },
+ {
+  "key": "concrete_slam",
+  "prompt": "A body thrown hard against a concrete road barrier, a heavy dull thud with a gritty scrape, outdoors. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1915899200
+ },
+ {
+  "key": "grenade_unclip",
+  "prompt": "A metal hand grenade unclipped from a webbing belt, a small sharp metallic snap, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1230543801
+ },
+ {
+  "key": "amb_street_loop",
+  "prompt": "A quiet city street at night after rain, water dripping from gutters, gas lamps hissing softly, distant traffic, a far tram bell, steady continuous sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 895347502
+ },
+ {
+  "key": "grenade_pin",
+  "prompt": "A grenade pin pulled, a crisp metal ring scraping free and a tiny spring ping, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 857319643
+ },
+ {
+  "key": "grenade_bounce",
+  "prompt": "A metal grenade landing on stone steps, a heavy metallic clink, a skip and a short roll. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 187650150
+ },
+ {
+  "key": "amb_dining_loop",
+  "prompt": "An empty upscale restaurant dining room at midnight, quiet room tone, a soft hum of lanterns, a faint crackle of smoldering debris by a blown-in door, the street muffled outside, steady continuous sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 2061414619
+ },
+ {
+  "key": "amb_kitchen_loop",
+  "prompt": "A restaurant kitchen at night, gas burners roaring softly under copper pots, simmering and bubbling, a cold draft at a barred back door, steady continuous sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 1676861459
+ },
+ {
+  "key": "wall_latch",
+  "prompt": "A hidden latch releasing inside a tiled wall, a heavy mechanical clunk and click, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1763250848
+ },
+ {
+  "key": "wall_slide",
+  "prompt": "A section of tiled wall grinding aside on hidden rails, a low stone and metal grind, smooth, ending with a soft thud. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 1556942967
+ },
+ {
+  "key": "lift_bell",
+  "prompt": "An elegant two-note brass elevator bell, soft and clear, ringing out in a quiet room. Length: 2 seconds",
+  "secs": 3,
+  "n": 7,
+  "seed": 908765134
+ },
+ {
+  "key": "lift_doors",
+  "prompt": "Smooth steel elevator doors sliding open with a soft pneumatic hiss and a gentle thud at the end. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 1360961113
+ },
+ {
+  "key": "amb_station_loop",
+  "prompt": "A deep underground railway station, a cavernous tiled vault, a low electric hum of crystal lamps, distant dripping water, faint wind from the tunnels, steady continuous sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 1836632089
+ },
+ {
+  "key": "train_idle_loop",
+  "prompt": "A small locomotive with a crystal engine idling, a deep warm humming drone with soft mechanical ticking, steady continuous sound. Length: 9 seconds",
+  "secs": 9,
+  "n": 3,
+  "seed": 1504871534
+ },
+ {
+  "key": "train_depart",
+  "prompt": "A small locomotive pulling away from a platform, couplings clanking taut, wheels starting to turn, a humming engine rising. Length: 4 seconds",
+  "secs": 6,
+  "n": 6,
+  "seed": 960046720
+ },
+ {
+  "key": "rail_loop",
+  "prompt": "Riding an open flatcar through a brick tunnel at speed, deep rumbling iron wheels on rails, rushing air, steady continuous sound. Length: 15 seconds",
+  "secs": 15,
+  "n": 3,
+  "seed": 1248078062
+ },
+ {
+  "key": "rail_clack",
+  "prompt": "Train wheels knocking over a rail joint, a double metallic clack, close, in a tunnel. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 873375917
+ },
+ {
+  "key": "goblin_drop",
+  "prompt": "A small creature dropping from above onto an iron deck, a hollow metallic thump with a scrabble of claws. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 907228218
+ },
+ {
+  "key": "splat",
+  "prompt": "A small creature cut in half by a blade, a wet heavy splat with a short tearing squelch, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 216736125
+ },
+ {
+  "key": "brake",
+  "prompt": "Train brakes squealing, a long high metallic screech of steel wheels braking with a hiss of air, in a tunnel. Length: 3 seconds",
+  "secs": 4,
+  "n": 7,
+  "seed": 1675955439
+ },
+ {
+  "key": "tail_swing",
+  "prompt": "A heavy scaly tail whipping through the air, a deep rushing whoosh ending in a leathery slap. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 1826880552
+ },
+ {
+  "key": "tail_writhe",
+  "prompt": "A severed reptile tail writhing on a tile floor, wet slapping and scraping, twitching, close. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 534496851
+ },
+ {
+  "key": "cage_gate",
+  "prompt": "An old freight elevator's folding steel gate scissoring open with a rattle and a clang. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 530305331
+ },
+ {
+  "key": "freight_start",
+  "prompt": "An old freight elevator starting, a heavy clunk, a lurch, and an electric motor kicking in. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 94417749
+ },
+ {
+  "key": "freight_loop",
+  "prompt": "An old freight elevator cage rising, a heavy electric motor whine, cables and chains clanking, the cage rattling, steady continuous sound. Length: 9 seconds",
+  "secs": 9,
+  "n": 3,
+  "seed": 577616634
+ },
+ {
+  "key": "amb_lobby_loop",
+  "prompt": "A luxurious high-rise lobby at midnight, a hushed marble hall, a soft ventilation hum, the faint electric hum of lighting, the city far below, steady continuous sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 1823956625
+ },
+ {
+  "key": "coat_sweep",
+  "prompt": "A heavy long coat swept up in front of the body, a weighty cloth whoosh with a fine metallic shimmer of mail. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 263901535
+ },
+ {
+  "key": "coat_throw",
+  "prompt": "A heavy shredded coat flung off, a big cloth flap and whoosh with a jingle of torn metal mail. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1208123994
+ },
+ {
+  "key": "charge_plant",
+  "prompt": "Magnetic explosive charge pressed onto a door, solid clack then a small arming click, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 170711489
+ },
+ {
+  "key": "debris_rattle",
+  "prompt": "Small wooden and metal debris falling and rattling on a marble floor after an explosion, scattered pieces settling. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 1252940484
+ },
+ {
+  "key": "wood_clack",
+  "prompt": "A chunk of hardwood bouncing on a marble floor, a light wooden clack, close. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 1868955547
+ },
+ {
+  "key": "amb_office_loop",
+  "prompt": "A quiet executive office at the top of a skyscraper at night, soft room tone, wind pressing faintly on a glass wall, embers crackling at a blown-in door, a distant airliner, steady continuous sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 1060310721
+ },
+ {
+  "key": "chair_topple",
+  "prompt": "A heavy leather office chair shoved back and toppling over, castors rolling, a dull crash on a wooden floor. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 1283937928
+ },
+ {
+  "key": "over_desk",
+  "prompt": "A man dragged over a desk and dropped on a wooden floor, papers and objects swept off, a heavy fall. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 1004045805
+ },
+ {
+  "key": "wind_in",
+  "prompt": "High altitude night wind howling in through a broken window, papers fluttering, then easing off. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 545581139
+ },
+ {
+  "key": "amb_roof_loop",
+  "prompt": "Strong high altitude wind on a skyscraper roof at night, a gusting howl, a windsock snapping, a faint electric hum from a beacon, the city far below, steady continuous sound. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 62163056
+ },
+ {
+  "key": "heli_approach",
+  "prompt": "A helicopter approaching from far over a city and slowing into a close hover, a rising rotor thump and turbine whine, strong downwash. Length: 6 seconds",
+  "secs": 8,
+  "n": 6,
+  "seed": 154724723
+ },
+ {
+  "key": "heli_door",
+  "prompt": "A helicopter's sliding cabin door rolling open, a smooth heavy slide ending in a latch clunk. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 1586436396
+ },
+ {
+  "key": "aether_drain",
+  "prompt": "Magic draining out of a body, a long descending crystalline shimmer and hum fading to nothing, like a light going out. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 573789044
+ },
+ {
+  "key": "over_edge",
+  "prompt": "A body falling backward off a skyscraper's edge, a rush of wind sweeping away and down. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 1269854957
+ },
+ {
+  "key": "pit_steel",
+  "prompt": "A falling body slamming onto a steel girder, a heavy metallic clang with a deep resonant boom. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 1098194870
+ },
+ {
+  "key": "pit_wood",
+  "prompt": "A falling body crashing onto old wooden planks, a hollow heavy thud with creaking boards. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 1828103483
+ },
+ {
+  "key": "pit_wood_break",
+  "prompt": "Old wooden planks smashed apart by a falling body, a loud splintering crack, boards breaking and tumbling. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 855515377
+ },
+ {
+  "key": "pit_car",
+  "prompt": "A body landing hard on the roof of a junked car, crunching sheet metal, the windows shattering. Length: 2 seconds",
+  "secs": 3,
+  "n": 7,
+  "seed": 435219693
+ },
+ {
+  "key": "pit_pipe",
+  "prompt": "A body hitting old metal pipes, a hollow metallic bonk, a pipe bursting with a spray of water. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 1341251384
+ },
+ {
+  "key": "pit_neon",
+  "prompt": "A falling body smashing through a neon sign, glass tubes bursting, an electric buzz and sizzling sparks. Length: 2 seconds",
+  "secs": 3,
+  "n": 7,
+  "seed": 749064678
+ },
+ {
+  "key": "pit_rock",
+  "prompt": "A falling body slamming into a rocky ledge, a heavy thud, stones breaking loose. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1730283412
+ },
+ {
+  "key": "gravel",
+  "prompt": "Small stones and grit scattering and tumbling down a rock face. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 1659074955
+ },
+ {
+  "key": "arm_tear",
+  "prompt": "Flesh and sinew tearing under strain, short wet rip, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 1754447118
+ },
+ {
+  "key": "sleeve_tear",
+  "prompt": "Strong fabric tearing under strain, short coarse cloth rip, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 2055863486
+ },
+ {
+  "key": "hay_land",
+  "prompt": "A body crashing into a heap of hay on a tin roof, a big soft whump, hay bursting and scattering, the roof creaking. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 1480859337
+ },
+ {
+  "key": "birds_up",
+  "prompt": "A flock of roosting pigeons bursting into flight all at once, loud flapping wings and startled coos, rising away. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 1396614534
+ },
+ {
+  "key": "eye_light",
+  "prompt": "One faint magical spark of light returning, soft high glassy shimmer swelling gently, quiet. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 2142569405
+ },
+ {
+  "key": "step_dirt",
+  "prompt": "Man walking on dry dirt and stubble in leather boots, slow even footsteps, close-up. Length: 5 seconds",
+  "secs": 7,
+  "n": 5,
+  "seed": 1674073902
+ },
+ {
+  "key": "step_tile",
+  "prompt": "Man walking on ceramic tile in hard leather-soled shoes, slow even footsteps, close-up, indoors. Length: 5 seconds",
+  "secs": 7,
+  "n": 5,
+  "seed": 220209052
+ },
+ {
+  "key": "step_iron",
+  "prompt": "Man walking on an iron deck in hard boots, slow even hollow metal footsteps, close-up. Length: 5 seconds",
+  "secs": 7,
+  "n": 5,
+  "seed": 64968196
+ },
+ {
+  "key": "step_marble",
+  "prompt": "Man walking on polished marble in hard leather-soled shoes, slow even footsteps, close-up, large hall. Length: 5 seconds",
+  "secs": 7,
+  "n": 5,
+  "seed": 1150634235
+ },
+ {
+  "key": "scuff",
+  "prompt": "Leather shoe scuffing across a stone floor, short gritty slide, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 1632151164
+ },
+ {
+  "key": "step_goblin",
+  "prompt": "Small barefoot creature with claws scampering on stone, quick light pattering clawed steps, close-up. Length: 3 seconds",
+  "secs": 4,
+  "n": 5,
+  "seed": 1780253348
+ },
+ {
+  "key": "whip_reel",
+  "prompt": "Thin steel links reeled in quickly along a taut wire, fast fine metallic ticking and slither, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 941073877
+ },
+ {
+  "key": "glare",
+  "prompt": "Sudden flash of magic light from a palm, bright sharp glassy burst with a high ringing afterglow, fantasy spell. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 12782123
+ },
+ {
+  "key": "gilt_line",
+  "prompt": "Magical thread of light shot out and snapped taut, bright singing string twang and a hard airy yank, fantasy spell. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 840970796
+ },
+ {
+  "key": "gilt_edge",
+  "prompt": "Magic light igniting along a sword blade, rising warm crystalline shimmer with a faint fiery hum, fantasy spell. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 372397500
+ },
+ {
+  "key": "ward_up",
+  "prompt": "Sword striking a shield of magic light, glassy resonant gong with a bright crystalline ripple, fantasy spell. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1975480451
+ },
+ {
+  "key": "man_effort",
+  "prompt": "Man grunting with effort as he swings a weapon, short forceful exertion grunt, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 655789102
+ },
+ {
+  "key": "ily_effort",
+  "prompt": "Athletic man's short controlled exhale as he strikes, quiet sharp breath through the teeth, martial artist, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 10,
+  "seed": 701297457
+ },
+ {
+  "key": "woman_effort",
+  "prompt": "Woman's short sharp effort shout as she strikes with a weapon, controlled and fierce, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 2033300246
+ },
+ {
+  "key": "woman_hurt",
+  "prompt": "Woman grunting in pain from a blow, short sharp gasp, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 504620240
+ },
+ {
+  "key": "bike_pass",
+  "prompt": "Motorcycle approaching fast on a dirt country road, roaring past very close and fading into the distance, gravel under its tires. Length: 4 seconds",
+  "secs": 6,
+  "n": 6,
+  "seed": 1795094529
+ },
+ {
+  "key": "bike_land_dirt",
+  "prompt": "Motorcycle landing hard on a dirt road after a jump, suspension compressing with a heavy thump, tires biting gravel. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1914027425
+ },
+ {
+  "key": "bike_mount",
+  "prompt": "Man swinging onto a motorcycle, leather seat creak, suspension settling and a kickstand knocked up with a metal clack, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1909039208
+ },
+ {
+  "key": "flare_strike",
+  "prompt": "Road flare being struck and igniting, scratch then a fierce burst of hissing sputtering flame, close-up, outdoors. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 1084024348
+ },
+ {
+  "key": "pages_flutter",
+  "prompt": "Hundreds of loose newspaper pages blown into the air, big flapping flurry of paper in the wind, outdoors. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 1565698164
+ },
+ {
+  "key": "rail_burst",
+  "prompt": "Motorcycle smashing through a steel guard rail, sharp metal crash with bars twisting and clattering, outdoors. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 2111150981
+ },
+ {
+  "key": "bike_land_road",
+  "prompt": "Motorcycle landing hard on asphalt from a jump, heavy thump, suspension bottoming out and the frame scraping sparks. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 2142410918
+ },
+ {
+  "key": "sword_drag",
+  "prompt": "Sword tip dragged along a concrete barrier at high speed, long gritty metal scrape with crackling sparks. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 530624506
+ },
+ {
+  "key": "truck_bang",
+  "prompt": "Flat of a sword banged on the side of a hollow steel truck bed, loud booming clang, outdoors. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 1459398586
+ },
+ {
+  "key": "lance_charge",
+  "prompt": "Large magical energy weapon recharging, deep hum climbing slowly to a tense high whine, crystal cells filling, science fantasy. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 1931726129
+ },
+ {
+  "key": "lance_hit",
+  "prompt": "Searing energy beam cutting through a body and metal, violent sizzling burst and a hot crackle, science fantasy. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 1205911332
+ },
+ {
+  "key": "truck_wreck",
+  "prompt": "Burning truck skidding out of control, grinding metal and shredding tires fading away into the distance, roaring flames. Length: 4 seconds",
+  "secs": 6,
+  "n": 6,
+  "seed": 555039502
+ },
+ {
+  "key": "heli_away",
+  "prompt": "Helicopter lifting away and flying off into the distance over a city at night, rotor thump fading out. Length: 5 seconds",
+  "secs": 7,
+  "n": 6,
+  "seed": 1916137424
+ },
+ {
+  "key": "amb_highway_loop",
+  "prompt": "Riding a motorcycle fast on an elevated open highway at night, strong rushing wind and tires humming on concrete, wide open space. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 363307874
+ },
+ {
+  "key": "turret_turn",
+  "prompt": "Heavy armored vehicle roof gun turret rotating, geared metal grinding whir ending in a solid clunk, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1101184341
+ },
+ {
+  "key": "axe_in_post",
+  "prompt": "Heavy axe chopping into a cast iron lamp post, massive ringing metal bite with a deep resonant hum, outdoors. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1583887376
+ },
+ {
+  "key": "grenade_catch",
+  "prompt": "Small heavy metal object tossed and caught in a leather glove, soft solid slap, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 98870525
+ },
+ {
+  "key": "slip_splash",
+  "prompt": "Man slipping and splashing down in shallow water on a wooden floor, close-up, indoors. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1945062396
+ },
+ {
+  "key": "step_water",
+  "prompt": "Man walking through shallow water on a wooden floor in leather shoes, slow even splashing footsteps, close-up, indoors. Length: 5 seconds",
+  "secs": 7,
+  "n": 5,
+  "seed": 94150682
+ },
+ {
+  "key": "fish_flop",
+  "prompt": "Live fish flopping on a wet wooden floor, quick wet slaps, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 7,
+  "seed": 1567227789
+ },
+ {
+  "key": "cleaver_pull",
+  "prompt": "Meat cleaver wrenched out of a wooden butcher block, wood creak then a bright scraping steel ring, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1314648666
+ },
+ {
+  "key": "pipe_cut",
+  "prompt": "Sword slicing clean through an iron pipe, sharp metallic shear and clank, sparks, close-up, indoors. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1576063744
+ },
+ {
+  "key": "arc_spark",
+  "prompt": "Electric arc snapping between metal surfaces, sharp crackling zap with sputtering sparks, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1793779719
+ },
+ {
+  "key": "house_rumble",
+  "prompt": "Deep muffled explosion inside a building, low rumble with windows and slates rattling, heard from the street. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 874750504
+ },
+ {
+  "key": "pan_drop",
+  "prompt": "Heavy iron frying pan dropped from high up onto a steel elevator roof, loud clanging bang and wobble, echoing shaft. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 836556430
+ },
+ {
+  "key": "lift_brake",
+  "prompt": "Elevator emergency brakes clamping on steel rails, shrieking metal grind slowing to a heavy stop, inside a shaft. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 426235384
+ },
+ {
+  "key": "trestle_splash",
+  "prompt": "Heavy timbers falling into deep water far below, big deep splash echoing in a huge cistern. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 918931456
+ },
+ {
+  "key": "cistern_open",
+  "prompt": "Vast flooded underground cistern opening out, huge hollow echoing space, slow deep water drips and a low airy drone. Length: 4 seconds",
+  "secs": 6,
+  "n": 6,
+  "seed": 1724883366
+ },
+ {
+  "key": "train_runaway",
+  "prompt": "Runaway train accelerating down a tunnel, wheels hammering faster and faster, rising roar of rails and rushing air. Length: 4 seconds",
+  "secs": 6,
+  "n": 6,
+  "seed": 2133604960
+ },
+ {
+  "key": "cradle_land",
+  "prompt": "Two bodies crashing onto a suspended metal window cleaning platform, hollow boom with steel cables twanging and rattling, high wind. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1578657038
+ },
+ {
+  "key": "cradle_slam",
+  "prompt": "Heavy metal platform swinging and slamming into the side of a glass skyscraper, deep booming clang with rattling rails. Length: 2 seconds",
+  "secs": 3,
+  "n": 6,
+  "seed": 553522687
+ },
+ {
+  "key": "hand_grab",
+  "prompt": "Hand slapping and gripping a wet metal rail hard, solid ringing smack, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1958459142
+ },
+ {
+  "key": "hand_slip",
+  "prompt": "Wet hand slipping and squeaking down a metal rail, short sliding squeal, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 7,
+  "seed": 102236916
+ },
+ {
+  "key": "fall_away",
+  "prompt": "Body falling away down a skyscraper, rush of wind and flapping clothes fading quickly into the distance below. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 1852877579
+ },
+ {
+  "key": "rope_climb",
+  "prompt": "Man climbing a rope hand over hand, rope creaking and stretching under his weight, gloves gripping, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 7,
+  "seed": 1676466302
+ },
+ {
+  "key": "glass_kick",
+  "prompt": "Two boots kicking off a thick window pane, deep dull glass thump that shudders, outdoors, high wind. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 1104022287
+ },
+ {
+  "key": "hex_cock",
+  "prompt": "Antique ornate pistol hammer cocked slowly, two heavy precise metal clicks, close-up, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 6,
+  "seed": 280737791
+ },
+ {
+  "key": "amb_desert_loop",
+  "prompt": "Dry desert wind over sand dunes at noon, fine blowing sand hissing, a loose wire humming faintly, vast and lonely ambience. Length: 23 seconds",
+  "secs": 23,
+  "n": 3,
+  "seed": 1342072499
+ },
+ {
+  "key": "well_pour",
+  "prompt": "Water poured slowly from a bucket into clay jars at a desert well, gentle and echoing, close-up. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 309149484
+ }
+]

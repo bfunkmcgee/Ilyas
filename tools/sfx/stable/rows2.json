@@ -1,0 +1,274 @@
+[
+ {
+  "key": "wow",
+  "prompt": "Deep cinematic boom with a long soft shimmering tail, slow motion movie impact, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 1586141688,
+  "base": 20
+ },
+ {
+  "key": "lamp_knock",
+  "prompt": "Metal lantern bumped and swinging on its chain, metal clank and squeaky creak, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 695668811,
+  "base": 20
+ },
+ {
+  "key": "bike_rev_dirt",
+  "prompt": "Motorcycle revving and accelerating away on a dirt road, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 638222835,
+  "base": 20
+ },
+ {
+  "key": "maize_push",
+  "prompt": "Person pushing through dry corn stalks, loud rustling and snapping leaves, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 1702057389,
+  "base": 20
+ },
+ {
+  "key": "rifle_draw",
+  "prompt": "Rifle pulled out of a leather holster and cocked, leather slide and metal click, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 2062040547,
+  "base": 20
+ },
+ {
+  "key": "amb_street_loop",
+  "prompt": "Quiet city street at night after rain, dripping water, distant traffic. Length: 23 seconds",
+  "secs": 23,
+  "n": 4,
+  "seed": 500248381,
+  "base": 20
+ },
+ {
+  "key": "wall_slide",
+  "prompt": "Heavy stone door sliding open, grinding stone, ending in a thud, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 1275088842,
+  "base": 20
+ },
+ {
+  "key": "lift_doors",
+  "prompt": "Elevator doors sliding open, soft mechanical hum and thud, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 1104396772,
+  "base": 20
+ },
+ {
+  "key": "amb_station_loop",
+  "prompt": "Empty underground subway station at night, deep low hum, dripping water, echo. Length: 23 seconds",
+  "secs": 23,
+  "n": 4,
+  "seed": 1768817923,
+  "base": 20
+ },
+ {
+  "key": "train_depart",
+  "prompt": "Train starting to move out of an underground station, couplings clanking, wheels rolling, motor hum rising. Length: 4 seconds",
+  "secs": 6,
+  "n": 8,
+  "seed": 327592669,
+  "base": 20
+ },
+ {
+  "key": "tail_writhe",
+  "prompt": "Wet slimy flesh slapping and thrashing on a tile floor, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 706462781,
+  "base": 20
+ },
+ {
+  "key": "amb_lobby_loop",
+  "prompt": "Quiet large marble lobby at night, soft air conditioning hum. Length: 23 seconds",
+  "secs": 23,
+  "n": 4,
+  "seed": 128718908,
+  "base": 20
+ },
+ {
+  "key": "charge_plant",
+  "prompt": "Metal device clamped onto a door with a magnet, solid clack, then an electronic arming beep, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 546526620,
+  "base": 20
+ },
+ {
+  "key": "wind_in",
+  "prompt": "Strong howling wind blowing in through a broken window high up, papers fluttering. Length: 3 seconds",
+  "secs": 4,
+  "n": 8,
+  "seed": 735309215,
+  "base": 20
+ },
+ {
+  "key": "eye_light",
+  "prompt": "Soft magical sparkle, gentle high glass chime swelling and fading, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 1754326055,
+  "base": 20
+ },
+ {
+  "key": "step_dirt",
+  "prompt": "Footsteps walking on dry dirt and gravel, boots. Length: 5 seconds",
+  "secs": 7,
+  "n": 6,
+  "seed": 1961734324,
+  "base": 20
+ },
+ {
+  "key": "step_goblin",
+  "prompt": "Small animal claws scampering across a stone floor, quick clicking patter. Length: 3 seconds",
+  "secs": 4,
+  "n": 6,
+  "seed": 1608286410,
+  "base": 20
+ },
+ {
+  "key": "whip_reel",
+  "prompt": "Thin metal chain pulled in fast, quick fine metallic rattle, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 791822927,
+  "base": 20
+ },
+ {
+  "key": "glare",
+  "prompt": "Bright magic flash spell, sharp sparkling burst with a high ringing tail, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1581278509,
+  "base": 20
+ },
+ {
+  "key": "gilt_line",
+  "prompt": "Magic energy string plucked and pulled tight, bright twang with a whoosh, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 621139382,
+  "base": 20
+ },
+ {
+  "key": "gilt_edge",
+  "prompt": "Magic sword enchantment spell, rising shimmering sparkle with a warm fiery whoosh, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 18330150,
+  "base": 20
+ },
+ {
+  "key": "ward_up",
+  "prompt": "Magic shield blocking a sword hit, bright ringing energy impact, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 2129163599,
+  "base": 20
+ },
+ {
+  "key": "bolt_hit",
+  "prompt": "Magic spell impact, bright sparkling burst, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1364314012,
+  "base": 20
+ },
+ {
+  "key": "bike_mount",
+  "prompt": "Man sitting down on a motorcycle, leather creak and kickstand click, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1627717589,
+  "base": 20
+ },
+ {
+  "key": "turret_turn",
+  "prompt": "Heavy metal gun turret rotating, mechanical motor whir and clunk, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1952628539,
+  "base": 20
+ },
+ {
+  "key": "tank_crack",
+  "prompt": "Thick glass cracking slowly, sharp cracking and creaking glass, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1450807404,
+  "base": 20
+ },
+ {
+  "key": "cradle_creak",
+  "prompt": "Heavy metal creaking and groaning as it sways on cables, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 1952815718,
+  "base": 20
+ },
+ {
+  "key": "chest_burn",
+  "prompt": "Burning embers crackling and sizzling with a low eerie magical hum. Length: 3 seconds",
+  "secs": 4,
+  "n": 8,
+  "seed": 1473010055,
+  "base": 20
+ },
+ {
+  "key": "well_pour",
+  "prompt": "Water poured from a bucket into a clay jar. Length: 3 seconds",
+  "secs": 4,
+  "n": 8,
+  "seed": 88660150,
+  "base": 20
+ },
+ {
+  "key": "goblin_chitter",
+  "prompt": "Several small creatures chattering and hissing in the dark, raspy high voices, echo. Length: 4 seconds",
+  "secs": 6,
+  "n": 8,
+  "seed": 277053340,
+  "base": 20
+ },
+ {
+  "key": "glass_crunch",
+  "prompt": "Footstep crunching on broken glass, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 2119116147,
+  "base": 20
+ },
+ {
+  "key": "lift_bell",
+  "prompt": "Elevator arrival bell, two soft clear dings, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 554647636,
+  "base": 20
+ },
+ {
+  "key": "aether_drain",
+  "prompt": "Magic power fading away, long descending shimmering tone falling into silence, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 8,
+  "seed": 143449897,
+  "base": 20
+ },
+ {
+  "key": "grenade_bounce",
+  "prompt": "Small heavy metal object bouncing and rolling on stone steps, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 8,
+  "seed": 1614026443,
+  "base": 20
+ }
+]

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ilyas prologue sounds</title>
+<meta name="claude:search" content="A listening board for a game's generated sound effects, scene by scene. Each sound has several takes to play with a tap beside the sound the game has now, and the listener keeps takes, keeps the old sound or asks for a redo with a note. Picks save by themselves. Black lacquer and gold look with big tap targets. Like a casting sheet or sound library browser for audio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700;800&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#100f0e;--card:#1b1917;--up:#282420;--line:#3b352d;--ink:#f3ead8;--dim:#b5a88f;--gold:#dcb05e;--keep:#58c6a4;--redo:#f0805a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Alegreya SC",Palatino,Georgia,serif;margin:0;line-height:1.08}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.in{max-width:920px;margin:0 auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(170deg,#2a2218,#100f0e 78%);border-bottom:1px solid #6d5528;padding:22px 0 16px}
+h1{font-size:clamp(32px,9vw,46px);font-weight:800;color:var(--gold)}
+header p{margin:8px 0 12px;max-width:62ch;color:var(--ink)}
+#prog{height:8px;border-radius:4px;background:var(--up);overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--keep)}
+#count{margin-top:6px;color:var(--dim);font-size:16px}
+</style>
+<header><div class="in">
+<h1>Ilyas prologue sounds</h1>
+<p>Tap a take to hear it, and Now to hear what the game plays today. Keep the takes you like, keep the old sound, or ask for a redo. “Best match” is a measurement, not an ear. Nothing goes into the game until you say so.</p>
+<div id="prog"><i></i></div><div id="count">Loading the sound list</div>
+</div></header>
+<style>
+nav{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+#tabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:8px 14px;min-height:44px}
+#tabs button b{color:var(--gold);font-weight:600;margin-left:4px}#tabs button.done b{color:var(--keep)}
+#tabs button[aria-pressed=true]{background:var(--gold);color:#17120a;border-color:var(--gold);font-weight:600}#tabs button[aria-pressed=true] b{color:#17120a}
+main{padding-block:12px 110px}
+#lead{color:var(--dim);margin:4px 0 12px;max-width:66ch}
+article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px;scroll-margin-top:80px}
+article.ok{border-color:#2f6f5d}article.again{border-color:#8a4a34}
+article h2{font-size:25px;font-weight:700}
+.w{color:var(--dim);margin:4px 0 10px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.now,.all,.cur,.re{border:1px solid var(--line);background:var(--up);border-radius:10px;padding:8px 14px;min-height:46px;text-align:left;position:relative;overflow:hidden}
+.now{flex:1 1 210px}.now small,.sil{color:var(--dim);font-size:15px}.sil{flex:1 1 210px;border:1px dashed var(--line);border-radius:10px;padding:9px 14px;min-height:46px}
+.all{border-color:#6d5528;color:var(--gold);font-weight:600}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.t{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.t .p{flex:1;border:0;background:none;padding:9px 12px;min-height:54px;text-align:left;position:relative;font-weight:600;line-height:1.2}
+.t .p small{font-weight:400;color:var(--dim);font-size:15px;white-space:nowrap}.t .p em{display:block;font-style:normal;font-weight:400;font-size:14px;color:var(--gold)}.t .p em.f{color:var(--redo)}
+.t .k{border:0;border-left:1px solid var(--line);background:var(--up);width:62px;font-weight:600}
+.t.on{border-color:var(--keep)}.t.on .k{background:var(--keep);color:#08221a}
+.pl{box-shadow:inset 0 0 0 2px var(--gold)}.pl::after{content:"";position:absolute;left:0;bottom:0;height:4px;background:var(--gold);width:var(--u,0%)}
+.cur[aria-pressed=true]{background:var(--keep);color:#08221a;font-weight:600}.re[aria-pressed=true]{background:var(--redo);color:#260d04;font-weight:600}
+.n{width:100%;margin-top:8px;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+#foot{position:fixed;inset:auto 0 0;z-index:4;background:#17140fee;border-top:1px solid #6d5528;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+#foot .in{display:flex;gap:8px;align-items:center}
+#next{flex:1 0 auto;padding:0 16px;white-space:nowrap;background:var(--gold);color:#17120a;border:0;border-radius:10px;min-height:48px;font-weight:600}
+#copy{background:var(--up);border:1px solid var(--line);border-radius:10px;min-height:48px;padding:0 16px}
+#say{color:var(--dim);font-size:15px;line-height:1.2;flex:0 1 auto}
+#out{width:100%;height:120px;margin-top:8px;font:14px/1.4 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+</style>
+<nav><div class="in"><div id="tabs" role="group" aria-label="Scenes"></div></div></nav>
+<main class="in"><p id="lead"></p><div id="list"></div></main>
+<div id="foot"><div class="in"><button id="next">Next undecided</button><button id="copy">Copy picks</button><span id="say" role="status"></span></div><div class="in" id="outbox" hidden><textarea id="out" readonly aria-label="Your picks"></textarea></div></div>
+<script>
+{
+const $ = i => document.getElementById(i), KEY = 'ilyas-sfx-r1';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LEAD = {
+  first: 'The sounds you hear most, and the ones that are most wrong now. If you only do one tab, do this one.',
+  Blows: 'Every fight, start to finish.', 'Blade and magic': 'The arc-blade, the whip, the spells and his elven speed.', Guns: 'The checkpoint and the lobby.',
+  Voices: 'New. Nobody in a fight makes a sound with his mouth today. Tap Leave it as it is on any you want silent.',
+  Footsteps: 'Each take is a short walk. I cut the ones you keep into single steps.', Rooms: 'What breaks and falls indoors: the bistro, the kitchen, the lobby and the office.',
+};
+const ORDER = ['Blows', 'Blade and magic', 'Guns', 'Voices', 'Footsteps', 'Rooms', 'Sundown and Field', 'Avenue and Tower Road', 'Checkpoint', 'Lamplight Street', 'The Lantern', 'Line and Deep Station', 'Lobby', 'Office and cradle', 'Roof and fall'];
+let D = [], P = {}, tab = 'first', db = null, say = '';
+const has = k => { const s = P[k]; return !!s && (s.keep?.length > 0 || s.cur || s.redo); };
+const of = k => P[k] || { keep: [], cur: false, redo: false, note: '' };
+try { P = JSON.parse(localStorage.getItem(KEY) || '{}'); tab = localStorage.getItem(KEY + '-tab') || 'first'; } catch (e) { P = {}; }
+const local = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); localStorage.setItem(KEY + '-tab', tab); } catch (e) {} };
+const status = t => { say = t; $('say').textContent = t; };
+
+// ---- saving: one document a sound, one write at a time
+const busy = {}, dirty = {};
+async function push(k) {
+  if (!db) return; if (busy[k]) { dirty[k] = true; return; } busy[k] = true;
+  try { do { dirty[k] = false; await db.doc('picks/' + k).set(P[k]); } while (dirty[k]); status('Saved'); }
+  catch (e) { status('Kept on this phone only. Use Copy picks'); }
+  busy[k] = false;
+}
+function put(k, ch) { P[k] = { ...of(k), ...ch, at: Date.now() }; local(); push(k); }
+
+// ---- hearing: takes are slices of one file a scene, loops are files of their own
+let AC = null, cur = null, run = 0; const files = {}, bufs = new Map();
+const getFile = f => files[f] ||= fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(e => { delete files[f]; throw e; });
+async function buf(c) {
+  const id = c.f + '@' + (c.at || 0); if (bufs.has(id)) return bufs.get(id);
+  const all = await getFile(c.f), b = await AC.decodeAudioData(all.slice(c.at || 0, c.len ? c.at + c.len : undefined));
+  bufs.set(id, b); if (bufs.size > 50) bufs.delete(bufs.keys().next().value); if (c.loop) delete files[c.f]; return b;
+}
+function stop() { run++; if (cur) { try { cur.src.stop(); } catch (e) {} cur = null; } document.querySelectorAll('.pl').forEach(e => { e.classList.remove('pl'); e.style.removeProperty('--u'); }); }
+async function one(c, el, my, max) {
+  el?.classList.add('pl'); let b; try { b = await buf(c); } catch (e) { el?.classList.remove('pl'); status('That one did not load. Tap it again'); return; }
+  if (my !== run) return;
+  const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = b; g.gain.value = c.g ?? 1; src.connect(g).connect(AC.destination);
+  let from = 0, d = b.duration; if (c.cuts) { const q = c.cuts[Math.floor(Math.random() * c.cuts.length)]; from = q[0]; d = q[1]; }
+  if (c.loop) { src.loop = true; src.loopStart = c.loop[0]; src.loopEnd = c.loop[1]; from = c.loop[0]; d = max || 1e6; }
+  const t0 = AC.currentTime + .02; src.start(t0, from, c.loop ? undefined : d); if (max && c.loop) { g.gain.setValueAtTime(g.gain.value, t0 + max - .3); g.gain.linearRampToValueAtTime(0, t0 + max); src.stop(t0 + max); }
+  cur = { src }; const span = c.loop ? c.loop[1] - c.loop[0] : d;
+  const tick = () => { if (my !== run || !el) return; const u = (AC.currentTime - t0) / span; el.style.setProperty('--u', Math.min(100, (c.loop ? u % 1 : u) * 100) + '%'); if (cur?.src === src) requestAnimationFrame(tick); }; tick();
+  await new Promise(r => { src.onended = r; }); if (cur?.src === src) cur = null; if (my === run) { el?.classList.remove('pl'); el?.style.removeProperty('--u'); }
+}
+const wake = () => { AC ||= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); };
+async function hear(list) { wake(); stop(); const my = run; for (const [c, sel, max] of list) { await one(c, document.querySelector(sel), my, max); if (my !== run) return; if (list.length > 1) await new Promise(r => setTimeout(r, 320)); if (my !== run) return; } }
+
+// ---- the page
+const inTab = d => tab === 'first' ? d.pri === 1 : d.group === tab;
+const card = d => { const s = of(d.key), st = s.redo ? 'again' : has(d.key) ? 'ok' : '';
+  return `<article id="s-${d.key}" class="${st}"><h2>${esc(d.name)}</h2><p class="w">${esc(d.where)}${d.unsure ? ' These takes matched their description least well, so judge them harder.' : ''}${d.need > 1 && !d.steps ? ` The game rotates ${d.need}, so keep up to ${d.need}.` : ''}</p>
+<div class="row">${d.cur ? `<button class="now" data-now="${d.key}">Now <small>${esc(d.now)}</small></button>` : `<span class="sil">Now: ${esc(d.now.charAt(0).toLowerCase() + d.now.slice(1))}</span>`}<button class="all" data-all="${d.key}">Play all</button></div>
+<div class="tk">${d.takes.map((t, i) => `<div class="t${s.keep.includes(t.id) ? ' on' : ''}"><button class="p" data-t="${d.key}|${i}">Take ${i + 1} <small>${d.loop ? 'loop' : t.dur.toFixed(1) + '&nbsp;s'}</small>${t.flag ? `<em class="f">${esc(t.flag)}</em>` : i === 0 ? '<em>best match</em>' : ''}</button><button class="k" data-k="${d.key}|${t.id}" aria-pressed="${s.keep.includes(t.id)}" aria-label="Keep take ${i + 1}">${s.keep.includes(t.id) ? 'Kept' : 'Keep'}</button></div>`).join('')}</div>
+<div class="row"><button class="cur" data-c="${d.key}" aria-pressed="${!!s.cur}">${d.isnew ? 'Leave it as it is' : 'Keep the old one'}</button><button class="re" data-r="${d.key}" aria-pressed="${!!s.redo}">Redo</button></div>
+${s.redo || s.note ? `<input class="n" id="n-${d.key}" data-n="${d.key}" value="${esc(s.note || '')}" placeholder="What should change?" aria-label="What should change about ${esc(d.name)}">` : ''}</article>`; };
+function tabs() { const G = ['first', ...ORDER];
+  $('tabs').innerHTML = G.map(g => { const n = D.filter(d => (g === 'first' ? d.pri === 1 : d.group === g) && !has(d.key)).length; return `<button data-g="${esc(g)}" class="${n ? '' : 'done'}" aria-pressed="${g === tab}">${g === 'first' ? 'Start here' : esc(g)}<b>${n || 'done'}</b></button>`; }).join('');
+  const k = D.filter(d => has(d.key)).length, f = D.filter(d => d.pri === 1), a = f.filter(d => has(d.key)).length;
+  $('count').textContent = `${k} of ${D.length} decided, ${a} of ${f.length} in Start here`; document.querySelector('#prog i').style.width = 100 * k / D.length + '%'; }
+function draw() { const x = $('tabs').scrollLeft; tabs(); $('tabs').scrollLeft = x; $('lead').textContent = LEAD[tab] || 'What the scene has now comes first, then what it is missing.'; $('list').innerHTML = D.filter(inTab).map(card).join(''); }
+function redraw(k) { const d = D.find(q => q.key === k), e = $('s-' + k); if (e) { const h = document.createElement('div'); h.innerHTML = card(d); const pl = e.querySelector('.pl'), sel = pl && (pl.dataset.t ? `[data-t="${pl.dataset.t}"]` : pl.dataset.now ? '.now' : ''); const n = h.firstElementChild; e.replaceWith(n); if (sel) n.querySelector(sel)?.classList.add('pl'); } const x = $('tabs').scrollLeft; tabs(); $('tabs').scrollLeft = x; }
+const by = k => D.find(d => d.key === k), clip = (d, i) => d.takes[i].c;
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const q = b.dataset;
+  if (q.g) { stop(); tab = q.g; local(); draw(); b.scrollIntoView?.({ block: 'nearest', inline: 'center' }); scrollTo(0, document.querySelector('main').offsetTop - document.querySelector('nav').offsetHeight); return; }
+  if (q.now) { if (b.classList.contains('pl')) return stop(); return void hear([[by(q.now).cur, `#s-${q.now} .now`]]); }
+  if (q.t) { if (b.classList.contains('pl')) return stop(); const [k, i] = q.t.split('|'); return void hear([[clip(by(k), +i), `[data-t="${q.t}"]`]]); }
+  if (q.all) { if (document.querySelector(`#s-${q.all} .pl`)) return stop(); const d = by(q.all), L = d.takes.map((t, i) => [t.c, `[data-t="${q.all}|${i}"]`, d.loop ? 6 : 0]); if (d.cur) L.unshift([d.cur, `#s-${q.all} .now`, d.cur.loop ? 6 : 0]); return void hear(L); }
+  if (q.k) { const [k, id] = q.k.split('|'), s = of(k), keep = s.keep.includes(+id) ? s.keep.filter(x => x !== +id) : [...s.keep, +id]; put(k, { keep, ...(keep.length ? { cur: false, redo: false } : {}) }); return redraw(k); }
+  if (q.c) { const v = !of(q.c).cur; put(q.c, { cur: v, ...(v ? { keep: [], redo: false } : {}) }); return redraw(q.c); }
+  if (q.r) { const v = !of(q.r).redo; put(q.r, { redo: v, ...(v ? { keep: [], cur: false } : {}) }); redraw(q.r); return; }
+  if (b.id === 'next') { stop(); let d = D.filter(inTab).find(x => !has(x.key) && $('s-' + x.key).getBoundingClientRect().top > 90) || D.filter(inTab).find(x => !has(x.key)); if (!d) { d = D.find(x => !has(x.key)); if (!d) return status('Every sound is decided'); tab = d.group; local(); draw(); } $('s-' + d.key).scrollIntoView({ block: 'start' }); return; }
+  if (b.id === 'copy') { const L = D.filter(d => has(d.key)).map(d => { const s = of(d.key); return `${d.key}: ${s.redo ? 'redo' : s.cur ? 'leave' : 'keep ' + s.keep.join(',')}${s.note ? ' (' + s.note + ')' : ''}`; });
+    $('out').value = 'Ilyas sound picks, round 1\n' + (L.join('\n') || 'none yet'); $('outbox').hidden = !$('outbox').hidden; if (!$('outbox').hidden) navigator.clipboard?.writeText($('out').value).then(() => status('Copied'), () => $('out').select()); }
+});
+let nt = 0; document.addEventListener('input', e => { const k = e.target.dataset?.n; if (!k) return; P[k] = { ...of(k), note: e.target.value, at: Date.now() }; local(); clearTimeout(nt); nt = setTimeout(() => push(k), 700); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+
+fetch('sounds.json').then(r => r.json()).then(j => { D = j.sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group)); if (tab !== 'first' && !D.some(d => d.group === tab)) tab = 'first'; draw(); store(); }).catch(() => { $('count').textContent = 'The sound list did not load. Reload the page.'; });
+async function store() { status(''); try { db = await window.claude?.use('db') || null; } catch (e) { db = null; } if (!db) return;
+  let first = true; db.collection('picks').onSnapshot(s => { const seen = new Set(), ch = [];
+    for (const d of s.docs) { seen.add(d.id); const v = d.data(), m = P[d.id]; if (!by(d.id) || busy[d.id] || (m && (m.at || 0) >= (v.at || 0))) continue; P[d.id] = { keep: [...(v.keep || [])], cur: !!v.cur, redo: !!v.redo, note: String(v.note || ''), at: v.at || 0 }; ch.push(d.id); }
+    if (s.metadata.fromCache) { if (ch.length) { local(); draw(); } return; }
+    if (first) { first = false; status('Picks save by themselves'); for (const k in P) { const r = s.docs.find(d => d.id === k)?.data(); if (by(k) && (!r || (r.at || 0) < (P[k].at || 0))) push(k); } }
+    if (ch.length) { local(); const a = document.activeElement?.dataset?.n; ch.forEach(k => k !== a && redraw(k)); } }, () => { db = null; status('Kept on this phone only. Use Copy picks'); }); }
+}
+</script>
+</body>
+</html>
