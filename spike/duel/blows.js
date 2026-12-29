@@ -1,4 +1,4 @@
-// ===== THEIR ORDINARY BLOWS, AS SHORT SEQUENCES (28 Dec; a trial, with spike/duel/duel.js; in the page on the branch claude/combat-phrases only) =====
+// ===== THEIR ORDINARY BLOWS, AS SHORT SEQUENCES (since V143; with spike/duel/duel.js; on the published page, not in test_page.html) =====
 // Each was one swing. Now it has a beginning, which is the man's own, a middle, which is what Ilyas did about it, and an end, which shows how
 // it left the man; it is made up on the spot out of those three and the four blows there are. It is kept to about a second, so that the blow he
 // spends a turn winding up for (spike/duel/bigblow.js) is still the one that stops the room.

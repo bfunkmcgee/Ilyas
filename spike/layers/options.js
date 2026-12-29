@@ -4,7 +4,8 @@
 // Options panel's Look section under the view's own, keeps what is chosen (localStorage 'sk_look2'), reads ?motion= ?layers=
 // ?lamps= (0 or 1) for the tools, and eases the layers on a device that cannot keep up with them. Not in test_page.html: the
 // browser checks run the game as it was, and these parts have their own (spike/motion/probe.js, spike/layers/probe.js).
-// Since V128 the 3D figures' row too (spike/three: ?three=0 or 1), first of them.
+// Since V128 the 3D figures' row too (spike/three: ?three=0 or 1), first of them. Since V143, over it, the dining room's fight rules and
+// Ilyas's sequences (spike/duel, spike/phrase: ?duel= ?phrase=).
 (function(){
 'use strict';
 const MO=window.MotionTest,LY=window.LayerTest,T3=window.THREED,PH=window.CHOREO,DU=window.DUEL;if(!MO&&!LY&&!T3&&!PH)return;
@@ -28,12 +29,12 @@ function fill(){if(!rows)return;
   note.hidden=!(LY&&st.eased>0&&st.layers);note.textContent=st.eased>=3?'Depth was switched off here: this device could not keep up. Tick it to try again.':'Depth was eased here to keep the frames up. Tick Lamplight or Depth to try again.';}
 function panel(){if(rows||typeof FLOW==='undefined'||!FLOW||!FLOW.panel)return;
   const a=FLOW.panel.querySelector('input[data-ph]'),host=a&&a.closest('.fw-parts');if(!host)return;
-  const parts=[];if(DU)parts.push(['duel','New fight rules','A trial, in the dining room only. Off, the game as it was. From the next fight on']);if(PH)parts.push(['phrase','Fight phrases','Each of Ilyas’s blows plays as a short sequence. Off, a single blow']);if(T3)parts.push(['three','3D figures','The people of the prologue as 3D models. Off, the painted figures']);if(MO)parts.push(['motion','Drawn movement','Walking, turning and standing drawn from the pose itself']);
+  const parts=[];if(DU)parts.push(['duel','New fight rules','Each command good at one thing, big blows to answer, Flow to spend. In the dining room, from the next fight on']);if(PH)parts.push(['phrase','Fight sequences','Each of Ilyas’s blows plays as a short sequence. Off, a single blow']);if(T3)parts.push(['three','3D figures','The people of the prologue as 3D models. Off, the painted figures']);if(MO)parts.push(['motion','Drawn movement','Walking, turning and standing drawn from the pose itself']);
   if(LY){parts.push(['layers','Depth','Focus, dust and far scenery that slides. Over Phaser view']);parts.push(['lamps','Lamplight','The lamps light the figures and the ground. Over Depth']);}
   rows=document.createElement('div');rows.className='fw-parts';
   rows.innerHTML=parts.map(([k,n,d])=>'<label class="fw-part"><input type="checkbox" data-lk="'+k+'"><span><b>'+n+'</b><small>'+d+'</small></span></label>').join('');
   note=document.createElement('p');note.className='fw-t';note.style.margin='6px 0 0';note.hidden=true;
-  host.parentNode.insertBefore(rows,host.nextSibling);if(DU&&DU.panel){const q=document.createElement('div');DU.panel(q);rows.insertBefore(q.firstChild,rows.children[1]||null);}rows.parentNode.insertBefore(note,rows.nextSibling);
+  host.parentNode.insertBefore(rows,host.nextSibling);rows.parentNode.insertBefore(note,rows.nextSibling);
   rows.addEventListener('change',e=>{const c=e.target,k=c&&c.dataset&&c.dataset.lk;if(!k)return;e.stopPropagation();st[k]=!!c.checked;
     if(k!=='motion'&&k!=='three'&&k!=='phrase'&&k!=='duel'&&c.checked){st.eased=0;st.hold=true;if(k==='lamps')st.layers=true;}apply();save();fill();});
   fill();}

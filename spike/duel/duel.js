@@ -1,7 +1,7 @@
-// ===== THE NEW FIGHT RULES, A TRIAL (28 Dec; in the page on the branch claude/combat-phrases only, not in test_page.html) =====
+// ===== THE NEW FIGHT RULES (since V143: docs/how/combat-sequences.md; on the published page, not in test_page.html) =====
 // Asked for after the whole of the fighting was gone through: the four commands did nearly the same damage for their time, a fight
-// stopped for a choice every two seconds, the Sareth cut had no rule of its own, and what his skill added could not be seen. Tried in
-// one fight, the dining room, against the game's own rules (Options, "New fight rules"). Its first form gave each state a man can be in
+// stopped for a choice every two seconds, the Sareth cut had no rule of its own, and what his skill added could not be seen. In
+// one fight, the dining room (DUEL.stages); the others keep the game's own rules, and so does it with the switch off (Options, "New fight rules"). Its first form gave each state a man can be in
 // one command that answers it; "always having one clear right choice makes things feel too linear", so in this one no command is an
 // answer. Each is good at one thing and pays for it with another, and the state of the man only bends that:
 //                damage          speed       balance    what else
@@ -28,7 +28,7 @@
 //              Counter, riskier, and it cuts back; the Ward, the surest of all, for Aether. (To turn him too, when one of his own is behind him.)
 //   The whip   no stances. Out past his reach a Slash or a Sweep is thrown from where he stands and he stays there; an Overhead takes him in
 //              after it; a Thrust fetches the man to him where nobody is in the way. Near, the blade; inside his reach, the hilt.
-//   Rank       his rank in the style is his skill, and nothing else adds to it. Options can set it by hand, to look at.
+//   Rank       his rank in the style is his skill, and nothing else adds to it. (DUEL.rank sets it by hand, for a probe.)
 //   Follow-ups gone, but for one timed choice a turn: which blow to carry on with after a takedown. A Counter cuts back by itself, and so
 //              does the point put out in front of a man who closes.
 // Every number is in N. The numbers of a blow are entries in RULES (src 'New rules'); what is wrapped is what an exchange is in hand for.
@@ -52,7 +52,7 @@ const N={
   whip:.7,                                         // times the damage of a blow thrown from out there: he is safe where he stands, and it hurts less than the blade
   near:16,reach:200,                               // the whip: from how far past his striking distance, to how far; and how far off the next man may be
   busy:.7,                                         // how often a man who would only fidget strikes instead
-  foe:{hp:1.5,dmg:1.15,hit:3}};                         // the men in the room, for this trial
+  foe:{hp:1.5,dmg:1.15,hit:3}};                         // the men in the room, under these rules
 const WORD={guard:'Guard up',open:'Open',coming:'Coming in',wind:'Winding up',set:'Set',down:'Down'};
 const WHY={guard:{slash:'his guard is up',thrust:'his guard is up',sweep:'under his guard',overhead:'down through his guard'},
   open:{slash:'he is open',thrust:'straight into the opening',sweep:'he is open',overhead:'he is open'},
@@ -237,7 +237,7 @@ DU.knows=(A,k)=>A.skill>=(LEAST[k]||1);
 // ---------- his own judgement ----------
 // What a move is worth, in health, theirs and his: the damage it should do (more for a man it should kill: he hits nobody again), what it
 // takes away from the blows on their way (a man down, broken or set back comes later or not at all), less what should land on him before
-// he can act again, less the balance it leaves him short of. It is for auto, for the chips left alone and for the trials; the page shows
+// he can act again, less the balance it leaves him short of. It is for auto, for the chips left alone and for the probes; the page shows
 // the player the same numbers and leaves the weighing to him.
 const avg=(A,T)=>{const[n,s,b]=T.dice||A.wp.dice;return n*(s+1)/2+b;};
 const costOf=(A,D,k)=>actionCost(A,k,D?moveCost(A,D,k):0)+(D?approachCost(A,D,k):0);
@@ -281,8 +281,8 @@ function plan(K){const L=[],fs=foes().filter(f=>!f.walkIn&&!f.clinch&&!tableBetw
   if(was!=null&&S.F[was])setTgt(K,was);L.sort((a,b)=>b.v-a.v);return L;}DU.plan=plan;
 
 // ---------- Ilyas on auto ----------
-// pol: 'plan' (his judgement), 'look' (one command to a state, as this trial first had it), 'rand', or a command by name: the last three
-// are what the trials set it against
+// pol: 'plan' (his judgement), 'look' (one command to a state, as these rules first had it), 'rand', or a command by name: the last three
+// are what it was set against
 const LOOK={guard:'overhead',open:'thrust',coming:'sweep',wind:'sweep',set:'slash',down:'thrust'};
 function polPick(A,ok){const L=ATTACKS.filter(ok);if(!L.length)return null;return DU.pol==='rand'?L[Math.floor(S.rng()*L.length)]:L.includes(DU.pol)?DU.pol:L[0];}
 {const ac=aiChoice;aiChoice=function(i){const A=S.F[i];const was=ac.apply(this,arguments);if(!mine(A)||A.clinch||A.downed)return was;A.driveSel=null;

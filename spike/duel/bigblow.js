@@ -1,4 +1,4 @@
-// ===== THE BIG BLOW, AS A SEQUENCE (28 Dec; a trial, with spike/duel/duel.js; in the page on the branch claude/combat-phrases only) =====
+// ===== THE BIG BLOW, AS A SEQUENCE (since V143; with spike/duel/duel.js; on the published page, not in test_page.html) =====
 // The blow a man spends a turn winding up for, and that the player has spent one worrying about. It was one swing, over in under two seconds,
 // whatever was done about it. Here it comes in three parts: he gets there and goes right up on his toes with it; it comes down, and what Ilyas
 // chose to do about it is what is seen; and then the two of them are somewhere else than they were.

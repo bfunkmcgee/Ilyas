@@ -1,4 +1,4 @@
-// ===== THE PHRASE SKETCH (28 Dec; in the page on the branch claude/combat-phrases only, not in test_page.html) =====
+// ===== HIS BLOWS AS SEQUENCES (since V143: docs/how/combat-sequences.md; on the published page, not in test_page.html) =====
 // One command buys a phrase of beats and not one blow. The dice, the damage and who it lands on are settled first, by the game, as
 // they always are. Then the choreographer reads the moment (the two men, who else is near and on which side, what stands behind the man, how
 // hurt and how steady Ilyas is, the run he is on) and the command he was given, scores the beats that fit slot by slot (in, exchange, turn, finish, after)

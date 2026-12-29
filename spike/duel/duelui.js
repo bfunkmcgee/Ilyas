@@ -1,4 +1,4 @@
-// ===== THE NEW FIGHT RULES ON THE PAGE (28 Dec; a trial, with spike/duel/duel.js; in the page on the branch claude/combat-phrases only) =====
+// ===== THE NEW FIGHT RULES ON THE PAGE (since V143; with spike/duel/duel.js; on the published page, not in test_page.html) =====
 // One panel for the whole of a turn, in place of the five tabs, the stances, the Drives and the row that took the next blow ahead of time
 // ("couldn't the UI options be simplified?"). The game's own buttons are still made, and hidden: this one presses them.
 //   four commands   what each would do to the man picked, how sure it is, and who acts before Ilyas does again: a chip a man, in his colour.
@@ -6,8 +6,7 @@
 //   three below     Hold; Flow, all of it or none; Aether, which opens his spells in the commands' place
 //   a gold strip    over them, only while the room offers something (a man to hurl into another, a table, a lamp)
 //   down or held    the few things he can do then, in the commands' place
-// Over each man: what he means to do and how hard, and the state he is in when it is one that matters. A button on the title goes straight to
-// the fight.
+// Over each man: what he means to do and how hard, and the state he is in when it is one that matters.
 (function(){
 'use strict';
 const DU=window.DUEL;if(!DU)return;
@@ -32,11 +31,13 @@ const css=document.createElement('style');css.textContent=`
 #duDock button:active:not(:disabled){background:rgba(226,182,90,.2)}
 #duDock button:focus-visible{outline:2px solid #e2b65a;outline-offset:-2px}
 .du-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-height:119px;align-content:start}.du-few{min-height:0}
-#duDock .du-c{display:grid;grid-template-columns:1fr auto;align-content:center;gap:3px 6px;height:57px;padding:0 10px 0 11px}
+#duDock .du-c{display:grid;grid-template-columns:1fr auto;align-content:center;gap:3px 3px;height:57px;padding:0 10px 0 11px}
 .du-c b{font-weight:600;font-size:17.5px;line-height:20px;white-space:nowrap}.du-c b i{font-style:normal;font-size:12px;color:#ff7a5c;margin-left:6px;vertical-align:1px}
 .du-c em{font-style:normal;font-size:15px;line-height:20px;color:#cfc4a8;text-align:right}
 .du-c span{font-size:14px;line-height:18px;color:#cfc4a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.du-c .n{text-decoration:none}.du-c span q{quotes:none;color:#ffd98a}
 .du-c u .du-chip+.du-chip{margin-left:-2px;box-shadow:0 0 0 1px #17111f}
+/* (three or four of them leave the words their room) */
+.du-c u .du-chip:nth-last-child(n+3)~.du-chip{margin-left:-2.5px}.du-c u .du-chip:nth-last-child(n+4)~.du-chip{margin-left:-6px}
 .du-c u{display:flex;justify-content:flex-end;align-items:center;text-decoration:none;font-size:13px;line-height:18px;color:#8fe3b0}
 .du-chip{display:inline-block;width:16px;height:16px;border-radius:50%;text-align:center;font:700 10.5px/16px var(--ui);color:#120d18;background:var(--c)}
 #duDock .du-full{grid-column:1/-1}
@@ -55,10 +56,7 @@ const css=document.createElement('style');css.textContent=`
 .wrap.hud[data-duel] .opening.react .op-btns button::before,.wrap.hud[data-duel] .opening.react .op-btns button.flow-pick>span:first-child::before{display:none!important;content:none!important}
 .wrap.hud[data-duel] .opening.react .op-btns button>span::after{content:none!important}
 .wrap.hud[data-duel] .opening.react .op-btns{grid-template-columns:repeat(var(--du-n,3),minmax(0,1fr))!important}
-.wrap.hud[data-duel] .opening.react .op-btns button small{color:#e6dcc0;font-size:13px}
-.du-rank{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:4px 6px;border-top:1px solid rgba(226,182,90,.14)}
-.du-rank b{display:block;font-size:15px;color:#f3ead6}.du-rank small{display:block;font-size:12.5px;color:#b9ae94}
-.du-rank select{flex:0 0 auto;min-height:36px;background:#15101c;color:#f3ead6;border:1px solid rgba(226,182,90,.5);border-radius:2px;font:inherit;padding:4px 8px}`;
+.wrap.hud[data-duel] .opening.react .op-btns button small{color:#e6dcc0;font-size:13px}`;
 document.head.appendChild(css);
 const live=()=>DU.live(),human=()=>{const g=S.game,K=hero();return!!g&&g.phase==='input'&&g.active===0&&!isAI(0)&&!S.opening&&!!K&&!K.dead;};
 const plain=K=>!!K&&!K.downed&&!K.clinch&&K.weaponKey==='elven';
@@ -126,11 +124,4 @@ function draw(){const K=hero();if(!live()||!K||!build())return;const ok=human(),
   const p=100-reactPct(o,k)+'%';const P=k==='turn'?turnPartner(o.f,o.opp):null;
   return k==='counter'?p+', cuts back':k==='ward'?p+', 1 Aether':P?p+', into '+P.name:p;};}
 {const h=S.hooks.opening;S.hooks.opening=function(o){const r=h.apply(this,arguments);if(live()&&o&&o.source==='react'){const n=openingChoices(o).length,e=$('opBtns');if(e)e.style.setProperty('--du-n',n);$('opSub').textContent='the chance that each works';if(o.opp._duB)$('opTitle').textContent='Big blow, '+Math.round(DU.threat(o.opp).dmg);}return r;};}
-// ---------- the way in, and the rank to look at ----------
-const RANKS=['His own','Novice','Trained','Veteran','Expert','Master'];
-try{const r=+localStorage.getItem('sk_duel_rank');if(r>0&&r<6)DU.rank=r;}catch(e){/* nothing kept */}
-DU.panel=host=>{const d=document.createElement('div');d.className='du-rank';d.innerHTML='<span><b>His rank, to look at</b><small>With the new fight rules, from the next fight on</small></span><select aria-label="His rank, to look at">'+RANKS.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</select>';
-  const s=d.querySelector('select');s.value=String(DU.rank);s.addEventListener('change',e=>{e.stopPropagation();DU.rank=+s.value;try{localStorage.setItem('sk_duel_rank',s.value);}catch(x){/* no storage */}});host.appendChild(d);};
-const way=setInterval(()=>{const m=typeof ST_UI!=='undefined'&&ST_UI.menu,at=m&&m.querySelector('.st-btns');if(!at)return;clearInterval(way);if(m.querySelector('#stTrial'))return;
-  const b=document.createElement('button');b.type='button';b.className='st-btn st-go';b.id='stTrial';b.textContent='Dining room, new rules';b.addEventListener('click',()=>{ensureAudio();DU.want=true;if(window.LOOK2){LOOK2.duel=true;}storyGo('dining');});at.insertBefore(b,at.firstChild);},120);
 })();

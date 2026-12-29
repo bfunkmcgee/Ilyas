@@ -1,4 +1,4 @@
-// ===== THE WHIP IN A SEQUENCE (28 Dec; in the page on the branch claude/combat-phrases only, with the new fight rules: spike/duel/duel.js) =====
+// ===== THE WHIP IN A SEQUENCE (since V143, with the new fight rules: spike/duel/duel.js) =====
 // The arc-blade's segments come loose, and lock into a blade again in the middle of the same sequence. Two ways to use it:
 //   wh:'in'   it opens the man from out there, and he comes in after it: the blade is whole again by the time he is there, and the
 //             rest is any sequence of the blade's

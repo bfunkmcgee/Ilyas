@@ -1,4 +1,4 @@
-// ===== PUT THROUGH THE FURNITURE (28 Dec; a trial, with spike/duel/duel.js; in the page on the branch claude/combat-phrases only) =====
+// ===== PUT THROUGH THE FURNITURE (since V143; with spike/duel/duel.js; on the published page, not in test_page.html) =====
 // When a blow of theirs carries Ilyas into the table, a screen, the glass, the booth wall or a chair. The game settles all of it at the moment
 // the blow lands (what he is driven into, whether it breaks, what it costs him, where he ends up, whether he keeps his feet) and used to leave the
 // rest to the ragdoll. Here he is seen to go: what sends him (by the weapon, spike/duel/blows.js SEND; or the big blow's own end), the flight,

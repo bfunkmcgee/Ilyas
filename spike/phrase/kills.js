@@ -1,4 +1,4 @@
-// ===== THE GAME'S OWN KILLS, AS THE ENDS OF SEQUENCES (28 Dec; in the page on the branch claude/combat-phrases only) =====
+// ===== THE GAME'S OWN KILLS, AS THE ENDS OF SEQUENCES (since V143) =====
 // "Did stab animations and decapitations go away though?" They had. A sequence that kills ended in one of its own endings, so the special kills of
 // V124 (sk_feel.js KILLS: nailed to the wall, kicked off the blade, laid on the table and the point down, over his shoulder, through the back, his
 // own blade) were seen no more; and a head came off only at the end of a turn, which the new fight rules hardly ever give him. Here each of those
