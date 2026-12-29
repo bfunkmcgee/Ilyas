@@ -52,7 +52,7 @@ export function head(o) {
     for (let j = 0; j < 3; j++) S.c[i * 3 + j] *= k; }
   // the skull under his hair: the part of it behind the hairline, lifted a little, in the hair's own shade
   const hairy = o.hairline || ((x, y, z) => Math.min(y - (6.6 + .7 * Math.exp(-z * z / 5) - Math.max(0, 5.4 - x) * 1.5), y + 4.6 - Math.max(0, x + 2) * 1.5));
-  { const Q = P.slice(), J = []; for (let i = 0; i < Q.length; i++) Q[i] = P[i] + N[i] * .5; for (let t = 0; t < I.length; t += 3) if ([0, 1, 2].some(k => hairy(P0[I[t + k] * 3], P0[I[t + k] * 3 + 1], P0[I[t + k] * 3 + 2]) > 0)) J.push(I[t], I[t + 1], I[t + 2]); const c0 = S.c.length / 3; S.add(Q, N, J, o.scalp, ids.scalp); for (let i = 0; i < P.length / 3; i++) S.u[(c0 + i) * 2 + 1] = hairy(P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]); }
+  { const Q = P.slice(), J = []; for (let i = 0; i < Q.length; i++) Q[i] = P[i] + N[i] * .5; for (let t = 0; t < I.length; t += 3) if ([0, 1, 2].some(k => hairy(P0[I[t + k] * 3], P0[I[t + k] * 3 + 1], P0[I[t + k] * 3 + 2]) > 0)) J.push(I[t], I[t + 1], I[t + 2]); const c0 = S.c.length / 3; S.add(Q, N, J, o.scalp, ids.scalp, o.dyed ? .3 : 0); for (let i = 0; i < P.length / 3; i++) S.u[(c0 + i) * 2 + 1] = hairy(P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]); }
   // the ears: the elf's own, drawn out long and laid back, two gold bands round each
   // (o.short: { s, t }: one of them ends at t; o.scar: what the skin is like toward that end)
   for (const s of [1, -1]) { let E = earShape(s, o.ear, o.man && o.ears !== 'elf', o.earDrop, o.earAt || (o.warp ? wp(...EARAT) : EARAT), o.earK || 1); const sh = o.short && o.short.s === s ? o.short : null; if (sh) E = earPart(E, sh.t, -1);
