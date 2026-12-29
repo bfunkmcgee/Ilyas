@@ -18,7 +18,7 @@ function pic(k){if(off)return null;const p=PL[k];if(!p){ask(k);return null;}retu
 // the places the story comes to, in order (the stage's key: the place's)
 const WAY=[['field','crops'],['highway','viaduct'],['highway','highway'],['roadblock','roadblock'],['kitchen','kitchen'],['shaft','shaft'],['shaftfire','shaft'],['platform','station'],['line','tunnel'],['deep','station'],
   ['lobby','lobby'],['office','office'],['gondola','gondola'],['officeback','office'],['roof','roof'],
-  ['roof1','sumproof'],['kitchen1','sumpkitchen'],['backroom','backroom'],['lostprop','backroom'],['yard1','yard'],['list','yard'],['lane1','lane'],['stairsup','stairs'],['shelfstair','shstair'],['shelf','shelf'],
+  ['roof1','sumproof'],['kitchen1','sumpkitchen'],['backroom','backroom'],['lostprop','backroom'],['yard1','yard'],['list','yard'],['lane1','lane'],['stairsup','stairs'],['stairsup','spike'],['shelfstair','shstair'],['shelf','shelf'],
   ['stairsdown','shstair_d'],['toll','stairs_d'],['tamm','stairs_d'],['night','yard_n'],['sh1','yard_m'],['yardroam','yard']];
 // (the Pit, Act I: envx/env_pitpics.js. A place he can walk back to keeps the picture of where he came from)
 const PIT=['roof1','kitchen1','backroom','lostprop','yard1','list','yardroam','lane1','stairsup','shelfstair','shelf','stairsdown','toll','tamm','night','sh1'];

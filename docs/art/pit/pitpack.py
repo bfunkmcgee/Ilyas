@@ -34,26 +34,40 @@ def backroom():
     x=np.arange(3072)/K;y=np.arange(1536)/K;edge=np.where(y<250,1053,np.where(y<430,1053-(y-250)*.05,1044-(y-430)*.24))[:,None];m=np.clip((x[None]-edge)/2,0,1)[...,None]
     a=a*(1-m)+r*m;a=box(a,curve(r,1.35,.01,1.25,.8),[(20,438,98,478)],2.0)
     a=warm(curve(a,1.25,.012,1.2,1.0),.8);n=int(392*K);g=a[n:];s=bl(g,5*K);a[n:]=s+(g-s)*.7
-    low=PK.floor_low(a,np.concatenate([r,r[-int(320*K):]]),395,.6,.5) if 0 else lowfade(a)
+    low=lowfade(a,yb=500)
     print('band',band(a,310,550));write('backroom',{'wall':webp(a,80),'low':webp(half(low),74)},{'wall':[-150,-90,1280,640],'low':[-150,550,1280,320]},None,'The Sump\'s back room as a picture.')
 def lowfade(a,h=320,fade=.45,yb=440):
     """the floor on down past the picture: its own foot turned over, softer and darker"""
     H=int(h*K);f=a[int(yb*K):];t=np.concatenate([f[::-1],f,f[::-1],f])[:H];k=np.linspace(0,1,H)[:,None,None]
     return (t*(1-np.clip(k*3,0,1))+bl(t,8)*np.clip(k*3,0,1))*(1-(1-fade)*k)
+def dry(n,y0=100,L=41,t=.018):
+    """the rain the making drew standing over a ribbed roof, out of it: along a rib nothing is brighter than the rib is"""
+    f=W+f'gen/{n}.png';a=rd(f'gen/{n}.png');p=(a*255).astype('u1');h,w=p.shape[:2];best=None
+    M=np.float32([[1,.13,0],[0,1,0]]);q=cv2.warpAffine(p,M,(w+90,h),borderMode=cv2.BORDER_REPLICATE);pad=L//2;z=np.pad(q,((pad,pad),(0,0),(0,0)),'reflect');st=np.stack([z[i:i+h] for i in range(0,L,2)]);m=np.median(st,0).astype('f4')/255
+    m=cv2.warpAffine(m,cv2.invertAffineTransform(M),(w,h),borderMode=cv2.BORDER_REPLICATE);l=lum(a)-lum(m);k=np.clip((l-t)/.02,0,1)*np.clip((np.arange(h)[:,None]-y0)/20,0,1)*(lum(a)<.42);k=bl(k.astype('f4'),.7)[...,None];o=a*(1-k)+m*k
+    Image.fromarray((np.clip(o,0,1)*255).astype('u1')).save(W+f'gen/{n}d.png');return n+'d'
 def sumproof():
     a=big('roof_a',640);r=ink2('roof',-90,640,-90)
     # the top: no sky in the Pit, the wall going on up into the dark; the loft unlit; the ale board the game's own
-    y=np.arange(1536)/K;t=np.clip((y-10)/95,0,1)[:,None,None];a=a*(.16+.84*t**1.2);ph=curve(r,1.5,.0,1.2,1);k=np.clip((70-y)/40,0,1)[:,None,None];a=a*(1-k)+ph*k*.8
+    y=np.arange(1536)/K;t=np.clip((y-10)/95,0,1)[:,None,None];a=a*(.16+.84*t**1.2);ph=curve(r,1.5,.0,1.2,1);k=np.clip((70-y)/40,0,1)[:,None,None];pl=lum(ph)[...,None];a=a*(1-k)+(pl*np.array([.42,.62,.74],'f4')+np.maximum(ph-.42,0)*.8)*k*.8*np.clip(y/60+.25,0,1)[:,None,None]
     m=np.zeros(a.shape[:2],'f4');m[int(342*K):int(432*K),int(254*K):int(440*K)]=1;m=bl(m,5*K)[...,None];l=lum(a)[...,None];a=a*(1-m)+(a*.2+l*.12*np.array([.8,.95,1.15],'f4')+np.minimum(a,.12)*.6)*m
     a=letters(a,r,[(852,454,900,476)],1.5)
-    n=int(402*K);g=a[n:];s=bl(g,6*K);a[n:]=s*1.12+(g-s)*.72+.008
-    a=curve(a,1.35,.008,1.18,.98,(1.04,1,.96));low=lowfade(a);print('band',band(a,310,550))
-    write('sumproof',{'wall':webp(a,80),'low':webp(half(low),74)},{'wall':[-150,-90,1280,640],'low':[-150,550,1280,320]},None,'The Sump\'s roof at night as a picture.')
+    b=big(dry('roof_l'),480);a=join(a,b,480,[(0,0,1280,588)],f=22,match=(40,560,1240,596))
+    n=int(402*K);g=a[n:];s=bl(g,6*K);a[n:]=s*1.1+(g-s)*.75
+    y=np.arange(a.shape[0])/K;a=a*(1-.4*np.clip((y-700)/250,0,1))[:,None,None]
+    a=curve(a,1.22,.003,1.12,.98,(1.05,1,.94));print('band',band(a,310,550))
+    out('sumproof',a,head='The Sump\'s roof at night as a picture.')
 def sumpkitchen():
-    a=big('kitchen_a2',640);r=ink2('kitchen',-90,640,-90)
-    a=curve(a,1.1,.01,1.12,1,(1.03,1,.94));n=int(400*K);g=a[n:];s=bl(g,5*K);a[n:]=s+(g-s)*.75
-    low=lowfade(a);print('band',band(a,310,550))
-    write('sumpkitchen',{'wall':webp(a,80),'low':webp(half(low),74)},{'wall':[-150,-90,1280,640],'low':[-150,550,1280,320]},None,'The Sump\'s kitchen as a picture.')
+    a=big('kitchen_a',640);r=ink2('kitchen',-90,640,-90)
+    # the window looks out on the Pit at night: the drawing's own, behind the picture's glass
+    w=(646,297,785,347);x0,y0,x1,y1=[int(v*K) for v in w];q=curve(r,1.5,.0,1.15,1)[y0:y1,x0:x1];m=np.clip((lum(q)-.0)/.01,0,1)[...,None];a[y0:y1,x0:x1]=np.maximum(a[y0:y1,x0:x1]*.55,q*.95)
+    a=curve(a,1.85,.008,1.22,.95,(1.06,1,.88));n=int(402*K);g=a[n:];s=bl(g,5*K);a[n:]=s*1.02+(g-s)*.7
+    # (the floor in front: without the table in it)
+    f=a.copy();x0,x1=int(500*K),int(750*K);d=int(262*K);m=np.zeros((1,3072),'f4');m[:,x0:x1]=1;m=bl(m,8*K)[...,None];f=f*(1-m)+np.roll(f,d,1)*m;low=lowfade(f,yb=505)
+    if os.path.exists(W+'gen/kitchen_l.png'):      # (the boards of the near floor from a making of their own, in this one's light)
+        q=big('kitchen_l',480)[int(158*K):int(158*K)+low.shape[0],int(290*K):int(1000*K)];t=(q+.012)/(bl(q,34)+.012);t=lum(t)[...,None];t=np.concatenate([t[:,::-1],t,t[:,::-1]],1)[:,int(425*K):int(425*K)+3072];t=t[:low.shape[0]];low=np.clip(cv2.resize(cv2.blur(cv2.resize(low,(320,80)),(25,9)),(3072,low.shape[0]),interpolation=cv2.INTER_CUBIC),0,1)*np.clip(t,.3,1.9)**.85
+    print('band',band(a,320,550))
+    out('sumpkitchen',np.concatenate([a,cv2.resize(low,(3072,int(320*K)))]),head='The Sump\'s kitchen as a picture.')
 def join(top,bot,y,rects,f=14,match=None):
     """two pieces of a column: bot begins y units under top's own top; top is kept in rects (top's units), else bot from there on"""
     o=int(round(y*K));H=o+bot.shape[0];a=np.zeros((H,3072,3),'f4');a[:top.shape[0]]=top;b=np.zeros_like(a);b[o:]=bot;b[:o]=a[:o]
@@ -107,13 +121,13 @@ def depths(a,ink,y0=430+400,x0=600):
     p+=(d*.30+g[...,None]*d*4)*w[...,None];a[n:h]=p;return a
 def tree(a):
     if not os.path.exists(W+'gen/tree.png'):return a
-    t=PK.up('tree',int(320*K),int(320*K));m=np.zeros(t.shape[:2],'f4');m[int(20*K):int(255*K),int(18*K):int(262*K)]=1;m=bl(m,9*K)[...,None];y,x=int(740*K),int(300*K);h,w=t.shape[:2];q=a[y:y+h,x:x+w];g=np.clip((bl(q,30)+.01)/(bl(t,30)+.01),.6,1.6);a[y:y+h,x:x+w]=q*(1-m)+t*g*m;return a
+    t=PK.up('tree',int(320*K),int(320*K));m=np.zeros(t.shape[:2],'f4');m[int(20*K):int(255*K),int(18*K):int(262*K)]=1;m=bl(m,9*K)[...,None];y,x=int(740*K),int(300*K);h,w=t.shape[:2];q=a[y:y+h,x:x+w];L=lum(t);Lq=lum(q);cq=bl(q,90);cq=cq/(lum(cq)[...,None]+1e-3);g=(float(Lq.mean())+.004)/(float(L.mean())+.004);L=np.clip(L*g,0,1)[...,None];lf=np.clip((.16-L)/.1,0,1)*np.clip((165*K-np.arange(h))/(40*K),0,1)[:,None,None];t=L*cq*(1-lf*.5)+L*np.array([.8,1.12,.72],'f4')*lf*.5*1.6;a[y:y+h,x:x+w]=q*(1-m)+t*m;return a
 def yardcol():
     a=join(big('yard_a',640),big('yard_b',928),400,YR,match=(210,405,960,465));a=tree(a)
     return depths(a,ink2('yard',-90,a.shape[0]/K))
 def yard():
     u0=rd('gen/yard_u.png');a=evenbg(yardcol(),u0,YBG,g=1.25);a,u=upper('yard_u',a,72,gain=1.28)
-    a=curve(a,1.24,.004,1.1,1.05,(1.02,1,.97));a=calmed(a,300,6,.85);u=curve(u,1.0,.004,1.06,1.0);u=knee(u)
+    a=curve(a,1.34,.004,1.1,1.05,(1.02,1,.97));a=calmed(a,300,6,.85);u=curve(u,1.0,.004,1.06,1.0);u=knee(u)
     print('band',band(a,300,470),band(a,560,800));keep('yard',a,u);out('yard',a,u,head='The Sump\'s yard by day as a picture.')
 def chalk(a,ink,rects,k=1.1):
     """letters painted or chalked straight onto a thing: the drawing's bright strokes alone"""
@@ -130,22 +144,26 @@ def lane():
     a=lanecol();r=ink2('lane',-90,a.shape[0]/K);u0=rd('gen/lane_u.png');a=evenbg(a,u0,LBG,k=.8,up=1.05,rows=(600,680));a,u=upper('lane_u',a,34,f=30,gain=1.02)
     a=curve(a,1.16,.004,1.1,1.02);a=letters(a,r,LETL);a=chalk(a,r,[(782,484,806,514),(772,936,858,960)]);u=knee(curve(u,.93,.0,1.0,1.1),.42,.2,(1,.98,.94))
     a=calmed(a,340,6,.86);print('band',band(a,330,480),band(a,640,900));keep('lane',a,u);out('lane',a,u,head='The lane before the Sump by day as a picture.')
-SLET=[(50,292,148,313,1.2),(216,239,284,270,1.15),(342,268,431,286,1.15),(630,223,670,273,1.0),(678,212,726,273,1.0),(806,191,840,232,1.1),(894,192,1016,231,1.05),(1064,197,1158,217,1.2),(36,328,142,398,1.0)]
+SLET=[(630,223,670,273,1.0),(678,212,726,273,1.0),(806,191,840,232,1.1)]
 TLET=[(37,194,136,216,1.2),(205,239,296,267,1.15),(611,200,779,247,1.0),(1062,196,1158,217,1.2)]
-SBG=[(0,0),(1280,0),(1280,116),(1252,116),(1240,104),(1186,88),(1134,108),(1118,140),(1100,140),(1100,92),(934,92),(934,128),(856,128),(524,196),(430,190),(430,208),(340,206),(148,206),(148,240),(20,240),(0,240)]
+SBG=[(0,0),(1040,0),(1040,60),(1010,92),(934,92),(934,128),(856,128),(524,196),(430,190),(430,208),(340,206),(148,206),(148,240),(23,240),(23,424),(0,470)]
 TBG=[(0,0),(1280,0),(1280,112),(1252,116),(1240,100),(1186,82),(1134,104),(1118,136),(1100,140),(1100,98),(934,98),(934,126),(856,126),(536,192),(424,192),(424,212),(340,206),(150,202),(150,138),(14,138),(0,190)]
-def stair(n,src,let,bg,flip=False,chalks=()):
+def stair(n,src,let,bg,flip=False,chalks=(),stall=True,gain=1.5):
     a=big(src,752);r=ink2(n,-90,752);u0=rd('gen/yard_u.png');u0=u0[:,::-1] if flip else u0;Image.fromarray((u0*255).astype('u1')).save(W+f'gen/{n}_u.png')
-    a=evenbg(a,u0,bg,g=1.3);a,u=upper(n+'_u',a,34,f=40,gain=1.3);a=curve(a,1.5,.006,1.14,1.0,(1.03,1,.95))
+    if not stall:      # (the haze the making laid over the near shacks at the left, off them again)
+        y,x=np.mgrid[0:a.shape[0],0:3072].astype('f4')/K;h=.40*np.clip(1-x/420,0,1)**1.2*np.clip((y-205)/20,0,1)*np.clip((640-y)/60,0,1);h=h[...,None];a=np.clip((a-h*np.array([.78,.62,.44],'f4'))/(1-h),0,1);a=a*(1-.22*(h/.4))
+    a=evenbg(a,u0,bg,g=1.3);a,u=upper(n+'_u',a,34,f=40,gain=1.3);a=curve(a,gain,.006,1.14,1.0,(1.03,1,.95))
     # the food stall's back wall: lamplight on boards, brightest by the lamp, not a painted sheet
-    m=np.zeros(a.shape[:2],'f4');m[int(318*K):int(358*K),int(178*K):int(324*K)]=1;m=bl(m,1.2*K)[...,None];y,x=np.mgrid[0:a.shape[0],0:3072];g=np.exp(-(((x/K-250)/70)**2+((y/K-326)/26)**2))[...,None];w=ink2(n,-90,752);gr=(lum(a)/(bl(lum(a),6)+.02))[...,None];a=a*(1-m)+np.clip(np.array([.95,.56,.24],'f4')*(.28+.62*g)*gr,0,1)*m
+    m=np.zeros(a.shape[:2],'f4');m[int(318*K):int(358*K),int(178*K):int(324*K)]=1;m=bl(m,1.2*K)[...,None];y,x=np.mgrid[0:a.shape[0],0:3072];g=np.exp(-(((x/K-250)/70)**2+((y/K-326)/26)**2))[...,None];w=ink2(n,-90,752);gr=(lum(a)/(bl(lum(a),6)+.02))[...,None];a=a*(1-m)+np.clip(np.array([.95,.56,.24],'f4')*(.28+.62*g)*gr,0,1)*m if stall else a
     a=letters(a,r,let);a=chalk(a,r,chalks) if chalks else a
     # what lies under the street goes down into the dark
     y=np.arange(a.shape[0])/K;d=np.clip((y-560)/190,0,1)[:,None,None];a=a*(1-.55*d)
+    if not stall:      # (nothing shines down there: the made water at the left is the Pit's dark)
+        m=np.zeros(a.shape[:2],'f4');cv2.fillPoly(m,[(np.array([(-10,560),(4,590),(60,598),(130,585),(240,580),(240,760),(-10,760)])*K).astype('i4')],1);m=bl(m,3*K)[...,None];L=lum(a)[...,None];a=a*(1-m)+(np.minimum(a,.05+.12*a)+np.array([.012,.014,.024],'f4'))*m
     low=lowfade(a,120,.35,yb=700);a=np.concatenate([a,low[:int(118*K)]]);u=knee(u)
     print('band',band(a,330,440),band(a,200,330,500,1000));return a,u
 def stairs():
-    a,u=stair('stairs','stairs_a2',SLET,SBG,True,[(448,240,545,258)]);keep('stairs',a,u);out('stairs',a,u,head='The Lane stair by day as a picture.')
+    a,u=stair('stairs','stairs_a2',SLET,SBG,True,[],False,1.35);keep('stairs',a,u);out('stairs',a,u,head='The Lane stair by day as a picture.')
 def shstair():
     a,u=stair('shstair','shstair_a',TLET,TBG,False,[(548,252,620,280)]);keep('shstair',a,u);out('shstair',a,u,head='The Shelf stair by day as a picture.')
 # ---------- the other hours ----------
@@ -202,12 +220,26 @@ def stairs_d():dusk('stairs','stairsd','Lane',SBG)
 def yard_m():
     a,u=pair('yard');a,u=hour(a,clearer(u,.045,3),'yard','yardm',1.15,usat=.7);u=knee(u,.34,.22);print('band',band(a,300,470),band(a,560,800));out('yard_m',a,u,head='The Sump\'s yard in the morning as a picture.')
 def yard_n():
-    a,u=pair('yard');a,u=hour(a,clearer(u,.07),'yard','yardn',2.3,[(346,222,396,372),(480,212,548,282)],flat=.95,usat=.85);u=curve(u,.95,0,.9)
+    a,u=pair('yard');b,u=hour(a,clearer(u,.07),'yard','yardn',2.3,[(346,222,396,372),(480,212,548,282)],flat=.95,usat=.85);u=curve(u,.95,0,.9)
+    if os.path.exists(W+'gen/yardn_a.png'):      # (the yard at night made as the day was, from the day's picture by the night's light)
+        n=big('yardn_a',640);f=PK.up;a2=big('yardn_b',928) if os.path.exists(W+'gen/yardn_b.png') else b[int(400*K):]*np.array([.7,.86,1.25],'f4')
+        n=curve(n,1.0,0,1,1);m=np.zeros(n.shape[:2],'f4');m[int(224*K):int(372*K),int(342*K):int(404*K)]=1;m[int(214*K):int(282*K),int(480*K):int(546*K)]=1;m=bl(m,1.2*K)[...,None];g=np.clip(lum(n)[...,None]*1.02,0,1)
+        n=n*(1-m)+(n*.45+g*.55)*np.array([1.0,.74,.42],'f4')*m      # (a lamp's light in the kitchen, not a white room)
+        n=evenbg(n,u,YBG,k=.35,up=1.0,rows=(560,636))
+        k=np.clip((66-np.arange(n.shape[0])/K)/22+.5,0,1)[:,None,None];t=b[:n.shape[0]];l=lum(t)[...,None];t=np.clip((l*.6+t*.4)*np.array([.62,.76,.98],'f4')*1.02,0,1)**1.3;lt=np.clip((l-.42)/.12,0,1);t=t*(1-lt)+b[:n.shape[0]]*lt;n=n*(1-k)+t*.72*k
+        a=join(n,a2*1.12,400,YR,f=22);a=tree(a) if os.path.exists(W+'gen/yardn_b.png') else a;a=curve(a,1.42,.004,1.14,.74,(1.06,1,.96));a=calmed(a,300,6,.85)
+        # (the wall above: as dark as the made one over the roofs, its lit windows the drawing's, small and sharp)
+        l=lum(u)[...,None];u=(l*.6+u*.4)*np.array([.62,.76,.98],'f4');u=np.clip(u*1.05,0,1)**1.32;c=np.asarray(Image.open(W+'ref/yardn_1.png').convert('RGB')).astype('f4')[:643]/255;q=np.clip((lum(c)-.24)/.16,0,1)[...,None];q[:96]=0;c=c*np.array([1.0,.86,.62],'f4');u=np.clip(u+c*q*.95+bl(c*q,2.2)*.5,0,1);y=np.arange(a.shape[0])/K;a=a*(1-.2*np.clip((y-430)/160,0,1))[:,None,None]
+        d=depths(a,ink2('yardn',-90,a.shape[0]/K)) if 0 else a
+    else:a=b
     print('band',band(a,300,470),band(a,560,800));out('yard_n',a,u,head='The Sump\'s yard at night as a picture.')
 HLET=[(126,216,223,238,1.15),(299,230,372,249,1.15),(439,230,530,249,1.15),(608,230,658,249,1.15),(762,219,828,249,1.15),(913,219,996,249,1.15)]
 def shelf():
-    a=big('shelf_a2',752);r=ink2('shelf',-90,752);a,u=upper('shelf_u',a,30,f=36,match=(150,1130));a=curve(a,1.35,.005,1.12,1.0,(1.03,1,.95));a=letters(a,r,HLET)
+    a=big('shelf_a2',752);r=ink2('shelf',-90,752);a=evenbg(a,rd('gen/shelf_u.png'),[(114,0),(1184,0),(1192,130),(1192,181),(108,183),(96,120)],k=.8,up=1.05,rows=(560,636));a,u=upper('shelf_u',a,30,f=36,gain=1.05);a=curve(a,1.3,.004,1.06,.9,(1.0,1,.97));a=letters(a,r,HLET)
     y=np.arange(a.shape[0])/K;d=np.clip((y-600)/150,0,1)[:,None,None];a=a*(1-.35*d);low=lowfade(a,120,.35,yb=690);a=np.concatenate([a,low[:int(118*K)]]);u=knee(curve(u,1.0,.004,1.04,1.0))
     print('band',band(a,330,440));out('shelf',a,u,head='The Shelf market as a picture.')
+def spike():
+    a=PK.up('spike',1440,3104);a=knee(curve(a,1.02,.0,.95,1.0),.46,.18,(1,.97,.9))
+    write('spike',{'wall':webp(a,80)},{'wall':[0,0,900,1948],'cy':[701.3]},None,'The spike across the Pit, seen from the Lane stair, as a picture.')
 if __name__=='__main__':
     for n in sys.argv[1:]:globals()[n]()
