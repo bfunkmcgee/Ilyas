@@ -196,9 +196,16 @@ const ev=(p,f,a)=>p.evaluate(f,a);
     if(force)EnvLook.moving('force');for(const [k] of PL)EnvLook.picsAsk&&EnvLook.ART[k]&&k!=='street'&&k!=='dining'&&EnvLook.picsAsk(k);
     if(force)await wait(()=>EnvLook.motionAsk()===out.n);out.maps=force?EnvLook.motionAsk():0;
     for(const [k,m,s] of PL){await wait(()=>/^pics|:art/.test(EnvLook.S[k].key()));const a=shot(k,20),b=shot(k,21.3);out.at[k]=[diff(a,b,...m),diff(a,b,...s)];}
+    // (on Lite the moving parts are drawn smaller and laid down larger. The roof's sky goes on up in a picture of its own, moved after the
+    // roof itself: no line where it starts, as one was from what the first had left beside the second. How far a row there is from its still self)
+    {const t1=S.t;FXL.set('lite');const I=await new Promise(q=>{const i=new Image();i.onload=()=>q(i);i.src=EnvLook.ART.roof.src.top;}),draw=v=>{S.t=20.6;ctx=g;try{g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,640,480);g.setTransform(.589,0,0,.589,60,300);
+        if(v){const L=sceneLayer('roof');EnvLook.motion('roof',L);}g.fillRect(-300,-600,1600,1400);g.drawImage(I,0,0,I.width,2,-150,-1400,1280,1009);g.drawImage(I,-150,-392,1280,340);if(v)EnvLook.motionTop(I);}finally{ctx=old;S.t=t1;}
+        const d=g.getImageData(0,62,640,11).data,row=[];for(let y=0;y<11;y++){let q=0;for(let x=0;x<640*4;x++)if(x%4<3)q+=d[y*2560+x];row.push(q/1920);}return row;},m=draw(true),n=draw(false);out.line=+Math.max(...m.map((v,i)=>Math.abs(v-n[i]))).toFixed(2);FXL.set('full');}
+    // (a film gives its place back still, and the movement comes up out of that: the road as the film goes, a moment on, and two seconds on)
+    if(force){const up=UnderFilm.covers,o1=S.t;UnderFilm.covers=()=>true;step(3);const at=S.t;UnderFilm.covers=up;EnvLook.moving(false);const s0=shot('roadblock',at);EnvLook.moving('force');out.film=[.02,.3,2].map(u=>diff(shot('roadblock',at+u),s0,-150,335,150,395));S.t=o1;}
     out.on=EnvLook.moving();FXL.set('off');out.off=EnvLook.moving();FXL.set('full');return out;},force);await p.context().close();return r;};
   const a=await go({},true),x=await go({},false),y=await go({reducedMotion:'reduce'},true),K=Object.keys(a.at);
-  expect('each of the nine still places moves in its pictures where it should, and what stands in it stands',a.on&&a.maps===a.n&&K.length===9&&K.every(k=>a.at[k][0]>.8&&a.at[k][1]<.25),JSON.stringify(a));
+  expect('each of the nine still places moves in its pictures where it should, and what stands in it stands; the roof\'s sky has no line across it; after a film the movement comes up from nothing',a.on&&a.maps===a.n&&K.length===9&&K.every(k=>a.at[k][0]>.8&&a.at[k][1]<.25)&&a.line<2&&a.film[0]<.4&&a.film[1]<a.film[2]*.5&&a.film[2]>1,JSON.stringify(a));
   expect('they are still with no graphics card to draw them, with less motion asked for, and with the effects Off',!x.on&&!y.on&&!a.off&&K.every(k=>x.at[k][0]===0&&y.at[k][0]===0),JSON.stringify([x,y]));
   const run=async v=>{const p=await open(412,892);const r=await ev(p,async v=>{EnvLook.moving(v);if(v)EnvLook.motionAsk();EnvLook.picsAsk('kitchen');for(let i=0;i<200&&!(EnvLook.picsReady('kitchen')&&(!v||EnvLook.motionAsk()));i++)await new Promise(q=>setTimeout(q,50));
       S.t=100;S.seed=null;fight({arena:'kitchen',n:2,auto:true,seed:19});S.seed=null;step(420,{every:4});return{on:EnvLook.moving(),t:S.t.toFixed(3),turn:S.game.turn,at:S.F.map(q=>q.p.map(z=>z.x.toFixed(3)+','+z.y.toFixed(3)).join(' ')+' '+q.hp).join('|')};},v);await p.context().close();return r;},m=await run('force'),n=await run(false);

@@ -19,13 +19,13 @@ The prologue's ten still places made of pictures move (V147). Asked for on 29 De
 
 - **What stands, stands.** A map is nought on a tower, a post, a steeple or a wall, and a few units round it.
 - **Only drawing.** Everything is a function of `S.t`; no dice, nothing kept that the game reads. A fight is the same to the last joint with it and without.
-- **Still** under less motion (`reduceMotion`), with the effects Off, under a filmed scene (until the page comes up through the end of it: `UnderFilm.covers`), while a place is drawn in ink, and **where the processor stands in for a graphics card.** This machine and GitHub's are such, so every check and the look review see the places still, as they were passed. To see them move here: `EnvLook.moving('force')`, then `EnvLook.motionAsk()` until all the maps are in (for the audit, `INJ=<a file saying so>`).
+- **Still** under less motion (`reduceMotion`), with the effects Off, under a filmed scene (until the page comes up through the end of it: `UnderFilm.covers`; from there the movement rises from nothing over a second and a half, `since`), while a place is drawn in ink, and **where the processor stands in for a graphics card.** This machine and GitHub's are such, so every check and the look review see the places still, as they were passed. To see them move here: `EnvLook.moving('force')`, then `EnvLook.motionAsk()` until all the maps are in (for the audit, `INJ=<a file saying so>`).
 - **A live light drawn on a thing that swings goes with it:** `EnvLook.swing(place, x, y, how much)` (the stations' crystals).
 - The door leaves and wall sections cut from the layer (`EnvLook.blit`) are the still picture's.
 
 ## What it costs
 
-A place's layer goes on the card once (about 28 MB there) and is let go with the place. Each frame draws the parts that move, to 1.1 million pixels at most, at two thirds of the fineness on Lite. Where ninety frames take over 30 ms each, the parts are drawn less fine by a step, twice at most, and the step is taken back if it did not help (`pace`). **No phone's frame time has been read.** Done by the processor here, a frame cost 25 to 105 ms more, which is why it is not done there.
+A place's layer goes on the card once (about 28 MB there) and is let go with the place. Each frame draws the parts that move, to 1.1 million pixels at most, at two thirds of the fineness on Lite. The shader's canvas is wiped whole before each picture: laid down larger than it was drawn, a picture takes in the row beside it, and in V147 what the picture before had left there showed as a line across the roof's sky on Lite. Where ninety frames take over 30 ms each, the parts are drawn less fine by a step, twice at most, and the step is taken back if it did not help (`pace`). **No phone's frame time has been read.** Done by the processor here, a frame cost 25 to 105 ms more, which is why it is not done there.
 
 ## A new place
 
