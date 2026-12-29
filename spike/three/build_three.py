@@ -4,7 +4,9 @@ standing, walking, turning, cutting) handed to its loader as one more part. The 
 
     python3 build.py                      (the game, as always)
     python3 spike/three/build_three.py    spike/three/out/three-test.html, and out/index.html wrapped for publishing
+    WHO='The woman in violet' python3 spike/three/build_three.py    the same, opening on one of them and named for them
 """
+import json
 import os
 import subprocess
 import sys
@@ -27,9 +29,12 @@ def main():
         sys.exit('the page does not end in its loader (%s)' % END)
     kind = page.rsplit('data-sk-part=', 1)[0].rsplit('<script type="', 1)[1].split('"', 1)[0]
     page = page.replace(END, '<script type="%s" data-sk-part="show">\n%s\n</script>\n<script>SKB.part()</script>\n%s' % (kind, part, END))
+    who = os.environ.get('WHO')
+    if who:
+        page = page.replace(END, END.replace('SKB.end()', 'window.T3WHO=' + json.dumps(who) + ';SKB.end()'))
     title = '<title>Ragdoll Skirmish Lab</title>'
     if page.count(title) == 1:
-        page = page.replace(title, '<title>Ilyas in 3D: test</title>\n<meta name="claude:search" content="' + ABOUT + '">')
+        page = page.replace(title, '<title>' + (who + ' in 3D: test' if who else 'Ilyas in 3D: test') + '</title>\n<meta name="claude:search" content="' + ABOUT + '">')
     p = os.path.join(HERE, 'out', 'three-test.html')
     open(p, 'w', encoding='utf-8').write(page)
     print('built %s (%d KB)' % (os.path.relpath(p, ROOT), len(page.encode('utf-8')) // 1024))

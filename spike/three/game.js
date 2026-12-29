@@ -12,6 +12,7 @@ import { SABLE } from './sable.js';
 import { goblinKit, carveAhead } from './goblin.js';
 import { ixetKit, ixetAhead, TailBit } from './ixet.js';
 import { QADIR, BRASK, IYLA, DORAN, KESSA, KADE, HALLOWELL, WHITE, AMRI } from './elves.js';
+import { VIOLET } from './violet.js';
 import { crewKit, crewOK } from './crew.js';
 import { weaponOf, scabOf } from './armoury.js';
 import { bikeOf } from './bike.js';
@@ -31,7 +32,7 @@ import { install as standBehind } from './stand.js';
 import { install as checkpoint } from './checkpoint.js';
 import { shield } from './carrier.js';
 // who has a 3D figure, by his name in the game
-const CAST3 = { Orrin: ORRIN, Hesk: HESK, Odile: ODILE, Sable: SABLE, Qadir: QADIR, Brask: BRASK, Iyla: IYLA, Doran: DORAN, Kessa: KESSA, Kade: KADE, Hallowell: HALLOWELL, 'The man in white': WHITE, Amri: AMRI };
+const CAST3 = { Orrin: ORRIN, Hesk: HESK, Odile: ODILE, Sable: SABLE, Qadir: QADIR, Brask: BRASK, Iyla: IYLA, Doran: DORAN, Kessa: KESSA, Kade: KADE, Hallowell: HALLOWELL, 'The man in white': WHITE, Amri: AMRI, 'The woman in violet': VIOLET };
 // (a named one by the look the game has for him; an ordinary man by what the game rolled for him, sk_castui.js crewSpec)
 const WHO = new Map(), who = spec => { if (!spec) return null; if (!WHO.has(spec)) WHO.set(spec, Object.keys(CastLook.CAST).find(k => CastLook.CAST[k] === spec) || null); return WHO.get(spec); };
 const kitOf = (F, spec) => CAST3[who(spec)] || (crewOK(spec) && !F.pitCast && !F.beast ? crewKit(spec, F) : null);

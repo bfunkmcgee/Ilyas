@@ -79,6 +79,8 @@ const STANDS={
   'Mr. Hallowell':{...STAND_ELF,hip:1.01,lean:.2,feet:[.08,-.08],chin:.14,hand:[.2,.78],off:[.16,.82]},
   // the family's cleaner: heels together, hands folded low in front, his head a little bowed, nothing moving
   'The man in white':{...STAND_ELF,lean:.01,feet:[.03,-.03],settle:.05,chin:.08,hand:[.2,.88],off:[.17,.9]},
+  // the woman in violet: her weight on the back leg and one knee let go, a hand on her hip, looking out from under her brow
+  'The woman in violet':{...STAND_ELF,lean:-.05,feet:[.10,-.05],chin:.05,hand:[.05,.94],off:ON_HIP,sway:.35},
   // Kael's partner: easy, her weight back, one foot forward
   Amri:{...STAND_ELF,lean:-.04,feet:[.14,-.08],chin:-.01,off:[.06,.92],sway:.3}};
 // the crews, by the wardrobe they wear (f.ward in the story; the restaurant's rooms in the lab)
