@@ -496,11 +496,11 @@ function drawLabels(){
   const head=f=>{const h=f.p[HEAD],q=P(h.x,h.y-f.body.headR,f.dep);return{x:(q.x-L)*k,y:(q.y-T)*k-lift};};
   ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineWidth=1;
   for(const f of foes()){const it=human&&f.intent&&cmdValid(f,targetOf(f),f.intent.cmd)?f.intent:null,tgt=f.idx===ht&&g.phase!=='over';
-    if(!it&&!tgt)continue;const q=head(f);let a='',b='',w=0,h=0;
+    if(!it&&!tgt)continue;const q=head(f);let a='',b='',w=0,h=0,tone=null;
     if(it){a='▸ '+intentLabel(f)+(two&&targetOf(f)?' → '+targetOf(f).name:'');b=(it.changed?'changed plan · ':'')+(f._when||'')+(f._back?' · at your back':'');
-      if(typeof flowLabel==='function'){const r=flowLabel(f,it,a,b);if(r){a=r.a;b=r.b;}}
+      if(typeof flowLabel==='function'){const r=flowLabel(f,it,a,b);if(r){a=r.a;b=r.b;tone=r.tone;}}
       w=Math.max(tw(a,fo.a),b?tw(b,fo.b):0)+fo.px*2;h=fo.ah+(b?fo.bh+3:0)+fo.py*2+1;}
-    B.push({x:q.x,y:q.y,a,b,w,h,tri:tgt?TRI+3:0,back:!!f._back,col:Hh.color});}
+    B.push({x:q.x,y:q.y,a,b,w,h,tone,tri:tgt?TRI+3:0,back:!!f._back,col:Hh.color});}
   // a man at the hero's back
   if(human&&S.F[g.active]===Hh&&!Hh.downed&&!(Hh.guarding&&Hh.circleGuard)){const bh=foes().filter(f=>facingAway(Hh,f));
     if(bh.length){const q=head(Hh),t=`${names(bh)} at your back: +2 to hit you`;B.push({x:q.x,y:q.y,warn:t,w:tw(t,fo.w)+16,h:fo.bh+fo.py*2+4,tri:0});}}
@@ -519,7 +519,7 @@ function drawLabels(){
     ctx.fillStyle=o.warn?'rgba(8,6,12,.8)':'rgba(8,6,12,.74)';ctx.fillRect(x0,y0,o.w,o.h);
     ctx.strokeStyle=o.warn?'rgba(255,150,110,.5)':'rgba(226,182,90,.3)';ctx.strokeRect(x0,y0,o.w,o.h);
     if(o.warn){ctx.font=fo.w;ctx.fillStyle='#ffb795';ctx.fillText(o.warn,o.x,o.tp+fo.py+2+fo.bh*.9);continue;}
-    ctx.font=fo.a;ctx.fillStyle='#f2cf86';ctx.fillText(o.a,o.x,o.tp+fo.py+fo.ah*.9);
+    ctx.font=fo.a;ctx.fillStyle=o.tone||'#f2cf86';ctx.fillText(o.a,o.x,o.tp+fo.py+fo.ah*.9);
     if(o.b){ctx.font=fo.b;ctx.fillStyle=o.back?'#ffb795':'#cfc4a8';ctx.fillText(o.b,o.x,o.tp+fo.py+fo.ah+3+fo.bh*.9);}}
   ctx.restore();
 }
