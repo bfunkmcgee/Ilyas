@@ -29,7 +29,9 @@ function pal(){return PAL[tod()];}
 // x, y: where it stands over the rim (world units); ang: its shafts' slant from straight down (the shared soft piece's turn); mist:
 // how much more its shafts show (the morning's mist holds them); cool: how much deeper its shadow side goes to slate
 const SUN={day:{x:-420,y:-560,col:'#ffd6a0',ang:-.42},morning:{x:1340,y:-520,col:'#ffe2bf',ang:.4,mist:1.35,cool:1.4,wash:'#ffac6a',washA:.16}};
-function sun(){return SUN[tod()]||null;}
+// (the lane before the Sump is looked at the other way round, from the wall's foot out over the open Pit: the sun stands on the other side)
+let SUNF=null;
+function sun(){const S2=SUN[tod()]||null;if(!S2||typeof S==='undefined'||!S||S.arenaKey!=='lane')return S2;const k=tod();if(!SUNF||SUNF.k!==k)SUNF=Object.assign({},S2,{k,x:980-S2.x,ang:-S2.ang});return SUNF;}
 // a soft mottle for a big surface, made once and laid on with 'overlay': its value wanders a little every few units, so that a wall
 // deep in its haze, a floor under the mist or a sky over the rim is not one flat fill (the drawing guide's flat patches, since V82).
 // k: how much; o.sc: its scale (a plane's floor takes it squashed)
@@ -2171,6 +2173,8 @@ function light(f){const Yd=Y(),T=K.tod();
   if(T==='night'){const D=Yd.door,p=Q(D.x,SUMP.doorH*.6,Yd.far);return{light:{x:p.x-f.dep*PSX,y:p.y+f.dep*PSY},col:'#ffb870'};}
   const S2=K.sun();if(S2)return{light:{x:S2.x-f.dep*PSX,y:S2.y+f.dep*PSY},col:S2.col};
   return{light:{x:480-f.dep*PSX,y:-320+f.dep*PSY},col:K.pal().light};}
+// (what the lane before the Sump is furnished with too: envx/env_lane.js)
+Object.assign(K,{barrel,box,stoneBlock,kegLying,heap,windAt,pigeon,zoom,sunDir});
 const LAYOUT={sump:SUMP,shed:SHED,fence:FENCE,lantern:LANT};
 // the light on the fight (the style guide's rule 8, sceneSet in sk_scene_glue.js): by day the Pit's light on the yard's dirt and the
 // Sump's boards, by its hour; at night the back door's light and the window's out over the yard, strong by them and falling away
