@@ -75,4 +75,5 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
   bike fights (scene-ride.md), four fights the same in 3D and painted, the filmed scenes (every picture drawn, what happens the same, his feet on the floor, the join where one hands over), the carrier and the cars, the row in Options, the card taken away and given back, no WebGL.
 - **The look audit with them in** (V128, an upright phone, the prologue's 47 frames): his outline reads as well as the painting's or better in
   most, and the ground round him is as it was. Two frames are under the rule's two thirds: dining f5 (.62; painted .59) and kitchen f2 (.64;
-  painted .69), where his dark hem is on the dark floor. Looked at and let stand.
+  painted .69), where his dark hem is on the dark floor. Looked at and let stand. Act I's 32 frames (V146, over V145's
+  pictures): none under the rule, and he reads as well as the painting or better in all but four, those by .02 at most.
