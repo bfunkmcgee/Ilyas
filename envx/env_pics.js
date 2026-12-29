@@ -19,12 +19,17 @@ function pic(k){if(off)return null;const p=PL[k];if(!p){ask(k);return null;}retu
 const WAY=[['field','crops'],['highway','viaduct'],['highway','highway'],['roadblock','roadblock'],['kitchen','kitchen'],['shaft','shaft'],['shaftfire','shaft'],['platform','station'],['line','tunnel'],['deep','station'],
   ['lobby','lobby'],['office','office'],['gondola','gondola'],['officeback','office'],['roof','roof'],
   // (the filmed scenes': surfaces, skies and towns for spike/three, photo.js)
-  ['sundown','land'],['sundown','west'],['platform','solid'],['line','solid'],['deep','solid'],['lobby','hall'],['gondola','solid'],['gondola','night'],['roof','solid'],['roof','night'],['fall','solid'],['fall','night']];
+  ['sundown','land'],['sundown','west'],['roadblock','solid'],['platform','solid'],['line','solid'],['deep','solid'],['lobby','hall'],['gondola','solid'],['gondola','night'],['roof','solid'],['roof','night'],['fall','solid'],['fall','night'],
+  // (the Pit, Act I: envx/env_pitpics.js)
+  ['roof1','sumproof'],['kitchen1','sumpkitchen'],['backroom','backroom'],['lostprop','backroom'],['yard1','yard'],['list','yard'],['lane1','lane'],['stairsup','stairs'],['stairsup','spike'],['shelfstair','shstair'],['shelf','shelf'],
+  ['stairsdown','shstair_d'],['toll','stairs_d'],['tamm','stairs_d'],['night','yard_n'],['sh1','yard_m'],['yardroam','yard']];
+// (a place in the Pit he can walk back to keeps the picture of where he came from)
+const PIT=['roof1','kitchen1','backroom','lostprop','yard1','list','yardroam','lane1','stairsup','shelfstair','shelf','stairsdown','toll','tamm','night','sh1'];
 let near='';
 // (each frame, from the page's tick: one comparison while the stage is the same. The next three places read ahead, any other let go)
 function tend(){const key=typeof S!=='undefined'&&S.story&&typeof STAGES!=='undefined'&&STAGES[S.story.i]?STAGES[S.story.i].key:'-';if(key===near)return;near=key;if(key==='-'){ask('land');ask('west');return;}   // (Begin plays the opening)
-  const order=['sundown','field','chase','highway','roadblock','vargo','dining','kitchen','shaft','lanternup','shaftfire','platform','line','deep','lobby','office','gondola','officeback','roof','fall'],i=order.indexOf(key);if(i<0)return;
-  const want=new Set();for(let j=i;j<Math.min(order.length,i+4);j++){for(const w of WAY)if(w[0]===order[j])want.add(w[1]);}
+  const order=['sundown','field','chase','highway','roadblock','vargo','dining','kitchen','shaft','lanternup','shaftfire','platform','line','deep','lobby','office','gondola','officeback','roof','fall'].concat(PIT),i=order.indexOf(key);if(i<0)return;
+  const want=new Set();for(let j=PIT.includes(key)?i-1:i;j<Math.min(order.length,i+4);j++){for(const w of WAY)if(w[0]===order[j])want.add(w[1]);}
   for(const k of want)ask(k);for(const k of Object.keys(PL))if(!want.has(k)&&PL[k].st===2){PL[k]=undefined;delete PL[k];gen++;}}
 // one of a place's pictures laid where it belongs, or in the box given
 function lay(c,A,n,b){const im=A.im[n],q=b||A.D.at[n];if(!im||!q)return false;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,q[0],q[1],q[2],q[3]);return true;}

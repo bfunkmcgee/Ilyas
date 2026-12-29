@@ -8,7 +8,7 @@ const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = [0, 1, 0], 
 // o: P, C: his hips and the top of his chest; f: which way his front is; H: [right, left] hands; A: [right, left] ankles; E, K: which way his elbows and
 // knees go (a direction each); look: a place he looks at; bar: what each hand is closed on (its direction), or null: open; blade: which way it points, or
 // null: he has none; toe: how far each foot is pointed (0 square to the shin, 1.2 straight on from it) or [direction]; ts, th: his shoulders' and hips' turn;
-// wind: what pushes his coat besides its weight; hair; under: what his clothes lie on where he sits [[from, to, how thick at each], ...];
+// wind: what pushes his coat besides its weight; hair; own: his frame goes round with him (rolling in the air, ram.js), so that nothing of his turns over at the quarter; under: what his clothes lie on where he sits [[from, to, how thick at each], ...];
 // lay: a hand laid flat on something level: which way its fingers go, or null
 // how far a neck goes toward what he looks at (d: which way that is, his front along x): what lies behind him it turns to by the nearer shoulder, and the
 // further it is turned the less it tips
@@ -25,7 +25,7 @@ function elbows(F, C, H, head, ts, sz, id) { const b = F.body, c0 = Math.cos(ts)
   const at = [0, 0]; for (let r = 0; r < 2; r++) for (const i of [0, 1]) { const O = arm(1 - i, at[1 - i]); let best = 1e9, w = 0; for (let k = -8; k <= 8; k++) { const a = k * .2, v = cost(arm(i, a), O, a); if (v < best) { best = v; w = a; } } at[i] = w; }
   const t = typeof S !== 'undefined' ? S.t : 0; let m = EASE.get(F); if (!m || m.id !== id || t < m.t || t > m.t + .3) EASE.set(F, m = { id, t, a: at.slice() }); else { const k = 1 - Math.exp(-(t - m.t) / .07); m.t = t; for (const i of [0, 1]) m.a[i] += (at[i] - m.a[i]) * k; }
   return [0, 1].map(i => madd(S0[i], sub(H[i], S0[i]), .5, turned(i, m.a[i]), 40)); }
-export function hold(T3, F, o, id = null) { const b = F.body, u = nrm(sub(o.C, o.P)), f0 = nrm(o.f), Zr = cross(f0, u), Z = len(Zr) < .05 ? nrm(cross(f0, UP)) : nrm(Zr), y0 = madd(UP, Z, -Z[1]), Y = len(y0) < .05 ? u : nrm(y0), X = cross(Y, Z), O = o.P;
+export function hold(T3, F, o, id = null) { const b = F.body, u = nrm(sub(o.C, o.P)), f0 = nrm(o.f), Zr = cross(f0, u), Z = len(Zr) < .05 ? nrm(cross(f0, UP)) : nrm(Zr), y0 = madd(UP, Z, -Z[1]), Y = o.own || len(y0) < .05 ? u : nrm(y0), X = cross(Y, Z), O = o.P;
   const L = p => { const d = sub(p, O); return [dot(d, X), dot(d, Y) + BASE, dot(d, Z)]; }, D = v => [dot(v, X), dot(v, Y), dot(v, Z)], J = Array.from({ length: N }, () => ({ x: 0, y: 0 })), set = (i, p) => { J[i] = { x: p[0], y: -p[1] }; };
   const C = L(o.C), P = L(o.P), sz = b.h * (.93 + .07 * b.bulk), HR = L(o.H[0]), HL = L(o.H[1]), AR = L(o.A[0]), AL = L(o.A[1]); set(PEL, P); set(CHE, C); const ul = nrm(sub(C, P));
   const ax = (P[0] + C[0]) / 2, off = p => [p[0] - ax, p[1], p[2]], hd0 = madd(C, ul, b.neck); let rel = 0, nod = 0, head = hd0;

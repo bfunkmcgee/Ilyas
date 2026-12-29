@@ -5,8 +5,8 @@ A place in the game may now look like a finished painting or a film still, not o
 ## What he decided, and what is open
 
 - **Allowed**: a place's walls, floor, furniture and light may be made of pictures: his own Midjourney picture cleaned up, a 3D model of the place rendered in the game's view, or both. Photographic surface, worn wood, real reflections and fine ornament are wanted there.
-- **Passed**: the Lantern's dining room (scene-lantern.md). It is the frame to match for the next one. The Avenue's street the same day (V139, scene-avenue.md): rendered whole from a model, as [rendered-places.md](rendered-places.md) tells. Lamplight Street the same day (V142, scene-lantern.md): four of his pictures cleaned up and joined for the houses, models for the wet street and what stands on it. **All the prologue's other places** the next day (V144): the flat ones ("use that level of detail and visual style to redo all the other 2d environments in the prolog", then "Looks great!") and the filmed ones ("Now alter the 3d scenes so they match the 2d ones", then "Finish it").
-- **Not ordered**: Act I. An inked place is not wrong and is not converted on the way past. Each one is his to ask for, and is sketched and shown first like any other look.
+- **Passed**: the Lantern's dining room (scene-lantern.md). It is the frame to match for the next one. The Avenue's street the same day (V139, scene-avenue.md): rendered whole from a model, as [rendered-places.md](rendered-places.md) tells. Lamplight Street the same day (V142, scene-lantern.md): four of his pictures cleaned up and joined for the houses, models for the wet street and what stands on it. **All the prologue's other places** the next day (V144): the flat ones ("use that level of detail and visual style to redo all the other 2d environments in the prolog", then "Looks great!") and the filmed ones ("Now alter the 3d scenes so they match the 2d ones", then "Finish it"). **Every 2D place of the Pit** the same day (V145): "redo the yard and all 2d environments of the pit to use the same techniques", then "Looks good, make washing and bunting move again and finish".
+- **An inked place is not wrong** and is not converted on the way past (the lab's own arenas are still in ink). Each one is his to ask for, and is sketched and shown first like any other look.
 - **People are as they were**: inked, lit along one edge, in the figure kit's planes or the 3D figures that follow it. He has seen them stand in a picture and passed it. Do not repaint them to match.
 
 ## Which kind of place a thing belongs to
@@ -61,7 +61,19 @@ They had neither his picture nor a model, so **the game's own drawing of the pla
 here. The scripts, the order and what was learned are in [docs/art/prologue](../art/prologue/README.md). `envx/env_pics.js` hangs them: `EnvLook.dress(key, ...)` gives a painter its pictures, and the painter still runs
 under them, since a scene reads what it leaves. What scrolls or moves is dressed where it is made (`dressBox`, `stamp`). To look at a place as it was drawn: `EnvLook.picsOff(true)`.
 
-**A place's pictures are read a few places ahead and let go once it is well past** (`tend`, `WAY`, env_pics.js): ten places of them at once is more than a phone should hold. A new place goes in `WAY`.
+**A place's pictures are read a few places ahead and let go once it is well past** (`tend`, `WAY`, env_pics.js): ten places of them at once is more than a phone should hold. A new place goes in `WAY`, and one of Act I's stages in `PIT` too.
+
+## The Pit's places
+
+Made by the same method (docs/art/pit), each as one tall picture from the rim to the foot. `envx/env_pitpics.js` hangs them.
+
+- **The hour is in the name**: `yard`, `yard_m`, `yard_n` (day, morning, night), `lane`, `lane_d`, `lane_n`, `stairs`, `stairs_d` (the Lane stair by day and at dusk), `shstair`, `shstair_d` (the Shelf stair), `shelf`, `sumproof`, `sumpkitchen`,
+  `backroom`, and `spike` for the view across the Pit from the first landing. The painter's own `S.act1.night`, `morning` and `dusk` choose.
+- **What stands in a place is cut out of its picture** by the painter's drawing of that piece, so a man goes behind the barrel that is in the picture. A gate, the back door and the yard's blanket are pieces of it turned as the game turns them (`E.pitSkin`).
+- **What the wind has is hung over it** (`wind`, `fringe`): the washing in the yard, on both stairs and over the lane, the Shelf's flags, and the torn edges of its awnings. Each cloth is a cut-out on a sheet of its own (`src.cl`, `at.cl`; the flags `src.fl`, `at.fl`),
+  sheared from its line down by the yard's own wind (`pitKit.windAt`); the lane's line is drawn (`at.ln`). With reduced motion they hang still. A new thing for the wind goes in `docs/art/pit/hang.py`.
+- **No gold came with them**, and he reads against them: `degild` and `lift` in `docs/art/pit/pitpack.py`, held by the look review (`lane1` is one of its places since V145).
+- **Still in ink there**: the people, Dob's birds, the pump's handle, the string of lamps over the terrace, the curtain in the kitchen. The weeds and the tyre swing are in the picture and do not move.
 
 ## The filmed places
 
@@ -75,6 +87,8 @@ tile, board and metal, kept as one array on the card, and a few plain pictures f
 - **Nothing waits for them.** `phOn` and its like are 0 until the pictures are in, and then the shaders draw the old patterns; a scene must stay right both ways. In the opening, pictures that come late are put up at a cut (`can`, dusk.js).
 - **The grades are raised only with the pictures in.** Photographs take more light than the drawn surfaces did to be as bright.
 - **People, bikes, weapons and the helicopter are inked,** as they are in the flat places.
+
+**What moves in the still ones (V147)**, the crops, cloud, wet floors, curtains and lamps of the pictures themselves, is in [living-places.md](living-places.md). A changed picture wants its map made again.
 
 ## In the code
 
@@ -94,6 +108,8 @@ A frame costs about what it did, since the wall and floor are one picture each a
 
 **The prologue's other places (V144)** bring it to 12 MB of pictures in all, the filmed scenes' about 3 of them; none is in the page itself. The filmed scenes cost more to draw: here, without a graphics card, the opening about a quarter more a picture
 and the station about a fifth, the lobby the same. No phone timed; a slow one draws the place less fine by itself (`film.fine`).
+
+**The Pit's (V145)** are 9 MB more, read a place or two ahead. No phone timed.
 
 ## Before one is called right
 

@@ -25,6 +25,9 @@ the camera are the game's own.
 | `loose.js` | his arm once it is off him |
 | `sable.js`, `elves.js` | the rest of the named cast: Sable; Qadir, Brask, Iyla, Doran, Kessa, Kade, Hallowell, the man in white, Amri |
 | `crew.js` | every ordinary man of the dining room, the kitchen, the street, the lobby and the road (field hands, bikers, police), put together from what the game rolls for him (`crewSpec`, sk_castui.js): five faces, hair, beards, caps, clothes, builds |
+| `folk.js` | the people of the Pit (Act I), from the painter's own entry for each (`CastLook.CAST`, sk_pitcastui.js) or what it rolled from his seed: Tamm (an orc: a face bent to that shape), Dob and the children, Nim (a goblin of the duneworks, her head carved), the collectors, the Shelf's keepers, the beggars, the old man, the townsfolk; hoods, kerchiefs, caps, headcloths |
+| `gear.js` | Ilyas in the Pit: one arm, and whatever he has on of the gear's eight slots (`F.wear`, sk_gear.js). The arm he has is his left and the game fights with it, so he is made as he was and mirrored (`q.mirror`, figure.js) |
+| `drape.js` | what lies over a man's clothes, set down on him each time he is posed (`K.extras`): a shawl, an apron over a skirt, a bib, straps and rope, a rag round an arm, shin guards, things that hang at his hip |
 | (women) | `build.fem` in a kit gives a woman's trunk, shoulders and legs (figure.js); `soft`, `lash`, `lips` and `eyeH` on her head a softer lit face, lashes, lips and larger eyes (model.js) |
 | `goblin.js` | the goblins, runt, skulker and brute, from the game's own roll (`BeastLook.specOf`, envx/beasts.js): a body of their own on the game's skeleton (hocked legs, clawed hands and feet), a head carved from a distance field (`carve`), what they wear, and the two halves of one cut in two; the heads are carved as the station's scene opens (`carveAhead`) |
 | `ixet.js` | Ixet, on the goblins' tools: a crocodile's head carved in one piece, a plated barrel of a trunk, one mesh of hooked spines placed each frame from his nape to the end of his tail, his gear, and the tail laid along the game's chain (`F.tail.q`), on him or cut off (`TailBit`, drawn for `BeastLook.tailPiece`) |
@@ -40,6 +43,7 @@ the camera are the game's own.
 | `volley.js`, `lobby.js`, `cape.js`, `lead.js` | the lobby: the shots of his coat shot to rags; the room, solid; the coat drawn across him as a cape is; the rounds, the brass and what flies off him |
 | `hang.js`, `tower.js`, `hoist.js`, `cable.js` | the window cleaners' platform: its shots; the tower's top from outside; the platform's parts and its ropes; the rope he climbs |
 | `roof.js` | the shot on the roof: its shots, the roof, the round |
+| `ram.js`, `block.js`, `town.js`, `blaze.js` | the jump at the Checkpoint: its shots and where everything is at each moment; the street it is filmed in and its light; the houses, and the page's picture of the city stood up; the fire |
 | `home.js`, `page.js` | the last shot of a film that hands over to a fight; a place of the page's laid back on its walls and floor, and a lens that ends as the page's |
 | `hold.js`, `weight.js`, `braid.js` | a body held any way in the round: how it is posed, what its weight makes of it; Kade's braid |
 | `reel.js`, `walk.js` | the train: the camera and everything it films; how he walks where he is filmed walking |

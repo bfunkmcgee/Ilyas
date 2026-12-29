@@ -508,7 +508,7 @@ function live(){const t=S.t,P=K.pal(),T=P.key,fl=flight();ctx.save();
 // moves in the draught; the picture fades in by S.act1.spikeView.
 let SPK=null;
 function spikeFore(c,P,a){if(typeof cv==='undefined')return;const w=cv.width,h=cv.height;
-  if(!SPK||SPK.w!==w||SPK.h!==h||SPK.k!==P.key){if(SPK&&SPK.cv)SPK.cv.width=SPK.cv.height=0;SPK=spikePaint(w,h,P);}
+  {const pk=!!(E.pic&&E.pic('spike'));if(!SPK||SPK.w!==w||SPK.h!==h||SPK.k!==(pk?'pic':P.key)){if(SPK&&SPK.cv)SPK.cv.width=SPK.cv.height=0;SPK=pk&&spikePic(w,h)||spikePaint(w,h,P);}}
   c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=clamp(a,0,1);c.drawImage(SPK.cv,0,0,w,h);
   // the cloth on the spike, in the picture's own frame
   const s=SPK.s,G=SPK.G,t=S.t;c.setTransform(s,0,0,s,0,0);c.fillStyle='#0b0a0e';c.beginPath();const bx=G.cx,by=G.cy;c.moveTo(bx-3,by-1);c.lineTo(bx+3,by+1);
@@ -516,6 +516,17 @@ function spikeFore(c,P,a){if(typeof cv==='undefined')return;const w=cv.width,h=c
   for(let k=6;k>=1;k--){const u=k/6,sw=Math.sin(t*2.4-u*3)*6*u+Math.sin(t*5.1-u*5)*2*u;c.lineTo(bx-3+sw+u*2-(k===6?4:0),by+u*40);}c.closePath();c.fill();
   c.strokeStyle='rgba(120,128,150,.35)';c.lineWidth=1.31;c.beginPath();c.moveTo(bx-3,by-1);c.lineTo(bx+3,by+1);c.stroke();
   c.restore();}
+// the dark stain on it, by how the player has the gore
+function spikeStain(g,ax,ay,ux,uy,Lh,gore){
+  const sc=gore==='off'?'#1a1414':gore==='ink'?'#241a34':'#3a1212';
+  g.strokeStyle=rgba(sc,.85);g.lineWidth=2.6;g.beginPath();g.moveTo(ax+ux*Lh*.55,ay+uy*Lh*.55);g.lineTo(ax+ux*4,ay+uy*4);g.stroke();
+  g.fillStyle=rgba(sc,.75);g.beginPath();g.moveTo(ax-6,ay+2);g.quadraticCurveTo(ax-2,ay+20,ax-8,ay+44);g.lineTo(ax-12,ay+46);g.quadraticCurveTo(ax-10,ay+18,ax-16,ay+4);g.closePath();g.fill();
+  g.fillStyle=rgba(sc,.5);g.beginPath();g.ellipse(ax-8,ay+1,14,3,0,0,TAU);g.fill();}
+// (a picture of the view, 900 units wide and as tall as an upright phone is, laid so that its cliff is where the drawing's is)
+function spikePic(w,h){const A=E.pic&&E.pic('spike');if(!A||!A.im.wall)return null;const cvs=document.createElement('canvas');cvs.width=w;cvs.height=h;const g=cvs.getContext('2d'),s=w/900,H=h/s,cy=H*.36,q=A.D.at.wall,gore=typeof S!=='undefined'&&S?S.gore:'red';
+  g.setTransform(s,0,0,s,0,0);g.fillStyle='#0c0a0c';g.fillRect(0,0,900,H);g.imageSmoothingQuality='high';const y=Math.min(0,Math.max(H-q[3],cy-A.D.at.cy[0]));g.drawImage(A.im.wall,0,y,900,q[3]);
+  const ax=346,ay=y+A.D.at.cy[0]-4,L2=Math.hypot(70,92),ux=70/L2,uy=-92/L2;spikeStain(g,ax,ay,ux,uy,L2,gore);
+  g.fillStyle=rad(g,450,H*.45,Math.min(900,H)*.3,Math.max(900,H)*.8,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.4)']]);g.fillRect(0,0,900,H);return{cv:cvs,w,h,s,G:{cx:ax+ux*L2*.62,cy:ay+uy*L2*.62},k:'pic'};}
 function spikePaint(w,h,P){const cvs=document.createElement('canvas');cvs.width=w;cvs.height=h;const g=cvs.getContext('2d'),s=w/900,H=h/s,gore=typeof S!=='undefined'&&S?S.gore:'red';g.setTransform(s,0,0,s,0,0);
   // the air across the Pit, lighter up toward the sky
   g.fillStyle=lin(g,0,0,0,H,[[0,P.air[0]],[.7,P.air[1]],[1,P.air[2]]]);g.fillRect(0,0,900,H);
@@ -544,10 +555,7 @@ function spikePaint(w,h,P){const cvs=document.createElement('canvas');cvs.width=
   g.fillStyle=K.shade(P,'#5a3420',.8);g.beginPath();g.moveTo(ax+nx*4,ay+ny*4);g.lineTo(bx+ux*3,by+uy*3);g.lineTo(ax-nx*4,ay-ny*4);g.closePath();g.fill();
   g.strokeStyle=rgba(P.light,.25+.4*P.lightA);g.lineWidth=1.34;g.beginPath();g.moveTo(ax+nx*2,ay+ny*2);g.lineTo(bx,by);g.stroke();
   // the dark stain down it and down the rock under it (soot-dark with the gore off)
-  const sc=gore==='off'?'#1a1414':gore==='ink'?'#241a34':'#3a1212';
-  g.strokeStyle=rgba(sc,.85);g.lineWidth=2.6;g.beginPath();g.moveTo(ax+ux*Lh*.55,ay+uy*Lh*.55);g.lineTo(ax+ux*4,ay+uy*4);g.stroke();
-  g.fillStyle=rgba(sc,.75);g.beginPath();g.moveTo(ax-6,ay+2);g.quadraticCurveTo(ax-2,ay+20,ax-8,ay+44);g.lineTo(ax-12,ay+46);g.quadraticCurveTo(ax-10,ay+18,ax-16,ay+4);g.closePath();g.fill();
-  g.fillStyle=rgba(sc,.5);g.beginPath();g.ellipse(ax-8,ay+1,14,3,0,0,TAU);g.fill();
+  spikeStain(g,ax,ay,ux,uy,Lh,gore);
   G.cx=ax+ux*Lh*.62;G.cy=ay+uy*Lh*.62;
   // the haze between, thick over the bottom of the picture
   g.fillStyle=lin(g,0,H*.55,0,H,[[0,rgba(P.air[1],0)],[1,rgba(P.air[2],.6)]]);g.fillRect(0,H*.55,900,H*.45);
@@ -567,6 +575,6 @@ const LAYOUT={edge:EDGE,face:FACE,rail:RAIL,down:DOWN,flight};
 // is tall: from over the top landing's heads to the bottom landing's floor
 const SETS={day:{col:'#ffe2bc',soft:.8,y:[GB-470,GB-380,GB-60,GB+20]},morning:{col:'#dce6f4',soft:.8,y:[GB-470,GB-380,GB-60,GB+20]},
   dusk:{col:'#ffce9a',soft:1,gain:1.6,air:.07,y:[GB-470,GB-380,GB-60,GB+20]},night:{col:'#9ba3c7',soft:1,gain:1.4,air:.05,y:[GB-470,GB-380,GB-60,GB+20]}};
-E.S.stairs={set:()=>SETS[K.pal().key]||SETS.day,paint,live,fore,light,key,pieces,LAYOUT};
+E.S.stairs={made:{spikePaint},set:()=>SETS[K.pal().key]||SETS.day,paint,live,fore,light,key,pieces,LAYOUT};
 })();
 // ===== ENV STAIRS END =====

@@ -359,7 +359,7 @@ function paint(c){const X0=-160,X1=W+240,T0=-130;
   for(const S0 of SCONCE){const p=q(S0.x,yW(S0.h)+8,WALL);glow(c,p.x,p.y+30,120,C.cyan,.08,1.4);glow(c,p.x,p.y+16,60,C.gold,.05,1.2);}
   mainPit(c);platform(c);if(!lan)shaft(c);nest(c);litter(c);if(lan)crates(c);nearEdge(c);
   // the hanging lamps: chains up out of the picture, the brass cages (lit in live())
-  for(const L of PEND){const p=q(L.x,yW(L.h),L.d),top=q(L.x,yW(L.h+260),L.d);c.strokeStyle='#08080a';c.lineWidth=1.48;c.beginPath();c.moveTo(p.x,p.y-14);c.lineTo(top.x,top.y);c.stroke();
+  for(const L of PEND){const p=q(L.x,yW(L.h),L.d),top=q(L.x,yW(L.h+260),L.d);if(E.swing)p.x+=E.swing('station',p.x,p.y,.93);c.strokeStyle='#08080a';c.lineWidth=1.48;c.beginPath();c.moveTo(p.x,p.y-14);c.lineTo(top.x,top.y);c.stroke();
     c.strokeStyle=rgba(C.gold,.3);c.lineWidth=1;c.beginPath();for(let y=p.y-14;y>top.y;y-=4){c.moveTo(p.x-1,y);c.lineTo(p.x+1,y-2);}c.stroke();lampCage(c,p.x,p.y,1.5,L.dead);}
   // the dark gathering in the vault and at the ends, a haze in the lamps' light
   haze(c,X0,X1,q(0,yW(HS),WALL).y-20,q(0,GB,WALL).y,'#1a1614',.25,true);
@@ -383,7 +383,7 @@ function live(){const t=S.t;ctx.save();
   // guide's D9, the crystals had burned white)
   const gem=(p,s,k)=>{ctx.fillStyle=rgba(C.cyan,.85*k);ctx.beginPath();ctx.moveTo(p.x,p.y-13*s);ctx.lineTo(p.x+6*s,p.y-3*s);ctx.lineTo(p.x,p.y+7*s);ctx.lineTo(p.x-6*s,p.y-3*s);ctx.closePath();ctx.fill();
     ctx.fillStyle=rgba(C.cyanL,.7*k);ctx.beginPath();ctx.moveTo(p.x,p.y-8*s);ctx.lineTo(p.x+2.6*s,p.y-3*s);ctx.lineTo(p.x,p.y+2*s);ctx.lineTo(p.x-2.6*s,p.y-3*s);ctx.closePath();ctx.fill();};
-  for(const L of PEND){const k=lampLight(L,t),p=q(L.x,yW(L.h),L.d);if(k<.02)continue;glow(ctx,p.x,p.y,86,C.cyan,.32*k);glow(ctx,p.x,p.y+2,30,C.gold,.2*k);gem(p,1,k);}
+  for(const L of PEND){const k=lampLight(L,t),p=q(L.x,yW(L.h),L.d);if(k<.02)continue;if(E.swing)p.x+=E.swing('station',p.x,p.y,.93);glow(ctx,p.x,p.y,86,C.cyan,.32*k);glow(ctx,p.x,p.y+2,30,C.gold,.2*k);gem(p,1,k);}
   for(const S0 of SCONCE){const k=lampLight({x:S0.x,d:0},t),p=q(S0.x,yW(S0.h)+8,WALL);glow(ctx,p.x,p.y,44,C.cyan,.3*k);glow(ctx,p.x,p.y+1,16,C.gold,.16*k);gem(p,.68,k);}
   // dust in the light
   for(const m of MOTES){const p=q(m.x+Math.sin(t*m.sp+m.ph)*14,GB-m.h-Math.sin(t*m.sp*.7+m.ph)*10,m.d),a=.1+.12*Math.sin(t*1.3+m.ph);ctx.fillStyle=rgba('#e8f4f0',Math.max(0,a));ctx.fillRect(p.x,p.y,.9,.9);}
@@ -442,7 +442,7 @@ function cageFront(c){const {x0,x1,d0,h}=CAGE,up=S.liftY||0,g=clamp(S.lift||0,0,
 // the hanging lamps again, over everything (the train standing under them, a fighter's leap): fore() for the scene's user to call
 // after the fighters are drawn, with the cage's front when liftFrontLater(true) is set
 function fore(c){c=c||ctx;if(ROUND)return;const t=S.t;c.save();
-  for(const L of PEND){const p=q(L.x,yW(L.h),L.d),top=q(L.x,yW(L.h+260),L.d);c.strokeStyle='#08080a';c.lineWidth=1.48;c.beginPath();c.moveTo(p.x,p.y-14);c.lineTo(top.x,top.y);c.stroke();lampCage(c,p.x,p.y,1.5,L.dead);
+  for(const L of PEND){const p=q(L.x,yW(L.h),L.d),top=q(L.x,yW(L.h+260),L.d);if(E.swing)p.x+=E.swing('station',p.x,p.y,.93);c.strokeStyle='#08080a';c.lineWidth=1.48;c.beginPath();c.moveTo(p.x,p.y-14);c.lineTo(top.x,top.y);c.stroke();lampCage(c,p.x,p.y,1.5,L.dead);
     const k=lampLight(L,t);if(k<.02)continue;c.globalCompositeOperation='lighter';glow(c,p.x,p.y,26,'#e8c88a',.3*k);c.fillStyle=rgba(C.cyanL,.95*k);c.beginPath();c.moveTo(p.x,p.y-13);c.lineTo(p.x+6,p.y-3);c.lineTo(p.x,p.y+7);c.lineTo(p.x-6,p.y-3);c.closePath();c.fill();c.globalCompositeOperation='source-over';}
   if(LIFT_FRONT_LATER&&!FRONT_BY_DEPTH&&END()==='tower')cageFront(c);c.restore();}
 // a body standing in the main line's pit (the train) shows only above the platform's far edge and between the pit's ends: clip for it

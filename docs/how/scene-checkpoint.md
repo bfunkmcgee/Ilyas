@@ -1,5 +1,33 @@
 # The Checkpoint
 
+**The jump is filmed in the round (since V147; spike/three/ram.js, block.js, town.js, blaze.js).** Asked for on 29 December 2026: the jump off his bike, the shot
+into its tank and the blast that wrecks the carrier as "a action packed 3d cut scene" that "pulls back out to the vantage point of the 2d scene so it feels like a
+seamless transition"; then, of the first sketch, "make the background have depth ... instead of looking like a flat wall, then while zooming back out ... transition back to
+the flat background". It runs about ten seconds, on the stage's `intro`, and can be skipped at any moment (`introSkip`).
+- **When things happen** is one table, `RAM` (sk_story.js): the bike's speed, the leap, the hit, the shot, the blast, his landing, the wreck coming down, and each
+  shot's start, length and pace. The game's own moves (`jumpOffAction`, the bike, the gunner, the wreck, the fires) are timed from it, and the film works out all it
+  draws from the time since `S.story.ram`, so slow time is as smooth as any. Slow time is `paceAt(k)` (`S.slowR`), the bullet's shot a twentieth of the road's. The film's clock is
+  a step of the game's behind it (`S.t - DT + acc`): held to a shot's first moment instead, each slow shot would begin standing still.
+- **The shots**: `post` (over the gunner), `run`, `rise` (off the seat), `ghost` (the bike with nobody on it), `aim` (on his head, down the barrel), `round`
+  (the bullet), `tank`, `blast`, `down`, `home` (the way back out). `SHOTS` says for each where the lens is and who is in it.
+- **The street** (town.js, `Town`) is built, not cut from the picture: each house a front with its windows let in, shops standing back between piers, ledges, fire
+  escapes, signs, alleys and four streets going off, and three rows of taller ones behind that the wet air takes (`hz`, block.js). A window is worked out where it
+  is drawn (`FACE`, block.js): the pane at the back of its own reveal and, lit, a room behind it, so it all shifts as the lens passes. What makes a window lit is
+  rounded first: a number on the very edge came out as specks.
+- **The way back out.** `home` starts from the page's picture stood up as a solid city (`Stood`, town.js): the low row, the office blocks and the Tower each as many times further off
+  as they would be, with sides of their own. Every corner knows where it is on the picture (`at`) and comes in to it along the lens's own line, by the same share of the
+  distance all the way (`wy`), while the colour goes over to the picture's; so by four fifths of the move the city is the page's picture on its wall, whatever was built. The lens
+  starts turned toward the carrier and comes round as it draws back (page.js, `toward` and `crane`). Nothing new needs lining up by hand: give it a place on the picture.
+- **The join.** The fight's page is drawn as ever under the last half second, and the film is laid over it thinner and thinner (`UFILM.view.sit`, sk_underui.js). On the picture
+  the two differ by 0.2 of 255.
+- **Without its picture** (not read yet, or refused) the city is stood up from the painter's own drawing (`drawn`, block.js), as the page has it then. The street's
+  photographed surfaces are read ahead with it (`WAY`, envx/env_pics.js). Without the 3D the jump plays side on in the page's picture, at the same pace.
+- **The fire** (blaze.js) is soft rounds drawn at half the size, hidden by the people and by the concrete barriers.
+- A frame of it costs about a fifth more than one with the flat street did (this machine, no card). No phone has been timed. No sound was made for it: the slow stretches are
+  nearly silent.
+- **Its check** is in `filmpage`: every shot drawn, the city solid as `home` begins and flat before it ends, the join, slow time let go of, skipped from each of the ten shots,
+  and everyone where he was with it painted.
+
 **The carrier and the police cars are solid (since V131; spike/three/carrier.js, cruiser.js, checkpoint.js).** Asked for on 25 December 2026.
 Without WebGL, with the classic look or with the 3D figures off the painted ones (below) stand there.
 - **The carrier** is flat plate (plates.js) to the painter's own measures (`ApcLook.DIM`), so the hatch, the gun's pivot, its box and its

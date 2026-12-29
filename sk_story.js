@@ -760,14 +760,14 @@ V11.step.push(()=>{if(!stageApc())return;for(const f of S.F){if(f.dead||f.npc||f
 // ---------- Kael's way through ----------
 // up off the pegs, the rifle out of the scabbard on the way, a high arc while the bike goes on, one round at the top of it, and
 // down onto one knee. x0 is where he leaves the bike, x1 where he lands, aimAt() the point the round is for.
-function jumpOffAction(K,B,t0,x1,z1,aimAt,a0){const x0=K.p[PEL].x,z0=K.dep,leg=K.leg,a=K.arm,grab=()=>bikeAt(B,-40,58);
+function jumpOffAction(K,B,t0,x1,z1,aimAt,a0,k=1){const x0=K.p[PEL].x,z0=K.dep,leg=K.leg,a=K.arm,grab=()=>bikeAt(B,-40,58);
   const pose=(px,pz,lift,crouch,lean)=>({px,pz,crouch,lean,stF:.16*leg,stB:-.2*leg,th:.2,lift});
   const body=[{t:0,v:pose(x0,z0,0,.72,.3)},{t:.12,v:pose(x0+30,lerp(z0,z1,.15),40,.62,.2),e:eOut},{t:.42,v:pose(lerp(x0,x1,.62),lerp(z0,z1,.6),150,.55,-.06),e:eOut},
     {t:.78,v:pose(x1,z1,10,.56,.12),e:eIn},{t:.84,v:pose(x1+4,z1,0,.5,.2)},{t:1.35,v:pose(x1+6,z1,0,.58,.16),e:sstep}];
   const aim=()=>K.wp.gun?aimArmAt(K,aimAt(),0):{hand:{sh:[.4*a,.1*a]},wAng:-.2,off:{sh:[.2*a,.3*a]},tilt:.1};
   const arm=[{t:0,v:a0},{t:.09,v:{hand:{w:grab()},wAng:1.1,off:{sh:[-.1*a,.5*a]},tilt:.05},e:eOut},{t:.16,v:{hand:{sh:[.1*a,.3*a]},wAng:-.6,off:{sh:[.1*a,.35*a]},tilt:.05},e:eOut},
     {t:.32,v:aim,e:eOut},{t:.44,v:aim},{t:.49,v:()=>({...aim(),wAng:aim().wAng-.2})},{t:.7,v:aim},{t:1.35,v:()=>K.guardArm(),e:sstep}];
-  return{t0,end:1.35,body,arm};}
+  for(const q of body.concat(arm))q.t*=k;return{t0,end:1.35*k,body,arm};}
 // ---------- over the concrete ----------
 // An elf crossing the checkpoint goes over a barrier in his stride: two quick steps in, a hand on the top, the hips up and over with
 // the knees drawn in, down on the far side and walking on. The barrier lets him by while he is going over it (f.vaultDiv).
@@ -801,6 +801,15 @@ function* crossTo(f,x,z,v){
     else if(Math.abs(f.lane-zc)>6){f.facing=dir;yield* goTo(f,f.station,zc,v*.8,{direct:true});}
     yield* vaultOver(f,w,zc);}
   yield* goTo(f,x,z,v,{direct:true});}
+// The jump, and when each thing in it happens, in seconds from the scene's first (S.story.ram): he leaves the seat, the bike meets the carrier, the rifle goes
+// off, the round is in the tank, the tank goes up, he is down again, and so is the carrier's nose. V: how fast he comes; X: where the bike is as it strikes; mg: the gun on the roof, from,
+// every, to. It is filmed in the round where the page can (spike/three/ram.js: UFILM's shots, in the order of `shots`: the name, when it comes, and the rate
+// time goes at while it is up), and the side-on picture that runs under it keeps the same time. home: the last of them, how long it is, and how much of that is
+// the page's own picture coming up through it (sit).
+const RAM={V:1300,X:443,jump:2,hit:2.45,shot:2.525,strike:2.575,boom:2.6417,land:3.025,slam:3.72,mg:[.35,.085,1.98],end:3.8,home:2.2,sit:.5,
+  shots:[['post',0,1],['run',.95,1],['rise',1.80,.27],['ghost',2.3333,.30],['aim',2.50,.066],['round',2.5417,.055],['tank',2.575,.16],['blast',2.6417,.34],['down',2.9417,.75]]};
+// how fast time goes from here on, at once (slowRate, sk_ui.js; 1: as it does)
+function paceAt(k){S.slowR=k===1?null:{k,a:1e-4,h:1e9,b:1,t:0};}
 STAGES.push({key:'roadblock',num:'III',title:'The Checkpoint',sub:'The Tower District, ten minutes to midnight',arena:'roadblock',next:'vargo',flagsOut:{grenade:true},
   foes:[{name:'Sergeant',human:true,ward:'police',arms:'street',seed:6113,weapon:'pistol',skill:2,temper:'keeper',hp:30,color:'#7f9ad8'},
         {name:'Officer',human:true,ward:'police',arms:'street',seed:6151,weapon:'pistol',skill:2,temper:'plain',hp:28,color:'#9fb8c9'},
@@ -815,60 +824,54 @@ STAGES.push({key:'roadblock',num:'III',title:'The Checkpoint',sub:'The Tower Dis
     const G=storyExtra('Gunner',{ward:'police',seed:6301,x:A.x,dep:A.dep+6,facing:-1});G.grenade='belt';S.story.gunner=G;
     G.perch={pel:()=>{const h=apcHatch(A);return{x:h.x,y:h.y+4};},grip:()=>{const g=apcGun(A),c=Math.cos(g.ang),s=Math.sin(g.ang);return{x:g.x-c*46,y:g.y-s*46+4};}};
     G.offstage=true;G.station=apcHatch(A).x;G.dep=G.lane=G.stepDep=A.dep+6;G.build();
-    const B=bikeNew({x:-300,dep:156,fa:1,holster:'rifle',light:1,run:1});S.story.bike=B;
-    K.station=B.x+SEAT_DX;K.lane=K.dep=K.stepDep=156;K.facing=1;K.build();mount(K,B,0);stowBlade(K);K.offstage=true;
+    const B=bikeNew({x:RAM.X-RAM.V*RAM.hit,dep:156,fa:1,holster:'rifle',light:1,run:1});S.story.bike=B;S.story.ram=null;
+    K.station=B.x+SEAT_DX;K.lane=K.dep=K.stepDep=156;K.facing=1;K.build();mount(K,B,0);stowBlade(K);K.offstage=true;K.rideLean=.86;
     for(const f of S.F)if(f.team===1&&!f.npc){f.facing=-1;standEasy(f);f.build();}},
   *intro(st){const K=hero(),B=K.mount,A=S.story.apc,G=S.story.gunner,cops=S.F.filter(f=>f.team===1&&!f.npc);
     letter(1);camTo(450,900,0);
     yield* wait(.5);
     // an engine down the avenue, then his lamp, flat out
-    S.hooks.sound('rev',1);B.ctl='script';B.vx=640;
-    yield* until(()=>B.x>-60,3);
+    S.hooks.sound('rev',1);B.ctl='script';B.carry=1;B.vx=RAM.V;
+    const t0=S.story.ram=S.t,at=a=>until(()=>S.t>=t0+a-1e-4,a+.5),x1=st.spawn[0][0],z1=st.spawn[0][1];
     for(const f of cops){standEasy(f,false);f.facing=-1;}
+    // the film's shots, one after another, and the rate of time in each
+    const reel=(function*(){for(const [i,q] of RAM.shots.entries()){yield* at(q[1]);const n=RAM.shots[i+1];ufilm(q[0],(n?n[1]:RAM.end)-q[1]);paceAt(q[2]);}yield* at(RAM.end);paceAt(1);})();
     // the gun on the roof comes round onto him and opens up: rounds walking up the road toward the bike
-    A.gunT=.06;
-    const mg=(function*(){let n=0;while(!B.wrecked&&n<14){const M=apcGun(A),T={x:B.x+(simRand()-.3)*120,y:S.arena.ground(B.x,B.dep)};
+    const mg=(function*(){yield* at(.12);A.gunT=.06;yield* at(RAM.mg[0]);while(S.t<t0+RAM.mg[2]){const M=apcGun(A),T={x:B.x+(simRand()-.3)*120,y:S.arena.ground(B.x,B.dep)};
       S.muzzles.push({x:M.x,y:M.y,dep:A.dep,ang:M.ang,kind:'mg',t0:S.t});S.tracers.push({a:{x:M.x,y:M.y,dep:A.dep},b:{x:T.x,y:T.y,dep:B.dep},dep:A.dep,dep1:B.dep,t0:S.t,kind:'mg',dur:.05});
-      S.impacts.push({x:T.x,y:T.y,dep:B.dep+(simRand()-.5)*20,t0:S.t+.05,kind:'ground',ang:Math.PI-.3});A.muzzle=1;S.hooks.sound('shot','mg');S.hooks.sound('bullet_ground',.8,{delay:.05});n++;yield* wait(.085);}})();
-    let jumped=false;
-    // when the bike is where it has to be, he goes: up off it with the rifle, and the bike goes on into the carrier
-    const box=apcBox(A),x1=st.spawn[0][0],z1=st.spawn[0][1];
-    const ride=(function*(){yield* until(()=>B.x>=112,3);jumped=true;
-      const tank=()=>bikeAt(B,18,76);
-      const a0=rideArm(K);dismount(K);K.offstage=true;K.rideFight=false;B.ctl='script';K.station=x1;K.lane=z1;
-      K.action=jumpOffAction(K,B,S.t,x1,z1,()=>B.wrecked?{x:apcBox(A).l+20,y:S.arena.ground(0,0)-70}:tank(),a0);
-      yield* wait(.1);K.setWeapon('rifle');B.holster='empty';S.hooks.sound('shing',.5,{s:'rifle_draw'});
-      yield* wait(.1);S.slowT=Math.max(S.slowT,1.1);
+      S.impacts.push({x:T.x,y:T.y,dep:B.dep+(simRand()-.5)*20,t0:S.t+.05,kind:'ground',ang:Math.PI-.3});A.muzzle=1;S.hooks.sound('shot','mg');S.hooks.sound('bullet_ground',.8,{delay:.05});yield* wait(RAM.mg[1]);}})();
+    // he goes: up off the seat with the rifle, and the bike goes on into the carrier
+    const ride=(function*(){yield* at(RAM.jump-.14);K.setWeapon('rifle');B.holster='empty';S.hooks.sound('shing',.5,{s:'rifle_draw'});
+      yield* at(RAM.jump);const tank=()=>bikeAt(B,18,76),a0=rideArm(K);dismount(K);delete K.rideLean;K.offstage=true;K.rideFight=false;B.ctl='script';K.station=x1;K.lane=z1;S.hooks.sound('vault',1);
+      K.action=jumpOffAction(K,B,S.t,x1,z1,()=>B.wrecked?{x:apcBox(A).l+20,y:S.arena.ground(0,0)-70}:tank(),a0,(RAM.land-RAM.jump)/.84);
       // the bike meets the carrier's nose
-      yield* until(()=>bikeAt(B,90,30).x>=apcBox(A).l+6,2);
-      B.vx=0;B.wrecked=true;B.wreck=.5;B.run=0;B.pitchT=-.02;A.jolt=.4;sparks(bikeAt(B,80,50),22,'#ffd27a',B.dep);S.hooks.sound('crash',1,{s:'bike_into_apc'});S.shake=Math.max(S.shake,8);
-      yield* until(()=>S.t>=K.action.t0+.45,1);
+      yield* at(RAM.hit);B.vx=0;B.x=RAM.X;B.wrecked=true;B.wreck=.5;B.run=0;B.pitchT=-.02;A.jolt=.4;sparks(bikeAt(B,80,50),22,'#ffd27a',B.dep);S.hooks.sound('crash',1,{s:'bike_into_apc'});S.shake=Math.max(S.shake,8);
       // one round into the tank
-      const T=tank();fireAt(K,T,{dep:B.dep});
-      yield* wait(.05);flash(T,26,'#ffcf7a',B.dep);sparks(T,10,'#ffcf7a',B.dep);
-      yield* wait(.09);
+      yield* at(RAM.shot);const T=tank();fireAt(K,T,{dep:B.dep});
+      yield* at(RAM.strike);flash(T,26,'#ffcf7a',B.dep);sparks(T,10,'#ffcf7a',B.dep);
       // and the tank goes up under the carrier's nose: the carrier lifts and burns, its gunner is thrown, the officers go flat
-      const bx=apcBox(A),c={x:bx.l+40,y:S.arena.ground(bx.l,A.dep)-60};boom(c.x,c.y,A.dep-4,1.5,'fuel',{spare:[K]});
+      yield* at(RAM.boom);const bx=apcBox(A),c={x:bx.l+40,y:S.arena.ground(bx.l,A.dep)-60};S.story.blast=boom(c.x,c.y,A.dep-4,1.5,'fuel',{spare:[K]});
       A.wreck=1;A.burn=1;A.lights=0;A.jolt=1;A.lift=1;A.lv=2.4;A.tilt=0;A.tiltT=0;
       S.fires.push({x:bx.l+70,y:S.arena.ground(bx.l,A.dep),dep:A.dep-2,w:120,h:90,seed:11,k:1},{x:(bx.l+bx.r)/2+40,y:bx.t+10,dep:A.dep+2,w:90,h:70,seed:23,k:.8});
       G.perch=null;kill(G,-1);for(let i=0;i<G.p.length;i++){const q=G.p[i];q.px-=-170*DT;q.py-=-560*DT;}G.vdep=-300;G.offstage=true;
       B.x=-999;B.run=0;B.light=0;
       for(let i=0;i<6;i++){const a={x:c.x+(simRand()-.5)*30,y:c.y+(simRand()-.5)*20},L=10+simRand()*18,an=simRand()*TAU,b={x:a.x+Math.cos(an)*L,y:a.y+Math.sin(an)*L},kx=(simRand()-.6)*9,ky=-(4+simRand()*7);
         S.debris.push({a:{...a,px:a.x-kx,py:a.y-ky,r:2,im:.5,vx0:0,vy0:0},b:{...b,px:b.x-kx*1.1,py:b.y-ky*1.1,r:2,im:.5,vx0:0,vy0:0},len:L,w:3+simRand()*3,dep:A.dep-10-simRand()*60,col:'#16141a',club:false,scrap:true});}
-      yield* until(()=>S.t>=K.action.t0+K.action.end,2);})();
-    yield* all(mg,ride);
-    K.offstage=false;K.facing=1;
-    yield* wait(.5);
+      yield* until(()=>!K.action||S.t>=K.action.t0+K.action.end,2);})();
+    // the carrier comes down again as the lens goes back from it to where the fight is seen from
+    const back=(function*(){yield* at(RAM.end);yield* filmHome({x:450,w:900},{sit:RAM.sit},RAM.home);})();
     // the officers the blast put down get up again
-    for(const f of cops)if(f.downed&&!f.dead)standUp(f);
-    yield* wait(.6);
+    const up=(function*(){yield* at(RAM.slam);S.hooks.sound('crash',1,{s:'bike_into_apc'});S.shake=Math.max(S.shake,6);yield* at(RAM.end+.9);if(S.story.blast)S.story.blast.t0-=4;for(const f of cops)if(f.downed&&!f.dead)standUp(f);})();
+    yield* all(reel,mg,ride,back,up);
+    K.offstage=false;K.facing=1;S.story.ram=null;
+    yield* wait(.35);
     // the four of them, up out of the smoke with their handguns
     const Sg=cops[0];
     yield* speak('Sergeant','On your feet! It’s one elf! Put him down!',{dur:2.4});
     yield* wait(.15);},
   introSkip(st){const K=hero(),A=S.story.apc,B=S.story.bike,G=S.story.gunner,x1=st.spawn[0][0],z1=st.spawn[0][1];
     if(K.mount)dismount(K);K.setWeapon('rifle');K.stow=true;K.action=null;K.offstage=false;K.station=x1;K.lane=K.dep=K.stepDep=z1;K.facing=1;K.build();
-    B.x=-999;B.run=0;B.light=0;B.holster='empty';A.wreck=1;A.burn=1;A.lights=0;A.jolt=0;
+    ufilm(null);paceAt(1);S.story.ram=null;B.vx=0;delete K.rideLean;B.x=-999;B.run=0;B.light=0;B.holster='empty';A.wreck=1;A.burn=1;A.lights=0;A.jolt=0;A.tilt=0;A.lv=0;
     const bx=apcBox(A);if(!S.fires.length)S.fires.push({x:bx.l+70,y:S.arena.ground(bx.l,A.dep),dep:A.dep-2,w:120,h:90,seed:11,k:1},{x:(bx.l+bx.r)/2+40,y:bx.t+10,dep:A.dep+2,w:90,h:70,seed:23,k:.8});
     if(!G.dead){G.perch=null;kill(G,-1);}G.station=bx.l-60;G.lane=G.dep=86;G.build();G.motor=0;
     for(const f of S.F)if(f.team===1&&!f.npc){standEasy(f,false);f.facing=-1;f.build();}},
@@ -1081,7 +1084,7 @@ function ufilm(name,dur){UFILM.view=name?{name,t0:S.t,dur:dur||1}:null;}
 // starts on that (spike/three/home.js). V: where the page's camera is to be (x, w, and xn, wn on an upright phone): where the fight's own will want it, so that it has little way to go then;
 // o: how the shot starts. Where it is not filmed the page's camera cuts there, and that is all that is seen
 const HOME_T=1.7;
-function* filmHome(V,o){letter(1);S.camCut=Object.assign({k:0},V);const t=S.t+HOME_T;ufilm('home',HOME_T);UFILM.view.o=o||null;yield* until(()=>S.t>=t,HOME_T+.5);ufilm(null);}
+function* filmHome(V,o,d=HOME_T){letter(1);S.camCut=Object.assign({k:0},V);const t=S.t+d;ufilm('home',d);UFILM.view.o=o||null;UFILM.view.sit=o&&o.sit||0;yield* until(()=>S.t>=t,d+.5);ufilm(null);}
 V11.duelStart.push(()=>{UFILM.view=null;});
 // the fire out of the lift's doors behind him: a blast, and the car left burning in its doorway
 S.liftBurn=null;V11.duelStart.push(()=>{S.liftBurn=null;});

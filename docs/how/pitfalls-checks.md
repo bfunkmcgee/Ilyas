@@ -75,7 +75,7 @@
   GitHub's run once for that, and V132's. Run lookpage again before looking for a cause in the change.
 - perf misses a limit or three, not the same ones twice, when this machine is slow: on 26 December 2026 V131's code and V132's, timed by turns
   three times each, missed between one and three each time (a weapon .30 to .32 ms for .3, the arc-blade .22 for .2, a crew member 1.2 to
-  1.5 for 1.2, him torn 2.2 for 1.5 or not). Time the last version by turns with yours (`git worktree`) before looking for a cause.
+  1.5 for 1.2, him torn 2.2 for 1.5 or not). At V146, with no painter changed, it missed, passed alone, then missed three by .001 to .11 ms. Time the last version by turns with yours (`git worktree`) before looking for a cause.
 - lookpage's count of his tattoos (the coat off, in the lab's field) reads differently from one run to the next on the same
   page: 47 to 117 lit and 6 to 12 dark (the suite's `__now` starts from `performance.now()`, which is the likely cause; not
   run down), and it passes only while the dark count is under 15% of the lit. V119's full run read 79 and 12 and

@@ -1,6 +1,6 @@
 # The 3D figures
 
-Since V128 the people of the prologue are 3D models inked to look drawn, over the game's own 2D places (`spike/three/`; its README lists
+Since V128 the people of the prologue, and since V146 those of Act I, are 3D models inked to look drawn, over the game's own 2D places (`spike/three/`; its README lists
 the files). Asked for on 23 December 2026, sketched a group at a time to his word on each, and finished on the 24th.
 
 - **What it is.** One more part of the published page (build.py `build_three`, `game_page`): three.js and the folder's files, bundled by
@@ -14,8 +14,23 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **Who is covered.** Ilyas in the prologue, in the long coat or out of it, whole or not; the named cast; every ordinary man (field hands,
   bikers, police, the restaurant's, the street's, the guards); the goblins, whole or in two; Ixet and his tail. Since V129 the things too: the bikes and whoever rides one, the guns in their
   hands, weapons on the floor, the cuts in what everyone wears, the family's helicopter, the dining room's tank. Since V131 the
-  carrier and the police cars, and the train and its places while they are filmed. **Painted still:** Act I and all its people, Ilyas's Act
-  I clothes, the diners in the windows, the trucks.
+  carrier and the police cars, and the train and its places while they are filmed. Since V146 everyone in Act I. **Painted still:** the diners in
+  the windows, the trucks, and in the Pit what is handled (the crate, the bucket, the cot's blanket, the satchel).
+- **The people of the Pit** (folk.js, V146: "make all the characters in the next part after the prolog 3d", 29 December 2026, then "All looks good") are
+  put together from the painter's own entry for each (`CastLook.CAST`, sk_pitcastui.js: its colours, hat, clothes), so a new person there, or a new
+  roll of a beggar, a townsman or a child, has a figure without a line here, as long as what he wears is a kind folk.js knows. Three are not of a
+  man's shape: an orc and a child are a man's face bent by a rule (`ORC`, `KID`; `warp` in model.js takes the eyes, the brows and the ears with it),
+  Nim's head is carved as the goblins' are. A skin there is what the dark leaves of it: `lit` gives what it is in the light. The hoods and Nim are
+  carved as the act's scenes open (`folkAhead`).
+- **Ilyas with one arm** (gear.js, V146) is a kit for whatever `F.wear` holds, kept by what is in it; a new thing in the gear (sk_gear.js) wants its look
+  there, and the check below fails until it is seen. The arm he has is his left, and it is the one the game fights with: he is made right-handed and
+  mirrored (`q.mirror`, `zs` in figure.js), so in there index 0 is his left. Mind it in anything that goes from his frame to the room's by hand. While he
+  is a figure the gear screen's picture of him does not wait for the painted skin's pieces.
+- **What lies over the clothes** (drape.js, V146): a kit's `extras`, each set down on him once he is posed: a shawl over his shoulders and wherever his
+  arms are, an apron laid on the skirt (never cloth of its own: two sheets on springs go through one another), straps, rags, shin guards.
+- **Who only sits or stands about** (`idle`, `keep` in game.js, V146) is set down again from his last picture while no joint of his has moved a third
+  of a unit and the view is as close: a quarter of a second at most. The beggars' row went from 1.6 times the dining room's cost to a little over it. Only
+  a figure of the Pit that is `npc`; whatever else is drawn on such a man each frame would be lost with it.
 - **The bikes** (bike.js, V129) are in the same picture as their rider, so each is before or behind the other as in the round; a bike
   nobody rides is drawn by itself (`alone`). Their outlines are the painter's. How they lean and steer: scene-ride.md.
 - **The guns** (guns.js, V129), each in the frame its painter drew it in, held where the game has the hands: the rifle, the police
@@ -34,7 +49,7 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
   the tower, the Pit and what he strikes in it (scene-fall.md).
 - **The train** (reel.js and what it films, V131) is filmed as the fall is, in three places (scene-under-the-city.md). Whoever is filmed
   walking is walked again for the camera (walk.js): the game's own walk is made to be seen from the side.
-- **The carrier and the police cars** (carrier.js, cruiser.js, checkpoint.js, V131): scene-checkpoint.md.
+- **The carrier and the police cars** (carrier.js, cruiser.js, checkpoint.js, V131), and **the jump filmed there** (ram.js, block.js, town.js, blaze.js, V147): scene-checkpoint.md.
 - **The opening** (dusk.js, country.js, V132) is filmed as the train is, out of doors: scene-opening.md. A rider in it is posed with where he
   looks and how his wheels go round given him (`T3.face`, `T3.run`).
 - **The lobby** (volley.js, lobby.js, cape.js, lead.js, V133) is filmed as the train is: scene-lobby.md. His coat drawn across him there is a cloth of its
@@ -55,8 +70,10 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
   each: within a hundredth of a unit.
 - **To look at it**: `python3 spike/three/build_three.py` makes the test page (one of them at a time beside his painting, standing, walking,
   turning, cutting; any fight). `INJ=spike/three/out/three.js node uiwork/look/audit.js ...` is the look audit with them in.
-- **Its checks** are `threepage`, `ridepage` and `filmpage` (sk_three_page.js, four, five and five and a half minutes here): the prologue's fights with nobody painted, the ride between the
-  bike fights (scene-ride.md), three fights the same in 3D and painted, the filmed scenes (every picture drawn, what happens the same, his feet on the floor, the join where one hands over), the carrier and the cars, the row in Options, the card taken away and given back, no WebGL.
+- **Its checks** are `threepage`, `ridepage` and `filmpage` (sk_three_page.js, seven, five and five and a half minutes here): the prologue's fights and every scene of Act I with nobody painted, everything
+  the gear has on him, which arm he has, the beggars not drawn again for nothing, the ride between the
+  bike fights (scene-ride.md), four fights the same in 3D and painted, the filmed scenes (every picture drawn, what happens the same, his feet on the floor, the join where one hands over), the carrier and the cars, the row in Options, the card taken away and given back, no WebGL.
 - **The look audit with them in** (V128, an upright phone, the prologue's 47 frames): his outline reads as well as the painting's or better in
   most, and the ground round him is as it was. Two frames are under the rule's two thirds: dining f5 (.62; painted .59) and kitchen f2 (.64;
-  painted .69), where his dark hem is on the dark floor. Looked at and let stand.
+  painted .69), where his dark hem is on the dark floor. Looked at and let stand. Act I's 32 frames (V146, over V145's
+  pictures): none under the rule, and he reads as well as the painting or better in all but four, those by .02 at most.

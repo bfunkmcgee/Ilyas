@@ -53,7 +53,7 @@ function sceneNightLift(c,cn){try{const s=cn.width/RC.w,d=c.getImageData(0,0,cn.
 function sceneDraw(k,T){const L=sceneLayer(k),X=EnvLook.S[k];
   if(T-40<RC.y0){if(X.upTile)sceneUp(L,T-40,X.upTile);
     else{if(!(X.higher&&X.higher(T-40))){sceneTopFill(L,T-40);if(SCENE_NIGHT[k])sceneStars(T-40,RC.y0+2);}}}
-  ctx.drawImage(L.cv,RC.x0,RC.y0,RC.w,L.lh);
+  ctx.drawImage(L.cv,RC.x0,RC.y0,RC.w,L.lh);if(X.motion!==false&&EnvLook.motion)EnvLook.motion(k,L);
   if(X.below){const B=T+cv.height*cam.viewW/Math.max(1,cv.width)+40;if(B>L.foot)X.below(ctx,RC.x0,RC.x0+RC.w,L.foot-1,B);}}
 function sceneUp(L,T,h){const sh=Math.max(1,Math.round(h*L.sc)),top=RC.y0-h*6;
   for(let y=RC.y0-h;y+h>T;y-=h)ctx.drawImage(L.cv,0,0,L.cv.width,sh,RC.x0,y,RC.w,h+.6);

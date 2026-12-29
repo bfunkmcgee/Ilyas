@@ -29,7 +29,9 @@ function pal(){return PAL[tod()];}
 // x, y: where it stands over the rim (world units); ang: its shafts' slant from straight down (the shared soft piece's turn); mist:
 // how much more its shafts show (the morning's mist holds them); cool: how much deeper its shadow side goes to slate
 const SUN={day:{x:-420,y:-560,col:'#ffd6a0',ang:-.42},morning:{x:1340,y:-520,col:'#ffe2bf',ang:.4,mist:1.35,cool:1.4,wash:'#ffac6a',washA:.16}};
-function sun(){return SUN[tod()]||null;}
+// (the lane before the Sump is looked at the other way round, from the wall's foot out over the open Pit: the sun stands on the other side)
+let SUNF=null;
+function sun(){const S2=SUN[tod()]||null;if(!S2||typeof S==='undefined'||!S||S.arenaKey!=='lane')return S2;const k=tod();if(!SUNF||SUNF.k!==k)SUNF=Object.assign({},S2,{k,x:980-S2.x,ang:-S2.ang});return SUNF;}
 // a soft mottle for a big surface, made once and laid on with 'overlay': its value wanders a little every few units, so that a wall
 // deep in its haze, a floor under the mist or a sky over the rim is not one flat fill (the drawing guide's flat patches, since V82).
 // k: how much; o.sc: its scale (a plane's floor takes it squashed)
@@ -1658,7 +1660,7 @@ function treePiece(){const P=K.pal(),T0=SO().tree,sh=(col,k)=>K.shade(P,col,k),L
     c.fillStyle=sh('#2a211a',1.05);c.beginPath();c.moveTo(p.x-10,p.y+1);c.quadraticCurveTo(p.x-5,p.y-3,p.x-5,p.y-14);c.lineTo(p.x+5,p.y-14);c.quadraticCurveTo(p.x+5,p.y-3,p.x+12,p.y+1);c.closePath();c.fill();
     for(const [x,y] of tips){if(tr()<.2||y>p.y-112)continue;const rx=7+tr()*7;c.fillStyle=sh('#26321e',1.05);K.blob(c,x,y-2,rx,rx*.62,tr,10);c.fill();c.fillStyle=sh('#34442a',1.05);K.blob(c,x-2,y-4,rx*.62,rx*.4,tr,9);c.fill();c.fillStyle=rgba(P.light,.05+.14*LA);K.blob(c,x-3,y-6,rx*.4,rx*.2,tr,8);c.fill();}
     c.fillStyle=sh('#6a5a44',1.05);c.fillRect(TREES.sw.x-2.4,TREES.sw.y-3,4.8,4.6);});}
-function treeLive(c,t,P,still){const sh=(col,k)=>K.shade(P,col,k),sw=TREES.sw,a=still?0:.07*windAt(t*.5+3,360)+.03*Math.sin(t*1.1),L2=62,x1=sw.x+Math.sin(a)*L2,y1=sw.y+Math.cos(a)*L2;
+function treeLive(c,t,P,still){if(pics())return;const sh=(col,k)=>K.shade(P,col,k),sw=TREES.sw,a=still?0:.07*windAt(t*.5+3,360)+.03*Math.sin(t*1.1),L2=62,x1=sw.x+Math.sin(a)*L2,y1=sw.y+Math.cos(a)*L2;
   c.strokeStyle=sh('#6a5a44',1.05);c.lineWidth=1.6;c.beginPath();c.moveTo(sw.x,sw.y);c.lineTo(x1,y1);c.stroke();
   c.save();c.translate(x1,y1+11);c.rotate(-a*.5);c.strokeStyle=sh('#131113',1.0);c.lineWidth=5.6;c.beginPath();c.ellipse(0,0,8.4,11,0,0,TAU);c.stroke();c.strokeStyle=rgba(P.light,.06+.16*P.lightA);c.lineWidth=1;c.beginPath();c.ellipse(-.6,-.6,10.8,13.4,0,Math.PI*1.1,Math.PI*1.6);c.stroke();c.restore();}
 // The quarry's tipping wagon, left on the tram road when the last cut was done: an iron skip in its cradle on a four-wheeled frame,
@@ -1752,9 +1754,9 @@ function southThings(c,P){const sh=(col,k)=>K.shade(P,col,k),LA=P.lightA;stack(c
 function southLive(c,t,P,still){const So=SO(),D=So.drain,T=P.key,dark=T==='night'||T==='dusk',cx=Q(D.x,0,D.d).x,cy=Q(D.x,D.r+2,D.d).y,R=D.r,kR=R/37,yL=Q(0,0,So.cut).y;
   // (the dark in the pipe: the fight's key light is laid over the layer after it is painted and lifts every dark in it, so the mouth
   // was a brown hole. Laid again here from a small picture made once: black back in it, clear toward its floor where the day gets in)
-  {const sp=K.spr('yardDrainDark',96,96,(g)=>{g.fillStyle=rad(g,56,30,4,60,[[0,'rgba(3,4,7,.93)'],[.55,'rgba(3,4,7,.8)'],[.86,'rgba(3,4,7,.3)'],[1,'rgba(3,4,7,0)']]);g.beginPath();g.arc(48,48,46,0,TAU);g.fill();});
+  if(!pics()){const sp=K.spr('yardDrainDark',96,96,(g)=>{g.fillStyle=rad(g,56,30,4,60,[[0,'rgba(3,4,7,.93)'],[.55,'rgba(3,4,7,.8)'],[.86,'rgba(3,4,7,.3)'],[1,'rgba(3,4,7,0)']]);g.beginPath();g.arc(48,48,46,0,TAU);g.fill();});
     c.globalAlpha=T==='night'?.7:1;c.drawImage(sp,cx-R+3,cy-R+3,R*2-6,R*2-6);c.globalAlpha=1;}
-  K.drawPiece(c,gratePiece());K.drawPiece(c,deadPiece());
+  if(!pics()){K.drawPiece(c,gratePiece());K.drawPiece(c,deadPiece());}
   if(!still&&T!=='night'){c.fillStyle=rgba(K.jm(P.air[0],P.light,.5),.2+.28*P.lightA);for(let i=0;i<8;i++){const u=((t*.09+i/8)%1),[x,d]=runAt(GULLY,u),q=Q(x,0,d);c.globalAlpha=Math.sin(u*Math.PI);c.fillRect(q.x-1.4,q.y-.5,2.8,1);}c.globalAlpha=1;}
   // the drain
   if(!still){for(const [per,ox,ph] of [[3.7,-9*kR,0],[5.9,12*kR,2.1]]){const u=((t+ph)%per)/per,x=cx+ox,y0=cy-Math.sqrt(R*R-ox*ox)+4,y1=cy+R-6;
@@ -1785,10 +1787,10 @@ function southLive(c,t,P,still){const So=SO(),D=So.drain,T=P.key,dark=T==='night
 // on the rail, the keeping candles' flames after dark. The main: the tap's drip, the leak's. The fire: its embers and a thread
 // of smoke. The shed: its stovepipe's smoke, its lantern after dark.
 function railLive(c,t,P,still){const sh=(col,k)=>K.shade(P,col,k),dark=P.key==='night'||P.key==='dusk',pu=RAILS.pulley;
-  {const a=still?0:.04*windAt(t*.5+1,700)+.014*Math.sin(t*1.3),L2=96,x1=pu.x+Math.sin(a)*L2,y1=pu.y+Math.cos(a)*L2;c.strokeStyle=sh('#6a5a44',1.05);c.lineWidth=1.5;c.beginPath();c.moveTo(pu.x,pu.y+3);c.lineTo(x1,y1);c.stroke();
+  const px=pics();if(!px){const a=still?0:.04*windAt(t*.5+1,700)+.014*Math.sin(t*1.3),L2=96,x1=pu.x+Math.sin(a)*L2,y1=pu.y+Math.cos(a)*L2;c.strokeStyle=sh('#6a5a44',1.05);c.lineWidth=1.5;c.beginPath();c.moveTo(pu.x,pu.y+3);c.lineTo(x1,y1);c.stroke();
     c.save();c.translate(x1,y1);c.rotate(-a*.6);c.strokeStyle=sh('#6a5a44',1.05);c.beginPath();c.moveTo(0,0);c.lineTo(-7,8);c.moveTo(0,0);c.lineTo(7,8);c.stroke();
     c.fillStyle=sh('#4a3a28',1.05);c.beginPath();c.moveTo(-8,8);c.lineTo(8,8);c.lineTo(6.4,19);c.lineTo(-6.4,19);c.closePath();c.fill();c.fillStyle=rgba('#000000',.3);for(let q=-6;q<7;q+=3)c.fillRect(q,8,1,11);c.fillRect(-7.6,12.6,15.2,1.2);c.fillStyle=rgba(P.light,.08+.24*P.lightA);c.fillRect(-8,8,16,1);c.restore();}
-  for(let i=0;i<RAILS.rags.length;i++){const g=RAILS.rags[i],w=still?.25:windAt(t+i*1.3,g.x)*.9+.25,l=g.len;c.fillStyle=sh(g.col,1.05);c.beginPath();c.moveTo(g.x-1.6,g.y);c.lineTo(g.x+1.6,g.y);
+  if(!px)for(let i=0;i<RAILS.rags.length;i++){const g=RAILS.rags[i],w=still?.25:windAt(t+i*1.3,g.x)*.9+.25,l=g.len;c.fillStyle=sh(g.col,1.05);c.beginPath();c.moveTo(g.x-1.6,g.y);c.lineTo(g.x+1.6,g.y);
     c.quadraticCurveTo(g.x+2+w*l*.5,g.y+l*.5,g.x+1.6+w*l*.9,g.y+l*(1-Math.abs(w)*.18));c.lineTo(g.x-.6+w*l*.8,g.y+l*.8);c.quadraticCurveTo(g.x-2+w*l*.4,g.y+l*.5,g.x-1.6,g.y);c.closePath();c.fill();}
   if(dark){c.save();c.globalCompositeOperation='lighter';RAILS.lamps.forEach((q,i)=>{const f=still?1:.9+.1*Math.sin(t*(5.3+i*.7)+i*2)*Math.sin(t*2.1+i);K.glowAt(c,q.x,q.y+8,9,'#fff0c8',.7*f);K.glowAt(c,q.x,q.y+8,32,'#ffb25e',.26*f);});
     RAILS.cands.forEach((q,i)=>{if(i===3)return;const f=still?1:.8+.2*Math.sin(t*(9+i*1.7)+i*2)*Math.sin(t*3.1+i);K.glowAt(c,q.x,q.y-2,12,'#ffb070',.34*f);c.globalAlpha=.9;c.fillStyle='#ffd9a8';c.beginPath();c.ellipse(q.x+(still?0:Math.sin(t*6+i)*.3),q.y-3.2,1,2.2*f,0,0,TAU);c.fill();});c.restore();c.globalAlpha=1;}}
@@ -1967,8 +1969,10 @@ function cratePiece(Cr,i){const P=K.pal(),x=Cr.x-Cr.w/2,d=Cr.d-Cr.w/2,a=Q(x,Cr.h
 function gateLeaf(c,P,hx,hd,len,h,th,ux,ud,vx,vd,pts,base){{const f=(globalThis.__lyp||0).box;if(f){const q=Q(hx,0,hd);f(c,q.x-len*1.2-8,q.y-h-len*.75-10,q.x+len*1.2+8,q.y+len*.75+8);}}const sh=(col,k)=>K.shade(P,col,k),cs=Math.cos(th),sn=Math.sin(th),dx=ux*cs+vx*sn,dd=ud*cs+vd*sn,at=(u,hh)=>Q(hx+dx*len*u,hh,hd+dd*len*u);
   const side=clamp(Math.abs(dd)*1.2,0,1),col=jm2(sh(base,1.1),'#000000',.25*side);
   c.fillStyle=col;K.poly(c,[at(0,0),at(1,0),at(1,h),at(0,h)]);c.fill();
-  if(pts){c.beginPath();const n=Math.max(1,Math.round(len/6));for(let k=0;k<n;k++){const a=at(k/n,h),m=at((k+.5)/n,h+5),e=at((k+1)/n,h);c.moveTo(a.x,a.y);c.lineTo(m.x,m.y);c.lineTo(e.x,e.y);}c.fill();}
-  c.strokeStyle=rgba('#000000',.45);c.lineWidth=1.48;c.beginPath();const n=Math.max(2,Math.round(len/6));for(let k=1;k<n;k++){const a=at(k/n,0),e=at(k/n,h);c.moveTo(a.x,a.y);c.lineTo(e.x,e.y);}c.stroke();
+  // (in a picture of the yard the leaf is of the same boards as the neighbours' fence in it)
+  const skin=!!(E.pitSkin&&E.pitSkin(c,-128,134,Math.min(150,len*1.1),Math.min(134,h*1.05),at(0,h),at(1,h),at(0,0),.12+.3*side));
+  if(pts&&!skin){c.beginPath();const n=Math.max(1,Math.round(len/6));for(let k=0;k<n;k++){const a=at(k/n,h),m=at((k+.5)/n,h+5),e=at((k+1)/n,h);c.moveTo(a.x,a.y);c.lineTo(m.x,m.y);c.lineTo(e.x,e.y);}c.fill();}
+  c.strokeStyle=rgba('#000000',skin?.2:.45);c.lineWidth=1.48;c.beginPath();const n=Math.max(2,Math.round(len/6));for(let k=1;k<n;k++){const a=at(k/n,0),e=at(k/n,h);c.moveTo(a.x,a.y);c.lineTo(e.x,e.y);}c.stroke();
   c.strokeStyle=jm2(sh('#2a1e14',1.1),'#000000',.2*side);c.lineWidth=2.6;c.beginPath();for(const hh of [10,h-12]){const a=at(.04,hh),e=at(.96,hh);c.moveTo(a.x,a.y);c.lineTo(e.x,e.y);}const z0=at(.94,10),z1=at(.06,h-12);c.moveTo(z0.x,z0.y);c.lineTo(z1.x,z1.y);c.stroke();
   {const a=at(.82,h*.55),e=at(1.06,h*.55);c.strokeStyle=sh('#605850');c.lineWidth=1.6;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(e.x,e.y);c.stroke();c.fillStyle=rgba(P.light,.12+.35*P.lightA);c.fillRect(Math.min(a.x,e.x),a.y-1.2,Math.abs(e.x-a.x),.7);}
   c.strokeStyle=rgba(P.light,.1+.35*P.lightA);c.lineWidth=.99;c.beginPath();const t0=at(0,h),t1=at(1,h);c.moveTo(t0.x,t0.y-.6);c.lineTo(t1.x,t1.y-.6);c.stroke();
@@ -2066,6 +2070,7 @@ function doorLive(c,P){const k=opened('yardDoor');if(k<=.01||P.key==='night')ret
   {const x0=Math.max(e,top.x+w*.5);if(bot.x-4>x0){c.fillStyle=rgba('#ff7a2a',.3);c.fillRect(x0,top.y+h*.68,bot.x-4-x0,3);}}
   // the leaf, narrowing as it swings in; its boards' seams closing up
   c.fillStyle=sh('#2c2018',1.15);c.fillRect(top.x,top.y,e-top.x,h);
+  if(E.pitSkin&&E.pitSkin(c,top.x,top.y,w,h,{x:top.x,y:top.y},{x:e,y:top.y},{x:top.x,y:top.y+h},.1))return;
   c.fillStyle=rgba('#000000',.4);for(let x=top.x+lerp(7.6,2.6,k);x<e-1.5;x+=lerp(7.6,2.6,k))c.fillRect(x,top.y,1.5,h);
   c.fillStyle=sh('#1a120c',1.2);c.fillRect(e-2,top.y,2,h);}
 // the ground wet under the spout once he has pumped (it reads the bucket's fill): a dark patch, the sky's light along its far side
@@ -2089,12 +2094,13 @@ function feetWet(t){if(typeof FTF==='undefined'||typeof S==='undefined'||!S.F)re
       else{e.base=h;e.air=0;}
       e.t=t;}}
   if(RINGS.length>8)RINGS.splice(0,RINGS.length-8);}
+// (a picture of the place has in it what grows, hangs and stands still: only what moves of itself is drawn over it)
+const pics=()=>!!(E.pitPics&&E.pitPics());
 function yardLive(c,t,P){const Yd=Y(),far=Yd.far,T=P.key,still=typeof reduceMotion!=='undefined'&&reduceMotion,sh=(col,k)=>K.shade(P,col,k),dark=T==='night'||T==='dusk';
-  plants(c,P,grow().live,g=>windAt(t+g.ph*.4,g.x)*.2);
-  clothsLive(c,t,P);
+  const px=pics();if(!px){plants(c,P,grow().live,g=>windAt(t+g.ph*.4,g.x)*.2);clothsLive(c,t,P);}
   southLive(c,t,P,still);
   // the hoist's fall and its hook
-  if(HOIST.x){const a=still?0:.05*windAt(t*.6+2,400)+.018*Math.sin(t*1.7),x1=HOIST.x+Math.sin(a)*43,y1=HOIST.y+Math.cos(a)*43;
+  if(HOIST.x&&!px){const a=still?0:.05*windAt(t*.6+2,400)+.018*Math.sin(t*1.7),x1=HOIST.x+Math.sin(a)*43,y1=HOIST.y+Math.cos(a)*43;
     c.strokeStyle=sh('#5a4a38');c.lineWidth=1.6;c.beginPath();c.moveTo(HOIST.x,HOIST.y);c.lineTo(x1,y1);c.quadraticCurveTo(x1+2+a*8,y1+8,x1-4+a*14,y1+12);c.stroke();c.fillStyle=sh('#3a3632');c.beginPath();c.arc(x1-4+a*14,y1+14,2,0,TAU);c.fill();}
   // the gutter's drip into the rain barrel, a ring on its water
   {const p=Q(456,0,far-12),w=Q(456,40,far),per=2.9,u=still?.99:(t%per)/per,x=p.x+1,y0=w.y+7,y1=p.y-36.8;c.save();{const g=Q(456,0,far);zoom(c,g.x,g.y,1.7);}
@@ -2171,6 +2177,8 @@ function light(f){const Yd=Y(),T=K.tod();
   if(T==='night'){const D=Yd.door,p=Q(D.x,SUMP.doorH*.6,Yd.far);return{light:{x:p.x-f.dep*PSX,y:p.y+f.dep*PSY},col:'#ffb870'};}
   const S2=K.sun();if(S2)return{light:{x:S2.x-f.dep*PSX,y:S2.y+f.dep*PSY},col:S2.col};
   return{light:{x:480-f.dep*PSX,y:-320+f.dep*PSY},col:K.pal().light};}
+// (what the lane before the Sump is furnished with too: envx/env_lane.js)
+Object.assign(K,{barrel,box,stoneBlock,kegLying,heap,windAt,pigeon,zoom,sunDir});
 const LAYOUT={sump:SUMP,shed:SHED,fence:FENCE,lantern:LANT};
 // the light on the fight (the style guide's rule 8, sceneSet in sk_scene_glue.js): by day the Pit's light on the yard's dirt and the
 // Sump's boards, by its hour; at night the back door's light and the window's out over the yard, strong by them and falling away
@@ -2212,6 +2220,6 @@ function yardNormals(c){const Yd=Y(),So=SO(),far=Yd.far,T=K.pal().key,G='rgb(127
   {const D=So.drain;box(W,D.x-D.r-24,D.x+D.r+24,0,D.r*2+30,D.d);box(E,D.x-D.r+8,D.x+D.r-8,6,D.r*2-10,D.d);
     const L=So.lip,p0=Q(L[0][0],0,L[0][1]);c.fillStyle=E;c.beginPath();c.moveTo(2400,p0.y);for(const [x,d] of L){const p=Q(x,0,d);c.lineTo(p.x,p.y);}
     {const p=Q(L[L.length-1][0],0,L[L.length-1][1]);c.lineTo(p.x,2600);}c.lineTo(2400,2600);c.closePath();c.fill();}}
-E.S.yard={set:()=>SETS[K.tod()]||SETS.day,paint,live,light,key,pieces,LAYOUT,deep:YFOOT+90,bands:1,lampsAt:yardLamps,normals:yardNormals,LK};
+E.S.yard={made:{plants,clothsLive,southLive,yardLive,grow,FLOCK,Y,SO,pumpPiece,HOIST},set:()=>SETS[K.tod()]||SETS.day,paint,live,light,key,pieces,LAYOUT,deep:YFOOT+90,bands:1,lampsAt:yardLamps,normals:yardNormals,LK};
 })();
 // ===== ENV YARD END =====
