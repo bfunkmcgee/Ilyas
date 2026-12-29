@@ -21,6 +21,12 @@ const BB=window.BIGBLOW={on:true,log:null,force:null,used:{}};
 // from hip to hip as it lands, and how far along the weapon it lands: by what he has in his hands
 const reach=A=>Math.max(62,A.arm*.62+A.wp.len*.66),along=A=>A.wp.len*.72,both=A=>A.wp.len>40?grip(A):[.36,-.62],low2=A=>A.wp.len>40?grip(A):[.2,.66];
 const landed=r=>r.out==='hit'||r.out==='crit';
+const has=A=>{const k=A.wp.base||A.wp.key||A.weaponKey;return k==='axe'?'axe':k==='sword'?'blade':A.wp.len>60?'spear':A.wp.len<40?'dagger':'club';};
+// A weapon gets where it is sent a little after, by the weight of it, and the blow lands when it does and not before: from t1, when it is on
+// its way, all but that one swing waits for it. (Measured: the weapon was some 45 units from the place as the blow landed there, and an axe
+// never got to it; it is 15 now.) add: a blow from higher up has further to come
+const LAG={spear:.025,axe:.11,blade:.07,club:.02,dagger:0};
+function late(c,t1,add){const lg=LAG[has(c.A)]+(add||0);if(!(lg>0))return;let on=false;for(const q of c.a)if(q[0]>t1+1e-4){if(on)q[0]+=lg;on=true;}for(const q of c.d)if(q[0]>t1+1e-4)q[0]+=lg;for(const q of c.ev)if(q[0]>t1+1e-4)q[0]+=lg;c.t+=lg;c.Tk+=lg;}
 // it meets the floor: k how hard
 function floorHit(A,k){const q=A.p[TIP],y=A.gr(q.x);sparks({x:q.x,y:y-2},Math.round(10+10*k),'#ffd9a8',A.dep);dust(q.x,y,1.2*k,A.dep);dust(q.x+14,y,.8*k,A.dep);dust(q.x-14,y,.8*k,A.dep);S.hooks.sound('thud',360+140*k);S.shake=Math.max(S.shake,5+4*k);S.freeze=Math.max(S.freeze,.03+.02*k);}
 const heavy=(p,D,col,n)=>{sparks(p,n||26,col||'#fff3cf',D.dep);flash(p,34,col||'#cfeaff',D.dep);S.shake=Math.max(S.shake,11);S.freeze=Math.max(S.freeze,.075);};
@@ -134,18 +140,23 @@ CH.big.stage=function(A,D,res,c,o){const r=elfRate(A),fa=c.fa,miss=c.miss,Tk=c.T
   const ev=c.ev.map(e=>({t:e[0],fn:e[1]}));if(c.slam&&c.slam.P)ev.push({t:Tk-.012,fn:()=>{CRASH.held=c.slam.P;}});ev.push({t:Tk-.02,fn:()=>{D.station=clampSt(D,D.p[PEL].x);}});ev.push({t:c.t-.02,fn:()=>{A.station=clampSt(A,endX,D.lane);A.lane=clamp(c.z,DEP_MIN,DEP_MAX);resyncSides();}});
   if(c.fum)ev.push({t:Tk+.05,fn:()=>{spendFoot(A,FOOT_HIT);popup(A,'Fumble','#c9d0f5',null,20);const ex=S.game.ex;if(ex)considerOpening(ex,D,A,'fumble');}});ev.sort((x,y)=>x.t-y.t);
   for(const L of[a.body,a.arm,d.body,d.arm])for(const k of L)k.t*=r;for(const k of ev)k.t*=r;
-  if(o.say)o.say(Tend);CH.log={...o.log,Tk,Tend,m:c.m,wound:!miss,miss,out:c.out,ans:c.ans,kd:c.kd,big:true};A.animLast=null;A.spin=null;
+  A._two=o.two||A.wp.len>60?S.t+(Tend+.2)*r:0;if(o.say)o.say(Tend);CH.log={...o.log,Tk,Tend,m:c.m,wound:!miss,miss,out:c.out,ans:c.ans,kd:c.kd,big:true};A.animLast=null;A.spin=null;
   const live=()=>{if(!c.slam)D.station=clampSt(D,c.Dend);if(c.slip!=null){const to=c.slip;D.laneT=S.t;after(c.slipAt||.3,()=>{if(!D.dead)D.lane=to;});}c.live();};
   return{att:{t0:S.t,end:Tend*r,body:a.body,arm:a.arm,swing:true},react:{t0:S.t,end:Tend*r,body:d.body,arm:d.arm,quiet:true},Timp:Tk*r,Td:(Tk+.02)*r,Tend:Tend*r,strikeX:endX,Cfn:c.C,contactSeg:seg,contactVel:()=>({x:fa*300,y:0}),
     dash:Math.round(Math.abs(D.station-A.station)),theta:0,events:ev,tWind:.1*r,vault:false,around:false,slip:c.slip,dir:fa,sec:null,anim:{variant:null,combo:null},feel:'phrase',miss,live,elf:null,quick:res.out==='dodge'?Tk-.12:null,Tfree:c.t,rigidFrom:null};};
-CH.big.kit={reach,along,both,low2,landed,floorHit,heavy,his,fall};
+// A spear and an axe are held with both hands. The second one used to trail behind a quick swing, off the haft: it is held to it here, and slides
+// along it as the swing needs.
+{const so=solve;solve=function(f){so.apply(this,arguments);if(!(f._two>S.t)||f.dead||f.downed||f.severed||!f.wp.off)return;const p=f.p,h=p[HAB],a=p[HAF],t=p[TIP],L=Math.hypot(t.x-a.x,t.y-a.y)||1,ux=(t.x-a.x)/L,uy=(t.y-a.y)/L,s=clamp((h.x-a.x)*ux+(h.y-a.y)*uy,f.wp.off*1.1,-6);
+  // (the haft gives as the hand does, each by its weight: pulled one way only, it would carry him off the floor)
+  const ex=a.x+ux*s-h.x,ey=a.y+uy*s-h.y,k=.8/(h.im+a.im);h.x+=ex*k*h.im;h.y+=ey*k*h.im;a.x-=ex*k*a.im;a.y-=ey*k*a.im;};}
+CH.big.kit={has,late,LAG,reach,along,both,low2,landed,floorHit,heavy,his,fall};
 // ---------- the plan ----------
 const able=(A,D,res,opts)=>CH.on&&BB.on&&!S.warming&&DU.live()&&D===hero()&&A.team===1&&!!A._duB&&!A.clinch&&!D.clinch&&!D.downed&&!A.mount&&!D.mount&&!D.oneArm&&!(opts&&opts.res2)&&!res.weaponHit&&!A.wp.unarmed&&!A.wp.gun&&['hit','crit','block','dodge','fumble'].includes(res.out)&&
   !(landed(res)&&(D.hp-res.dmg<=0||!CH.big.canCrash(res)))&&!tableBetween(A,D)&&!(S.divs.length&&divBetween(A,D));
 {const pa=planAttack;planAttack=function(A,D,kind,res,opts){if(!able(A,D,res,opts))return pa.apply(this,arguments);
   const fa=Math.sign(D.station-A.station)||A.facing;A.facing=fa;D.facing=-fa;const miss=!landed(res),q=pick(D,res),c=sheet(A,D,read(A,D,res),'overhead');
   Object.assign(c,{pace:1,R:reach(A),d1:along(A),two:both(A),low:low2(A),z:D.lane-4,kd:!!res.kd&&!miss,wound:!miss,miss,out:res.out,ans:D.react||null,slip:null,fum:res.out==='fumble',K:0});c.ax=A.p[PEL].x;
-  c.slam=miss?null:CH.big.way(c,res,c.dx);comes(c);const t1=c.t;q.do(c);if(c.slam){const[t0,x0,pre]=SENT[q.k](c);c.slip=null;c.live=()=>{if(!D.dead)spray(D,c.C(),fa,12,.9);CH.big.crash(c,pre,t0,x0);};}BB.used[q.k]=(BB.used[q.k]||0)+1;
+  c.slam=miss?null:CH.big.way(c,res,c.dx);comes(c);const t1=c.t;q.do(c);late(c,t1,.03);if(c.slam){const[t0,x0,pre]=SENT[q.k](c);c.slip=null;c.live=()=>{if(!D.dead)spray(D,c.C(),fa,12,.9);CH.big.crash(c,pre,t0,x0);};}BB.used[q.k]=(BB.used[q.k]||0)+1;
   // (what the blow would have done to where they stand is in the sequence)
   if(!miss&&!c.slam)res.knock=0;
   return CH.big.stage(A,D,res,c,{Tend:Math.max(c.t+.36,c.Tk+1.2+(c.slam?.35:0)),out:.36,log:{beats:['comes',q.k],log:[['He comes with all of it','',0],[q.n,'',+t1.toFixed(2)]]},say:Tend=>BB.log={k:q.k,n:q.n,ans:c.ans,out:c.out,kd:c.kd,t1,Tk:c.Tk,Tend}});};}

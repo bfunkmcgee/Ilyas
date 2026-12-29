@@ -39,7 +39,7 @@ const css=document.createElement('style');css.textContent=`
 /* (three or four of them leave the words their room) */
 .du-c u .du-chip:nth-last-child(n+3)~.du-chip{margin-left:-2.5px}.du-c u .du-chip:nth-last-child(n+4)~.du-chip{margin-left:-6px}
 .du-c u{display:flex;justify-content:flex-end;align-items:center;text-decoration:none;font-size:13px;line-height:18px;color:#8fe3b0}
-.du-chip{display:inline-block;width:16px;height:16px;border-radius:50%;text-align:center;font:700 10.5px/16px var(--ui);color:#120d18;background:var(--c)}
+p.du-key.du-say{color:#ffd98a}.du-chip.two{font-size:9px!important;letter-spacing:-.3px}.du-chip{display:inline-block;width:16px;height:16px;border-radius:50%;text-align:center;font:700 10.5px/16px var(--ui);color:#120d18;background:var(--c)}
 #duDock .du-full{grid-column:1/-1}
 .du-row{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:5px}
 #duDock .du-row button{height:42px;padding:0 10px 0 11px;font-size:15px;white-space:nowrap;overflow:hidden}
@@ -61,7 +61,12 @@ document.head.appendChild(css);
 const live=()=>DU.live(),human=()=>{const g=S.game,K=hero();return!!g&&g.phase==='input'&&g.active===0&&!isAI(0)&&!S.opening&&!!K&&!K.dead;};
 const plain=K=>!!K&&!K.downed&&!K.clinch&&K.weaponKey==='elven';
 const pct=x=>Math.round(x*20)*5+'%';   // (to the nearest five: the dice are twenty-sided, and no finer than that)
-const chip=(f,t)=>'<s class="du-chip" style="--c:'+f.color+';text-decoration:none">'+(t||f.name[0])+'</s>';
+// (his first letter; the first two while another man there has the same one)
+const chip=f=>{const two=S.F.some(o=>o!==f&&o.team===1&&!o.dead&&o.name[0]===f.name[0]);return'<s class="du-chip'+(two?' two':'')+'" style="--c:'+f.color+';text-decoration:none">'+f.name.slice(0,two?2:1)+'</s>';};
+// The first fight of the game says what each thing is as it first comes up: a line a turn, under the buttons, and never the same one twice
+const TEACH={field:[['wind','Winding up: a big blow is next. Stop him, or Hold.'],['guard','Guard up: Sweep goes under it, Overhead breaks it.'],['coming','Coming in: Thrust hits hard, Sweep trips him.'],['open','Open: any blow is surer, and Thrust hits hardest.'],['flow','Flow: tap it, and the next blow hits harder.']]};
+let told={},line=null;V11.duelStart.push(()=>{told={};line=null;});
+function teach(D,fl){const L=S.story&&TEACH[S.story.key],n=S.game.turnNo;if(!L)return'';if(line&&line.n===n)return line.t;const st=[D,...foes().filter(f=>f!==D&&!f.walkIn)].map(f=>DU.state(f)),q=L.find(q=>!told[q[0]]&&(q[0]==='flow'?fl>0:st.includes(q[0])));if(q)told[q[0]]=1;line={n,t:q?q[1]:''};return line.t;}
 // who acts before he does again: a chip a man, and again for a man who acts twice
 const next=L=>L.length?L.slice(0,4).map(f=>chip(f)).join(''):'again';
 // what a blow does, in as few words as there are
@@ -100,6 +105,7 @@ function draw(){const K=hero();if(!live()||!K||!build())return;const ok=human(),
      '<button type="button" data-x="flow"'+(n?' class="on"':'')+(fl&&!spells?'':' disabled')+'>Flow<i><b>'+'◆'.repeat(fl)+'</b>'+'◆'.repeat(mx-fl)+'</i><small>'+(n?'+'+Math.round(DU.N.flow.dmg*fl*100)+'% this blow':fl?'tap to use':'none yet')+'</small></button>'+
      (mage?'<button type="button" data-x="aether"'+(spells?' class="on"':'')+'>Aether '+ae+'<small>'+(spells?'back':'spells')+'</small></button>':'')+'</div>';}
   if(p&&!spells&&DU.stat.own<=1){const f=foes()[0];if(f)h+='<p class="du-key">'+chip(f)+' acts before Ilyas again. <i>◆</i> Off balance after.</p>';}
+  else if(p&&!spells){const t=teach(D,fl);if(t)h+='<p class="du-key du-say">'+t+'</p>';}
   dock.innerHTML=h;HUD.measAt=0;}
 {const uc=updateCommands;updateCommands=function(){uc.apply(this,arguments);const w=document.getElementById('wrap'),on=live();if(!w)return;
   if(on!==w.hasAttribute('data-duel')){if(on)w.setAttribute('data-duel','1');else w.removeAttribute('data-duel');memo='';}if(on)draw();};}
