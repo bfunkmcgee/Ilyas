@@ -14,7 +14,7 @@
 //      office's glass where a second city window was.
 //   2d. The window cleaners' platform and the shot on the roof (V134), the same way; and where a film hands over to a fight or to another film, the last
 //      picture of the one beside the first of the other.
-//   2g. The jump at the checkpoint (V147), the same way, and skipped from each of its shots: time runs slow in the air and is as it was after; the city behind
+//   2g. The jump at the checkpoint (V148), the same way, and skipped from each of its shots: time runs slow in the air and is as it was after; the city behind
 //      him is solid as the last shot begins and the page's own flat picture before it ends.
 //   2f. The filmed scenes in their photographed surfaces (V144, spike/three/photo.js): with the pictures read each is another picture than the drawn one, and
 //      what happens in it is the same. (The other parts play a film in one breath, in which no picture can load: they hold the drawn one.)
@@ -324,11 +324,11 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
       await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
       await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
       await p.evaluate(JOIN);const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='',last0=null,mid=false;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;
-        const T=window.THREED,R=render,C=T&&T.reel.ram,o={asked:[],drawn:{},marks:[],deep:[],skips:{},slow:1},frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;f(now);};if(C)C.auto=false;
+        const T=window.THREED,R=render,C=T&&T.reel.ram,o={asked:[],drawn:{},marks:[],deep:[],covers:[],skips:{},slow:1},frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;f(now);};if(C)C.auto=false;
         const go=()=>{storyMenu(false);S.storyAuto=true;S.auto=true;storyBegin('roadblock',{auto:true});};
         try{go();while(n<6000&&!(S.story.key==='roadblock'&&S.story.step==='fight')){n++;const v=UFILM.view&&UFILM.view.name,cut=v!==last,w0=v==='home'?S.t-UFILM.view.t0:0,u=v?w0/UFILM.view.dur:0;last=v;if(v&&cut)o.asked.push(v);if(S.slowR)o.slow=Math.min(o.slow,S.slowR.now||1);
-            const end=T&&v==='home'&&w0>UFILM.view.dur-UFILM.view.sit-.06&&w0<UFILM.view.dur-UFILM.view.sit-.02,half=T&&v==='home'&&u>.4&&!mid,next=T&&last0==='home'&&!v;last0=v;if(half)mid=true;
-            frame(T&&cut&&v||end||half||next||n%400===0);if(cut&&v==='home')joinFirst();if(end&&UFILM.view)joinLast();if(next)joinNext('roadblock');if(T&&v&&C.shot===v)o.drawn[v]=1;if(T&&v==='home'&&(cut||half||end)&&UFILM.view)o.deep.push(+(1-C.flat).toFixed(3));
+            const end=T&&v==='home'&&w0>UFILM.view.dur-UFILM.view.sit-.06&&w0<UFILM.view.dur-UFILM.view.sit-.02,half=T&&v==='home'&&u>.4&&!mid,next=T&&last0==='home'&&!v;last0=v;if(half)mid=true;const sit=T&&v==='home'&&w0>UFILM.view.dur-.30&&w0<UFILM.view.dur-.26;
+            frame(T&&cut&&v||end||half||sit||next||n%400===0);if(half||sit)o.covers.push(UnderFilm.covers());if(cut&&v==='home')joinFirst();if(end&&UFILM.view)joinLast();if(next)joinNext('roadblock');if(T&&v&&C.shot===v)o.drawn[v]=1;if(T&&v==='home'&&(cut||half||end)&&UFILM.view)o.deep.push(+(1-C.flat).toFixed(3));
             const w=S.story.key+'/'+S.story.step+'/'+(S.cut?S.cut.name:'');if(w!==at){at=w;o.marks.push(w+' '+S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+f.hp+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|'));}}
           o.after=[!S.slowR,S.story.ram==null,!hero().mount,hero().weaponKey];
           for(const k of ['post','run','rise','ghost','aim','round','tank','blast','down','home']){go();let i=0;while(i++<4000&&!(UFILM.view&&UFILM.view.name===k&&S.t-UFILM.view.t0>.02))frame(0);S.cut.skipNow=true;let j=0;while(j++<20&&S.story.step!=='fight')frame(0);frame(1);const K=hero(),A=S.story.apc,G=S.story.gunner;
@@ -336,7 +336,7 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
         finally{render=R;}return Object.assign(o,{joins:__joins,err:T?T.err:null});},three);await p.context().close();return Object.assign(out,{pe});};
     const A=await run(true),B=await run(false),missed=A.asked.filter(k=>!A.drawn[k]),k=A.marks.findIndex((m,i)=>m!==B.marks[i]),all=q=>Object.values(q.skips).length===10&&Object.values(q.skips).every(Boolean);
     expect('the jump at the checkpoint in the round: every shot is drawn, from the gun on the carrier to the way back out',A.asked.join(' ')==='post run rise ghost aim round tank blast down home'&&!missed.length&&!A.err&&!A.pe.length,J([A.asked.join(' '),missed,A.err,A.pe]));
-    expect('and it ends on the picture the fight begins with, the city solid behind him as that shot begins and flat before it ends',joined(A.joins,1)&&A.deep.length>=3&&A.deep[0]>.9&&A.deep[1]>.05&&A.deep[1]<.9&&A.deep[A.deep.length-1]===0,J([A.joins,A.deep]));
+    expect('and it ends on the picture the fight begins with, the city solid behind him as that shot begins and flat before it ends; the page may move under the last of it, not before',joined(A.joins,1)&&A.covers.length>1&&A.covers[0]===true&&A.covers[A.covers.length-1]===false&&A.deep.length>=3&&A.deep[0]>.9&&A.deep[1]>.05&&A.deep[1]<.9&&A.deep[A.deep.length-1]===0,J([A.joins,A.deep,A.covers]));
     expect('time runs slow while he is in the air, and as it was once he is down and on foot with the rifle',A.slow<.12&&A.after.slice(0,3).every(Boolean)&&A.after[3]==='rifle',J([A.slow,A.after]));
     expect('skipped from any of its ten shots, filmed or painted, the fight begins as it would have: the carrier a wreck and alight, its gunner dead, nothing of the ride left on him',all(A)&&all(B),J([A.skips,B.skips]));
     expect('and it is only filmed: painted, everyone is where he was to a hundredth of a unit as the fight begins',k<0&&A.marks.length===B.marks.length&&A.marks.length>=2&&!B.pe.length,k<0?A.marks.length+' of them':J([A.marks[k].slice(0,120),(B.marks[k]||'').slice(0,120)]));});

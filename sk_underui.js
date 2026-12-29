@@ -74,5 +74,6 @@ const UnderFilm=(()=>{let CLIP=null;
   // (a film that hands over to a fight, 'home': the fight's panels come up out of nothing over the picture it ends on, sk_css_hud.css)
   let home=-1e9;V11UI.tick.push(()=>{const wr=typeof document!=='undefined'&&document.getElementById('wrap');if(!wr||!wr.dataset)return;if(UFILM.view&&UFILM.view.name==='home')home=S.t;
     const on=S.t>=home&&S.t-home<1.5;if(on!==(wr.dataset.home==='1')){if(on)wr.dataset.home='1';else delete wr.dataset.home;}});
-  return{up};})();
+  // (covers: is the film all there is to see? not once the page is coming up through it: what moves in the page's pictures, envx/env_motion.js, moves by then)
+  return{up,covers:()=>up()&&!(MIX>0)};})();
 // ===== UNDER THE CITY ON THE PAGE END =====
