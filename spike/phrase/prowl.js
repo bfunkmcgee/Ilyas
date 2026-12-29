@@ -21,6 +21,12 @@ const TAU2=Math.PI*2;
 // (hips low, the back level, her head up and still; the knife back along her forearm; the other hand by the floor)
 const LOW={hx:.20,hy:-.10,w:2.76,gw:-.1,off:[.36,.93],crouch:.42,lean:1.20,sf:.44,sb:-.78,tilt:-1.06};
 HU.LOW=LOW;
+// (asked for, 29 December 2026: "raise her stance up a little bit", beside the first. Each: how she waits, and how she holds herself once a move is over. Before a leap she
+// goes down as low as ever, whichever it is. HU.stand(i) takes one up: 0 the first, 1 raised, 2 higher still)
+const HEIGHTS=[{n:'Low',wait:{...LOW},rest:{c:.38,l:1.16,f:.42,b:-.70},hand:{o:[.38,.90],t:-1.02}},
+  {n:'Raised',wait:{crouch:.58,lean:.90,sf:.40,sb:-.64,tilt:-.78,off:[.52,.74]},rest:{c:.55,l:.90,f:.40,b:-.62},hand:{o:[.52,.74],t:-.78}},
+  {n:'Higher',wait:{crouch:.64,lean:.78,sf:.38,sb:-.58,tilt:-.66,off:[.58,.62]},rest:{c:.61,l:.78,f:.38,b:-.56},hand:{o:[.58,.62],t:-.66}}];
+HU.heights=HEIGHTS;HU.stand=i=>{const q=HEIGHTS[i];HU.at=i;Object.assign(LOW,HEIGHTS[0].wait,q.wait);Object.assign(CROUCH,q.rest);Object.assign(KNIFE,q.hand);};
 {const sg=styleGuard;styleGuard=function(f){return hunts(f)&&!f.downed?LOW:sg(f);};}
 {const gb=Fighter.prototype.guardBody,ga=Fighter.prototype.guardArm;
   // (she is never quite still: her weight goes from one hand to the other, slowly, and her head does not move with it)
@@ -54,6 +60,7 @@ const cutAt=(c,t,pt,n)=>c.at(t,()=>{const q=pt();spray(c.D,q,c.fa,n||9,.7);spark
 // ---------- how she holds herself between one thing and the next ----------
 const CROUCH={c:.38,l:1.16,f:.42,b:-.70,th:.25},KNIFE={h:[.20,-.08],w:2.76,o:[.38,.90],t:-1.02};
 const COIL={c:.33,l:1.30,f:.30,b:-.66,th:.25},DRAWN={h:[-.36,-.02],w:2.45,o:[.58,.70],t:-1.14};
+HU.stand(1);
 const GUARDS={c:.84,l:.04,f:.36,b:-.36},HISB={h:[.5,-.12],w:-.75,o:[.28,.04],t:0},DOWNB={h:[.5,.22],w:.35,o:[.32,.05],t:.2};
 const at=(c,d,o)=>({x:c.dx-c.fa*d,z:c.z,...o});
 const top=D=>()=>{const q=mix(D.p[CHE],D.p[HEAD],.18);return{x:q.x-D.facing*2,y:q.y};},ribs=D=>()=>mix(D.p[PEL],D.p[CHE],.62),thigh=D=>()=>mix(D.p[PEL],D.p[KNF],.66),ham=D=>()=>{const q=mix(D.p[KNF],D.p[PEL],.12);return{x:q.x+D.facing*-3,y:q.y};},jaw=D=>()=>({x:D.p[HEAD].x+D.facing*4,y:D.p[HEAD].y+8});
