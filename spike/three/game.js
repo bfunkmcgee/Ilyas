@@ -36,7 +36,7 @@ import { install as standBehind } from './stand.js';
 import { install as checkpoint } from './checkpoint.js';
 import { shield } from './carrier.js';
 // who has a 3D figure, by his name in the game
-const CAST3 = { Orrin: ORRIN, Hesk: HESK, Odile: ODILE, Sable: SABLE, Qadir: QADIR, Brask: BRASK, Iyla: IYLA, Doran: DORAN, Kessa: KESSA, Kade: KADE, Hallowell: HALLOWELL, 'The man in white': WHITE, Amri: AMRI, 'The woman in violet': VIOLET, 'Steeliea': SILVER };
+const CAST3 = { Orrin: ORRIN, Hesk: HESK, Odile: ODILE, Sable: SABLE, Qadir: QADIR, Brask: BRASK, Iyla: IYLA, Doran: DORAN, Kessa: KESSA, Kade: KADE, Hallowell: HALLOWELL, 'The man in white': WHITE, Amri: AMRI, Tuiolet: VIOLET, 'Steeliea': SILVER };
 // (a named one by the look the game has for him; an ordinary man by what the game rolled for him, sk_castui.js crewSpec)
 const WHO = new Map(), who = spec => { if (!spec) return null; if (!WHO.has(spec)) WHO.set(spec, Object.keys(CastLook.CAST).find(k => CastLook.CAST[k] === spec) || null); return WHO.get(spec); };
 const kitOf = (F, spec) => F.pitCast && !F.beast && folkOK(spec) ? folkKit(spec, F) : CAST3[who(spec)] || (crewOK(spec) && !F.pitCast && !F.beast ? crewKit(spec, F) : null);

@@ -27,7 +27,7 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
   drawn on it (drawnface.js, `faceTex`). **The top half of her left ear is ornate silver**, cut off by the High Council as a punishment: `short`
   ends the ear, `tip` is the silver, set on her head as one stiff piece (`onHead`). Her loose hair is tresses.js, the bare leg `bareLegs`,
   the slit coat's two panels coat.js (`lens`, `ring`). All of it is asked for by her kit; nobody else's picture changed by a pixel (twelve of the
-  cast beside V147). What she needed of the shared body was first made for the woman in violet (violet.js), who is still a sketch.
+  cast beside V147). What she needed of the shared body was first made for Tuiolet (violet.js), who is still a sketch.
 - **Ilyas with one arm** (gear.js, V146) is a kit for whatever `F.wear` holds, kept by what is in it; a new thing in the gear (sk_gear.js) wants its look
   there, and the check below fails until it is seen. The arm he has is his left, and it is the one the game fights with: he is made right-handed and
   mirrored (`q.mirror`, `zs` in figure.js), so in there index 0 is his left. Mind it in anything that goes from his frame to the room's by hand. While he
