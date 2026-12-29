@@ -56,7 +56,9 @@ p.du-key.du-say{color:#ffd98a}.du-chip.two{font-size:9px!important;letter-spacin
 .wrap.hud[data-duel] .opening.react .op-btns button::before,.wrap.hud[data-duel] .opening.react .op-btns button.flow-pick>span:first-child::before{display:none!important;content:none!important}
 .wrap.hud[data-duel] .opening.react .op-btns button>span::after{content:none!important}
 .wrap.hud[data-duel] .opening.react .op-btns{grid-template-columns:repeat(var(--du-n,3),minmax(0,1fr))!important}
-.wrap.hud[data-duel] .opening.react .op-btns button small{color:#e6dcc0;font-size:13px}`;
+.wrap.hud[data-duel] .opening.react .op-btns button small{color:#e6dcc0;font-size:13px}
+.wrap.hud[data-duel] .opening.flowq:not(.react) .op-btns{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.wrap.hud[data-duel] .opening.flowq:not(.react) .op-btns button{border-left:0!important;font-size:15px!important}`;
 document.head.appendChild(css);
 const live=()=>DU.live(),human=()=>{const g=S.game,K=hero();return!!g&&g.phase==='input'&&g.active===0&&!isAI(0)&&!S.opening&&!!K&&!K.dead;};
 const plain=K=>!!K&&!K.downed&&!K.clinch&&K.weaponKey==='elven';
@@ -125,9 +127,11 @@ function draw(){const K=hero();if(!live()||!K||!build())return;const ok=human(),
 // ---------- the answers to a blow ----------
 // what each one is for, beside how often it works. (The game's own window says how often the blow still lands; here every number on every
 // button is the chance that he does what it says, so more is always better)
+// (a command has one name wherever it is offered)
+{const ol=openingLabel;openingLabel=function(o,k){return live()&&o&&o.f===hero()&&!o.f.clinch&&o.source!=='react'&&o.source!=='stop'&&ATTACKS.includes(k)?ACTIONS[k].name:ol.apply(this,arguments);};}
 {const oh=openingHint;openingHint=function(o,k){if(!live()||!o||o.f!==hero())return oh.apply(this,arguments);
   if(o.source!=='react'){if(k==='hold')return'';if(!ATTACKS.includes(k)||o.f.clinch)return oh.apply(this,arguments);const q=DU.odds(o.f,o.opp,k,0);return pct(q.h)+(q.kill?', kills':q.down?', drops '+him(o.opp):'');}
   const p=100-reactPct(o,k)+'%';const P=k==='turn'?turnPartner(o.f,o.opp):null;
-  return k==='counter'?p+', cuts back':k==='ward'?p+', 1 Aether':P?p+', into '+P.name:p;};}
+  return k==='counter'?p+', cuts deeper':k==='ward'?p+', 1 Aether':P?p+', into '+P.name:p;};}
 {const h=S.hooks.opening;S.hooks.opening=function(o){const r=h.apply(this,arguments);if(live()&&o&&o.source==='react'){const n=openingChoices(o).length,e=$('opBtns');if(e)e.style.setProperty('--du-n',n);$('opSub').textContent='the chance that each works';if(o.opp._duB)$('opTitle').textContent='Big blow, '+Math.round(DU.threat(o.opp).dmg);}return r;};}
 })();

@@ -184,7 +184,7 @@ const able=(A,D,kind,res,opts)=>CH.on&&BL.on&&!S.warming&&DU.live()&&D===hero()&
   if(Math.abs(clampSt(A,x0,D.lane)-x0)>8)return pa.apply(this,arguments);   // (no floor for it: his back is to a wall)
   A.facing=fa;D.facing=-fa;const miss=!landed(res),c=sheet(A,D,read(A,D,res),kind);
   let k=kind;if(kind==='slash'&&(BL.rise!=null?BL.rise:dice()<.4))k='rise';
-  Object.assign(c,{pace:has==='axe'?1.1:1,kind:k,k:has==='axe'?heavyBack(K[k]):LONG(has)?K[k]:short(K[k]),R,d1:thr?A.wp.len*.95:along(A),two:LONG(has)?both(A):has==='dagger'?[.36,-.2]:[.3,.1],off:[.36,-.2],z:D.lane-4,zz:aside({D,idx:A.idx,dx:D.station},30),kd:!!res.kd&&!miss,wound:!miss,miss,out:res.out,ans:D.react||null,slip:null,fum:res.out==='fumble',K:0,
+  Object.assign(c,{pace:(has==='axe'?1.1:1)*(CH.brisk?.84:1),kind:k,k:has==='axe'?heavyBack(K[k]):LONG(has)?K[k]:short(K[k]),R,d1:thr?A.wp.len*.95:along(A),two:LONG(has)?both(A):has==='dagger'?[.36,-.2]:[.3,.1],off:[.36,-.2],z:D.lane-4,zz:aside({D,idx:A.idx,dx:D.station},30),kd:!!res.kd&&!miss,wound:!miss,miss,out:res.out,ans:D.react||null,slip:null,fum:res.out==='fumble',K:0,
     kn:clamp(res.knock||18,14,46)});c.ax=A.p[PEL].x;c.g=(c.dx-c.ax)*fa;c.slam=miss?null:CH.big.way(c,res,c.dx,has==='dagger'?470:640);
   // (to within d of where he will strike from)
   c.near=(t,d,b,h,z)=>c.me(t,{x:c.dx-fa*(c.R+Math.min(d,Math.max(14,c.g-c.R))),z:z==null?c.z:z,...b},{o:c.two,t:.05,...h},eOut);
@@ -195,5 +195,5 @@ const able=(A,D,kind,res,opts)=>CH.on&&BL.on&&!S.warming&&DU.live()&&D===hero()&
   // (his weapon is on its way from t1: all the rest of it waits for it)
   CH.big.kit.late(c,t1);
   if(!miss&&!c.slam)res.knock=0;BL.used[pick+' '+k+' '+a+(miss?' ok':' no')]=(BL.used[pick+' '+k+' '+a+(miss?' ok':' no')]||0)+1;
-  return stage(A,D,res,c,{Tend:Math.max(c.t+.26,c.Tk+(c.slam?c.t0+c.slam.Tf+.8:.5)),out:.26,log:{beats:[pick,k+' '+a+(miss?'':' fails')],log:[[L[pick].n,'',0],[c.n,'',+t1.toFixed(2)]]},two:LONG(has),say:Tend=>BL.log={who:A.name,lead:pick,kind:k,ans:a,ok:miss,n:c.n,kd:c.kd,t1,Tk:c.Tk,Tend}});};}
+  return stage(A,D,res,c,{Tend:Math.max(c.t+(CH.brisk?.16:.26),c.Tk+(c.slam?c.t0+c.slam.Tf+.8:CH.brisk?.4:.5)),out:CH.brisk?.16:.26,log:{beats:[pick,k+' '+a+(miss?'':' fails')],log:[[L[pick].n,'',0],[c.n,'',+t1.toFixed(2)]]},two:LONG(has),say:Tend=>BL.log={who:A.name,lead:pick,kind:k,ans:a,ok:miss,n:c.n,kd:c.kd,t1,Tk:c.Tk,Tend}});};}
 })();

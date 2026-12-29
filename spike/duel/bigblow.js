@@ -155,11 +155,11 @@ const able=(A,D,res,opts)=>CH.on&&BB.on&&!S.warming&&DU.live()&&D===hero()&&A.te
   !(landed(res)&&(D.hp-res.dmg<=0||!CH.big.canCrash(res)))&&!tableBetween(A,D)&&!(S.divs.length&&divBetween(A,D));
 {const pa=planAttack;planAttack=function(A,D,kind,res,opts){if(!able(A,D,res,opts))return pa.apply(this,arguments);
   const fa=Math.sign(D.station-A.station)||A.facing;A.facing=fa;D.facing=-fa;const miss=!landed(res),q=pick(D,res),c=sheet(A,D,read(A,D,res),'overhead');
-  Object.assign(c,{pace:1,R:reach(A),d1:along(A),two:both(A),low:low2(A),z:D.lane-4,kd:!!res.kd&&!miss,wound:!miss,miss,out:res.out,ans:D.react||null,slip:null,fum:res.out==='fumble',K:0});c.ax=A.p[PEL].x;
+  Object.assign(c,{pace:CH.brisk?.92:1,R:reach(A),d1:along(A),two:both(A),low:low2(A),z:D.lane-4,kd:!!res.kd&&!miss,wound:!miss,miss,out:res.out,ans:D.react||null,slip:null,fum:res.out==='fumble',K:0});c.ax=A.p[PEL].x;
   c.slam=miss?null:CH.big.way(c,res,c.dx);comes(c);const t1=c.t;q.do(c);late(c,t1,.03);if(c.slam){const[t0,x0,pre]=SENT[q.k](c);c.slip=null;c.live=()=>{if(!D.dead)spray(D,c.C(),fa,12,.9);CH.big.crash(c,pre,t0,x0);};}BB.used[q.k]=(BB.used[q.k]||0)+1;
   // (what the blow would have done to where they stand is in the sequence)
   if(!miss&&!c.slam)res.knock=0;
-  return CH.big.stage(A,D,res,c,{Tend:Math.max(c.t+.36,c.Tk+1.2+(c.slam?.35:0)),out:.36,log:{beats:['comes',q.k],log:[['He comes with all of it','',0],[q.n,'',+t1.toFixed(2)]]},say:Tend=>BB.log={k:q.k,n:q.n,ans:c.ans,out:c.out,kd:c.kd,t1,Tk:c.Tk,Tend}});};}
+  return CH.big.stage(A,D,res,c,{Tend:Math.max(c.t+(CH.brisk?.26:.36),c.Tk+(CH.brisk?1:1.2)+(c.slam?.35:0)),out:CH.brisk?.26:.36,log:{beats:['comes',q.k],log:[['He comes with all of it','',0],[q.n,'',+t1.toFixed(2)]]},say:Tend=>BB.log={k:q.k,n:q.n,ans:c.ans,out:c.out,kd:c.kd,t1,Tk:c.Tk,Tend}});};}
 // while the player makes up his mind (time all but stops, sk_react.js) he is on his way up with it, and not only drawing it back
 {const tp=tellPose;tellPose=function(A){const D=DU.live()&&A._duB?hero():null;if(!D||A.mount||A.clinch||A.wp.gun||A.wp.unarmed)return tp.apply(this,arguments);const fa=Math.sign(D.station-A.station)||A.facing,x=A.station+fa*clamp(Math.abs(D.station-A.station)-reach(A)-22,0,40),k=track(A,[[0,'now','now'],[.3,{x,c:.98,l:-.24,f:.34,b:-.36,th:.5,up:2},{h:[-.1,-1.03],w:-2.55,o:both(A),t:.14},eOut]]);
   A.action={t0:S.t,end:.3,body:k.body,arm:k.arm};};}

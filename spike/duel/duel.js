@@ -47,14 +47,18 @@ const N={
   back:45,brk:45,cover:18,shake:16,fall:40,                // time a man loses: to an Overhead that lands, to a broken guard, covering up, stood by a man who is swept, put down
   hold:{foot:2,def:5,big:8},                       // Hold: balance back, and to his DEF until his next turn, against a blow and against a big one
   flow:{max:3,dmg:.34,hit:1},                      // Flow: the most he keeps, and what each does for the blow it goes into
+  carry:6,                                         // follow-ups a turn: as many as there are men to fall, near enough
+  cut:1.4,                                         // the cut back out of a Counter, against one out of a plain answer: what the risk is for
   counter:-2,                                      // to his DEF, for a Counter: it is the riskier answer, and the one that cuts back
-  wind:{chance:{brute:.6,rusher:.5,keeper:.45,plain:.5},gap:3,dmg:2.8,crit:2,hit:3,parry:-4},   // a big blow: how likely on his turn, how hard, how surely, and what a Parry is worth
+  wind:{chance:{brute:.45,rusher:.35,keeper:.3,plain:.35},gap:4,dmg:2.8,crit:2,hit:3,parry:-4},   // a big blow: how likely on his turn, how hard, how surely, and what a Parry is worth
   whip:.7,                                         // times the damage of a blow thrown from out there: he is safe where he stands, and it hurts less than the blade
   near:16,reach:200,                               // the whip: from how far past his striking distance, to how far; and how far off the next man may be
   busy:.7,                                         // how often a man who would only fidget strikes instead
   foe:{hp:1.5,dmg:1.15,hit:3},                          // the men in the room, under these rules
   // (and where a fight has its own: the field is the first of the game, and six men who are not up to him)
-  at:{field:{hp:1.9,dmg:2,hit:3,big:1.9}}};   // (big: in place of wind.dmg)
+  // (the prologue is not supposed to be a challenge. The dining room at foe's own numbers was: any command at all won it every time under the
+  // older rules, with nine tenths of his health left, and three times in five under these)
+  at:{field:{hp:1.9,dmg:1.6,hit:3,big:1.9},dining:{hp:1.5,dmg:.6,hit:0,big:2.2}}};   // (big: in place of wind.dmg)
 const WORD={guard:'Guard up',open:'Open',coming:'Coming in',wind:'Winding up',set:'Set',down:'Down'};
 const WHY={guard:{slash:'his guard is up',thrust:'his guard is up',sweep:'under his guard',overhead:'down through his guard'},
   open:{slash:'he is open',thrust:'straight into the opening',sweep:'he is open',overhead:'he is open'},
@@ -93,7 +97,7 @@ DU.rankNow=()=>clamp(Math.floor((styleLevelFor(hero(),'sareth')-1)/4)+1,1,5);
 V11.turnStart.push(i=>{const f=S.F[i];if(!live()||!f)return;for(const q of S.F)q._duS=null;
   if(f===hero()){DU.carry=0;DU.held=false;DU.spent=0;DU.spend=0;DU.stat.own++;return;}
   if(f.team!==1)return;if(f._du==='open')f._du=null;if(f.downed)f._duUp=true;});
-V11.exchangeEnd.push(()=>{if(!live())return;DU.spent=0;for(const f of S.F){if(f._duW&&f.team===1&&(f.downed||f.broken||f.clinch||f.dead)){DU.stat.stopped++;unwind(f,true);}f._duB=0;f._duS=null;if(f._duUp&&!f.downed&&!f.dead){f._duUp=false;f._du='guard';}}});
+V11.exchangeEnd.push(()=>{if(!live())return;DU.spent=0;DU.ctr=false;for(const f of S.F){if(f._duW&&f.team===1&&(f.downed||f.broken||f.clinch||f.dead)){DU.stat.stopped++;unwind(f,true);}f._duB=0;f._duS=null;if(f._duUp&&!f.downed&&!f.dead){f._duUp=false;f._du='guard';}}});
 {const cm=command;command=function(i,c){const A=S.F[i];if(live()&&A){if(A===hero()){for(const f of foes())f._duS=read(f);DU.spent=ATTACKS.includes(c)?DU.spend?flowN():0:0;if(DU.spent)pay(DU.spent);DU.spend=0;if(c==='wait'&&!A.downed&&!A.clinch){DU.held=true;gainFoot(A,N.hold.foot);if(DU.steps(A))c='withdraw';}}
     else if(A.team===1&&['wait','withdraw','sidestep'].includes(c))A._du='guard';}arguments[1]=c;return cm.apply(this,arguments);};}
 // (what Hold will be: from a big blow he steps back, if there is anywhere to step)
@@ -159,7 +163,7 @@ function spentOn(A){return S.game&&S.game.ex&&S.game.ex.A===A?DU.spent:DU.look!=
 RULES.add({id:'duel.flow.hit',src:'New rules',on:'attack',to:'hit',label:'Flow put into it',when:put2,v:x=>N.flow.hit*spentOn(x.A)});
 RULES.add({id:'duel.blow',src:'New rules',on:'dmg',when:at,edit:x=>{const r=x.r,s=state(x.D),m=N.m[s];if(!m)return;const land=r.out==='hit'||r.out==='crit',d0=r.dmg,n=spentOn(x.A);
   if(x.kind==='overhead'&&s==='guard'&&(land||r.out==='block'))r.guardBreak=true;
-  if(!land)return;const far=!!(r.tech&&r.tech.wh&&DU.stays(x.kind));r.dmg=Math.max(1,Math.round(r.dmg*m[x.kind][1]*(1+N.flow.dmg*n)*(far?N.whip:1)));
+  if(!land)return;const far=!!(r.tech&&r.tech.wh&&DU.stays(x.kind));r.dmg=Math.max(1,Math.round(r.dmg*m[x.kind][1]*(1+N.flow.dmg*n)*(far?N.whip:1)*(DU.ctr?N.cut:1)));
   const dead=x.D.hp-r.dmg<=0;
   r.kd=!dead&&downs(x.kind,s);
   // (which end a killing blow gets was picked before this changed how hard it lands)
@@ -202,19 +206,25 @@ for(const k of['flourish','whirlPartner','cleavePartner','backThrustInfo'])eval(
 {const sh=stopHitFor;stopHitFor=function(A,D,cmd){return live()&&A&&A._duB&&D===hero()||mine(A)&&ATTACKS.includes(cmd)&&whipOK(A,D)?false:sh.apply(this,arguments);};}
 
 // ---------- follow-ups: one timed choice a turn, and the rest is the man's state ----------
-const cap=()=>1;
+// (one a turn, as these rules first had it, and what was missed was going from man to man for as long as they fall: he had asked for that, V124's
+// uninterrupted Flow. So every man he puts out or down sends him on to the next, and so does a man whose guard or footing he has broken)
+const cap=()=>N.carry;const BACK=['parry','block','dodge','dodgeOver','brace','fumble'];
+{const oc=openingChoices;openingChoices=function(o){const r=oc.apply(this,arguments);return live()&&o&&o.f===hero()&&!o.f.clinch&&(BACK.includes(o.source)||o.source==='flow'||o.source==='broken'||o.source==='counter')?ATTACKS.some(k=>openValid(o,k))?[...ATTACKS]:['hold']:r;};}   // (the same four as on his turn, in the same places)
 {const co=considerOpening;considerOpening=function(ex,f,opp,src){if(!live()||f!==hero()||!foe(opp)||f.clinch||opp.clinch||src==='turn'||src==='clinch'||src==='gang')return co.apply(this,arguments);
   if(src==='counter'||src==='stop'){const q=co.apply(this,arguments);if(ex.openAt!=null)ex.duAuto=true;return q;}
-  if(src==='broken'){if(opp.broken)opp.broken.paid=true;put(opp,'open');}};}
+  // A blow of theirs that came to nothing: he cuts back, there and then. The game had always given him that, and these rules took it away, so he
+  // defended and then stood waiting for his turn (3.6 s from one blow of his to the next, where it had been 2.5)
+  if(BACK.includes(src)&&!DU.noBack){const q=co.apply(this,arguments);if(ex.openAt==null&&!f.dead&&!opp.dead&&!f.downed&&(ex.depth||0)<4){ex.openAt=S.t+.05;ex.openFor=f;ex.openSource=src;ex.openKind='riposte';}return q;}
+  if(src==='broken'){put(opp,'open');if(DU.carry<cap()){const q=co.apply(this,arguments);if(ex.openAt!=null)DU.carry++;return q;}if(opp.broken)opp.broken.paid=true;}};}
 {const cf=considerFlow;considerFlow=function(ex,f){if(live()&&f===hero()&&DU.carry>=cap())return;return cf.apply(this,arguments);};}
 {const ct=chainTarget;chainTarget=function(A){const r=CHAIN.reach;if(live()&&A===hero())CHAIN.reach=N.reach-40;try{return ct.apply(this,arguments);}finally{CHAIN.reach=r;}};}
 // (left alone, or on auto, he carries on with what his own judgement would pick: plan, below)
 const linkPick=o=>{const ch=openingChoices(o),ok=k=>ch.includes(k)&&openValid(o,k);if(o.source==='stop')return ok('thrust')?'thrust':'hold';const L=ATTACKS.filter(ok).map(k=>[k,worth(o.f,o.opp,k,0,.5)]).sort((a,b)=>b[1]-a[1]);return L.length?L[0][0]:'hold';};
 {const so=startOpening;startOpening=function(ex,f){const auto=ex.duAuto;ex.duAuto=false;const q=so.apply(this,arguments),o=S.opening;if(!live()||!o||o.f!==hero()||o.source==='react'||o.f.clinch)return q;
-  DU.spent=0;if(o.source==='flow')DU.carry++;
-  if(auto||o.source==='stop'||(o.source==='flow'&&DU.carry>1)){DU.stat.auto++;resolveOpening(linkPick(o));}else if(o.source==='flow')DU.stat.carry++;return q;};}
+  DU.spent=0;DU.ctr=o.source==='counter';if(o.source==='flow')DU.carry++;
+  if(auto||o.source==='stop'){DU.stat.auto++;resolveOpening(linkPick(o));}else if(o.source==='flow')DU.stat.carry++;return q;};}
 // (left alone, the chips take the blow that suits the man)
-{const ao=aiOpening;aiOpening=function(o){return live()&&o&&o.f===hero()&&o.source!=='react'&&!o.f.clinch&&(o.source==='flow'||o.source==='stop'||o.source==='counter')?(DU.pol==='plan'||DU.pol==='look'?linkPick(o):polPick(o.f,k=>openingChoices(o).includes(k)&&openValid(o,k))||ao.apply(this,arguments)):ao.apply(this,arguments);};}
+{const ao=aiOpening;aiOpening=function(o){return live()&&o&&o.f===hero()&&o.source!=='react'&&!o.f.clinch&&(o.source==='flow'||o.source==='stop'||o.source==='counter'||o.source==='broken'||BACK.includes(o.source))?(DU.pol==='plan'||DU.pol==='look'?linkPick(o):polPick(o.f,k=>openingChoices(o).includes(k)&&openValid(o,k))||ao.apply(this,arguments)):ao.apply(this,arguments);};}
 {const h=S.hooks.react;S.hooks.react=function(D){if(live()&&D===hero())DU.stat.ans++;if(h)return h.apply(this,arguments);};}
 
 // ---------- the answers to a blow: three ----------
