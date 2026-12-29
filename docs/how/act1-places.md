@@ -39,10 +39,20 @@
   Tarr's main runs along both with a rag of his blue on its valve, and his tag hangs on the yard pump. The walls' painted boards
   (pitKit WORDS) have the city's words too. The Halo Tram crosses the sky over the Rim (`K.tram`, live, where an upright phone sees
   the sky). Everything on a wall is kept low enough to show under the letterbox: about 205 up at the back wall, 70 over the top landing.
-- The Pit map (sk_pit5ui.js, PITMAP, since V71): the same view, on a 600 by 420 sheet: the Floor (the Sump, its gate, the lane, Tarr's
-  pumphouse), the two flights rising right (the water toll at the switchback, the beggars' row), the turns inside the rock dashed with
-  an arch at each end, the Shelf with its stalls (their names a step up and down in turn), the closed ladders, the spike, the Rim and
-  the tower's foot. `a1MapAt(stage)` is where it puts him (PITMAP_AT for scene 5, where the Map button shows; PITMAP_FIGHT for the
+- The lane (since V145, asked for: the way on from the prologue "richer with more depth and locations", the outside of Tamm's with "room to
+  roam"; sk_lane.js, envx/env_lane.js, ACT1_PLACES.lane). The stage `lane1` (arena 'lane') lies between the yard (`list`) and the Lane
+  stair (`stairsup`): the Sump's front with its porch and sign, the chit hatch, the keeping niche, the digger bucket the children live in,
+  the terrace over the drop with its rail, the stair up at the right, and the cistern court a step below. It is far deeper than a
+  fight's stage (his depth -700 to 460, `K.zMin`, `K.zMax`; `LANE_BLOCKS` is what he walks round), and wider, so everyone in it is
+  `offstage` or his body stops at x 840 while his mark goes on. He may go about it as he likes: back in at the yard's gate (`yardroam`,
+  the yard with nothing to do in it but leave), and down again from the Lane stair's foot. `S.act1.from` ('yard', 'stair') says which
+  end he comes in at (`LANE_IN`). The first time in, the camera goes up over the bar's name to the tower on the rim. Its people are
+  `LANE_FOLK` and the collector at the hatch. `laneExCam` frames each step; `X.focus` draws the background a little out of focus.
+- The Pit map (sk_laneui.js, PIT2, since V145; its sheet, its button and `a1MapAt` are sk_pit5ui.js's, V71): the Pit as a bowl, 420 by 600,
+  upright for a phone: the floor with the Sump, its yard, the lane, the court, Tarr's pumphouse, the Digger and the last cut; the
+  benches going up behind with the two flights on them, the turns inside the rock dashed, the water toll and the row; the Shelf with
+  its stalls (a gold mark over each that has something of the list left); the closed ladders, the Rim, the city; the spike and the
+  tower's corner at the foot. He is the ringed dot (`.p2-you`), put where `PIT2_AT[stage]` says; `PIT2.you` holds the points. `a1MapAt(stage)` is where the older one puts him (PITMAP_AT for scene 5, where the Map button shows; PITMAP_FIGHT for the
   toll and Tamm, for the menu's map).
   A raised place (the hay, the table, the cot) is ground for any body over it at its depth, so a knee or foot that swings past its
   edge is lifted onto its top and the body bobs. In the kitchen Tamm and Dob stand on the floor at the table's ends with
