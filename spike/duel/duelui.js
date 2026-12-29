@@ -66,16 +66,17 @@ const pct=x=>Math.round(x*20)*5+'%';   // (to the nearest five: the dice are twe
 // (his first letter; the first two while another man there has the same one)
 const chip=f=>{const two=S.F.some(o=>o!==f&&o.team===1&&!o.dead&&o.name[0]===f.name[0]);return'<s class="du-chip'+(two?' two':'')+'" style="--c:'+f.color+';text-decoration:none">'+f.name.slice(0,two?2:1)+'</s>';};
 // The first fight of the game says what each thing is as it first comes up: a line a turn, under the buttons, and never the same one twice
-const TEACH={field:[['wind','Winding up: a big blow is next. Stop him, or Hold.'],['guard','Guard up: Sweep goes under it, Overhead breaks it.'],['coming','Coming in: Thrust hits hard, Sweep trips him.'],['open','Open: any blow is surer, and Thrust hits hardest.'],['flow','Flow: tap it, and the next blow hits harder.']]};
+const TEACH={field:[['wind','Winding up: a big blow is next. Stop him, or Hold.'],['guard','Guard up: Sweep goes under it, Overhead breaks it.'],['coming','Coming in: Thrust hits hard, Sweep trips him.'],['open','Open: any blow is surer, and Thrust hits hardest.'],['two','Two men close: one killing blow can take both.'],['flow','Flow: tap it, and the next blow hits harder.']]};
 let told={},line=null;V11.duelStart.push(()=>{told={};line=null;});
-function teach(D,fl){const L=S.story&&TEACH[S.story.key],n=S.game.turnNo;if(!L)return'';if(line&&line.n===n)return line.t;const st=[D,...foes().filter(f=>f!==D&&!f.walkIn)].map(f=>DU.state(f)),q=L.find(q=>!told[q[0]]&&(q[0]==='flow'?fl>0:st.includes(q[0])));if(q)told[q[0]]=1;line={n,t:q?q[1]:''};return line.t;}
+const pair=()=>{const F=foes().filter(f=>!f.walkIn&&!f.downed);return F.some(a=>F.some(b=>b!==a&&Math.abs(a.station-b.station)<104&&Math.abs(a.lane-b.lane)<66));};
+function teach(D,fl){const L=S.story&&TEACH[S.story.key],n=S.game.turnNo;if(!L)return'';if(line&&line.n===n)return line.t;const st=[D,...foes().filter(f=>f!==D&&!f.walkIn)].map(f=>DU.state(f)),q=L.find(q=>!told[q[0]]&&(q[0]==='flow'?fl>0:q[0]==='two'?pair():st.includes(q[0])));if(q)told[q[0]]=1;line={n,t:q?q[1]:''};return line.t;}
 // who acts before he does again: a chip a man, and again for a man who acts twice
 const next=L=>L.length?L.slice(0,4).map(f=>chip(f)).join(''):'again';
 // what a blow does, in as few words as there are
 // (Iyla is a woman, names.md; the others in this room are men)
 const him=D=>D.name==='Iyla'?'her':'him';
-function what(o,D,k){const d=Math.round(o.dmg);if(o.kill)return'<q>Kills '+him(D)+'</q>';
-  const w=D._duW&&(k==='overhead'||o.down)?'stops '+him(D):o.brk?'breaks guard':o.down?'drops '+him(D):k==='sweep'&&o.s==='guard'?'opens guard':o.may?'may kill':'';return'<s class="n">'+d+' </s>'+(w?'<q>'+w+'</q>':'damage');}
+function what(o,D,k){const d=Math.round(o.dmg);if(o.kill)return'<q>Kills '+(o.both?'both':o.mayBoth?'1, maybe 2':him(D))+'</q>';
+  const w=D._duW&&(k==='overhead'||o.down)?'stops '+him(D):o.brk?'breaks guard':o.down?'drops '+him(D):k==='sweep'&&o.s==='guard'?'opens guard':o.may?'may kill'+(o.mayBoth?' both':''):'';return'<s class="n">'+d+' </s>'+(w?'<q>'+w+'</q>':'damage');}
 // what the room offers: in full when there is one thing, short when there are two side by side
 const room=(m,two)=>m.cmd==='hurl'?(two?m.D.name+' into '+m.E.name:'Hurl '+m.D.name+' into '+m.E.name):m.cmd==='pane'?(two?m.D.name+' through '+divThe(m.w).replace(/^the /,''):'Put '+m.D.name+' through '+divThe(m.w)):m.cmd==='flip'?(two?'Flip the table':m.on?'Flip '+m.D.name+' off the table':'Flip the table on '+m.D.name):(two?'Lamp on '+m.D.name:'Drop the lamp on '+m.D.name);
 let dock=null,spells=false,memo='';
@@ -130,7 +131,7 @@ function draw(){const K=hero();if(!live()||!K||!build())return;const ok=human(),
 // (a command has one name wherever it is offered)
 {const ol=openingLabel;openingLabel=function(o,k){return live()&&o&&o.f===hero()&&!o.f.clinch&&o.source!=='react'&&o.source!=='stop'&&ATTACKS.includes(k)?ACTIONS[k].name:ol.apply(this,arguments);};}
 {const oh=openingHint;openingHint=function(o,k){if(!live()||!o||o.f!==hero())return oh.apply(this,arguments);
-  if(o.source!=='react'){if(k==='hold')return'';if(!ATTACKS.includes(k)||o.f.clinch)return oh.apply(this,arguments);const q=DU.odds(o.f,o.opp,k,0);return pct(q.h)+(q.kill?', kills':q.down?', drops '+him(o.opp):'');}
+  if(o.source!=='react'){if(k==='hold')return'';if(!ATTACKS.includes(k)||o.f.clinch)return oh.apply(this,arguments);const q=DU.odds(o.f,o.opp,k,0);return pct(q.h)+(q.kill?', kills'+(q.both?' both':''):q.down?', drops '+him(o.opp):'');}
   const p=100-reactPct(o,k)+'%';const P=k==='turn'?turnPartner(o.f,o.opp):null;
   if(k==='slip'&&window.SLIP&&o.attack!=='sweep'){const A=o.opp,D=o.f;if(SLIP.room(A,D,D.station-(Math.sign(D.station-A.station)||1)*66))return p+', to '+(him(A)==='him'?'his':'her')+' back';}
   return k==='counter'?p+', deep cut':k==='ward'?p+', 1 Aether':P?p+', into '+P.name:p;};}

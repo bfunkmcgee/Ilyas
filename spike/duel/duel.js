@@ -277,7 +277,7 @@ function answered(A,D,k,T,h){if(D.downed||D.dead||D.clinch||D.broken||D.npc||D.h
   if(!L.length)return lands(best);const hb=D.temper==='keeper'?'back':D.temper==='brute'?'counter':D.temper==='rusher'?'slip':null,each=L.reduce((p,q)=>p+lands(q),0)/L.length;
   return read*lands(best)+(1-read)*(L.includes(hb)?.5*lands(hb)+.5*each:each);}
 function odds(A,D,k,n){const was=DU.look;DU.look=n||0;try{const T=pickTechnique(A,D,k),h=answered(A,D,k,T,hitChanceT(A,D,k,false,T)),s=state(D),m=N.m[s],c=D.downed?null:m&&m[k],dmg=avg(A,T)*ACTIONS[k].mult*(T.dmg||1)*(c?c[1]*(1+N.flow.dmg*(n||0)):1)*(T.wh&&DU.stays(k)?N.whip:1)*(A.posture==='off'?.75:1);
-  return{T,h,dmg,s,kill:dmg*.88>=D.hp,may:dmg*1.2>=D.hp,down:!D.downed&&downs(k,s),brk:k==='overhead'&&s==='guard',cost:costOf(A,D,k),foot:N.foot[k],wh:!!T.wh,stays:!!T.wh&&DU.stays(k)};}finally{DU.look=was;}}DU.odds=odds;
+  return{T,h,dmg,s,kill:dmg*.88>=D.hp,both:dmg*.88>=D.hp&&DU.double?DU.double(A,D,k,dmg*.88):null,may:dmg*1.2>=D.hp,mayBoth:dmg*1.2>=D.hp&&DU.double?DU.double(A,D,k,dmg*1.2):null,down:!D.downed&&downs(k,s),brk:k==='overhead'&&s==='guard',cost:costOf(A,D,k),foot:N.foot[k],wh:!!T.wh,stays:!!T.wh&&DU.stays(k)};}finally{DU.look=was;}}DU.odds=odds;
 // what a man's next blow should do to Ilyas: how hard if it lands, and what of that he should be counted on for
 function threat(f){const K=hero(),it=f.intent,k=f._duW?'overhead':it&&ATTACKS.includes(it.cmd)?it.cmd:null;if(!k)return{k:null,up:!!f._duP,dmg:0,exp:it&&it.cmd==='grab'?9:0};const T=pickTechnique(f,K,k),d=avg(f,T)*ACTIONS[k].mult*(T.dmg||1)*foeN().dmg*(f._duW?bigN():1)*(f.hench?CREW.dmg:1);return{k,dmg:d,exp:d*(f._duW?J.big:J.hit)};}DU.threat=threat;
 // who acts before he does again, if this is what he does: each man, and how many times
@@ -285,18 +285,18 @@ function threat(f){const K=hero(),it=f.intent,k=f._duW?'overhead':it&&ATTACKS.in
 // which is that turn gone, and no man coming at Ilyas. to: what the blow is to do to the man: delay, out, ground, near)
 const doing=f=>f._duW?heavy(f,hero())||'slash':f._duP?'wait':f.intent&&!f.downed?f.intent.cmd:'slash';
 function before(K,cost,D,to){to=to||{};const r=S.F.map(f=>f.ready),L=[],n={};r[K.idx]+=cost;if(D&&to.delay)r[D.idx]+=to.delay;for(const E of to.near||[])r[E.idx]+=N.shake;
-  for(let i=0;i<8;i++){const a=actorAt(r);if(a<0||a===K.idx)break;const f=S.F[a];if(f===to.out){r[a]+=1e6;continue;}n[a]=(n[a]||0)+1;const up=n[a]===1&&(f.downed&&f.noRise||!!to.ground&&f===D);if(up){r[a]+=actionCost(f,'getup');continue;}
+  for(let i=0;i<8;i++){const a=actorAt(r);if(a<0||a===K.idx)break;const f=S.F[a];if(f===to.out||to.too&&f===to.too){r[a]+=1e6;continue;}n[a]=(n[a]||0)+1;const up=n[a]===1&&(f.downed&&f.noRise||!!to.ground&&f===D);if(up){r[a]+=actionCost(f,'getup');continue;}
     L.push(f);const c=L.indexOf(f)===L.length-1&&!(f===D&&to.ground)?doing(f):'slash';r[a]+=actionCost(f,c,moveCost(f,K,c))+approachCost(f,K,c);}return L;}DU.before=before;
 function delayOf(k,o,D){return D.downed?0:(o.down?N.fall:o.brk?N.brk:(covers(D)&&k!=='sweep')||DU.seenIt(D,k)?N.cover:0)+(k==='overhead'?N.back:0);}DU.delayOf=delayOf;
 const EASE={wait:[.55,.45]};   // what is left of a blow, and of a big one, when he holds
 // (what the page shows, and what his own judgement goes by: the men who come before him if this lands)
-const does=(k,o,D,m)=>({delay:delayOf(k,o,D)*(m||1),out:o.kill?D:null,ground:D.downed,near:k==='sweep'?DU.near(D):null});
+const does=(k,o,D,m)=>({delay:delayOf(k,o,D)*(m||1),out:o.kill?D:null,too:o.both||null,ground:D.downed,near:k==='sweep'?DU.near(D):null});
 DU.after=(K,k,D,o)=>before(K,o.cost,D,does(k,o,D));
 function risk(K,L,foot,how){const e=EASE[how]||[1,1];const p=footBand(clamp(foot,0,6)),w=p==='set'?1:p==='committed'?1.14:1.5;let t=0;const seen={};for(const f of L){seen[f.idx]=(seen[f.idx]||0)+1;t+=(seen[f.idx]>1?J.hit*18*e[0]:threat(f).exp*e[f._duW?1:0])*w;}return t+(foot<=1?6:0);}
-function worth(K,D,k,n,half){const o=odds(K,D,k,n),deal=Math.min(o.dmg,D.hp),th=threat(D).exp,hit=o.h,alive=before(K,o.cost*(half||1),D,{...does(k,o,D,hit),out:null,ground:false}),foot=K.foot-o.foot+0;
+function worth(K,D,k,n,half){const o=odds(K,D,k,n),deal=Math.min(o.dmg,D.hp),th=threat(D).exp,hit=o.h,alive=before(K,o.cost*(half||1),D,{...does(k,o,D,hit),out:null,too:null,ground:false}),foot=K.foot-o.foot+0;
   // (if it lands he may be dead, or on the floor, and what was coming from him does not come)
   const gone=before(K,o.cost*(half||1),D,{...does(k,o,D),out:D}),r1=risk(K,alive,foot),r2=risk(K,gone,foot),off=o.kill?1:o.down?(D._duW?1:.3):(k==='overhead'&&D._duW)?1:0;
-  const v=hit*(deal*J.deal+(o.kill?J.kill+th*J.off:o.may?J.kill*.27:0)+(o.down?J.down:0)+(o.brk?J.brk:0)+(k==='sweep'&&o.s==='guard'&&!o.kill?J.under:0)+(k==='overhead'&&!o.kill?J.back:0)+(D._duW&&off&&!o.kill?J.stop:0));
+  const v=hit*(deal*J.deal+(o.kill?J.kill+th*J.off+(o.both?J.kill+threat(o.both).exp*J.off:0):o.may?J.kill*.27:0)+(o.down?J.down:0)+(o.brk?J.brk:0)+(k==='sweep'&&o.s==='guard'&&!o.kill?J.under:0)+(k==='overhead'&&!o.kill?J.back:0)+(D._duW&&off&&!o.kill?J.stop:0));
   const near=k==='sweep'?hit*J.near*DU.near(D).length:0;
   return v+near-(1-hit*off)*r1-hit*off*r2-n*J.flow-(foot<2?5:0);}DU.worth=worth;
 // everything he could do: each man he can reach, each blow, with and without Flow, and to hold or give ground. Best first
