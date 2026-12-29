@@ -353,6 +353,7 @@ function canKill(A,D,res){const wp=A.wp,T=res&&res.tech;
 function fits(A,D,k,fa){const K=KILLS[k],x=D.station;if(!!K.down!==!!D.downed||(K.fits&&!K.fits(D,A,fa)))return false;
   if(K.ctx==='wall'||K.ctx==='table'){const o=K.ctx==='wall'?wallAt(D,fa,200):slabAt(D,fa,170);if(!o||!clearTo(A,D,K.ctx==='wall'?o.x:o.e))return false;}
   return(!K.room||roomAt(A,D,(K.down?D.p[CHE].x:x)+fa*K.room))&&(!K.back||roomAt(A,D,x-fa*K.back));}
+FEEL.book={KILLS,fits};   // (spike/phrase/kills.js ends his sequences with them)
 const age=k=>{const i=used.lastIndexOf(k);return i<0?99:used.length-1-i;};
 // of these, the one longest unseen, the picked blow's own ahead of the rest
 const best=(L,kind)=>{const w=k=>{const b=KILLS[k].by.indexOf(kind);return Math.min(age(k),6)+(b===0?3:b===1?2:0)+(lean[k]||0);};return L.sort((a,b)=>w(b)-w(a))[0]||null;};
