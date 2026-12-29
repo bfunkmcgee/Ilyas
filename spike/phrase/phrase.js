@@ -746,7 +746,7 @@ function compose(A,D,res,cmd,wound,miss,tryN,avoid){const m=read(A,D,res),c=shee
   // Rhythm (CH.brisk). Every one of them was long once: a way in, an exchange or two, the end, a pose. It was 1.3 s from the press to the hit
   // that counts, where the game's own blow takes .45, and it felt so. A blow is short now, in and through him; it is a long one when he has
   // put Flow into it, when it is the last man, and now and then besides, more often for one that kills.
-  const br=CH.brisk&&A===hero(),spent=G_DUEL()?G_DUEL().spent:0,last=br&&!wound&&!miss&&!S.F.some(f=>f!==D&&f.team!==A.team&&!f.dead&&!f.npc&&!f.gone),long=!br||spent>1||last||rnd()<(spent?.6:wound||miss?.14:.3);c.long=long;c.last=last;c.fwd=br;if(br)c.pace*=long?.8:.76;
+  const br=CH.brisk&&A===hero(),spent=G_DUEL()?G_DUEL().spent:0,last=br&&!wound&&!miss&&!S.F.some(f=>f!==D&&f.team!==A.team&&!f.dead&&!f.npc&&!f.gone),long=!CH.atBack&&(!br||spent>1||last||rnd()<(spent?.6:wound||miss?.14:.3));c.long=long;c.last=last;c.fwd=br;c.atb=!!CH.atBack;if(br)c.pace*=long?.8:.76;
   const put=(slot,min)=>{const q=pickBeat(c,slot,rnd,min);if(!q)return null;c.beats.push(q.b.k);c.log.push([q.b.n,q.why,+c.t.toFixed(2)]);q.b.do(c);return q.b;};
   put('in');if(br)squeeze(c,long?.34:.26);
   if(miss){if((c.cmd==='slash'&&m.alone&&!m.flow)||c.beats.includes('wait'))put('mid',.35);const q=put('ans');if(!q||c.Tk==null||!c.live)return null;c.end=q;const T=c.t;if(br)c.pace*=.75;put('rec');c.Tfree=c.held?c.t:c.early?c.Tk+(c.early-.2)*c.pace:T;return c;}
@@ -778,8 +778,8 @@ V11.step.push(()=>{const ex=S.game&&S.game.ex;if(ex&&ex.A&&inPhrase(ex.A)&&!ex.A
 
 {const pa=planAttack;planAttack=function(A,D,kind,res,opts){
   if(!CH.on||S.warming||(opts&&opts.res2)||!FEEL.kit.resolveBlow(A,D,dry(res))||D.downed||chained(res.tech))return pa.apply(this,arguments);
-  const fa=Math.sign(D.station-A.station)||A.facing,r=elfRate(A);A.facing=fa;D.facing=-fa;
-  const c=composeNew(A,D,res,kind),endX=c.over?c.ax:clampSt(A,c.ax,D.lane);for(const k of c.beats){CH.used.push(k);}if(CH.used.length>18)CH.used.splice(0,CH.used.length-18);
+  const fa=Math.sign(D.station-A.station)||A.facing,r=elfRate(A);CH.atBack=CH.brisk&&A===hero()&&!!G_DUEL()&&facingAway(D,A)&&!D.beast;A.facing=fa;D.facing=-fa;
+  const c=composeNew(A,D,res,kind);if(c.atb&&(c.end.k==='k_throat'||c.end.k==='k_spine'))D.facing=fa;CH.atBack=false;const endX=c.over?c.ax:clampSt(A,c.ax,D.lane);for(const k of c.beats){CH.used.push(k);}if(CH.used.length>18)CH.used.splice(0,CH.used.length-18);
   const Tend=c.t+(CH.brisk&&A===hero()&&!c.last?.22:.34);c.a.push([Tend,'guard','guard',sstep]);
   const a=track(A,c.a,endX),d=track(D,c.d),e=c.E&&c.e.length>1?track(c.E,c.e):null;
   const M={C:c.C,dead:c.dead},far={x:-9999,y:-9999},t0=S.t,Tk=c.Tk;

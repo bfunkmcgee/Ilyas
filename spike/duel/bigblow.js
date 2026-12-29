@@ -151,7 +151,7 @@ CH.big.stage=function(A,D,res,c,o){const r=elfRate(A),fa=c.fa,miss=c.miss,Tk=c.T
   const ex=a.x+ux*s-h.x,ey=a.y+uy*s-h.y,k=.8/(h.im+a.im);h.x+=ex*k*h.im;h.y+=ey*k*h.im;a.x-=ex*k*a.im;a.y-=ey*k*a.im;};}
 CH.big.kit={has,late,LAG,reach,along,both,low2,landed,floorHit,heavy,his,fall};
 // ---------- the plan ----------
-const able=(A,D,res,opts)=>CH.on&&BB.on&&!S.warming&&DU.live()&&D===hero()&&A.team===1&&!!A._duB&&!A.clinch&&!D.clinch&&!D.downed&&!A.mount&&!D.mount&&!D.oneArm&&!(opts&&opts.res2)&&!res.weaponHit&&!A.wp.unarmed&&!A.wp.gun&&['hit','crit','block','dodge','fumble'].includes(res.out)&&
+const able=(A,D,res,opts)=>CH.on&&BB.on&&!(DU.slips&&DU.slips(D,res))&&!S.warming&&DU.live()&&D===hero()&&A.team===1&&!!A._duB&&!A.clinch&&!D.clinch&&!D.downed&&!A.mount&&!D.mount&&!D.oneArm&&!(opts&&opts.res2)&&!res.weaponHit&&!A.wp.unarmed&&!A.wp.gun&&['hit','crit','block','dodge','fumble'].includes(res.out)&&
   !(landed(res)&&(D.hp-res.dmg<=0||!CH.big.canCrash(res)))&&!tableBetween(A,D)&&!(S.divs.length&&divBetween(A,D));
 {const pa=planAttack;planAttack=function(A,D,kind,res,opts){if(!able(A,D,res,opts))return pa.apply(this,arguments);
   const fa=Math.sign(D.station-A.station)||A.facing;A.facing=fa;D.facing=-fa;const miss=!landed(res),q=pick(D,res),c=sheet(A,D,read(A,D,res),'overhead');

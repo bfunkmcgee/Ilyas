@@ -132,6 +132,7 @@ function draw(){const K=hero();if(!live()||!K||!build())return;const ok=human(),
 {const oh=openingHint;openingHint=function(o,k){if(!live()||!o||o.f!==hero())return oh.apply(this,arguments);
   if(o.source!=='react'){if(k==='hold')return'';if(!ATTACKS.includes(k)||o.f.clinch)return oh.apply(this,arguments);const q=DU.odds(o.f,o.opp,k,0);return pct(q.h)+(q.kill?', kills':q.down?', drops '+him(o.opp):'');}
   const p=100-reactPct(o,k)+'%';const P=k==='turn'?turnPartner(o.f,o.opp):null;
-  return k==='counter'?p+', cuts deeper':k==='ward'?p+', 1 Aether':P?p+', into '+P.name:p;};}
-{const h=S.hooks.opening;S.hooks.opening=function(o){const r=h.apply(this,arguments);if(live()&&o&&o.source==='react'){const n=openingChoices(o).length,e=$('opBtns');if(e)e.style.setProperty('--du-n',n);$('opSub').textContent='the chance that each works';if(o.opp._duB)$('opTitle').textContent='Big blow, '+Math.round(DU.threat(o.opp).dmg);}return r;};}
+  if(k==='slip'&&window.SLIP&&o.attack!=='sweep'){const A=o.opp,D=o.f;if(SLIP.room(A,D,D.station-(Math.sign(D.station-A.station)||1)*66))return p+', to '+(him(A)==='him'?'his':'her')+' back';}
+  return k==='counter'?p+', deep cut':k==='ward'?p+', 1 Aether':P?p+', into '+P.name:p;};}
+{const h=S.hooks.opening;S.hooks.opening=function(o){const r=h.apply(this,arguments);if(live()&&o&&o.source==='react'){const n=openingChoices(o).length,e=$('opBtns');if(e)e.style.setProperty('--du-n',n===4?2:n);$('opSub').textContent='the chance that each works';if(o.opp._duB)$('opTitle').textContent='Big blow, '+Math.round(DU.threat(o.opp).dmg);}return r;};}
 })();

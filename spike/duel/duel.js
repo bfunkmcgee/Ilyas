@@ -232,10 +232,11 @@ const linkPick=o=>{const ch=openingChoices(o),ok=k=>ch.includes(k)&&openValid(o,
 let Q=null;const PLAIN=['parry','slip','back'];
 {const ai=aiReact;aiReact=function(D,A,kind,T,op){const was=Q;Q={kind,T,op};try{return ai.apply(this,arguments);}finally{Q=was;}};}
 {const rc=reactChoices;reactChoices=function(D,A){const ch=rc.apply(this,arguments);if(!live()||D!==hero()||!A)return ch;const o=S.opening,re=o&&o.source==='react'&&o.f===D,q=re?{kind:o.attack,T:o.tech,op:o.ex&&o.ex.pendReact?o.ex.pendReact.opening:false}:Q;if(!q)return ch;
-  let best=re?o.duBest:null;if(!best){let v=9;for(const k of PLAIN){if(!ch.includes(k))continue;const p=reactLands(A,D,q.kind,q.op,q.T,k);if(p<v-1e-6){v=p;best=k;}}if(re)o.duBest=best;}
+  let best=re?o.duBest:null;if(!best){let v=9;for(const k of PLAIN){if(!ch.includes(k)||k==='slip'&&ch.some(x=>x==='parry'||x==='back'))continue;const p=reactLands(A,D,q.kind,q.op,q.T,k);if(p<v-1e-6){v=p;best=k;}}if(re)o.duBest=best;}
   // (and the Ward only where it is surer than that: it costs him)
   const lands=k=>reactLands(A,D,q.kind,q.op,q.T,k);if(re&&o.duWard==null)o.duWard=ch.includes('ward')&&lands('ward')<lands(best)-.06;
-  const ward=re?o.duWard:ch.includes('ward')&&lands('ward')<lands(best)-.06;return[best,...ch.filter(k=>!PLAIN.includes(k)&&(k!=='ward'||ward))].filter(Boolean);};}
+  const ward=re?o.duWard:ch.includes('ward')&&lands('ward')<lands(best)-.06;// (and the Slip beside it, always: it is not so sure, and it takes him to the man's back where there is floor for it)
+  return[best,best!=='slip'&&ch.includes('slip')?'slip':null,...ch.filter(k=>!PLAIN.includes(k)&&(k!=='ward'||ward))].filter(Boolean);};}
 
 // ---------- his rank, in the sequence (spike/phrase/phrase.js asks) ----------
 // more: beats over what the moment gives him. A Novice throws the one blow and has nothing before it; each Flow put into it adds one. pace: how long each beat takes him. knows: what he has to have learned to do at all, by the least rank for it: the

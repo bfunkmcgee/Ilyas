@@ -42,8 +42,10 @@ N.passhead={slot:'end',n:'Gone by, with his head',as:'slash',head:true,for:{slas
   c.dead=()=>{off(D,fa,.012);dying(D,.6,gone(D,dx,fa,.02),()=>push(D,fa*40,10,TOP));};}};
 // ---------- from behind ----------
 // The two that are made at a man's back. Nobody turns his back on him under the new rules, so he turns the man: by the shoulder, and round.
-for(const k of['throat','spine']){const K=BK.KILLS[k];N['k_'+k]={slot:'end',n:K.n,as:K.as,for:k==='throat'?{slash:2.2,sweep:1.4,overhead:-3,thrust:-3}:{overhead:2.2,thrust:1.9,slash:-3,sweep:-3},can:c=>upr(c)&&!(c.E&&c.m.eback)&&!c.D.beast&&(!K.fits||K.fits(c.D,c.A,c.fa)),want:(m,c)=>[(k==='throat'?1.5:.5)+(c.st==='open'?.5:0)-m.hurt,'a hand on his shoulder, and he is facing the other way'],
+for(const k of['throat','spine']){const K=BK.KILLS[k];N['k_'+k]={slot:'end',n:K.n,as:K.as,for:k==='throat'?{slash:2.2,sweep:1.4,overhead:-3,thrust:-3}:{overhead:2.2,thrust:1.9,slash:-3,sweep:-3},can:c=>upr(c)&&!(c.E&&c.m.eback)&&!c.D.beast&&(!K.fits||K.fits(c.D,c.A,c.fa)),want:(m,c)=>[(k==='throat'?1.5:.5)+(c.atb?5:0)+(c.st==='open'?.5:0)-m.hurt,'a hand on his shoulder, and he is facing the other way'],
   do(c){const{A,D,fa,z}=c,dx=c.dx,sh=()=>{const q=mix(D.p[CHE],D.p[HEAD],.1);return{x:q.x-fa*3,y:q.y+3};};
+    // (he is there already: he slipped the blow and came round to it)
+    if(c.atb){c.me(.09,{x:dx-fa*50,z,c:.8,l:.12,f:.42,b:-.42},{h:[-.36,.2],w:2.4,o:sh,t:.05},eOut);c.go(.09);play(c,K);return;}
     c.me(.11,{x:dx-fa*52,z,c:.78,l:.2,f:.44,b:-.42},{h:[-.34,.25],w:2.3,o:sh,t:.05},eOut);c.him(.11,{x:dx,c:.8,l:.04},{h:[.38,-.1],w:-.5,o:[.3,0],t:0});c.at(.11,()=>{S.hooks.sound('thud',150);S.shake=Math.max(S.shake,3);});
     c.me(.24,{x:dx-fa*50,z,c:.82,l:-.12,f:.34,b:-.44,th:.2},{h:[-.36,.2],w:2.5,o:[.3,-.05],t:-.05},eOut);c.him(.17,{x:dx-fa*3,c:.78,l:.2,f:.3,b:-.3,th:.4},{h:[.5,.1],w:.2,o:[.4,-.2],t:.2},null);c.at(.18,()=>{D.facing=fa;S.hooks.sound('coat_sweep',1);dust(D.p[FTF].x,D.gr(D.p[FTF].x),.9,D.dep);});
     c.him(.27,{x:dx+fa*5,c:.78,l:.14,f:.42,b:-.4,th:.2},{h:[.45,.15],w:.1,o:[.5,-.25],t:.15},eOut);c.dx=dx+fa*5;c.go(.26);play(c,K);}};}

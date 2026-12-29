@@ -177,7 +177,7 @@ const END={
 
 // ---------- the plan ----------
 const BLOW=['overhead','slash','thrust','sweep'];
-const able=(A,D,kind,res,opts)=>CH.on&&BL.on&&!S.warming&&DU.live()&&D===hero()&&A.team===1&&!A._duB&&BLOW.includes(kind)&&!A.clinch&&!D.clinch&&!D.downed&&!A.downed&&!A.mount&&!D.mount&&!D.oneArm&&!A.oneArm&&!(opts&&opts.res2)&&!res.weaponHit&&!A.wp.unarmed&&!A.wp.gun&&['hit','crit','block','dodge','fumble'].includes(res.out)&&
+const able=(A,D,kind,res,opts)=>CH.on&&BL.on&&!(DU.slips&&DU.slips(D,res))&&!S.warming&&DU.live()&&D===hero()&&A.team===1&&!A._duB&&BLOW.includes(kind)&&!A.clinch&&!D.clinch&&!D.downed&&!A.downed&&!A.mount&&!D.mount&&!D.oneArm&&!A.oneArm&&!(opts&&opts.res2)&&!res.weaponHit&&!A.wp.unarmed&&!A.wp.gun&&['hit','crit','block','dodge','fumble'].includes(res.out)&&
   !(landed(res)&&(D.hp-res.dmg<=0||!CH.big.canCrash(res)))&&!tableBetween(A,D)&&!(S.divs.length&&divBetween(A,D));
 {const pa=planAttack;planAttack=function(A,D,kind,res,opts){if(!able(A,D,kind,res,opts))return pa.apply(this,arguments);
   const fa=Math.sign(D.station-A.station)||A.facing,dice=animDice(res,'blows'),has=HAS(A),thr=kind==='thrust',R=thr?A.arm*.74+A.wp.len*.9:LONG(has)?reach(A):Math.max(72,reach(A)),x0=D.station-fa*(R+14);
