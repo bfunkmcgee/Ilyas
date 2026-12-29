@@ -28,6 +28,17 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
   ends the ear, `tip` is the silver, set on her head as one stiff piece (`onHead`). Her loose hair is tresses.js, the bare leg `bareLegs`,
   the slit coat's two panels coat.js (`lens`, `ring`). All of it is asked for by her kit; nobody else's picture changed by a pixel (twelve of the
   cast beside V147). What she needed of the shared body was first made for Tuiolet (violet.js), who is still a sketch.
+- **Her knife, Non Cado** (V151: "Make the knife worn on the thigh of Steeliea", 29 December 2026, then "Looks good"), is his own, made from his
+  photographs of it. Its measures and its painting are sk_noncadoui.js (`ArmsLook.NONCADO`); its shape in the round is noncado.js, made by hand
+  from the same measures, where every other weapon is blown up from its painting (`MADE`, armoury.js). It is a dagger in every number.
+  She wears it on her right thigh (`rig` and `extras` in her kit, thighrig.js): the sheath along the outside of the leg, its point toward the knee, the
+  words Non Cado outward; a strap through the sheath's loop, another round leg and sheath, a short one up to the edge of her dress. All of it is laid
+  on the leg as that is posed. `THIGH` (sk_arms.js) is where the game's side-on joints have it, `ARMS.own` makes it hers on either side.
+  In a fight she draws it as any dagger is drawn. **In a scene, `yield* thighAct(K, true)` has her draw it and `yield* thighAct(K, false)` put it back**; while
+  `K.stow` is true it is in the sheath. Three things keep her fist on the handle and the blade inside the sheath: her arm, which hangs straight at her
+  side, bends for the reach (`hilt`); her hand comes away on a line that bows a little to the front (`bow`); the blade turns up to 6 degrees along the
+  sheath's curve (`turn`). Without the first of them the point came out through the side of the sheath. Nobody else's picture changed: 31 moments
+  of the prologue, Act I and the lab beside V150's, the same to the byte. How thick the knife is and how deep it sits are guesses: his photographs do not show them.
 - **Ilyas with one arm** (gear.js, V146) is a kit for whatever `F.wear` holds, kept by what is in it; a new thing in the gear (sk_gear.js) wants its look
   there, and the check below fails until it is seen. The arm he has is his left, and it is the one the game fights with: he is made right-handed and
   mirrored (`q.mirror`, `zs` in figure.js), so in there index 0 is his left. Mind it in anything that goes from his frame to the room's by hand. While he
@@ -75,9 +86,9 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **The faces** (head_data.js) are Far Verge's generator's. Each but two is kept as its points' distance from the plain face's, a byte
   each: within a hundredth of a unit.
 - **To look at it**: `python3 spike/three/build_three.py` makes the test page (one of them at a time beside his painting, standing, walking,
-  turning, cutting; any fight). `INJ=spike/three/out/three.js node uiwork/look/audit.js ...` is the look audit with them in.
+  turning, cutting; any fight), with `--knife` the one of Non Cado (by itself, on Steeliea, in two fights). `INJ=spike/three/out/three.js node uiwork/look/audit.js ...` is the look audit with them in.
 - **Its checks** are `threepage`, `ridepage` and `filmpage` (sk_three_page.js, seven, five and five and a half minutes here): the prologue's fights and every scene of Act I with nobody painted, everything
-  the gear has on him, Steeliea and her ear, which arm he has, the beggars not drawn again for nothing, the ride between the
+  the gear has on him, Steeliea and her ear, her knife drawn and put back, which arm he has, the beggars not drawn again for nothing, the ride between the
   bike fights (scene-ride.md), four fights the same in 3D and painted, the filmed scenes (every picture drawn, what happens the same, his feet on the floor, the join where one hands over), the carrier and the cars, the row in Options, the card taken away and given back, no WebGL.
 - **The look audit with them in** (V128, an upright phone, the prologue's 47 frames): his outline reads as well as the painting's or better in
   most, and the ground round him is as it was. Two frames are under the rule's two thirds: dining f5 (.62; painted .59) and kitchen f2 (.64;

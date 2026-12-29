@@ -19,6 +19,9 @@ on a plate, in the turn order or over a line is in the colour its owner wears; a
 
 **Steeliea (since V150)** is Steeliea Razorgrove: `Steeliea` in the code and wherever her name is shown. **Tuiolet** is Tuiolet Hallowell, Mr. Hallowell's granddaughter (he named her on 29 December 2026; until then the woman in violet).
 
+**Non Cado (since V151)** is Steeliea's knife, the author's own (figures-3d.md). Cut into one face of it is Non Cado (I do not fall), into the
+other Gratiam Teneo (I hold grace). `crew:noncado` in the code, Non Cado on her card.
+
 **Money (since V96).** The Pit's prices, the purse and Nim's line are in copper bits, the Crown's small money (the lore's coins are
 chimes gold, rings silver, bits copper, Book XI.6; the user's lore repo filed this game as rulings LN1 to LN11 on Nov 6). The code
 keeps coin as its word for them (STALLS' `coin:`, PURSE.coin, the errand's `E.coin`, the shop's pay `'coin'`), so a save goes on
