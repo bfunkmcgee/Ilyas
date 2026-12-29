@@ -4,6 +4,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 
 One line each: the date, the branch, what it is, what is still open.
 
+- 29 Dec, `claude/ballroom`: the masked ball, between the lobby and Hallowell's office (`docs/briefs/ballroom.md` is the brief, all agents read it there). Five passes; pass 1, the whole of it rough and playable, is being built.
 - Since V136, the city's skyline and the new Hallowell Tower (`docs/how/city.md`): the sand in the windows of the desert dream (the fall) has not been looked at against the new tower; Act I is as it was. No phone has been timed.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
