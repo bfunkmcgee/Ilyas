@@ -11,9 +11,9 @@ function at(Q, t, o) { const n = Q.length, s = t * LEN[n - 1]; let i = 0; while 
 export class Tresses {
   // locks: { h: places on her head (its own frame), b: places on her trunk [how far up it (of its length), how far round (0 her front, a quarter turn
   // her right side), how far off it], w, th: half its width and thickness, col, id, tip: how early it narrows, curl: how its end turns,
-  // even: how much of its own roundness the light finds on it, the rest as one smooth fall of hair }
+  // dyed: violet, shaded as ink.js says; even: how much of its own roundness the light finds on it, the rest as one smooth fall of hair }
   constructor(locks, R = R0) { this.locks = locks; this.R = R; const n = locks.length, V = n * R * C, g = this.geo = new THREE.BufferGeometry(), I = []; this.P = new Float32Array(V * 3); this.N = new Float32Array(V * 3); const K = new Float32Array(V * 3), D = new Float32Array(V * 2);
-    locks.forEach((l, i) => { const c = lin(l.col); for (let k = 0; k < R * C; k++) { const v = i * R * C + k; K.set(c, v * 3); D[v * 2] = l.id; } for (let r = 0; r < R - 1; r++) for (let k = 0; k < C; k++) { const a = (i * R + r) * C + k, b = (i * R + r) * C + (k + 1) % C, d = a + C, e = b + C; I.push(a, b, d, b, e, d); } });
+    locks.forEach((l, i) => { const c = lin(l.col); for (let k = 0; k < R * C; k++) { const v = i * R * C + k; K.set(c, v * 3); D[v * 2] = l.id; D[v * 2 + 1] = l.dyed ? .3 : 0; } for (let r = 0; r < R - 1; r++) for (let k = 0; k < C; k++) { const a = (i * R + r) * C + k, b = (i * R + r) * C + (k + 1) % C, d = a + C, e = b + C; I.push(a, b, d, b, e, d); } });
     g.setAttribute('position', this.pa = new THREE.BufferAttribute(this.P, 3)); g.setAttribute('normal', this.na = new THREE.BufferAttribute(this.N, 3)); g.setAttribute('color', new THREE.BufferAttribute(K, 3)); g.setAttribute('idem', new THREE.BufferAttribute(D, 2)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(V * 2), 2)); g.setIndex(I);
     this.pa.setUsage(THREE.DynamicDrawUsage); this.na.setUsage(THREE.DynamicDrawUsage); this.t = null; this.s = locks.map(() => ({ x: null, v: [0, 0, 0] })); }
   // head: a place of her head in her frame; skin: (up, round) a place on her trunk and which way is out of it; W, iW: her frame to the room's, and a

@@ -7,12 +7,12 @@ import { FacePaint } from './drawnface.js';
 import { violetFace } from './violetface.js';
 import { ids } from './ink.js';
 const D = Math.PI / 180, HEEL = 7.2;
-const VC = { skin: '#7d4b3a', skinDk: '#4c2a21', skinLt: '#b0775c', cloth: '#33233f', clothLt: '#3e2c4d', clothDk: '#23182f', seam: '#150d1e', lace: '#170e15', laceLt: '#3d2a37', accent: '#7d5aa6', lining: '#180f22', shoe: '#0c0a10', hair: '#a5a3a1', hair2: '#9e9c9c', hair3: '#b2b0ac', scalp: '#9e9c9b' }, C = VC;
+const VC = { skin: '#7d4b3a', skinDk: '#4c2a21', skinLt: '#b0775c', cloth: '#33233f', clothLt: '#3e2c4d', clothDk: '#23182f', seam: '#150d1e', lace: '#170e15', laceLt: '#3d2a37', accent: '#7d5aa6', lining: '#180f22', shoe: '#0c0a10', hair: '#6d439e', hair2: '#613a90', hair3: '#7b51ae', scalp: '#59358a' }, C = VC;
 
 // ---------- her head ----------
 // her own (violetface.js): a heart of a face to a sharp little chin; long eyes tipped hard up at the corner under heavy lids, high thin brows, a
 // dark mouth that smiles on one side only
-const head = () => M.head({ face: 'amri', drawn: true, skin: C.skin, scalp: C.scalp, ear: [.62, .20], earDrop: .5, bands: false, soft: .72, own: violetFace, hairline: (x, y, z) => Math.min(y - 9.3 + Math.max(0, 2.6 - x) * 1.7, y + 3),
+const head = () => M.head({ face: 'amri', drawn: true, skin: C.skin, scalp: C.scalp, dyed: true, ear: [.62, .20], earDrop: .5, bands: false, soft: .72, own: violetFace, hairline: (x, y, z) => Math.min(y - 9.3 + Math.max(0, 2.6 - x) * 1.7, y + 3),
   more: S => { // the top of her neck, up behind her jaw
     S.loft([-7.0, -5.4, -3.8, -2.2, -.8].map((y, i) => Array.from({ length: 18 }, (_, k) => { const a = k / 18 * TAU; return [-2.5 - i * .12 + Math.cos(a) * 3.3, y, Math.sin(a) * (3.6 + i * .24)]; })), C.skinDk, ids.neck, .3);
     // a fine chain from each ear, a bead of the choker's blue at its end
@@ -57,10 +57,10 @@ const sweep = (f, v, t, up) => { const [a, b, c] = f(v); return lie(comb(a, b, c
 function hair() { const S = new Solid(), tone = [C.hair, C.hair2, C.hair, C.hair3, C.hair2, C.hair, C.hair3]; for (const [f, N, id, flip, high] of [[RIGHT, 73, H + 4, false, 1.10], [LEFT, 61, H + 11, true, .80]]) { const R = 18, g = new Grid(R, N, { flip }), no = new Float32Array(R * N * 3);
     for (let c = 0; c < N; c++) for (let r = 0; r < R; r++) { const v = c / (N - 1), t = r / (R - 1), [p, o] = sweep(f, v, t, .06 + .66 * ease((v - (f === LEFT ? .27 : .03)) / .10) * (1 - ease((t - .72) / .28)) + high * ease(t * 2.3) * (1 - .30 * v) - .34 * ease((t - .55) / .45) + .07 * Math.cos(c * 1.9) * ease(t * 4) + 0); g.set(r, c, p); no.set(o, (r * N + c) * 3); }
     g.done(); let q = 0; for (let i = 0; i < no.length; i++) q += no[i] * g.N[i]; q = q < 0 ? -1 : 1; const NN = new Float32Array(no.length), ix = Array.from(g.geo.index.array); for (let i = 0; i < no.length; i += 3) { const m = nrm([0, 1, 2].map(j => g.N[i + j] * q * .30 + no[i + j] * .70)); for (let j = 0; j < 3; j++) NN[i + j] = m[j]; } if (q < 0) for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]];
-    const c0 = S.c.length / 3; S.add(g.P, NN, ix, C.hair, id); for (let r = 0; r < R; r++) for (let c = 0; c < N; c++) { const l = lin(tone[(c * 5 + (c >> 2)) % 7]); for (let j = 0; j < 3; j++) S.c[(c0 + r * N + c) * 3 + j] = l[j]; } }
+    const c0 = S.c.length / 3; S.add(g.P, NN, ix, C.hair, id, .3); for (let r = 0; r < R; r++) for (let c = 0; c < N; c++) { const l = lin(tone[(c * 5 + (c >> 2)) % 7]); for (let j = 0; j < 3; j++) S.c[(c0 + r * N + c) * 3 + j] = l[j]; } }
   return S.geo(); }
 // what falls loose from there: past her right cheek and on to her breast; behind her left ear and down her back
-function tresses() { const L = [], cols = [C.hair, C.hair2, C.hair3]; let n = 0; const add = o => { L.push({ col: cols[n % 3], id: H + (n * 7 + 3) % 30, th: .34, even: .24, ...o }); n++; }, on = (f, v, t, up) => sweep(f, v, t, up)[0];
+function tresses() { const L = [], cols = [C.hair, C.hair2, C.hair3]; let n = 0; const add = o => { L.push({ col: cols[n % 3], id: H + (n * 7 + 3) % 30, th: .34, even: .24, dyed: true, ...o }); n++; }, on = (f, v, t, up) => sweep(f, v, t, up)[0];
   for (let k = 0; k < 8; k++) { const t = k / 7, v = t * .52, lay = .26 * (7 - k); add({ w: 1.75, h: [on(RIGHT, v + .13, .34, .30), on(RIGHT, v + .05, .66, 1.0 + lay * .3), on(RIGHT, v, .97, .95 + lay * .5), [lerp(4.2, -5.4, t), -4.0, lerp(6.5, 5.6, t) + lay * .5], [lerp(4.4, -4.4, t), -8.6, lerp(6.8, 6.3, t) + lay * .5]],
       b: [[.95, lerp(.80, 1.52, t), lerp(3.0, 3.2, t) + lay], [.86, lerp(.60, 1.36, t), 1.9 + lay], [.74, lerp(.50, 1.26, t), 1.2 + lay], [.60, lerp(.60, 1.24, t), 1.4 + lay], [.46, lerp(.80, 1.30, t), 1.5 + lay], [[.34, .24, .38, .20, .30, .23, .35, .27][k], lerp(.74, 1.36, t), 1.7 + lay]], tip: [.58, .44, .62, .46, .54, .42, .58, .48][k], wave: .85, ph: .4 }); }
   for (let k = 0; k < 13; k++) { const t = k / 12, sd = lerp(-1, .80, t), q = Math.abs(sd), f = sd < 0 ? LEFT : RIGHT, v = sd < 0 ? 1 - .92 * q : 1 - .50 * q, lay = .30 * (1 - q) + (k % 2 ? .16 : 0), z = sd * 6.0, ph = Math.PI - (sd < 0 ? -1 : 1) * q * .98; add({ w: [1.8, 1.5, 1.9, 1.3][k % 4], h: [on(f, v, .62, .35), on(f, v, .86, .85 + lay), [-9.2 + q * 3.2 - lay, lerp(2.6, .2, q), z * .86], [-9.6 + q * 3.2 - lay, -2.6, z * .95], [-9.4 + q * 3.0 - lay, -6.8, z]],
