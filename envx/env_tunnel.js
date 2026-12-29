@@ -144,7 +144,7 @@ function vaultTile(k){const sc=bucket(k)*.5,pc=!!E.pic('tunnel');if(VT&&VT.sc===
     c.strokeStyle=rgba('#000000',.5);c.lineWidth=1.51;c.beginPath();for(let u=0;u<1;u+=.04){const yy=lerp(y1,y0,u),xx=lerp(xa,xa-s-3,u);c.moveTo(xx,yy);c.lineTo(xx+12+u*6,yy);}c.stroke();}
   c.fillStyle=rgba('#010102',.1);c.fillRect(0,y0,PER,VH);
   // (over the wall's picture the vault goes on in its colour: wet brick under the lamps' green, not the painter's red)
-  if(pc){c.save();c.globalCompositeOperation='color';c.globalAlpha=.8;c.fillStyle='#1c2b27';c.fillRect(0,y0,PER,VH);c.globalCompositeOperation='multiply';c.globalAlpha=1;c.fillStyle='#8a9894';c.fillRect(0,y0,PER,VH);c.restore();}
+  if(pc){c.save();c.globalCompositeOperation='color';c.globalAlpha=.8;c.fillStyle='#1c2b27';c.fillRect(0,y0,PER,VH);c.globalCompositeOperation='multiply';c.globalAlpha=1;c.fillStyle='#ccd8d4';c.fillRect(0,y0,PER,VH);c.globalCompositeOperation='lighter';c.fillStyle='#0a0f0f';c.fillRect(0,y0,PER,VH);c.restore();}
   // the first course over the wall again, with the lamps' light going on up into it (upLight)
   const cv0=mk(PER,VH,sc),c0=cv0.getContext('2d');c0.drawImage(cv,0,0);c0.scale(sc,sc);c0.translate(0,-y0);for(let x=LAMP/2-LAMP;x<PER+LAMP;x+=LAMP)upLight(c0,x,yS()+28);
   VT={sc,pc,cv,blur:smear(cv,11*sc,true),l0:{cv:cv0,blur:smear(cv0,11*sc,true)},y0,h:VH};return VT;}

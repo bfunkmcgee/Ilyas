@@ -52,6 +52,7 @@ under it, and is what is seen without it, with the classic look, or with the 3D 
   has them (`lean`). The panels fade in over it (`data-home` on `#wrap`, sk_underui.js, by the game's clock). The line's opening, the trolley, the deep station's opening
   and the lobby's end so. The station behind the fight with Ixet is solid already, so there `home` films that one (`settled`, stand.js). The sundown ride and the fall do not:
   the one ends in the next place's dark, the other on a card. A scene's skip must take the shot down (`ufilm(null)`).
+- **What the stations, the line and the train are made of** is photographed since V144 (picture-places.md, The filmed places). The solid station behind the fight with Ixet takes its own light with the pictures in (`lookOf`, stand.js).
 - The engine's core goes up as he lands from the leap (V131, `S.booms`), in the painted picture too.
 - **Its check** is in `filmpage`: every picture asked for is drawn, everyone is where he was painted, his soles stay on the deck.
 

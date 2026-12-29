@@ -195,7 +195,7 @@ const FallCutUI = (() => {
       g.strokeStyle = 'rgba(46,24,12,.2)'; g.lineWidth = 1.65; slip(0); g.strokeStyle = 'rgba(206,146,90,.15)'; g.lineWidth = 1.5; slip(2.2); }
     g.restore();
     // (the sand itself, from its photograph: over the light and the shade alike)
-    { const A = noon(), im = A && A.im.sand; if (im) { const p = g.createPattern(im, 'repeat'); p.setTransform(new DOMMatrix([.36, .03, -.02, .22, 0, 0])); g.save(); g.clip(body); g.globalCompositeOperation = 'overlay'; g.globalAlpha = .75; g.fillStyle = p; g.fillRect(Lx, -10, Rx - Lx, bot + 20); g.restore(); } }
+    { const A = noon(), im = A && A.im.sand; if (im) { const p = g.createPattern(im, 'repeat'); p.setTransform(new DOMMatrix([.36, .03, -.02, .22, 0, 0])); g.save(); g.clip(body); g.globalCompositeOperation = 'color'; g.globalAlpha = .92; g.fillStyle = '#a58c74'; g.fillRect(Lx, -10, Rx - Lx, bot + 20); g.globalCompositeOperation = 'multiply'; g.globalAlpha = .5; g.fillStyle = '#c9b8a6'; g.fillRect(Lx, -10, Rx - Lx, bot + 20); g.globalCompositeOperation = 'overlay'; g.globalAlpha = .9; g.fillStyle = p; g.fillRect(Lx, -10, Rx - Lx, bot + 20); g.restore(); } }
     // the crest catching the noon
     g.beginPath(); g.moveTo(-30, 0); g.bezierCurveTo(-20, 70, -240, 120, -190, bot); g.strokeStyle = 'rgba(255,240,204,.9)'; g.lineWidth = 1.7; g.stroke(); }
   // the plates of this screen, made when first wanted (again if the screen changes)

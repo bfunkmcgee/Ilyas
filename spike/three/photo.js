@@ -1,4 +1,4 @@
-// The photographed surfaces the filmed places are made of (a sketch, 29 December 2026: "alter the 3d scenes so they match the 2d ones"; the 2D ones are
+// The photographed surfaces the filmed places are made of (V144; asked for on 29 December 2026: "alter the 3d scenes so they match the 2d ones"; the 2D ones are
 // pictures since the 28th, envx/env_pics.js). A set of them is one picture-array of square tiles, each made to run on from itself; envx/art_solid.js has
 // them (scripts in docs/art/prologue). A tile is kept as its colour over its own mean (REST is where 1 lies), so that it brings a surface its wear, its joints
 // and its stains, and the colour is still the place's own. How high a point of it stands is read from how light it is.

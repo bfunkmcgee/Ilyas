@@ -12,6 +12,8 @@
 //      office's glass where a second city window was.
 //   2d. The window cleaners' platform and the shot on the roof (V134), the same way; and where a film hands over to a fight or to another film, the last
 //      picture of the one beside the first of the other.
+//   2f. The filmed scenes in their photographed surfaces (V144, spike/three/photo.js): with the pictures read each is another picture than the drawn one, and
+//      what happens in it is the same. (The other parts play a film in one breath, in which no picture can load: they hold the drawn one.)
 //   2e. What the cinematic review found in the prologue's side-on scenes (V137): the black under a title card and the light the ramp is cut on; a cut
 //      between stages has its camera or its shot from its first picture; the block stays between them; the kick puts both of them out past the sill,
 //      whole; the goblin hangs from his hand.
@@ -24,7 +26,7 @@
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const PAGE='file://'+path.join(__dirname,process.env.PAGE||'ragdoll-skirmish-lab.html');
 const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
-const SETS={films:['the fall','the train','the opening','the lobby','the platform','the shot on the roof','the place after a film'],ride:['the ride between']},SET=process.argv[2];
+const SETS={films:['the fall','the train','the opening','the lobby','the platform','the shot on the roof','the films in pictures','the place after a film'],ride:['the ride between']},SET=process.argv[2];
 if(SET&&SET!=='figures'&&!SETS[SET]){console.log('FAIL no such set of parts: '+SET+' (figures, ride or films)');process.exit(1);}
 const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).flat().includes(name));
 (async()=>{const exe=process.env.SK_CHROMIUM||(fs.existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':undefined),errs=[],rep=[],done=[],T0=Date.now();
@@ -256,6 +258,27 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
     expect('the round leaves a burn in Ilyas\'s breast that glows: from the hit, close to, and still as he falls past the windows',A.burn.join()==='hit roof'&&A.hot.burn>120&&A.hot.hand>12&&A.drain===1,J([A.burn,A.hot,A.drain]));
     expect('and the fall takes him up where the roof lets him go',joined(A.joins,1),J(A.joins));
     expect('and it is only filmed: painted, everyone is where he was to a hundredth of a unit as each picture and the fall begin',k<0&&A.marks.length===B.marks.length&&A.marks.length===8&&!B.pe.length,k<0?A.marks.length+' of them':J([A.marks[k].slice(0,160),(B.marks[k]||'').slice(0,160)]));});
+
+  // (the filmed scenes in photographed surfaces, docs/how/picture-places.md: one shot of each, with its pictures read and with them kept off. Their
+  // pictures load between two frames, so the frames are waited for here)
+  await part('the films in pictures',async()=>{const SH=[['sundown','side',['land','west']],['platform','reveal',['solid']],['lobby','guns',['hall']],['gondola','swing',['solid','night','gondola']],['roof','hit',['solid','night']],['fall','slab',['solid','night']]];
+    const run=async pics=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[],gl=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));p.on('console',m=>{const t=m.text();if(/shader error|webglprogram/i.test(t))gl.push(t.slice(0,200));});
+      await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
+      await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
+      const out=await p.evaluate(async([SH,pics])=>{S.soundOn=false;let a=7,now=1e7;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;const T=THREED,R=render,o={},V=()=>UFILM.view||(S.arenaKey==='fall'?FallCut.V.view:null);
+        EnvLook.picsOff(!pics);T.reel.dusk.auto=T.film.st.auto=false;const c=document.createElement('canvas');c.width=32;c.height=40;const x=c.getContext('2d',{willReadFrequently:true});
+        const frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;try{f(now);}finally{render=R;}};
+        for(const [stage,shot,arts] of SH){storyMenu(false);S.storyAuto=S.auto=true;S.rng=Math.random=(k=>()=>{k=(k*1103515245+12345)&0x7fffffff;return k/0x7fffffff;})(7);storyBegin(stage,{auto:true});let n=0,t0=null;
+          while(n++<9000&&S.story.key===stage){frame(false);const v=V();if(!v||v.name!==shot){t0=null;continue;}if(t0===null)t0=S.t;if(S.t-t0>.12)break;}
+          if(!V()||V().name!==shot){o[stage]={shot:V()&&V().name};continue;}
+          const at=S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|');let ready=!pics;
+          if(pics)for(let i=0;i<200&&!ready;i++){ready=arts.every(k=>{EnvLook.picsAsk(k);return EnvLook.picsReady(k);});if(!ready)await new Promise(q=>setTimeout(q,50));}
+          // (put on the card a tile a picture)
+          for(let i=0;i<20;i++)R();x.drawImage(cv,cv.width*.06,cv.height*.16,cv.width*.88,cv.height*.6,0,0,32,40);o[stage]={shot,at,ready,px:[...x.getImageData(0,0,32,40).data].filter((_,i)=>i%4<3)};}
+        return Object.assign({o},{err:T.err});},[SH,pics]);await p.context().close();return Object.assign(out,{pe,gl});};
+    const A=await run(true),B=await run(false),far={},same=[];for(const [k,shot] of SH){const a=A.o[k],q=B.o[k];if(!a||!q||!a.px||!q.px){far[k]=-1;continue;}let d=0;for(let i=0;i<a.px.length;i++)d+=Math.abs(a.px[i]-q.px[i]);far[k]=+(d/a.px.length).toFixed(1);if(a.at===q.at)same.push(k);}
+    expect('each filmed scene is made of its pictures once they are read: another picture than the drawn one, and nothing fails in the drawing of either',SH.every(([k])=>A.o[k]&&A.o[k].ready&&far[k]>5)&&!A.err&&!B.err&&!A.pe.length&&!B.pe.length&&!A.gl.length&&!B.gl.length,J([far,A.err,B.err,A.pe,B.pe,A.gl.slice(0,1),B.gl.slice(0,1)]));
+    expect('and what happens in it is the same with them and without',same.length===SH.length,J(SH.map(q=>q[0]).filter(k=>!same.includes(k))));});
 
   // (the page as it is played, on its sheets: the rest of this suite runs without them. A film is drawn with the page's own painting inside an
   // empty clip; left on the plate, the place behind the next fight stayed black)

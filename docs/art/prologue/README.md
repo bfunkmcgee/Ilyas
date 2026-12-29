@@ -1,4 +1,4 @@
-# The prologue's other places as pictures: how they are made (a sketch, 28 December 2026)
+# The prologue's other places as pictures: how they are made (V144)
 
 What makes `envx/art_crops.js`, `art_kitchen.js`, `art_lobby.js`, `art_roadblock.js`, `art_station.js`, `art_office.js`, `art_roof.js`, `art_tunnel.js`, `art_highway.js`,
 `art_gondola.js`, `art_shaft.js` and `art_viaduct.js`. He asked for "that level of detail and visual style" (the Avenue's, Lamplight Street's and the dining room's) in all the prologue's
@@ -28,6 +28,10 @@ What was learned:
 - **A hard part is made again closer to** (Hallowell Tower at the checkpoint, the roof's upper half) and laid into the whole.
 - **A tile that scrolls is made of flat surfaces.** The shaft's running wall came back as a room seen in perspective, so it is put together in `pack.py` from two flat pictures, brick and cut earth, at the painter's own measures.
 - **A piece that moves over another is laid on its own outline.** Where the model shifted posts or edges, `pack.py` brings them back onto the painter's (the cradle's rail).
+- **A photograph's shade is darker than a fight can be.** Four places failed the look review on it. `shade_up` (pack.py) opens what is dark over some ten units and leaves the lights; in the office the rug was calmed besides, since he was lost on its chequers.
+- **A photographed sky is one flat tone.** `cloud` gives it soft streaks, only where there is nothing else. The dream's stays nearly clean.
+- **Walnut comes out in the street's orange.** `gilt` turns that much of it, and no more, to the family's yellow: turned further the room goes mustard.
+- **A dark mouth comes out pitch black.** The old station's bore has the painter's ribs and far light laid back into it.
 - **What moves is made of surfaces, not of scenes.** The cistern's water, its piers, the trestle's timber and the viaduct's columns are plain textures laid on the painter's own moving shapes.
 
 ## The filmed scenes (29 December 2026)

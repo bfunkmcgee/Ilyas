@@ -39,6 +39,20 @@ def floor_low(a,ref2,yb,p=1.0,fade=.55,s=9):
     H=int(320*K);f=calm(a,5);n=f.shape[0]-int(yb*K)-8;m=f[::-1][:n];t=np.concatenate([m,m[::-1],m])[:H];t=bl(t,16);r=lines(ref2,s,p)[int(640*K):int(640*K)+H];g=np.linspace(1,fade,H)[:,None,None];return t*r*g
 def ink(ref2):return rd(f'ref/{ref2}_2.png')
 def band(a,y0=310,y1=560,x0=150,x1=1130):return float(lum(a[int(y0*K):int(y1*K),int(x0*K):int(x1*K)]).mean())
+def shade_up(a,amt,y0=None,y1=None,at=.11,f=50):
+    """the shadows opened, the lights left where they are: what is dark over some 10 units is taken up by so much (between two heights, in units)"""
+    L=bl(lum(a),10*K);g=1+amt*np.exp(-(L/at)**2)
+    if y0 is not None:y=np.arange(a.shape[0])/K;w=np.clip((y-y0)/f,0,1)*np.clip((y1-y)/f,0,1);g=1+(g-1)*w[:,None]
+    return a*g[...,None]
+def cloud(a,amt=.013,seed=3,k=K,wide=3.2):
+    """what is one smooth tone (a sky, a haze) given the unevenness that air has: soft streaks of some 8 to 60 units, lying as cloud lies, only where there is nothing else"""
+    h,w=a.shape[:2];R=np.random.default_rng(seed);n=np.zeros((h,w),'f4')
+    for s,q in((5,1.0),(11,.9),(26,.8)):
+        z=cv2.GaussianBlur(R.standard_normal((h,w)).astype('f4'),(0,0),s*k*.36*wide,sigmaY=s*k*.30);n+=q*z/z.std()
+    n/=n.std();L=lum(a);sd=np.sqrt(np.maximum(bl(L*L,4*k)-bl(L,4*k)**2,0));m=1-np.clip((sd-.006)/.012,0,1);m=bl(m,3*k)*np.clip((bl(L,4*k)-.05)/.06,0,1);return a*(1+n*m*amt/np.maximum(bl(L,6*k),.10))[...,None]
+def gilt(a,deg=10,lo=14,hi=31):
+    """the family's rooms: what came out in the street's orange turned to the gilt's yellow"""
+    b=np.clip(a,0,None);top=float(max(1,b.max()));h=cv2.cvtColor((b/top).astype('f4'),cv2.COLOR_RGB2HSV);H=h[...,0];w=np.clip((H-lo+6)/6,0,1)*np.clip((hi+8-H)/8,0,1)*np.clip((h[...,1]-.25)/.2,0,1);h[...,0]=H+deg*w;return cv2.cvtColor(h,cv2.COLOR_HSV2RGB)*top
 def topeven(a,h=40):
     """the top of the picture gone to one colour, so that a tall phone's sky runs on from it"""
     n=int(h*K);g=np.linspace(0,1,n)[:,None,None]**1.3;t=a[:n].mean((0,1));a=a.copy();a[:n]=t*(1-g)+a[:n]*g;return a
@@ -87,7 +101,8 @@ def kitchen():
     for x0,y0,x1,y1 in((176,116,246,180),(1008,304,1024,322)):
         s=[int(v*K) for v in(x0,y0,x1,y1)];m=np.zeros(a.shape[:2],'f4');m[s[1]+6:s[3]-6,s[0]+6:s[2]-6]=1;m=bl(m,4)[...,None];a=a*(1-m)+curve(r[:1536],1.2,.01,1.2,.8)*m
     n=int(yb*K);f=calm(a[n:],5)*lines(r,9,1.0)[n:1536];a[n+4:]=(f*.93)[4:]
-    low=floor_low(a,r,yb);a=topeven(a*np.clip(.35+np.linspace(0,1536/K,1536)/150,0,1)[:,None,None],30)
+    low=floor_low(a,r,yb);a=a*np.clip(.35+np.linspace(0,1536/K,1536)/150,0,1)[:,None,None]
+    q=np.clip(np.arange(1536)/K/100,0,1)[:,None,None]**.75;a=topeven(a*q+np.array([.064,.051,.039])*(1-q),24)
     print('band',band(a))
     src={'wall':webp(a,80),'walllow':webp(cv2.resize(low,(1536,384),interpolation=cv2.INTER_AREA),74)};spr=None
     if os.path.exists(W+'gen/shK.png'):
@@ -100,14 +115,14 @@ def field():
     # the ground calmer than what stands behind it: its straw kept, its glare not
     g=a[n:];s=bl(g,5*K);k=np.linspace(0,1,g.shape[0])[:,None,None];w=np.clip(k*6,0,1);a[n:]=g*(1-w)+(s*1.05+(g-s)*.5)*w
     low=lowof(a,0)
-    a=topeven(a);print('band',band(a));write('crops',{'wall':webp(a,80),'walllow':webp(low,72)},{'wall':[-150,-90,1280,640],'walllow':[-150,550,1280,320]},None,'The field at night as a picture.')
+    a[:n]=cloud(a[:n],.024);a=topeven(a,18);print('band',band(a));write('crops',{'wall':webp(a,80),'walllow':webp(low,72)},{'wall':[-150,-90,1280,640],'walllow':[-150,550,1280,320]},None,'The field at night as a picture.')
 def lobby():
     a=up('lobby_b',3072,1536);r=ink('lobby');yb=387
     # the ceiling is one coffer again and again (the page repeats it up a tall screen): the first of them that holds nobody's reflection
     c=int(132*K);x0=int(1194*K)-c*9;t=a[:c,int(3*K):int(3*K)+c];X=np.arange(3072);a[:c]=t[:,(X-int(3*K))%c]
     # the wall dry: the drops the making left on the marble smoothed out of it, its veins and its light kept
     y0,y1=c+int(4*K),int(230*K);w=a[y0:y1];d=cv2.medianBlur((np.clip(w,0,1)*255).astype('u1'),9).astype('f4')/255;k=np.clip((lum(w)-lum(d)-.02)/.05,0,1)[...,None];a[y0:y1]=w*(1-k)+d*k
-    a=curve(a,1.45,.016,1.42,.86,(1.02,1,.96));n=int(yb*K);g=a[n:];L=np.linspace(0,1,g.shape[0])[:,None,None]
+    a=gilt(curve(a,1.45,.016,1.42,.86,(1.02,1,.96)),3);n=int(yb*K);g=a[n:];L=np.linspace(0,1,g.shape[0])[:,None,None]
     s=bl(g,7*K);a[n:]=np.where(np.clip(L*8,0,1)>=1,s*.82+(g-s)*.62+.05,g*.94+.03*np.clip(L*8,0,1))
     low=floor_low(a,r,yb,.8,.6);print('band',band(a));src={'wall':webp(a,82),'walllow':webp(cv2.resize(low,(1536,384),interpolation=cv2.INTER_AREA),74)};spr=None
     if os.path.exists(W+'gen/shL.png'):
@@ -138,9 +153,15 @@ def station():
     for n,m in(('lantern','platform_c'),('tower','deep_c')):
         if not os.path.exists(W+f'gen/{m}.png'):continue
         a=up(m,3072,1536);r=ink('platform' if n=='lantern' else 'deep')
-        a=curve(a,.84,.005,1.12,.88,(.95,1.01,1.02))
+        if n=='lantern':   # (the green tile he comes out of the lift against takes the lamps' light)
+            y=np.arange(1536)/K;x=np.arange(3072)/K;b=(np.clip((y-272)/8,0,1)*np.clip((396-y)/10,0,1))[:,None];a=a*(1+b*(.40+.75*np.exp(-((x-322)/62)**2)[None]))[...,None]
+        a=curve(shade_up(a,.75 if n=='lantern' else .25,190,430),.84,.005,1.12,.88,(.95,1.01,1.02))
         for x0,y0,x1,y1 in((372,141,508,173),(794,141,(919 if n=='tower' else 930),173)):   # the enamel signs' letters, the game's own
             b=[int(v*K) for v in(x0,y0,x1,y1)];q=a[b[1]:b[3],b[0]:b[2]];R=r[b[1]:b[3],b[0]:b[2]];L=np.clip(bl(lum(q),30)/max(float(lum(q).mean()),1e-3),.5,1.6)[...,None];m=np.zeros(q.shape[:2],'f4');m[5:-5,5:-5]=1;m=bl(m,2)[...,None];a[b[1]:b[3],b[0]:b[2]]=q*(1-m)+np.clip(curve(R,2.1,.0,1.15,.9)*L*(.9+.2*np.clip(q/(bl(q,3)+.03),.5,1.5)-.1),0,1)*m
+        if n=='lantern':
+            yy,xx=np.mgrid[0:1536,0:3072].astype('f4');cx,rx,sp,ft=1056.,128.,590.,930.;ins=np.clip((rx-np.abs(xx-cx))/3,0,1)*np.clip((ft-yy)/10,0,1)*np.where(yy<sp,np.clip((rx-np.hypot(xx-cx,yy-sp))/3,0,1),1)
+            ins=bl(ins,2)*np.clip((.10-bl(lum(a),6))/.05,0,1);rib=bl(r[:1536],1.6);d=np.hypot((xx-1062),(yy-717)*.62);hz=(.20*np.exp(-(d/150)**2)+.30*np.exp(-(d/34)**2))[...,None]*np.array([.62,1.0,.96])
+            a=a+(rib*np.array([1.3,1.55,1.5])+hz+np.array([.030,.044,.044]))*ins[...,None]
         print(n,'band',band(a));a=topeven(a,30);src[n]=webp(a,80);src[n+'low']=webp(lowof(a,0,.4,60),70);at[n]=[-150,-90,1280,640];at[n+'low']=[-150,550,1280,320]
     write('station',src,at,None,'The two stations under the city as pictures.')
 def office():
@@ -149,19 +170,22 @@ def office():
         x0,y0,x1,y1=[int(v*K) for v in(805,130.5,1280,355)];w=curve(up('off_win',x1-x0,int((x1-x0)/2)),.95,0,1.0,.95)[-(y1-y0)-int(4*K):][:y1-y0];q=a[y0:y1,x0:x1];X=np.arange(x1-x0)/K+805;b=np.zeros(x1-x0,'f4')
         for c in(911.5,1020.5,1127.5,1235.5):b=np.maximum(b,np.clip((2.4-np.abs(X-c))/.6,0,1))
         b=b[None,:,None];e=np.ones(q.shape[:2],'f4');e[:4]=e[-4:]=e[:,:4]=0;e=bl(e,1.5)[...,None];s0=bl(q,40)*.10;a[y0:y1,x0:x1]=q*(1-e)+((w*.92+s0)*(1-b)+np.array([.03,.026,.024])*b)*e
-    a=curve(a,1.15,.012,1.25,.9,(1.02,1,.95));low=floor_low(a,r,yb,.8,.55);print('band',band(a));src={'wall':webp(a,81),'walllow':webp(cv2.resize(low,(1536,384),interpolation=cv2.INTER_AREA),74)};spr=None
+    g=a[n:];sg=bl(g,9*K);e=np.clip(np.arange(g.shape[0])/K/14,0,1)[:,None,None];a[n:]=g*(1-e)+(sg*1.12+(g-sg)*.55+.012)*e   # (the rug and the boards calmer than what stands behind the fight)
+    x0,y0,x1,y1=[int(v*K) for v in(805,130.5,1280,355)];z=np.zeros(a.shape[:2],'f4');z[y0:y1,x0:x1]=np.linspace(.25,1,y1-y0)[:,None];z=bl(z,3)[...,None];a=a+z*np.array([.042,.060,.062])*np.clip(bl(lum(a),4)/.05,0,1)[...,None]   # (haze over the town, low in the window; and the panel under it catches the room's lamps)
+    z=np.zeros(a.shape[:2],'f4');z[int(357*K):int(392*K),x0-int(30*K):x1]=1;z=bl(z,7)[...,None];a=a+z*np.clip(1-lum(a)/.22,0,1)[...,None]*np.array([.098,.074,.044])
+    a=cloud(gilt(curve(shade_up(a,1.35,230,640,.13),1.22,.016,1.30,.9,(1.03,1,.95)),9),.022);low=floor_low(a,r,yb,.8,.55);print('band',band(a));src={'wall':webp(a,81),'walllow':webp(cv2.resize(low,(1536,384),interpolation=cv2.INTER_AREA),74)};spr=None
     if os.path.exists(W+'gen/shO.png'):
-        C,A,spr=sprites('shO','office',ren('office'),lambda b:curve(b,1.0,0,1.05,.95,(1.03,1,.93)));src['sheet']=webp(C,86,A)
+        C,A,spr=sprites('shO','office',ren('office'),lambda b:gilt(curve(b,1.0,0,1.05,.95,(1.03,1,.93)),8));src['sheet']=webp(C,86,A)
     write('office',src,{'wall':[-150,-90,1280,640],'walllow':[-150,550,1280,320]},spr,"The chairman's office as a picture.")
 def roof():
-    a=up('roof_d',3072,1536);a=curve(a,1.0,.004,1.1,.95,(.98,1,1.03));src={'wall':webp(a,80),'walllow':webp(lowof(a,0),72)};at={'wall':[-150,-90,1280,640],'walllow':[-150,550,1280,320]};print('band',band(a))
+    a=up('roof_d',3072,1536);a=cloud(curve(a,1.0,.004,1.1,.95,(.98,1,1.03)),.022);src={'wall':webp(a,80),'walllow':webp(lowof(a,0),72)};at={'wall':[-150,-90,1280,640],'walllow':[-150,550,1280,320]};print('band',band(a))
     if os.path.exists(W+'gen/roof_top.png'):
         # (made with a step where the painter's sky met the picture's: the night over it brought up to it, fading as it goes up)
         t=up('roof_top',3072,1228);c=int(302*K);e=int(16*K);C=np.abs(t[...,1]-t[...,0])>.09;C|=(t[...,0]-t[...,2])>.07;C=cv2.morphologyEx(C.astype('u1'),cv2.MORPH_OPEN,np.ones((3,3),'u1'));C=bl(C.astype('f4'),1.6);sk=C<.02
         A0=up('roof_d',3072,1536);d=np.array([[(np.median(A0[2:2*e,x:x+256][sk[c+2:c+2*e,x:x+256]],0)-t[c-3*e:c-e,x:x+256][sk[c-3*e:c-e,x:x+256]].mean(0)) for x in range(0,3072,256)]],'f4');d=cv2.resize(d,(3072,1),interpolation=cv2.INTER_CUBIC);d=bl(np.repeat(d,3,0),90)[1:2]
         u=np.clip(np.arange(c)/c,0,1)[:,None,None];t[:c]+=d*(u**1.25)*(1-.7*C[:c,:,None]);n=int(340*K);t=t[:n];q=a[:n-c];b=np.clip((np.arange(n)-c+8)/(20*K),0,1)[:,None,None];t[c:]=t[c:]*(1-b[c:])+up('roof_d',3072,1536)[:n-c]*b[c:]
         a0,a1=c-int(7*K),c+int(5*K);w=np.linspace(0,1,a1-a0)[:,None,None];t[a0:a1]=t[a0-2:a0+1].mean(0)*(1-w)+t[a1-1:a1+2].mean(0)*w
-        t=curve(t,1.0,.004,1.1,.95,(.98,1,1.03));T=cv2.resize(topeven(t),(2048,int(340*1.6)),interpolation=cv2.INTER_AREA);src['top']=webp(T,80,np.clip((340*1.6-np.arange(T.shape[0]))/(26*1.6),0,1)[:,None]*np.ones((1,2048)));at['top']=[-150,-392,1280,340]
+        t=curve(t,1.0,.004,1.1,.95,(.98,1,1.03));T=cv2.resize(topeven(cloud(t,.024),20),(2048,int(340*1.6)),interpolation=cv2.INTER_AREA);src['top']=webp(T,80,np.clip((340*1.6-np.arange(T.shape[0]))/(26*1.6),0,1)[:,None]*np.ones((1,2048)));at['top']=[-150,-392,1280,340]
         Image.fromarray((np.clip(np.concatenate([t[:c],a]),0,1)*255).astype('u1')).resize((1280,942)).save(W+'roofp.jpg')
     write('roof',src,at,None,'The roof of Hallowell Tower as a picture.')
 def wrapx(a,w,m,k):
@@ -186,14 +210,14 @@ def tunnel():
     b=up('tex_brick',768,768);b=soften(b);src['brick']=webp(curve(tileable(tileable(rs(b,512,512),40,0),40,1),1.0,.004,1.05,.85,(1.06,1,.95)),76)   # (the cistern's piers)
     if os.path.exists(W+'gen/tex_water32.png'):   # (the cistern's water: its ripples evened out over the whole of it, in the hall's own cold colour)
         v=lum(up('tex_water32',1152,864));d=v-bl(v,16);n=d/np.sqrt(bl(d*d,60)+1e-6);n=cv2.GaussianBlur(n,(0,0),.7);n=tileable(tileable(n,130,1),110,0)[...,None];n=n/n.std()
-        q=np.array([.036,.082,.098])*(1+.40*np.clip(n,-2,1.6))+np.array([.30,.42,.44])*np.clip(n-1.5,0,2)*.16;src['water']=webp(q,74);print('water',float(lum(q).mean()),q.shape)
+        q=np.array([.060,.124,.143])*(1+.40*np.clip(n,-2,1.6))+np.array([.30,.42,.44])*np.clip(n-1.5,0,2)*.16;src['water']=webp(q,74);print('water',float(lum(q).mean()),q.shape)
     if os.path.exists(W+'gen/crates.png'):src['crates']=webp(curve(up('crates',1024,512),.46,.004,1.12,.8,(1.06,.97,.82)),84)
     write('tunnel',src,at,None,'The old line under the city as pictures.')
 def highway():
     # (one step of the picture: 1536 x 384 for 1280 x 330)
     src={};at={'night':[-150,-90,1280,330]}
     a=up('m_hsky',3072,768)[:792];a=cv2.resize(a,(3072,792));h=np.linspace(0,1,792)[:,None,None];warm=np.clip((a[...,0]-a[...,2])*2.2,0,1)[...,None]*np.clip((h-.25)*3,0,1);n=np.array([.115,.12,.17],'f4')*(1+.5*h);a=a*(1-warm*.75)+(n+lum(a)[...,None]*np.array([.16,.13,.14]))*warm*.75   # (it made it dusk; the scene is near midnight)
-    a=topeven(curve(a,.8,.004,1.02,.9,(.93,.98,1.06)));src['night']=webp(rs(a,2560,660),80)
+    a=topeven(cloud(curve(a,.8,.004,1.02,.9,(.93,.98,1.06)),.022),18);src['night']=webp(rs(a,2560,660),80)
     k=2.4;r=curve(up('m_hroad',3072,672),1.3,.012,1.35,.9,(1.03,1,.95));r=wrapx(r,1200,40,k);R=lambda y0,y1:r[int((y0-226)*k):int((y1-226)*k)]
     src['far']=webp(R(226,300),80);src['road']=webp(R(286,496),80);src['near']=webp(R(452,506),78);print('road',float(lum(R(300,470)).mean()))
     if os.path.exists(W+'gen/m_hcity.png'):q=rs(wrapx(curve(up('m_hcity',2560,380),.85,.01,1.25,.92),1200,40,2),2400,380);src['city']=webp(q,78,np.repeat(np.clip(np.arange(380)/110,0,1)[:,None]**1.4,2400,1))

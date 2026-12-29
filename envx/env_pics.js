@@ -1,5 +1,5 @@
 // ===== ENV PICS =====
-// The prologue's places as pictures (a sketch, 28 December 2026: "use that level of detail and visual style to redo all the other 2d
+// The prologue's places as pictures (V144; asked for on 28 December 2026: "use that level of detail and visual style to redo all the other 2d
 // environments in the prolog"; the frame to match is the Avenue, Lamplight Street and the Lantern's dining room). The pictures are in
 // envx/art_<place>.js (EnvLook.ART.<place>: src the pictures, at where each lies in the world, spr the pieces on the sheet), made by the
 // scripts in docs/art/prologue from the game's own layouts: every wall, door, floor and lamp is where its painter has it.
@@ -47,7 +47,7 @@ function dress(k,o){o=o||{};const X=E.S[k];if(!X)return;const paint=X.paint,set=
   X.finish=()=>on()?(o.finish||FIN):fin?val(fin):SCENE_FINISH[SCENE_WORLD[k]];
   if(bands)Object.defineProperty(X,'bands',{get:()=>on()?0:bands});
   Object.defineProperty(X,'upTile',{get:()=>on()?o.up||0:up});
-  if(below&&!o.keepBelow)X.below=function(c,x0,x1,y0,y1){if(!on())return below.apply(this,arguments);c.fillStyle='#040305';c.fillRect(x0,y0,x1-x0,y1-y0);};
+  if(below&&!o.keepBelow)X.below=function(c,x0,x1,y0,y1){if(!on())return below.apply(this,arguments);c.fillStyle='#101318';c.fillRect(x0,y0,x1-x0,y1-y0);};
   // (the painter still draws a piece first: its shadow and its lamp's light are wanted, and the picture has the same outline; but what
   // sways as it is painted, a plant, is the picture's alone)
   if(o.prop)X.prop=function(q){const n=!q.broken&&on()?o.prop(q):null;if(!n)return prop?prop.apply(this,arguments):false;const pts=[0,1,2].map(i=>P(q.pts[i].x,q.pts[i].y,q.dep));

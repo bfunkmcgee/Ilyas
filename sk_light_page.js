@@ -170,6 +170,16 @@ const ev=(p,f,a)=>p.evaluate(f,a);
     !/:art/.test(r.first)&&/:art/.test(r.k0)&&r.out&&r.code&&r.pics&&!r.miss.length&&r.n>12,JSON.stringify(r));
   await p.context().close();}
 
+// ---- the prologue's other places made of pictures (V144, envx/env_pics.js): each is drawn in code until its pictures are in, and from them
+// after; and where one of them cannot be read it stays the drawn place
+{const PL=['crops','viaduct','highway','roadblock','kitchen','shaft','station','tunnel','lobby','office','gondola','roof'],get=async bad=>{const p=await open();
+    const r=await ev(p,async([PL,bad])=>{const o={},is=k=>/^pics/.test(EnvLook.S[k].key());if(bad)EnvLook.ART[bad].src[Object.keys(EnvLook.ART[bad].src)[0]]='data:image/webp;base64,AAAA';for(const k of PL)o[k]=[is(k)];
+      for(const k of PL)EnvLook.picsAsk(k);for(let i=0;i<200&&!PL.every(k=>k===bad||EnvLook.picsReady(k));i++)await new Promise(q=>setTimeout(q,50));
+      for(const k of PL)o[k].push(is(k),Object.keys(EnvLook.ART[k].src).length);EnvLook.picsOff(true);o.off=PL.some(is);EnvLook.picsOff(false);return o;},[PL,bad]);await p.context().close();return r;};
+  const a=await get(null),x=await get('kitchen');
+  expect('each of the prologue\'s other places is drawn in code until its pictures are in, and from them after',PL.every(k=>!a[k][0]&&a[k][1]&&a[k][2]>0)&&!a.off,JSON.stringify(a));
+  expect('and one whose picture cannot be read stays the drawn place, and the others do not',!x.kitchen[1]&&PL.every(k=>k==='kitchen'||x[k][1]),JSON.stringify(x));}
+
 for(const l of rep)console.log(l);
 console.log('errors',errs.length,JSON.stringify(errs));
 await b.close();})();

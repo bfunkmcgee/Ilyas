@@ -120,7 +120,7 @@ def night():
     for n,f in(('hay','tex_hay'),('sand','f_sand')):
         if os.path.exists(W+f'gen/{f}.png'):a=rd(f'gen/{f}.png');a=cv2.resize(tileable(tileable(a,60,0),60,1),(640,640),interpolation=cv2.INTER_AREA);src[n]=webp(curve(a,.92,.01,1.1,.72,(.95,1.,.96)) if n=='hay' else a,80 if n=='hay' else 82)
     if os.path.exists(W+'gen/noon.png'):
-        a=rd('gen/noon.png');b=bl(a[...,2]-a[...,0],3).mean(1);z=int(np.argmin(np.diff(b[400:760])))+400;print('noon horizon',z);src['noonsky']=webp(np.clip(a[:z],0,1)**1.55*.90,84);src['noonland']=webp(np.clip(a[z:],0,1)**.62*np.array([.70,.66,.62]),86)
+        a=rd('gen/noon.png');b=bl(a[...,2]-a[...,0],3).mean(1);z=int(np.argmin(np.diff(b[400:760])))+400;print('noon horizon',z);sk=cloud(np.clip(a[:z],0,1)**1.55*.90,.020,5,1.3,6.);src['noonsky']=webp(sk,84);ld=np.clip(a[z:],0,1)**.62*np.array([.70,.66,.62]);sd=rd('gen/f_sand.png')[:ld.shape[0]*2:2,::2];sd=np.tile(sd,(2,3,1))[:ld.shape[0],:ld.shape[1]];v=lum(sd);v=(v-bl(v,8));v=v/v.std();far=np.clip(np.arange(ld.shape[0])/160.,0,1)[:,None];src['noonland']=webp(cloud(ld*(1+.035*v*far)[...,None],.012,6,1.3),86)
     if os.path.exists(W+'gen/west_city.png'):
         g=cv2.resize(up('west_city',2048,768),(2048,760),interpolation=cv2.INTER_AREA);A=np.asarray(Image.open(W+'ref/west_city_a.png').convert('RGBA')).astype('f4')/255;al=A[...,3].copy()
         # (the towers alone: the house's own is what they are seen from)

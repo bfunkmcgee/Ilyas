@@ -102,5 +102,5 @@ export class Tower {
     const q = Object.assign({ mate: u, tower: false, D: DOWN, ph: 0, fog: [.105, .078, .118], fogK: .00006, dim: 1.8, pit: true, stars: 1, edge: .5, grade: [1.12, 1.10, 1.12] }, Q); q.air = rm ? null : Object.assign({ len: 46, a: .20, w: .34, col: [.72, .82, 1], mid: [cam.position.x, cam.position.y, Math.max(cam.position.z, 60)] }, Q.air || {}); q.go = 1e5 - now * 1500; S.draw(cam, q, w, h, now); }
   // (from inside, or with him going in at the gap (open), the sheet of glass hides nothing beyond it)
   depth(r, cam, open = false, inside = false) { if (inside) { this.room.depth(r, cam, this.P.zMat); return; } const s = this.S.scene, V = s.children.map(m => [m, m.visible]); for (const m of s.children) if (m.renderOrder < 0 || m.renderOrder > 4 || m === this.S.city || m === this.S.blocks || ((open || cam.position.z < 0) && this.pane.includes(m))) m.visible = false; s.overrideMaterial = this.P.zMat; try { r.render(s, cam); } finally { s.overrideMaterial = null; for (const [m, v] of V) m.visible = v; } }
-  free() { if (this.fu.faceOn.value) this.fu.faceP.value.dispose(); this.S.free(); this.P.free(); this.room.free(); } }
+  free() { if (this.fu && this.fu.faceOn.value) this.fu.faceP.value.dispose(); this.S.free(); this.P.free(); this.room.free(); } }
 void cl; void V3;
