@@ -603,7 +603,8 @@ function drawFighterItem(f,trails){
   else if(sp){const u=(S.t-sp.t0)/(sp.t1-sp.t0),c=Math.cos(u*TAU),px=(f.p[PEL].x+f.p[CHE].x)/2,sx=c>=0?Math.max(.07,c):Math.min(-.07,c);
     drawSwirl(f,u,px,true);
     // (the lizard's tail comes round at the even rate the game sweeps it at, so it hits where it is drawn: drawnX)
-    if(turnsRound(f)){f._yaw=f.tailAct?u*TAU:FigKit.spinYaw(u);f._spinU=u;try{drawFighter(f);}finally{f._yaw=0;f._spinU=null;}}
+    // (sp.yaw: how far round he is at each moment of it, for one who stops half way with her back to a man: spike/phrase/prowl.js)
+    if(turnsRound(f)){f._yaw=f.tailAct?u*TAU:sp.yaw?sp.yaw(u):FigKit.spinYaw(u);f._spinU=u;try{drawFighter(f);}finally{f._yaw=0;f._spinU=null;}}
     else{ctx.save();ctx.translate(px,0);ctx.scale(sx,1);ctx.translate(-px,0);drawFighter(f);ctx.restore();}
     drawSwirl(f,u,px,false);}
   else{trails();drawFighter(f);}}

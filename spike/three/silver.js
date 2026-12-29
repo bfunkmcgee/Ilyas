@@ -10,7 +10,7 @@ import { pump } from './violet.js';
 import { silverFace } from './silverface.js';
 import { thighRig } from './thighrig.js';
 const D = Math.PI / 180, HEEL = 7.2;
-const C = { skin: '#9a6040', skinDk: '#673b28', skinLt: '#c78a61', cloth: '#211c1b', clothLt: '#2d2725', clothDk: '#171313', seam: '#0b0909', edge: '#4a413c', lining: '#120e10', glove: '#131012', shoe: '#0c0a0c', hair: '#9d9582', hair2: '#8e8672', hair3: '#aaa28e', scalp: '#979076', plate: '#c4ccd8', plateLt: '#eef3f9', plateDk: '#5b6478' };
+const C = { skin: '#9a6040', skinDk: '#673b28', skinLt: '#c78a61', cloth: '#211c1b', clothLt: '#2d2725', clothDk: '#171313', seam: '#0b0909', edge: '#4a413c', lining: '#120e10', glove: '#131012', shoe: '#0c0a0c', pin: '#aeb8c6', pinLt: '#e8eef6', hair: '#9d9582', hair2: '#8e8672', hair3: '#aaa28e', scalp: '#979076', plate: '#c4ccd8', plateLt: '#eef3f9', plateDk: '#5b6478' };
 
 // ---------- her head ----------
 // a straight, level face: strong cheekbones and jaw, a long straight nose, a full closed mouth

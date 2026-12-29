@@ -123,6 +123,10 @@ export function pump(id, C = VC) { const S = new Solid(), F = -3 - HEEL, n = 16,
   // the shoe: high behind her heel, low along the side, over her toes to a point
   const line = x => tab([[-4.3, 3.9], [-2.6, 3.4], [-.4, 2.0], [2.2, 1.5], [4.6, 1.55], [5.9, 2.2], [6.6, 3.2]], x);
   S.loft([[-4.4, 1.0], [-3.8, 1.65], [-2.2, 2.15], [-.2, 2.25], [1.8, 2.15], [3.6, 2.25], [5.2, 2.5], [6.3, 2.62], [7.2, 2.6], [8.8, 2.25], [10.4, 1.55], [11.8, .8], [12.9, .22]].map(([x, w]) => ring(x, sole(x) - .3, x < 6.4 ? sole(x) + line(x) : tab([[6.4, top(6.4) + .5], [7.4, F + 3.35], [9.6, F + 2.35], [11.8, F + 1.35], [12.9, F + .7]], x), w)), C.shoe, id, 0, p => p[1] < sole(p[0]) + .02 && p[0] > -2 ? '#3b1420' : null);
+  // (C.pin: her heel is a weapon. A needle of steel, four-sided, out of a silver setting whose points go up the back of the shoe; it is Steeliea's, silver.js)
+  if (C.pin) { const id2 = id + 60, sq = (y, x, r, k = 1) => Array.from({ length: 12 }, (_, i) => { const a = i / 12 * TAU, e = r / Math.max(Math.abs(Math.cos(a)) + Math.abs(Math.sin(a)) * k, .72); return [x + Math.cos(a) * e, y, Math.sin(a) * e]; });
+    S.loft([[F + HEEL + .8, -2.6, 1.62], [F + HEEL - .2, -2.8, 1.9], [F + HEEL - 1.1, -2.8, 1.5]].map(q => sq(...q, .5)), C.pin, id2); S.loft([[F + HEEL - 1.0, -2.8, 1.25], [F + HEEL * .62, -2.75, 1.02], [F + HEEL * .3, -2.6, .72], [F + .5, -2.5, .42], [F - .5, -2.45, .10]].map(q => sq(...q)), C.pinLt, id2 + 1);
+    for (const [z, h] of [[0, 5.4], [.95, 3.6], [-.95, 3.6]]) S.bar([-4.0 + Math.abs(z) * .5, F + HEEL + .2, z * 1.4], [-4.5 + Math.abs(z) * .7, F + HEEL + h, z * 1.7], .42, .06, C.pinLt, id2 + 1, 0, 6); return S.geo(); }
   S.loft([[F + HEEL + .9, -2.5, 1.75], [F + HEEL - 1.0, -2.75, 1.35], [F + HEEL * .5, -2.7, .72], [F + 1.2, -2.5, .50], [F, -2.45, .56]].map(([y, x, r]) => Array.from({ length: 10 }, (_, k) => { const a = k / 10 * TAU; return [x + Math.cos(a) * r, y, Math.sin(a) * r * .92]; })), C.shoe, id);
   return S.geo(); }
 

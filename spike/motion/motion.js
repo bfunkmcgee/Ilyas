@@ -174,7 +174,7 @@ function actBody(f,A,lt){const h=MO.smoothBody,bl=(a,c,u)=>blendBody(f,a,c,u),mi
   if(!(h>0))return mid;
   let crouch=0,lean=0,top=0,lift=0,kw=0;
   for(const [k,w] of TAPS){const b=k?sample(A.body,lt+k*h,bl):mid;crouch+=w*b.crouch;lean+=w*(mid.rot?turnNear(b.lean,mid.lean):b.lean);top+=w*(b.top??.96);lift+=w*(b.lift||0);kw+=w*(b.kw||0);}
-  return{px:mid.px,pz:mid.pz,crouch,lean,top,lift,kw,kick:mid.kick,lg:mid.lg,rot:mid.rot,stF:mid.stF,stB:mid.stB,th:mid.th};}
+  return{px:mid.px,pz:mid.pz,crouch,lean,top,lift,kw,kick:mid.kick,lg:mid.lg,aim:mid.aim,rot:mid.rot,stF:mid.stF,stB:mid.stB,th:mid.th};}
 // (called with the figure's joints changed for the drawn ones, so that a hand measured from his chest is measured from the drawn chest)
 function actArm(f,A,lt){const h=MO.smoothArm,bl=(a,c,u)=>blendArm(f,a,c,u),mid=sample(A.arm,lt,bl),grip=mid.off==='grip';
   if(!(h>0)){const q=f.resolve(mid.hand);return{hand:{x:q.x,y:q.y},off:grip?null:f.resolve(mid.off),wAng:mid.wAng,tilt:mid.tilt||0};}
@@ -243,7 +243,7 @@ function kin(f,s,dt){
       if(Math.abs(g0-a1)+Math.abs(g1-a0)+12<Math.abs(g0-a0)+Math.abs(g1-a1))relabel(s);}}
   s.gOn=!!G;
   for(let k=0;k<2;k++){
-    if(vault){ft[k]=bp.lg?{...airFoot(f,{x:px,y:py},lean,bp.lg,k),air:true}:{x:px-fa*(k?10:2),y:py+leg*.45,air:true};s.ft[k].at=null;s.ft[k].seen=false;continue;}
+    if(vault){ft[k]=bp.lg?{...airFoot(f,{x:px,y:py},lean,bp.lg,k,bp.aim),air:true}:{x:px-fa*(k?10:2),y:py+leg*.45,air:true};s.ft[k].at=null;s.ft[k].seen=false;continue;}
     const q=ft[k]=footAt(f,s,k,G,run,dt,dir,calm,easy,px);
     // (the foot coming down counts more and more as it nears the floor, by where it will land and where his hips will be by then)
     const wt=!G||k===G.k?0:!q.air?1:q.u!=null?sm(.45,1,q.u):0;
