@@ -12,7 +12,7 @@
 //                (the cut back is the game's own, and a sequence of his follows)
 //   Ward         it bursts on the light, and throws the man off    the light holds, and then it goes
 // The dice, the damage, a fall, a break: all the game's, settled before any of it is drawn, as with his own sequences (spike/phrase/phrase.js,
-// whose page, poses and planning this uses). A blow that kills him, or puts him through a table, a wall or a screen, is still the game's own.
+// whose page, poses and planning this uses). Where it puts him into something, spike/duel/crash.js has the rest of it. A blow that kills him is still the game's own.
 (function(){
 'use strict';
 const DU=window.DUEL,CH=window.CHOREO;if(!DU||!CH||!CH.big)return;
@@ -117,6 +117,11 @@ const S1={
     const X=clampSt(D,dx+fa*72);c.Dend=c.kd?dx+fa*36:X;c.live=()=>{if(!D.dead)spray(D,pt(),fa,12,.9);if(c.kd){fall(D,fa,dx,330,.12);return;}
       act(D,[[.14,{x:lerp(dx,X,.6),c:.72,l:-.54,f:.5,b:-.16,th:.6,up:8},{h:[.5,0],w:.1,o:[.7,-.5],t:.2},eOut],[.34,{x:X,c:.44,l:.16,f:.42,b:-.58,th:.2},{h:[.4,.4],w:.8,o:()=>({x:D.p[CHE].x-fa*10,y:D.gr(D.p[CHE].x)-4}),t:-.05},eIn],[.74,{x:X+fa*8,c:.44,l:.3,f:.4,b:-.56,th:.2},{h:[.35,.45],w:.8,o:[.1,.55],t:-.3},eOut],[1.02,{x:X+fa*8,c:.64,l:.18,f:.36,b:-.46,th:.2},{h:[.32,.2],w:.2,o:[.2,.4],t:-.2},sstep],[1.35,'guard','guard']],1.36);after(.32,()=>{if(!D.dead){dust(D.p[KNB].x,D.gr(D.p[KNB].x),1.2,D.dep);S.hooks.sound('thud',200);}});};}},
 };
+// where it puts him into something: when he leaves the floor after it lands, from where, and what he does till then
+const SENT={
+  broken:c=>[.44,c.dx+c.fa*3,[[.08,{x:c.dx+c.fa*2,c:.44,l:.34,f:.24,b:-.5,th:.3},{h:[.3,.7],w:1.3,o:[.3,.3],t:.3},eOut],[.42,{x:c.dx+c.fa*3,c:.42,l:.3,f:.24,b:-.5,th:.3},{h:[.3,.72],w:1.35,o:[.3,.3],t:.25}]]],
+  first:c=>[.52,c.dx-c.fa*12,[[.1,{x:c.dx-c.fa*12,c:.42,l:.44,f:.24,b:-.5,th:.2},{h:[.45,.5],w:1.5,o:[.2,.5],t:.35},eOut],[.5,{x:c.dx-c.fa*12,c:.4,l:.4,f:.24,b:-.5,th:.2},{h:[.45,.52],w:1.52,o:[.2,.5],t:.3}]]],
+  late:c=>[.1,c.dx,[]],reaches:c=>[.08,c.dx+c.fa*20,[]],shatters:c=>[.08,c.dx+c.fa*6,[]]};
 for(const k in S1)S1[k].k=k;BB.S=S1;
 // no answer in him (broken, or caught by surprise): what came of it says which it is most like
 const LIKE=res=>landed(res)?'late':res.out==='block'?'knee':'splits';
@@ -126,24 +131,24 @@ function pick(D,res){if(BB.force)return S1[BB.force];const a=D.react==='turn'?'s
 // all over, out how long he takes back to his guard, log what was played
 CH.big.stage=function(A,D,res,c,o){const r=elfRate(A),fa=c.fa,miss=c.miss,Tk=c.Tk,Tend=o.Tend,endX=c.ax;c.a.push([c.t+o.out,'guard','guard',sstep]);const a=track(A,c.a,endX),d=track(D,c.d),far={x:-9999,y:-9999},t0=S.t;
   const seg=()=>{const ex=S.game.ex,lt=S.t-(ex?ex.t0:t0);if(lt<Tk-.004)return[far,far];const C=c.C();return[C,C];};
-  const ev=c.ev.map(e=>({t:e[0],fn:e[1]}));ev.push({t:Tk-.02,fn:()=>{D.station=clampSt(D,D.p[PEL].x);}});ev.push({t:c.t-.02,fn:()=>{A.station=clampSt(A,endX,D.lane);A.lane=clamp(c.z,DEP_MIN,DEP_MAX);resyncSides();}});
+  const ev=c.ev.map(e=>({t:e[0],fn:e[1]}));if(c.slam&&c.slam.P)ev.push({t:Tk-.012,fn:()=>{CRASH.held=c.slam.P;}});ev.push({t:Tk-.02,fn:()=>{D.station=clampSt(D,D.p[PEL].x);}});ev.push({t:c.t-.02,fn:()=>{A.station=clampSt(A,endX,D.lane);A.lane=clamp(c.z,DEP_MIN,DEP_MAX);resyncSides();}});
   if(c.fum)ev.push({t:Tk+.05,fn:()=>{spendFoot(A,FOOT_HIT);popup(A,'Fumble','#c9d0f5',null,20);const ex=S.game.ex;if(ex)considerOpening(ex,D,A,'fumble');}});ev.sort((x,y)=>x.t-y.t);
   for(const L of[a.body,a.arm,d.body,d.arm])for(const k of L)k.t*=r;for(const k of ev)k.t*=r;
   if(o.say)o.say(Tend);CH.log={...o.log,Tk,Tend,m:c.m,wound:!miss,miss,out:c.out,ans:c.ans,kd:c.kd,big:true};A.animLast=null;A.spin=null;
-  const live=()=>{D.station=clampSt(D,c.Dend);if(c.slip!=null){const to=c.slip;D.laneT=S.t;after(c.slipAt||.3,()=>{if(!D.dead)D.lane=to;});}c.live();};
+  const live=()=>{if(!c.slam)D.station=clampSt(D,c.Dend);if(c.slip!=null){const to=c.slip;D.laneT=S.t;after(c.slipAt||.3,()=>{if(!D.dead)D.lane=to;});}c.live();};
   return{att:{t0:S.t,end:Tend*r,body:a.body,arm:a.arm,swing:true},react:{t0:S.t,end:Tend*r,body:d.body,arm:d.arm,quiet:true},Timp:Tk*r,Td:(Tk+.02)*r,Tend:Tend*r,strikeX:endX,Cfn:c.C,contactSeg:seg,contactVel:()=>({x:fa*300,y:0}),
     dash:Math.round(Math.abs(D.station-A.station)),theta:0,events:ev,tWind:.1*r,vault:false,around:false,slip:c.slip,dir:fa,sec:null,anim:{variant:null,combo:null},feel:'phrase',miss,live,elf:null,quick:res.out==='dodge'?Tk-.12:null,Tfree:c.t,rigidFrom:null};};
 CH.big.kit={reach,along,both,low2,landed,floorHit,heavy,his,fall};
 // ---------- the plan ----------
 const able=(A,D,res,opts)=>CH.on&&BB.on&&!S.warming&&DU.live()&&D===hero()&&A.team===1&&!!A._duB&&!A.clinch&&!D.clinch&&!D.downed&&!A.mount&&!D.mount&&!D.oneArm&&!(opts&&opts.res2)&&!res.weaponHit&&!A.wp.unarmed&&!A.wp.gun&&['hit','crit','block','dodge','fumble'].includes(res.out)&&
-  !(landed(res)&&(D.hp-res.dmg<=0||res.drive||res.wallRes||res.divRes||res.table))&&!tableBetween(A,D)&&!(S.divs.length&&divBetween(A,D));
+  !(landed(res)&&(D.hp-res.dmg<=0||!CH.big.canCrash(res)))&&!tableBetween(A,D)&&!(S.divs.length&&divBetween(A,D));
 {const pa=planAttack;planAttack=function(A,D,kind,res,opts){if(!able(A,D,res,opts))return pa.apply(this,arguments);
   const fa=Math.sign(D.station-A.station)||A.facing;A.facing=fa;D.facing=-fa;const miss=!landed(res),q=pick(D,res),c=sheet(A,D,read(A,D,res),'overhead');
   Object.assign(c,{pace:1,R:reach(A),d1:along(A),two:both(A),low:low2(A),z:D.lane-4,kd:!!res.kd&&!miss,wound:!miss,miss,out:res.out,ans:D.react||null,slip:null,fum:res.out==='fumble',K:0});c.ax=A.p[PEL].x;
-  comes(c);const t1=c.t;q.do(c);BB.used[q.k]=(BB.used[q.k]||0)+1;
+  c.slam=miss?null:CH.big.way(c,res,c.dx);comes(c);const t1=c.t;q.do(c);if(c.slam){const[t0,x0,pre]=SENT[q.k](c);c.slip=null;c.live=()=>{if(!D.dead)spray(D,c.C(),fa,12,.9);CH.big.crash(c,pre,t0,x0);};}BB.used[q.k]=(BB.used[q.k]||0)+1;
   // (what the blow would have done to where they stand is in the sequence)
-  if(!miss)res.knock=0;
-  return CH.big.stage(A,D,res,c,{Tend:Math.max(c.t+.36,c.Tk+1.2),out:.36,log:{beats:['comes',q.k],log:[['He comes with all of it','',0],[q.n,'',+t1.toFixed(2)]]},say:Tend=>BB.log={k:q.k,n:q.n,ans:c.ans,out:c.out,kd:c.kd,t1,Tk:c.Tk,Tend}});};}
+  if(!miss&&!c.slam)res.knock=0;
+  return CH.big.stage(A,D,res,c,{Tend:Math.max(c.t+.36,c.Tk+1.2+(c.slam?.35:0)),out:.36,log:{beats:['comes',q.k],log:[['He comes with all of it','',0],[q.n,'',+t1.toFixed(2)]]},say:Tend=>BB.log={k:q.k,n:q.n,ans:c.ans,out:c.out,kd:c.kd,t1,Tk:c.Tk,Tend}});};}
 // while the player makes up his mind (time all but stops, sk_react.js) he is on his way up with it, and not only drawing it back
 {const tp=tellPose;tellPose=function(A){const D=DU.live()&&A._duB?hero():null;if(!D||A.mount||A.clinch||A.wp.gun||A.wp.unarmed)return tp.apply(this,arguments);const fa=Math.sign(D.station-A.station)||A.facing,x=A.station+fa*clamp(Math.abs(D.station-A.station)-reach(A)-22,0,40),k=track(A,[[0,'now','now'],[.3,{x,c:.98,l:-.24,f:.34,b:-.36,th:.5,up:2},{h:[-.1,-1.03],w:-2.55,o:both(A),t:.14},eOut]]);
   A.action={t0:S.t,end:.3,body:k.body,arm:k.arm};};}

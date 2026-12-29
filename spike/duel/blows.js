@@ -11,8 +11,8 @@
 //                 him; at the legs, he is over it; and so on (WORKS, FAILS)
 //   the end       it came to nothing: the spear is dragged back, the dagger man is on past with a hand to the floor, the club takes its man with it
 //                 it landed: she is back at the end of it, he is off again, and it goes on the shoulder
-// The dice, the damage, a fall: the game's, settled before any of it is drawn. A blow that kills him or puts him through something is still the
-// game's own, and so is anything done at arm's length with no weapon in it.
+// The dice, the damage, a fall: the game's, settled before any of it is drawn. Where one puts him into something, spike/duel/crash.js has the rest of it.
+// A blow that kills him is still the game's own, and so is anything done at arm's length with no weapon in it.
 (function(){
 'use strict';
 const DU=window.DUEL,CH=window.CHOREO;if(!DU||!CH||!CH.big||!CH.big.stage)return;
@@ -99,7 +99,8 @@ const WORKS={
     done(c,dx+fa*14,[[.14,{x:dx+fa*8,c:.76,l:-.4,f:.36,b:-.5},{h:[.45,.1],w:.2,o:[.6,-.3],t:-.25}],[.34,{x:dx+fa*14,c:.74,l:.06,f:.42,b:-.44},{h:[.34,-.1],w:-.7,o:[.34,-.1],t:0},eOut]],.64);}};
 
 // what it does to him when it lands: down on the shoulder, turned by it, bent over it, a leg from under him
-function took(c,x0,X,z){const{D,fa}=c,big=c.out==='crit',pt=c.C;c.Dend=c.kd?x0+fa*12:X;if(z!=null){c.slip=z;c.slipAt=.2;}const Z=z!=null?{z}:{};
+function took(c,x0,X,z){if(c.slam){const{D,fa}=c;c.live=()=>{if(!D.dead)spray(D,c.C(),fa,9,.8);CH.big.crash(c,c.pre(x0),c.t0,x0);};return;}
+  const{D,fa}=c,big=c.out==='crit',pt=c.C;c.Dend=c.kd?x0+fa*12:X;if(z!=null){c.slip=z;c.slipAt=.2;}const Z=z!=null?{z}:{};
   c.live=()=>{if(!D.dead)spray(D,pt(),fa,big?12:7,.8);const hurt=()=>{const q=pt();return{x:q.x-fa*3,y:q.y+3};};
     if(c.kd){if(c.kind==='sweep'){act(D,[[.1,{x:x0-fa*2,c:.7,up:16,l:.7,f:-.5,b:-.8,th:.95},{h:[.5,.1],w:.2,o:[.6,.2],t:.2},eOut],[.24,{x:x0-fa*4,c:.4,up:10,l:1.25,f:-.6,b:-.9,th:.9},{h:[.6,-.1],w:0,o:[.7,-.1],t:-.2}]],.26,true);S.hooks.sound('thud',300);after(.25,()=>push(D,-fa*60,120,{[CHE]:1.2,[HEAD]:1.1}));}else fall(D,fa,x0,big?330:260,.13);return;}
     const E={overhead:[[.09,{x:x0+fa*3,...Z,c:.56,l:.3,f:.36,b:-.46},{h:[.3,.55],w:1.2,o:[.3,.3],t:.32},eOut],[.27,{x:X,...Z,c:.62,l:.02,f:.44,b:-.46},{h:[.34,.4],w:.8,o:hurt,t:-.1},eOut],[.48,{x:X,...Z,c:.7,l:.16,f:.4,b:-.44},{h:[.34,.2],w:.2,o:hurt,t:.12}]],
@@ -108,7 +109,19 @@ function took(c,x0,X,z){const{D,fa}=c,big=c.out==='crit',pt=c.C;c.Dend=c.kd?x0+f
       sweep:[[.09,{x:x0,...Z,c:.74,l:.26,f:-.1,b:-.3,th:.6,kick:[-.35,.72],kw:.9},{h:[.5,.1],w:.2,o:[.6,-.1],t:.2},eOut],[.24,{x:lerp(x0,X,.6),...Z,c:.66,l:-.16,f:.2,b:-.4,th:.7,up:5},{h:[.6,-.2],w:-.3,o:[.6,-.4],t:-.15},eOut],[.4,{x:X,...Z,c:.54,l:.24,f:.46,b:-.5,th:.2},{h:[.34,.3],w:.7,o:[.3,.6],t:.1},eIn],[.56,{x:X,...Z,c:.66,l:.14},{h:[.34,.1],w:0,o:[.3,.3],t:.05}]]}[c.kind==='rise'?'slash':c.kind];
     act(D,[...E,[.84,'guard','guard']],.85);};}
 // it is in: for a cut he goes through with it, for a point he has it out again
-const thru=(c,T,d)=>{if(c.k.tip){const p=c.C;c.me(T+.07,at(c,c.k.on,d-4),{...through(c.A,p,c.d1*.98,c.k.w+.02),o:c.two,t:.1});c.me(T+.2,at(c,{c:.76,l:.02,f:.44,b:-.44},d+16),{h:[.12,-.02],w:.02,o:c.two,t:0},eOut);c.go(T+.2);}else{on(c,T+.12,d-10);if(c.k.floor)c.at(T+.11,()=>floorHit(c.A,c.k.floor*.6));c.go(T+.16);}};
+const thru=(c,T,d)=>{if(c.slam){SEND[HAS(c.A)](c,T,d);c.quit=true;}else if(c.k.tip){const p=c.C;c.me(T+.07,at(c,c.k.on,d-4),{...through(c.A,p,c.d1*.98,c.k.w+.02),o:c.two,t:.1});c.me(T+.2,at(c,{c:.76,l:.02,f:.44,b:-.44},d+16),{h:[.12,-.02],w:.02,o:c.two,t:0},eOut);c.go(T+.2);}else{on(c,T+.12,d-10);if(c.k.floor)c.at(T+.11,()=>floorHit(c.A,c.k.floor*.6));c.go(T+.16);}};
+// what sends him, where it puts him into something: a club does it by itself; she has her point in him and a boot to have it out; the dagger man
+// runs him back into it, with the blade in
+const SEND={
+  club(c,T){c.t0=.05;c.pre=()=>[];on(c,T+.12,-12);c.at(T+.02,()=>whoosh(c,1.9));c.Dend=c.slam.end;c.go(T+.2);END.club(c);},
+  spear(c,T){const{A,D,fa,dx,z}=c,p=c.C;c.t0=.27;c.pre=x=>[[.08,{x:x+fa*4,c:.7,l:.4,f:.34,b:-.5},{h:[.5,.4],w:.9,o:p,t:.34},eOut],[.24,{x:x+fa*4,c:.66,l:.34,f:.34,b:-.5},{h:[.44,.46],w:1.1,o:p,t:.2}]];c.Dend=c.slam.end;
+    c.me(T+.12,{x:dx-fa*84,z,c:.78,l:.12,f:.4,b:-.44,th:.3},{...through(A,p,A.wp.len*.8,.1),o:c.two,t:.05},eOut);c.me(T+.2,{x:dx-fa*70,z,c:.86,l:-.1,f:.3,b:-.3,th:.3,kick:[.6,.5],kw:.8},{...through(A,p,A.wp.len*.7,.06),o:c.two,t:.1},eOut);c.me(T+.275,{x:dx-fa*62,z,c:.86,l:-.28,f:.3,b:-.32,th:.3,kick:()=>core(D)(),kw:1},{h:[-.3,-.1],w:-.1,o:c.two,t:.1},eIn);
+    c.at(T+.27,()=>{const q=core(D)();flash(q,20,'#fff1c9',D.dep);S.hooks.sound('thud',340);S.shake=Math.max(S.shake,6);S.freeze=Math.max(S.freeze,.05);whoosh(c,1.4);});c.me(T+.4,{x:dx-fa*66,z,c:.88,l:-.2,f:.3,b:-.3,th:.3,kick:[.9,.3],kw:.9},{h:[-.34,-.1],w:-.14,o:c.two,t:.1});c.go(T+.42);END.spear(c);},
+  dagger(c,T){const{A,D,fa,dx,z}=c,p=c.C,s=c.slam,zz=s.z-4,x1=s.xc-fa*42,Tf=s.Tf,n=Tf>.16;c.t0=.14;c.ran=true;c.Dend=s.end;
+    c.pre=x=>[[.08,{x:x+fa*4,c:.7,l:.3,f:.36,b:-.46},{h:[.5,.2],w:.4,o:()=>A.p[HAF],t:.3},eOut],[.14,{x:x+fa*8,z:s.z,c:.7,l:-.06,f:.52,b:-.1,th:.3},{h:[.6,.1],w:.2,o:()=>A.p[HAF],t:.24}],...(n?[[.14+Tf*.5,{x:lerp(x,s.xc,.55),z:s.z,c:.68,l:-.2,f:.62,b:.1,th:.3},{h:[.64,-.1],w:-.1,o:()=>A.p[HAF],t:.2},null]]:[])];
+    // in, a fist in his coat, and run at it
+    c.me(T+.09,{x:dx-fa*46,z,c:.7,l:.4,f:.5,b:-.5,th:.3},{h:p,w:.05,o:()=>chest(D)(),t:.1},eOut);c.at(T+.12,()=>{dust(A.p[FTB].x,A.gr(A.p[FTB].x),1.1,A.dep);whoosh(c,1.2);});if(n){c.me(T+.14+Tf*.3,{x:lerp(dx-fa*42,x1,.3),z:zz,c:.66,l:.56,f:.66,b:-.6,th:.5},{h:p,w:.05,o:()=>chest(D)(),t:.12},null);c.me(T+.14+Tf*.65,{x:lerp(dx-fa*42,x1,.68),z:zz,c:.7,l:.56,f:.2,b:-.7,th:.7},{h:p,w:.05,o:()=>chest(D)(),t:.12},null);for(const u of[.3,.7])c.at(T+.14+Tf*u,()=>{dust(D.p[FTF].x,D.gr(D.p[FTF].x),.9,D.dep);});}
+    c.me(T+.14+Tf,{x:x1,z:zz,c:.7,l:.5,f:.6,b:-.56,th:.4},{h:p,w:.05,o:()=>chest(D)(),t:.1},eIn);c.me(T+.24+Tf,{x:x1-fa*6,z:zz,c:.74,l:.2,f:.46,b:-.48},{h:[.4,.1],w:.1,o:[.7,-.1],t:.05},eOut);c.go(T+.26+Tf);END.dagger(c);}};
 const FAILS={
   parry(c){const{D,fa,dx}=c,P=PAR[c.kind],bl=blade(D,P.u),pt=c.k.pt(D),T=.09;c.n='Through his guard';c.him(.075,{x:dx,...P.s[0]},{...P.s[1],o:hold(c,P.s[1].o)},eOut);lands(c,T,bl,P.w,2);c.at(T,()=>{clash(bl(),D);});
     // and the blade is beaten out of its way
@@ -136,20 +149,20 @@ const END={
 // ---------- the plan ----------
 const BLOW=['overhead','slash','thrust','sweep'];
 const able=(A,D,kind,res,opts)=>CH.on&&BL.on&&!S.warming&&DU.live()&&D===hero()&&A.team===1&&!A._duB&&BLOW.includes(kind)&&!A.clinch&&!D.clinch&&!D.downed&&!A.downed&&!A.mount&&!D.mount&&!D.oneArm&&!A.oneArm&&!(opts&&opts.res2)&&!res.weaponHit&&!A.wp.unarmed&&!A.wp.gun&&['hit','crit','block','dodge','fumble'].includes(res.out)&&
-  !(landed(res)&&(D.hp-res.dmg<=0||res.drive||res.wallRes||res.divRes||res.table))&&!tableBetween(A,D)&&!(S.divs.length&&divBetween(A,D));
+  !(landed(res)&&(D.hp-res.dmg<=0||!CH.big.canCrash(res)))&&!tableBetween(A,D)&&!(S.divs.length&&divBetween(A,D));
 {const pa=planAttack;planAttack=function(A,D,kind,res,opts){if(!able(A,D,kind,res,opts))return pa.apply(this,arguments);
   const fa=Math.sign(D.station-A.station)||A.facing,dice=animDice(res,'blows'),has=HAS(A),thr=kind==='thrust',R=thr?A.arm*.74+A.wp.len*.9:has==='spear'?reach(A):Math.max(72,reach(A)),x0=D.station-fa*(R+14);
   if(Math.abs(clampSt(A,x0,D.lane)-x0)>8)return pa.apply(this,arguments);   // (no floor for it: his back is to a wall)
   A.facing=fa;D.facing=-fa;const miss=!landed(res),c=sheet(A,D,read(A,D,res),kind);
   let k=kind;if(kind==='slash'&&(BL.rise!=null?BL.rise:dice()<.4))k='rise';
   Object.assign(c,{pace:1,kind:k,k:has==='spear'?K[k]:short(K[k]),R,d1:thr?A.wp.len*.95:along(A),two:has==='spear'?both(A):has==='dagger'?[.36,-.2]:[.3,.1],off:[.36,-.2],z:D.lane-4,zz:aside({D,idx:A.idx,dx:D.station},30),kd:!!res.kd&&!miss,wound:!miss,miss,out:res.out,ans:D.react||null,slip:null,fum:res.out==='fumble',K:0,
-    kn:clamp(res.knock||18,14,46)});c.ax=A.p[PEL].x;c.g=(c.dx-c.ax)*fa;
+    kn:clamp(res.knock||18,14,46)});c.ax=A.p[PEL].x;c.g=(c.dx-c.ax)*fa;c.slam=miss?null:CH.big.way(c,res,c.dx,has==='dagger'?470:640);
   // (to within d of where he will strike from)
   c.near=(t,d,b,h,z)=>c.me(t,{x:c.dx-fa*(c.R+Math.min(d,Math.max(14,c.g-c.R))),z:z==null?c.z:z,...b},{o:c.two,t:.05,...h},eOut);
   // how he starts: what fits, and not what he did last
   const M=A._bl||(A._bl=[]);let pick=null,top=-1e9;for(const q in L){const Q=L[q];if(Q.by&&Q.by!==has)continue;const i=M.lastIndexOf(q),w=Q.go(c,c.g)-(i<0?0:i===M.length-1?3:1)+dice()*1.3;if(w>top){top=w;pick=q;}}if(BL.lead&&(!L[BL.lead].by||L[BL.lead].by===has))pick=BL.lead;M.push(pick);if(M.length>3)M.shift();
   L[pick].do(c);const t1=c.t;
   let a=c.ans==='turn'?'slip':c.ans;if(!a||!WORKS[a])a=miss?(res.out==='block'?'parry':'none'):'none';(miss?WORKS:FAILS)[a](c);if(!c.quit)END[has](c);
-  if(!miss)res.knock=0;BL.used[pick+' '+k+' '+a+(miss?' ok':' no')]=(BL.used[pick+' '+k+' '+a+(miss?' ok':' no')]||0)+1;
-  return stage(A,D,res,c,{Tend:Math.max(c.t+.26,c.Tk+.5),out:.26,log:{beats:[pick,k+' '+a+(miss?'':' fails')],log:[[L[pick].n,'',0],[c.n,'',+t1.toFixed(2)]]},say:Tend=>BL.log={who:A.name,lead:pick,kind:k,ans:a,ok:miss,n:c.n,kd:c.kd,t1,Tk:c.Tk,Tend}});};}
+  if(!miss&&!c.slam)res.knock=0;BL.used[pick+' '+k+' '+a+(miss?' ok':' no')]=(BL.used[pick+' '+k+' '+a+(miss?' ok':' no')]||0)+1;
+  return stage(A,D,res,c,{Tend:Math.max(c.t+.26,c.Tk+(c.slam?c.t0+c.slam.Tf+.8:.5)),out:.26,log:{beats:[pick,k+' '+a+(miss?'':' fails')],log:[[L[pick].n,'',0],[c.n,'',+t1.toFixed(2)]]},say:Tend=>BL.log={who:A.name,lead:pick,kind:k,ans:a,ok:miss,n:c.n,kd:c.kd,t1,Tk:c.Tk,Tend}});};}
 })();
