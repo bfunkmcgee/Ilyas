@@ -22,12 +22,13 @@ function buckle(w) { const S = new Solid(), h = w + .42, l = 1.05, z = .12, c = 
 // how far the knife is turned in its sheath with e of it drawn (tried against the two outlines: no part of it comes through)
 const turn = e => 6.2 * D * (1 - Math.exp(-e / 4.5));
 const clip = () => { const S = new Solid(); S.path([[-.62, -.5, .1], [.62, -.5, .1], [.62, .5, .1], [-.62, .5, .1], [-.62, -.5, .1]], .15, .15, C.brass, ids.gem, 0, 6); return S.geo(); };
+let PAIR = null;   // (the sheath and the knife in it, made once and never let go: every figure that wears them has the same two)
 // o: at: how far down the thigh the sheath's mouth is (of its length); round: how far round from her front to her side it lies, in degrees; lean: how much nearer her front
 // its point is; off, tip: how far the middle of it stands off the skin at its mouth and by its point; straps: [{ x: where along the sheath, w: half its width, over: it goes
 // over the sheath too, buckle: how far round from her front }]; hang: where round her the hanger is, w: half its width, top: how far up her trunk it goes in under the cloth
-export const thighRig = (o = {}) => ({ mesh, stiff, fig }) => { const NC = typeof ArmsLook !== 'undefined' && ArmsLook.ok && ArmsLook.NONCADO, sc = NC && nonCadoSheath({ side: 1 }), kn = NC && nonCado({ hold: 0 }); if (!sc || !kn) return () => {};
+export const thighRig = (o = {}) => ({ mesh, stiff, fig }) => { const NC = typeof ArmsLook !== 'undefined' && ArmsLook.ok && ArmsLook.NONCADO; if (NC && !PAIR) PAIR = [nonCadoSheath({ side: 1 }), nonCado({ hold: 0 })]; if (!NC || !PAIR[0] || !PAIR[1]) return () => {}; const [sc, kn] = PAIR;
   const O = { at: .275, round: 67, lean: 9, off: 1.74, tip: .84, straps: [{ x: 1.55, w: 1.12, buckle: 32 }, { x: 10.1, w: .92, over: true, buckle: 28 }], hang: { at: 47, w: .60, top: .040 }, ...o };
-  const piece = it => { const k = arm(it); fig.mats.push(k); return stiff(it.geo, k); }, sheath = piece(sc), knife = piece(kn), seat = NC.seat, NH = 13;
+  const piece = it => { const k = arm(it); fig.mats.push(k); return stiff(it.geo, k); }, sheath = piece(sc), knife = piece(kn), seat = NC.seat, NH = 13; fig.thigh = { sheath, knife };   // (thigh: for the check, sk_three_page.js)
   const straps = O.straps.map(s => { const g = belt(COLS, true); mesh(g.geo); return { ...s, g, b: stiff(buckle(s.w)) }; }), hang = belt(NH, false), hook = stiff(clip()); mesh(hang.geo); for (let r = 0; r < ROWS.length; r++) for (let k = 0; k < 6; k++) hang.D[(r * NH + k) * 2] = ids.torso;
   return (Q, q, f) => { const G = f.leg[0], A = f.j3.hip[0], K = f.j3.K[0], L1 = len(sub(K, A)), L = L1 + len(sub(f.j3.A[0], K)), d = nrm(sub(K, A)), z0 = Q.Zz(Q.th), w = nrm(madd(z0, d, -dot(z0, d))), b = cross(d, w), m = G.C - 1, far = a => (a - 90) * D;
     // a place on the leg: s down it from the hip, h round it (0 her side, a quarter turn her back); and which way is out from it there
