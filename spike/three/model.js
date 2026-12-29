@@ -32,9 +32,12 @@ export function head(o) {
   const S = new Solid(), Fc = o.face ? HD['FACE_' + o.face.toUpperCase()] : FACE, P = conv(pts(Fc)), N = conv(un(Fc.n, Int8Array), true), I = un(FACE.i, Uint16Array); if (o.sculpt) for (let i = 0; i < P.length; i += 3) { const q = o.sculpt(P[i], P[i + 1], P[i + 2]); P[i] = q[0]; P[i + 1] = q[1]; P[i + 2] = q[2]; }
   // (a woman's face is lit as one soft form: what the light falls on is part her own shape, part a smooth one)
   if (o.soft) for (let i = 0; i < N.length; i += 3) { const e = nrm([(P[i] + .5) / 64, (P[i + 1] + .3) / 88 * (P[i + 1] < 0 && P[i] > 1 ? .28 : 1), P[i + 2] / 40]), m = Math.max(o.soft, .92 * ease((-5.3 - P[i + 1]) / .8)), n = nrm([0, 1, 2].map(j => N[i + j] * (1 - m) + e[j] * m)); N[i] = n[0]; N[i + 1] = n[1]; N[i + 2] = n[2]; }
-  S.add(P, N, I, o.skin, ids.face);
+  // (a head of her own, `own`: its front takes the place of this one's; o.soft of it is lit as the smooth form, the rest as it is)
+  const OW = o.own ? o.own() : null; if (OW) { const F = OW.N; for (let i = 0; i < F.length; i += 3) { const x = OW.P[i], y = OW.P[i + 1], z = OW.P[i + 2], e = nrm([(x + .5) / 64, (y + .3) / 88 * (y < 0 && x > 1 ? .28 : 1), z / 40]), m = o.soft, n = nrm([0, 1, 2].map(j => F[i + j] * (1 - m) + e[j] * m)); F[i] = n[0]; F[i + 1] = n[1]; F[i + 2] = n[2]; } }
+  S.add(P, N, OW ? I.filter((_, k) => { const t = k - k % 3; return P[I[t] * 3] < -2.4 && P[I[t + 1] * 3] < -2.4 && P[I[t + 2] * 3] < -2.4; }) : I, o.skin, ids.face);
+  if (OW) { for (let i = 0; i < P.length / 3; i++) { S.u[i * 2] = .015; S.u[i * 2 + 1] = .015; } const c0 = S.c.length / 3; S.add(OW.P, OW.N, OW.I, o.skin, ids.face); for (let i = 0; i < OW.P.length / 3; i++) { S.u[(c0 + i) * 2] = .5 + OW.P[i * 3 + 2] / FACEW; S.u[(c0 + i) * 2 + 1] = (FACET - OW.P[i * 3 + 1]) / FACEH; } }
   // (a face drawn as a picture, `drawn`: laid on from the front. FACEW, FACEH: how much of her it covers)
-  if (o.drawn) for (let i = 0; i < P.length / 3; i++) { S.u[i * 2] = .5 + P[i * 3 + 2] / FACEW; S.u[i * 2 + 1] = (FACET - P[i * 3 + 1]) / FACEH; }
+  if (o.drawn && !OW) for (let i = 0; i < P.length / 3; i++) { S.u[i * 2] = .5 + P[i * 3 + 2] / FACEW; S.u[i * 2 + 1] = (FACET - P[i * 3 + 1]) / FACEH; }
   // brows and lips are painted on: vertices near them darkened. The rest of him is one skin, darker under the jaw
   if (!o.drawn) for (let i = 0; i < P.length / 3; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = Math.abs(P[i * 3 + 2]); let k = 1;
     k *= 1 - .55 * ease((-7.6 - y) / 1.6) * (x < (o.soft ? 3 : 6.6) ? 1 : 0);                                       // under the chin

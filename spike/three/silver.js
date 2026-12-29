@@ -5,38 +5,41 @@ import * as M from './model.js';
 import { Solid, Grid, TAU, cl, lerp, ease, add, sub, mul, nrm, cross, dot, madd, lin } from './shape.js';
 import { H } from './wardrobe.js';
 import { ids, silver } from './ink.js';
-import { g3, ball, FacePaint } from './drawnface.js';
+import { FacePaint } from './drawnface.js';
 import { pump } from './violet.js';
+import { silverFace } from './silverface.js';
 const D = Math.PI / 180, HEEL = 7.2;
 const C = { skin: '#9a6040', skinDk: '#673b28', skinLt: '#c78a61', cloth: '#211c1b', clothLt: '#2d2725', clothDk: '#171313', seam: '#0b0909', edge: '#4a413c', lining: '#120e10', glove: '#131012', shoe: '#0c0a0c', hair: '#9d9582', hair2: '#8e8672', hair3: '#aaa28e', scalp: '#979076', plate: '#c4ccd8', plateLt: '#eef3f9', plateDk: '#5b6478' };
 
 // ---------- her head ----------
 // a straight, level face: strong cheekbones and jaw, a long straight nose, a full closed mouth
 const EAR = [.24, .10], DROP = 1.7, CUT = 3.75;     // how far her ears are drawn out; where the left one ends (of 8.1 along it from its root)
-const sculpt = (x, y, z) => { if (x < -1) return [x, y, z]; const f = ease((x + 1) / 5), nose = g3(y, z, -1.9, 0, 1.1, .95), a = Math.abs(z), e = x > 2 ? 1 - ease((Math.hypot((a - 3.0) / 2.0, (y - 1.05) / 1.35) - .72) / .42) : 0; if (e > 0) x = lerp(x, ball('amri', y, a), e);
-  const chin = ease((-5.6 - y) / 2.6), down = -.40 * ease((y + 3.2) / 2.6) * (1 - ease((y - 4.2) / 4));
-  return [x + f * (.22 * g3(y, z, -4.45, .3, .40, .8) + .34 * g3(y, z, -5.55, 0, .46, 1.1) + .34 * g3(y, z, -1.0, 3.9, 1.4, 1.4) - .18 * nose + .40 * g3(y, z, -7.6, 0, .9, 1.5)), y + f * (down + .34 * chin - .30 * chin * Math.exp(-((z / 1.6) ** 2)) + .10 * nose), z * (1 + f * (.04 * g3(y, z, -1.0, 4.5, 2.0, 2.5) + .07 * ease((-3.6 - y) / 2.4) + .05 * chin - .02 * nose))]; };
-const head = () => M.head({ face: 'amri', drawn: true, skin: C.skin, scalp: C.scalp, ear: EAR, earDrop: DROP, bands: false, soft: .95, sculpt, hairline: (x, y, z) => Math.min(brow(x, y, z) - 5.0, y + 4),
+const head = () => M.head({ face: 'amri', drawn: true, skin: C.skin, scalp: C.scalp, ear: EAR, earDrop: DROP, bands: false, soft: .74, own: silverFace, hairline: (x, y, z) => Math.min(brow(x, y, z) - 5.0, y + 4),
   // (where it was cut the skin is drawn and dark, healed unevenly under the band)
+  // (the top of her neck, up behind her jaw)
+  more: S => S.loft([-7.2, -5.6, -4, -2.4, -.8].map((y, i) => Array.from({ length: 18 }, (_, k) => { const a = k / 18 * TAU; return [-2.5 - i * .12 + Math.cos(a) * 3.5, y, Math.sin(a) * (3.9 + i * .22)]; })), C.skinDk, ids.neck, .3),
   short: { s: -1, t: CUT, tint: (t, i) => { const d = CUT - t - .25 * Math.sin(i * 1.7); return d < 1.15 ? ['#43201c', .85 * ease((1.15 - d) / .7)] : null; } } });
-const EYE = ['#b9d0e0', '#5c88ad', '#274462', '#0a121f', '#9aa0a6', '#46484f'];
-function faceTex() { const F = new FacePaint(C.skin), Dk = C.skinDk;
-  // what the light does not say by itself: warmth on her cheeks, the hollows under them, each side of the bridge of her nose; the lids, dark and smoked
-  F.sides(() => { F.soft(4.0, -1.8, 1.9, 1.2, '#b5623f', .42, .3); F.soft(4.0, -1.0, 1.3, .6, C.skinLt, .34, .3); F.soft(4.7, -4.4, 1.3, 2.2, Dk, .34, -.5); F.soft(1.35, .8, .62, 1.3, Dk, .55); F.soft(1.05, -1.0, .40, 1.5, Dk, .34);
-    F.soft(3.2, 1.15, 2.1, .72, '#3c1c16', .78, .10); F.soft(4.6, 1.05, 1.0, .60, '#2c1210', .66, .3); F.soft(3.1, -.10, 1.7, .42, '#4a2419', .55); });
-  // her nose: the bridge, the ball of it, its wings
-  F.soft(0, .2, .34, 2.4, C.skinLt, .50); F.soft(-.06, -1.85, .60, .46, '#dba37b', .60); F.soft(0, -3.10, 1.4, .50, '#4a2719', .56);
-  F.sides(() => { F.shape('#240f0b', .90, [[.30, -2.72], [.54, -2.52], [.92, -2.56], [1.12, -2.78]], [[1.12, -2.78], [.80, -2.78], [.52, -2.84], [.30, -2.72]]); F.line([[1.26, -1.90], [1.45, -2.28], [1.36, -2.64], [1.12, -2.84]], .08, '#47241a', .50); F.soft(1.2, -2.2, .34, .42, C.skinLt, .28); F.soft(.30, -3.75, .16, .5, Dk, .42); });
-  // her eyes: level and half shut, the lid's dark line heavy over a grey-blue iris
-  F.sides(s => { const up = [[1.66, .28], [2.12, .72], [2.90, .98], [3.75, .94], [4.62, .66]], lo = [[4.62, .66], [4.0, .20], [3.15, .02], [2.30, .06], [1.66, .28]]; F.eye(up, lo, 3.04 - .04 * s, .56, .60, EYE, .84);
-    F.lash('#0c0606', [[1.52, .24], ...up.slice(1, 4), [4.64, .64], [5.34, 1.02]], [[5.34, 1.02], [4.62, 1.10], [3.75, 1.32], [2.88, 1.32], [2.02, .96], [1.52, .24]]);
-    F.line([[4.64, .64], [4.0, .18], [3.2, .0]], .08, '#1c0c0a', .80); F.line([[3.2, .0], [2.35, .03], [1.68, .26]], .05, '#2e1510', .55); F.line([[2.05, 1.22], [2.90, 1.54], [3.80, 1.50], [4.70, 1.22]], .07, '#331612', .50);
-    // the brow: thick, low over the eye and nearly straight; her left one a little the higher
-    const h = s < 0 ? .14 : 0; F.shape('#21120d', .96, [[1.42, 1.50], [1.60, 1.98 + h * .5], [2.60, 2.22 + h], [3.70, 2.46 + h], [4.45, 2.42 + h], [5.10, 2.02 + h]], [[5.10, 2.02 + h], [4.45, 2.06 + h], [3.70, 1.96 + h], [2.60, 1.62 + h * .8], [1.80, 1.42 + h * .3], [1.42, 1.50]]); F.soft(1.45, 1.74, .26, .30, C.skin, .55); });
-  F.line([[.62, 2.3], [.54, 1.8], [.60, 1.35]], .06, Dk, .40);
-  // her mouth: closed and level, a little wide
-  const mid = [[2.12, -5.02], [1.20, -5.02], [.44, -4.94], [0, -5.01], [-.44, -4.94], [-1.20, -5.02], [-2.12, -5.02]], bow = [[-2.12, -5.02], [-1.25, -4.58], [-.42, -4.32], [0, -4.43], [.42, -4.32], [1.25, -4.58], [2.12, -5.02]], low = [[-2.12, -5.02], [-1.35, -5.56], [-.60, -5.84], [0, -5.88], [.60, -5.84], [1.35, -5.56], [2.12, -5.02]];
-  F.soft(0, -6.30, 1.5, .40, '#4a2719', .60); F.shape('#7f4337', 1, mid, bow); F.shape('#a8604f', 1, mid, low); F.soft(-.10, -5.44, .9, .22, '#d49a84', .60); F.soft(0, -4.30, .7, .10, C.skinLt, .5); F.line(mid, .10, '#280f0c', .95); for (const z of [2.2, -2.2]) F.soft(z, -5.06, .22, .16, '#331612', .50);
+// her eyes: ice, almost silver, ringed dark
+const EYE = ['#cfe3f4', '#6a9cc8', '#12294a', '#060c14', '#9ca3ad', '#444a56'];
+function faceTex() { const F = new FacePaint(C.skin, 60), Dk = C.skinDk, Lt = C.skinLt;
+  // what the light does not say by itself: warmth and light on her cheekbones, the hollow under them, each side of the bridge of her nose
+  F.sides(() => { F.soft(4.5, -2.0, 1.7, 1.1, '#ad573e', .26, .45); F.soft(4.2, -.85, 1.5, .55, Lt, .55, .38); F.soft(4.6, -4.1, 1.0, 1.9, Dk, .26, -.55); F.soft(1.25, .85, .55, 1.1, Dk, .50); F.soft(.92, -.8, .34, 1.3, Dk, .30);
+    // her lids: smoke at the outer corner, a breath of silver along the lid and by the tear
+    F.soft(3.4, 1.35, 1.9, .66, '#4a211b', .66, .16); F.soft(4.7, 1.30, .95, .55, '#2a0f10', .70, .5); F.soft(2.9, 1.62, 1.1, .20, '#c9cfdc', .34, .10); F.soft(3.2, -.22, 1.6, .34, '#4a2419', .46); F.soft(1.56, .10, .28, .18, '#d4dce8', .40); F.soft(3.7, 2.42, 1.2, .24, Lt, .50, .22); });
+  // her nose: a fine bridge, the light on the ball of it, small nostrils
+  F.soft(0, .1, .24, 2.2, Lt, .60); F.soft(-.05, -1.86, .42, .34, '#e6b18a', .72); F.soft(0, -2.98, 1.1, .36, '#4a2719', .46);
+  F.sides(() => { F.shape('#2a110c', .86, [[.24, -2.60], [.42, -2.44], [.72, -2.47], [.88, -2.64]], [[.88, -2.64], [.64, -2.63], [.42, -2.70], [.24, -2.60]]); F.line([[1.04, -1.98], [1.20, -2.28], [1.13, -2.56], [.94, -2.70]], .06, '#47241a', .40); F.soft(.24, -3.68, .13, .42, Dk, .38); F.soft(.50, -3.9, .12, .32, Lt, .40); });
+  // her eyes: long, tipped up at the outer corner, the lid half lowered
+  F.sides(() => { const up = [[1.58, .16], [2.05, .68], [2.85, 1.00], [3.75, 1.06], [4.76, .92]], lo = [[4.76, .92], [4.12, .28], [3.25, -.08], [2.30, -.06], [1.58, .16]]; F.eye(up, lo, 3.10, .52, .70, EYE, .92);
+    F.lash('#0b0506', [[1.42, .08], ...up.slice(1, 4), [4.78, .90], [5.46, 1.50]], [[5.46, 1.50], [4.74, 1.38], [3.76, 1.40], [2.84, 1.30], [1.98, .90], [1.42, .08]]); for (const [z, y, dz, dy] of [[4.14, 1.30, .40, .36], [4.52, 1.30, .48, .32]]) F.lash('#0b0506', [[z - .13, y - .06], [z + dz, y + dy]], [[z + dz, y + dy], [z + .13, y - .10]]);
+    F.line([[4.78, .90], [4.12, .25], [3.3, -.11]], .085, '#190a09', .85); F.line([[3.3, -.11], [2.35, -.09], [1.60, .13]], .045, '#2e1510', .55); F.line([[1.98, 1.16], [2.84, 1.60], [3.80, 1.70], [4.84, 1.54]], .06, '#2c1210', .55);
+    // the brow: soft where it starts, a clean arch, a long fine tail
+    F.shape('#24140f', .94, [[1.52, 1.86], [1.70, 2.24], [2.60, 2.72], [3.60, 3.09], [4.35, 3.10], [5.46, 2.44]], [[5.46, 2.44], [4.35, 2.74], [3.60, 2.62], [2.60, 2.20], [1.90, 1.92], [1.52, 1.86]]); F.soft(1.56, 2.02, .30, .30, C.skin, .60); });
+  // her mouth: full, the bow of it clear, closed
+  const mid = [[1.98, -4.98], [1.20, -5.05], [.46, -4.92], [0, -5.02], [-.46, -4.92], [-1.20, -5.05], [-1.98, -4.98]], bow = [[-1.98, -4.98], [-1.20, -4.46], [-.40, -4.14], [0, -4.32], [.40, -4.14], [1.20, -4.46], [1.98, -4.98]], low = [[-1.98, -4.98], [-1.36, -5.62], [-.64, -5.98], [0, -6.04], [.64, -5.98], [1.36, -5.62], [1.98, -4.98]];
+  F.soft(0, -6.42, 1.2, .34, '#4a2719', .56); F.shape('#8b3f3a', 1, mid, bow); F.shape('#b05a53', 1, mid, low); F.soft(-.42, -5.48, .50, .24, '#e2a098', .70); F.soft(.46, -5.50, .44, .22, '#dd988f', .55); F.sides(() => F.soft(.42, -4.12, .30, .07, Lt, .65)); F.line(mid, .085, '#2a0d0d', .95); for (const z of [2.02, -2.02]) F.soft(z, -4.99, .18, .13, '#331612', .55);
+  // a mark on her left cheek, under the silver
+  F.soft(-3.95, -1.42, .15, .15, '#24100c', 1); F.soft(-3.95, -1.42, .12, .12, '#24100c', 1);
   return F.done(); }
 
 // ---------- the silver half of her ear ----------
@@ -78,23 +81,23 @@ function tipTex() { const w = 512, h = 1024, [cv, c] = M.mk(w, h); c.fillStyle =
 // ---------- her hair: combed straight back from her brow, close to her skull, and long ----------
 // a place on it: e how high round to the side its line runs (90 over the crown, 0 along the side of her head), a how far back along that line from her brow
 const SK = [-.8, 2.5, 0], SR = [8.45, 8.7, 6.05]; let PT = null;
-const far = d => { if (!PT) { const P = M.headPts('amri'); PT = []; for (let i = 0; i < P.length; i += 3) { const v = sub([P[i], P[i + 1], P[i + 2]], SK), l = Math.hypot(...v); PT.push([v[0] / l, v[1] / l, v[2] / l, l]); } } let w = 0, r = 0; for (const q of PT) { const c = 1 - (q[0] * d[0] + q[1] * d[1] + q[2] * d[2]); if (c > .03) continue; const k = Math.exp(-c * 220); w += k; r += q[3] * k; } return w > 1e-6 ? r / w : 0; };
-const mer = (e, a, s, up = 0) => { const E = e * D, A = a * D, u = [Math.cos(A), Math.sin(A) * Math.sin(E), Math.sin(A) * Math.cos(E) * s], o = nrm(u.map((v, i) => v / SR[i])), v = u.map((q, i) => q * SR[i]), d = nrm(v); return [madd(SK, d, Math.max(Math.hypot(...v), far(d) + .25), o, up), o]; };
+const far = d => { if (!PT) { const P = Array.from(M.headPts('amri')).concat(Array.from(silverFace().P)), own = M.headPts('amri').length; PT = []; for (let i = 0; i < P.length; i += 3) { if (i < own && P[i] > -2 && P[i + 1] < 9.2 || i >= own && (P[i + 1] < 0 || P[i] < -2)) continue; const v = sub([P[i], P[i + 1], P[i + 2]], SK), l = Math.hypot(...v); PT.push([v[0] / l, v[1] / l, v[2] / l, l]); } } let w = 0, r = 0; for (const q of PT) { const c = 1 - (q[0] * d[0] + q[1] * d[1] + q[2] * d[2]); if (c > .03) continue; const k = Math.exp(-c * 220); w += k; r += q[3] * k; } return w > 1e-6 ? r / w : 0; };
+const mer = (e, a, s, up = 0) => { const E = e * D, A = a * D, u = [Math.cos(A), Math.sin(A) * Math.sin(E), Math.sin(A) * Math.cos(E) * s], o = nrm(u.map((v, i) => v / SR[i])), v = u.map((q, i) => q * SR[i]), d = nrm(v); return [madd(SK, d, Math.max(Math.hypot(...v), far(d) + .10), o, up), o]; };
 // where her hair starts: a low point over the middle of her brow, back at the temples, down before her ears
 const brow = (x, y, z) => Math.max(y - (6.70 - .45 * Math.exp(-z * z / 1.2) - 1.55 * Math.max(0, Math.sqrt((Math.abs(z) - 3.1) ** 2 + .35) + Math.abs(z) - 3.4) / 2), 1.3 - Math.max(0, 2.8 - y) * 1.05 - x), LINE = new Map();
 const line = e => { const q = Math.round(e * 2) / 2; if (!LINE.has(q)) { let a = 6, b = 110; for (let i = 0; i < 14; i++) { const m = (a + b) / 2, [p] = mer(q, m, 1); brow(p[0], p[1], p[2]) > 0 ? b = m : a = m; } LINE.set(q, b); } return LINE.get(q); };
 // what is combed over her skull: one smooth sheet from her brow and temples to the back of her head, the comb's lines along it
 function hair() { const S = new Solid(), R = 20, N = 97, g = new Grid(R, N, { flip: true }), K = [], tone = [C.hair, C.hair2, C.hair, C.hair3, C.hair2, C.hair, C.hair3], P = [];
-  for (let c = 0; c < N; c++) { const q = lerp(-16, 196, c / (N - 1)), s = q > 90 ? -1 : 1, e = s > 0 ? q : 180 - q, a0 = line(e) + .5 * Math.sin(c * 2.3) + .4 * Math.sin(c * 5.1), a1 = lerp(150, 166, ease((e - 10) / 60)); for (let r = 0; r < R; r++) { const t = r / (R - 1), [p] = mer(e - 6 * t * t, lerp(a0, a1, t), s, .06 + .95 * ease(t * 3.2) + .45 * Math.sin(Math.PI * t) - .5 * ease((t - .84) / .16) + .065 * Math.cos(c * 1.9) * ease(t * 4)); g.set(r, c, p); P.push(p); K.push(tone[(c * 5 + (c >> 2)) % 7]); } }
+  for (let c = 0; c < N; c++) { const q = lerp(-16, 196, c / (N - 1)), s = q > 90 ? -1 : 1, e = s > 0 ? q : 180 - q, a0 = line(e) + .28 * Math.sin(c * 2.3) + .22 * Math.sin(c * 5.1), a1 = lerp(120, 166, ease((e + 12) / 62)); for (let r = 0; r < R; r++) { const t = r / (R - 1), [p] = mer(e - 6 * t * t, lerp(a0, a1, t), s, .02 + .99 * ease(t * 3.0) + .45 * Math.sin(Math.PI * t) - .5 * ease((t - .84) / .16) + .065 * Math.cos(c * 1.9) * ease(t * 4)); g.set(r, c, p); P.push(p); K.push(tone[(c * 5 + (c >> 2)) % 7]); } }
   g.done(); const N2 = new Float32Array(R * N * 3); let ix = 0; for (let c = 0; c < N; c++) for (let r = 0; r < R; r++) { const i = (r * N + c) * 3, p = P[ix], o = nrm([0, 1, 2].map(j => (p[j] - SK[j]) / SR[j] ** 2)), m = [g.N[i], g.N[i + 1], g.N[i + 2]], v = nrm([0, 1, 2].map(j => m[j] * .30 + o[j] * .70)); for (let j = 0; j < 3; j++) N2[i + j] = v[j]; ix++; }
   S.add(g.P, N2, g.geo.index.array, C.hair, H + 4); ix = 0; for (let c = 0; c < N; c++) for (let r = 0; r < R; r++) { const l = lin(K[ix++]); for (let j = 0; j < 3; j++) S.c[(r * N + c) * 3 + j] = l[j]; } return S.geo(); }
-function tresses() { const L = [], cols = [C.hair, C.hair2, C.hair3]; let n = 0; const add = o => { L.push({ col: cols[n % 3], id: H + (n * 7 + 3) % 30, th: .55, wave: .10, even: .34, ...o }); n++; }, m = (e, a, s, up) => mer(e, a, s, up)[0];
+function tresses() { const L = [], cols = [C.hair, C.hair2, C.hair3]; let n = 0; const add = o => { L.push({ col: cols[n % 3], id: H + (n * 7 + 3) % 30, th: .55, wave: .10, even: .22, ...o }); n++; }, m = (e, a, s, up) => mer(e, a, s, up)[0];
   // over her right shoulder: from her temple back over the ear and behind it, then forward and down on to her breast
   // (each lies a little over the next, the one nearest her face uppermost)
-  for (let k = 0; k < 7; k++) { const t = k / 6, e = lerp(40, -4, t), lay = .24 * k, r = 1 - t; add({ w: 1.95, th: .34, h: [m(e, [104, 116, 108, 120, 106, 114, 110][k], 1, .5), m(e - 4, 130, 1, 1.2 + lay * .5), [-6.4 + .7 * t, lerp(2.6, -.2, t), 5.1 + lay * .8], [-5.6 + 1.2 * t, -3.4, 6.0 + lay * .8], [-3.4 + 2.2 * t, -7.4, 6.6 + lay * .8]],
+  for (let k = 0; k < 7; k++) { const t = k / 6, e = lerp(40, -4, t), lay = .26 * k, r = 1 - t; add({ w: 1.75, th: .27, h: [m(e, 134, 1, .2), m(e - 3, 150, 1, .70 + lay * .4), [-7.4 + 1.7 * t, lerp(3.2, -.6, t), 4.4 + lay * .95], [-6.7 + 2.7 * t, -3.8, 5.4 + lay * .95], [-4.9 + 3.5 * t, -7.6, 6.1 + lay * .95]],
       b: [[.97, lerp(1.46, .84, t), 2.7 + lay], [.90, lerp(1.30, .63, t), 2.0 + lay], [.78, lerp(1.20, .52, t), 1.2 + lay], [.64, lerp(1.20, .59, t), .9 + lay], [.50, lerp(1.28, .78, t), 1.1 + lay], [[.33, .25, .36, .20, .29, .22, .34][k], lerp(1.40, 1.0, t), 1.6 + lay]], tip: [.55, .42, .60, .45, .50, .40, .56][k] }); }
   // down her back, and behind her left shoulder
-  for (let k = 0; k < 13; k++) { const t = k / 12, sd = lerp(-1, .66, t), q = Math.abs(sd), e = 90 - q * 88, s = sd < 0 ? -1 : 1, lay = .30 * (1 - q) + (k % 2 ? .16 : 0), z = sd * 6.3, ph = Math.PI - s * q * (sd < 0 ? 1.0 : .95); add({ w: [1.8, 1.5, 1.9, 1.3][k % 4], th: .40, h: [m(e, lerp(152, 128, q) - [30, 12, 22, 8, 17][k % 5], s, .5), m(e - 4, lerp(154, 132, q), s, 1.2 + lay), [-9.3 + q * 3.7 - lay, lerp(3.4, .6, q), z * .84], [-9.7 + q * 3.5 - lay, -2, z * .95], [-9.4 + q * 3.3 - lay, -6.4, z]],
+  for (let k = 0; k < 13; k++) { const t = k / 12, sd = lerp(-1, .66, t), q = Math.abs(sd), e = 90 - q * 88, s = sd < 0 ? -1 : 1, lay = .30 * (1 - q) + (k % 2 ? .16 : 0), z = sd * 6.3, ph = Math.PI - s * q * (sd < 0 ? 1.0 : .95); add({ w: [1.8, 1.5, 1.9, 1.3][k % 4], th: .26, h: [m(e, lerp(152, 128, q) - [18, 12, 16, 11, 14][k % 5], s, .2), m(e - 4, lerp(160, 146, q), s, .75 + lay), [-9.3 + q * 3.7 - lay, lerp(3.4, .6, q), z * .84], [-9.7 + q * 3.5 - lay, -2, z * .95], [-9.4 + q * 3.3 - lay, -6.4, z]],
       b: [[.97, ph, 3.3 + lay], [.84, ph, 2.1 + lay], [.66, ph, 1.7 + lay], [.46, ph, 1.9 + lay], [[.29, .14, .22, .09, .25, .17, .07, .23, .12, .19, .27, .15, .24][k], ph, 1.8 + lay]], tip: [.60, .42, .54, .36, .50][k % 5] }); }
   return L; }
 
@@ -135,7 +138,7 @@ function fist(id) { const S = new Solid(); palm(S, id, [[-3.5, 1.42, 1.62], [-2.
 function openHand(id) { const S = new Solid(); palm(S, id, [[-3.5, 1.50, 1.72], [-2.4, 1.32, 1.62], [0, 1.28, 2.15], [2.2, 1.15, 2.40], [3.7, .92, 2.25]]); for (let f = 0; f < 4; f++) { const z = 1.66 - f * 1.10, L = [.95, 1.04, .99, .84][f], c = .30 + f * .12; finger(S, id, [[2.8, 0, z], [5.3 * L, -.35 - c * .4, z * 1.02], [7.0 * L, -1.3 - c, z * .97], [8.2 * L, -2.6 - c, z * .90]], .70, .46, 1); } finger(S, id, [[-.8, -.2, 1.9], [1.6, -1.0, 3.2], [3.6, -1.7, 3.5], [5.0, -2.3, 3.2]], .84, .54, 1); return S.geo(); }
 
 const HANG = { tex: panelTex, lining: [.082, .064, .072], over: true, cols: 13, flare: .16, sink: .5, damp: .958, folds: [1.9, 12, 0] };
-export const SILVER = { name: 'The woman with the silver ear', slim: true, half: 150, heel: HEEL, bareLegs: true, peau: true, noCuff: true, hipFit: 7.45, armsDown: true, palmsIn: true, seat: SEAT, glow: [190, 220, 255], eyeGlow: .22,
+export const SILVER = { name: 'The woman with the silver ear', slim: true, half: 150, heel: HEEL, bareLegs: true, peau: true, noCuff: true, fineFace: true, hipFit: 7.45, armsDown: true, palmsIn: true, seat: SEAT, glow: [190, 220, 255], eyeGlow: .10,
   col: { cloth: C.cloth, cuff: C.cloth, trim: C.edge, trouser: C.skin, neck: C.skinDk, glove: C.skin, toe: C.shoe, collar: C.clothLt, collarTrim: C.seam, lining: C.lining },
   build: { fem: true, wide: .95, span: .93, stance: 1.02, chest: 1.02, waist: 1.05, hips: 1.18, belly: 1, back: 1, bust: .42, full: 5.8, part: 6.4, perk: .8, neck: .78, shoulder: 1.0, arms: .86, legs: 1.12, square: 1.9,
     // her hips where the cloth leaves them bare: the front of her brought out to meet the thigh, her shoulders carried level to the arm; a thigh that starts inside her
