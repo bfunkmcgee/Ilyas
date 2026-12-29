@@ -23,8 +23,10 @@ function ballDone(k){const sv=S.story;return!!(sv&&sv.pieces&&sv.pieces[k]);}
 function ballFloor(D){const sv=S.story;if(!D||!sv||sv.step!=='fight'||S.cut||D.npc)return 0;
   if(sv.key==='duet'&&D.ally)return 1;if(D.team!==1)return 0;const last=S.F.filter(f=>f.team===1&&!f.dead&&!f.npc).length<=1;
   if(sv.key==='order'&&!ballDone('empty')&&last)return Math.ceil(D.maxHp*.4);
-  // (nor is the other of the two put down for good in one blow while he has any strength to speak of)
-  if(sv.key==='duet'&&!ballDone('same'))return last?Math.ceil(D.maxHp*.2):D.hp>D.maxHp*.3?Math.ceil(D.maxHp*.12):0;return 0;}
+  // (nor is the other of the two put down for good in one blow while he has any strength to speak of, nor before anybody has gone through a statue)
+  if(sv.key==='duet'&&!ballDone('same'))return last?Math.ceil(D.maxHp*.2):D.hp>D.maxHp*.3||!(S.ball&&S.ball.down)?Math.ceil(D.maxHp*.12):0;return 0;}
+// (a warrior is too big to be all but finished by one blow, a man on his back included)
+RULES.add({id:'ball.big',src:'Chaperone',on:'dmg',when:x=>!!(x.D&&/^Chaperone/.test(x.D.name||'')&&x.r&&x.r.dmg>x.D.maxHp*.28),edit:x=>{const m=Math.round(x.D.maxHp*.28),v=m-x.r.dmg;x.r.dmg=m;return['too big to fell at a blow',v];}});
 {const hold=(D,r)=>{const fl=ballFloor(D);if(r&&fl&&(r.out==='hit'||r.out==='crit')){if(D.hp-r.dmg<fl){if(r.dmg>=D.hp)r.kd=true;r.dmg=Math.max(0,D.hp-fl);}if(r.tech&&r.tech.fin)r.tech={...r.tech,fin:null};}return r;};
   const ra=resolveAttack;resolveAttack=function(A,D){return hold(D,ra.apply(this,arguments));};const rs=resolveShot;resolveShot=function(A,D){return hold(D,rs.apply(this,arguments));};
   const k=kill;kill=function(D,dir){const fl=ballFloor(D);if(fl&&!D.dead){D.hp=D.team===1?Math.max(fl,Math.min(D.hp,Math.round(D.hp-D.maxHp*.4))):Math.max(fl,D.hp);if(!D.downed)knockDown(D);return;}return k.apply(this,arguments);};}
@@ -109,7 +111,7 @@ function hurlInfo(A){const sv=S.story,K=hero();if(!sv||sv.key!=='duet'||sv.step!
 // The team throw: offered when she is on the same man, near him, and one of the statues is standing behind him or beside him. She takes his legs, he takes the rest.
 ACTIONS.teamthrow={name:'Throw him, together',cost:105};
 function teamThrowInfo(A){const sv=S.story;if(!sv||sv.key!=='duet'||!A||A!==hero()||A.dead||A.downed||A.clinch)return null;const P=partnerOf(A),D=targetOf(A);if(!P||P.downed||P.clinch||!D||D.dead||D.downed||D.clinch)return null;
-  if(Math.abs(P.station-D.station)>190||Math.abs(A.station-D.station)>240)return null;const dir=Math.sign(D.station-A.station)||A.facing,st=statueNear(D.station,dir,true)||statueNear(D.station,-dir,true);return st?{D,P,st,dir:Math.sign(st.box.cx-D.station)||dir}:null;}
+  if(Math.abs(P.station-D.station)>280||Math.abs(A.station-D.station)>300)return null;const dir=Math.sign(D.station-A.station)||A.facing,st=statueNear(D.station,dir,true)||statueNear(D.station,-dir,true);return st?{D,P,st,dir:Math.sign(st.box.cx-D.station)||dir}:null;}
 cmdDef('Team','teamthrow',A=>!!teamThrowInfo(A));
 {const sa=slotAction;slotAction=function(A,D,slot){if(slot==='team'&&!(partnerOf(A)&&helpInfo(A))&&teamThrowInfo(A))return'teamthrow';return sa(A,D,slot);};}
 {const cm=command;command=function(i,cmd,opts){if(cmd!=='teamthrow')return cm(i,cmd,opts);const g=S.game;if(g.phase!=='input'||g.active!==i||S.opening)return false;const A=S.F[i],I=teamThrowInfo(A);if(!I)return false;const{D,P,st,dir}=I;
