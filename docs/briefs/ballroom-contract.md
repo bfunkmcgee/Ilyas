@@ -145,5 +145,5 @@ A change to somebody else's file is asked for, not made. Pushes go through the l
 
 ## 8. Looking at it
 
-- The test page: `python3 build.py && python3 spike/three/build_three.py --ball`, then publish `spike/three/out` (index.html and `pics/`) to the private artifact named in `docs/open-sketches.md`. A button for each scene, one couple on the beat, the crowd with the frame time. Never to the game's own page.
+- The test page: `python3 build.py && python3 spike/three/build_three.py --ball`, then publish `spike/three/out` (index.html and `pics/`) to the private artifact named in `docs/open-sketches.md`. A button for each scene, one couple on the beat, the crowd with the frame time, and every line numbered to read. It has the pictures from the lobby to the fall (85 of the 160 in `pics/`: a new place's are added to it) and a hundred of the sounds. Never to the game's own page.
 - A film of a scene: `node uiwork/film.js <out> ball --scene center --fps 12` (`intro`, `center`; `duet` has `intro` and `same`; `order` has `intro` and `empty`).
