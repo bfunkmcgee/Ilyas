@@ -12,7 +12,7 @@ import { raw } from './set.js';
 import { add, sub, mul, nrm, cross, dot, len, madd, cl, lerp, TAU, lin } from './shape.js';
 import { TILT } from './figure.js';
 /* global DANCE, S, PSX, PSY, GB, kaelLight, cam */
-const N = 14, ROWS = 64, B = { hip: 0, chest: 1, head: 2, uaR: 3, faR: 4, uaL: 5, faL: 6, thR: 7, shR: 8, thL: 9, shL: 10, ftR: 11, ftL: 12, skirt: 13 };
+const N = 14, ROWS = 128, B = { hip: 0, chest: 1, head: 2, uaR: 3, faR: 4, uaL: 5, faL: 6, thR: 7, shR: 8, thL: 9, shL: 10, ftR: 11, ftL: 12, skirt: 13 };
 const COL = { cloth: 0, skin: 1, hair: 2, mask: 3, dark: 4, trim: 5, wood: 6, white: 7 };
 // ---------- the body ----------
 // (lite: with rounder rounds left out, for whoever stands far off: a third of the triangles)
@@ -67,8 +67,8 @@ void main(){int r=int(iA.y+.5);float pr=cs.y;if(pr>.5&&abs(pr-iA.z)>.5||pr<-.5&&
 const FS = `precision highp float;in vec3 vN,vC;in float vZ;flat in vec2 vI;flat in vec4 vL;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform float zAt,zR;uniform vec4 haze;
 void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 c=vC*vL.rgb*vL.a;if(haze.w>0.)c=mix(haze.rgb,c,exp(vZ*haze.w));o0=vec4(c,vI.y);o1=vec4(n.xy*.5+.5,vI.x/127.,clamp((vZ-zAt)/zR+.5,0.,1.));}`;
 const MASKS = ['#c9a24a', '#b9c0cc', '#4b3f7a', '#8a2f3e', '#2f7a68'], SKIN = ['#c99a78', '#e0b896', '#8a5a3e', '#b07c5a', '#d8c2b0', '#6e4630'], L3 = new Map(), L = h => { let v = L3.get(h); if (!v) L3.set(h, v = lin(h)); return v; };
-// (as many of each as there is room for: the ball has some twenty-two, the crowd test on the test page four times that)
-const MOST = 100, FAR = 330;
+// (as many of each as there is room for: the ball has some seventy, the crowd test on the test page twice that)
+const MOST = 150, FAR = 330;
 export class Crowd {
   constructor() { this.data = new Float32Array(N * 3 * ROWS * 4); this.tex = new THREE.DataTexture(this.data, N * 3, ROWS, THREE.RGBAFormat, THREE.FloatType); this.tex.minFilter = this.tex.magFilter = THREE.NearestFilter; this.u = { bones: { value: this.tex }, page: { value: new THREE.Vector4() }, zAt: { value: 0 }, zR: { value: 300 }, haze: { value: new THREE.Vector4() } };
     this.m = raw(VS, FS, this.u, { side: THREE.DoubleSide }); this.scene = new THREE.Scene(); this.sets = [[false, 0], [true, 0], [false, 1], [true, 1]].map(([f, lite]) => { const g = build(f, lite), n = MOST, A = {}; for (const [k, s] of [['iPos', 4], ['iA', 4], ['iL', 4], ['iC', 3], ['iH', 3], ['iM', 3], ['iS', 3]]) { A[k] = new THREE.InstancedBufferAttribute(new Float32Array(n * s), s); A[k].setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, A[k]); } g.instanceCount = 0; const q = new THREE.Mesh(g, this.m); q.frustumCulled = false; this.scene.add(q); return { g, A, q }; }); this.tris = this.sets.map(s => s.g.index.count / 3); this.sc = null; }

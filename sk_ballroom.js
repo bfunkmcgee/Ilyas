@@ -6,27 +6,28 @@
 //
 // The wing and the ball run right to left: he comes in at the ballroom's right end, crosses to the service door at its left end, goes down the hallway to
 // the security office, and comes back the same way.
-const BALL={x0:-650,x1:1550,mid:450,far:400,tall:620,
+// (near: how far the room goes on toward us. The page looks in from about where he walks, so only the films see that half of it, and who is dancing there)
+const BALL={x0:-1250,x1:2150,mid:450,far:400,near:1000,tall:780,
   // at either end the wall steps forward and the ceiling comes down: a door in each
-  end:{l:-430,r:1330,d:206,h:300},
-  doors:{lobby:{x:1440,d:206,w:88,h:170},service:{x:-540,d:206,w:70,h:154}},
+  end:{l:-1030,r:1930,d:206,h:300},
+  doors:{lobby:{x:2040,d:206,w:88,h:170},service:{x:-1140,d:206,w:70,h:154}},
   // the grand staircase: its foot, its top at the back wall, twelve steps; the landing goes on past the wall under an arch to the grand door
-  stair:{x:450,w:300,flare:20,foot:164,top:404,n:12,rise:15},
-  land:{w:430,d0:404,d1:528,h:180,arch:300},grand:{w:132,h:226},
+  stair:{x:450,w:400,flare:26,foot:164,top:404,n:12,rise:15},
+  land:{w:560,d0:404,d1:528,h:180,arch:300},grand:{w:132,h:226},
   // the band pit at the right of the stair, and the part of its floor that is a lift
-  pit:{x0:690,x1:1130,d0:300,d1:394,rail:34},lift:{x0:880,x1:1120,deep:190,up:16},
+  pit:{x0:760,x1:1300,d0:300,d1:394,rail:34},lift:{x0:1000,x1:1240,deep:190,up:16},
   // where the fight is to be, and how far back a man of it goes: the statues stand behind that
-  fight:{x0:60,x1:840,zMax:138},
-  statues:[{id:'moon',name:'Asha-Thir',x:60},{id:'judge',name:'Ith-Serak',x:220},{id:'hand',name:'Meireth',x:680},{id:'lamp',name:'Naruq',x:840}],
+  fight:{x0:-60,x1:960,zMax:138},
+  statues:[{id:'moon',name:'Asha-Thir',x:-50},{id:'judge',name:'Ith-Serak',x:170},{id:'hand',name:'Meireth',x:730},{id:'lamp',name:'Naruq',x:950}],
   statue:{d:186,r:25,foot:44,h:214},
   // where he stands at the end of each scene, and where the two of them dance
-  at:{enter:[1440,168],masked:[1384,112],center:[486,72],dance:[450,96],her:[618,154],part:[424,84],service:[-540,176]},
+  at:{enter:[2040,168],masked:[1984,112],center:[486,72],dance:[450,96],her:[674,154],part:[424,84],service:[-1140,176]},
   // how much of the way a step goes is gone in the waltz, and how far along the room it has carried everyone by its end: they begin it that far back
   travel:.72,drift:35};
 // how high the floor is at a place: the steps, the landing
 function ballH(x,d){const S0=BALL.stair,L=BALL.land,a=Math.abs(x-S0.x);if(d>=L.d0-2)return a<=L.w/2?L.h:0;if(d<S0.foot)return 0;
   const k=Math.min(S0.n,Math.floor((d-S0.foot)/((S0.top-S0.foot)/S0.n))+1),w=S0.w/2+S0.flare*Math.pow(1-(k-1)/S0.n,2);return a<=w?k*S0.rise:0;}
-storyArena('ballroom',{label:'Ballroom',name:'The ballroom',ground:(x,d)=>GB-ballH(x,d==null?100:d),wall:null,far:400,minX:-610,maxX:1510,wide:[-646,1546]});
+storyArena('ballroom',{label:'Ballroom',name:'The ballroom',ground:(x,d)=>GB-ballH(x,d==null?100:d),wall:null,far:400,minX:BALL.x0+40,maxX:BALL.x1-40,wide:[BALL.x0+4,BALL.x1-4]});
 // the service wing: the hallway from the ballroom's service door at its right end, and the security office at its left, through a doorway
 const WING={x0:-480,x1:900,far:206,h:252,door:{x:826,w:70,h:154},part:{x:-14,w:12},office:{x0:-480,x1:-20},
   desk:{x:-318,d:112,w:128,h:46},chair:{x:-318,d:142},case:{x:-128,d:204,w:92,y:74,h:52},screens:{x0:-440,x1:-226,y:104,h:66},
@@ -51,27 +52,31 @@ function ballDance(id,seq,map,o){const D=DANCE.danceNew(seq,Object.assign({m:DAN
 // Everyone at the ball but Ilyas, Steeliea and Tuiolet is one of these: h, how tall beside the house's own man or woman; col, what they wear; hair; mask (which, 0 none).
 // Nobody wears all white: that is the man in white's. pair: the couple they dance in (its two dance as m and w); late: by how many hundredths of a beat they are behind
 // (a crowd in time is never all of one piece).
-// COUPLES: where each couple's middle is in the dance, one long set along the front of the floor with Ilyas and Steeliea in the middle of it. The last four are dancing
-// already when he comes in, behind the statues (ROUND), and come forward when the flute is played.
-const COUPLES=[[150,96],[300,96],[600,96],[750,96],[-150,96],[0,96],[900,96],[1050,96]],ROUND=[null,null,null,null,[-60,268],[138,262],[762,262],[960,268]];
+// COUPLES: where each couple's middle is in the dance: the long set along the front of the floor, with Ilyas and Steeliea in the middle of it, and three more on our side
+// of it, which only the films see (a depth under nothing). ROUND: where those who are dancing already when he comes in go round till the flute is played: four behind the
+// statues, the rest out on our side of the floor. The first four stand about and talk till then.
+const COUPLES=[[150,96],[300,96],[600,96],[750,96],[-150,96],[0,96],[900,96],[1050,96],[-300,96],[1200,96],[-450,96],[1350,96]],ROUND=[null,null,null,null,[-150,268],[-410,262],[1206,262],[1460,268],[-560,-60],[1480,-70],[-760,-250],[1690,-240]];
+for(const[d,x0,n]of[[-112,-390,11],[-322,-306,10],[-540,-390,11]])for(let i=0;i<n;i++){const c=[x0+i*168,d];COUPLES.push(c);ROUND.push(c);}
 // the groups that stand and talk, by where each is and who is in it: what he overhears as he goes by (TALK, sk_ball.js) is theirs
-const GROUPS={door:[1292,158],arms:[1130,166],lantern:[960,160],guns:[760,158],gods:[300,158],sareth:[136,166],ear:[-190,160],lab:[-366,236]};
+const GROUPS={door:[1860,158],arms:[1590,166],lantern:[1330,160],guns:[1080,158],gods:[60,158],sareth:[-250,166],ear:[-570,160],lab:[-880,236]};
 const GUESTS=(()=>{const L=[],C=['#3a2036','#1f3a44','#4a2a1c','#22324a','#3e3a22','#44202a','#2c2a44','#1f3b30'],D=['#7a2f4a','#2f6a72','#8a5a2a','#4a5a92','#7a7036','#8e3a3a','#5a4a8c','#3a7a5c'],H=['#1c1714','#3a2a1c','#6a5a48','#a89a84','#2a2228','#5a3a22'];
   // (the first eight stand about in the nearer groups till the flute is played)
   const wait=[['lantern',-1],['lantern',1],['guns',-1],['guns',1],['gods',-1],['gods',1],['sareth',-1],['sareth',1]];let w=0;
-  COUPLES.forEach((c,i)=>{for(const r of['m','w']){const g=i<4?wait[w++]:null;L.push({id:r+i,r,pair:i,h:[1.02,.98,1.04,.97,1.0,1.03,.96,1.01][i]*(r==='m'?1:.985),col:(r==='m'?C:D)[(i*3+(r==='m'?0:2))%8],hair:H[(i*2+(r==='m'?0:3))%6],mask:1+(i*2+(r==='m'?0:1))%5,late:[3,0,6,2,8,5,10,7][i],group:g?g[0]:null,side:g?g[1]:0});}});
+  COUPLES.forEach((c,i)=>{for(const r of['m','w']){const g=i<4?wait[w++]:null;L.push({id:r+i,r,pair:i,h:[1.02,.98,1.04,.97,1.0,1.03,.96,1.01][i%8]*(r==='m'?1:.985),col:(r==='m'?C:D)[(i*3+(r==='m'?0:2))%8],hair:H[(i*2+(r==='m'?0:3))%6],mask:1+(i*2+(r==='m'?0:1))%5,late:[3,0,6,2,8,5,10,7][i%8],group:g?g[0]:null,side:g?g[1]:0});}});
   const more=[['door','m',-1],['door','w',1],['arms','w',-1],['arms','m',1],['arms','w',0],['guns','m',0],['sareth','w',0],['ear','w',-1],['ear','m',1],['lab','m',-1],['lab','w',1]];
   more.forEach(([g,r,s],i)=>L.push({id:'g'+i,r,pair:null,h:.97+.02*(i%4),col:(r==='m'?C:D)[(i*5+1)%8],hair:H[(i*3+1)%6],mask:1+(i*3+2)%5,late:0,group:g,side:s}));
+  // by the windows on our side, in threes: too far off to be heard, and only the films see them
+  [-760,-330,130,620,1090,1560].forEach((x,k)=>[[-26,0,.3],[26,4,Math.PI-.3],[2,30,-Math.PI/2]].forEach(([u,v,turn],i)=>{const r=(k+i)%2?'w':'m';L.push({id:'f'+(k*3+i),r,pair:null,h:.97+.015*((k*2+i)%5),col:(r==='m'?C:D)[(k*3+i*5)%8],hair:H[(k+i*2)%6],mask:1+(k+i*2)%5,late:0,at:[x+u,-880-v],turn:-turn,talks:1});}));
   // the one who is not looking: his mask is the one Ilyas takes
-  L.push({id:'mark',r:'m',pair:null,h:1.0,col:'#2a2f3e',hair:'#2a2228',mask:2,late:0,at:[1352,132],turn:2.75});
+  L.push({id:'mark',r:'m',pair:null,h:1.0,col:'#2a2f3e',hair:'#2a2228',mask:2,late:0,at:[1952,132],turn:2.75});
   return L;})();
 // the ones with work to do: the band leader and his flute, the four who play for the waltz, the five on the lift; the executives round Tuiolet and the two who guard her
-const STAFF=[{id:'leader',r:'m',h:1.03,col:'#5a4320',hair:'#c9c2b2',mask:3,at:[766,284],turn:1.9,part:'flute'},
-  {id:'viol1',r:'w',h:.98,col:'#26343a',hair:'#3a2a1c',mask:1,at:[716,346],turn:1.5,part:'bow'},{id:'viol2',r:'m',h:1.0,col:'#22282e',hair:'#6a5a48',mask:4,at:[762,352],turn:1.6,part:'bow'},
-  {id:'cello',r:'m',h:1.02,col:'#26262e',hair:'#1c1714',mask:5,at:[806,346],turn:1.6,part:'low'},{id:'harp',r:'w',h:.99,col:'#38303e',hair:'#a89a84',mask:2,at:[850,354],turn:1.8,part:'pluck'},
-  {id:'drums',r:'m',h:1.0,col:'#3a1c1c',hair:'#1c1714',mask:0,at:[1000,372],turn:1.57,part:'drum',lift:1},{id:'bass',r:'w',h:1.0,col:'#2a1a22',hair:'#6a2a2a',mask:0,at:[926,340],turn:1.4,part:'strum',lift:1},
-  {id:'gtr1',r:'m',h:1.03,col:'#1e2024',hair:'#3a2a1c',mask:0,at:[966,330],turn:1.5,part:'strum',lift:1},{id:'gtr2',r:'w',h:.98,col:'#3e2416',hair:'#2a2228',mask:0,at:[1040,332],turn:1.7,part:'strum',lift:1},
-  {id:'decks',r:'m',h:1.01,col:'#20301e',hair:'#1c1714',mask:0,at:[1086,352],turn:1.8,part:'decks',lift:1},
+const STAFF=[{id:'leader',r:'m',h:1.03,col:'#5a4320',hair:'#c9c2b2',mask:3,at:[840,284],turn:1.9,part:'flute'},
+  {id:'viol1',r:'w',h:.98,col:'#26343a',hair:'#3a2a1c',mask:1,at:[796,346],turn:1.5,part:'bow'},{id:'viol2',r:'m',h:1.0,col:'#22282e',hair:'#6a5a48',mask:4,at:[842,352],turn:1.6,part:'bow'},
+  {id:'cello',r:'m',h:1.02,col:'#26262e',hair:'#1c1714',mask:5,at:[886,346],turn:1.6,part:'low'},{id:'harp',r:'w',h:.99,col:'#38303e',hair:'#a89a84',mask:2,at:[930,354],turn:1.8,part:'pluck'},
+  {id:'drums',r:'m',h:1.0,col:'#3a1c1c',hair:'#1c1714',mask:0,at:[1120,372],turn:1.57,part:'drum',lift:1},{id:'bass',r:'w',h:1.0,col:'#2a1a22',hair:'#6a2a2a',mask:0,at:[1046,340],turn:1.4,part:'strum',lift:1},
+  {id:'gtr1',r:'m',h:1.03,col:'#1e2024',hair:'#3a2a1c',mask:0,at:[1086,330],turn:1.5,part:'strum',lift:1},{id:'gtr2',r:'w',h:.98,col:'#3e2416',hair:'#2a2228',mask:0,at:[1160,332],turn:1.7,part:'strum',lift:1},
+  {id:'decks',r:'m',h:1.01,col:'#20301e',hair:'#1c1714',mask:0,at:[1206,352],turn:1.8,part:'decks',lift:1},
   {id:'exec1',r:'m',h:1.0,col:'#2c2c34',hair:'#a89a84',mask:4,at:[392,432],turn:.4,part:'fawn',top:1},{id:'exec2',r:'w',h:.98,col:'#6a5a2a',hair:'#3a2a1c',mask:1,at:[418,470],turn:.7,part:'fawn',top:1},
   {id:'exec3',r:'m',h:1.02,col:'#3a2a22',hair:'#6a5a48',mask:5,at:[512,436],turn:2.7,part:'fawn',top:1},{id:'exec4',r:'m',h:.97,col:'#22343a',hair:'#c9c2b2',mask:3,at:[490,474],turn:2.4,part:'fawn',top:1},
   {id:'watch1',r:'m',h:1.16,col:'#16181c',hair:'#1c1714',mask:0,at:[326,450],turn:1.4,part:'guard',top:1},{id:'watch2',r:'m',h:1.14,col:'#16181c',hair:'#2a2228',mask:0,at:[574,450],turn:1.74,part:'guard',top:1}];
@@ -85,7 +90,7 @@ function crowdAt(t=S.t){const B=S.ball;if(!B||B.people==='gone')return[];const o
   const D=B.dance,bt=D?DANCE.beatOf(D.map,t-D.t0):0,u=B.people==='lines'?clamp((t-B.t0)/2.6,0,1):B.people==='after'?1-clamp((t-B.t0-.4)/3.2,0,1):0;
   for(const G of GUESTS){
     // where each stands when nobody has called them
-    let x,d,yaw,pose='talk';if(G.at){[x,d]=G.at;yaw=G.turn;pose='stand';}
+    let x,d,yaw,pose='talk';if(G.at){[x,d]=G.at;yaw=G.turn;if(!G.talks)pose='stand';}
     else if(G.group){const q=GROUPS[G.group],s=G.side;x=q[0]+s*25;d=q[1]+(s?0:20)+(G.r==='w'?3:0);yaw=s?(s<0?0:Math.PI)+(s<0?.35:-.35):Math.PI/2;}
     if(G.pair!=null){const c=COUPLES[G.pair],back=G.pair>=4;
       if(B.people==='dance'&&D){const late=G.late/100,b=bt-late,Dn=crowdDance(D.id);if(b<D.D.beats){put(G,c[0],c[1],0,G.r,{b:clamp(b,0,D.D.beats),D:Dn,pair:G.pair});continue;}}
@@ -94,7 +99,7 @@ function crowdAt(t=S.t){const B=S.ball;if(!B||B.people==='gone')return[];const o
       // on the way into the lines, and in them: his place and hers, facing
       const Dn=crowdDance('waltz'),h=DANCE.home(Dn,G.r,0),lx=c[0]+h[0],ld=c[1]-h[1];
       if(B.people==='lines'||B.people==='dance'||B.people==='after'){const R=back?ROUND[G.pair]:null,x0=x??R[0]+(G.r==='m'?-20:20),d0=d??R[1],k=sstep(u),far=Math.hypot(lx-x0,ld-d0);const px=lerp(x0,lx,k),pd=lerp(d0,ld,k),on=u>.02&&u<.98&&far>12;
-        put(G,px,pd,on?Math.atan2(-(ld-d0),lx-x0)+(B.people==='after'?Math.PI:0):u>=.5?h[2]:yaw??h[2],on?'walk':u>=.98?'stand':pose,{step:k*far});continue;}}
+        put(G,px,pd,on?Math.atan2(-(ld-d0),lx-x0)+(B.people==='after'?Math.PI:0):u>=.5?h[2]:yaw??h[2],on?'walk':u>=.98||R===c?'stand':pose,{step:k*far,as:!on&&back?G.r+G.pair%3:null});continue;}}
     put(G,x,d,yaw,pose);}
   for(const G of STAFF){let[x,d]=G.at,y=null;if(G.lift){if(B.lift<=.01)continue;y=lerp(-BALL.lift.deep,BALL.lift.up,sstep(B.lift));}
     put(G,x,d,G.turn,G.part==='flute'&&B.call!=null&&t-B.call<3.2?'flute':G.part==='fawn'||G.part==='guard'?G.part:D||B.people==='mingle'?G.part==='flute'?'stand':G.part:'stand',{b:D?bt:(t-B.t0)*1.6,y:y??ballH(x,d)});}
@@ -124,7 +129,7 @@ function crowdPose(kind,B,t,s,b){const br=Math.sin(t*1.5+s*1.7),sw=Math.sin(t*.5
 const LATE_STEPS=3;
 function crowdScene(t=S.t){const L=crowdAt(t),rows=[],keys=new Map(),list=[];
   L.forEach((e,i)=>{const w=e.who;let row,yaw=e.yaw;if(e.D){const q=Math.round(w.late/10*(LATE_STEPS-1))/(LATE_STEPS-1)*.09,b=Math.max(0,e.b+w.late/100-q),k=e.D.moves.length+':'+e.D.turn+':'+q.toFixed(3)+':'+(e.D.x||0);let v=keys.get(k);if(!v){const p=DANCE.danceAt(e.D,Math.min(b,e.D.beats));v={m:rows.push(p.m)-1,w:rows.push(p.w)-1};keys.set(k,v);}row=v[e.pose];yaw=0;}
-    else row=rows.push(crowdPose(e.pose==='walk'?'walk':e.pose,DANCE.HOUSE[w.r],t,i,e.pose==='walk'?e.step:e.b))-1;
+    else if(e.as&&keys.has(e.as))row=keys.get(e.as);else{row=rows.push(crowdPose(e.pose==='walk'?'walk':e.pose,DANCE.HOUSE[w.r],t,i,e.pose==='walk'?e.step:e.b))-1;if(e.as)keys.set(e.as,row);}
     list.push({who:w,x:e.x,y:e.y,z:e.z,yaw,h:w.h,row,play:e.pose});});
   return{rows,list};}
 // ===== BALLROOM END =====

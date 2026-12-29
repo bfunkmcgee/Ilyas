@@ -42,13 +42,15 @@ What he has on him follows from these and is never set alone: `K.charge` is `'be
 
 All of it is `BALL` in sk_ballroom.js, and nowhere else. x runs along the back wall, d is depth (0 on our side), heights are up from the floor. 86 units are a metre; a man is about 145. In 3D: the same x, y up, z = -d.
 
-- The room: x -650 to 1550 (2,200), the back wall at d 400, the ceiling at 620. At both ends the wall steps forward to d 206 and the ceiling comes down to 300 (x under -430 and over 1330). The filmed room has a fourth wall at z 210, behind the page's camera.
-- Doors: the lobby's at x 1440 (88 by 170), the service door at x -540 (70 by 154), both in the walls at d 206.
-- The stair: middle x 450, 300 wide and a little wider at its foot, from d 164 to d 404, twelve steps of 15. The landing is 180 up, 430 wide, back to d 528 under an arch 300 high. The grand door at its back, 132 by 226. `ballH(x,d)` is the floor's height anywhere.
-- The band pit: x 690 to 1130, d 300 to 394, a rail 34 high. Its lift: x 880 to 1120, from 190 down to 16 up.
-- The statues, `BALL.statues` in this order: `moon` Asha-Thir x 60, `judge` Ith-Serak x 220, `hand` Meireth x 680, `lamp` Naruq x 840. All at d 186, a foot 50 wide and 44 high, 214 of figure on it. In the fight each is a prop, type `statue`, `ix` 0 to 3.
-- The fight: x 60 to 840, no deeper than d 138.
+- The room (his word, 29 December: wider than the 2,200 it began at): 3,400 long, x -1250 to 2150, and 1,400 across. The back wall is at d 400, our side's at d -1000 (`BALL.near`), the ceiling at 780. The page looks in from about d 0, so only the films see our half of it. At both ends the back wall steps forward to d 206 and the ceiling comes down to 300 (x under -1030 and over 1930).
+- Doors: the lobby's at x 2040 (88 by 170), the service door at x -1140 (70 by 154), both in the walls at d 206.
+- The stair: middle x 450, 400 wide and a little wider at its foot, from d 164 to d 404, twelve steps of 15. The landing is 180 up, 560 wide, back to d 528 under an arch 300 high. The grand door at its back, 132 by 226. `ballH(x,d)` is the floor's height anywhere.
+- The band pit: x 760 to 1300, d 300 to 394, a rail 34 high. Its lift: x 1000 to 1240, from 190 down to 16 up.
+- The chandeliers: two rows of seven, 430 apart, at d 150 and d -470.
+- The statues, `BALL.statues` in this order: `moon` Asha-Thir x -50, `judge` Ith-Serak x 170, `hand` Meireth x 730, `lamp` Naruq x 950. All at d 186, a foot 50 wide and 44 high, 214 of figure on it. In the fight each is a prop, type `statue`, `ix` 0 to 3.
+- The fight: x -60 to 960, no deeper than d 138.
 - The places (`BALL.at`): enter, masked, center (scene 4 starts), dance (450, 96), her (Steeliea at the stair's foot), part, service.
+- `XR` and `XL` (sk_ball.js, ball.js) are how far out the two ends are from where the first cameras were set: what is framed on a door is written with them.
 
 **Its states** (`S.ball`). Pictures and the solid room show these and nothing else:
 
@@ -76,8 +78,8 @@ So the pictures needed are: full, red over full, dim, red over dim; the floor wh
 |---|---|---|
 | Steeliea Razorgrove | `Steeliea` (`LADY_KEY`), `S.ball.lady`. An npc at the ball, an ally in `duet` | final |
 | Tuiolet Hallowell | `Tuiolet` (`STAR_KEY`), `S.ball.star`, `S.wing.star` | final |
-| The dancers | `m0`..`m7`, `w0`..`w7`; couples 4 to 7 already dance when he comes in | crowd stand-ins |
-| Other guests | `g0`..`g10`, in the groups of `GROUPS` | crowd stand-ins |
+| The dancers | `m0`..`m43`, `w0`..`w43`: twelve couples along the front with Ilyas and Steeliea in the middle, 32 more in three rows on our side of them. Couples 0 to 3 talk till the flute, the rest already dance | crowd stand-ins |
+| Other guests | `g0`..`g10`, in the groups of `GROUPS`; `f0`..`f17`, in threes by our windows, seen in the films only | crowd stand-ins |
 | The guest who loses a mask | `mark` | crowd stand-in |
 | The band leader | `leader`, part `flute` | crowd stand-in |
 | The ensemble | `viol1`, `viol2`, `cello`, `harp` | crowd stand-ins |
@@ -88,7 +90,7 @@ So the pictures needed are: full, red over full, dim, red over dim; the floor wh
 | The five elite guards | `Elite guard A`..`E` | lobby crew |
 | The two warriors | `Chaperone A`, `Chaperone B`: 212 cm, broad | lobby crew |
 
-The crowd is `GUESTS` and `STAFF` (sk_ballroom.js): `{id, r: 'm' or 'w', h, col, hair, mask 0 to 5, late, part}`. `crowdScene(t)` gives `{rows, list}`: `rows` are the bodies that differ (six for sixteen dancers), `list` is who is where in which row. `spike/three/crowd.js` draws them all, one call for the men and one for the women. A guest who has to act (an eye roll, a line, a mask pulled off) needs a figure of his own. There are two bodies of each, a full one and a light one for whoever stands more than 330 off in a filmed shot (`FAR`): real clothes need both.
+The crowd is `GUESTS` and `STAFF` (sk_ballroom.js): `{id, r: 'm' or 'w', h, col, hair, mask 0 to 5, late, part}`. `crowdScene(t)` gives `{rows, list}`: `rows` are the bodies that differ (six for all the dancers), `list` is who is where in which row. `spike/three/crowd.js` draws them all, one call for the men and one for the women. A guest who has to act (an eye roll, a line, a mask pulled off) needs a figure of his own. There are two bodies of each, a full one and a light one for whoever stands more than 330 off in a filmed shot (`FAR`): real clothes need both.
 
 Nobody wears all white. The gods' "-Vel" names and their true sigils appear nowhere, in text or in the pictures. The statues are not named on screen.
 

@@ -1,6 +1,6 @@
 // ===== ENV BALLROOM =====
 // The Hallowell ballroom (docs/briefs/ballroom.md), side-on. GREY FOR NOW: every wall, step, door, pit and statue at its true size and in its true place, from BALL
-// (sk_ballroom.js), and nothing of how it is to look. It is 2,200 units long, so none of it is in the still layer: what the camera sees of it is drawn each frame. The
+// (sk_ballroom.js), and nothing of how it is to look. It is 3,400 units long, so none of it is in the still layer: what the camera sees of it is drawn each frame. The
 // pictures that replace this keep these measures. Its states: the ball in full light, the red light (S.ball.lookK), the room emptied (look 'dim'), the floor broken where the
 // warriors land (cracks), each statue whole or down to its foot (the props of type 'statue').
 (()=>{const E=EnvLook,{pp,poly,line,lerp,clamp}=E;const q=pp,R=BALL;
@@ -18,7 +18,7 @@ function floor(c,x0,x1){const y=q(0,GB,-120).y;poly(c,[q(x0-60,GB,-140),q(x1+60,
 function wall(c,x0,x1){const e=R.end,L=R.land,a=Math.max(x0,e.l),b=Math.min(x1,e.r),lw=R.stair.x-L.w/2,rw=R.stair.x+L.w/2;
   // the long wall, but for the arch over the landing
   if(b>a){for(const[u,v]of[[a,Math.min(b,lw)],[Math.max(a,rw),b]])if(v>u)box(c,u,v,0,R.tall,R.far,g(1));box(c,Math.max(a,lw),Math.min(b,rw),L.h+L.arch,R.tall,R.far,g(1));
-    for(let x=R.mid-7*126;x<=R.mid+7*126;x+=126)if(x>a-14&&x<b+14&&(x<lw-8||x>rw+8)){box(c,x-9,x+9,0,R.tall-40,R.far-1,g(1.12));box(c,x-14,x+14,0,26,R.far-2,g(1.02));}
+    for(let k=Math.ceil((a-14-R.mid)/126),x;(x=R.mid+k*126)<=b+14;k++)if(x>a-14&&x<b+14&&(x<lw-8||x>rw+8)){box(c,x-9,x+9,0,R.tall-40,R.far-1,g(1.12));box(c,x-14,x+14,0,26,R.far-2,g(1.02));}
     box(c,a,b,R.tall-40,R.tall,R.far-2,g(1.2,.4));box(c,a,Math.min(b,lw),84,90,R.far-1.5,g(1.2,.4));box(c,Math.max(a,rw),b,84,90,R.far-1.5,g(1.2,.4));}
   // behind the arch: the landing's own walls and the grand door
   if(b>lw&&a<rw){box(c,lw,rw,L.h,L.h+L.arch,L.d1,g(.72));side(c,lw,R.far,L.d1,L.h,L.h+L.arch,g(.6));const D=R.grand,o=S.ball&&S.ball.grand!=null?clamp((S.t-S.ball.grand)/.5,0,1):0;box(c,R.stair.x-D.w/2-12,R.stair.x+D.w/2+12,L.h,L.h+D.h+14,L.d1-1,g(1.1,.5));box(c,R.stair.x-D.w/2,R.stair.x+D.w/2,L.h,L.h+D.h,L.d1-2,o>0?'#0a0908':g(.5,.6));if(o<1){const w=D.w/2*(1-o*.85);box(c,R.stair.x-D.w/2,R.stair.x-D.w/2+w,L.h,L.h+D.h,L.d1-3,g(.55,.7));box(c,R.stair.x+D.w/2-w,R.stair.x+D.w/2,L.h,L.h+D.h,L.d1-3,g(.55,.7));}}
@@ -36,13 +36,13 @@ function stair(c){const S0=R.stair,tr=(S0.top-S0.foot)/S0.n,L=R.land;flat(c,S0.x
 function pit(c){const Q=R.pit,L=R.lift,B=S.ball,u=B?B.lift:0,h=lerp(-L.deep,L.up,u*u*(3-2*u));flat(c,Q.x0,Q.x1,Q.d0,Q.d1,0,g(.52));flat(c,L.x0,L.x1,Q.d0+6,Q.d1-6,0,'#0d0c10');
   if(u>.01){c.save();c.beginPath();const a=q(L.x0,GB,Q.d0+6),b=q(L.x1,GB,Q.d0+6);c.rect(a.x-40,-900,b.x-a.x+120,a.y+900);c.clip();flat(c,L.x0+3,L.x1-3,Q.d0+8,Q.d1-8,h,g(.75,.4));
     // what stands on it: the drums, the decks, two stacks of speakers
-    box(c,L.x0+8,L.x0+34,h,h+86,Q.d1-14,'#1c1a20');box(c,L.x1-34,L.x1-8,h,h+86,Q.d1-14,'#1c1a20');for(const[x,r,y]of[[980,13,30],[1006,16,20],[1030,12,32]]){const p=q(x,GB-h-y,352);c.fillStyle='#8a8478';c.beginPath();c.arc(p.x,p.y,r,0,Math.PI*2);c.fill();c.strokeStyle='#2a282c';c.lineWidth=2;c.stroke();}box(c,1066,1108,h+48,h+56,332,'#2a282e');box(c,1070,1104,h,h+48,333,'#1a191d');c.restore();}
+    box(c,L.x0+8,L.x0+34,h,h+86,Q.d1-14,'#1c1a20');box(c,L.x1-34,L.x1-8,h,h+86,Q.d1-14,'#1c1a20');const o=L.x0-880;for(const[x,r,y]of[[980,13,30],[1006,16,20],[1030,12,32]]){const p=q(x+o,GB-h-y,352);c.fillStyle='#8a8478';c.beginPath();c.arc(p.x,p.y,r,0,Math.PI*2);c.fill();c.strokeStyle='#2a282c';c.lineWidth=2;c.stroke();}box(c,1066+o,1108+o,h+48,h+56,332,'#2a282e');box(c,1070+o,1104+o,h,h+48,333,'#1a191d');c.restore();}
   line(c,[q(Q.x0,GB-Q.rail,Q.d0),q(Q.x1,GB-Q.rail,Q.d0)],g(1.2,.5),4);for(let x=Q.x0;x<=Q.x1;x+=44)line(c,[q(x,GB,Q.d0),q(x,GB-Q.rail,Q.d0)],g(1,.3),2);}
 // where the warriors came down
 function cracks(c){const B=S.ball;if(!B)return;for(const k of B.cracks){const r=mulberry32(k.i*77+5),u=clamp((S.t-k.t)/.12,0,1),o=q(k.x,GB,k.d);c.strokeStyle='#0f0d10';c.lineWidth=2;for(let i=0;i<11;i++){let a=i/11*Math.PI*2+r()*.4,x=k.x,d=k.d;c.beginPath();c.moveTo(o.x,o.y);for(let j=0;j<4;j++){a+=(r()-.5)*.8;const l=(16+r()*20)*u;x+=Math.cos(a)*l;d+=Math.sin(a)*l;const p=q(x,GB,d);c.lineTo(p.x,p.y);}c.stroke();}flat(c,k.x-26*u,k.x+26*u,k.d-20*u,k.d+20*u,0,'rgba(15,13,16,.55)');}}
 // what everyone left behind: masks, glasses, a fan (drawn when the room has been emptied)
-function litter(c){const B=S.ball;if(!B||B.people!=='gone')return;const r=mulberry32(991);for(let i=0;i<34;i++){const x=lerp(-380,1290,r()),d=lerp(20,280,r()),p=q(x,GB,d),k=r();if(Math.abs(x-R.stair.x)<190&&d>150)continue;c.fillStyle=k<.4?'#c9a24a':k<.7?'#b9c0cc':'#7a2f3a';c.beginPath();c.ellipse(p.x,p.y-1,k<.7?7:4,k<.7?3:2.4,r()*2,0,Math.PI*2);c.fill();}}
-function live(){const T=ctx.getTransform(),x0=-T.e/T.a-90,x1=(ctx.canvas.width-T.e)/T.a+30;ctx.save();try{floor(ctx,x0,x1);wall(ctx,x0,x1);if(x1>R.pit.x0-20&&x0<R.pit.x1+60)pit(ctx);if(x1>200&&x0<760)stair(ctx);cracks(ctx);litter(ctx);
+function litter(c){const B=S.ball;if(!B||B.people!=='gone')return;const r=mulberry32(991);for(let i=0;i<54;i++){const x=lerp(R.end.l+50,R.end.r-40,r()),d=lerp(20,280,r()),p=q(x,GB,d),k=r();if(Math.abs(x-R.stair.x)<R.stair.w/2+40&&d>150)continue;c.fillStyle=k<.4?'#c9a24a':k<.7?'#b9c0cc':'#7a2f3a';c.beginPath();c.ellipse(p.x,p.y-1,k<.7?7:4,k<.7?3:2.4,r()*2,0,Math.PI*2);c.fill();}}
+function live(){const T=ctx.getTransform(),x0=-T.e/T.a-90,x1=(ctx.canvas.width-T.e)/T.a+30;ctx.save();try{floor(ctx,x0,x1);wall(ctx,x0,x1);if(x1>R.pit.x0-20&&x0<R.pit.x1+60)pit(ctx);if(x1>R.stair.x-R.land.w/2-30&&x0<R.stair.x+R.land.w/2+60)stair(ctx);cracks(ctx);litter(ctx);
     for(const P of S.props)if(P.type==='statue'&&P.broken)foot(ctx,P.box.cx,BALL.statue.d,true);}finally{ctx.restore();}}
 // a statue: its foot, and a figure on it that is only its height and its outline. Broken, the foot and the ankles
 function foot(c,x,d,down){const s=R.statue;box(c,x-s.r,x+s.r,0,s.foot,d-s.r*.6,g(.95));flat(c,x-s.r,x+s.r,d-s.r*.6,d+s.r*.6,s.foot,g(1.15));if(down){const a=q(x-7,GB-s.foot,d),b=q(x+8,GB-s.foot,d);c.fillStyle=g(1.2);for(const[p,h]of[[a,22],[b,34]]){c.beginPath();c.moveTo(p.x-6,p.y);c.lineTo(p.x+6,p.y);c.lineTo(p.x+4,p.y-h);c.lineTo(p.x-3,p.y-h+7);c.fill();}}}
