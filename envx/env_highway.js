@@ -179,7 +179,7 @@ function paintGarage(c){const r=rng(131),{x0,x1,top,lev}=GAR,sp=14;
   // the top deck's two lamp standards (its parapet and rail are drawn among the riders: garageFront)
   for(const lx of [x0+150,x0+400]){c.fillStyle='#0f0f13';c.fillRect(lx-1.2,top-62,2.4,53);c.fillRect(lx-10,top-64,12,2.6);glow(c,lx-8,top-61,26,'#ffcf86',.38,.6);c.fillStyle='#fff0cc';c.fillRect(lx-11,top-62,5,1.2);}
   // the air between it and us: the city's haze over all of it, thicker toward its foot behind the far parapet
-  c.fillStyle=rgba('#2a2230',.22);c.fillRect(x0,top-70,x1-x0,340);
+  {const u=E.pic('highway')?0:70;c.fillStyle=rgba('#2a2230',.22);c.fillRect(x0,top-u,x1-x0,270+u);}
   c.fillStyle=lin(c,0,top+60,0,top+220,[[0,rgba('#05040a',0)],[1,rgba('#05040a',.55)]]);c.fillRect(x0,top+60,x1-x0,170);}
 // the top deck's parapet and its steel rail on short posts, a gap torn in it wherever a rider has gone through: drawn among the riders
 // (it stands in front of those still on the deck and behind those in the air)
@@ -349,9 +349,12 @@ function wantScale(){const w=typeof cv!=='undefined'&&cv&&cv.width?cv.width:1800
 function makeBand(k,sc,draw){const b=BAND[k],w=Math.round(b.P*sc),s=w/b.P,h=Math.ceil((b.y1-b.y0)*s),cn=document.createElement('canvas');cn.width=w;cn.height=h;
   const c=cn.getContext('2d');c.setTransform(s,0,0,s,0,-b.y0*s);draw(c,b.P);
   // (as a picture, once it is in: env_pics.js; the town's is half its strip, laid twice)
-  if(k==='city'){for(const x of [0,1200])E.dressBox(c,'highway','city',x,b.y0,1200.5,b.y1-b.y0);}else E.dressBox(c,'highway',k,0,b.y0,b.P,b.y1-b.y0);return{cv:cn,y0:b.y0,sc:s,P:b.P,f:b.f};}
+  if(k==='city'){const A=E.pic('highway');if(A&&A.im.city)c.clearRect(0,b.y0,b.P,b.y1-b.y0);for(const x of [0,1200])E.dressBox(c,'highway','city',x,b.y0,1200.5,b.y1-b.y0,true);}else E.dressBox(c,'highway',k,0,b.y0,b.P,b.y1-b.y0);return{cv:cn,y0:b.y0,sc:s,P:b.P,f:b.f};}
 function makePiece(box,sc,draw,spans,pn){const w=Math.ceil((box.x1-box.x0)*sc),h=Math.ceil((box.y1-box.y0)*sc),cn=document.createElement('canvas');cn.width=w;cn.height=h;
-  const c=cn.getContext('2d');c.setTransform(sc,0,0,sc,-box.x0*sc,-box.y0*sc);draw(c);if(pn)E.dressBox(c,'highway',pn,box.x0,box.y0,box.x1-box.x0,box.y1-box.y0);return{cv:cn,box,sc,spans:spans?spansOf(cn,32):null};}
+  const c=cn.getContext('2d');c.setTransform(sc,0,0,sc,-box.x0*sc,-box.y0*sc);draw(c);if(pn)E.dressBox(c,'highway',pn,box.x0,box.y0,box.x1-box.x0,box.y1-box.y0);
+  // (the ramp's own parapet comes out of the road's, not beside it)
+  if(pn==='front'&&E.pic('highway')){const xa=box.x0+(box.x1-box.x0)*.112;c.save();c.globalCompositeOperation='destination-out';c.fillStyle=lin(c,xa,0,xa+84,0,[[0,'#000000'],[1,'rgba(0,0,0,0)']]);c.fillRect(box.x0,box.y0,xa+84-box.x0,box.y1-box.y0);c.restore();}
+  return{cv:cn,box,sc,spans:spans?spansOf(cn,32):null};}
 // where a set piece holds anything, 32 of its canvas's rows at a time: each frame puts down only that, not the empty air of its box
 // (the ramp's box is half air beside its bend); read once, when the piece is made
 function spansOf(cn,bh){const w=cn.width,h=cn.height;let d;try{d=cn.getContext('2d').getImageData(0,0,w,h).data;}catch(e){return null;}const out=[];

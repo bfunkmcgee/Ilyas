@@ -13,7 +13,7 @@ keeps every door, lamp, floor line and sign where the painter has them. So the f
 | 1 | `refs.js`, `refs2.js`, `props.js`, `shaftref.js`, `roofref.js`, `winref.js`, `crateref.js` | takes the places, the strips that scroll, and every loose piece of furniture alone, from the built page (`python3 build.py --qa`; `inst.py` opens the painters that keep theirs to themselves) |
 | 2 | `jobs3.py`, `jobs4.py` | what each is, in words, and its size |
 | 3 | `gen.py jobs.json` | makes them: about 5 minutes for 1280 x 640 on two cores with AMX |
-| 4 | `clean.py` | what the making put in that the place does not have, out again (a second moon, lightning, rain standing still) |
+| 4 | `clean.py`, `clean2.py` | what the making put in that the place does not have, out again (a second moon, lightning, rain standing still) |
 | 5 | `pack.py <place>` | sharpens to 2.4 pixels a unit (`up.py`, Real-ESRGAN), sets the game's own letters back, straightens floor tiles by the painter's own lines, grades, cuts the furniture out by the game's own outlines, and writes `envx/art_<place>.js` |
 
 The paths in the scripts are the machine's they were made on (`/home/claude/work`, `/home/claude/gen`). They need `pip install torch diffusers transformers spandrel opencv-python-headless`,
@@ -26,3 +26,5 @@ What was learned:
 - **Name what must stay open.** "An old steel double door" put a door in a tunnel mouth.
 - **Letters come back wrong.** The game's own are laid over them.
 - **A hard part is made again closer to** (Hallowell Tower at the checkpoint, the roof's upper half) and laid into the whole.
+- **A tile that scrolls is made of flat surfaces.** The shaft's running wall came back as a room seen in perspective, so it is put together in `pack.py` from two flat pictures, brick and cut earth, at the painter's own measures.
+- **A piece that moves over another is laid on its own outline.** Where the model shifted posts or edges, `pack.py` brings them back onto the painter's (the cradle's rail).

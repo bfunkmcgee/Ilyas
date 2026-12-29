@@ -35,7 +35,7 @@ function night(c,vx1,t){const x0=q(CORNER,0,FACE).x;if(x0>vx1)return;const top=-
       c.fillStyle=r()<.55?rgba('#8a7aa0',.03+.07*r()):rgba('#020308',.06+.12*r());c.fillRect(x,y,L,hh);}
     for(let i=0;i<160;i++){const x=x0+r()*w,y=lerp(top+200,hz-200,r());c.fillStyle=rgba('#dfe8ff',.25+.5*r());c.fillRect(x,y,1.5,1.5);}}
   // the Sprawl past the corner: the swell of pipes, the drowned plain at its foot; painted once
-  const PA=E.pic('gondola');if(PA)E.lay(c,PA,'night',[x0-3,-200+WY()*.15,560,1000]);
+  const PA=E.pic('gondola');if(PA&&PA.im.night){c.fillStyle='#090e14';c.fillRect(x0-3,600+WY()*.15,1400,foot);E.lay(c,PA,'night',[x0-3,-200+WY()*.15,560,1000]);}
   else{let N=night.cv;const w=760,h=900,q=1.4;if(!N){N=night.cv=document.createElement('canvas');N.width=w*q;N.height=h*q;const g=N.getContext('2d');g.scale(q,q);const B=690;EnvLook.sprawl(g,-420,190,w,B,60,{S:4.2,hour:'night',far:.36,hazeCol:'#262a3e',footCol:'#3a2c3c',hazeH:260,hazeA:.7});
       EnvLook.tideflat(g,0,w,B,h,{n:240,la:.45,far:'#2a2636',mid:'#10141c',near:'#06080c'});EnvLook.oldTown(g,20,230,B+34,{S:1.3,seed:3,spires:[.4]});EnvLook.oldTown(g,300,620,B+52,{S:1.7,seed:9,spires:[.55]});EnvLook.oldTown(g,-60,200,B+104,{S:2.3,seed:14,spires:[.7]});EnvLook.ferry(g,270,B+84,1.8);}
     c.drawImage(N,x0,hz-690,w,h);}

@@ -51,8 +51,11 @@ def cutsheet(name,k,rel,pre,dark=1.0,out=None):
     return big,al,R,P,k0
 def sprites(name,place,ren,grade):
     big,al,R,P,k0=cutsheet(name,None,None,None);items=[];S={}
+    inkS=cv2.resize(rd(f'ref/{name}.png'),(big.shape[1],big.shape[0]),interpolation=cv2.INTER_CUBIC)
     for n,(x,y,w,h,ox,oy,kk) in R.items():
-        b=big[y*k0:(y+h)*k0,x*k0:(x+w)*k0];a=al[y*k0:(y+h)*k0,x*k0:(x+w)*k0]
+        b=big[y*k0:(y+h)*k0,x*k0:(x+w)*k0]
+        if '_lamp_' in n:q=inkS[y*k0:(y+h)*k0,x*k0:(x+w)*k0];l=np.clip((lum(q)-.72)/.15,0,1)[...,None];b=b*(1-l)+np.clip(q*1.02,0,1)*l   # (its light on)
+        a=al[y*k0:(y+h)*k0,x*k0:(x+w)*k0]
         # the picture's own outline may stand a pixel in from the drawn one: what is the card's grey just inside the edge is taken off
         g=np.abs(b-.471).max(2);edge=1-cv2.erode((a>.5).astype('u1'),np.ones((9,9),'u1')).astype('f4');gone=np.clip(1-(g-.02)/.05,0,1)*edge;a=np.clip(a*1.15-.1,0,1)*(1-bl(gone,1.0))
         b=np.where((a[...,None]>.02),b,0);b=grade(b);o=3.0/(kk*k0);w2,h2=max(1,round(b.shape[1]*o)),max(1,round(b.shape[0]*o))   # 3 px a unit
@@ -141,7 +144,12 @@ def station():
         print(n,'band',band(a));a=topeven(a,30);src[n]=webp(a,80);src[n+'low']=webp(lowof(a,0,.4,60),70);at[n]=[-150,-90,1280,640];at[n+'low']=[-150,550,1280,320]
     write('station',src,at,None,'The two stations under the city as pictures.')
 def office():
-    a=up('office_b',3072,1536);r=ink('office');yb=383;n=int(yb*K);a=curve(a,1.15,.012,1.25,.9,(1.02,1,.95));low=floor_low(a,r,yb,.8,.55);print('band',band(a));src={'wall':webp(a,81),'walllow':webp(cv2.resize(low,(1536,384),interpolation=cv2.INTER_AREA),74)};spr=None
+    a=up('office_b',3072,1536);r=ink('office');yb=383;n=int(yb*K)
+    if os.path.exists(W+'gen/off_win.png'):
+        x0,y0,x1,y1=[int(v*K) for v in(805,130.5,1280,355)];w=curve(up('off_win',x1-x0,int((x1-x0)/2)),.95,0,1.0,.95)[-(y1-y0)-int(4*K):][:y1-y0];q=a[y0:y1,x0:x1];X=np.arange(x1-x0)/K+805;b=np.zeros(x1-x0,'f4')
+        for c in(911.5,1020.5,1127.5,1235.5):b=np.maximum(b,np.clip((2.4-np.abs(X-c))/.6,0,1))
+        b=b[None,:,None];e=np.ones(q.shape[:2],'f4');e[:4]=e[-4:]=e[:,:4]=0;e=bl(e,1.5)[...,None];s0=bl(q,40)*.10;a[y0:y1,x0:x1]=q*(1-e)+((w*.92+s0)*(1-b)+np.array([.03,.026,.024])*b)*e
+    a=curve(a,1.15,.012,1.25,.9,(1.02,1,.95));low=floor_low(a,r,yb,.8,.55);print('band',band(a));src={'wall':webp(a,81),'walllow':webp(cv2.resize(low,(1536,384),interpolation=cv2.INTER_AREA),74)};spr=None
     if os.path.exists(W+'gen/shO.png'):
         C,A,spr=sprites('shO','office',ren('office'),lambda b:curve(b,1.0,0,1.05,.95,(1.03,1,.93)));src['sheet']=webp(C,86,A)
     write('office',src,{'wall':[-150,-90,1280,640],'walllow':[-150,550,1280,320]},spr,"The chairman's office as a picture.")
@@ -167,42 +175,78 @@ def tunnel():
     if os.path.exists(W+'gen/m_deck.png'):
         d=curve(up('m_deck',3072,480),1.1,.012,1.25,.85,(.96,1.01,1.03));print('deck',float(lum(d[60:380]).mean()));src['deck']=webp(rs(d,2560,400),78);at['deck']=[-150,280,1280,200]
     for n,m,w,h in(('stn','m_ST',2072,754),('pass','m_PS',280,472)):
-        if os.path.exists(W+f'gen/{m}.png'):src[n]=webp(curve(up(m,w,h),1.0,.01,1.15,.95),80)
+        if not os.path.exists(W+f'gen/{m}.png'):continue
+        q=up(m,w,h)
+        if n=='pass':v=lum(q)[...,None];q=(q*.18+v*.82)*np.array([.92,1.0,1.0])*1.15   # (it made the brick blue)
+        if n=='stn':   # the station's name on its two boards, the game's own letters
+            r=cv2.resize(rd('ref/m_ST.png'),(w,h),interpolation=cv2.INTER_CUBIC);f=w/942
+            for x0,x1 in((232,390),(598,750)):
+                b=[int(136*f),int(161*f),int(x0*f),int(x1*f)];z=np.zeros(q.shape[:2],'f4');z[b[0]:b[1],b[2]:b[3]]=1;z=bl(z,2.5)[...,None];q=q*(1-z)+np.clip(r*.95,0,1)*z
+        src[n]=webp(curve(q,1.0,.01,1.15,.95),80)
+    if os.path.exists(W+'gen/crates.png'):src['crates']=webp(curve(up('crates',1024,512),.8,0,1.0,.95),84)
     write('tunnel',src,at,None,'The old line under the city as pictures.')
 def highway():
+    # (one step of the picture: 1536 x 384 for 1280 x 330)
     src={};at={'night':[-150,-90,1280,330]}
-    a=topeven(curve(up('m_hsky',3072,792),1.15,.01,1.2,.92,(.99,1,1.03)));src['night']=webp(rs(a,2560,660),80)
+    a=up('m_hsky',3072,768)[:792];a=cv2.resize(a,(3072,792));h=np.linspace(0,1,792)[:,None,None];warm=np.clip((a[...,0]-a[...,2])*2.2,0,1)[...,None]*np.clip((h-.25)*3,0,1);n=np.array([.115,.12,.17],'f4')*(1+.5*h);a=a*(1-warm*.75)+(n+lum(a)[...,None]*np.array([.16,.13,.14]))*warm*.75   # (it made it dusk; the scene is near midnight)
+    a=topeven(curve(a,.8,.004,1.02,.9,(.93,.98,1.06)));src['night']=webp(rs(a,2560,660),80)
     k=2.4;r=curve(up('m_hroad',3072,672),1.3,.012,1.35,.9,(1.03,1,.95));r=wrapx(r,1200,40,k);R=lambda y0,y1:r[int((y0-226)*k):int((y1-226)*k)]
     src['far']=webp(R(226,300),80);src['road']=webp(R(286,496),80);src['near']=webp(R(452,506),78);print('road',float(lum(R(300,470)).mean()))
-    if os.path.exists(W+'gen/m_hcity.png'):src['city']=webp(rs(wrapx(curve(up('m_hcity',2560,380),1.2,.01,1.25,.92),1200,40,2),2400,380),76)
+    if os.path.exists(W+'gen/m_hcity.png'):q=rs(wrapx(curve(up('m_hcity',2560,380),.85,.01,1.25,.92),1200,40,2),2400,380);src['city']=webp(q,78,np.repeat(np.clip(np.arange(380)/110,0,1)[:,None]**1.4,2400,1))
     for n,m,w,h in(('back','m_hback',1960,700),('front','m_hfront',1080,1404),('drop','m_hdrop',1200,512)):
         if os.path.exists(W+f'gen/{m}.png'):
-            q=curve(up(m,w,h),1.15,.01,1.2,.9);src[n]=webp(np.concatenate([q,q[:,::-1]],1) if n=='drop' else q,76)
+            q=curve(up(m,w,h),{'back':1,'front':.72,'drop':.9}[n],.01,1.2,.9,(.97,1,1.08) if n=='front' else (1,1,1));al=None
+            if n=='back':   # (its sky is left to the sky)
+                f=w/1344;al=np.zeros((h,w),'f4');al[int(163*f):]=1
+                for x0,x1,y in((117,157,0),(479,517,0),(1159,1204,0),(786,836,115)):al[int(y*f):,int(x0*f):int(x1*f)]=1
+                al=bl(al,1)
+            if n=='front':al=np.repeat(np.clip((914*h/1082-np.arange(h))/6,0,1)[:,None],w,1)   # (the road's edge line under it is the painter's)
+            if n=='drop':q=wrapx(cv2.resize(q,(1330,512)),1200,65,1)
+            src[n]=webp(np.concatenate([q,q],1) if n=='drop' else q,76,al)
     write('highway',src,at,None,'The Tower Road as pictures.')
 def cutout(a,al,x0,y0,k):
     al=np.clip(al*1.2-.1,0,1);return a*(al[...,None]>.01),al
 def gondola():
     src={};at={}
-    a=curve(up('m_gface',2040,1980),1.15,.01,1.25,.9,(.97,1,1.04));f=18;t=np.linspace(0,1,f)[:,None,None];a[:f]=a[-f:]*(1-t)+a[:f]*t;print('face',float(lum(a[700:1500]).mean()));src['face']=webp(a,79)
-    if os.path.exists(W+'gen/m_gnight.png'):src['night']=webp(topeven(curve(up('m_gnight',1120,2000),1.1,.01,1.2,.9),60),78)
+    a=curve(up('m_gface',2040,1980),.86,.004,1.08,1.0,(.96,1,1.05));f=18;t=np.linspace(0,1,f)[:,None,None];a[:f]=a[-f:]*(1-t)+a[:f]*t;print('face',float(lum(a[700:1500]).mean()));src['face']=webp(a,79)
+    if os.path.exists(W+'gen/m_gnight.png'):q=topeven(curve(up('m_gnight',1120,2000),1.1,.01,1.2,.9),60);src['night']=webp(q,78,np.repeat(np.clip((2000-np.arange(2000))/320,0,1)[:,None],1120,1))
     spr=None
     if os.path.exists(W+'gen/m_gcradle.png'):
         T=[]
         for n,m,h,box,r in(('cradle','gon_cradle_t',640,[100,165,760,320],None),('rail','gon_front_t',180,[100,410,760,90],None)):
             g='m_gcradle' if n=='cradle' else 'm_gfront'
             if not os.path.exists(W+f'gen/{g}.png'):continue
-            q=curve(up(g,1520*1,h),1.0,0,1.1,.85,(.97,1,1.03));al=np.asarray(Image.open(W+f'ref/{m}.png').convert('RGBA'))[...,3].astype('f4')/255;al=cv2.resize(al,(1520,h))
+            q=curve(up(g,1520*1,h),.62,0,.95,.6,(.9,.98,1.08));al=np.asarray(Image.open(W+f'ref/{m}.png').convert('RGBA'))[...,3].astype('f4')/255;al=cv2.resize(al,(1520,h))
             if n=='cradle':al[:, :]=np.where(al<.6,0,al)
+            else:   # (it moved the posts a little: each is brought back onto the painter's own, then his plate laid over)
+                kx=1520/2573;ky=h/297;
+                sx=np.array([0,161,193,452,711,977,1238,1509,1754,2000,2233,2260,2573],'f4')*kx;dx=np.array([0,176,203,455,707,958,1209,1461,1712,1963,2215,2241,2573],'f4')*kx
+                sy=np.array([0,38,46,98,110,115,121,181,219,297],'f4')*ky;dy=np.array([0,31,41,91,101,107,116,170,210,297],'f4')*ky
+                mx,my=np.meshgrid(np.interp(np.arange(1520),dx,sx),np.interp(np.arange(h),dy,sy));q=cv2.remap(q,mx.astype('f4'),my.astype('f4'),cv2.INTER_LINEAR)
+                r=cv2.resize(rd('ref/m_gfront.png'),(1520,h));b0=[int(173*ky),int(209*ky),int(1183*kx),int(1235*kx)];q[b0[0]:b0[1],b0[2]:b0[3]]=r[b0[0]:b0[1],b0[2]:b0[3]]*.8
             T.append((n,q,al,box))
         H=sum(t[2].shape[0]+4 for t in T);C=np.zeros((H,1520,3),'f4');A=np.zeros((H,1520),'f4');y=0;spr={}
         for n,q,al,box in T:
             h=al.shape[0];C[y:y+h]=q*(al[...,None]>.01);A[y:y+h]=al;spr[n]={'b':[0,y,1520,h],'w':box,'p':[[152,462.5],[762,462.5],[152,362.5]]};y+=h+4
         src['sheet']=webp(C,84,A)
     write('gondola',src,at,spr,"The tower's glass wall and the window cleaners' cradle as pictures.")
+def tileable(a,f,axis):
+    """a picture that goes on into itself along an axis: its last f pixels laid over its first"""
+    a=np.moveaxis(a,axis,0);n=a.shape[0]-f;o=a[:n].copy();t=np.linspace(0,1,f);t=(t*t*(3-2*t)).reshape((-1,)+(1,)*(a.ndim-1));o[:f]=a[n:]*(1-t)+o[:f]*t;return np.moveaxis(o,0,axis)
 def shaft():
-    a=curve(up('m_shrun',2560,1280),1.0,.008,1.12,.9,(1.03,1,.94));k=2;y0=124;H,F=440,70;o=a[y0*k:(y0+H)*k].copy();t=np.linspace(0,1,F*k)[:,None,None];t=t*t*(3-2*t);o[:F*k]=a[(y0+H)*k:(y0+H+F)*k]*(1-t)+o[:F*k]*t
-    pad=lambda q:np.concatenate([q[:,:110*k][:,::-1],q,q[:,-30*k:][:,::-1]],1)
-    o*=.72;print('run',float(lum(o).mean()));src={'run':webp(pad(o),77),'slab':webp(pad(a[84*k:112*k]*.85),76)};spr=None
+    # the cut shaft put together from two flat surfaces, a wall of sooted brick and a cut through the ground, at the painter's own measures (SX0, SX1, SB, SW)
+    k=2;H=440;b=up('tex_brick',int(1536),int(1536));b=b-bl(b,90)+b.mean((0,1));e=up('tex_earth',1536,1152);e=e-bl(e,110)+e.mean((0,1))
+    b=cv2.resize(b,(620*2//2*2,int((H+60)*k*1.0)),interpolation=cv2.INTER_AREA) if 0 else cv2.resize(b,(1000,1000),interpolation=cv2.INTER_AREA);b=tileable(tileable(b,120,0),60,1);e=tileable(tileable(cv2.resize(e,(1400,1000),interpolation=cv2.INTER_AREA),120,0),120,1);assert b.shape[0]==H*k==e.shape[0]
+    X=np.arange(1420*k)/k-260;Yp=np.arange(H*k);o=np.zeros((H*k,1420*k,3),'f4')
+    m=(X<270)|(X>=630);o[:,m]=e[:,(X[m]*k).astype(int)%e.shape[1]]*.62;d=np.minimum(np.abs(X-270),np.abs(X-630));o[:,m]*=np.clip(.55+d[m]/60,.55,1)[None,:,None]
+    for x0 in(270,600):
+        m=(X>=x0)&(X<x0+30);o[:,m]=b[:,((X[m]-x0+40)*k).astype(int)]*np.array([1.18,.98,.86])
+        for q in(x0,x0+29.4):o[:,(X>=q)&(X<q+1)]*=.45
+    m=(X>=330)&(X<600);bw=b[:,((X[m]-330)*k*1.0).astype(int)%b.shape[1]];sh=np.clip(.40+.30*np.minimum((X[m]-330)/70,(600-X[m])/50).clip(0,1),0,1);o[:,m]=bw*sh[None,:,None]
+    for i in np.where((X>=300)&(X<330))[0]:
+        u=(X[i]-300)/30;c=int(u*152*k)%b.shape[1];o[:,i]=b[(Yp+int(u*114*k))%(H*k),c]*(.34+.1*(1-u))
+    o=curve(o,1.05,.004,1.1,.85,(1.02,1,.96));print('run',float(lum(o).mean()));src={'run':webp(o,76)};spr=None
+    c=up('m_hroad',3072,672)[int(232*2.4*0)+int(12*2.4):int(44*2.4),200:2600];c=cv2.resize(c,(1420*k,28*k),interpolation=cv2.INTER_AREA);g=np.interp(np.arange(28*k)/k,[0,5,6,7,20,22,23,28],[0,0,1.25,.85,.6,.35,0,0])[:,None];al=((g>0)*1.).astype('f4');c=curve(c,1,0,1.1,.4)/max(lum(c).mean(),.02)*.17*g[...,None];src['slab']=webp(c,78,np.repeat(al,1420*k,1))
     if os.path.exists(W+'gen/m_shcar.png'):
         q=curve(up('m_shcar',1136,1056),1.0,0,1.05,.95);C=np.zeros((1024,1084,3),'f4');A=np.zeros((1024,1084),'f4');spr={}
         for n,m,x,h,X,box in(('car','sh_car_t',14,900,0,[380,220,180,300]),('front','sh_carf_t',580,1020,544,[380,180,180,340])):
