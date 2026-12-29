@@ -122,24 +122,28 @@ for(const k in S1)S1[k].k=k;BB.S=S1;
 const LIKE=res=>landed(res)?'late':res.out==='block'?'knee':'splits';
 function pick(D,res){if(BB.force)return S1[BB.force];const a=D.react==='turn'?'slip':D.react,ok=!landed(res);for(const k in S1)if(S1[k].ans===a&&S1[k].ok===ok)return S1[k];return S1[LIKE(res)];}
 
-// ---------- the plan ----------
-const able=(A,D,res,opts)=>CH.on&&BB.on&&!S.warming&&DU.live()&&D===hero()&&A.team===1&&!!A._duB&&!A.clinch&&!D.clinch&&!D.downed&&!A.mount&&!D.mount&&!D.oneArm&&!(opts&&opts.res2)&&!res.weaponHit&&!A.wp.unarmed&&!A.wp.gun&&['hit','crit','block','dodge','fumble'].includes(res.out)&&
-  !(landed(res)&&(D.hp-res.dmg<=0||res.drive||res.wallRes||res.divRes||res.table))&&!tableBetween(A,D)&&!(S.divs.length&&divBetween(A,D));
-{const pa=planAttack;planAttack=function(A,D,kind,res,opts){if(!able(A,D,res,opts))return pa.apply(this,arguments);
-  const fa=Math.sign(D.station-A.station)||A.facing,r=elfRate(A);A.facing=fa;D.facing=-fa;const miss=!landed(res),q=pick(D,res),c=sheet(A,D,read(A,D,res),'overhead');
-  Object.assign(c,{pace:1,R:reach(A),d1:along(A),two:both(A),low:low2(A),z:D.lane-4,kd:!!res.kd&&!miss,wound:!miss,miss,out:res.out,ans:D.react||null,slip:null,fum:res.out==='fumble',K:0});c.ax=A.p[PEL].x;
-  comes(c);const t1=c.t;q.do(c);BB.used[q.k]=(BB.used[q.k]||0)+1;
-  // (what the blow would have done to where they stand is in the sequence)
-  if(!miss)res.knock=0;
-  const Tk=c.Tk,Tend=Math.max(c.t+.36,Tk+1.2),endX=c.ax;c.a.push([c.t+.36,'guard','guard',sstep]);const a=track(A,c.a,endX),d=track(D,c.d),far={x:-9999,y:-9999},t0=S.t;
+// what a sequence of theirs hands the game (spike/duel/blows.js, their ordinary blows, uses it too). c: the sheet, filled in. o: Tend when it is
+// all over, out how long he takes back to his guard, log what was played
+CH.big.stage=function(A,D,res,c,o){const r=elfRate(A),fa=c.fa,miss=c.miss,Tk=c.Tk,Tend=o.Tend,endX=c.ax;c.a.push([c.t+o.out,'guard','guard',sstep]);const a=track(A,c.a,endX),d=track(D,c.d),far={x:-9999,y:-9999},t0=S.t;
   const seg=()=>{const ex=S.game.ex,lt=S.t-(ex?ex.t0:t0);if(lt<Tk-.004)return[far,far];const C=c.C();return[C,C];};
   const ev=c.ev.map(e=>({t:e[0],fn:e[1]}));ev.push({t:Tk-.02,fn:()=>{D.station=clampSt(D,D.p[PEL].x);}});ev.push({t:c.t-.02,fn:()=>{A.station=clampSt(A,endX,D.lane);A.lane=clamp(c.z,DEP_MIN,DEP_MAX);resyncSides();}});
   if(c.fum)ev.push({t:Tk+.05,fn:()=>{spendFoot(A,FOOT_HIT);popup(A,'Fumble','#c9d0f5',null,20);const ex=S.game.ex;if(ex)considerOpening(ex,D,A,'fumble');}});ev.sort((x,y)=>x.t-y.t);
   for(const L of[a.body,a.arm,d.body,d.arm])for(const k of L)k.t*=r;for(const k of ev)k.t*=r;
-  BB.log={k:q.k,n:q.n,ans:c.ans,out:c.out,kd:c.kd,t1,Tk,Tend};CH.log={beats:['comes',q.k],log:[['He comes with all of it','',0],[q.n,'',+t1.toFixed(2)]],Tk,Tend,m:c.m,wound:!miss,miss,out:c.out,ans:c.ans,kd:c.kd,big:true};A.animLast=null;A.spin=null;
+  if(o.say)o.say(Tend);CH.log={...o.log,Tk,Tend,m:c.m,wound:!miss,miss,out:c.out,ans:c.ans,kd:c.kd,big:true};A.animLast=null;A.spin=null;
   const live=()=>{D.station=clampSt(D,c.Dend);if(c.slip!=null){const to=c.slip;D.laneT=S.t;after(c.slipAt||.3,()=>{if(!D.dead)D.lane=to;});}c.live();};
   return{att:{t0:S.t,end:Tend*r,body:a.body,arm:a.arm,swing:true},react:{t0:S.t,end:Tend*r,body:d.body,arm:d.arm,quiet:true},Timp:Tk*r,Td:(Tk+.02)*r,Tend:Tend*r,strikeX:endX,Cfn:c.C,contactSeg:seg,contactVel:()=>({x:fa*300,y:0}),
-    dash:Math.round(Math.abs(D.station-A.station)),theta:0,events:ev,tWind:.1*r,vault:false,around:false,slip:c.slip,dir:fa,sec:null,anim:{variant:null,combo:null},feel:'phrase',miss,live,elf:null,quick:res.out==='dodge'?Tk-.12:null,Tfree:c.t,rigidFrom:null};};}
+    dash:Math.round(Math.abs(D.station-A.station)),theta:0,events:ev,tWind:.1*r,vault:false,around:false,slip:c.slip,dir:fa,sec:null,anim:{variant:null,combo:null},feel:'phrase',miss,live,elf:null,quick:res.out==='dodge'?Tk-.12:null,Tfree:c.t,rigidFrom:null};};
+CH.big.kit={reach,along,both,low2,landed,floorHit,heavy,his,fall};
+// ---------- the plan ----------
+const able=(A,D,res,opts)=>CH.on&&BB.on&&!S.warming&&DU.live()&&D===hero()&&A.team===1&&!!A._duB&&!A.clinch&&!D.clinch&&!D.downed&&!A.mount&&!D.mount&&!D.oneArm&&!(opts&&opts.res2)&&!res.weaponHit&&!A.wp.unarmed&&!A.wp.gun&&['hit','crit','block','dodge','fumble'].includes(res.out)&&
+  !(landed(res)&&(D.hp-res.dmg<=0||res.drive||res.wallRes||res.divRes||res.table))&&!tableBetween(A,D)&&!(S.divs.length&&divBetween(A,D));
+{const pa=planAttack;planAttack=function(A,D,kind,res,opts){if(!able(A,D,res,opts))return pa.apply(this,arguments);
+  const fa=Math.sign(D.station-A.station)||A.facing;A.facing=fa;D.facing=-fa;const miss=!landed(res),q=pick(D,res),c=sheet(A,D,read(A,D,res),'overhead');
+  Object.assign(c,{pace:1,R:reach(A),d1:along(A),two:both(A),low:low2(A),z:D.lane-4,kd:!!res.kd&&!miss,wound:!miss,miss,out:res.out,ans:D.react||null,slip:null,fum:res.out==='fumble',K:0});c.ax=A.p[PEL].x;
+  comes(c);const t1=c.t;q.do(c);BB.used[q.k]=(BB.used[q.k]||0)+1;
+  // (what the blow would have done to where they stand is in the sequence)
+  if(!miss)res.knock=0;
+  return CH.big.stage(A,D,res,c,{Tend:Math.max(c.t+.36,c.Tk+1.2),out:.36,log:{beats:['comes',q.k],log:[['He comes with all of it','',0],[q.n,'',+t1.toFixed(2)]]},say:Tend=>BB.log={k:q.k,n:q.n,ans:c.ans,out:c.out,kd:c.kd,t1,Tk:c.Tk,Tend}});};}
 // while the player makes up his mind (time all but stops, sk_react.js) he is on his way up with it, and not only drawing it back
 {const tp=tellPose;tellPose=function(A){const D=DU.live()&&A._duB?hero():null;if(!D||A.mount||A.clinch||A.wp.gun||A.wp.unarmed)return tp.apply(this,arguments);const fa=Math.sign(D.station-A.station)||A.facing,x=A.station+fa*clamp(Math.abs(D.station-A.station)-reach(A)-22,0,40),k=track(A,[[0,'now','now'],[.3,{x,c:.98,l:-.24,f:.34,b:-.36,th:.5,up:2},{h:[-.1,-1.03],w:-2.55,o:both(A),t:.14},eOut]]);
   A.action={t0:S.t,end:.3,body:k.body,arm:k.arm};};}

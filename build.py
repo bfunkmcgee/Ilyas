@@ -146,7 +146,7 @@ def game_page(html):
     if not game.startswith('\n') or html[j:] != '</script>\n': sys.exit('the page does not end in its script as game_page expects')
     build_three()
     # (the phrase sketch, spike/phrase: Ilyas's blows as short sequences. It goes over the game's planner, so after everything but the switches)
-    MOVE = MOVE_PARTS[:-1] + (('spike', 'three', 'out', 'three.js'), ('spike', 'phrase', 'phrase.js'), ('spike', 'phrase', 'whip.js'), ('spike', 'duel', 'duel.js'), ('spike', 'duel', 'duelui.js'), ('spike', 'duel', 'bigblow.js')) + MOVE_PARTS[-1:]
+    MOVE = MOVE_PARTS[:-1] + (('spike', 'three', 'out', 'three.js'), ('spike', 'phrase', 'phrase.js'), ('spike', 'phrase', 'whip.js'), ('spike', 'duel', 'duel.js'), ('spike', 'duel', 'duelui.js'), ('spike', 'duel', 'bigblow.js'), ('spike', 'duel', 'blows.js')) + MOVE_PARTS[-1:]
     names = ['phaser'] + [n[:-3] for n in LOOK_PARTS] + [n[-1][:-3] for n in MOVE[:-1]] + ['avenue', 'options']
     extra = [read(os.path.join('vendor', 'phaser.min.js'))] + [read(os.path.join('spike', 'phaser', n)) for n in LOOK_PARTS] + [read(os.path.join(*n)) for n in MOVE[:-1]] + [avenue_part(), read(os.path.join(*MOVE[-1]))]
     loader = read(os.path.join('boot', 'loader.js'))
