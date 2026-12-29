@@ -27,7 +27,8 @@ TAIL = '\n</body></html>'
 
 
 PLACES = (b'globalThis.AVENUE_PICS=',) + tuple(b'EnvLook.ART.%s=' % k for k in (
-    b'dining', b'street', b'kitchen', b'crops', b'lobby', b'roadblock', b'station', b'office', b'roof', b'tunnel', b'highway', b'gondola', b'shaft', b'viaduct'))
+    b'dining', b'street', b'kitchen', b'crops', b'lobby', b'roadblock', b'station', b'office', b'roof', b'tunnel', b'highway', b'gondola', b'shaft', b'viaduct',
+    b'sumproof', b'sumpkitchen', b'backroom', b'yard', b'yard_m', b'yard_n', b'lane', b'lane_d', b'lane_n', b'stairs', b'stairs_d', b'shstair', b'shstair_d', b'shelf', b'spike'))
 
 
 def pictures_out(body, folder):

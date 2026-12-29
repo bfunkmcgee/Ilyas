@@ -30,7 +30,7 @@ CSS = ['base', 'extra', 'crew', 'chain', 'insure', 'style', 'secret', 'lobby', '
 SCENES = ['env_look', 'env_pics', 'art_kitchen', 'art_crops', 'art_lobby', 'art_roadblock', 'art_station', 'art_office', 'art_roof', 'art_tunnel', 'art_highway', 'art_gondola', 'art_shaft', 'art_viaduct', 'env_signs', 'env_tex', 'env_props', 'tex_lobby', 'tex_office', 'tex_out_a', 'tex_out_b', 'art_street', 'env_street', 'art_dining', 'env_dining', 'env_kitchen',
           'env_lobby', 'env_office', 'env_field', 'env_hill', 'env_ledge', 'env_wall', 'env_crops', 'env_outskirts', 'env_chase', 'env_highway', 'env_viaduct', 'env_roadblock', 'env_roof',
           'env_fall', 'veh_bike', 'veh_apc', 'veh_truck', 'env_station', 'env_tunnel', 'env_shaft', 'env_gondola', 'veh_heli', 'veh_train', 'fx_guns', 'beasts', 'fx_elven',
-          'env_sumproof', 'env_sumpkitchen', 'env_backroom', 'env_yard', 'env_lane', 'env_stairs', 'env_shelf', 'art_sumproof', 'art_backroom', 'art_yard', 'art_yard_m', 'art_yard_n', 'art_shstair', 'art_shstair_d', 'art_lane', 'art_lane_d', 'art_lane_n', 'env_pitpics']
+          'env_sumproof', 'env_sumpkitchen', 'env_backroom', 'env_yard', 'env_lane', 'env_stairs', 'env_shelf', 'art_sumproof', 'art_sumpkitchen', 'art_backroom', 'art_yard', 'art_yard_m', 'art_yard_n', 'art_stairs', 'art_stairs_d', 'art_shstair', 'art_shstair_d', 'art_shelf', 'art_lane', 'art_lane_d', 'art_lane_n', 'env_pitpics']
 SCENE_GLUE = 'sk_scene_glue.js'
 SCENE_HEAD = '''// ===== SCENE UI =====
 // (loaded ahead of the main UI script; everything here runs only once the UI is up)
