@@ -32,9 +32,10 @@ def main():
     who = os.environ.get('WHO')
     if who:
         page = page.replace(END, END.replace('SKB.end()', 'window.T3WHO=' + json.dumps(who) + ';SKB.end()'))
+    about = ABOUT if not who else ('A test page for the Ilyas RPG: %s as a 3D model inked to look drawn, in the Kitchen. She stands, walks, makes a full turn and two cuts. The rest of the cast can be picked too, and any of the prologue\'s fights played.' % who.replace('The ', 'the ', 1))
     title = '<title>Ragdoll Skirmish Lab</title>'
     if page.count(title) == 1:
-        page = page.replace(title, '<title>' + (who + ' in 3D: test' if who else 'Ilyas in 3D: test') + '</title>\n<meta name="claude:search" content="' + ABOUT + '">')
+        page = page.replace(title, '<title>' + (who + ' in 3D: test' if who else 'Ilyas in 3D: test') + '</title>\n<meta name="claude:search" content="' + about + '">')
     p = os.path.join(HERE, 'out', 'three-test.html')
     open(p, 'w', encoding='utf-8').write(page)
     print('built %s (%d KB)' % (os.path.relpath(p, ROOT), len(page.encode('utf-8')) // 1024))
