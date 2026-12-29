@@ -506,5 +506,7 @@ function light(f){const L=mastLamp(),d=f.dep||0,pel=f.p&&f.p[typeof PEL==='numbe
 // the light on the fight (the style guide's rule 8, sceneSet in sk_scene_glue.js): the floods' light on the road behind the fight
 const SET={col:'#e8efff',soft:.5,y:[GB-360,GB-280,GB-60,GB+20]};
 E.S.roadblock={set:SET,key:()=>CARS.on()?'3':'',cars:CARS,paint,live,light,mast:MAST,div:it=>it.dv&&it.dv.mat==='plank'&&typeof EnvProps!=='undefined'?EnvProps.plankFence(it,'town'):false,table:()=>typeof EnvProps!=='undefined'?EnvProps.fieldTable('town'):false};
+// (as a picture, once it is in: env_pics.js; the police car stays the solid one, stood on it)
+E.dress('roadblock',{set:{...SET,soft:.2},over:c=>cruiser(c)});
 })();
 // ===== ENV ROADBLOCK END =====

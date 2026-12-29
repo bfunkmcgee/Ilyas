@@ -251,6 +251,8 @@ function table(){const T=S.table;if(!T||!T.on||T.state==='broken'||S.room!=='kit
   quad([at(a0,fr),at(a1,fr),at(b1,fr),at(b0,fr)],'#5a3a20');
   ctx.strokeStyle=rgba('#2a160a',.42);ctx.lineWidth=1.5;ctx.beginPath();for(let u=0;u<=1.001;u+=.1){const a=at(lp(a0,a1,u),fr),b=at(lp(b0,b1,u),fr);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}ctx.stroke();
   {const t1=at(a0,fr),t2=at(a1,fr);seg(t1,t2,.8,rgba(C.rim,.5));}
+  // (as a picture, once it is in: the block and its legs; the cleaver is laid on it here as ever)
+  E.stamp('kitchen','table',[at(Q[0],T.dep),at(Q[1],T.dep),at(Q[2],T.dep)]);
   // the cleaver: where it was left, or where it bit (sk_lantern.js, S.cleaver: deeper in a fresh cut, and a scar of pale wood round
   // it), or nowhere while it is in Orrin's hand
   const CL=typeof S!=='undefined'?S.cleaver:null;
@@ -283,5 +285,7 @@ function slatFace(ctx,w,A,B,yt,g,h){
 // the light on the fight (the style guide's rule 8, sceneSet in sk_scene_glue.js): the lamps' light on the tiles and the floor behind the fight
 const SET={col:'#ffe9c4',soft:.5,y:[GB-360,GB-280,GB-60,GB+20]};
 E.S.kitchen={set:SET,paint,live,light,prop,table,lamp,div};
+// (as a picture, once it is in: env_pics.js. The crates, the barrels, the sacks, the stools and the trolley are the sheet's)
+E.dress('kitchen',{set:{...SET,soft:.18},prop:q=>['crate','barrel','sack','stool','cart'].includes(q.type)?q.type:null,ware:true,lamp:true});
 })();
 // ===== ENV KITCHEN END =====

@@ -89,7 +89,7 @@ function upLight(c,x,y,dark){c.save();c.transform(1,0,VLEAN,1,x,y);c.scale(1,UP.
 // sooted brick; rings of blue brick every 140 that turn over into the vault; a string course at the spring; arched refuges; cables in
 // their brackets and junction boxes; the lamps' brackets and cages (their crystals are lit live, as they pass)
 let WT=null;
-function wallTile(k){const sc=bucket(k);if(WT&&WT.sc===sc)return WT;
+function wallTile(k){const sc=bucket(k),pc=!!E.pic('tunnel');if(WT&&WT.sc===sc&&WT.pc===pc)return WT;
   const bt=EnvTex.brick(13,{base:'#2e1a14',alt:'#1e100c',hot:'#3a2018',mortar:'#0a0706'});if(!bt||bt.width<16)return null;
   const y0=-12,y1=yWB()+2,h=y1-y0,sh=yS(),cv=mk(PER,h,sc),c=cv.getContext('2d'),r=rng(7),st=v=>(v-y0)/h;c.scale(sc,sc);c.translate(0,-y0);
   c.fillStyle=patAt(c,bt,0,0,1/6);c.fillRect(0,y0,PER,h);
@@ -124,8 +124,8 @@ function wallTile(k){const sc=bucket(k);if(WT&&WT.sc===sc)return WT;
     c.fillStyle='#14262a';c.beginPath();c.moveTo(x,y-6);c.lineTo(x+3.4,y);c.lineTo(x,y+6);c.lineTo(x-3.4,y);c.closePath();c.fill();}
   // their light up the wall (upLight, above; the lamps past the repeat's ends lend theirs over the joins)
   for(let x=LAMP/2-LAMP;x<PER+LAMP;x+=LAMP)upLight(c,x,sh+28);
-  lit(cv,c,0,PER);
-  WT={sc,cv,blur:smear(cv,22*sc,true),y0,h};return WT;}
+  lit(cv,c,0,PER);if(pc)E.dressBox(c,'tunnel','wall',0,y0,PER,h,true);
+  WT={sc,pc,cv,blur:smear(cv,22*sc,true),y0,h};return WT;}
 // the vault over the wall: the rings going on over toward us, leaning as they come, the brick between them in its soot; made once a
 // scale at half the wall's (it is dim, and smeared at speed). live() lays it on up over the wall as far as the view goes (an upright
 // phone sees a long way up), each repeat a ring's lean further on and a little darker.
@@ -164,7 +164,7 @@ function railTile(k){const sc=bucket(k);if(RT&&RT.sc===sc)return RT;
 // over an oxblood dado under blind arches, the station's name on black enamel twice, torn posters, a stopped clock, benches, crystal
 // lamps (one dead) hanging from iron girders; rags and bones at the ends where the goblins sleep, and their eyes
 let ST=null;
-function stnSprite(k){const sc=bucket(k);if(ST&&ST.sc===sc)return ST;
+function stnSprite(k){const sc=bucket(k),pc=!!E.pic('tunnel');if(ST&&ST.sc===sc&&ST.pc===pc)return ST;
   const tl=EnvTex.subwayTiles(41,{tw:12,th:6,cols:8,rows:8,sc:6,c0:'#8a7e62',c1:'#6e624a',grout:'#2a241c',biscuit:'#4a3a2a',craze:.45});if(!tl||tl.width<16)return null;
   const tm=EnvTex.subwayTiles(43,{tw:12,th:6,cols:8,rows:8,sc:6,c0:'#3e1818',c1:'#301212',grout:'#120808',biscuit:'#2a1a12',craze:.3});
   const x0=30,x1=STN_L+72,y0=-12,y1=yDF()+.5,cv=mk(x1-x0,y1-y0,sc),c=cv.getContext('2d'),r=rng(53);c.scale(sc,sc);c.translate(-x0,-y0);
@@ -228,13 +228,13 @@ function stnSprite(k){const sc=bucket(k);if(ST&&ST.sc===sc)return ST;
     c.strokeStyle=rgba('#ffcf86',.18);c.lineWidth=1;c.beginPath();c.moveTo(P[3].x+.5,P[3].y);c.lineTo(P[0].x+.5,P[0].y);c.stroke();}
   // the warm air of the place
   c.save();c.globalCompositeOperation='lighter';c.fillStyle=lin(c,0,fy(160),0,yO+40,[[0,rgba('#ffcf86',0)],[.6,rgba('#ffcf86',.035)],[1,rgba('#ffcf86',0)]]);c.fillRect(oL,fy(160),oR-oL,yO+40-fy(160));c.restore();
-  lit(cv,c,x0,x1,true);
-  ST={sc,cv,blur:smear(cv,22*sc,false),x0,y0,w:x1-x0,h:y1-y0};return ST;}
+  lit(cv,c,x0,x1,true);if(pc)E.dressBox(c,'tunnel','stn',x0,y0,x1-x0,y1-y0);
+  ST={sc,pc,cv,blur:smear(cv,22*sc,false),x0,y0,w:x1-x0,h:y1-y0};return ST;}
 
 // a side passage's mouth: a dark arch in the wall ringed in blue brick, its bore going back, a light far down it (made once a scale,
 // and its smear)
 let PS=null;
-function passSprite(k){const sc=bucket(k);if(PS&&PS.sc===sc)return PS;
+function passSprite(k){const sc=bucket(k),pc=!!E.pic('tunnel');if(PS&&PS.sc===sc&&PS.pc===pc)return PS;
   const sh=yS(),wb=yWB(),y0=sh+22,y1=wb+1,w=112,cv=mk(w,y1-y0,sc),c=cv.getContext('2d');c.scale(sc,sc);c.translate(0,-y0);
   const cx=56,R=47,cy=sh+30+R,arch=(x,yb,r,cyy)=>{c.beginPath();c.moveTo(x-r,yb);c.lineTo(x-r,cyy);c.arc(x,cyy,r,Math.PI,0);c.lineTo(x+r,yb);c.closePath();};
   arch(cx,wb,R+5,cy);c.fillStyle='#10131a';c.fill();
@@ -243,8 +243,8 @@ function passSprite(k){const sc=bucket(k);if(PS&&PS.sc===sc)return PS;
   glow(c,cx+12,wb-62,26,'#ffb866',.32);c.fillStyle=rgba('#ffcf86',.55);c.fillRect(cx+9,wb-66,6,2);
   c.strokeStyle=rgba('#8a94b0',.18);c.lineWidth=.8;c.beginPath();c.arc(cx,cy,R+5.5,Math.PI,0);c.stroke();
   c.fillStyle=rgba('#000000',.5);c.fillRect(cx-R-6,wb-3,2*R+12,4);
-  lit(cv,c,0,w,true);
-  PS={sc,cv,blur:smear(cv,22*sc,false),y0,w,h:y1-y0};return PS;}
+  lit(cv,c,0,w,true);if(pc)E.dressBox(c,'tunnel','pass',0,y0,w,y1-y0);
+  PS={sc,pc,cv,blur:smear(cv,22*sc,false),y0,w,h:y1-y0};return PS;}
 // the engine's breath, a long band of it streaming back under the vault (made once)
 let SMK=null;
 function smokeBand(){if(SMK)return SMK;const SW=1500,H2=120,cv=mk(SW,H2,1),c=cv.getContext('2d'),r=rng(77);
@@ -607,5 +607,8 @@ function light(f){const x=f.p[PEL].x,s0=S.scroll||0,sh=yS(),s=stnAt(x+s0,60);
 // round the fight, laid into the layer (the deck) and into the made pictures that go by (lit, above)
 const SET={col:'#bcf5ee',soft:1,gain:1.3,air:.04,y:[GB-360,GB-280,GB-60,GB+20],x:[-400,2400]};
 E.S.tunnel={set:SET,ground:.26,paint,live,light,warm,LAYOUT:{REAR,DN,DF,WD,BED,SPR,SILL,deckY:GB,railTop:GB-24,railDep:LANTERN.d,lantern:LANTERN,STN,STN_AT,STN_L,SIG,lampAt,lampOn,stnAt}};
+// (as pictures, once they are in: env_pics.js. The wall, the old station and the side passages take theirs where their tiles are made;
+// the car's deck here, kept to its own edges)
+E.dress('tunnel',{none:true,keepSet:true,over(c,A){c.save();deckPath(c);c.clip();E.lay(c,A,'deck');c.restore();}});
 })();
 // ===== ENV TUNNEL END =====

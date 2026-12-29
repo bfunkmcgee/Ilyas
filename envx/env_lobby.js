@@ -432,5 +432,7 @@ function below(c,x0,x1,y0,y1){const SX=110,SD=66,d0=(GB-y1)/PSY,d1=(GB-y0)/PSY+1
 // the light on the fight (the style guide's rule 8, sceneSet in sk_scene_glue.js): the chandeliers' light on the marble behind the fight
 const SET={col:'#ffe8be',soft:.4,y:[GB-360,GB-280,GB-60,GB+20]};
 E.S.lobby={bands:1,wins:()=>({a:LG.winA,m:WINM}),set:SET,paint,live,light,prop,table,lamp,div,ware,upTile:COF.h,below};
+// (as a picture, once it is in: env_pics.js; its ceiling runs on up two coffers at a time)
+E.dress('lobby',{set:{...SET,soft:.2},up:132,prop:q=>['sofa','lounger','pouf','sidetable','planter','plinth'].includes(q.type)?q.type:null,alone:['planter'],ware:true,lamp:true});
 })();
 // ===== ENV LOBBY END =====

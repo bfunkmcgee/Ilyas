@@ -67,23 +67,29 @@ function paint(c){c.fillStyle='#06050a';c.fillRect(-200,-900,W+520,GB+1400);}
 
 // ---------- the shaft going by ----------
 const YT=-900,YB2=GB+520;
-function backWall(c){const ox=SB*PSX,oy=SB*PSY,x0=SX0+ox,x1=SX1+ox,yo=GB+RUN-Y()-oy;
+// (as a picture, once it is in: env_pics.js. The run of the shaft, its brick, its cut sides and the clay, is one picture RUNH tall that
+// goes on into itself, set down as often as the view is high)
+const RUNH=440,PRUN=()=>E.pic('shaft');
+function backWall(c){{const A=PRUN();if(A){const o=((GB+RUN-Y())%RUNH+RUNH)%RUNH;for(let y=o-RUNH*3;y<GB+400;y+=RUNH)if(y>-900)E.lay(c,A,'run',[-260,y,1420,RUNH+.6]);backMarks(c);return;}}backInk(c);backMarks(c);}
+function backInk(c){const ox=SB*PSX,oy=SB*PSY,x0=SX0+ox,x1=SX1+ox,yo=GB+RUN-Y()-oy;
   c.fillStyle=pat(c,brick(),x0,yo,1/6);c.fillRect(x0,YT,x1-x0,YB2-YT);c.fillStyle=rgba('#07050a',.66);c.fillRect(x0,YT,x1-x0,YB2-YT);
   // soot run down it in streaks from each landing, and the damp
   const r=rng(31);for(let i=0;i<14;i++){const x=x0+r()*(x1-x0),k=Math.floor(r()*LANDS.length),y=wy(RUN-LANDS[k])-oy+6,L=40+r()*120;if(y>YB2||y+L<YT)continue;
     c.fillStyle=lin(c,0,y,0,y+L,[[0,rgba('#000000',.35)],[1,rgba('#000000',0)]]);c.fillRect(x,y,2+r()*5,L);}
+  }
+function backMarks(c){const ox=SB*PSX,oy=SB*PSY,x0=SX0+ox,x1=SX1+ox;
   // at each landing: the steel sill beam its doors close on (the doors are in the near wall, cut away), and its brass plate
   for(let k=0;k<LANDS.length;k++){const yb=wy(RUN-LANDS[k])-oy;if(yb<YT-200||yb>YB2+20)continue;
     c.fillStyle='#14151a';c.fillRect(x0,yb-5,x1-x0,9);c.fillStyle=rgba(C.rim,.22);c.fillRect(x0,yb-5,x1-x0,1);c.fillStyle=rgba('#000000',.5);c.fillRect(x0,yb+4,x1-x0,1.4);
     for(let x=x0+12;x<x1;x+=24){c.fillStyle='#2a2c32';c.beginPath();c.arc(x,yb-.5,1,0,TAU);c.fill();}
     c.drawImage(plate(k),x0+40-11,yb-60,22,12);}}
 function lampK(k){const t=typeof S!=='undefined'?S.t:0;return k===2?Math.max(.15,Math.pow(Math.max(0,Math.sin(t*11.3)*Math.sin(t*3.7+1)),.4)):.9+.1*Math.sin(t*2.1+k);}
-function leftWall(c){c.save();c.transform(PSX,-PSY,0,1,SX0,0);const h=YB2-YT+SB*PSY;
+function leftWall(c){if(PRUN())return;c.save();c.transform(PSX,-PSY,0,1,SX0,0);const h=YB2-YT+SB*PSY;
   c.fillStyle=pat(c,brick(),0,GB+RUN-Y(),1/6);c.fillRect(0,YT,SB,h);
   c.fillStyle=lin(c,0,0,SB,0,[[0,rgba('#05040a',.58)],[1,rgba('#05040a',.8)]]);c.fillRect(0,YT,SB,h);c.restore();}
 // the cut through the near wall: the clay outside, the brickwork's thickness, each landing's slab (the shaft's near wall itself away)
 function section(c){const yo=GB+RUN-Y(),X0=-260,X1=W+300,a0=SX0-SW,b1=SX1+SW;
-  c.fillStyle=pat(c,clay(),0,yo,.42);c.fillRect(X0,YT,a0-X0,YB2-YT);c.fillRect(b1,YT,X1-b1,YB2-YT);
+  if(!PRUN()){c.fillStyle=pat(c,clay(),0,yo,.42);c.fillRect(X0,YT,a0-X0,YB2-YT);c.fillRect(b1,YT,X1-b1,YB2-YT);
   c.fillStyle=rgba('#0a070a',.5);c.fillRect(X0,YT,a0-X0,YB2-YT);c.fillRect(b1,YT,X1-b1,YB2-YT);
   // stones in the clay
   const r=rng(77);for(let i=0;i<46;i++){const left=i%2===0,x=left?X0+r()*(a0-X0-8):b1+8+r()*(X1-b1-8),h=r()*(RUN+HM+260)-60,y=wy(h);if(y<YT||y>YB2)continue;
@@ -91,12 +97,13 @@ function section(c){const yo=GB+RUN-Y(),X0=-260,X1=W+300,a0=SX0-SW,b1=SX1+SW;
   // the brickwork, cut through: the courses in its face
   c.fillStyle=pat(c,brickCut(),0,yo,1/6);c.fillRect(a0,YT,SW,YB2-YT);c.fillRect(SX1,YT,SW,YB2-YT);
   c.fillStyle=rgba('#07050a',.36);c.fillRect(a0,YT,SW,YB2-YT);c.fillRect(SX1,YT,SW,YB2-YT);
-  c.fillStyle=rgba(C.rim,.2);c.fillRect(SX0-1,YT,1,YB2-YT);c.fillRect(SX1,YT,1,YB2-YT);c.fillStyle=rgba('#000000',.45);c.fillRect(a0,YT,1.5,YB2-YT);c.fillRect(b1-1.5,YT,1.5,YB2-YT);
+  c.fillStyle=rgba(C.rim,.2);c.fillRect(SX0-1,YT,1,YB2-YT);c.fillRect(SX1,YT,1,YB2-YT);c.fillStyle=rgba('#000000',.45);c.fillRect(a0,YT,1.5,YB2-YT);c.fillRect(b1-1.5,YT,1.5,YB2-YT);}
   // the floors, cut through at every landing, either side; the kitchen's with its tiles on it
   for(let k=0;k<LANDS.length;k++){const y=wy(RUN-LANDS[k]);if(y<YT-30||y>YB2+30)continue;for(const [x0,x1] of [[X0,SX0],[SX1,X1]])slab(c,x0,x1,y,k);}
   // the head of the shaft: the machine room's floor over the sheave
   {const y=wy(RUN+HM+SHR+40);if(y>YT){c.fillStyle='#0a0809';c.fillRect(X0,YT,X1-X0,y-22-YT);}if(y>YT-30&&y<YB2){c.fillStyle='#2a2826';c.fillRect(X0,y-22,X1-X0,22);c.fillStyle=rgba('#000000',.45);c.fillRect(X0,y-2,X1-X0,2);c.fillStyle=rgba(C.rim,.16);c.fillRect(X0,y-22,X1-X0,1);}}}
-function slab(c,x0,x1,y,k){c.fillStyle='#2e2b28';c.fillRect(x0,y,x1-x0,16);c.fillStyle=lin(c,0,y,0,y+16,[[0,rgba('#9a9284',.26)],[.25,rgba('#000000',0)],[1,rgba('#000000',.5)]]);c.fillRect(x0,y,x1-x0,16);
+function slab(c,x0,x1,y,k){const A=PRUN();if(A&&A.im.slab){c.save();c.beginPath();c.rect(x0,y-6,x1-x0,30);c.clip();E.lay(c,A,'slab',[-260,y-6,1420,28]);c.restore();return;}
+  c.fillStyle='#2e2b28';c.fillRect(x0,y,x1-x0,16);c.fillStyle=lin(c,0,y,0,y+16,[[0,rgba('#9a9284',.26)],[.25,rgba('#000000',0)],[1,rgba('#000000',.5)]]);c.fillRect(x0,y,x1-x0,16);
   if(k===0){c.fillStyle='#5e2e1c';c.fillRect(x0,y-3,x1-x0,3);c.fillStyle=rgba('#ffcf9a',.22);c.fillRect(x0,y-3,x1-x0,.8);for(let x=x0+((x0*7)%20+20)%20;x<x1;x+=20){c.fillStyle=rgba('#000000',.4);c.fillRect(x,y-3,.8,3);}}
   else{c.fillStyle=rgba(C.rim,.2);c.fillRect(x0,y,x1-x0,1);}}
 // the hoist at the shaft's head: the sheave on its beams, the ropes over it
@@ -156,6 +163,7 @@ function carBody(c,t){const yb=GB,yt=GB-CH,k=carLight(),cx=(CX0+CX1)/2;
   {const P=[q(CX0,yb,CD0),q(CX0,yb,CD1),q(CX0,yt,CD1),q(CX0,yt,CD0)];poly(c,P,'#4b6073');c.fillStyle=lin(c,P[0].x,0,P[1].x,0,[[0,rgba('#ffffff',.06)],[1,rgba('#000000',.18)]]);poly(c,P);c.fill();}
   // (the floor's plate a lit steel, the strip's light lying on it: his boots and legs read against it, since V104's review)
   {const P=[q(CX0,yb,CD0),q(CX1,yb,CD0),q(CX1,yb,CD1),q(CX0,yb,CD1)];poly(c,P,'#3a4757');c.fillStyle=rgba('#bee2ff',.2);const m=q(cx,yb,(CD0+CD1)/2);c.beginPath();c.ellipse(m.x,m.y,40,12,0,0,TAU);c.fill();}
+  if(PRUN())E.stamp('shaft','car',[{x:0,y:0}]);
   // the light going: the car darkened by however much of its strip is out
   if(k<1){const P=[q(CX0,yb+2,CD0),q(CX1,yb+2,CD0),q(CX1,yb,CD1),q(CX1,yt,CD1),q(CX0,yt,CD1),q(CX0,yt,CD0)];c.fillStyle=rgba('#05070a',(1-k)*.8);poly(c,P);c.fill();}
   // the right side, outside: steel panels (in front of the inside's back wall where they meet on the screen)
@@ -188,6 +196,7 @@ function carFront(c){const yb=GB,y0=yb-CH-4,dx0=(CX0+CX1)/2-DW/2,dx1=dx0+DW,dy=y
   c.fillStyle=g;c.beginPath();c.rect(a.x,a.y,b.x-a.x,F(0,yb).y-a.y);const d0=F(dx0,dy),d1=F(dx1,yb);c.rect(d1.x,d0.y,d0.x-d1.x,d1.y-d0.y);c.fill('evenodd');
   c.fillStyle=rgba('#ffffff',.07);for(let x=a.x+2;x<b.x;x+=3)if(x<d0.x||x>d1.x)c.fillRect(x,a.y,.7,F(0,yb).y-a.y);else c.fillRect(x,a.y,.7,d0.y-a.y);
   c.fillStyle=rgba('#000000',.35);c.fillRect(a.x,a.y,1.2,F(0,yb).y-a.y);c.fillRect(b.x-1.2,a.y,1.2,F(0,yb).y-a.y);c.fillStyle=rgba('#ffffff',.3);c.fillRect(a.x,a.y,b.x-a.x,1);
+  if(PRUN())E.stamp('shaft','front',[{x:0,y:0}]);
   // the header's display: the chevron, lit the way the car goes
   {const hx=(a.x+b.x)/2,hy=a.y+2;c.fillStyle='#070b10';c.fillRect(hx-15,hy,30,8);c.fillStyle='rgba(150,216,255,.95)';c.beginPath();c.moveTo(hx,hy+6.6);c.lineTo(hx-3.4,hy+1.4);c.lineTo(hx+3.4,hy+1.4);c.closePath();c.fill();
     c.fillRect(hx-11,hy+3.4,4,1.2);c.fillRect(hx+7,hy+3.4,4,1.2);}
@@ -345,5 +354,6 @@ function light(f){return{light:{x:L0.cx,y:GB-CH+6},col:'#d8ecff'};}
 const SET=null;
 E.S.shaft={paint,live(){const t=S.t;ctx.save();try{backWall(ctx);leftWall(ctx);machine(ctx);rails(ctx);counterweight(ctx);lamps(ctx,t);section(ctx);carBody(ctx,t);gas(ctx,t);}finally{ctx.restore();}},
   fore,light,frontItem,ground:.42,set:SET,fireNear,LAYOUT:{SX0,SX1,SB,CX0,CX1,CD0,CD1,CH,ROOF,RD,RL}};
+E.dress('shaft',{none:true,keepSet:true});
 })();
 // ===== ENV SHAFT END =====

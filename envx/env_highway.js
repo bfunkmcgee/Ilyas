@@ -347,9 +347,11 @@ function rampLive(c,ox){c.save();c.translate(ox,0);
 let ST=null;
 function wantScale(){const w=typeof cv!=='undefined'&&cv&&cv.width?cv.width:1800,cw=typeof cssW==='number'&&cssW>0?cssW:900;return clamp(w/(cw<640?560:W),1,2.4);}
 function makeBand(k,sc,draw){const b=BAND[k],w=Math.round(b.P*sc),s=w/b.P,h=Math.ceil((b.y1-b.y0)*s),cn=document.createElement('canvas');cn.width=w;cn.height=h;
-  const c=cn.getContext('2d');c.setTransform(s,0,0,s,0,-b.y0*s);draw(c,b.P);return{cv:cn,y0:b.y0,sc:s,P:b.P,f:b.f};}
-function makePiece(box,sc,draw,spans){const w=Math.ceil((box.x1-box.x0)*sc),h=Math.ceil((box.y1-box.y0)*sc),cn=document.createElement('canvas');cn.width=w;cn.height=h;
-  const c=cn.getContext('2d');c.setTransform(sc,0,0,sc,-box.x0*sc,-box.y0*sc);draw(c);return{cv:cn,box,sc,spans:spans?spansOf(cn,32):null};}
+  const c=cn.getContext('2d');c.setTransform(s,0,0,s,0,-b.y0*s);draw(c,b.P);
+  // (as a picture, once it is in: env_pics.js; the town's is half its strip, laid twice)
+  if(k==='city'){for(const x of [0,1200])E.dressBox(c,'highway','city',x,b.y0,1200.5,b.y1-b.y0);}else E.dressBox(c,'highway',k,0,b.y0,b.P,b.y1-b.y0);return{cv:cn,y0:b.y0,sc:s,P:b.P,f:b.f};}
+function makePiece(box,sc,draw,spans,pn){const w=Math.ceil((box.x1-box.x0)*sc),h=Math.ceil((box.y1-box.y0)*sc),cn=document.createElement('canvas');cn.width=w;cn.height=h;
+  const c=cn.getContext('2d');c.setTransform(sc,0,0,sc,-box.x0*sc,-box.y0*sc);draw(c);if(pn)E.dressBox(c,'highway',pn,box.x0,box.y0,box.x1-box.x0,box.y1-box.y0);return{cv:cn,box,sc,spans:spans?spansOf(cn,32):null};}
 // where a set piece holds anything, 32 of its canvas's rows at a time: each frame puts down only that, not the empty air of its box
 // (the ramp's box is half air beside its bend); read once, when the piece is made
 function spansOf(cn,bh){const w=cn.width,h=cn.height;let d;try{d=cn.getContext('2d').getImageData(0,0,w,h).data;}catch(e){return null;}const out=[];
@@ -357,16 +359,16 @@ function spansOf(cn,bh){const w=cn.width,h=cn.height;let d;try{d=cn.getContext('
     for(let y=y0;y<y1;y++){const row=y*w*4;for(let x=0;x<a;x++)if(d[row+x*4+3]){a=x;break;}for(let x=w-1;x>b;x--)if(d[row+x*4+3]){b=x;break;}}
     if(b<a)continue;const q=out[out.length-1];if(q&&q.y1===y0&&q.x0===a&&q.x1===b+1)q.y1=y1;else out.push({y0,y1,x0:a,x1:b+1});}
   return out;}
-function strips(){const sc=wantScale();if(ST&&Math.abs(sc/ST.sc-1)<.15)return ST;
+function strips(){const sc=wantScale(),pc=!!E.pic('highway');if(ST&&ST.pc===pc&&Math.abs(sc/ST.sc-1)<.15)return ST;
   if(ST)for(const k of [...ORDER,'post','nearFast'])ST[k].cv.width=ST[k].cv.height=0;
-  const t0=performance.now();ST={sc};
+  const t0=performance.now();ST={sc,pc};
   for(const k of ORDER)ST[k]=makeBand(k,sc*(BAND[k].lo||1),k==='sky'?paintSky:k==='city'?paintCity:k==='far'?paintFar:k==='road'?paintRoad:k==='near'?paintNear:paintDrop);
   ST.post=makePiece(POST,sc,paintPost);ST.nearFast=ghostOf(ST.near,12,.3);
   ST.ms=performance.now()-t0;return ST;}
 // the set pieces are wanted only while they can be seen: made when the ramp is, let go once the road has taken them away
 let PC=null;
-function pieces(){const sc=wantScale();if(PC&&Math.abs(sc/PC.sc-1)<.15)return PC;if(PC)drop();
-  PC={sc,back:makePiece(SP.back,sc,paintGarage,true),front:makePiece(SP.front,sc,paintRamp,true),fly:makePiece(SP.fly,sc,paintFly,true)};return PC;}
+function pieces(){const sc=wantScale(),pc=!!E.pic('highway');if(PC&&PC.pc===pc&&Math.abs(sc/PC.sc-1)<.15)return PC;if(PC)drop();
+  PC={sc,pc,back:makePiece(SP.back,sc,paintGarage,true,'back'),front:makePiece(SP.front,sc,paintRamp,true,'front'),fly:makePiece(SP.fly,sc,paintFly,true)};return PC;}
 function drop(){if(FRS){FRS.cv.width=FRS.cv.height=0;FRS=null;}if(!PC)return;for(const k of ['back','front','fly'])PC[k].cv.width=PC[k].cv.height=0;PC=null;}
 const scrollAt=()=>{const v=typeof S!=='undefined'&&S?+S.scroll:0;return isFinite(v)?v:0;};
 const offOf=b=>{const o=(scrollAt()*b.f)%b.P;return o<0?o+b.P:o;};
@@ -450,5 +452,7 @@ function front(c){const ox=pieceOff();if(ox>=1500)return;const H=hw(),br=(H&&H.b
   if(!FRS||FRS.key!==key||Math.abs(sc/FRS.sc-1)>=.15){if(FRS)FRS.cv.width=FRS.cv.height=0;FRS=makePiece(FRONT,sc,g=>garageFront(g,0,br));FRS.key=key;}
   c.drawImage(FRS.cv,FRONT.x0+ox*FAR_F,FRONT.y0,FRS.cv.width/FRS.sc,FRS.cv.height/FRS.sc);}
 E.S.highway={set:SET,setLive:true,ground:.28,paint,live,light,warm:strips,table:()=>false,div:()=>false,below,front,frontOn:()=>pieceOff()<1500,fly:flyFront,flyD:FLY_D};
+// (as pictures, once they are in: env_pics.js. The strips and the set pieces take theirs where they are made; the night sky here)
+E.dress('highway',{name:()=>'night',keepSet:true,keepBelow:true});
 })();
 // ===== ENV HIGHWAY END =====
