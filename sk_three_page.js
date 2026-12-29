@@ -4,6 +4,7 @@
 //      those who have gone are let go.
 //   1a. Act I, the Pit (V146): every scene of it the same way; each of its people seen, and Ilyas in everything the gear has; the arm he has is
 //      his left whichever way he faces; those who only sit or stand about are set down again, not drawn again; the crate in Tamm's arms.
+//   1c. Steeliea (V150), who is in no scene yet: drawn in 3D, the silver half of her left ear where it should be.
 //   1b. The ride from the Avenue to the Tower Road (since V129, sk_ride.js), played through and skipped: the pack leader cannot be killed on
 //      the one and leads the riders on the other; Ilyas goes under the lorry with room over him, leans over the bars through the bend, and
 //      nothing of the ride is left when the fight starts. And the helicopter goes with the man in white.
@@ -14,6 +15,8 @@
 //      office's glass where a second city window was.
 //   2d. The window cleaners' platform and the shot on the roof (V134), the same way; and where a film hands over to a fight or to another film, the last
 //      picture of the one beside the first of the other.
+//   2g. The jump at the checkpoint (V148), the same way, and skipped from each of its shots: time runs slow in the air and is as it was after; the city behind
+//      him is solid as the last shot begins and the page's own flat picture before it ends.
 //   2f. The filmed scenes in their photographed surfaces (V144, spike/three/photo.js): with the pictures read each is another picture than the drawn one, and
 //      what happens in it is the same. (The other parts play a film in one breath, in which no picture can load: they hold the drawn one.)
 //   2e. What the cinematic review found in the prologue's side-on scenes (V137): the black under a title card and the light the ramp is cut on; a cut
@@ -28,7 +31,7 @@
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const PAGE='file://'+path.join(__dirname,process.env.PAGE||'ragdoll-skirmish-lab.html');
 const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
-const SETS={films:['the fall','the train','the opening','the lobby','the platform','the shot on the roof','the films in pictures','the place after a film'],ride:['the ride between']},SET=process.argv[2];
+const SETS={films:['the fall','the train','the opening','the lobby','the platform','the shot on the roof','the jump at the checkpoint','the films in pictures','the place after a film'],ride:['the ride between']},SET=process.argv[2];
 if(SET&&SET!=='figures'&&!SETS[SET]){console.log('FAIL no such set of parts: '+SET+' (figures, ride or films)');process.exit(1);}
 const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).flat().includes(name));
 (async()=>{const exe=process.env.SK_CHROMIUM||(fs.existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':undefined),errs=[],rep=[],done=[],T0=Date.now();
@@ -56,6 +59,16 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
     expect('each kind has been seen: the named, the road\'s people, the station\'s goblins and Ixet, a guard',['Sable','Qadir','Iyla','Brask','Orrin','Hesk','Odile','Ixet','Kade'].every(w=>R.some(r=>r.who.includes(w)))&&R.some(r=>r.who.some(w=>/^Goblin/.test(w)))&&R.some(r=>r.who.some(w=>/^Guard/.test(w))),J([...new Set(R.flatMap(r=>r.who))]));
     expect('nothing failed in the drawing, and the page has no error',R.every(r=>!r.err)&&!pe.length,J([R.map(r=>r.err).filter(Boolean),pe.slice(0,3)]));
     expect('those who have gone are let go: never more than two figures beyond the men there are, at most six kept, and the card holds under 420 shapes',R.every(r=>r.over<=2&&r.spare<=6&&r.shapes<420),J(R.map(r=>[r.key,r.over,r.spare,r.shapes])));
+    await c.close();});
+
+  await part('who is in no scene yet',async()=>{const{p,c,pe}=await open();
+    // (Steeliea, V150: in no scene of the game, so she stands in Odile's place in the kitchen, looked at from either side)
+    const r=await p.evaluate(()=>{scene('kitchen',41);step(300,20);THREED.fell={};const F=S.F.find(f=>f.name==='Odile');if(!F)return{none:S.F.map(f=>f.name)};F.name='Steeliea';step(20,10);const n0=THREED.n,out=[];
+      for(const fa of [1,-1]){F.facing=fa;step(2,1);const f=THREED.figOf(F),tip=f&&f.onHead,head=f&&f.head;if(!tip){out.push(null);continue;}
+        const g=tip.geometry.attributes.position,q=[0,0,0];for(let i=0;i<g.count;i++){q[0]+=g.getX(i)/g.count;q[1]+=g.getY(i)/g.count;q[2]+=g.getZ(i)/g.count;}
+        out.push({kit:f.K.name,left:q[2]<-4,with:tip.matrix.elements.every((v,i)=>Math.abs(v-head.matrix.elements[i])<1e-6),seen:tip.visible!==false});}
+      return{out,drawn:THREED.n-n0,fell:Object.keys(THREED.fell),err:THREED.err};});
+    expect('Steeliea is drawn in 3D, the silver of her ear on the left side of her head and going with it, whichever way she faces',!!r.out&&r.out.every(o=>o&&o.kit==='Steeliea'&&o.left&&o.with&&o.seen)&&r.drawn>0&&!r.fell.length&&!r.err&&!pe.length,J([r,pe.slice(0,3)]));
     await c.close();});
 
   await part('the Pit',async()=>{const{p,c,pe}=await open();const R=[];
@@ -282,7 +295,7 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
 
   // (the filmed scenes in photographed surfaces, docs/how/picture-places.md: one shot of each, with its pictures read and with them kept off. Their
   // pictures load between two frames, so the frames are waited for here)
-  await part('the films in pictures',async()=>{const SH=[['sundown','side',['land','west']],['platform','reveal',['solid']],['lobby','guns',['hall']],['gondola','swing',['solid','night','gondola']],['roof','hit',['solid','night']],['fall','slab',['solid','night']]];
+  await part('the films in pictures',async()=>{const SH=[['sundown','side',['land','west']],['platform','reveal',['solid']],['lobby','guns',['hall']],['gondola','swing',['solid','night','gondola']],['roof','hit',['solid','night']],['fall','slab',['solid','night']],['roadblock','home',['roadblock','solid']]];
     const run=async pics=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[],gl=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));p.on('console',m=>{const t=m.text();if(/shader error|webglprogram/i.test(t))gl.push(t.slice(0,200));});
       await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
       await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
@@ -316,17 +329,41 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
       return o;});await p.context().close();
     expect('after a filmed scene the place behind the fight is painted, with the page on its sheets as it is played',Object.values(out).length===2&&Object.values(out).every(([n,l])=>n>0&&l>4)&&!pe.length,J([out,pe]));});
 
-  // (the checkpoint's machines, spike/three/checkpoint.js: the carrier where the game has it, and the police cars in the page's still layer)
+  // (the jump at the checkpoint, filmed: spike/three/ram.js, its street block.js and town.js. deep: how solid the city behind him is as the last shot begins, half way
+  // and as it ends (1: all of it, 0: the page's own picture); the last picture of the film beside the page's first is taken before the page comes up through it (UFILM.view.sit); slow: the slowest time ran in the air)
+  await part('the jump at the checkpoint',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
+      await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
+      await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
+      await p.evaluate(JOIN);const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='',last0=null,mid=false;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;
+        const T=window.THREED,R=render,C=T&&T.reel.ram,o={asked:[],drawn:{},marks:[],deep:[],covers:[],skips:{},slow:1},frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;f(now);};if(C)C.auto=false;
+        const go=()=>{storyMenu(false);S.storyAuto=true;S.auto=true;storyBegin('roadblock',{auto:true});};
+        try{go();while(n<6000&&!(S.story.key==='roadblock'&&S.story.step==='fight')){n++;const v=UFILM.view&&UFILM.view.name,cut=v!==last,w0=v==='home'?S.t-UFILM.view.t0:0,u=v?w0/UFILM.view.dur:0;last=v;if(v&&cut)o.asked.push(v);if(S.slowR)o.slow=Math.min(o.slow,S.slowR.now||1);
+            const end=T&&v==='home'&&w0>UFILM.view.dur-UFILM.view.sit-.06&&w0<UFILM.view.dur-UFILM.view.sit-.02,half=T&&v==='home'&&u>.4&&!mid,next=T&&last0==='home'&&!v;last0=v;if(half)mid=true;const sit=T&&v==='home'&&w0>UFILM.view.dur-.30&&w0<UFILM.view.dur-.26;
+            frame(T&&cut&&v||end||half||sit||next||n%400===0);if(half||sit)o.covers.push(UnderFilm.covers());if(cut&&v==='home')joinFirst();if(end&&UFILM.view)joinLast();if(next)joinNext('roadblock');if(T&&v&&C.shot===v)o.drawn[v]=1;if(T&&v==='home'&&(cut||half||end)&&UFILM.view)o.deep.push(+(1-C.flat).toFixed(3));
+            const w=S.story.key+'/'+S.story.step+'/'+(S.cut?S.cut.name:'');if(w!==at){at=w;o.marks.push(w+' '+S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+f.hp+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|'));}}
+          o.after=[!S.slowR,S.story.ram==null,!hero().mount,hero().weaponKey];
+          for(const k of ['post','run','rise','ghost','aim','round','tank','blast','down','home']){go();let i=0;while(i++<4000&&!(UFILM.view&&UFILM.view.name===k&&S.t-UFILM.view.t0>.02))frame(0);S.cut.skipNow=true;let j=0;while(j++<20&&S.story.step!=='fight')frame(0);frame(1);const K=hero(),A=S.story.apc,G=S.story.gunner;
+            o.skips[k]=S.story.step==='fight'&&!UFILM.view&&!S.slowR&&S.story.ram==null&&!K.mount&&K.rideLean===undefined&&K.weaponKey==='rifle'&&!K.offstage&&Math.abs(K.p[0].x-203)<6&&A.wreck===1&&!A.tilt&&S.fires.length===2&&G.dead;}}
+        finally{render=R;}return Object.assign(o,{joins:__joins,err:T?T.err:null});},three);await p.context().close();return Object.assign(out,{pe});};
+    const A=await run(true),B=await run(false),missed=A.asked.filter(k=>!A.drawn[k]),k=A.marks.findIndex((m,i)=>m!==B.marks[i]),all=q=>Object.values(q.skips).length===10&&Object.values(q.skips).every(Boolean);
+    expect('the jump at the checkpoint in the round: every shot is drawn, from the gun on the carrier to the way back out',A.asked.join(' ')==='post run rise ghost aim round tank blast down home'&&!missed.length&&!A.err&&!A.pe.length,J([A.asked.join(' '),missed,A.err,A.pe]));
+    expect('and it ends on the picture the fight begins with, the city solid behind him as that shot begins and flat before it ends; the page may move under the last of it, not before',joined(A.joins,1)&&A.covers.length>1&&A.covers[0]===true&&A.covers[A.covers.length-1]===false&&A.deep.length>=3&&A.deep[0]>.9&&A.deep[1]>.05&&A.deep[1]<.9&&A.deep[A.deep.length-1]===0,J([A.joins,A.deep,A.covers]));
+    expect('time runs slow while he is in the air, and as it was once he is down and on foot with the rifle',A.slow<.12&&A.after.slice(0,3).every(Boolean)&&A.after[3]==='rifle',J([A.slow,A.after]));
+    expect('skipped from any of its ten shots, filmed or painted, the fight begins as it would have: the carrier a wreck and alight, its gunner dead, nothing of the ride left on him',all(A)&&all(B),J([A.skips,B.skips]));
+    expect('and it is only filmed: painted, everyone is where he was to a hundredth of a unit as the fight begins',k<0&&A.marks.length===B.marks.length&&A.marks.length>=2&&!B.pe.length,k<0?A.marks.length+' of them':J([A.marks[k].slice(0,120),(B.marks[k]||'').slice(0,120)]));});
+
+  // (the checkpoint's machines, spike/three/checkpoint.js: the carrier where the game has it, and the police cars in the page's still layer. Its picture is
+  // counted where the page draws it: under the title card, and once the jump is filmed, the part before this one)
   await part('the checkpoint',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
       await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
       await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
       const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,painted=0,manned=0,flown=0,cars=0;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;const T=window.THREED,R=render,al=ApcLook.draw,C=EnvLook.S.roadblock.cars,cp=C.paint,cl=C.live,marks=[],took={};
         ApcLook.draw=function(){painted++;return al.apply(this,arguments);};if(cp)C.paint=function(){const r=cp.apply(this,arguments);if(r)cars++;return r;};S.storyAuto=true;S.auto=true;storyBegin('roadblock',{auto:true});const n0=()=>T?T.carrier.n:0;let n1=0,n2=0;
-        try{for(let i=1;i<=1500;i++){now+=1000/60;const want=i%(i>130&&i<=270||i>420&&i<=700?10:three?30:60)===0;render=want?R:()=>{};const f=window.__raf;window.__raf=null;f(now);const A=(S.veh||[]).find(v=>v.kind==='apc');if(T&&want&&A){const h=THREED.figOf&&S.story.gunner&&THREED.figOf(S.story.gunner);if(!A.wreck&&h)manned++;}if(i===130)n1=n0();if(i===270)took.still=n0()-n1;if(i===420)n2=n0();if(i===1500)took.wreck=n0()-n2;if(i%250===0)marks.push(S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+f.hp+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|'));}}
+        try{for(let i=1;i<=1500;i++){now+=1000/60;const want=i%(i>40&&i<=140||i>820&&i<=1100?10:three?30:60)===0;render=want?R:()=>{};const f=window.__raf;window.__raf=null;f(now);const A=(S.veh||[]).find(v=>v.kind==='apc');if(T&&want&&A){const h=THREED.figOf&&S.story.gunner&&THREED.figOf(S.story.gunner);if(!A.wreck&&h)manned++;}if(i===40)n1=n0();if(i===140)took.still=n0()-n1;if(i===820){n2=n0();took.film=!!UFILM.view;}if(i===1500)took.wreck=n0()-n2;if(i%250===0)marks.push(S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+f.hp+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|'));}}
         finally{render=R;ApcLook.draw=al;if(cp)C.paint=cp;}return{painted,manned,cars,took,marks,key:EnvLook.S.roadblock.key(),err:T?T.err:null};},three);await p.context().close();return Object.assign(out,{pe});};
     const A=await run(true),B=await run(false),k=A.marks.findIndex((m,i)=>m!==B.marks[i]);
     expect('the checkpoint\'s carrier and its police cars are solid: neither is painted, its gunner is drawn in his hatch, and without the 3D the painted ones stand there',!A.painted&&A.cars>0&&A.manned>5&&A.key==='3'&&B.painted>30&&!B.cars&&B.key===''&&!A.err&&!A.pe.length&&!B.pe.length,J([A.painted,A.cars,A.manned,B.painted,A.err,A.pe,B.pe]));
-    expect('the carrier\'s picture is kept while it stands: taken again a few times at most in two seconds of the ride and in the fight beside its wreck',A.took.still<=4&&A.took.wreck<=24,J(A.took));
+    expect('the carrier\'s picture is kept while it stands: taken again a few times at most under the title card and in the fight beside its wreck',A.took.still<=4&&A.took.wreck<=24&&!A.took.film,J(A.took));
     expect('and the blast and the fight after it go the same way painted, to a hundredth of a unit at every joint',k<0&&A.marks.length===6,k<0?'':J([A.marks[k].slice(0,120),B.marks[k].slice(0,120)]));});
 
   await part('the switch',async()=>{const{p,c,pe}=await open();

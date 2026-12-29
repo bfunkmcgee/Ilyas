@@ -180,6 +180,37 @@ const ev=(p,f,a)=>p.evaluate(f,a);
   expect('each of the prologue\'s other places is drawn in code until its pictures are in, and from them after',PL.every(k=>!a[k][0]&&a[k][1]&&a[k][2]>0)&&!a.off,JSON.stringify(a));
   expect('and one whose picture cannot be read stays the drawn place, and the others do not',!x.kitchen[1]&&PL.every(k=>k==='kitchen'||x[k][1]),JSON.stringify(x));}
 
+// ---- what moves in those pictures (V147, envx/env_motion.js, docs/how/living-places.md): still where no graphics card draws it (here), so
+// the check asks for it; then every place that has a map moves from one moment to the next, what stands in it does not, less motion and
+// the effects Off hold it still, and the game is the same with it and without
+{const go=async(o,force)=>{const p=await open(412,892,o);const r=await ev(p,async force=>{const wait=async f=>{for(let i=0;i<300&&!f();i++)await new Promise(q=>setTimeout(q,50));return f();};
+    const out={on:0,maps:0,n:Object.keys(EnvLook.ART.motion.src).length,at:{}},cn=document.createElement('canvas');cn.width=640;cn.height=480;const g=cn.getContext('2d',{willReadFrequently:true}),old=ctx,t0=S.t;
+    // a place's layer and what moves over it, drawn alone at a moment, half a pixel a unit
+    const shot=(k,t)=>{S.t=t;ctx=g;try{g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,640,480);g.setTransform(.5,0,0,.5,75,45);const L=sceneLayer(k);g.drawImage(L.cv,RC.x0,RC.y0,RC.w,L.lh);EnvLook.motion(k,L);}finally{ctx=old;S.t=t0;}return g.getImageData(0,0,640,480).data;};
+    const diff=(a,b,x0,y0,x1,y1)=>{let n=0,s=0;for(let y=Math.round((y0+90)/2);y<(y1+90)/2;y++)for(let x=Math.round((x0+150)/2);x<(x1+150)/2;x++){const i=(y*640+x)*4;s+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);n++;}return+(s/n/3).toFixed(2);};
+    // (where it moves, then where it stands: the corn and the farmhouse; the road and the shutters behind it; the wet street and the pawn shop's sign; the
+    // tank and the kitchen door; the pans and the red door; the puddles and the tiles between the arches; the clock's light in the marble and the bench;
+    // the water and the books; the cloud and the crown's foot)
+    const PL=[['crops',[-100,150,300,250],[455,185,560,200]],['roadblock',[-150,335,150,395],[40,226,140,260]],['street',[60,400,440,540],[800,140,900,155]],['dining',[620,80,830,260],[490,215,545,285]],['kitchen',[245,35,380,66],[120,170,180,270]],
+      ['station',[240,352,560,440],[380,190,620,280]],['lobby',[420,430,480,510],[-100,262,80,284]],['office',[860,235,950,252],[335,60,440,220]],['roof',[-140,-60,90,150],[210,215,400,240]]];
+    if(force)EnvLook.moving('force');for(const [k] of PL)EnvLook.picsAsk&&EnvLook.ART[k]&&k!=='street'&&k!=='dining'&&EnvLook.picsAsk(k);
+    if(force)await wait(()=>EnvLook.motionAsk()===out.n);out.maps=force?EnvLook.motionAsk():0;
+    for(const [k,m,s] of PL){await wait(()=>/^pics|:art/.test(EnvLook.S[k].key()));const a=shot(k,20),b=shot(k,21.3);out.at[k]=[diff(a,b,...m),diff(a,b,...s)];}
+    // (on Lite the moving parts are drawn smaller and laid down larger. The roof's sky goes on up in a picture of its own, moved after the
+    // roof itself: no line where it starts, as one was from what the first had left beside the second. How far a row there is from its still self)
+    {const t1=S.t;FXL.set('lite');const I=await new Promise(q=>{const i=new Image();i.onload=()=>q(i);i.src=EnvLook.ART.roof.src.top;}),draw=v=>{S.t=20.6;ctx=g;try{g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,640,480);g.setTransform(.589,0,0,.589,60,300);
+        if(v){const L=sceneLayer('roof');EnvLook.motion('roof',L);}g.fillRect(-300,-600,1600,1400);g.drawImage(I,0,0,I.width,2,-150,-1400,1280,1009);g.drawImage(I,-150,-392,1280,340);if(v)EnvLook.motionTop(I);}finally{ctx=old;S.t=t1;}
+        const d=g.getImageData(0,62,640,11).data,row=[];for(let y=0;y<11;y++){let q=0;for(let x=0;x<640*4;x++)if(x%4<3)q+=d[y*2560+x];row.push(q/1920);}return row;},m=draw(true),n=draw(false);out.line=+Math.max(...m.map((v,i)=>Math.abs(v-n[i]))).toFixed(2);FXL.set('full');}
+    // (a film gives its place back still, and the movement comes up out of that: the road as the film goes, a moment on, and two seconds on)
+    if(force){const up=UnderFilm.covers,o1=S.t;UnderFilm.covers=()=>true;step(3);const at=S.t;UnderFilm.covers=up;EnvLook.moving(false);const s0=shot('roadblock',at);EnvLook.moving('force');out.film=[.02,.3,2].map(u=>diff(shot('roadblock',at+u),s0,-150,335,150,395));S.t=o1;}
+    out.on=EnvLook.moving();FXL.set('off');out.off=EnvLook.moving();FXL.set('full');return out;},force);await p.context().close();return r;};
+  const a=await go({},true),x=await go({},false),y=await go({reducedMotion:'reduce'},true),K=Object.keys(a.at);
+  expect('each of the nine still places moves in its pictures where it should, and what stands in it stands; the roof\'s sky has no line across it; after a film the movement comes up from nothing',a.on&&a.maps===a.n&&K.length===9&&K.every(k=>a.at[k][0]>.8&&a.at[k][1]<.25)&&a.line<2&&a.film[0]<.4&&a.film[1]<a.film[2]*.5&&a.film[2]>1,JSON.stringify(a));
+  expect('they are still with no graphics card to draw them, with less motion asked for, and with the effects Off',!x.on&&!y.on&&!a.off&&K.every(k=>x.at[k][0]===0&&y.at[k][0]===0),JSON.stringify([x,y]));
+  const run=async v=>{const p=await open(412,892);const r=await ev(p,async v=>{EnvLook.moving(v);if(v)EnvLook.motionAsk();EnvLook.picsAsk('kitchen');for(let i=0;i<200&&!(EnvLook.picsReady('kitchen')&&(!v||EnvLook.motionAsk()));i++)await new Promise(q=>setTimeout(q,50));
+      S.t=100;S.seed=null;fight({arena:'kitchen',n:2,auto:true,seed:19});S.seed=null;step(420,{every:4});return{on:EnvLook.moving(),t:S.t.toFixed(3),turn:S.game.turn,at:S.F.map(q=>q.p.map(z=>z.x.toFixed(3)+','+z.y.toFixed(3)).join(' ')+' '+q.hp).join('|')};},v);await p.context().close();return r;},m=await run('force'),n=await run(false);
+  expect('and a fight is the same to the last joint with it and without',m.on&&!n.on&&m.at===n.at&&m.t===n.t,JSON.stringify([m.on,n.on,m.t,n.t,m.turn,n.turn,m.at===n.at]));}
+
 for(const l of rep)console.log(l);
 console.log('errors',errs.length,JSON.stringify(errs));
 await b.close();})();

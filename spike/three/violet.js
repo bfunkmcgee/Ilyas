@@ -5,7 +5,7 @@ import { Solid, TAU, cl, lerp, ease, madd, nrm } from './shape.js';
 import { H, skull } from './wardrobe.js';
 import { ids } from './ink.js';
 const D = Math.PI / 180, HEEL = 7.2;
-const C = { skin: '#724637', cloth: '#33233f', clothLt: '#3e2c4d', clothDk: '#23182f', seam: '#150d1e', lace: '#170e15', laceLt: '#3d2a37', accent: '#7d5aa6', lining: '#180f22', shoe: '#0c0a10', hair: '#b0aa9d', hair2: '#a49f93', hair3: '#c0bbae', scalp: '#a39e92' };
+const VC = { skin: '#724637', cloth: '#33233f', clothLt: '#3e2c4d', clothDk: '#23182f', seam: '#150d1e', lace: '#170e15', laceLt: '#3d2a37', accent: '#7d5aa6', lining: '#180f22', shoe: '#0c0a10', hair: '#b0aa9d', hair2: '#a49f93', hair3: '#c0bbae', scalp: '#a39e92' }, C = VC;
 
 // ---------- her head ----------
 // the elves' women's plain face made hers: her eyes and brows set a little lower and her chin a little higher, so the lower half of her face is short;
@@ -16,7 +16,7 @@ let RIM = null; const ball = (y, z) => { if (!RIM) { const f = M.surf('amri'); R
 const sculpt = (x, y, z) => { if (x < -1) return [x, y, z]; const f = ease((x + 1) / 5), nose = g3(y, z, -1.9, 0, 1.1, .95), a = Math.abs(z), e = x > 2 ? 1 - ease((Math.hypot((a - 2.85) / 2.0, (y - 1.05) / 1.35) - .72) / .42) : 0; if (e > 0) x = lerp(x, ball(y, a), e);
   const chin = ease((-5.6 - y) / 2.6);
   return [x + f * (.24 * g3(y, z, -4.45, .3, .40, .8) + .40 * g3(y, z, -5.55, 0, .46, 1.1) + .30 * g3(y, z, -1.2, 3.9, 1.5, 1.4) - .26 * nose + .45 * g3(y, z, -7.6, 0, .9, 1.3)), y + f * (down(y) + .62 * chin - .62 * chin * Math.exp(-((z / 1.25) ** 2)) + .16 * nose), z * (1 + f * (.03 * g3(y, z, -1.0, 4.5, 2.0, 2.5) - .10 * ease((-4.4 - y) / 2.2) - .14 * chin - .16 * nose))]; };
-const head = () => M.head({ face: 'amri', drawn: true, skin: C.skin, scalp: C.scalp, ear: [.42, .06], bands: false, soft: .95, warp: sculpt,
+const head = () => M.head({ face: 'amri', drawn: true, skin: C.skin, scalp: C.scalp, ear: [.42, .06], bands: false, soft: .95, sculpt,
   more: S => { // a fine chain from her left ear, a bead of the choker's blue at its end
     S.path([[-.9, -3.3, -6.55], [-.8, -8.2, -6.9]], .13, .13, '#cfd3de', ids.gem, 0, 5); S.egg([-.8, -8.8, -6.9], [.34, 0, 0], [0, .7, 0], [0, 0, .34], '#4f7dff', ids.gem, 1, 6, 8); } });
 // her face, drawn once: in the head's own units, y up from the middle of it and z out from its middle line (over 0 her right side)
@@ -111,7 +111,7 @@ const skirtTex = () => { const w = 1024, h = 384, [cv, c] = M.mk(w, h); c.fillSt
 const legTex = () => { const [cv, c] = M.mk(128, 256); c.fillStyle = C.skin; c.fillRect(0, 0, 128, 256); c.strokeStyle = '#4b2a20'; c.lineWidth = 2.5; c.lineCap = 'round'; c.globalAlpha = .55; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(96 + s * 12, 148); c.quadraticCurveTo(96 + s * 15, 160, 96 + s * 5, 167); c.stroke(); } return M.tex(cv); };
 
 // ---------- a heel: black, pointed, cut low; the foot in it bare. The ankle at the origin, the floor 3 and the heel's height below ----------
-function pump(id) { const S = new Solid(), F = -3 - HEEL, n = 16, tab = (T, x) => { let i = 0; while (i < T.length - 2 && T[i + 1][0] < x) i++; const [a, b] = [T[i], T[i + 1]], t = cl((x - a[0]) / (b[0] - a[0]), 0, 1); return lerp(a[1], b[1], t * t * (3 - 2 * t)); };
+export function pump(id, C = VC) { const S = new Solid(), F = -3 - HEEL, n = 16, tab = (T, x) => { let i = 0; while (i < T.length - 2 && T[i + 1][0] < x) i++; const [a, b] = [T[i], T[i + 1]], t = cl((x - a[0]) / (b[0] - a[0]), 0, 1); return lerp(a[1], b[1], t * t * (3 - 2 * t)); };
   const sole = x => tab([[-4.2, F + HEEL + .35], [-2.4, F + HEEL], [.5, F + HEEL * .86], [3.2, F + HEEL * .48], [5.6, F + HEEL * .10], [7, F + .15], [12.4, F + .25]], x), top = x => tab([[-3.8, 1.6], [-2, 2.4], [0, 2.6], [1.6, 1.6], [3.4, -1.0], [5.4, F + 4.3], [7.2, F + 3.0], [9.6, F + 2.0]], x);
   const ring = (x, b, t, w) => Array.from({ length: n }, (_, k) => { const a = k / n * TAU, c = Math.cos(a), s = Math.sin(a), y = (b + t) / 2 + (t - b) / 2 * Math.sign(s) * Math.abs(s) ** (s < 0 ? .55 : .9); return [x, y, c * w * (s > 0 ? 1 - .22 * s : 1)]; });
   // the foot
@@ -123,11 +123,11 @@ function pump(id) { const S = new Solid(), F = -3 - HEEL, n = 16, tab = (T, x) =
   return S.geo(); }
 
 const behind = ph => (1 - Math.cos(ph)) / 2;
-export const TUIOLET = { name: 'Tuiolet', slim: true, half: 150, heel: HEEL, bareLegs: true, peau: true, skinHands: true, glow: [226, 222, 236], eyeGlow: .22,   // (her eyes are drawn: the halo everyone's have is only a breath on hers)
+export const VIOLET = { name: 'Tuiolet', slim: true, half: 150, heel: HEEL, bareLegs: true, peau: true, skinHands: true, glow: [226, 222, 236], eyeGlow: .22,   // (her eyes are drawn: the halo everyone's have is only a breath on hers)
  
   col: { cloth: C.cloth, cuff: C.cloth, trim: C.accent, trouser: C.skin, neck: '#5f3a2d', glove: C.skin, toe: C.shoe, puff: C.cloth, frill: C.cloth, frillEdge: C.lace, panel: C.clothLt, lining: C.lining },
   build: { fem: true, wide: .95, span: .81, stance: .90, chest: 1.0, waist: .96, hips: 1.02, belly: 1, back: 1, bust: .42, full: 6.6, part: 6.4, perk: 1, neck: .74, shoulder: .84, arms: .80, legs: .92, hands: .84, feet: .92 }, headK: 1.04, hem: HEM, cuffEdge: false, collar: false, weapon: null, reach: [4.5, 60], bareFrom: .80,
-  head, faceTex, eyeY: .6, hair, tresses, neckwear: choker, bodyTex, sleeveTex: sleeve, legTex, shoeOf: pump,
+  head, faceTex, eyeY: .6, hair, tresses, neckwear: choker, bodyTex, sleeveTex: sleeve, legTex, shoe: pump,
   puff: { from: -.17, to: .49, out: 1.0, folds: 7, shape: [[0, .1, 1.6, 0], [.07, 3.6, 2.2, .06], [.18, 5.4, 2.6, .06], [.38, 6.5, 2.1, .03], [.64, 6.4, .9, .035], [.86, 5.3, .2, .06], [1, 3.8, 0, .07]] },
   bell: { from: .06, to: 1.04, r0: 2.8, r1: 6.4, drop: 3.4 },
   skirt: { tex: skirtTex, lining: [.110, .070, .157], ring: true, over: true, from: 0, to: TAU, cols: 29, lens: ph => lerp(19.5, 48, behind(ph) ** 1.7), flare: .85, folds: [2.6, 7, Math.PI], at: ph => lerp(.035, .075, behind(ph)), out: 1.05, hug: .84 },

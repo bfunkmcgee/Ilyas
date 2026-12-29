@@ -88,6 +88,8 @@ tile, board and metal, kept as one array on the card, and a few plain pictures f
 - **The grades are raised only with the pictures in.** Photographs take more light than the drawn surfaces did to be as bright.
 - **People, bikes, weapons and the helicopter are inked,** as they are in the flat places.
 
+**What moves in the still ones (V147)**, the crops, cloud, wet floors, curtains and lamps of the pictures themselves, is in [living-places.md](living-places.md). A changed picture wants its map made again.
+
 ## In the code
 
 - `envx/art_<place>.js` holds a place's pictures as WebP text in `EnvLook.ART.<place>` (`src`: the pictures; `at`: each piece's box on the sheet, and where that box stands about the piece's foot). It is generated: never edit it, change the scripts and pack again. build.py lists it before the place's painter.

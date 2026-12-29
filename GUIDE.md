@@ -21,6 +21,7 @@ A branch started before then may carry changes to the old page. Keep this index 
 - [Places made of pictures](docs/how/picture-places.md): the second way to draw a place, since the dining room: what it keeps, what it replaces, how one is made, its costs and check list.
 - [His reference pictures](docs/art/README.md): the Sprawl's skyline, Hallowell Tower and the dining room, what to take from each picture and what to leave, colours, proportions, a check list, what he decided.
 - [The Sprawl and Hallowell Tower](docs/how/city.md): the skyline, the tower and the drowned plain, painted and filmed, and every place that draws them.
+- [Places that move](docs/how/living-places.md): what moves in the still places' pictures, how, where it stands still, what it costs, how a new one is given it.
 - [Places rendered from a 3D model](docs/how/rendered-places.md): the method the Avenue was made by, step by step, for another place; what it costs, what went wrong.
 - [The world's signs](docs/how/signs.md): how a sign is lettered without a typeface, what each is made of, who makes which, what they say.
 - [The look review](docs/how/look-review.md): what `test.py look` measures and how a frame is judged or kept.
@@ -53,7 +54,7 @@ A branch started before then may carry changes to the old page. Keep this index 
 
 - [The story's stages and scenes](docs/how/story-scenes.md): STAGES, how a scene runs, the dash.
 - [The opening](docs/how/scene-opening.md): the ride at sundown, its shots, the country it is filmed in, the painted road under it.
-- [The Checkpoint](docs/how/scene-checkpoint.md): the carrier, the cruiser, a rifleman's stance.
+- [The Checkpoint](docs/how/scene-checkpoint.md): the jump off the bike, filmed, and the city that folds flat behind it; the carrier, the cruiser, a rifleman's stance.
 - [The Avenue](docs/how/scene-avenue.md): the street's strip, painted and rendered, the whip out of it. (The rendered one's files and scripts: [spike/avenue](spike/avenue/README.md).)
 - [The ride between the two bike fights](docs/how/scene-ride.md): the pack leader, the lorry under the viaduct, how the bikes lean, slow time.
 - [The Tower Road](docs/how/scene-highway.md): the highway chase, the ramp, its cost.
