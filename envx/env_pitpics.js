@@ -32,6 +32,8 @@ function dress(k,o){const X=E.S[k];if(!X)return;D[k]=o;const paint=X.paint,key=X
   if(bands)Object.defineProperty(X,'bands',{get:()=>on()?0:bands,configurable:true});
   // (the picture has its lamps' light in it: the page's own lamps, spike/layers, are for the drawn place)
   for(const q of ['lampsAt','normals']){const f=X[q];if(f)Object.defineProperty(X,q,{get:()=>on()?undefined:f,configurable:true});}
+  // (a picture's wall is the richest part of it: the page's focus leaves it nearly sharp)
+  X.focus=()=>on()?.42:1;
   // the rail before everyone: the picture's own, cut by the painter's (its lamps' light is laid on after, live)
   if(fore&&o.fore){let F=null;X.fore=function(c){c=c||ctx;const A=on();if(!A||(o.foreInk&&o.foreInk()))return fore.apply(this,arguments);const L=SCENE_LY,[x,y,w,h]=o.fore;
     if(!F||F.L!==L.cv){const cv=document.createElement('canvas');cv.width=Math.ceil(w*L.sc);cv.height=Math.ceil(h*L.sc);const g=cv.getContext('2d');g.setTransform(L.sc,0,0,L.sc,-x*L.sc,-y*L.sc);const gl=K.glowAt;K.glowAt=()=>{};try{fore(g);}finally{K.glowAt=gl;}if(F)F.cv.width=F.cv.height=0;F=cutBy(cv,x,y,w,h);cv.width=cv.height=0;if(!F)return fore.apply(this,arguments);}

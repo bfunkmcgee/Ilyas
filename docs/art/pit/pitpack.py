@@ -228,6 +228,8 @@ def yard_n():
         n=evenbg(n,u,YBG,k=.35,up=1.0,rows=(560,636))
         k=np.clip((66-np.arange(n.shape[0])/K)/22+.5,0,1)[:,None,None];t=b[:n.shape[0]];l=lum(t)[...,None];t=np.clip((l*.6+t*.4)*np.array([.62,.76,.98],'f4')*1.02,0,1)**1.3;lt=np.clip((l-.42)/.12,0,1);t=t*(1-lt)+b[:n.shape[0]]*lt;n=n*(1-k)+t*.72*k
         a=join(n,a2*1.12,400,YR,f=22);a=tree(a) if os.path.exists(W+'gen/yardn_b.png') else a;a=curve(a,1.42,.004,1.14,.74,(1.06,1,.96));a=calmed(a,300,6,.85)
+        # (amber, under what the page's bloom turns yellow)
+        L=lum(a)[...,None];w=np.zeros(a.shape[:2],'f4');w[:m.shape[0]]=m[...,0];w=w[...,None];L=np.where(L>.3,.3+.36*(1-np.exp(-(L-.3)/.5)),L);a=a*(1-w)+np.clip(L*np.array([1.32,.94,.50],'f4'),0,1)*w
         # (the wall above: as dark as the made one over the roofs, its lit windows the drawing's, small and sharp)
         l=lum(u)[...,None];u=(l*.6+u*.4)*np.array([.62,.76,.98],'f4');u=np.clip(u*1.05,0,1)**1.32;c=np.asarray(Image.open(W+'ref/yardn_1.png').convert('RGB')).astype('f4')[:643]/255;q=np.clip((lum(c)-.24)/.16,0,1)[...,None];q[:96]=0;c=c*np.array([1.0,.86,.62],'f4');u=np.clip(u+c*q*.95+bl(c*q,2.2)*.5,0,1);y=np.arange(a.shape[0])/K;a=a*(1-.2*np.clip((y-430)/160,0,1))[:,None,None]
         d=depths(a,ink2('yardn',-90,a.shape[0]/K)) if 0 else a
