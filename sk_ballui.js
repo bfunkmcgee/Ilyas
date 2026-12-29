@@ -57,6 +57,8 @@ V11UI.tick.push(()=>{const B=S.ball,D=B&&B.dance;if(!CLICK.on||!D||!S.soundOn||!
     if(D.map.meter===3){if(on)clickAt(t,b%3===0?'low':'high');}else{if(on)clickAt(t,b%4===1||b%4===3?'clap':'kick');clickAt(t,'hat');if(on&&b%4===0||!on&&b%4===2.5)clickAt(t,'bass');}}});
 // the flute: a run of notes up, a turn at the top, and one held
 const CALL_NOTES=[[0,587],[.16,698],[.32,880],[.48,1175],[.70,1047],[.84,1175],[.98,1319],[1.14,1175],[1.42,880],[1.58,1047],[1.74,1175]];
+// (the Aria Duet is drawn as the pistol the game has, till the pair has its own)
+if(typeof GunLook!=='undefined'&&GunLook.D&&!GunLook.D.duet)GunLook.D.duet=GunLook.D.pistol;
 // what the log says of a man thrown into a statue: by the two of you, or him by one of them
 V11UI.init.push(()=>{const lg=S.hooks.log;S.hooks.log=e=>{if(e.type!=='ball')return lg(e);const li=newEntry(false);li.innerHTML=`<div class="lg-l">${who(e.A)}${e.P?'<span>and</span>'+who(e.P)+'<span>throw</span>':'<span>throws</span>'}${who(e.D)}<span>through a statue</span><span class="out out-crit">Statue broken</span></div>`;pushEntry(li);};});
 S.hooks.ball=(k,v)=>{if(k==='music'){CLICK.on=v;return;}if(!S.soundOn||!AC||AC.state!=='running'||S.warming)return;

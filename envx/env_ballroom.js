@@ -11,7 +11,7 @@ function g(k,w=0){const B=S.ball,d=B&&B.look==='dim',t=d?TONE.dim:TONE.full,r=B?
 const box=(c,x0,x1,h0,h1,d,col)=>{const a=q(x0,GB-h0,d),b=q(x1,GB-h1,d);c.fillStyle=col;c.fillRect(a.x,b.y,b.x-a.x,a.y-b.y);};
 const flat=(c,x0,x1,d0,d1,h,col)=>poly(c,[q(x0,GB-h,d0),q(x1,GB-h,d0),q(x1,GB-h,d1),q(x0,GB-h,d1)],col);
 const side=(c,x,d0,d1,h0,h1,col)=>poly(c,[q(x,GB-h0,d0),q(x,GB-h0,d1),q(x,GB-h1,d1),q(x,GB-h1,d0)],col);
-function paint(c){c.fillStyle='#0b0a0d';c.fillRect(-400,-1200,W+900,GB+2400);}
+function paint(c){c.fillStyle='#0b0a0d';c.fillRect(-1400,-1400,W+2600,GB+2800);}
 function floor(c,x0,x1){const y=q(0,GB,-120).y;poly(c,[q(x0-60,GB,-140),q(x1+60,GB,-140),q(x1+60,GB,R.far),q(x0-60,GB,R.far)],g(.62,.25));
   // (a square is a metre: 86 units)
   c.strokeStyle=g(.50,.2);c.lineWidth=1.5;c.beginPath();for(let d=-86;d<=R.far;d+=86){const a=q(x0-60,GB,d),b=q(x1+60,GB,d);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}for(let x=Math.floor((x0-160)/86)*86;x<x1+90;x+=86){const a=q(x,GB,-140),b=q(x,GB,R.far);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}c.stroke();void y;}

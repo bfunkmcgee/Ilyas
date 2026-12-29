@@ -36,6 +36,7 @@ import * as Ram from './ram.js';
 import * as Ball from './ball.js';
 import * as Crowd from './crowd.js';
 import { mask as halfMask } from './mask.js';
+import { duo } from './duo.js';
 import { install as standBehind } from './stand.js';
 import { install as checkpoint } from './checkpoint.js';
 import { shield } from './carrier.js';
@@ -62,7 +63,7 @@ export function draw(c, F, o, K = ILYAS) {
   const t0 = performance.now(), mgun = grips(F); if (F.inHeli && (F.inHeli.door ?? 1) < 1) doorway(c, F.inHeli); if (mgun && mgun.back) c.translate(-F.facing * mgun.back, 0); const p = F.p, fa = F.facing, b = F.body, f = fig = figure(F, K), gy = typeof F.gr === 'function' ? F.gr(p[PEL].x) : F.ground ?? Math.max(p[8].y, p[10].y) + 3, m = c.getTransform(), k = Math.hypot(m.a, m.b) || 1;
   if (K.wears) halfMask(f, F === S.F[0] && !!(S.story && S.story.flags && S.story.flags.masked));
   const mode = o.arcSt === undefined ? (F.arcSt || null) : o.arcSt, elven = F.weaponKey === 'elven', own = !!K.weapon && F.weaponKey === K.weapon, armed = !!(F.weaponKey && F.weaponKey !== 'unarmed' && F.weaponKey !== 'fists') && (!F.stow || F.weaponKey === 'rifle') && !F.armOff && o.bladeOK !== false, belt = !!K.arc && !!F.stow && !elven && F.weaponKey === 'rifle', rigid = !mode || mode.mode === 'rigid' || mode.mode === 'pulse' || mode.mode === 'lock', stow = K.arc && elven && !!F.stow, mine = armed && own && (rigid || K.arc) || stow, kept = K.rig && F.wdes === K.rig && !F.armOff ? inSheath(F) : null, other = armed && !mine && !elven && kept == null ? weaponOf(F) : null, sheath = K.scab || K.rig || stow || F.dead ? null : scabOf(F); f.reach = mine || !other ? K.reach : other.reach; f.bow = mine ? K.bow || 0 : 0;
-  const h = p[HAB], a = p[HAF], q = p[TIP], ux = q.x - a.x, uy = q.y - a.y, l2 = ux * ux + uy * uy || 1, s = Math.max(K.longGrip ? -.45 : -.2, Math.min(1, ((h.x - a.x) * ux + (h.y - a.y) * uy) / l2)), two = armed && !o.apart && !Object.prototype.hasOwnProperty.call(F, 'guardArm') && Math.hypot(h.x - a.x - ux * s, h.y - a.y - uy * s) < (K.longGrip ? 8 : 4.5);
+  const h = p[HAB], a = p[HAF], q = p[TIP], ux = q.x - a.x, uy = q.y - a.y, l2 = ux * ux + uy * uy || 1, s = Math.max(K.longGrip ? -.45 : -.2, Math.min(1, ((h.x - a.x) * ux + (h.y - a.y) * uy) / l2)), two = armed && !o.apart && F.weaponKey !== 'duet' && !Object.prototype.hasOwnProperty.call(F, 'guardArm') && Math.hypot(h.x - a.x - ux * s, h.y - a.y - uy * s) < (K.longGrip ? 8 : 4.5);
   const easy = Object.prototype.hasOwnProperty.call(F, 'guardArm') || !!F.openHand;
   const cleave = !!(K.off && S.cleaver && S.cleaver.state === 'hand' && S.F[S.cleaver.f] === F);
   const lying = p[1].y > p[0].y - Math.abs(p[1].x - p[0].x) * .5;
@@ -73,6 +74,7 @@ export function draw(c, F, o, K = ILYAS) {
   // (in the helicopter's door his coat goes with the machine, and hangs in the wind of it)
   let gust = 0; if (F.inHeli && typeof heliDoor === 'function') { const D = heliDoor(F.inHeli), w = f.rode; if (w && w.H === F.inHeli && f.coat) { f.coat.carry(D.x - w.x, 0); if (f.train) f.train.carry(D.x - w.x, 0); } f.rode = { H: F.inHeli, x: D.x, y: D.y }; gust = Math.max(-260, Math.min(260, ((F.inHeli.xT ?? F.inHeli.x) - F.inHeli.x) * -.5)); } else f.rode = null;
   f.other = other; f.rideDep = F.dep; const chain = chainOf(gy); const held = T3.pose ? T3.body : null; f.pose(held ? held.J : T3.pose && T3.stride ? T3.stride.J : p, held ? 1 : fa, b, held ? 0 : gy, held ? 0 : o.yaw || 0, o.headYaw ?? (o.yaw && typeof FigKit !== 'undefined' && FigKit.headYaw && o.spin != null ? FigKit.headYaw(o.yaw) : o.yaw || 0), o, { armed, two, easy, severed: !!F.severed, gore: typeof GoreLook !== 'undefined' && GoreLook.PAL && GoreLook.PAL[S.gore] ? GoreLook.PAL[S.gore].mid : '#1c1420', blade: mine || belt, stow: stow || belt, kept, hilt: K.rig ? toHilt(F) : 0, other, rc: cl01(1 - ((o.now || 0) - (F.lastShot || -9)) / .12), charge: typeof F.charge === 'number' ? F.charge : 0, sheath, grips: mgun, gust, wear, ride, body: held, stride: T3.pose ? T3.stride : null, face: T3.pose ? T3.face : null, cape: T3.pose && K.wears && !F.coatOff ? T3.cape : null, run: T3.pose ? T3.run : null, mirror: !!K.pit, pocket: !!F.pocketHand, phantom: F.phantom || 0, drain: cl01(F.drain), eyeDr: cl01(F.drain) * (1 - cl01(F.eyeLit)), arc: mode, chain, scab: !!F.scab && !F.dead, openR: !armed, openL: !two && (easy || !!F.dead) && !cleave, lying, walking: !!F.cutWalk || Math.abs(F.velX || 0) > 30 });
+  if (K.wears) duo(f, F);
   if (T3.pose) { f.at = o.now || 0; wounds(f, F, K); T3.pose.push({ f, gy, F }); return true; }
   tipped(f, V, gy, bike ? tip3 : 0);
   // (what has been done to him: the tears in Ilyas's coat are its own, wear.js)

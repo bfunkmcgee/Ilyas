@@ -157,7 +157,7 @@ export class Figure {
     // (filmed in the round, film.js: how far out to its side each hand is)
     if (q.lat) { HR[2] = q.lat[0]; HL[2] = -q.lat[1]; } if (bo) for (let i = 0; i < 3; i++) { HR[i] = bo.H[0][i]; HL[i] = bo.H[1][i]; }
     // (the hand the game has near the front of it is on it; by a pistol's grip, round the one that holds it)
-    if (G && !G.fore3 && !q.two) { const w = ease(1 - (Math.hypot(HL[0] - HR[0], HL[1] - HR[1]) - 11) / 9); if (w > .5) q.two = true; HL[0] = lerp(HL[0], HR[0], w); HL[1] = lerp(HL[1], HR[1], w); }
+    if (G && !G.fore3 && !G.apart && !q.two) { const w = ease(1 - (Math.hypot(HL[0] - HR[0], HL[1] - HR[1]) - 11) / 9); if (w > .5) q.two = true; HL[0] = lerp(HL[0], HR[0], w); HL[1] = lerp(HL[1], HR[1], w); }
     if (G && G.fore3) { const e = madd(HR, bd, G.fore3), w = ease(1 - (Math.hypot(HL[0] - e[0], HL[1] - e[1]) - 10) / 10); if (w > .5) q.two = true; HL[0] = lerp(HL[0], e[0], w); HL[1] = lerp(HL[1], e[1], w); }
     if (G && G.stock) { HR[2] = 7.4 * sz; if (q.two) HL[2] = HR[2] - .09 * len(sub(B0, A0));
       // (its butt in the pocket at the front of his shoulder, not over the top of it: the whole gun and both hands go where that puts them)

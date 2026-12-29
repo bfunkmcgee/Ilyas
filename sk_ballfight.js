@@ -14,6 +14,9 @@ function armDuet(K){K.setWeapon('duet');K.holsters=true;}
 // his two hands take turns: which of them the next round goes from (drawn by the page: the second pistol is in his other hand all the while)
 {const fs=fireShot;fireShot=function(A,D,s){if(A.weaponKey==='duet'){A.duetN=(A.duetN||0)+1;A.duetT=S.t;}return fs(A,D,s);};}
 
+// (one in either hand: the two arms go out side by side, the far one over the near one, and the one that has just fired is the one that kicks)
+{const aa=aimArmAt;aimArmAt=function(A,T,rc){const r=aa(A,T,rc);if(A.weaponKey!=='duet'||!A.wp.gun)return r;const a=A.arm,Q=AIM.pistol,o=(A.duetN||0)%2?rc:0,h=o?0:rc;r.hand={sh:[(Q.hx-.03-h*Q.back)*a,(Q.hy+.05-h*.03)*a]};r.off={sh:[(Q.hx+.05-o*Q.back)*a,(Q.hy-.13-o*.04)*a]};return r;};}
+
 // ---------- who may not die yet ----------
 // (as Kade may not before his scenes: kadeFloor, sk_gondola.js) How low a man's strength may go for now; 0: as low as it goes
 function ballDone(k){const sv=S.story;return!!(sv&&sv.pieces&&sv.pieces[k]);}
@@ -29,22 +32,23 @@ function ballFloor(D){const sv=S.story;if(!D||!sv||sv.step!=='fight'||S.cut||D.n
 // One of them left: both guns come up, both triggers go, and there is nothing in either. They look at them, and throw them away.
 setPiece({stage:'order',key:'empty',
   due(sv){const K=hero(),A=foes();return A.length===1&&K.weaponKey==='duet'&&setPieceFree(K,A[0]);},
-  *run(sv){const K=hero(),G=foes()[0],T=BALLSAYS.empty,s=Math.sign(G.station-K.station)||1,mid=(K.station+G.station)/2;letter(1);sv.emptyG=G;
-    for(const f of [K,G]){f.guarding=false;f.counter=false;f.intent=null;}K.facing=s;G.facing=-s;
-    // up, both of them
+  *run(sv){const K=hero(),G=foes()[0],T=BALLSAYS.empty,[k0,g0]=WING.at.last,mid=(k0[0]+g0[0])/2;letter(1);sv.emptyG=G;
+    for(const f of [K,G]){f.guarding=false;f.counter=false;f.intent=null;}K.facing=1;G.facing=-1;
+    // out from behind what they stood behind, both of them, and both guns up all the way
     const up=f=>({t0:S.t,end:30,body:[{t:0,v:f.curBody||f.guardBody()},{t:.3,v:()=>aimBody(f),e:eOut},{t:30,v:()=>aimBody(f)}],arm:[{t:0,v:f.curArm||f.guardArm()},{t:.28,v:()=>aimArmAt(f,aimPoint(f===K?G:K),0),e:eOut},{t:30,v:()=>aimArmAt(f,aimPoint(f===K?G:K),0)}]});
-    wingCam(mid,Math.max(420,Math.abs(G.station-K.station)+180),3,mid,Math.max(300,Math.min(430,Math.abs(G.station-K.station)+120)));K.action=up(K);yield* wait(.12);G.action=up(G);yield* wait(.75);
+    K.action=up(K);G.action=up(G);wingCam(k0[0]+20,360,3,k0[0]+16,230);yield* all(goTo(K,k0[0],k0[1],120),goTo(G,g0[0],g0[1],230),(function*(){yield* wait(.8);wingCam(g0[0]+70,420,2.4,g0[0]+60,270);yield* wait(.8);wingCam(mid+26,460,2.0,mid+26,290);})());K.facing=1;G.facing=-1;yield* wait(.5);
     // and nothing in either
-    S.hooks.sound('click',1);yield* wait(.16);S.hooks.sound('click',1);yield* wait(.35);wingCam(K.station+s*20,300,3,K.station+s*16,210);S.hooks.sound('click',1);yield* wait(.55);
-    wingCam(G.station-s*20,300,3,G.station-s*16,210);S.hooks.sound('click',1);yield* wait(.6);
+    S.hooks.sound('click',1);yield* wait(.16);S.hooks.sound('click',1);yield* wait(.45);wingCam(k0[0]+20,300,3,k0[0]+16,200);S.hooks.sound('click',1);yield* wait(.6);
+    wingCam(g0[0]-20,300,3,g0[0]-16,200);S.hooks.sound('click',1);yield* wait(.7);
     // away with them
-    wingCam(mid,620,2.4,mid,400);emptyHands(K,s);S.hooks.sound('drop_gun',1,{delay:.3});yield* wait(.35);emptyHands(G,-s);S.hooks.sound('drop_gun',1,{delay:.3});yield* wait(.5);
+    wingCam(mid+26,480,2.4,mid+26,300);emptyHands(K,1);S.hooks.sound('drop_gun',1,{delay:.3});yield* wait(.35);emptyHands(G,-1);S.hooks.sound('drop_gun',1,{delay:.3});yield* wait(.5);
     yield* says([G.name,T[0][1]]);G.action=null;G.setWeapon('sword');S.hooks.sound('clang',.5);yield* wait(.3);yield* says(T[1]);emptyDone(sv);yield* wait(.4);},
   skip(sv){emptyDone(sv);}});
 // a gun let go of, end over end, off to one side. (his are two)
 function emptyHands(f,s){if(!isGun(f))return;f.action=null;const two=f.weaponKey==='duet';if(two){const h=f.p[HAB];S.items.push(itemOf('duet',{x:h.x,y:h.y},{x:h.x+s*14,y:h.y-4},f.dep+8,-s));}dropWeapon(f,-s,false);if(f===hero()){f.holsters=false;S.story.flags.pistols=false;}f.setWeapon('fists');}
 function itemOf(key,a,b,dep,dir){const mk=(q,k)=>({x:q.x,y:q.y,px:q.x-dir*(2.2+k)*1,py:q.y+2.6-k*1.6,r:2,im:.5,vx0:0,vy0:0});return{key,a:mk(a,0),b:mk(b,1),len:Math.hypot(b.x-a.x,b.y-a.y),dep:clamp(dep,DEP_MIN,DEP_MAX),stuck:false,owner:null,t0:S.t};}
-function emptyDone(sv){const K=hero(),G=sv.emptyG||foes()[0];ufilm(null);emptyHands(K,1);K.holsters=false;S.story.flags.pistols=false;K.stow=false;K.setWeapon('elven');K.action=null;if(G&&!G.dead){emptyHands(G,-1);G.setWeapon('sword');G.action=null;G.guarding=false;}for(const f of [K,G])if(f){f.intent=null;f.lastAct=null;}}
+// (the last of them is the best of them with a blade: he has all his strength for it)
+function emptyDone(sv){const K=hero(),G=sv.emptyG||foes()[0],[k0,g0]=WING.at.last;ufilm(null);putAt(K,k0[0],k0[1],1);if(G&&!G.dead){putAt(G,g0[0],g0[1],-1);G.hp=G.maxHp=Math.max(G.maxHp,34);}emptyHands(K,1);K.holsters=false;S.story.flags.pistols=false;K.stow=false;K.setWeapon('elven');K.action=null;if(G&&!G.dead){emptyHands(G,-1);G.setWeapon('sword');G.action=null;G.guarding=false;}for(const f of [K,G])if(f){f.intent=null;f.lastAct=null;}}
 
 // ===== SCENE 10: TWO AGAINST TWO =====
 // ---------- the warriors ----------

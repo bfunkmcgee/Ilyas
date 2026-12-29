@@ -299,16 +299,16 @@ function deskDone(){const K=hero();S.wing.charge=false;S.story.flags.rune=true;K
 // sk_ballfight.js's; here is what is said, and the two scenes.
 BALL_STAGES.push({key:'order',num:'',title:'',sub:'',part:'ball',arena:'service',next:'duet',noXP:true,cardDur:0,flagsOut:{pistols:false,met:true},
   foes:[0,1,2,3,4].map(i=>({name:'Elite guard',human:true,ward:'lobby',arms:'lobby',seed:9211+i*37,weapon:'rifle',skill:i===2?3:2,temper:'plain',hp:[22,24,30,24,22][i]})),
-  spawn:[WING.at.fight,[486,124,1],[540,40,1],[596,48,1],[724,132,1],[770,70,1]],
+  spawn:[WING.at.fight,[400,124,1],[432,40,1],[486,46,1],[596,132,1],[640,70,1]],
   setup(st){const K=hero(),W0=wingNew({mask:[WING.at.drop[0]-16,WING.at.drop[1],-1,S.t-9],case:1,guns:false,charge:false,inside:true});S.fade=0;K.zMax=WING.far-14;K.holsters=true;
     standEasy(K);stowBlade(K);putAt(K,WING.at.out[0],WING.at.out[1],1);K.build();S.F.forEach((f,i)=>{if(f.team===1){f.name='Elite guard '+['','A','B','C','D','E'][i];f.facing=-1;f.build();}});
-    W0.star=ballNpc(STAR_KEY,STAR_SEED,846,120,-1);W0.star.zMax=WING.far+20;W0.sleeper=storyExtra('Guard',{seed:9131,ward:'lobby',arms:'lobby',x:WING.chair.x,dep:WING.chair.d,facing:1});sleepAt(W0.sleeper);},
+    W0.star=ballNpc(STAR_KEY,STAR_SEED,WING.at.star[0],WING.at.star[1],-1);W0.star.zMax=WING.far+20;W0.sleeper=storyExtra('Guard',{seed:9131,ward:'lobby',arms:'lobby',x:WING.chair.x,dep:WING.chair.d,facing:1});sleepAt(W0.sleeper);},
   *intro(st){const K=hero(),W0=S.wing,Tu=W0.star,T=BALLSAYS;letter(1);wingCam(120,620,0,40,380);S.camCut.snap=true;
     yield* goTo(K,WING.at.fight[0],WING.at.fight[1],84,{direct:true});K.facing=1;
     // they are already there
-    wingCam(520,760,1.8,600,420);S.hooks.sound('click',.8);yield* wait(1.1);wingCam(800,420,1.4,806,280);
-    for(const L of T.order.slice(0,3))yield* says(L);wingCam(700,560,1.1,770,330);yield* says(T.order[3]);wingCam(130,380,2,120,260);yield* says(T.order[4]);
-    wingCam(800,440,2,800,290);yield* says(T.kill);
+    wingCam(440,760,1.8,500,430);S.hooks.sound('click',.8);yield* wait(1.1);wingCam(716,420,1.4,712,280);
+    for(const L of T.order.slice(0,3))yield* says(L);wingCam(640,560,1.1,690,330);yield* says(T.order[3]);wingCam(130,380,2,120,260);yield* says(T.order[4]);
+    wingCam(716,440,2,712,290);yield* says(T.kill);
     // and she does not stay for it
     S.hooks.sound('gate',.5,{take:0});W0.door=1;Tu.facing=1;yield* goTo(Tu,WING.door.x,WING.far-12,86,{direct:true});yield* goTo(Tu,WING.door.x,WING.far+12,70,{direct:true});Tu.gone=true;W0.door=0;
     // the walls open: cover, his and theirs

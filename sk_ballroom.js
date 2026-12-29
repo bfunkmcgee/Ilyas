@@ -31,8 +31,9 @@ storyArena('ballroom',{label:'Ballroom',name:'The ballroom',ground:(x,d)=>GB-bal
 const WING={x0:-480,x1:900,far:206,h:252,door:{x:826,w:70,h:154},part:{x:-14,w:12},office:{x0:-480,x1:-20},
   desk:{x:-318,d:112,w:128,h:46},chair:{x:-318,d:142},case:{x:-128,d:204,w:92,y:74,h:52},screens:{x0:-440,x1:-226,y:104,h:66},
   // where the cover comes out of the walls: his, and theirs
-  cover:[[150,16,96],[452,84,170],[560,14,84],[688,78,168]],
-  at:{enter:[812,176],drop:[560,120],case:[-128,170],desk:[-262,78],out:[-44,110],fight:[104,84]}};
+  cover:[[168,16,96],[372,84,170],[452,14,84],[560,78,168]],
+  at:{enter:[812,176],drop:[560,120],case:[-128,170],desk:[-262,78],out:[-44,110],fight:[122,84],star:[760,120],last:[[212,90],[330,90]]}};
+// (star: where Tuiolet gives her order; last: where he and the last of the guards stand when both guns are empty)
 storyArena('service',{label:'Service wing',name:'The service wing',ground:()=>GB,wall:null,far:206,minX:-450,maxX:850,wide:[-476,896]});
 
 // ---------- the state of the ballroom ----------

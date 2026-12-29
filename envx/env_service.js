@@ -7,8 +7,10 @@ const g=(k,w=0)=>`rgb(${Math.round(clamp(118*k+w*14,0,255))},${Math.round(clamp(
 const box=(c,x0,x1,h0,h1,d,col)=>{const a=q(x0,GB-h0,d),b=q(x1,GB-h1,d);c.fillStyle=col;c.fillRect(a.x,b.y,b.x-a.x,a.y-b.y);};
 const flat=(c,x0,x1,d0,d1,h,col)=>poly(c,[q(x0,GB-h,d0),q(x1,GB-h,d0),q(x1,GB-h,d1),q(x0,GB-h,d1)],col);
 const side=(c,x,d0,d1,h0,h1,col)=>poly(c,[q(x,GB-h0,d0),q(x,GB-h0,d1),q(x,GB-h1,d1),q(x,GB-h1,d0)],col);
-function paint(c){c.fillStyle='#08080b';c.fillRect(-400,-1200,W+900,GB+2400);}
-function live(){const c=ctx,S0=S.wing||{},t=S.t;c.save();
+function paint(c){c.fillStyle='#08080b';c.fillRect(-1400,-1400,W+2600,GB+2800);}
+// (over the ceiling, and past the two ends: the building cut through, its floor beams and the dark between them)
+function cut(c){const a=q(G.x0,GB-G.h,G.far),y=a.y;c.fillStyle='#0b0c10';c.fillRect(-1400,-1400,W+2600,y+1400);c.fillStyle='#24262d';c.fillRect(-1400,y-15,W+2600,15);c.fillStyle='#1a1c22';for(let x=-1300;x<2000;x+=172){c.fillRect(x,y-62,15,47);c.fillRect(x-14,y-69,43,8);}c.fillRect(-1400,y-84,W+2600,15);}
+function live(){const c=ctx,S0=S.wing||{},t=S.t;c.save();cut(c);
   flat(c,G.x0,G.x1+30,-140,G.far,0,g(.6));c.strokeStyle=g(.5);c.lineWidth=1.5;c.beginPath();for(let x=G.x0;x<=G.x1;x+=86){const a=q(x,GB,-140),b=q(x,GB,G.far);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}for(const d of[-86,0,86,172]){const a=q(G.x0,GB,d),b=q(G.x1,GB,d);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}c.stroke();
   // the office's wall and the hallway's
   box(c,G.x0,G.office.x1,0,G.h,G.far,g(.82,.5));box(c,G.office.x1,G.x1+30,0,G.h,G.far,g(1));box(c,G.office.x1,G.x1+30,0,10,G.far-1,g(.6));box(c,G.office.x1,G.x1+30,92,96,G.far-1,g(1.2));
