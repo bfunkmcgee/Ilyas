@@ -22,8 +22,8 @@ ABOUT = ('A test page for the Ilyas RPG: its people as 3D models inked to look d
 KNIFE = '--knife' in sys.argv[1:]
 NAME, ENTRY = ('Ilyas: the knife Non Cado', 'show_knife_main.js') if KNIFE else ('Ilyas: the Pit in 3D', 'show_main.js')
 if KNIFE:
-    ABOUT = ('A test page for the Ilyas RPG: the knife Non Cado as a weapon, made from photographs of the real one. Turn it over in 3D, sheathe it, see it in '
-             "Ilyas's hand, and fight with it.")
+    ABOUT = ('A test page for the Ilyas RPG: the knife Non Cado, made from photographs of the real one and worn on the thigh by Steeliea, an elf. Turn it over in 3D, '
+             'sheathe it, see her stand, walk, draw it, cut with it and put it back, and fight her or beside her.')
 
 
 def main():

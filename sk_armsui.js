@@ -806,7 +806,7 @@ return{draw,scabbard,get,spec,names,arc,ARC_NOIR,D,HOUSE,SIGKEY,M,mix,ok:typeof 
 // A fighter's weapon is drawn from its design (sk_arms.js says which, and carries it when the weapon changes hands). S.classicLook
 // brings back the old silhouettes; without Path2D (the headless checks) they stay.
 function armsOn(id){return!!id&&ArmsLook.ok&&!S.classicLook;}
-{const _dw=drawWeapon;drawWeapon=function(f){const id=f.wdes;if(!armsOn(id)||f.wp.unarmed)return _dw(f);
+{const _dw=drawWeapon;drawWeapon=function(f){const id=f.wdes;if(f.stow&&THIGH[f.name])return;if(!armsOn(id)||f.wp.unarmed)return _dw(f);
   const L=kaelLight(f),o={light:L.light,dir:L.dir,now:S.t};
   // on its way out of the scabbard: the grip in the hand and the blade as far as the scabbard's mouth
   if(f.sheath&&S.t<f.sheath.t0+f.sheath.out&&f.scab===f.weaponKey){const q=scabFrame(f),h=f.p[HAF],m=q.mouth,vis=Math.hypot(m.x-h.x,m.y-h.y);
@@ -824,7 +824,10 @@ function arcPal(){const L=typeof KaelLook!=='undefined'&&KaelLook.LOOKS?KaelLook
   ArmsLook.draw(ctx,it.wdes,h,b,1,{dir:{x:.2,y:-1},now:S.t});};}
 // the scabbard on the hip goes with the fighter's own weapon, whatever is in his hand now
 {const _ds=drawScabbard;drawScabbard=function(f){const id=S.hooks.arms(f,f.scab);if(!armsOn(id))return _ds(f);
-  const q=scabFrame(f);if(!ArmsLook.scabbard(ctx,id,q.mouth,{x:q.sx,y:q.sy},q.len,f.facing,{}))_ds(f);};}
+  const q=scabFrame(f);
+  // (worn on the thigh, the knife is in it until it is drawn)
+  if(f.stow&&f.wdes===id&&THIGH[f.name])ArmsLook.draw(ctx,id,{x:q.mouth.x-q.sx*q.grip,y:q.mouth.y-q.sy*q.grip},q.mouth,-f.facing,{light:kaelLight(f).light,dir:kaelLight(f).dir,now:S.t,cut:q.grip+1});
+  if(!ArmsLook.scabbard(ctx,id,q.mouth,{x:q.sx,y:q.sy},q.len,f.facing,{}))_ds(f);};}
 // Mr. Hallowell's sword-cane leans on the end of his desk, its crook over the edge; he never reaches for it
 {const _dd=drawDesk;drawDesk=function(Pp,back){_dd(Pp,back);if(back||!ArmsLook.ok||S.classicLook)return;
   const p=Pp.pts,d=Pp.dep,dz=Pp.dz,fr=d-dz*.8,x1=p[1].x,yt=p[0].y,g=p[2].y+2;
