@@ -34,7 +34,7 @@ const SFX_LOOP={amb_sundown_loop:-28,amb_field_loop:-28,amb_avenue_loop:-26,amb_
   bike_rival_loop:-27,apc_idle_loop:-30,train_idle_loop:-30,rail_loop:-27,freight_loop:-28,heli_loop:-24};
 const SFX_BED={sundown:'amb_sundown_loop',field:'amb_field_loop',chase:'amb_avenue_loop',highway:'amb_avenue_loop',roadblock:'amb_checkpoint_loop',vargo:'amb_street_loop',
   dining:'amb_dining_loop',kitchen:'amb_kitchen_loop',lanternup:'amb_street_loop',platform:'amb_station_loop',deep:'amb_station_loop',lobby:'amb_lobby_loop',office:'amb_office_loop',gondola:'amb_roof_loop',officeback:'amb_office_loop',
-  roof:'amb_roof_loop'};
+  wing:'amb_office_loop',order:'amb_office_loop',lobbyback:'amb_lobby_loop',roof:'amb_roof_loop'};
 // what each stage plays, loaded with it (and the next stage's, while this one plays); the fights' own are always kept
 const SFX_FIGHT=['swing_light','swing_mid','swing_heavy','hit_cut','hit_blunt','crit_cut','crit_blunt','finish_through','finish_neck','clang','clang_light',
   'shing','crack','thud_light','thud','thud_heavy','arc_unroll','arc_lock','arc_reroll','arc_lash','bolt','bolt_hit','gale','blink','vault','wow','scuff',
@@ -64,6 +64,10 @@ const SFX_STAGE={
     'splat','cage_gate','freight_start','freight_loop','step_tile','step_goblin','bike_into_apc','pit_steel','pit_wood_break','boom_breach','debris_rattle','glass_large','fire_loop','vault'],
   lobby:['amb_lobby_loop','lift_bell','lift_doors','coat_sweep','coat_throw','shot_smg','bullet_metal','gun_dryfire','drop_gun','casing','charge_plant',
     'charge_beep','boom_breach','debris_rattle',...SFX_ROOMKIT,'step_marble'],
+  // (the masked ball's: the room itself has none of its own yet)
+  ball:['step_marble','lift_doors'],wing:['amb_office_loop','step_tile','charge_beep'],
+  order:['amb_office_loop','step_tile','shot_pistol','shot_rifle','hit_bullet','gun_dryfire','bullet_metal','bullet_ground','bullet_whiz','casing','drop_gun','wall_slide'],
+  duet:['step_marble','boom_breach','debris_rattle','gravel'],lobbyback:['amb_lobby_loop','step_marble','charge_plant','charge_beep','boom_breach','debris_rattle'],
   office:['amb_office_loop','chair_topple','desk_slam','over_desk','window_crash','wind_in','swing_heavy','crit_blunt',...SFX_ROOMKIT,'step_wood'],
   gondola:['amb_roof_loop','wind_in','thud_metal','swing_heavy','crit_blunt','step_iron','over_edge'],
   officeback:['amb_office_loop','chair_topple','desk_slam','over_desk','window_crash','wind_in',...SFX_ROOMKIT,'step_wood'],
@@ -71,7 +75,7 @@ const SFX_STAGE={
   fall:['fall_wind_loop','pit_steel','pit_wood','pit_wood_break','pit_car','pit_pipe','pit_neon','pit_rock','gravel','spike_impale','arm_tear','sleeve_tear',
     'arm_rip','hay_land','birds_up','eye_light']};
 // the floor under a man's feet, by ground (and room)
-const SFX_FLOOR={outskirts:'dirt',crops:'dirt',field:'dirt',hill:'dirt',wall:'dirt',yard:'dirt',roadblock:'wet_stone',street:'wet_stone',ledge:'wet_stone',
+const SFX_FLOOR={ballroom:'marble',service:'tile',outskirts:'dirt',crops:'dirt',field:'dirt',hill:'dirt',wall:'dirt',yard:'dirt',roadblock:'wet_stone',street:'wet_stone',ledge:'wet_stone',
   stairs:'wet_stone',shelf:'wood',station:'tile',tunnel:'iron',roof:'marble',sumproof:'wood',sumpkitchen:'wood',backroom:'wood'};
 const SFX_ROOMFLOOR={dining:'wood',kitchen:'tile',lobby:'marble',office:'wood'};
 

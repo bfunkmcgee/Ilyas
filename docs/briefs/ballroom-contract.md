@@ -88,7 +88,7 @@ So the pictures needed are: full, red over full, dim, red over dim; the floor wh
 | The five elite guards | `Elite guard A`..`E` | lobby crew |
 | The two warriors | `Chaperone A`, `Chaperone B`: 212 cm, broad | lobby crew |
 
-The crowd is `GUESTS` and `STAFF` (sk_ballroom.js): `{id, r: 'm' or 'w', h, col, hair, mask 0 to 5, late, part}`. `crowdScene(t)` gives `{rows, list}`: `rows` are the bodies that differ (six for sixteen dancers), `list` is who is where in which row. `spike/three/crowd.js` draws them all, one call for the men and one for the women. A guest who has to act (an eye roll, a line, a mask pulled off) needs a figure of his own.
+The crowd is `GUESTS` and `STAFF` (sk_ballroom.js): `{id, r: 'm' or 'w', h, col, hair, mask 0 to 5, late, part}`. `crowdScene(t)` gives `{rows, list}`: `rows` are the bodies that differ (six for sixteen dancers), `list` is who is where in which row. `spike/three/crowd.js` draws them all, one call for the men and one for the women. A guest who has to act (an eye roll, a line, a mask pulled off) needs a figure of his own. There are two bodies of each, a full one and a light one for whoever stands more than 330 off in a filmed shot (`FAR`): real clothes need both.
 
 Nobody wears all white. The gods' "-Vel" names and their true sigils appear nowhere, in text or in the pictures. The statues are not named on screen.
 
@@ -121,9 +121,13 @@ Sound events: `S.hooks.ball(k, v)` with `music` (`waltz`, `groove`, null), `flut
 
 A shot is given `(t, d, R)` and says `{p, t, fov, who, roll, ...}`. `R` has the three (`k`, `l`, `t`), the men (`w`), the pair's middle and turn (`mid`, `turn`). Whoever of the crowd would be in the way at any time in a shot is left out of the whole of it (`inWay`). The `f_` shots stand where the `g_` shots of the same moves stood.
 
+A shot made with `round` (it goes about the two of them as they turn) is looked along when it comes up: if a statue, the stair or a wall would come between at any time in it, the whole of it is taken from a little further round, or from their other side (`blind`, `SWING`). The others stand where they are written: after moving one, look along it.
+
+A scene's last shot, `home`, settles onto the page's own view (`filmHome`). In the ballroom the solid room stands behind the page's picture until the lens is the page's (`behind` in ball.js; `solid` and `over` in page.js). When both have the same pictures nothing of the change will show.
+
 ## 6. The fights, for now
 
-On the old rules (sk_ballfight.js). To stay, whatever the rules: the last guard and the last warrior cannot die before their scenes (`ballFloor`); Steeliea goes down and never dies, gets up by herself, and is nobody's to command; the fight is lost only if Ilyas falls; `throwInto(D, P, by, o)` sends a body through a statue. Commands of its own: `teamthrow` (the player's, in the team slot, when she is well placed) and `hurl` (a warrior's, his plan says so). To be replaced by pass 4 and 5: everything else.
+On the old rules (sk_ballfight.js). To stay, whatever the rules: the last guard and the last warrior cannot die before their scenes (`ballFloor`); Steeliea goes down and never dies, gets up by herself, and is nobody's to command; the fight is lost only if Ilyas falls; `throwInto(D, P, by, o)` sends a body through a statue. The first warrior is not put down before somebody has gone through a statue, and no one blow takes more than 28 in 100 of a warrior (`ball.big` in `RULES`). In the fight the ground ends at `BALL.fight` (`duetReady` sets it, `sameSteps` and `duetOver` give the room back). Commands of its own: `teamthrow` (the player's, in the team slot, when she is well placed) and `hurl` (a warrior's, his plan says so). To be replaced by pass 4 and 5: everything else.
 
 ## 7. Whose file is whose
 
