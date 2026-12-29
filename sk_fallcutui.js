@@ -50,7 +50,13 @@ const FallCutUI = (() => {
   // light one a unit, of the world's units as the camera under the memories has them (PXU, set with the plates).
   // (a little over, for the inking's plate: it stands behind the dune while the camera closes an eighth before the vow's first cut)
   let PXU = 1; const dkw = v => Math.max(v, 1.7 * PXU), ltw = v => Math.max(v, 1.15 * PXU);
+  // (the desert at noon as a photograph, envx/art_night.js, once it is in: its sky down to the plate's horizon, its sand from there to the foot. flip: seen
+  // the other way round, so that no two memories are of one place)
+  const noon = () => (typeof EnvLook !== 'undefined' && EnvLook.pic && EnvLook.ART && EnvLook.ART.night ? EnvLook.pic('night') : null);
+  function noonPart(g, B, hz, land, flip) { const A = noon(), im = A && A.im[land ? 'noonland' : 'noonsky']; if (!im) { return false; } const { w, h } = B, D = land ? h - hz : hz, k = Math.max(w / im.width, D / im.height), iw = im.width * k, ih = im.height * k, x = (w - iw) * (land ? .5 : .5);
+    g.save(); g.beginPath(); g.rect(0, land ? hz : 0, w, D + 1); g.clip(); g.imageSmoothingQuality = 'high'; if (flip) { g.translate(w, 0); g.scale(-1, 1); } g.drawImage(im, x, land ? hz : hz - ih, iw, ih + 1); g.restore(); return true; }
   function skyAndSun(g, B, hz, sx, sy, sr) { const { w, h } = B;
+    if (noonPart(g, B, hz, false)) { g.fillStyle = rad(g, sx, sy, 0, sr * 11, [[0, 'rgba(255,253,244,1)'], [.08, 'rgba(255,250,232,.85)'], [.22, 'rgba(255,240,206,.42)'], [.55, 'rgba(255,230,190,.12)'], [1, 'rgba(255,224,180,0)']]); g.fillRect(0, 0, w, h); return; }
     g.fillStyle = lin(g, 0, B.y0, 0, hz, [[0, '#2b65a5'], [.42, '#6ea7d5'], [.78, '#cadedb'], [1, '#fbecca']]); g.fillRect(0, 0, w, hz + 2);
     cirrus(g, B, hz, sx, sy, Math.round(hz + sx));
     g.fillStyle = rad(g, sx, sy, 0, sr * 9, [[0, 'rgba(255,253,244,1)'], [.1, 'rgba(255,247,220,.9)'], [.24, 'rgba(255,232,170,.45)'], [.55, 'rgba(255,214,140,.14)'], [1, 'rgba(255,205,130,0)']]); g.fillRect(0, 0, w, h);
@@ -90,6 +96,7 @@ const FallCutUI = (() => {
     g.save(); g.clip(body); g.strokeStyle = 'rgba(120,70,30,.13)'; g.lineWidth = dkw(lw * .7); for (let i = 1; i < 8; i++) { const t = i / 8; g.beginPath(); g.moveTo(px + hw * (.1 + t * .16), py + hh * (.2 + t * .5)); g.bezierCurveTo(px + hw * .5, py + hh * (.3 + t * .7), px + hw * 1.0, by + (foot - by) * t * .5, R, by + hh * .2 + (foot - by) * t * .8); g.stroke(); } g.restore(); }
   const DUNE = [{ l: ['#ecc88c', '#dcae6a'], s: ['#b98a56', '#c69860'], c: 'rgba(255,246,220,.85)' }, { l: ['#e4b468', '#cf9648'], s: ['#96663a', '#a97642'], c: 'rgba(255,242,208,.9)' }, { l: ['#dba24e', '#b97c36'], s: ['#74482a', '#8a5a30'], c: 'rgba(255,238,196,.95)' }];
   function land(g, B, hz, seed, o) { const { w, h, u } = B, foot = B.y0 + B.vh, D = foot - hz; o = o || {};
+    if (noonPart(g, B, hz, true, seed === 21)) { g.fillStyle = lin(g, 0, hz - D * .05, 0, hz + D * .09, [[0, 'rgba(255,250,236,0)'], [.36, 'rgba(255,250,236,.55)'], [1, 'rgba(255,250,236,0)']]); g.fillRect(0, hz - D * .05, w, D * .14); return; }
     g.fillStyle = lin(g, 0, hz, 0, foot, [[0, '#f5e6c4'], [1, '#d9a85e']]); g.fillRect(0, hz - 1, w, h - hz + 1);
     const ys = o.ys || [.03, .075, .14, .23, .36, .54, .78], n = ys.length;
     for (let i = 0; i < n; i++) { ridge(g, B, hz + D * ys[i], D * (.012 + .028 * i) * (o.amp || 1), seed * 13 + i, RIDGE[Math.min(RIDGE.length - 1, Math.round(i * (RIDGE.length - 1) / (n - 1)))], foot, ltw((.7 + i * .25) * u));
@@ -187,10 +194,12 @@ const FallCutUI = (() => {
     for (let off = 11 + r() * 4, j = 0; off < HW + 260; off += 12 + j * 2.2 + r() * 6, j++) { const ph = r() * 7, slip = k => { g.beginPath(); for (let i = 0; i <= 24; i++) { const t = i / 24, x = bz(-30, -20, -240, -190, t) - off * (.25 + .75 * t) + Math.sin(t * 9 + ph) * 2.2 + k, y = bz(0, 70, 120, bot, t); if (i) { g.lineTo(x, y); } else { g.moveTo(x, y); } } g.stroke(); };
       g.strokeStyle = 'rgba(46,24,12,.2)'; g.lineWidth = 1.65; slip(0); g.strokeStyle = 'rgba(206,146,90,.15)'; g.lineWidth = 1.5; slip(2.2); }
     g.restore();
+    // (the sand itself, from its photograph: over the light and the shade alike)
+    { const A = noon(), im = A && A.im.sand; if (im) { const p = g.createPattern(im, 'repeat'); p.setTransform(new DOMMatrix([.36, .03, -.02, .22, 0, 0])); g.save(); g.clip(body); g.globalCompositeOperation = 'overlay'; g.globalAlpha = .75; g.fillStyle = p; g.fillRect(Lx, -10, Rx - Lx, bot + 20); g.restore(); } }
     // the crest catching the noon
     g.beginPath(); g.moveTo(-30, 0); g.bezierCurveTo(-20, 70, -240, 120, -190, bot); g.strokeStyle = 'rgba(255,240,204,.9)'; g.lineWidth = 1.7; g.stroke(); }
   // the plates of this screen, made when first wanted (again if the screen changes)
-  function plates() { const B = box(), key = B.w + 'x' + B.h + (S.letter ? 'L' : ''); if (PL.P && PL.key === key) { return PL.P; } freePlates(); PL.key = key; PXU = B.px; const P = PL.P = { B }, { w, h, u, y0, vh, tall } = B;
+  function plates() { const B = box(), key = B.w + 'x' + B.h + (S.letter ? 'L' : '') + (noon() ? 'P' : ''); if (PL.P && PL.key === key) { return PL.P; } freePlates(); PL.key = key; PXU = B.px; const P = PL.P = { B }, { w, h, u, y0, vh, tall } = B;
     // (each plate is painted when it is first asked for: warmTick asks for them one at a time before they are wanted)
     const ps = Math.min(1, Math.sqrt(1.7e6 / (w * h))), plate = fn => { const c = mk(w * ps, h * ps), g = c.getContext('2d'); g.setTransform(ps, 0, 0, ps, 0, 0); fn(g); return c; };
     const lazy = (o, k, fn) => Object.defineProperty(o, k, { configurable: true, get() { const v = fn(); Object.defineProperty(o, k, { value: v, writable: true }); return v; } });

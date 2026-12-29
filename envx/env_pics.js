@@ -17,10 +17,12 @@ function ask(k){if(!has(k))return;const p=PL[k]||(PL[k]={st:0,im:{}});if(p.st)re
 function pic(k){if(off)return null;const p=PL[k];if(!p){ask(k);return null;}return p.st===2?p:null;}
 // the places the story comes to, in order (the stage's key: the place's)
 const WAY=[['field','crops'],['highway','viaduct'],['highway','highway'],['roadblock','roadblock'],['kitchen','kitchen'],['shaft','shaft'],['shaftfire','shaft'],['platform','station'],['line','tunnel'],['deep','station'],
-  ['lobby','lobby'],['office','office'],['gondola','gondola'],['officeback','office'],['roof','roof']];
+  ['lobby','lobby'],['office','office'],['gondola','gondola'],['officeback','office'],['roof','roof'],
+  // (the filmed scenes': surfaces, skies and towns for spike/three, photo.js)
+  ['sundown','land'],['sundown','west'],['platform','solid'],['line','solid'],['deep','solid'],['lobby','hall'],['gondola','solid'],['gondola','night'],['roof','solid'],['roof','night'],['fall','solid'],['fall','night']];
 let near='';
 // (each frame, from the page's tick: one comparison while the stage is the same. The next three places read ahead, any other let go)
-function tend(){const key=typeof S!=='undefined'&&S.story&&typeof STAGES!=='undefined'&&STAGES[S.story.i]?STAGES[S.story.i].key:'-';if(key===near)return;near=key;
+function tend(){const key=typeof S!=='undefined'&&S.story&&typeof STAGES!=='undefined'&&STAGES[S.story.i]?STAGES[S.story.i].key:'-';if(key===near)return;near=key;if(key==='-'){ask('land');ask('west');return;}   // (Begin plays the opening)
   const order=['sundown','field','chase','highway','roadblock','vargo','dining','kitchen','shaft','lanternup','shaftfire','platform','line','deep','lobby','office','gondola','officeback','roof','fall'],i=order.indexOf(key);if(i<0)return;
   const want=new Set();for(let j=i;j<Math.min(order.length,i+4);j++){for(const w of WAY)if(w[0]===order[j])want.add(w[1]);}
   for(const k of want)ask(k);for(const k of Object.keys(PL))if(!want.has(k)&&PL[k].st===2){PL[k]=undefined;delete PL[k];gen++;}}

@@ -3,7 +3,8 @@
 // LONG to the left; z out from the glass. Everything of it is turned about that drum together (turn). Drawn by the inking, as a machine is.
 import * as THREE from 'three';
 import { Solid, Grid, TAU, cl, lerp, ease, madd, nrm, sub, cross } from './shape.js';
-import { mat, machine as M0 } from './ink.js';
+import { machine as M0 } from './ink.js';
+import { real } from './solid.js';
 import { lathe, disc, both } from './bike.js';
 import { beam, cube } from './pit.js';
 import { ROOF } from './tower.js';
@@ -13,7 +14,7 @@ const STEEL = '#59606e', DARK = '#262b35', PALE = '#9aa6b8', RAILC = '#7d8898', 
 // a rope of six strands laid round each other, from y = a to y = b
 function rope(S, a, b, r = .78, col = ['#8b93a2', '#6d7584']) { const n = Math.ceil((b - a) / 3); for (let s = 0; s < 6; s++) { const R = []; for (let i = 0; i <= n; i++) { const y = lerp(a, b, i / n), t = s / 6 * TAU + y / 15 * TAU, c = Math.cos(t), q = Math.sin(t); R.push([0, 1, 2, 3, 4].map(k => { const h = k / 5 * TAU, u = r * 1.35 + r * Math.cos(h); return [c * u, y + r * Math.sin(h), q * u]; })); } S.loft(R, col[s % 2], ID(20 + s)); } }
 export class Hoist {
-  constructor() { this.scene = new THREE.Scene(); this.m = mat(); this.mats = [this.m]; const g = this.g = new THREE.Group(); this.scene.add(g); this.left = [() => this.deck(), () => this.ends(), () => this.ropes(), () => this.loose()]; }
+  constructor(P) { this.scene = new THREE.Scene(); this.m = real(P, { gain: 1.45 }); this.mats = [this.m]; const g = this.g = new THREE.Group(); this.scene.add(g); this.left = [() => this.deck(), () => this.ends(), () => this.ropes(), () => this.loose()]; }
   warm() { const f = this.left.shift(); if (f) f(); return !this.left.length; }
   mesh(S, to) { const q = new THREE.Mesh(S.geo ? S.geo() : S, this.m); q.frustumCulled = false; to.add(q); return q; }
   deck() { const S = new Solid(), y = DECK, L = -LONG;

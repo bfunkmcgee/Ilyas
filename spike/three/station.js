@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { Place, Mesh3, MT, rgb } from './place.js';
 import { Solid, TAU, cl, lerp, ease } from './shape.js';
-import { mat, machine as M0 } from './ink.js';
+import { machine as M0 } from './ink.js';
+import { real } from './solid.js';
 import { lathe, disc, slab, box, crv, both } from './bike.js';
 import { crate, pistol, sheet } from './crates.js';
 /* global S, BUF, GB, EnvSigns */
@@ -54,8 +55,10 @@ const rails = (M, a, b, zs, y) => { for (const z of zs) { M.box([a, y, z - 1.5],
 const ties = (M, a, b, z0, z1, y) => { for (let x = a, i = 0; x < b; x += 20, i++) M.box([x, y - 1, z0 + 2 * rnd(i)], [x + 9, y + 2.6, z1 - 2 * rnd(i + 5)], MT.wood, C.wood.map(v => v * (.55 + .4 * rnd(i + 9))), { skip: 'u' }); };
 
 export class Station {
-  constructor(ink, end) { this.end = end; const P = this.place = new Place(ink); this.left = [() => P.picture(atlas(end)), () => this.shell(), () => this.near(), () => (end === 'lantern' ? this.lantern() : this.tower()), () => this.props()]; this.pm = mat(); this.inks = new THREE.Scene(); this.fly = []; }
+  constructor(ink, end) { this.end = end; const P = this.place = new Place(ink); this.left = [() => P.picture(atlas(end)), () => this.shell(), () => this.near(), () => (end === 'lantern' ? this.lantern() : this.tower()), () => this.props()]; this.pm = real(this.place); this.inks = new THREE.Scene(); this.fly = []; }
   warm() { const f = this.left.shift(); if (f) f(); return !this.left.length; }
+  // (its surfaces too: a tile a call, while the screen is still dark)
+  dress() { return this.place.photo.step(); }
   // what both ends have: the floor, the pit, the back wall, the vault over it
   shell() { const M = new Mesh3(), lan = this.end === 'lantern', X0 = PITS[this.end], X1 = ENDS[this.end], [A, B] = SPAN[this.end], Z = (z) => (x, y, o = 0) => [x, y, z + o], ext = lan ? [X1, B] : [A, X0], bz = -176;
     // the platform's floor, its borders, its edges

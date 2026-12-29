@@ -16,10 +16,15 @@ export const MIDX = 450, W3 = (x, y, z = 0) => [x - MIDX, -y, z], RAD = 372;
 export const HV = `precision highp float;in vec3 position,normal;in vec4 at;in vec4 size;uniform mat4 viewMatrix,projectionMatrix;out vec3 vP,vL,vS;flat out vec3 vN;flat out float vR,vK;
 void main(){vec3 p=position*size.xyz;vec3 d=vec3(cos(at.x),0.,sin(at.x)),t=vec3(d.z,0.,-d.x);vL=p;vS=size.xyz;vN=normal;vR=at.w;vK=size.w;vP=d*(at.z+size.z*.5+p.z)+t*p.x+vec3(0.,at.y+p.y,0.);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
 // (vK: 0 a shack, 1 a board or a pole)
-export const HF = `in vec3 vP,vL,vS;flat in vec3 vN;flat in float vR,vK;out vec4 o;uniform float T,dimS;uniform vec3 eye,lampAt,lampC;
-vec3 air(vec3 v){float u=v.y;vec3 c=mix(vec3(.105,.090,.165),vec3(.235,.205,.345),smoothstep(.05,.95,u));return mix(c,vec3(.150,.082,.062),smoothstep(-.35,-1.,u));}
+export const HF = `in vec3 vP,vL,vS;flat in vec3 vN;flat in float vR,vK;out vec4 o;uniform sampler2D pitP;uniform float pitOn;uniform float T,dimS;uniform vec3 eye,lampAt,lampC;
+vec3 air(vec3 v){float u=v.y;if(pitOn>.5)return mix(mix(vec3(.050,.060,.072),vec3(.135,.160,.180),smoothstep(.05,.95,u)),vec3(.130,.078,.050),smoothstep(-.35,-1.,u));vec3 c=mix(vec3(.105,.090,.165),vec3(.235,.205,.345),smoothstep(.05,.95,u));return mix(c,vec3(.150,.082,.062),smoothstep(-.35,-1.,u));}
 void main(){vec3 c;float d=length(vP-eye);float a=h1(vR*7.),b=h1(vR*13.);vec3 paint=a<.42?vec3(.128,.118,.205):a<.70?vec3(.165,.140,.205):a<.86?vec3(.100,.142,.180):vec3(.195,.128,.140);
- if(vK>.5){c=vec3(.105,.080,.090)*(vN.y>.5?1.9:vN.y<-.5?.45:1.);c*=.8+.4*step(.5,fract(vL.x/9.+vR*9.));}
+ if(pitOn>.5){// (a wall of such rooms as a photograph, a piece of it on each: its own windows, its own tin)
+  vec2 st=vec2(vR*17.3,h1(vR*31.)*3.);if(vK>.5){vec2 q=abs(vN.y)>.5?vL.xz:abs(vN.z)>.5?vL.xy:vL.zy;c=vec3(.070,.062,.056)*(.55+.9*vn(q*vec2(.05,.9)+vR*20.))*(vN.y>.5?1.7:vN.y<-.5?.4:1.);}
+  else if(vN.y>.5){c=vec3(.085,.080,.078)*(.55+.55*step(.5,fract(vL.x/8.))+.5*vn(vL.xz*.08+vR*30.));c=mix(c,vec3(.10,.055,.032),smoothstep(.5,.8,vn(vL.xz*.03+vR*9.)));}
+  else if(vN.y<-.5)c=vec3(.018,.017,.020);
+  else{vec2 q=vec2(abs(vN.z)>.5?vL.x:vL.z,vL.y);vec3 p=texture(pitP,q/vec2(430.,322.)+st).rgb;float L=dot(p,vec3(.35,.5,.15));c=p*(abs(vN.z)>.5?1.15:.55)+vec3(1.,.72,.40)*pow(max(0.,L-.45),1.5)*1.6*step(.5,abs(vN.z))*(.93+.07*sin(T*2.+vR*80.));c*=mix(1.,.55,smoothstep(vS.y*.30,vS.y*.5,q.y));}}
+ else if(vK>.5){c=vec3(.105,.080,.090)*(vN.y>.5?1.9:vN.y<-.5?.45:1.);c*=.8+.4*step(.5,fract(vL.x/9.+vR*9.));}
  else if(vN.y>.5){c=paint*1.75*(.86+.28*step(.5,fract(vL.x/8.)));c=mix(vec3(.34,.33,.48),c,smoothstep(1.,3.,vL.z+vS.z*.5));}
  else if(vN.y<-.5)c=vec3(.040,.032,.050)*(1.+.9*step(.62,fract(vL.x/26.)));
  else{float inn=step(.5,abs(vN.z));vec2 q=vec2(inn>.5?vL.x:vL.z,vL.y+vS.y*.5);c=paint*(inn>.5?1.:.62)*(.88+.18*step(.5,fract(q.x/6.)));c*=mix(1.,.62,smoothstep(vS.y*.72,vS.y,q.y));c*=.72+.42*smoothstep(0.,vS.y*.5,q.y);c*=.86+.28*vn(q*.09+vR*40.);
@@ -29,7 +34,7 @@ void main(){vec3 c;float d=length(vP-eye);float a=h1(vR*7.),b=h1(vR*13.);vec3 pa
     if(in1<0.){float m=min(abs(f),abs(q.y-vS.y*.52));c=on>.5?L*(.80+.22*step(q.y,vS.y*.52+3.))*(.92+.08*sin(T*2.+r*80.)):vec3(.045,.045,.080);if(m<.7||in1>-1.2)c=vec3(.035,.026,.04);if(on>.5&&r>.55&&r<.62&&abs(f+3.)<2.6&&q.y<vS.y*.52+3.)c=vec3(.10,.06,.05);}
     else c+=L*on*(.30*exp(-in1*.16)+.10*exp(-in1*.04))*(q.y<vS.y*.5?1.15:.8);}}}
  // a line round each, as the rest is drawn
- {vec3 e=vS*.5-abs(vL);float m=abs(vN.y)>.5?min(e.x,e.z):abs(vN.z)>.5?min(e.x,e.y):min(e.y,e.z);float w=max(.9,d*.0022);c=mix(vec3(.022,.016,.034),c,smoothstep(w*.6,w*1.2,m)*.86+.14);}
+ if(pitOn<.5){vec3 e=vS*.5-abs(vL);float m=abs(vN.y)>.5?min(e.x,e.z):abs(vN.z)>.5?min(e.x,e.y):min(e.y,e.z);float w=max(.9,d*.0022);c=mix(vec3(.022,.016,.034),c,smoothstep(w*.6,w*1.2,m)*.86+.14);}
  {float l=length(vP-lampAt);c+=lampC*(exp(-l*.010)*.55)*(c+.10);}
  c*=dimS;vec3 v=(vP-eye)/d;c=mix(air(v),c,exp(-d*.00135));o=vec4(c,1.);}`;
 export const BEDF = `in vec3 vP;out vec4 o;uniform float T;void main(){vec2 p=vP.xz;float r=length(p)/430.;vec3 k=vec3(.030,.018,.022)+vec3(1.,.50,.20)*(exp(-r*r*3.)*.60+.12*vn(p*.03));vec2 g=p/8.5,i=floor(g),f=fract(g)-.5;float n=h2(i);k+=mix(vec3(1.,.72,.38),vec3(1.,.42,.70),step(.985,n))*step(.90,n)*smoothstep(.34,.14,length(f))*step(r,.95)*(.75+.25*sin(T*3.+n*90.));k+=vec3(1.,.56,.24)*.30*smoothstep(.10,.0,abs(vn(p*.012+4.)-.5))*(1.-r);k=mix(vec3(.150,.082,.062),k,.76);o=vec4(k,1.);}`;
@@ -53,7 +58,7 @@ function shelf(S, L, top, deep, zh, seed, id) { const R = [], n = 14; for (let i
 const LET = { R: [[[0, 0], [0, 1], [.55, 1], [.82, .92], [.92, .74], [.82, .56], [.55, .48], [0, .48]], [[.46, .48], [.94, 0]]], O: [[[.5, 0], [.2, .08], [.02, .32], [.02, .68], [.2, .92], [.5, 1], [.8, .92], [.98, .68], [.98, .32], [.8, .08], [.5, 0]]], M: [[[0, 0], [.04, 1], [.5, .34], [.96, 1], [1, 0]]], S: [[[.92, .82], [.72, .97], [.42, 1], [.14, .88], [.10, .68], [.34, .54], [.68, .46], [.92, .32], [.88, .12], [.60, 0], [.28, .02], [.04, .18]]] };
 
 export class Junk {
-  constructor() { this.g = new THREE.Group(); this.m = mat(); this.on = {}; this.left = [() => this.girder(), () => this.deck(), () => this.car(), () => this.pipes(), () => this.sign(), () => this.slab(), () => this.cliff(), () => this.heap(), () => this.bits()]; this.mats = [this.m]; }
+  constructor(P, real) { this.g = new THREE.Group(); this.m = P ? real(P, { gain: 1.25 }) : mat(); this.on = {}; this.left = [() => this.girder(), () => this.deck(), () => this.car(), () => this.pipes(), () => this.sign(), () => this.slab(), () => this.cliff(), () => this.heap(), () => this.bits()]; this.mats = [this.m]; }
   warm() { const f = this.left.shift(); if (f) f(); return !this.left.length; }
   mesh(S, to, flat) { const g = S.geo ? (flat ? facet(S.geo()) : S.geo()) : S, q = new THREE.Mesh(g, this.m); q.frustumCulled = false; to.add(q); return q; }
   // a thing's own frame: its free end at the origin, x along it. (x, y) and (ex, ey): that end, and the end in the wall

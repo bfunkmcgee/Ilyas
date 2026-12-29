@@ -29,3 +29,26 @@ What was learned:
 - **A tile that scrolls is made of flat surfaces.** The shaft's running wall came back as a room seen in perspective, so it is put together in `pack.py` from two flat pictures, brick and cut earth, at the painter's own measures.
 - **A piece that moves over another is laid on its own outline.** Where the model shifted posts or edges, `pack.py` brings them back onto the painter's (the cradle's rail).
 - **What moves is made of surfaces, not of scenes.** The cistern's water, its piers, the trestle's timber and the viaduct's columns are plain textures laid on the painter's own moving shapes.
+
+## The filmed scenes (29 December 2026)
+
+He asked, once he had seen the flat places: "Now alter the 3d scenes so they match the 2d ones". The filmed scenes are built and lit in 3D (`spike/three`), so what they are
+given is not whole pictures but **surfaces**: square tiles for what a place is made of, and a few plain pictures for what is far off or stands as a card. The camera, the cuts, the lamps, the people
+and everything they hold are as they were; people, bikes, weapons and the helicopter stay inked.
+
+| File | What is in it | Who draws with it |
+|---|---|---|
+| `envx/art_solid.js` | glazed tile (white, green), brick, paving, stone, iron, timber, ballast, tread plate, brass, enamel, tin, slate | the stations, the line, the train, the cradle, the roof, the Pit's wreckage |
+| `envx/art_hall.js` | the lobby's marbles, walnut, velvet, onyx, brass, and the town outside it | `lobby.js` |
+| `envx/art_land.js` | road, grass, wheat, plough, stubble, sand, timber | `country.js` (the opening) |
+| `envx/art_west.js` | the sunset, the Sprawl far off, four trees, tufts of grass and of wheat | `country.js` |
+| `envx/art_night.js` | the tower's back with its windows lit and dark, the town from above, the night sky, the Pit's wall, hay, sand, the desert at noon, the Emerald City | `set.js`, `roof.js`, `sk_fallcutui.js` |
+
+- `jobs8.py` (the surfaces) and `jobs9.py` (the pictures) say what each is, in words; `faceref.js` and `cityref.js` take the tower's back and the Sprawl off the game's own painters first, so that the windows,
+  the pipes and Hallowell Tower are where the game has them. `gen.py` makes them, `pack3.py solid hall land west night` packs them.
+- **A tile is kept as its colour over its own mean** (`REST` in `photo.js` is where 1 lies). The place's own colours still tint it, so a green wall stays that green, and the tile brings its wear and its joints. How far a point stands out is read from how light it is.
+- **Take the colour out of a metal's tile.** Brass had blue in its scratches, and on a grey lift that came out as oil on water (`sat` in `pack3.py`).
+- **Glazed tile is set again by `pack3.py`** (`bond`): single tiles are cut from the photograph and laid in a true running bond. The model's own courses wander.
+- **A tile seen from very near needs a finer lay of itself** over it, or its dark gaps are read as ditches (the ground in `country.js`).
+- **A photographed sky has land at its foot.** It is cut off, or there is a wall along the horizon.
+- **Photographs need more light than the drawn surfaces did.** The grades are raised only when the pictures are in; until they are, and where they cannot be had, a scene is drawn as it was before.
