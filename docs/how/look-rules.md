@@ -79,5 +79,5 @@ Qadir fight onto the bistro's flags; V76 (Nov 3) finished the push-in's rows (P5
    the game: people, weapons, blood, words and the fight's marks stay inked, and one place is all one way. Rules 1 to 12 hold in it as
    in any other: the layout is the game's, the ground behind the fight still aims for .28 (his pictures are darker, so the shadows are
    opened), colours keep their meanings, a lamp's light goes out with the lamp. Letters and vines are the game's own, never the
-   generator's. Other places stay as they are until he asks. How, and the check list: picture-places.md.
+   generator's. The whole prologue is so since V144, its filmed scenes too; Act I stays as it is until he asks. How, and the check list: picture-places.md.
    The Avenue's street is the second (V139): rendered whole from a model, how in rendered-places.md. Lamplight Street is the third (V142).

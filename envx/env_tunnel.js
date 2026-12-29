@@ -82,14 +82,15 @@ const UP={r:215,sy:1.19,cy:-41,col:[104,156,166],tint:C.cyan,st:[[0,.95,.11],[.3
 const UPX=(()=>{const B=[.07,.045,.035],T=[1,3,5].map(k=>parseInt(UP.tint.slice(k,k+2),16)/255);
   return UP.st.map(([t,a,b])=>[t,'rgb('+[0,1,2].map(i=>{const m=1+a*(1/(1-UP.col[i]/255)-1);return Math.round(255*B[i]/(B[i]*m+b*T[i]));}).join(',')+')']);})();
 function upLight(c,x,y,dark){c.save();c.transform(1,0,VLEAN,1,x,y);c.scale(1,UP.sy);const R=UP.r,fill=(op,st)=>{c.globalCompositeOperation=op;c.fillStyle=rad(c,0,UP.cy,0,R,st);c.fillRect(-R,UP.cy-R,R*2,R*2);};
-  if(dark)fill('multiply',UPX);else{fill('color-dodge',UP.st.map(([t,a])=>[t,'rgba('+UP.col+','+a+')']));fill('lighter',UP.st.map(([t,,b])=>[t,rgba(UP.tint,b)]));}
+  // (under a picture of the wall its lamp's light is not the painter's: it is only darkened)
+  if(dark&&E.pic('tunnel'))fill('multiply',[[0,'#3c4244'],[.35,'#6a7072'],[.75,'#c8cccc'],[1,'#ffffff']]);else if(dark)fill('multiply',UPX);else{fill('color-dodge',UP.st.map(([t,a])=>[t,'rgba('+UP.col+','+a+')']));fill('lighter',UP.st.map(([t,,b])=>[t,rgba(UP.tint,b)]));}
   c.restore();}
 
 // ---------- the tunnel's wall: one repeat of it, made once a scale, and its smear ----------
 // sooted brick; rings of blue brick every 140 that turn over into the vault; a string course at the spring; arched refuges; cables in
 // their brackets and junction boxes; the lamps' brackets and cages (their crystals are lit live, as they pass)
 let WT=null;
-function wallTile(k){const sc=bucket(k);if(WT&&WT.sc===sc)return WT;
+function wallTile(k){const sc=bucket(k),pc=!!E.pic('tunnel');if(WT&&WT.sc===sc&&WT.pc===pc)return WT;
   const bt=EnvTex.brick(13,{base:'#2e1a14',alt:'#1e100c',hot:'#3a2018',mortar:'#0a0706'});if(!bt||bt.width<16)return null;
   const y0=-12,y1=yWB()+2,h=y1-y0,sh=yS(),cv=mk(PER,h,sc),c=cv.getContext('2d'),r=rng(7),st=v=>(v-y0)/h;c.scale(sc,sc);c.translate(0,-y0);
   c.fillStyle=patAt(c,bt,0,0,1/6);c.fillRect(0,y0,PER,h);
@@ -124,14 +125,14 @@ function wallTile(k){const sc=bucket(k);if(WT&&WT.sc===sc)return WT;
     c.fillStyle='#14262a';c.beginPath();c.moveTo(x,y-6);c.lineTo(x+3.4,y);c.lineTo(x,y+6);c.lineTo(x-3.4,y);c.closePath();c.fill();}
   // their light up the wall (upLight, above; the lamps past the repeat's ends lend theirs over the joins)
   for(let x=LAMP/2-LAMP;x<PER+LAMP;x+=LAMP)upLight(c,x,sh+28);
-  lit(cv,c,0,PER);
-  WT={sc,cv,blur:smear(cv,22*sc,true),y0,h};return WT;}
+  lit(cv,c,0,PER);if(pc)E.dressBox(c,'tunnel','wall',0,y0,PER,h,true);
+  WT={sc,pc,cv,blur:smear(cv,22*sc,true),y0,h};return WT;}
 // the vault over the wall: the rings going on over toward us, leaning as they come, the brick between them in its soot; made once a
 // scale at half the wall's (it is dim, and smeared at speed). live() lays it on up over the wall as far as the view goes (an upright
 // phone sees a long way up), each repeat a ring's lean further on and a little darker.
 const VH=150,VLEAN=PSX/PSY;
 let VT=null;
-function vaultTile(k){const sc=bucket(k)*.5;if(VT&&VT.sc===sc)return VT;
+function vaultTile(k){const sc=bucket(k)*.5,pc=!!E.pic('tunnel');if(VT&&VT.sc===sc&&VT.pc===pc)return VT;
   const bt=EnvTex.brick(13,{base:'#2e1a14',alt:'#1e100c',hot:'#3a2018',mortar:'#0a0706'});if(!bt||bt.width<16)return null;
   const y1=-12,y0=y1-VH,cv=mk(PER,VH,sc),c=cv.getContext('2d'),r=rng(17);c.scale(sc,sc);c.translate(0,-y0);
   c.fillStyle=patAt(c,bt,0,0,1/6);c.fillRect(0,y0,PER,VH);c.fillStyle=rgba('#020203',.3);c.fillRect(0,y0,PER,VH);
@@ -142,9 +143,11 @@ function vaultTile(k){const sc=bucket(k)*.5;if(VT&&VT.sc===sc)return VT;
     c.strokeStyle=rgba('#7a8aa8',.12);c.lineWidth=1;c.beginPath();c.moveTo(xb,y1);c.lineTo(xb-s+3,y0);c.stroke();
     c.strokeStyle=rgba('#000000',.5);c.lineWidth=1.51;c.beginPath();for(let u=0;u<1;u+=.04){const yy=lerp(y1,y0,u),xx=lerp(xa,xa-s-3,u);c.moveTo(xx,yy);c.lineTo(xx+12+u*6,yy);}c.stroke();}
   c.fillStyle=rgba('#010102',.1);c.fillRect(0,y0,PER,VH);
+  // (over the wall's picture the vault goes on in its colour: wet brick under the lamps' green, not the painter's red)
+  if(pc){c.save();c.globalCompositeOperation='color';c.globalAlpha=.8;c.fillStyle='#1c2b27';c.fillRect(0,y0,PER,VH);c.globalCompositeOperation='multiply';c.globalAlpha=1;c.fillStyle='#ccd8d4';c.fillRect(0,y0,PER,VH);c.globalCompositeOperation='lighter';c.fillStyle='#0a0f0f';c.fillRect(0,y0,PER,VH);c.restore();}
   // the first course over the wall again, with the lamps' light going on up into it (upLight)
   const cv0=mk(PER,VH,sc),c0=cv0.getContext('2d');c0.drawImage(cv,0,0);c0.scale(sc,sc);c0.translate(0,-y0);for(let x=LAMP/2-LAMP;x<PER+LAMP;x+=LAMP)upLight(c0,x,yS()+28);
-  VT={sc,cv,blur:smear(cv,11*sc,true),l0:{cv:cv0,blur:smear(cv0,11*sc,true)},y0,h:VH};return VT;}
+  VT={sc,pc,cv,blur:smear(cv,11*sc,true),l0:{cv:cv0,blur:smear(cv0,11*sc,true)},y0,h:VH};return VT;}
 // the far rail along the deck's far edge: posts in their pockets and a top rail, the car's lantern on its hook (made once a scale)
 let RT=null;
 function railTile(k){const sc=bucket(k);if(RT&&RT.sc===sc)return RT;
@@ -164,7 +167,7 @@ function railTile(k){const sc=bucket(k);if(RT&&RT.sc===sc)return RT;
 // over an oxblood dado under blind arches, the station's name on black enamel twice, torn posters, a stopped clock, benches, crystal
 // lamps (one dead) hanging from iron girders; rags and bones at the ends where the goblins sleep, and their eyes
 let ST=null;
-function stnSprite(k){const sc=bucket(k);if(ST&&ST.sc===sc)return ST;
+function stnSprite(k){const sc=bucket(k),pc=!!E.pic('tunnel');if(ST&&ST.sc===sc&&ST.pc===pc)return ST;
   const tl=EnvTex.subwayTiles(41,{tw:12,th:6,cols:8,rows:8,sc:6,c0:'#8a7e62',c1:'#6e624a',grout:'#2a241c',biscuit:'#4a3a2a',craze:.45});if(!tl||tl.width<16)return null;
   const tm=EnvTex.subwayTiles(43,{tw:12,th:6,cols:8,rows:8,sc:6,c0:'#3e1818',c1:'#301212',grout:'#120808',biscuit:'#2a1a12',craze:.3});
   const x0=30,x1=STN_L+72,y0=-12,y1=yDF()+.5,cv=mk(x1-x0,y1-y0,sc),c=cv.getContext('2d'),r=rng(53);c.scale(sc,sc);c.translate(-x0,-y0);
@@ -228,13 +231,13 @@ function stnSprite(k){const sc=bucket(k);if(ST&&ST.sc===sc)return ST;
     c.strokeStyle=rgba('#ffcf86',.18);c.lineWidth=1;c.beginPath();c.moveTo(P[3].x+.5,P[3].y);c.lineTo(P[0].x+.5,P[0].y);c.stroke();}
   // the warm air of the place
   c.save();c.globalCompositeOperation='lighter';c.fillStyle=lin(c,0,fy(160),0,yO+40,[[0,rgba('#ffcf86',0)],[.6,rgba('#ffcf86',.035)],[1,rgba('#ffcf86',0)]]);c.fillRect(oL,fy(160),oR-oL,yO+40-fy(160));c.restore();
-  lit(cv,c,x0,x1,true);
-  ST={sc,cv,blur:smear(cv,22*sc,false),x0,y0,w:x1-x0,h:y1-y0};return ST;}
+  lit(cv,c,x0,x1,true);if(pc)E.dressBox(c,'tunnel','stn',x0,y0,x1-x0,y1-y0);
+  ST={sc,pc,cv,blur:smear(cv,22*sc,false),x0,y0,w:x1-x0,h:y1-y0};return ST;}
 
 // a side passage's mouth: a dark arch in the wall ringed in blue brick, its bore going back, a light far down it (made once a scale,
 // and its smear)
 let PS=null;
-function passSprite(k){const sc=bucket(k);if(PS&&PS.sc===sc)return PS;
+function passSprite(k){const sc=bucket(k),pc=!!E.pic('tunnel');if(PS&&PS.sc===sc&&PS.pc===pc)return PS;
   const sh=yS(),wb=yWB(),y0=sh+22,y1=wb+1,w=112,cv=mk(w,y1-y0,sc),c=cv.getContext('2d');c.scale(sc,sc);c.translate(0,-y0);
   const cx=56,R=47,cy=sh+30+R,arch=(x,yb,r,cyy)=>{c.beginPath();c.moveTo(x-r,yb);c.lineTo(x-r,cyy);c.arc(x,cyy,r,Math.PI,0);c.lineTo(x+r,yb);c.closePath();};
   arch(cx,wb,R+5,cy);c.fillStyle='#10131a';c.fill();
@@ -243,8 +246,8 @@ function passSprite(k){const sc=bucket(k);if(PS&&PS.sc===sc)return PS;
   glow(c,cx+12,wb-62,26,'#ffb866',.32);c.fillStyle=rgba('#ffcf86',.55);c.fillRect(cx+9,wb-66,6,2);
   c.strokeStyle=rgba('#8a94b0',.18);c.lineWidth=.8;c.beginPath();c.arc(cx,cy,R+5.5,Math.PI,0);c.stroke();
   c.fillStyle=rgba('#000000',.5);c.fillRect(cx-R-6,wb-3,2*R+12,4);
-  lit(cv,c,0,w,true);
-  PS={sc,cv,blur:smear(cv,22*sc,false),y0,w,h:y1-y0};return PS;}
+  lit(cv,c,0,w,true);if(pc)E.dressBox(c,'tunnel','pass',0,y0,w,y1-y0);
+  PS={sc,pc,cv,blur:smear(cv,22*sc,false),y0,w,h:y1-y0};return PS;}
 // the engine's breath, a long band of it streaming back under the vault (made once)
 let SMK=null;
 function smokeBand(){if(SMK)return SMK;const SW=1500,H2=120,cv=mk(SW,H2,1),c=cv.getContext('2d'),r=rng(77);
@@ -482,6 +485,10 @@ function brakeGear(c,t){const B=S.brakeCut||{},X=typeof BRAKE!=='undefined'?BRAK
 // braces standing in the water every CW.sec. Behind the car's tail each section of the trestle goes down as the car leaves it
 // (falls[k], the game's: when), and its timbers float where it went in; the hall's near wall (where the tunnel comes in) shows its face
 // beyond the tunnel's own far wall.
+const WTR={w:900,b:230};
+// old timber for the trestle, from the arms crates' own picture: a plank's grain, darkened (made once for as long as the picture is in)
+function timber(c,x){const PW=E.pic('tunnel');if(!PW||!PW.im.crates)return null;if(!PW.tp){const v=document.createElement('canvas'),im=PW.im.crates,k=im.width/1024;v.width=256;v.height=96;const g=v.getContext('2d');g.drawImage(im,430*k,332*k,400*k,136*k,0,0,256,96);g.fillStyle='rgba(8,8,10,.42)';g.fillRect(0,0,256,96);PW.tp=c.createPattern(v,'repeat');}
+  PW.tp.setTransform(new DOMMatrix([0,.42,-.34,0,x,0]));return PW.tp;}
 const CW=typeof CIS!=='undefined'?CIS:{sec:80,water:150},WY=()=>RTOP+CW.water;
 const PIERS=[{d:480,per:250,w:46,o:60,lamp:2},{d:760,per:300,w:42,o:190,lamp:3}],SHAFTS={per:520,o:250,d:455};
 // the hall's span on the screen: from the tunnel's far wall at its near end to its far end, and down past the picture's foot
@@ -503,33 +510,38 @@ function cisBack(c,vx0,vx1,s0,t){const Cs=S.cistern;if(!Cs)return;const W0=WY(),
   c.fillStyle=lin(c,0,-400,0,E.FOOT,[[0,'#0c1a20'],[.45,'#09141a'],[1,'#05090c']]);c.fillRect(vx0-500,top,vx1-vx0+1000,E.FOOT+3000);
   // the water: black-green under us, taking the haze's light as it goes away; its slow swell in long lines of light, cold, and here
   // and there warm from the shafts
+  const BASE=c.getTransform();
   c.save();c.transform(1,0,PSX,-PSY,0,W0);
   c.fillStyle=lin(c,0,-500,0,1300,[[0,'#060c0f'],[.28,'#0a171c'],[.6,'#10232b'],[1,'#18323b']]);c.fillRect(xa,-500,xb-xa,1800);
   // (the swell all over it, made once and laid on its plane in one draw: without it the far water, lit by the haze, lay flat on a
   // phone, where the finish has no grain: a flat lit patch over 15% of the trestle's frame at V105's review)
-  {const SW=swellTex();if(SW)c.drawImage(SW,xa,-500,xb-xa,1800);}
+  const PW=E.pic('tunnel'),wet=PW&&PW.im.water;
+  if(!wet){const SW=swellTex();if(SW)c.drawImage(SW,xa,-500,xb-xa,1800);}
   // (its swell: long dark troughs and lit crests, broken, in their thousands far off and a few near, rocking slowly)
-  {const r=rng(71),n=Math.max(1,xb-xa);for(let i=0;i<240;i++){const x=xa+frac(r()+.004*Math.sin(t*.35+i))*n,d=-420+r()*1500,L=14+r()*70,w=r(),dk=r()<.45;if(x+L>xb)continue;
+  // (as a picture: laid in the screen's own terms, going by with the water, rocking a little)
+  else{c.save();c.setTransform(BASE);const p=PW.wp||(PW.wp=c.createPattern(wet,'repeat')),k=WTR.w/wet.width;p.setTransform(new DOMMatrix([k,0,0,k,xa+Math.sin(t*.35)*3,W0+Math.sin(t*.5)*1.2]));c.fillStyle=p;c.fillRect(vx0-20,-600,vx1-vx0+40,E.FOOT+600);
+    c.fillStyle=lin(c,0,W0-1000,0,E.FOOT,[[0,rgba('#0a1418',.75)],[.5,rgba('#0a1418',.2)],[1,rgba('#04080b',.35)]]);c.fillRect(vx0-20,-600,vx1-vx0+40,E.FOOT+600);c.restore();}
+  {const r=rng(71),n=Math.max(1,xb-xa);for(let i=0;i<(wet?70:240);i++){const x=xa+frac(r()+.004*Math.sin(t*.35+i))*n,d=-420+r()*1500,L=14+r()*70,w=r(),dk=r()<.45;if(x+L>xb)continue;
       if(dk){c.fillStyle=rgba('#020507',.2+.18*r());c.fillRect(x,d,L*1.4,2.2+r()*2.4);}
       else{c.fillStyle=rgba(w<.22?'#e8cc90':'#9ccad6',.06+.12*r());c.fillRect(x,d+Math.sin(t*.8+i)*.8,L,1.4);}}}
   c.restore();
   // the piers: the row going away, each a brick shaft standing in the water up out of the picture, lit down one side, its foot wet and
   // dark, a ring of ripples round it; now and then an old lamp on one, its light in a long broken streak on the water
-  const BT=EnvTex.brick(13,{base:'#3e2418',alt:'#28160e',hot:'#4e2c1e',mortar:'#0a0706'});
+  const BT=PW&&PW.im.brick||EnvTex.brick(13,{base:'#3e2418',alt:'#28160e',hot:'#4e2c1e',mortar:'#0a0706'});
   for(let rI=1;rI>=0;rI--){piers(c,PIERS[rI],Cs,vx0,vx1,s0,t,BT,W0);if(rI===1)shafts(c,Cs,vx0,vx1,s0,t,W0);}
   // mist lying on the water, thickest far off
   {c.save();c.transform(1,0,PSX,-PSY,0,W0-6);c.fillStyle=lin(c,0,-100,0,1300,[[0,rgba('#9ac0cc',0)],[.2,rgba('#9ac0cc',.06)],[.7,rgba('#9ac0cc',.1)],[1,rgba('#9ac0cc',.05)]]);c.fillRect(xa,-100,xb-xa,1400);c.restore();}
   // the hall's near wall, where the tunnel comes in: its face beyond the tunnel's far wall and under its bed, lit along its edge
-  {const BC=EnvTex.brick(14,{base:'#3a2418',alt:'#28160e',hot:'#4a2c1e',mortar:'#120c08'}),fx=xa;c.save();
+  {const BC=PW&&PW.im.brick||EnvTex.brick(14,{base:'#3a2418',alt:'#28160e',hot:'#4a2c1e',mortar:'#120c08'}),fx=xa;c.save();
     const P=[q(fx,top,WD-10),q(fx,top,WD+260),q(fx,W0,WD+260),q(fx,W0,-420),q(fx,RTOP+8,-420),q(fx,RTOP+8,WD-10)];
-    c.beginPath();P.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fillStyle=BC&&BC.width>16?patAt(c,BC,0,0,1/6):'#2a1810';c.fill();
+    c.beginPath();P.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fillStyle=BC&&BC.width>16?patAt(c,BC,fx,0,BC.naturalWidth?WTR.b/BC.width:1/6):'#2a1810';c.fill();
     c.fillStyle=rgba('#030204',.66);c.fill();
     line(c,[q(fx,top,WD-10),q(fx,RTOP+8,WD-10)],rgba('#c8a070',.22),1.5);line(c,[q(fx,RTOP+8,WD-10),q(fx,RTOP+8,-420)],rgba('#c8a070',.18),1.5);c.restore();}
   c.restore();}
 function piers(c,R,Cs,vx0,vx1,s0,t,BT,W0){const i0=Math.ceil((Math.max(Cs.x0+40,s0+vx0-R.d*PSX-R.w-80)-R.o)/R.per),i1=Math.floor((Math.min(Cs.x1-40-R.w,s0+vx1-R.d*PSX+80)-R.o)/R.per);
   for(let i=i0;i<=i1;i++){const x=i*R.per+R.o-s0,b0=q(x,W0,R.d),b1=q(x+R.w,W0,R.d);
     const far=R.d>600,yTop=-3000;
-    c.fillStyle=BT&&BT.width>16?patAt(c,BT,b0.x,0,1/6):'#2a1810';c.fillRect(b0.x,yTop,R.w,b0.y-yTop);c.fillStyle=rgba('#03050a',far?.72:.5);c.fillRect(b0.x,yTop,R.w,b0.y-yTop);
+    c.fillStyle=BT&&BT.width>16?patAt(c,BT,b0.x,0,BT.naturalWidth?WTR.b/BT.width:1/6):'#2a1810';c.fillRect(b0.x,yTop,R.w,b0.y-yTop);c.fillStyle=rgba('#03050a',far?.72:.5);c.fillRect(b0.x,yTop,R.w,b0.y-yTop);
     // lit down its far side by the hall's haze, its wet foot dark, the ripples round it
     c.fillStyle=lin(c,b0.x,0,b1.x,0,[[0,rgba('#000000',.35)],[.7,rgba('#000000',0)],[1,rgba('#9ab8c4',far?.06:.12)]]);c.fillRect(b0.x,yTop,R.w,b0.y-yTop);
     c.fillStyle=lin(c,0,b0.y-50,0,b0.y,[[0,rgba('#000000',0)],[1,rgba('#000000',.55)]]);c.fillRect(b0.x,b0.y-50,R.w,50);
@@ -571,7 +583,7 @@ function trestle(c,vx0,vx1,s0,t){const Cs=S.cistern;if(!Cs)return;const W0=WY(),
     const dr=u>0?Math.min(1,u)*Math.min(1,u)*(W0-RTOP+30):0,rot=u>0?Math.min(1,u)*(k%2?.5:-.38):0,lean=u>0?Math.min(1.2,Math.pow(Math.min(1,u*1.2),1.6)*1.2):0;
     // the bent at this section's near end: three posts down into the water, an X of braces between, a cap across their tops
     if(u<1.05){const fold=d=>{const yb=W0,yt=RTOP+10;const px=x+Math.sin(-lean)*(yb-yt),py=yb-Math.cos(lean)*(yb-yt);return{top:q(px,py,d),foot:q(x,yb,d)};};
-      const posts=[10,93,176].map(d=>fold(d));c.strokeStyle='#1c130b';c.lineWidth=5;c.lineCap='round';c.beginPath();for(const p of posts){c.moveTo(p.top.x,p.top.y);c.lineTo(p.foot.x,p.foot.y);}c.stroke();
+      const posts=[10,93,176].map(d=>fold(d)),tb=timber(c,x);c.strokeStyle=tb||'#1c130b';c.lineWidth=5;c.lineCap='round';c.beginPath();for(const p of posts){c.moveTo(p.top.x,p.top.y);c.lineTo(p.foot.x,p.foot.y);}c.stroke();
       c.strokeStyle=rgba('#c09060',.24);c.lineWidth=1.5;c.beginPath();for(const p of posts){c.moveTo(p.top.x+2,p.top.y);c.lineTo(p.foot.x+2,p.foot.y);}c.stroke();
       c.strokeStyle='#160f08';c.lineWidth=2.6;c.beginPath();const m=(p,f)=>({x:lerp(p.top.x,p.foot.x,f),y:lerp(p.top.y,p.foot.y,f)});
       for(let j=0;j<2;j++){const A=posts[j],Bp=posts[j+1];for(const [f0,f1] of [[.12,.62],[.62,.12]]){const a=m(A,f0),b=m(Bp,f1);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}}c.stroke();
@@ -583,8 +595,8 @@ function trestle(c,vx0,vx1,s0,t){const Cs=S.cistern;if(!Cs)return;const W0=WY(),
     // the span: the stringers, the sleepers across them, the rails on them
     if(u<1.05){const cx=x+sec/2,cy=RTOP+dr*.5;
       const sp=(lx,ly,d)=>{const ca=Math.cos(rot),sa=Math.sin(rot),X=cx+(lx-sec/2)*ca-(ly)*sa,Y=cy+(lx-sec/2)*sa+(ly)*ca+dr*.5;return q(X,Y,d);};
-      for(const d of TRK){const a=sp(0,10,d),b=sp(sec,10,d),a2=sp(0,18,d),b2=sp(sec,18,d);poly(c,[a,b,b2,a2],'#20160c');}
-      for(let j=0;j<3;j++){const lx=6+j*26;const a=sp(lx,2,-4),b=sp(lx,2,DF+4),e=sp(lx+8,2,DF+4),f=sp(lx+8,2,-4);poly(c,[a,b,e,f],'#33261a');line(c,[a,f],rgba('#c09060',.28),1.5);}
+      for(const d of TRK){const a=sp(0,10,d),b=sp(sec,10,d),a2=sp(0,18,d),b2=sp(sec,18,d);poly(c,[a,b,b2,a2],timber(c,x)||'#20160c');}
+      for(let j=0;j<3;j++){const lx=6+j*26;const a=sp(lx,2,-4),b=sp(lx,2,DF+4),e=sp(lx+8,2,DF+4),f=sp(lx+8,2,-4);poly(c,[a,b,e,f],timber(c,x+j*37)||'#33261a');line(c,[a,f],rgba('#c09060',.28),1.5);}
       for(const d of TRK){const a=sp(0,-3,d),b=sp(sec,-3,d);line(c,[a,b],'#0a0a0d',3.6);line(c,[sp(0,-4.4,d),sp(sec,-4.4,d)],rgba('#b8c4dc',.3),1.5);}}
     // where it went in: the column of the splash and its spray, and the rings going out
     if(u>.9){const k2=(u-.9)/1.5,p=q(x+sec/2,W0,93);c.strokeStyle=rgba('#cfe4ec',.5*(1-k2));c.lineWidth=1.5;for(const s of [1,.62,.3]){c.beginPath();c.ellipse(p.x,p.y,(14+70*k2)*s,(14+70*k2)*s*.28,0,0,TAU);c.stroke();}
@@ -607,5 +619,8 @@ function light(f){const x=f.p[PEL].x,s0=S.scroll||0,sh=yS(),s=stnAt(x+s0,60);
 // round the fight, laid into the layer (the deck) and into the made pictures that go by (lit, above)
 const SET={col:'#bcf5ee',soft:1,gain:1.3,air:.04,y:[GB-360,GB-280,GB-60,GB+20],x:[-400,2400]};
 E.S.tunnel={set:SET,ground:.26,paint,live,light,warm,LAYOUT:{REAR,DN,DF,WD,BED,SPR,SILL,deckY:GB,railTop:GB-24,railDep:LANTERN.d,lantern:LANTERN,STN,STN_AT,STN_L,SIG,lampAt,lampOn,stnAt}};
+// (as pictures, once they are in: env_pics.js. The wall, the old station and the side passages take theirs where their tiles are made;
+// the car's deck here, kept to its own edges)
+E.dress('tunnel',{none:true,set:{...SET,soft:.35,gain:1,air:.02},over(c,A){c.save();c.beginPath();deckPath(c);c.clip();E.lay(c,A,'deck');c.restore();}});
 })();
 // ===== ENV TUNNEL END =====

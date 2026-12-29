@@ -525,6 +525,8 @@ function lamp(L){if(L.kind!=='linear'&&L.kind!=='pendant')return false;
     ctx.fillStyle=BRASS;ctx.beginPath();ctx.arc(0,13.6,1.4,0,TAU);ctx.fill();}
   ctx.restore();return true;}
 E.S.office={bands:1,win:()=>{const Cy=city();return{x0:Cy.gx0,y0:Cy.gy0,x1:W+270,y1:Cy.gy1,m:WINM};},paint,live,light,prop,lamp,desk,upTile:50};
+// (as a picture, once it is in: env_pics.js; its ceiling runs on up two coffers at a time)
+E.dress('office',{set:null,up:100,prop:q=>['execchair','barcart','armchair','sculpt','globe','floorlamp','ficus'].includes(q.type)?(q.type==='execchair'?'execchair_l':q.type):null,alone:['ficus'],ware:true,lamp:true,desk:true});
 // the desk is drawn by its own routine as two floor items: the scene takes it over when the office is on show
 if(typeof drawDesk==='function'&&!window.__officeDesk){window.__officeDesk=true;const dd0=drawDesk;window.drawDesk=function(Pp,back){const k=typeof envKey==='function'?envKey():null;if(k==='office'&&E.S.office.desk(Pp,back))return;return dd0(Pp,back);};}
 })();

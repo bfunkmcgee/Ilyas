@@ -284,7 +284,7 @@ const DR0={d:0,g:[0,0,0,0],f:0},TARN='#2a2e36',E32=Math.exp(-3.2);
 function drain(){const K=typeof hero==='function'?hero():null,d=K?clamp(K.drain||0,0,1):0;if(!(d>0))return DR0;
   const u=.5-Math.sin(Math.asin(clamp(1-2*d,-1,1))/3),f=Math.min(1,u*25)*Math.max(0,(Math.exp(-u*3.2)-E32)/(1-E32));
   return{d,g:[0,1,2,3].map(i=>{const v=clamp((d-i*.15)/.55,0,1);return v*v*(3-2*v);}),f};}
-function live(){const t=S.t,Dr=drain();E.above('roof',-160,W+240,-392,c=>{skyTier(c);const G=GILT;GILT=null;crown(c);mast(c);GILT=G;});ctx.save();
+function live(){const t=S.t,Dr=drain();{const PA=E.pic('roof');if(PA&&PA.im.top){const I=PA.im.top;ctx.drawImage(I,0,0,I.width,2,-150,-1400,1280,1009);E.lay(ctx,PA,'top');}else E.above('roof',-160,W+240,-392,c=>{skyTier(c);const G=GILT;GILT=null;crown(c);mast(c);GILT=G;});}ctx.save();
   // the gilt going out: a dark tarnish laid over each ring's gold as its share of the drain comes, and the crown's cyan left on the
   // dead blades, brighter while the flare lasts
   if(Dr.d>0&&GILT){ctx.globalCompositeOperation='multiply';ctx.fillStyle=TARN;ctx.strokeStyle=TARN;ctx.lineCap='round';
@@ -338,5 +338,7 @@ const LAYOUT={edge:EDGE,parapet:PAR_D,pad:PAD,door:{x:(KIOSK.door[0]+KIOSK.door[
 // the light on the fight (the style guide's rule 8, sceneSet in sk_scene_glue.js): the moon on the roof's deck and the parapet behind the fight
 const SET={col:'#d6e0ff',soft:1,y:[GB-340,GB-260,GB-60,GB+20]};
 E.S.roof={bands:1,set:SET,paint,live,fore,light,LAYOUT};
+// (as a picture, once it is in: env_pics.js)
+E.dress('roof',{set:{...SET,soft:.35}});
 })();
 // ===== ENV ROOF END =====

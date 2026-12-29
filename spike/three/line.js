@@ -6,7 +6,8 @@
 import * as THREE from 'three';
 import { Place, Mesh3, MT, rgb } from './place.js';
 import { Solid, TAU, cl, lerp, ease } from './shape.js';
-import { mat, machine as M0 } from './ink.js';
+import { machine as M0 } from './ink.js';
+import { real } from './solid.js';
 import { lathe, disc, slab, box, both } from './bike.js';
 import { DIM } from './train.js';
 import { cargo, sheet } from './crates.js';
@@ -22,8 +23,10 @@ const TRK = [-16, -170], C = { brick: rgb('#4a3027'), blue: rgb('#252c3e'), iron
 const SECT = (() => { const Q = [], n = 14; Q.push([NEARW, BEDY, -1, 0], [NEARW, SPR, -1, 0]); for (let i = 0; i <= n; i++) { const a = i / n * Math.PI, c = Math.cos(a), s = Math.sin(a); Q.push([MIDZ + c * HW, SPR + s * (CROWN - SPR), -c, -s]); } Q.push([FAR, SPR, 1, 0], [FAR, BEDY, 1, 0]); return Q; })();
 const vault = (z, k = 1) => { const u = cl((z - MIDZ) / HW, -1, 1); return SPR + Math.sqrt(1 - u * u) * (CROWN - SPR) * k; };
 export class Line {
-  constructor(ink) { this.place = new Place(ink); this.pm = mat(); this.inks = new THREE.Scene(); this.left = [() => { this.place.picture(sheet()); this.car(); }, () => this.rings(), () => this.hall(), () => this.trestle(), () => this.trolley()]; }
+  constructor(ink) { this.place = new Place(ink); this.pm = real(this.place); this.inks = new THREE.Scene(); this.left = [() => { this.place.picture(sheet()); this.car(); }, () => this.rings(), () => this.hall(), () => this.trestle(), () => this.trolley()]; }
   warm() { const f = this.left.shift(); if (f) f(); return !this.left.length; }
+  // (its surfaces too: a tile a call, while the screen is still dark)
+  dress() { return this.place.photo.step(); }
   add(S, to = this.inks) { const q = new THREE.Mesh(S.geo(), this.pm); q.frustumCulled = false; to.add(q); return q; }
   // ---------- the car ----------
   car() { const M = new Mesh3(), S = new Solid(), T = new Solid(), R = LINE_REAR, X = NOSE - 26, IR = '#1c1c25', INK = '#0a0a10', GOLD = '#e2b65a', GD = '#a8812f'; M.quad([[R, 0, 0], [X, 0, 0], [X, 0, -186], [R, 0, -186]], MT.tread, rgb('#5e5e6b'), { u0: 0, v0: 0 }); M.quad([[X, -14, 0], [R, -14, 0], [R, -14, -186], [X, -14, -186]], MT.iron, C.iron, { ao: [.5, .5, .5, .5] }); FRONTS.forEach((f, i) => { if (i) { M.quad([[f - 5, .3, -2], [f + 21, .3, -2], [f + 21, .3, -184], [f - 5, .3, -184]], MT.iron, rgb('#3a3a46')); for (const x of [f - 3, f + 19]) M.box([x - .8, 0, -184], [x + .8, 1, -2], MT.brass, rgb('#8a6a2e'), { skip: 'u' }); } cargo(M, HOST, i, f, 0, -167); }); this.place.add(M);

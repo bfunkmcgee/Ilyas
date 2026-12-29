@@ -21,6 +21,7 @@ About 34 seconds on the screen; it can be skipped at any moment (`introSkip`: th
   from how old it is. The rounds in the air in slow time are made up from the clock.
 - **The room** (lobby.js) is the painting's own measures, stones and brass (`LobbyTex`), with what the painting leaves out: its ends and our side of it. The
   floor shows what stands on it, drawn a second time from under it, small.
+- **What it is made of** (V144, picture-places.md): black marble, walnut, velvet, onyx and brass from photographs (`HALL`), and one picture of the city for every pane, taken by the way it is looked at (`townAt`).
 - **Hallowell's office is on one side** (he asked for it: there had been city there). The glass past the brass doors and the whole end wall beyond
   them are the front of the office: gold glass etched with the doors' rays, his shelves, a plant and the green lamp on his desk as
   shapes behind it (`officePic`; `officeGlass` in envx/env_lobby.js, so the fight's room is the same). City only by the lift, behind him, and on our side.

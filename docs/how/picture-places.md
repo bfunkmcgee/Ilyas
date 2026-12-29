@@ -5,8 +5,8 @@ A place in the game may now look like a finished painting or a film still, not o
 ## What he decided, and what is open
 
 - **Allowed**: a place's walls, floor, furniture and light may be made of pictures: his own Midjourney picture cleaned up, a 3D model of the place rendered in the game's view, or both. Photographic surface, worn wood, real reflections and fine ornament are wanted there.
-- **Passed**: the Lantern's dining room (scene-lantern.md). It is the frame to match for the next one. The Avenue's street the same day (V139, scene-avenue.md): rendered whole from a model, as [rendered-places.md](rendered-places.md) tells. Lamplight Street the same day (V142, scene-lantern.md): four of his pictures cleaned up and joined for the houses, models for the wet street and what stands on it.
-- **Not ordered**: the other places. An inked place is not wrong and is not converted on the way past. Each one is his to ask for, and is sketched and shown first like any other look.
+- **Passed**: the Lantern's dining room (scene-lantern.md). It is the frame to match for the next one. The Avenue's street the same day (V139, scene-avenue.md): rendered whole from a model, as [rendered-places.md](rendered-places.md) tells. Lamplight Street the same day (V142, scene-lantern.md): four of his pictures cleaned up and joined for the houses, models for the wet street and what stands on it. **All the prologue's other places** the next day (V144): the flat ones ("use that level of detail and visual style to redo all the other 2d environments in the prolog", then "Looks great!") and the filmed ones ("Now alter the 3d scenes so they match the 2d ones", then "Finish it").
+- **Not ordered**: Act I. An inked place is not wrong and is not converted on the way past. Each one is his to ask for, and is sketched and shown first like any other look.
 - **People are as they were**: inked, lit along one edge, in the figure kit's planes or the 3D figures that follow it. He has seen them stand in a picture and passed it. Do not repaint them to match.
 
 ## Which kind of place a thing belongs to
@@ -55,6 +55,27 @@ Its scripts and the order to run them are in [docs/art/bistro](../art/bistro/REA
 
 **The game's view, for a renderer.** x runs along the wall, y is height and d is depth into the room; the screen is (x + .2 d, y - .75 d). That is a camera with no perspective, pitched down 36.87 degrees (atan of .6 over .8), with the picture stretched 1.25 times upright and every model sheared by x += .2 d. A height on the wall is the same height on the screen, so a reflection is the wall turned over at its foot, unscaled.
 
+## How the prologue's other places were made
+
+They had neither his picture nor a model, so **the game's own drawing of the place was the layout**: its still layer, taken from the page with nobody in it, turned into a film still by an open picture model run
+here. The scripts, the order and what was learned are in [docs/art/prologue](../art/prologue/README.md). `envx/env_pics.js` hangs them: `EnvLook.dress(key, ...)` gives a painter its pictures, and the painter still runs
+under them, since a scene reads what it leaves. What scrolls or moves is dressed where it is made (`dressBox`, `stamp`). To look at a place as it was drawn: `EnvLook.picsOff(true)`.
+
+**A place's pictures are read a few places ahead and let go once it is well past** (`tend`, `WAY`, env_pics.js): ten places of them at once is more than a phone should hold. A new place goes in `WAY`.
+
+## The filmed places
+
+A scene filmed in the round cannot be a picture, since the camera goes through it. So it is **built and lit as before, and what it is made of is photographed** (spike/three/photo.js): square tiles for each stone,
+tile, board and metal, kept as one array on the card, and a few plain pictures for what is far off or stands as a card (the sunset, the city, the trees, the town from above, the Pit's wall).
+
+- **The place's colour still tints the tile.** A tile is its colour over its own mean, so changing a place's colour changes it as ever.
+- **`place.js`** has the stations, the line and the lobby (`photo` in its shader: which tile, how large, how it shines); **`solid.js`** what stands in a place and belongs to it (the train, the trolley, the cradle, the Pit's wreckage), chosen by the colour
+  it was given: gold is brass, green and near black are enamel, brown is timber, the rest is steel; **`country.js`** the opening; **`set.js`** the tower's back, the streets, the night sky and the Pit.
+- **The wet floors show what stands on them** (`mirror`, place.js: the scene drawn once more from under the floor, small).
+- **Nothing waits for them.** `phOn` and its like are 0 until the pictures are in, and then the shaders draw the old patterns; a scene must stay right both ways. In the opening, pictures that come late are put up at a cut (`can`, dusk.js).
+- **The grades are raised only with the pictures in.** Photographs take more light than the drawn surfaces did to be as bright.
+- **People, bikes, weapons and the helicopter are inked,** as they are in the flat places.
+
 ## In the code
 
 - `envx/art_<place>.js` holds a place's pictures as WebP text in `EnvLook.ART.<place>` (`src`: the pictures; `at`: each piece's box on the sheet, and where that box stands about the piece's foot). It is generated: never edit it, change the scripts and pack again. build.py lists it before the place's painter.
@@ -71,6 +92,9 @@ A frame costs about what it did, since the wall and floor are one picture each a
 
 **The built page keeps them inside,** and so do test_page.html and a test page: the checks open them as files, where a fetch is refused. `wrap_page.py --whole` leaves them in for a test page.
 
+**The prologue's other places (V144)** bring it to 12 MB of pictures in all, the filmed scenes' about 3 of them; none is in the page itself. The filmed scenes cost more to draw: here, without a graphics card, the opening about a quarter more a picture
+and the station about a fifth, the lobby the same. No phone timed; a slow one draws the place less fine by itself (`film.fine`).
+
 ## Before one is called right
 
 - [ ] On an upright phone in a fight, in the page as it is published (Depth and Lamplight on): he reads, and the place has not gone grey under the lamps.
@@ -85,4 +109,5 @@ A frame costs about what it did, since the wall and floor are one picture each a
 - Broken chairs and tables come apart into the old plain sticks (`breakProp`, `breakTable`), in ink.
 - The dining room seen from the street, through the Lantern's windows, is his street picture's own, with the game's diners in it; before the pictures are in it is the painted one.
 - What the grenade throws on the flags (planks, glass, the torn awning) is still drawn in ink over the pictured street.
+- Still in ink in the pictured places: the lamp posts and the flyover on the Tower Road, the freight car's wheels and the track bed, the lobby's frosted partitions.
 - The boards are lighter and less wet than in his picture, so that he reads against them.

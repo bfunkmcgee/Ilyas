@@ -25,7 +25,7 @@ down then climb the cable back up back into the building". What happens is as it
 - **Blade and body** (V137, from the cinematic reviewer's faults): in the run Kade's sword is thrown clear; the open hand is seen to close on the rail (`hand`); the cut comes up
   clear of the deck with its spark on the blade (`cut`), and `grip` starts where it ended; the kick is still going at the cut to `let`, which takes it on; the fall is seen from far enough
   out to clear the platform. The blade is never nearer than 3 units to either of them in `run`, `cut`, `grip`, `heel` and `let`.
-- **Outside** the tower's face, its lit rooms and the rain on it are one shader (`FACE`), and the city under it is the fall's (set.js).
+- **Outside** the tower's face, its lit rooms and the rain on it are one shader (`FACE`), and the city under it is the fall's (set.js). Since V144 (picture-places.md) the glass is the flat cradle's own picture (`faceP`), so the fight and the film have one wall.
 - **Without the 3D** the side-on scene plays as before, on the same script.
 - **Its checks** are in `filmpage` ("the platform": every shot drawn, the braid behind him, the arms clear of each other, skipped from five shots, the film's
   last picture beside the room's first, the same painted). The look review shoots the painted one.

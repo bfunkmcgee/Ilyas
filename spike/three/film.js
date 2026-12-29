@@ -14,6 +14,7 @@ import { Set3, DEPTH } from './set.js';
 import { cl, lerp, ease, lin } from './shape.js';
 import { Junk, MIDX } from './pit.js';
 import * as FX from './smoke.js';
+import { real } from './solid.js';
 import { BLOWS, back, front, strike, struck } from './blows.js';
 /* global S, hero, FallCut, KaelLook, reduceMotion, GoreLook */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), A3 = a => V3(a[0], a[1], a[2]), mixA = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), rnd = i => { const h = Math.sin(i * 127.1 + 3.7) * 43758.5453; return h - Math.floor(h); };
@@ -129,7 +130,7 @@ function eyeOf(q, H, asp, t) { const E = q.eye, c = CAM; let base = V3(); if (E.
   c.up.set(...E.up).normalize(); c.lookAt(T); const a = E.fov * Math.PI / 180; c.fov = asp < 1 ? 2 * Math.atan(Math.tan(a / 2) / asp) * 180 / Math.PI : E.wide || E.fov * 1.04; c.aspect = asp; c.updateProjectionMatrix(); c.updateMatrixWorld(true); return c; }
 // ---------- the picture ----------
 // c: the page's canvas, its transform the canvas's own pixels; B: the picture between the bars (x 0, y0, w, vh)
-export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS[view.name] || BLOWS[view.name]; if (!fn) return null; if (!set) set = new Set3(inkOf()); while (!set.warm()) ; const ink = inkOf(), N = S.pit && S.pit.on ? between() : { t: S.t }, blow = !!BLOWS[view.name]; if (blow && !junk) { junk = new Junk(); } if (blow) while (!junk.warm()) ;
+export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS[view.name] || BLOWS[view.name]; if (!fn) return null; if (!set) set = new Set3(inkOf()); while (!set.warm()) ; set.dress(); const ink = inkOf(), N = S.pit && S.pit.on ? between() : { t: S.t }, blow = !!BLOWS[view.name]; if (blow && !junk) { junk = new Junk(set, real); } if (blow) while (!junk.warm()) ;
   let H = null, R = null; if (blow) { H = ragged(null, N); R = state(N, H); junk.g.updateMatrixWorld(true); } const t = Math.max(0, N.t - view.t0), q = fn(t, view.dur || 1, view, R); q.name = view.name;
   const w0 = B.w, h0 = B.vh, asp = w0 / h0, k = Math.min(1, MAXW / w0, MAXH / h0), pw = Math.round(w0 * k), ph = Math.round(h0 * k), _ = H || (H = q.him === false ? { chest: V3() } : posed(q, S.t)), cam = eyeOf(q, H, asp, S.t), speed = Math.abs(S.scrollYV || 0);
   if (q.ph == null) q.ph = S.scrollY; if (q.go == null) q.go = S.scrollY * 1.0 + S.t * 420; q.blur = q.blur ?? Math.min(80, speed / 48) * (q.blurK || 1); q.fog = q.fog || NIGHT.fog; q.fogK = q.fogK || NIGHT.fogK; if (q.out === -1) q.out = -1e6; if (reduceMotion) q.air = null; if (q.lit) q.lit = q.lit.map(v => v - Math.floor(q.ph / 1000) * 10 + 400);
@@ -200,6 +201,6 @@ export function quill(k) { const ink = inkOf(), S3 = new THREE.Scene(), add = (g
   const cv = document.createElement('canvas'); cv.width = Math.ceil(w * k / K); cv.height = Math.ceil(h * k / K); const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; ink.put(g, 0, 0, cv.width, cv.height); S3.traverse(q => { if (q.isMesh) q.geometry.dispose(); });
   return { cv, tx: (tip.x - x0) * k, ty: (y1 - tip.y) * k, wx: (-arm.x * 12 - x0) * k, wy: (y1 + arm.y * 12) * k }; }
 // (a piece a call: the set's own, then his figure)
-export function warm() { if (!set) set = new Set3(inkOf()); if (!set.warm()) return false; if (!junk) junk = new Junk(); if (!junk.warm()) return false; if (!me) { posed({ name: 'warm', pose: P.slack, at: [0, 0, 0], f: [0, 0, 1], u: [0, 1, 0], lat: [20, 20, 4, 4], look: [0, 0] }, S.t); last = null; } return true; }
+export function warm() { if (!set) set = new Set3(inkOf()); if (!set.warm()) return false; if (!set.dress()) return false; if (!junk) junk = new Junk(set, real); if (!junk.warm()) return false; if (!me) { posed({ name: 'warm', pose: P.slack, at: [0, 0, 0], f: [0, 0, 1], u: [0, 1, 0], lat: [20, 20, 4, 4], look: [0, 0] }, S.t); last = null; } return true; }
 export function release() { if (set) { set.free(); set = null; me = null; } if (junk) { junk.g.removeFromParent(); junk.free(); junk = null; was = cur = null; } }
 void ELF; void HEAD; void CHE; void MAXW;

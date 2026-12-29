@@ -9,7 +9,7 @@ import { cl, lerp, ease } from './shape.js';
 import { Page, crane, toward, lean, under } from './page.js';
 import { cast, lit0 } from './reel.js';
 import { Place } from './place.js';
-import { settled, LOOK, LIGHT } from './stand.js';
+import { settled, lookOf, LIGHT } from './stand.js';
 import * as FX from './smoke.js';
 /* global S, hero, reduceMotion, acc, DT, envKey, kaelLight */
 export const film = { shot: null, n: 0, ms: 0, fine: 1, auto: true, slow: 0, was: 0, at: null };
@@ -26,7 +26,7 @@ export function shoot(c, view, B, T3) { const t0 = performance.now(), key = envK
   const s = film.fine, bw = Math.max(8, Math.round(pw * s)), bh = Math.max(8, Math.round(ph * s)); fz = new THREE.Vector3(...C.A).applyMatrix4(cam.matrixWorldInverse).z, zR = 520, unit = cl(cam.shift.f * k / -fz, 1.0, 4.2);
   c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'medium'; c.fillStyle = '#050409'; c.fillRect(0, B.y0, w0, h0);
   // (the deep station is solid behind the fight too, stand.js: here it is itself, by the same lamps)
-  if (page.round()) { const X = settled(), eye = cam.position.clone(); try { cam.position.lerp(new THREE.Vector3(eye.x - C.u[0] * cam.shift.D + 260, 1100, 1300), e); if (e > .999) cam.position.set(C.A[0] + 260, 1100, 1300); X.pl.lamps(X.L.slice(0, 8)); X.pl.noShadow(); X.pl.draw(cam, Object.assign({}, LOOK), bw, bh, X.t); ink.put(c, 0, B.y0, w0, h0); for (const M of [X.tr.m, X.st.pm]) { M.uniforms.zAt.value = fz; M.uniforms.zR.value = zR; } ink.u.gapK.value = 150 / zR; ink.u.farK.value = 0; ink.size(pw, ph); ink.film([X.tr.scene, X.st.inks], cam, unit, LIGHT, a => X.pl.depth(a, cam)); ink.put(c, 0, B.y0, w0, h0); } finally { cam.position.copy(eye); X.done(); ink.u.gapK.value = 1; ink.u.farK.value = 1; } }
+  if (page.round()) { const X = settled(), eye = cam.position.clone(); try { cam.position.lerp(new THREE.Vector3(eye.x - C.u[0] * cam.shift.D + 260, 1100, 1300), e); if (e > .999) cam.position.set(C.A[0] + 260, 1100, 1300); X.pl.lamps(X.L.slice(0, 8)); X.pl.noShadow(); X.pl.draw(cam, lookOf(X.pl), bw, bh, X.t); ink.put(c, 0, B.y0, w0, h0); for (const M of [X.tr.m, X.st.pm]) { M.uniforms.zAt.value = fz; M.uniforms.zR.value = zR; } ink.u.gapK.value = 150 / zR; ink.u.farK.value = 0; ink.size(pw, ph); ink.film([X.tr.scene, X.st.inks], cam, unit, LIGHT, a => X.pl.depth(a, cam)); ink.put(c, 0, B.y0, w0, h0); } finally { cam.position.copy(eye); X.done(); ink.u.gapK.value = 1; ink.u.farK.value = 1; } }
   ink.size(bw, bh); r.setRenderTarget(null); r.setViewport(0, 0, bw, bh); r.clear(); r.render(page.scene, cam); ink.put(c, 0, B.y0, w0, h0); c.beginPath(); c.rect(0, B.y0, w0, h0); c.clip();
   const { f, cx, cy } = cam.shift, px = p => { const v = p.clone().applyMatrix4(cam.matrixWorldInverse), z = -v.z; if (z < 1.5) return { x: 0, y: 0, d: 1, on: false }; return { x: cx + v.x * f / z, y: B.y0 + cy - v.y * f / z, d: z, on: true }; }, G = { c, px, f1: f, B, cam, now, q: {}, t }; for (const q of them) under(G, q, q.F.gr ? cl(Math.min(q.foot[0].y, q.foot[1].y) - 3, -60, 0) * 0 : 0);
   // the people, in the light the fight has him in

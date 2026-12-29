@@ -460,5 +460,7 @@ function light(f){let best=PEND[0],bd=1e9;for(const L of PEND){if(L.dead)continu
 // behind it, a pale gold-white
 const SET={col:'#f2f2ea',soft:1,gain:1.4,air:.05,y:[GB-380,GB-290,GB-60,GB+20]};
 E.S.station={key:END,end:END,paint,live,light,fore,set:SET,kitLiftAt,liftAt,liftFront,liftFrontLater,frontItem,wreckItem,pitClip,round,LAYOUT:{WALL,PIT,EDGE,NEAR,SID,MAIN,RAILS,KL,CAGE,PORT,NEST,trainGy:GB+PIT-3,trainDep:GAUGE_C}};
+// (as a picture, once it is in: env_pics.js; one for each end of the line)
+E.dress('station',{name:()=>END()==='lantern'?'lantern':'tower',set:{...SET,soft:.2,gain:1,air:0}});
 })();
 // ===== ENV STATION END =====

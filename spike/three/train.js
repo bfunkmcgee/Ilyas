@@ -7,7 +7,8 @@
 // who stands on it throws a shadow there; the rest is inked with the people.
 import * as THREE from 'three';
 import { Solid, TAU, cl, lerp, ease } from './shape.js';
-import { mat, machine as M0 } from './ink.js';
+import { machine as M0 } from './ink.js';
+import { real } from './solid.js';
 import { lathe, disc, slab, box, both } from './bike.js';
 import { Mesh3, MT, rgb } from './place.js';
 import { cargo } from './crates.js';
@@ -30,7 +31,7 @@ const sheen = k => p => { let i = 0; while (i < SHEEN.length - 2 && SHEEN[i + 1]
 const PIPES = [57, 68.5, 80, 91.5, 103, 114.5, 126], PR = 5.5, PZ = 38.6;
 const wheel = R => { const S = new Solid(); lathe(S, [0, 0, 0], [[R - 3, -2.6], [R, -2.4], [R, 2], [R + 1.5, 2.2], [R + 1.5, 3.8], [R - 2.6, 3.8]], 24, '#3b3f49', ID(0)); disc(S, [0, 0, 2.2], R - 2.4, '#1d1d26', ID(1), { n: 22 }); lathe(S, [0, 0, 0], [[.01, 5], [3, 4.8], [4, 2]], 12, '#4a4e5a', ID(2)); return S.geo(); };
 export class Train3 {
-  constructor() { this.scene = new THREE.Scene(); this.m = mat(); this.g = new THREE.Group(); this.scene.add(this.g); const add = (S, to) => { const q = new THREE.Mesh(S.geo ? S.geo() : S, this.m); q.frustumCulled = false; to.add(q); return q; }; this.add = add;
+  constructor(P) { this.scene = new THREE.Scene(); this.m = real(P); this.g = new THREE.Group(); this.scene.add(this.g); const add = (S, to) => { const q = new THREE.Mesh(S.geo ? S.geo() : S, this.m); q.frustumCulled = false; to.add(q); return q; }; this.add = add;
     const E = this.loco = new THREE.Group(), C = this.car = new THREE.Group(); this.g.add(E, C); this.prow(add, E); this.broken(add, E); this.works(add, E); this.cars = [...Array(DIM.n)].map((_, i) => { const q = new THREE.Group(); q.position.x = -i * DIM.step; C.add(q); return q; });
     // the wheels: plain discs, half hidden by the sill
     this.w = []; const w = wheel(DIM.R); for (const x of [-66, -104, -172, -210]) both(s => this.w.push({ q: add(w, E), x, y: DIM.R, z: 21 * s, s, R: DIM.R }));

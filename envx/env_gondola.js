@@ -35,7 +35,8 @@ function night(c,vx1,t){const x0=q(CORNER,0,FACE).x;if(x0>vx1)return;const top=-
       c.fillStyle=r()<.55?rgba('#8a7aa0',.03+.07*r()):rgba('#020308',.06+.12*r());c.fillRect(x,y,L,hh);}
     for(let i=0;i<160;i++){const x=x0+r()*w,y=lerp(top+200,hz-200,r());c.fillStyle=rgba('#dfe8ff',.25+.5*r());c.fillRect(x,y,1.5,1.5);}}
   // the Sprawl past the corner: the swell of pipes, the drowned plain at its foot; painted once
-  {let N=night.cv;const w=760,h=900,q=1.4;if(!N){N=night.cv=document.createElement('canvas');N.width=w*q;N.height=h*q;const g=N.getContext('2d');g.scale(q,q);const B=690;EnvLook.sprawl(g,-420,190,w,B,60,{S:4.2,hour:'night',far:.36,hazeCol:'#262a3e',footCol:'#3a2c3c',hazeH:260,hazeA:.7});
+  const PA=E.pic('gondola');if(PA&&PA.im.night){c.fillStyle='#090e14';c.fillRect(x0-3,600+WY()*.15,1400,foot);E.lay(c,PA,'night',[x0-3,-200+WY()*.15,560,1000]);}
+  else{let N=night.cv;const w=760,h=900,q=1.4;if(!N){N=night.cv=document.createElement('canvas');N.width=w*q;N.height=h*q;const g=N.getContext('2d');g.scale(q,q);const B=690;EnvLook.sprawl(g,-420,190,w,B,60,{S:4.2,hour:'night',far:.36,hazeCol:'#262a3e',footCol:'#3a2c3c',hazeH:260,hazeA:.7});
       EnvLook.tideflat(g,0,w,B,h,{n:240,la:.45,far:'#2a2636',mid:'#10141c',near:'#06080c'});EnvLook.oldTown(g,20,230,B+34,{S:1.3,seed:3,spires:[.4]});EnvLook.oldTown(g,300,620,B+52,{S:1.7,seed:9,spires:[.55]});EnvLook.oldTown(g,-60,200,B+104,{S:2.3,seed:14,spires:[.7]});EnvLook.ferry(g,270,B+84,1.8);}
     c.drawImage(N,x0,hz-690,w,h);}
   // the face's own corner: its edge lit by the city, the return face going away
@@ -67,6 +68,8 @@ function reflPic(){if(REFL.cv)return REFL.cv;const k=.6,w=Math.round(REFL.W*k),h
 // broken pane two floors up
 function face(c,vx0,vx1,t){const ox=FACE*PSX,oy=FACE*PSY,xR=CORNER+ox,xL=vx0-20,top=-1400,foot=GB+1200;
   c.save();c.beginPath();c.rect(xL,top,xR-xL,foot-top);c.clip();
+  // (as a picture, once it is in: env_pics.js. Three floors of the wall and what it mirrors, going up past him as often as the view is high)
+  const PA=E.pic('gondola');if(PA){const H=3*FL,o=((WY()%H)+H)%H;for(const sx of [0,-972,-1944])for(let k=-2;k<=1;k++){const y=-190+o+k*H;if(sx+870<xL||y>foot)continue;E.lay(c,PA,'face',[-150+sx,y,1020,H+.6]);}facePane(c);c.restore();return;}
   c.fillStyle=lin(c,0,top,0,foot,[[0,'#0c111e'],[.5,'#111828'],[1,'#0c101a']]);c.fillRect(xL,top,xR-xL,foot-top);
   // the city in it (its horizon at his eye, a little above the deck; it goes down past him as he climbs, slower than the face)
   {const R=reflPic(),hy=GB-250+WY()*.3,x0=-350+ox;c.globalAlpha=.8;c.drawImage(R,x0,hy-REFL.H*REFL.hz,REFL.W,REFL.H);c.globalAlpha=1;}
@@ -101,20 +104,21 @@ function face(c,vx0,vx1,t){const ox=FACE*PSX,oy=FACE*PSY,xR=CORNER+ox,xL=vx0-20,
     c.beginPath();c.moveTo(x,top);c.lineTo(x+w,top);c.lineTo(x+w-500,foot);c.lineTo(x-500,foot);c.closePath();c.fill();}c.restore();
   // the mullions, bronze, catching the city's light on their corner side
   for(let b=b0;b<=b1+1;b++){const x=BAY0+b*BAY+ox;if(x<xL-6||x>xR+6)continue;c.fillStyle='#16110c';c.fillRect(x-3,top,6,foot-top);c.fillStyle=rgba('#d8b070',.24);c.fillRect(x+1.5,top,1.5,foot-top);}
-  // the office's pane, two floors up, gone: the room's gold through it, the jagged glass left in its frame
+  facePane(c);c.restore();}
+// the office's pane, two floors up, gone: the room's gold through it, the jagged glass left in its frame
+function facePane(c){const ox=FACE*PSX,oy=FACE*PSY;
   const P=typeof S!=='undefined'&&S.story&&S.story.flags&&S.story.flags.officePane;
   if(P){const fy=floorY(2)-oy,x=BAY0+Math.floor((G0.x1-BAY0)/BAY)*BAY+ox,sy=fy-SILL,hy=fy-HEAD;c.fillStyle=lin(c,0,hy,0,sy,[[0,'#3a2a14'],[.6,'#6a4a20'],[1,'#8a6428']]);c.fillRect(x,hy,BAY,sy-hy);
     glow(c,x+BAY/2,sy-60,90,'#ffd890',.3);c.fillStyle='#0a0e18';const r=rng(77);
     for(const [e0,e1,horiz] of [[x,x+BAY,1],[x,x+BAY,0]]){c.beginPath();if(horiz){c.moveTo(e0,hy);for(let i=0;i<=8;i++)c.lineTo(lerp(e0,e1,i/8),hy+(i%2?6+r()*14:2));c.lineTo(e1,hy);}
-      else{c.moveTo(e0,sy);for(let i=0;i<=8;i++)c.lineTo(lerp(e0,e1,i/8),sy-(i%2?4+r()*10:1));c.lineTo(e1,sy);}c.closePath();c.fill();}}
-  c.restore();}
+      else{c.moveTo(e0,sy);for(let i=0;i<=8;i++)c.lineTo(lerp(e0,e1,i/8),sy-(i%2?4+r()*10:1));c.lineTo(e1,sy);}c.closePath();c.fill();}}}
 
 // ---------- the cradle ----------
 // (everything of it through the game's gondXf: tilted about the right hanger once the left rope has gone)
 const Q=(x,y,d)=>{const w=XF(x,y);return q(w.x,w.y,d);};
 // (the deck's own height as it hangs level: gondXf, the game's, puts where it has bucked to, swung to and gone down to)
 function deckY(){return GB;}
-function cradleBack(c,t){const {x0,x1,d0,d1}=G0,y=deckY();
+function cradleBack(c,t){const {x0,x1,d0,d1}=G0,y=deckY();if(E.pic('gondola')&&E.stamp('gondola','cradle',[Q(x0,y,d0),Q(x1,y,d0),Q(x0,y-100,d0)])){workLamps(c);return;}
   // the shadow it throws on the glass behind
   if(!(st()&&st().tilt)){c.fillStyle=rgba('#000000',.28);const a=q(x0+20,y+10,FACE),b=q(x1-20,y+10,FACE);c.fillRect(a.x,a.y-30,b.x-a.x,60);}
   // the back rail: posts and two rails, against the glass
@@ -136,6 +140,7 @@ function cradleBack(c,t){const {x0,x1,d0,d1}=G0,y=deckY();
     const dm=Q(x,top-17,G0.rd);c.fillStyle='#14161c';c.beginPath();c.arc(dm.x,dm.y,6,0,TAU);c.fill();c.strokeStyle=rgba(C.goldD,.7);c.lineWidth=1.5;c.stroke();
     // the work lamp on the stirrup, turned on the glass
     const lp=Q(x+s*10,top+18,d1-6);c.fillStyle='#16181e';c.fillRect(lp.x-4,lp.y-3,8,6);glow(c,lp.x,lp.y,10,'#e8f4ff',.7);}}
+function workLamps(c){const {x0,x1,d1}=G0,y=deckY();for(const [x,s] of [[x0,1],[x1,-1]]){const lp=Q(x+s*10,y-G0.stir+18,d1-6);glow(c,lp.x,lp.y,14,'#e8f4ff',.9);}}
 // the work lamps turned on the glass: a pool of cold light on it round each, behind the cradle wherever it hangs, and the light
 // caught in the rain running down the glass through it (a picture made once and laid on: a smooth pool read as a flat patch, and the
 // rain laid over the whole face cost a phone's canvas some 20 ms a frame)
@@ -166,7 +171,7 @@ function ropes(c,t,vy0){const {x0,x1}=G0,y=deckY(),s=st(),off=!!(s&&s.loose!=nul
     c.strokeStyle=rgba('#c8d4e8',.22);c.lineWidth=1.5;c.beginPath();c.moveTo(dm.x+1.4,dm.y);c.lineTo(a.x+1.4+(off?0:dm.x-q(x,top,G0.rd).x),a.y);c.stroke();}}
 // the near side, in front of whoever is on it: the toe board with the house's mark and its rail, the near rail, the stirrups' near
 // uprights (frontItem: drawn by depth among the people)
-function cradleFront(c){const {x0,x1,d0}=G0,y=deckY(),d=d0;
+function cradleFront(c){const {x0,x1,d0}=G0,y=deckY(),d=d0;if(E.pic('gondola')&&E.stamp('gondola','rail',[Q(x0,y,d0),Q(x1,y,d0),Q(x0,y-100,d0)]))return;
   {const T=[Q(x0,y,d),Q(x1,y,d),Q(x1,y+12,d),Q(x0,y+12,d)];poly(c,T,'#1e2229');line(c,[T[0],T[1]],rgba('#d8e2f0',.32),1.5);
     // a gilt band along it, and the H on a brass plate at its middle
     line(c,[Q(x0+6,y+6,d),Q(x1-6,y+6,d)],rgba(C.gold,.5),1.5);const m=Q((x0+x1)/2,y+6,d);c.fillStyle=C.goldD;c.fillRect(m.x-7,m.y-5,14,10);c.fillStyle='#1a1408';c.fillRect(m.x-3.5,m.y-3,1.6,6);c.fillRect(m.x+1.9,m.y-3,1.6,6);c.fillRect(m.x-3.5,m.y-.8,7,1.6);}
@@ -189,5 +194,6 @@ function live(){const t=S.t,Tr=ctx.getTransform(),vx0=-Tr.e/Tr.a-60,vx1=(ctx.can
 // the light that rims a fighter: the city's, from past the corner, cool
 function light(f){return{light:{x:CORNER+300,y:GB-120},col:'#bcd4ff'};}
 E.S.gondola={paint,live,light,frontItem,ground:.36,set:null,LAYOUT:{FACE,CORNER,FL,BAY,BAY0,SILL,HEAD}};
+E.dress('gondola',{none:true,keepSet:true});
 })();
 // ===== ENV GONDOLA END =====
