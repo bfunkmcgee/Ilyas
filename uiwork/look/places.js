@@ -14,12 +14,13 @@ const SHOTS=[
   {id:'roof',stage:'roof',at:['t4','t10','t16','t22','t35.5','t39.2','t41.8']},{id:'fall',stage:'fall',at:['t4','t9','t11.5','t24','t37','t46.5'],draw:'all'},
   {id:'roof1',stage:'roof1',at:['t3','t9']},{id:'kitchen1',stage:'kitchen1',at:['t3','t8']},{id:'backroom',stage:'backroom',at:['t4','t12']},
   {id:'lostprop',stage:'lostprop',at:['t4','t12']},{id:'yard1',stage:'yard1',at:['t7.5','t12','o4','o10']},{id:'list',stage:'list',at:['t5','t15']},
+  {id:'lane1',stage:'lane1',at:['t8','t14']},
   {id:'stairsup',stage:'stairsup',at:['t5','t15']},{id:'shelfstair',stage:'shelfstair',at:['t5','t12']},{id:'shelf',stage:'shelf',at:['t5','t15']},
   {id:'stairsdown',stage:'stairsdown',at:['t5','t12']},{id:'toll',stage:'toll',at:['t3','f4']},{id:'tamm',stage:'tamm',at:['t3','f4']},
   {id:'night',stage:'night',at:['t5','t15']},{id:'sh1',stage:'sh1',at:['t3','f4']},
   {id:'lab_street',lab:'street'},{id:'lab_field',lab:'field'},{id:'lab_hill',lab:'hill'},{id:'lab_ledge',lab:'ledge'},{id:'lab_wall',lab:'wall'}];
 // Act I, the Pit: the style guide's rule 3 wants no gold in its lit picture but what fell with him (under 1%)
-const ACT1=['roof1','kitchen1','backroom','lostprop','yard1','list','stairsup','shelfstair','shelf','stairsdown','toll','tamm','night','sh1'];
+const ACT1=['roof1','kitchen1','backroom','lostprop','yard1','list','lane1','stairsup','shelfstair','shelf','stairsdown','toll','tamm','night','sh1'];
 // the family's rooms: gold at least matches sodium orange across their frames (rule 3)
 const ROOMS=['lobby','office'];
 // a frame's name: the shot's id and its moment (the lab's grounds by id alone)
