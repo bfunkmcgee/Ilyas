@@ -59,7 +59,7 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
     await c.close();});
 
   await part('the Pit',async()=>{const{p,c,pe}=await open();const R=[];
-    for(const [key,n] of [['roof1',500],['kitchen1',900],['backroom',900],['lostprop',900],['yard1',1100],['list',900],['stairsup',900],['shelfstair',500],['shelf',900],['stairsdown',400],['toll',1900],['tamm',1700],['night',900],['sh1',1100],['sh6',800]]){
+    for(const [key,n] of [['roof1',500],['kitchen1',900],['backroom',900],['lostprop',900],['yard1',1100],['list',900],['yardroam',500],['lane1',700],['stairsup',900],['shelfstair',500],['shelf',900],['stairsdown',400],['toll',1900],['tamm',1700],['night',900],['sh1',1100],['sh6',800]]){
       R.push(await p.evaluate(([key,n])=>{THREED.fell={};const n0=THREED.n;scene(key,41);let over=0,crate=0;const who=new Set();
         for(let i=0;i<n/25&&S.story&&S.story.key===key;i++){step(25,25);const m=THREED.count();over=Math.max(over,m.live-S.F.length);for(const f of S.F)if(THREED.figOf(f))who.add(f.pitCast||f.name);if(S.act1&&S.act1.crate&&S.act1.crate.held)crate++;}
         const m=THREED.count();return{key,drawn:THREED.n-n0,fell:Object.keys(THREED.fell),who:[...who],err:THREED.err,over,crate,spare:m.spare,shapes:m.memory?m.memory.geometries:0};},[key,n]));}
