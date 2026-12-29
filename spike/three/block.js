@@ -1,28 +1,64 @@
-// The Checkpoint's end of the avenue, solid, for the jump that is filmed there (ram.js). Its houses, the Tower and its road are cut from the place's own
-// picture (envx/art_roadblock.js), so it is the street of the fight; but the picture has the far side small and near, as the page sees everything, and a lens
-// down on the road does not: here the far side is set back and grown to its height, and there is a near side, which the page looks in from. For the last shot
-// (home) all that is put away and the picture is laid back on its own wall and road, where the page has them. The world is the game's: x its x, y up from the
-// road (GB), z toward us (minus its depth). Nothing here writes to the game.
+// The Checkpoint's end of the avenue, solid, for the jump that is filmed there (ram.js). Its houses are built (town.js): fronts with windows let into them and
+// rooms behind those that are lit, alleys and streets going off between them, the tall ones of the city fainter and fainter behind; the Tower is cut from the
+// place's own picture (envx/art_roadblock.js). For the last shot (home) all that is put away for the city of that picture, stood up in the round (Stood, town.js):
+// it folds down onto the page's wall as the lens comes to see as the page does, and is the picture itself by then. The world is the game's: x its x, y up from
+// the road (GB), z toward us (minus its depth). Nothing here writes to the game.
 import * as THREE from 'three';
 import { Place, Mesh3, VS, NL, rgb } from './place.js';
 import { HEAD, raw } from './set.js';
 import { GLSL, SOLID, layer, picture } from './photo.js';
 import { cl } from './shape.js';
+import { Town, Stood, KIND, TOWER, LENS0, flatAt } from './town.js';
 /* global S, GB, PSX, PSY */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = i => { const h = Math.sin(i * 127.1 + 3.7) * 43758.5453; return h - Math.floor(h); };
 export const FAR = -420, NEAR = 300, FF = -520, NF = 410, KB = 12, BIG = 4;      // the kerbs, the fronts either side, the kerb's height, how much the houses are grown
-const M = { stone: 0, road: 1, front: 2, iron: 3, glow: 4, walk: 5, stripe: 6, sky: 7, tower: 8, wall: 9, floor: 10, low: 11 };
-const C = { conc: rgb('#8d8f94'), dark: rgb('#14151b'), iron: rgb('#2b2e38'), walk: rgb('#5a5c62'), blue: rgb('#1b3f8f'), white: rgb('#dfe3ea'), cone: rgb('#e0561e'), rubber: rgb('#121216'), house: rgb('#0e0f15') };
+const M = { stone: 0, road: 1, front: 2, iron: 3, glow: 4, walk: 5, stripe: 6, sky: 7, tower: 8, wall: 9, floor: 10, low: 11, face: 12, shut: 13, pict: 14 };
+const C = { conc: rgb('#8d8f94'), dark: rgb('#14151b'), iron: rgb('#2b2e38'), walk: rgb('#5a5c62'), blue: rgb('#1b3f8f'), white: rgb('#dfe3ea'), cone: rgb('#e0561e'), rubber: rgb('#121216') };
 export const SODIUM = [1.9, 1.24, .60], FLOOD = [2.1, 2.3, 2.7];
 // the lamps along the avenue, by turns on either side; the light tower and the lamp on its tripod
 export const POSTS = [...Array(14)].map((_, i) => ({ x: 214 - 380 * i + (i ? 0 : 0), s: i % 2 ? 1 : -1 })), MAST = { x: 980, y: 350, z: -372 }, TRI = { x: 470, y: 128, z: -352 };
 const K = n => layer(SOLID, n);
-const FS = HEAD + GLSL + `in vec3 vP,vN;in vec4 vC;in vec2 vU;flat in float vM;out vec4 o;uniform vec4 Lp[${NL}];uniform vec3 Lc[${NL}];uniform vec3 eye,amb,sky,fogC;uniform float fogK,T,smK,wet,rush,picOn;uniform sampler2D pic,pic2,sm,mir;uniform vec2 mS;uniform float mK,low,home;uniform mat4 smM;
+// (what of the city stood up knows where it is on the picture: at, and is drawn flatK of the way there: k times
+// as far off as that, it comes in by the same share of it all the way)
+const VH = VS.replace('in vec3 mu;', 'in vec3 mu;in vec2 at;uniform float flatK;').replace('out vec2 vU;', 'out vec2 vU;out vec3 vE;float wy(float k){return (pow(k,1.-flatK)-1.)/(k-1.);}').replace('vec4(position,1.)', 'vec4(mix(vec3(at.x/1.2-198.,380.-at.y/1.2,-240.),position,wy(max(1.05,(98.-position.z)/338.))),1.)').replace('vC=tint;', 'vC=tint;vE=vec3(at.x/1536.,at.y/768.,1.);');
+const VB = VS.replace('out vec2 vU;', 'out vec2 vU;out vec3 vE;').replace('vC=tint;', 'vC=tint;vE=vec3(0.);');
+// a front (vU: across and up it; vC: its own number, which kind, how many windows are lit): each window is let into the wall, with a pane at the back of it
+// and, where it is lit, a room behind that, so that all of it shifts as the lens goes by
+const FACE = `vec2 KC(float k){return k<.5?vec2(${KIND[0]}):k<1.5?vec2(${KIND[1]}):k<2.5?vec2(${KIND[2]}):k<3.5?vec2(${KIND[3]}):vec2(${KIND[4]});}
+vec3 KW(float k){return k<.5?vec3(31.,60.,20.):k<1.5?vec3(62.,62.,18.):k<2.5?vec3(23.,44.,9.):k<3.5?vec3(56.,42.,10.):vec3(86.,80.,8.);}   // (half as wide and as tall as it is, how far in)
+void front(vec2 u,vec4 C,vec3 N,vec3 V,float fw,inout vec3 a,inout vec3 em,inout float gl,inout float ro,inout vec2 g,inout float ao,out vec3 bend){C.rb=floor(C.rb*256.+.5)/256.;   // (or a window on the very edge of being lit is lit in specks)
+ float k=floor(C.g*8.+.5);vec2 cs=KC(k);vec3 w=KW(k);vec2 id=floor(u/cs),q=(fract(u/cs)-.5)*cs;q.y+=k>3.5?14.:4.;float s=C.r*37.,h=h2(id+s),h3=h2(id.yx*1.7+s+9.),row=h2(vec2(id.y*3.1,s));bend=vec3(0.);
+ vec3 T=normalize(vec3(N.z,0.,-N.x)+1e-5);vec2 r=vec2(dot(-V,T),-V.y)/max(.10,dot(V,N));
+ float litn=k>1.5&&k<3.5&&row>.78?.86:C.b;float on=step(h,litn);vec3 warm=mix(vec3(1.30,.90,.48),vec3(1.12,1.0,.74),h3);if(h3>.93)warm=vec3(.55,.85,1.15);warm*=.55+.75*h2(id+s*3.);
+ // (the wall: brick, stone or bare concrete by its number, darker down from its ledges)
+ vec3 base=mix(vec3(.13,.105,.092),vec3(.105,.108,.12),step(.5,fract(s*.71)));if(k>1.5)base=vec3(.060,.064,.078);base*=.75+.6*fract(s*.37);float nr=clamp(1.3-fw*.55,0.,1.);vec3 wl=base;
+ if(phOn>.5&&k<1.5){float kk=fract(s*.71)<.5?${K('brick')}:${K('stone')};vec3 t=PH(u/(fract(s*.71)<.5?150.:120.),kk);wl*=t*1.25;g=PB(u/(fract(s*.71)<.5?150.:120.),kk,PL(t),1.6)*nr;}
+ wl*=.72+.5*fb(vec2(u.x*.012+s,u.y*.004));
+ vec2 e=w.xy-abs(q);float op=smoothstep(-fw,fw,min(e.x,e.y));vec2 p=q+r*w.z,e2=w.xy-abs(p);float pn=op*smoothstep(-fw,fw,min(e2.x,e2.y)),far=smoothstep(.16,.42,fw/w.x);
+ // (a sill under it and a lintel over it, a little proud of the wall)
+ float sl=smoothstep(fw,-fw,abs(q.x)-w.x-7.)*smoothstep(fw,-fw,abs(abs(q.y)-w.y-6.)-6.)*(k<1.5?1.:0.);wl=mix(wl,base*1.5,sl*.8);g*=1.-sl;wl*=1.-.45*smoothstep(16.,0.,-e.y)*step(q.y,-w.y-11.)*smoothstep(fw,-fw,abs(q.x)-w.x-6.);
+ // the pane, and the room
+ vec2 ps=w.xy;float bar=k<.5?min(abs(p.x),abs(p.y-4.)):k<1.5?min(abs(abs(p.x)-22.),abs(p.y-20.)):k<2.5?abs(p.y-12.):k<3.5?abs(p.x):min(abs(abs(p.x)-30.),abs(p.y-46.));float mb=smoothstep(1.7+fw,1.7-fw*.5,bar)*(1.-far*.8);
+ vec3 room=warm*.62;if(on>.5&&far<.99){vec2 R=vec2(w.x*1.5,w.y*1.28);float dz=max(80.,w.x*1.8);vec3 t=vec3((sign(r.x)*R.x-p.x)/(abs(r.x)<1e-3?1e-3:r.x),(sign(r.y)*R.y-p.y)/(abs(r.y)<1e-3?1e-3:r.y),dz);float m=min(t.x,min(t.y,t.z));vec3 c=vec3(p+r*m,m/dz);float dl=length(vec3(c.x/R.x*.8,(c.y-R.y*.8)/R.y,(c.z-.45)*1.1));vec3 L=warm*(.30+.95*exp(-dl*dl*1.5));
+  if(m==t.z){float x=c.x+h*60.,f=h2(vec2(floor(x/26.),id.x+s));L*=c.y<-R.y+R.y*(.35+.8*f)*step(.35,f)?.34:1.;L*=.92+.16*vn(c.xy*.12);}else if(m==t.y&&r.y>0.){float lp=smoothstep(.30,.24,abs(c.z-.45))*smoothstep(R.x*.62,R.x*.56,abs(c.x));L=mix(L*.8,warm*2.3,lp);}else if(m==t.y)L*=.35;else L*=.62;
+  float bl=h2(id+s+40.);if(k<3.5&&bl>.55){float y=w.y-(bl-.55)*3.4*w.y;if(p.y>y)L=warm*(.50+.10*step(.5,fract(p.y/5.)))*mix(1.,.8,far);}
+  room=mix(L,warm*.62,far);}
+ vec3 dark=vec3(.010,.012,.017);a=mix(wl,mix(base*.75,dark,pn),op);
+ em=on*pn*(1.-mb)*room*mix(1.,.86,far);
+ // (the wall's own thickness round it: its near side dark, and what the room throws on it)
+ float rv=op*(1.-pn);if(rv>0.){bend=e2.x<e2.y?-sign(p.x)*T:vec3(0.,-sign(p.y),0.);em+=rv*on*warm*(e2.y<e2.x&&p.y<0.?.26:.13);ao*=1.-.35*rv*(1.-on);}
+ if(pn>.3&&on<.5){gl=1.5;ro=130.;vec3 Nq=normalize(N+(h-.5)*.05*T+vec3(0.,(h3-.5)*.05,0.)),R=reflect(-V,Nq);em+=pn*(1.-mb)*(night(vec3(R.x,abs(R.y)+.03,R.z))*(.35+.9*pow(1.-max(0.,dot(V,N)),2.))+vec3(.012,.014,.02));}
+ g*=1.-op;a=mix(a,base*.55,mb*pn);}
+`;
+const FS = (HEAD + GLSL + `in vec3 vP,vN,vE;in vec4 vC;in vec2 vU;flat in float vM;out vec4 o;uniform vec4 Lp[${NL}];uniform vec3 Lc[${NL}];uniform vec3 eye,amb,sky,fogC;uniform float fogK,T,smK,wet,rush,picOn;uniform sampler2D pic,pic2,sm,mir;uniform vec2 mS;uniform float mK,low,home,hz,exK,skA;uniform mat4 smM;
 float sh(vec3 p){vec4 s=smM*vec4(p,1.);vec2 q=s.xy*.5+.5;if(min(q.x,q.y)<.01||max(q.x,q.y)>.99)return 0.;float a=0.;for(int i=0;i<8;i++){float t=float(i)*.785;a+=texture(sm,q+vec2(cos(t),sin(t))*(i%2==0?.003:.008)).r;}return a/8.;}
 // the night over it: near black, the city's light along its foot, slow cloud
-vec3 night(vec3 d){float y=max(0.,d.y),a=atan(d.z,d.x);vec3 c=mix(vec3(.060,.066,.088),vec3(.010,.013,.022),smoothstep(0.,.42,y));c+=vec3(.15,.085,.05)*exp(-y*9.)*.65;float n=fb(vec2(a*3.2+T*.004,y*7.));c*=.72+.62*n;return c;}
-void main(){if(vP.y<low)discard;vec3 N=normalize(vN),V=eye-vP;float dist=length(V);V/=dist;if(dot(N,V)<0.)N=-N;vec2 u=vU;float m=vM,ao=vC.a;vec3 a=vC.rgb,em=vec3(0.);float gl=.1,ro=30.,pud=0.,wetF=0.;vec2 g=vec2(0.);float fw=max(fwidth(vP.x),fwidth(vP.z)),near=clamp(1.3-fw*.5,0.,1.);
- if(m>6.5&&m<7.5){o=vec4(night(-V),1.);return;}
+vec3 night(vec3 d){float y=max(0.,d.y),a=atan(d.z,d.x);vec3 c=mix(vec3(.060,.066,.088),vec3(.010,.013,.022),smoothstep(0.,.42,y));c+=vec3(.15,.085,.05)*exp(-y*9.)*.65;float n=fb(vec2(a*3.2+T*.004,y*7.));c*=.72+.62*n;c=c*1.35+vec3(.052,.040,.042)*exp(-y*2.6);return c;}
+// (and as the picture has it, up: how far up its sky)
+vec3 paint(float up,float x){float y=1.-clamp(up,0.,.20);return mix(texture(pic,vec2(.345,y),4.).rgb,texture(pic,vec2(.875,y),4.).rgb,smoothstep(.3,.8,x));}
+vec3 air(vec3 d){if(home<.5)return night(d)*1.2+vec3(.010,.012,.018);float n=fb(vec2(atan(d.z,d.x)*3.2,d.y*7.));return paint(.22-d.y*.36,.5+.5*d.x)*(.86+.28*n)+vec3(.05,.036,.03)*exp(-max(0.,d.y)*7.);}
+/*FACE*/void main(){if(vP.y<low)discard;vec3 N=normalize(vN),V=eye-vP;float dist=length(V);V/=dist;if(dot(N,V)<0.)N=-N;vec2 u=vU;float m=vM,ao=vC.a;vec3 a=vC.rgb,em=vec3(0.);float gl=.1,ro=30.,pud=0.,wetF=0.;vec2 g=vec2(0.);float fw=max(fwidth(vP.x),fwidth(vP.z)),near=clamp(1.3-fw*.5,0.,1.);
+ if(m>6.5&&m<7.5){o=vec4((home>.5?air(-V):night(-V))*(low>-1.?1.-skA:1.),1.);return;}vec3 bend=vec3(0.);
  // a stone, or concrete
  if(m<.5){if(phOn>.5){vec3 t=PH(u/96.,${K('stone')});a*=t;g=PB(u/96.,${K('stone')},PL(t),1.4)*near;}a*=.70+.55*fb(u*.05+vP.y*.02);a*=.72+.28*smoothstep(0.,26.,vP.y);gl=.20;ro=22.;}
  // the road: asphalt under rain, its paint, the water lying on it
@@ -41,39 +77,44 @@ void main(){if(vP.y<low)discard;vec3 N=normalize(vN),V=eye-vP;float dist=length(
  else if(m<5.5){if(phOn>.5){vec3 t=PH(vP.xz/110.,${K('stone')});a*=t*.62;}vec2 f=abs(fract(vP.xz/vec2(74.,50.))-.5);a*=1.-.7*smoothstep(.485,.496,max(f.x,f.y))*near;a*=.6+.6*fb(vP.xz*.02);gl=.8;ro=60.;wetF=.35;pud=.35;}
  else if(m<6.5){a=mix(${`vec3(${C.white.map(v => v.toFixed(3)).join(',')})`},${`vec3(${C.blue.map(v => v.toFixed(3)).join(',')})`},step(.5,fract((u.x+u.y)/17.)));a*=.8;gl=.4;}
  // the Tower, laid over the night by whichever is lighter: what is dark in it is the night's
- else if(m<8.5){vec3 t=texture(pic,vec2(u.x,1.-u.y)).rgb;float e=smoothstep(0.,.08,vC.r)*smoothstep(1.,.92,vC.r)*smoothstep(1.,.90,vC.g);o=vec4(max(vec3(0.),t-.035)*.86*e*vC.b,1.);return;}
+ else if(m<8.5){vec3 t=texture(pic,vec2(u.x,1.-u.y)).rgb;t*=mix(smoothstep(.11,.24,max(t.r,max(t.g,t.b))),1.,exK);float e=smoothstep(0.,.08,vC.r)*smoothstep(1.,.92,vC.r)*smoothstep(1.,.90,vC.g);o=vec4(max(vec3(0.),t-.035)*.86*e*vC.b*(low>-1.?1.-exK:1.),1.);return;}
+ else if(m>11.5&&m<12.5)front(u,vC,N,V,max(fwidth(u.x),fwidth(u.y)),a,em,gl,ro,g,ao,bend);
+ // a shutter down over a shop
+ else if(m>12.5&&m<13.5){float r=fract(u.y/8.);g.y=cos(r*6.283)*.75*near;a*=.34+.5*fb(u*.03)+.12*step(.5,r)*near;a*=.45+.55*smoothstep(0.,40.,u.y);gl=.5;ro=22.;}
+ // the picture, stood up
+ else if(m>13.5){vec3 t=texture(pic,vec2(vE.x,1.-vE.y)).rgb*vC.rgb;em=t*.86;a=t*.55+.003;gl=.12;}
  // the page's own picture of it, on its wall and on its road
- else{vec3 t=m>10.5?texture(pic2,vec2(u.x,1.-u.y)).rgb:texture(pic,vec2(u.x,1.-u.y)).rgb;float l=dot(t,vec3(.35,.5,.15));if(m<9.5){o=vec4(t*vC.rgb,1.);return;}em=t*.76;a=t*.12+.01;gl=1.2;ro=70.;wetF=.55;pud=.5;N=normalize(vec3((vn(vP.xz*.8)-.5)*.14,1.,(vn(vP.xz*.8+5.)-.5)*.14));}
+ else{vec3 t=m>10.5?texture(pic2,vec2(u.x,1.-u.y)).rgb:texture(pic,vec2(u.x,1.-u.y)).rgb;float l=dot(t,vec3(.35,.5,.15));if(m<9.5){o=vec4(mix(paint(u.y,u.x),t*vC.rgb,exK),skA);return;}em=t*.76;a=t*.12+.01;gl=1.2;ro=70.;wetF=.55;pud=.5;N=normalize(vec3((vn(vP.xz*.8)-.5)*.14,1.,(vn(vP.xz*.8+5.)-.5)*.14));}
  if(dot(g,g)>1e-6){vec3 p1=dFdx(vP),p2=dFdy(vP);vec2 d1=dFdx(vU),d2=dFdy(vU);float dt=d1.x*d2.y-d1.y*d2.x;if(abs(dt)>1e-12){vec3 X=normalize(p1*d2.y-p2*d1.y)*sign(dt),Y=normalize(p2*d1.x-p1*d2.x)*sign(dt);N=normalize(N+X*g.x+Y*g.y);}}
+ if(dot(bend,bend)>.1)N=bend;
  vec3 c=a*mix(amb,sky,.5+.5*N.y)*ao;float S=smK>0.?sh(vP):0.;
  for(int i=0;i<${NL};i++){float R=Lp[i].w;if(R<=0.)continue;vec3 l=Lp[i].xyz-vP;float d=length(l);if(d>R)continue;l/=d;float k=1.-d/R;k*=k/(1.+d*d*.00003);float n=max(0.,dot(N,l)*.88+.12);if(i==0)k*=1.-smK*S;vec3 h=normalize(l+V);
   // (on the wet of it a lamp's light is drawn out toward the eye)
   float sp;if(wetF>0.){vec3 q=normalize(vec3(h.x,h.y*mix(1.9,1.25,pud),h.z));sp=pow(max(0.,q.y),mix(26.,150.,pud))*gl*wetF;}else sp=pow(max(0.,dot(N,h)),ro)*gl;c+=(a*n*1.6+vec3(sp)*.55)*Lc[i]*k*mix(1.,ao,.6);}
  if(wetF>0.&&mK>.5){float nv=max(0.,dot(N,V)),F=.09+.91*pow(1.-nv,2.7);vec2 q=gl_FragCoord.xy+N.xz*vec2(420.,420.);vec3 r=vec3(0.);float b=mix(9.,1.5,pud);for(int i=0;i<6;i++){float t=float(i)*1.047+h2(gl_FragCoord.xy)*.8;r+=texture(mir,clamp((q+vec2(cos(t),sin(t)*3.)*b*(i%2==0?1.:2.2))*mS,vec2(0.),vec2(1.))).rgb;}r/=6.;c=c*(1.-F*.5*wetF)+r*F*mix(.72,1.25,pud)*(m>9.5?.8:1.);}
  else if(wetF>0.){vec3 R=reflect(-V,N);float F=.05+.95*pow(1.-max(0.,dot(N,V)),3.6);c+=night(R)*F*.6;}
- c+=em;c=mix(fogC,c,exp(-dist*fogK));o=vec4(c,1.);}`;
-// ---------- cut from the picture ----------
-// the picture is 1536 by 768 in these numbers; the page has it from (-150, -90), 1280 by 640
-const PW = 1536, PH0 = 768, U = (x, y) => [x / PW, y / PH0], FOOT = 440;
-// each house: left and right in it, its top; a smaller storey on its roof
-const HOUSE = [{ x0: 2, x1: 118, y: 223 }, { x0: 184, x1: 357, y: 290, cap: [192, 326, 264] }, { x0: 361, x1: 470, y: 197 }, { x0: 580, x1: 668, y: 311 }, { x0: 1131, x1: 1330, y: 252 }, { x0: 1335, x1: 1535, y: 289, cap: [1370, 1512, 264] }];
-const px = x => x / 1.2 - 150 - 240 * .2, ph = y => 470 - 180 - (y / 1.2 - 90);
+ c+=em;c=mix(fogC,c,exp(-dist*fogK));
+ // (the wet air of the city between: what is far off goes into the light over it)
+ float q=(1.-exp(-max(0.,dist-620.)*hz));if(q>.004)c=mix(c,air(normalize(vec3(-V.x,max(.015,-V.y*.8),-V.z))),q);
+ if(vE.z>.5)c=low>-1.?c*(1.-exK):mix(c,texture(pic,vec2(vE.x,1.-vE.y)).rgb,exK);
+ o=vec4(c,1.);}`).replace('/*FACE*/', FACE);
+// (a place on the picture, 1536 by 768 of it, as the shader has them)
+const U = (x, y) => [x / 1536, y / 768], TW = (TOWER.x1 - TOWER.x0) / 1.2, TH = (TOWER.y1 - TOWER.y0) / 1.2;
 export class Block extends Place {
-  constructor(ink) { super(ink); const u = this.u; u.pic = { value: this.blank }; u.pic2 = { value: this.blank }; u.picOn = { value: 0 }; u.home = { value: 0 }; this.m.dispose(); this.m = raw(VS, FS, u, { side: THREE.DoubleSide }); this.far = new THREE.Group(); this.all = new THREE.Group(); this.back = new THREE.Group(); this.back.visible = false; this.scene.add(this.far, this.all, this.back); this.at0 = 0; this.steps = [() => this.road3(), () => this.houses(), () => this.street(), () => this.things(), () => this.page(), () => this.lights()]; }
+  constructor(ink) { super(ink); const u = this.u; u.pic = { value: this.blank }; u.pic2 = { value: this.blank }; u.picOn = { value: 0 }; u.home = { value: 0 }; this.m.dispose(); for (const k of ['flatK', 'exK', 'skA', 'hz']) u[k] = { value: 0 }; this.m = raw(VB, FS, u, { side: THREE.DoubleSide }); this.mh = raw(VH, FS, u, { side: THREE.DoubleSide }); this.far = new THREE.Group(); this.all = new THREE.Group(); this.back = new THREE.Group(); this.back.visible = false; this.scene.add(this.far, this.all, this.back); this.at0 = 0; this.far1 = []; this.town = new Town(M); this.roadsG = new Mesh3(); this.steps = [() => this.road3(), ...this.houses(), () => this.card(), () => this.street(), () => this.things(), () => this.stood(), () => this.page(), () => this.lights()]; }
   warm() { if (this.at0 >= this.steps.length) return true; this.steps[this.at0++](); return this.at0 >= this.steps.length; }
   // (its picture, and the surfaces as photographs)
   dress() { if (!this.u.picOn.value) { const t = picture('roadblock', 'wall', { flip: true }), t2 = picture('roadblock', 'walllow', { flip: true }); if (!t || !t2) return false; this.held = [t, t2]; this.u.pic.value = t; this.u.pic2.value = t2; this.u.picOn.value = 1; } return this.photo.step(); }
   road3() { const G = new Mesh3(), x0 = -5200, x1 = 3300; G.quad([[x0, 0, NEAR], [x1, 0, NEAR], [x1, 0, FAR], [x0, 0, FAR]], M.road, [1, 1, 1]); this.road = this.add(G, this.all);
     const H = new Mesh3(); for (const [k, f, s] of [[FAR, FF - 60, 1], [NEAR, NF + 60, -1]]) { H.quad([[x0, KB, k - 7 * s], [x1, KB, k - 7 * s], [x1, KB, f], [x0, KB, f]], M.walk, C.walk); H.quad([[x0, 0, k], [x1, 0, k], [x1, KB, k], [x0, KB, k]], M.stone, C.conc.map(v => v * .8)); H.quad([[x0, KB, k], [x1, KB, k], [x1, KB, k - 7 * s], [x0, KB, k - 7 * s]], M.stone, C.conc); } this.walks = this.add(H, this.all);
     // the night: a wall of it all round
-    const N = new Mesh3(), R = 7600, n = 24, rows = [-900, 5200].map(y => [...Array(n + 1)].map((_, k) => { const t = k / n * Math.PI * 2; return [[Math.cos(t) * R - 600, y, Math.sin(t) * R], [0, 0, 1]]; })); N.sheet(rows, M.sky, [1, 1, 1]); this.dome = this.add(N); }
-  // a run of houses down one side, the picture's six over again in another order; each a box of its own height
-  houses() { const G = new Mesh3(), put = (h, x, s, f, d, k, flip) => { const w = (h.x1 - h.x0) / 1.2 * k, H = (ph(h.y) - KB) * k + KB, uv = (a, b, t) => { const q = [[a, FOOT], [b, FOOT], [b, t], [a, t]]; return (flip ? [q[1], q[0], q[3], q[2]] : q).map(p => U(...p)); }, z = f, zb = f - d * s; const wall = (x0, x1, y0, y1, z0, a, b, t, foot) => { const q = uv(a, b, t); if (foot != null) for (const i of [0, 1]) q[i][1] = foot / PH0; G.quad(s > 0 ? [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]] : [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], M.front, [1, 1, 1], { uv: q }); };
-      wall(x, x + w, 0, H, z, h.x0, h.x1, h.y); for (const e of [x, x + w]) G.quad([[e, 0, z], [e, 0, zb], [e, H, zb], [e, H, z]], M.stone, C.house); G.quad([[x, H, z], [x + w, H, z], [x + w, H, zb], [x, H, zb]], M.stone, C.house);
-      if (h.cap) { const [a, b, t] = h.cap, i = (a - h.x0) / (h.x1 - h.x0), j = (b - h.x0) / (h.x1 - h.x0), H2 = (ph(t) - KB) * k + KB, zi = z - 26 * s; wall(x + w * i, x + w * j, H, H2, zi, a, b, t, h.y - 1); for (const e of [x + w * i, x + w * j]) G.quad([[e, H, zi], [e, H, zb], [e, H2, zb], [e, H2, zi]], M.stone, C.house); } return w; };
-    const run = (s, f, x, end, seed) => { let i = 0; while (x < end) { const h = HOUSE[(seed + i * 5 + (i * i) % 3) % HOUSE.length], k = BIG * (.92 + .3 * rnd(seed * 7 + i)); x += put(h, x, s, f, 700, k, rnd(seed + i * 3) > .5) + (rnd(i * 5 + seed) > .72 ? 150 : 6); i++; } }; run(1, FF, -5000, 3200, 1); run(-1, NF, -5000, 3200, 4); this.fronts = this.add(G, this.all);
-    // the Tower at the end of the avenue, always turned to the lens; how far across and up it each corner is goes with it, for its edges
-    const T = new Mesh3(), a = 575, b = 1160, t = 62, w = (b - a) / 1.2, H = (FOOT - t) / 1.2, q = [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]]; T.quad(q.map(([i, j]) => [i * w, j * H, 0]), M.tower, [1, 1, 1], { uv: [U(a, FOOT), U(b, FOOT), U(b, t), U(a, t)] }); q.forEach(([i, j], n) => { T.t[n * 4] = i + .5; T.t[n * 4 + 1] = j; }); const m = raw(VS, FS, this.u, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.MaxEquation }); this.tower = new THREE.Mesh(T.geo(), m); this.tower.frustumCulled = false; this.tower.renderOrder = 2; this.all.add(this.tower); this.towerAt(3700, 40, 6); }
+    const N = new Mesh3(), R = 7600, n = 24, rows = [-900, 5200, 14000, 40000].map(y => [...Array(n + 1)].map((_, k) => { const t = k / n * Math.PI * 2; return [[Math.cos(t) * R - 600, y, Math.sin(t) * R], [0, 0, 1]]; })); N.sheet(rows, M.sky, [1, 1, 1]); this.dome = this.add(N); }
+  // the houses down both sides, a stretch at a time, with the streets that go off between them; and the city over their roofs
+  houses() { const T = this.town, W = [[1030, 1370], [-1960, -1620]], E = [[-1010, -690], [-3300, -2980]], put = f => () => { f(); this.add(T.take(), this.all); }; return [put(() => T.side(1, FF, -5000, -1960, 1, W)), put(() => T.side(1, FF, -1620, 1030, 2, W)), put(() => T.side(1, FF, 1370, 3300, 3, W)), put(() => T.side(-1, NF, -5000, -1010, 4, E)), put(() => T.side(-1, NF, -690, 3300, 5, E)), ...[[1, FF, ...W[0], 61], [1, FF, ...W[1], 62], [-1, NF, ...E[0], 63], [-1, NF, ...E[1], 64]].map(q => put(() => T.street(...q, this.far1, this.roadsG))), put(() => T.skyline(1, FF, 71)), put(() => T.skyline(-1, NF, 72)), () => { this.roads = this.add(this.roadsG, this.all); }]; }
+  // the Tower at the end of the avenue, always turned to the lens; how far across and up it each corner is goes with it, for its edges
+  card() { const T = new Mesh3(), { x0: a, x1: b, y0: t, y1: f } = TOWER, q = [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]]; T.quad(q.map(([i, j]) => [i * TW, j * TH, 0]), M.tower, [1, 1, 1], { uv: [U(a, f), U(b, f), U(b, t), U(a, t)] }); q.forEach(([i, j], n) => { T.t[n * 4] = i + .5; T.t[n * 4 + 1] = j; }); const m = raw(VB, FS, this.u, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.MaxEquation }); this.tower = new THREE.Mesh(T.geo(), m); this.tower.frustumCulled = false; this.tower.renderOrder = 2; this.scene.add(this.tower); this.towerAt(3700, 40, 6); }
+  // the city of the page's picture, in the round
+  stood() { const S1 = new Stood(M).make(), g = S1.geo(), q = this.city = new THREE.Mesh(g, this.mh); q.frustumCulled = false; this.back.add(q); const G2 = new Stood(M); G2.ground(); const p = this.plain = new THREE.Mesh(G2.geo(), this.mh); p.frustumCulled = false; this.back.add(p); }
   towerAt(x, z, k) { this.tw = { x, z, k }; }
   street() { const G = new Mesh3(), i0 = C.iron, bar = (a, b, w, c = i0, m = M.iron) => G.bar(a, b, w, m, c);
     // the lamps: a post at the kerb, its arm out over the road, the lamp hung from it; the wires of the trolley between them
@@ -96,13 +137,15 @@ export class Block extends Place {
   // the page's own picture, on its wall (its depth 240) and on its road
   page() { const G = new Mesh3(), F = new Mesh3(), uv = (X, Y) => [(X + 150) / 1280, (Y + 90) / 640], at = (x, h, d) => uv(x + d * PSX, GB - h - d * PSY), x0 = -198, x1 = 1082, top = 380; G.quad([[x0, KB, -240], [x1, KB, -240], [x1, top, -240], [x0, top, -240]], M.wall, [1, 1, 1], { uv: [at(x0, KB, 240), at(x1, KB, 240), at(x1, top, 240), at(x0, top, 240)] }); G.quad([[x0, top, -240], [x1, top, -240], [x1, 2600, -240], [x0, 2600, -240]], M.wall, [.86, .86, .9], { uv: [[.2, .004], [.44, .004], [.44, .002], [.2, .002]] }); for (const [a, b, h] of [[-107, 208, 0], [208, 240, KB]]) { const n = 8; for (let i = 0; i < n; i++) { const d0 = a + (b - a) * i / n, d1 = a + (b - a) * (i + 1) / n, L = d => -146 - d * PSX, R = d => 1126 - d * PSX; F.quad([[L(d0), h, -d0], [R(d0), h, -d0], [R(d1), h, -d1], [L(d1), h, -d1]], M.floor, [1, 1, 1], { uv: [at(L(d0), h, d0), at(R(d0), h, d0), at(R(d1), h, d1), at(L(d1), h, d1)] }); } }
     { const n = 6, a = -500, b = -107, L = d => -146 - d * PSX, Rr = d => 1126 - d * PSX, w = (x, d) => [(x + d * PSX + 150) / 1280, (GB - d * PSY - 550) / 320]; for (let i = 0; i < n; i++) { const d0 = a + (b - a) * i / n, d1 = a + (b - a) * (i + 1) / n; F.quad([[L(d0), 0, -d0], [Rr(d0), 0, -d0], [Rr(d1), 0, -d1], [L(d1), 0, -d1]], M.low, [1, 1, 1], { uv: [w(L(d0), d0), w(Rr(d0), d0), w(Rr(d1), d1), w(L(d1), d1)] }); } }
-    { const B = new Mesh3(); B.quad([[-5200, -.6, 700], [3300, -.6, 700], [3300, -.6, -240], [-5200, -.6, -240]], M.road, [1, 1, 1]); this.under = this.add(B, this.back); } this.pwall = this.add(G, this.back); this.pfloor = this.add(F, this.back); }
-  lights() { this.halo([...POSTS.map(p => [p.x, 316, (p.s < 0 ? FAR - 16 + 104 : NEAR + 16 - 104), 74, [1, .66, .30]]), [MAST.x - 12, MAST.y + 12, MAST.z, 250, [.75, .85, 1]], [TRI.x - 12, TRI.y, TRI.z, 170, [.75, .85, 1]]]); const b = (a, to, wa, wb, c) => [a, to, wa, wb, c]; this.beamM = this.beams([b([MAST.x - 12, MAST.y + 10, MAST.z], [120, 10, -120], 22, 250, [.10, .115, .14]), b([TRI.x - 12, TRI.y, TRI.z], [-220, 26, -190], 16, 170, [.10, .115, .14])]); }
-  // which of it is seen: the street (0), or the page's picture of it (1)
-  show(home) { this.u.home.value = home ? 1 : 0; this.all.visible = !home; this.back.visible = !!home; this.dome.visible = !home; if (this.halos) this.halos.visible = !home; if (this.beamM) this.beamM.visible = !home; this.homeOn = !!home; }
+    { const B = new Mesh3(); B.quad([[-5200, -.6, 700], [3300, -.6, 700], [3300, -.6, -240], [-5200, -.6, -240]], M.road, [1, 1, 1]); this.under = this.add(B, this.back); } this.pwall = this.add(G, this.back); this.pwall.material = raw(VB, FS, this.u, { side: THREE.DoubleSide, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor }); this.pwall.renderOrder = -1; this.dome.renderOrder = -2; this.dome.material = raw(VB.replace(/}$/, 'gl_Position.z=gl_Position.w*.9999;}'), FS, this.u, { side: THREE.DoubleSide, depthTest: false, depthWrite: false }); this.pfloor = this.add(F, this.back); }
+  lights() { this.halo([...this.far1, ...POSTS.map(p => [p.x, 316, (p.s < 0 ? FAR - 16 + 104 : NEAR + 16 - 104), 74, [1, .66, .30]]), [MAST.x - 12, MAST.y + 12, MAST.z, 250, [.75, .85, 1]], [TRI.x - 12, TRI.y, TRI.z, 170, [.75, .85, 1]]]); const b = (a, to, wa, wb, c) => [a, to, wa, wb, c]; this.beamM = this.beams([b([MAST.x - 12, MAST.y + 10, MAST.z], [120, 10, -120], 22, 250, [.10, .115, .14]), b([TRI.x - 12, TRI.y, TRI.z], [-220, 26, -190], 16, 170, [.10, .115, .14])]); }
+  // which of it is seen: the street (0), or the city of the page's picture (1), flat: how far that has gone down onto its wall
+  show(home, flat = 1) { const u = this.u, st = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }; u.home.value = home ? 1 : 0; this.homeOn = !!home; this.flat = home ? flat : 0; u.flatK.value = home ? flat : 0; u.exK.value = home ? st(.94, 1, flat) : 0; u.skA.value = home ? st(.20, .60, flat) : 0; u.hz.value = home ? .00009 * (1 - flat) : .00034; this.all.visible = !home; this.back.visible = !!home; this.dome.visible = !home || flat < 1; if (this.halos) this.halos.visible = !home; if (this.beamM) this.beamM.visible = !home; }
   // the lamps that burn there: those of the avenue nearest x, the two floods, and what the scene adds (more, first)
-  light(x, more = [], k = 1) { const L = more.slice(); if (this.homeOn) { L.push([796, 250, -200, 900, FLOOD.map(v => v * .6 * k)], [150, 190, -160, 520, SODIUM.map(v => v * .5 * k)]); return L; } L.push([MAST.x - 14, MAST.y + 8, MAST.z, 1500, FLOOD.map(v => v * 1.15 * k)], [TRI.x - 14, TRI.y, TRI.z, 760, FLOOD.map(v => v * .8 * k)]); const P = POSTS.slice().sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x)).slice(0, 5); for (const p of P) L.push([p.x, 312, p.s < 0 ? FAR + 88 : NEAR - 88, 720, SODIUM.map(v => v * k)]); return L; }
-  // the Tower's card turned to the lens
+  light(x, more = [], k = 1) { const L = more.slice(); if (this.homeOn) { L.push([796, 250, -200, 900, FLOOD.map(v => v * .6 * k)], [150, 190, -160, 520, SODIUM.map(v => v * .5 * k)]); const q = 1 - this.flat; if (q > .01) L.push([-300, 230, -1060, 1500, SODIUM.map(v => v * 1.5 * q)], [900, 230, -1040, 1500, SODIUM.map(v => v * 1.5 * q)], [2300, 420, -900, 2200, FLOOD.map(v => v * 1.2 * q)]); return L; } L.push([MAST.x - 14, MAST.y + 8, MAST.z, 1500, FLOOD.map(v => v * 1.15 * k)], [TRI.x - 14, TRI.y, TRI.z, 760, FLOOD.map(v => v * .8 * k)]); const P = POSTS.slice().sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x)).slice(0, 5); for (const p of P) L.push([p.x, 312, p.s < 0 ? FAR + 88 : NEAR - 88, 720, SODIUM.map(v => v * k)]); return L; }
+  // the Tower's card at home: from as far off as it would be to its place on the wall, turned to the lens (yaw) till then
+  stand(yaw) { const q = this.tower, f = this.flat, k = TOWER.k ** (1 - f), [x, y] = flatAt((TOWER.x0 + TOWER.x1) / 2, TOWER.y1), A = LENS0; q.position.set(A[0] + (x - A[0]) * k, A[1] + (y - A[1]) * k, A[2] - 338 * k); q.rotation.y = -yaw * (1 - f); q.scale.set(k, k, k); q.updateMatrixWorld(true); }
+  // and in the street
   face(cam) { const { x, z, k } = this.tw, q = this.tower; q.position.set(x, 0, z); q.rotation.y = Math.atan2(cam.position.x - x, cam.position.z - z); q.scale.set(k, k, k); q.updateMatrixWorld(true); }
   depth(r, cam) { const h = this.back.visible, t = this.tower.visible, d = this.dome.visible; this.tower.visible = this.dome.visible = false; if (h) this.back.visible = false; try { super.depth(r, cam); } finally { this.tower.visible = t; this.dome.visible = d; this.back.visible = h; } }
   free() { super.free(); for (const t of this.held || []) t.dispose(); } }
