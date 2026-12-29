@@ -17,6 +17,8 @@ seen sk_feelui.js and sk_css_feel.css.
   any count (`ctx`); then the Flow count does (x2, x3, x5; the last man standing counts as x3). The game's own kill stays where two go
   down in one blow, for a throw, a kick or a bolt, across a table, and where a scene has taken the finisher away (`fin:null`). New
   for the rules: where the two end up, and that a man kicked into a table or a chair breaks it.
+- Since V143, on the published page, a killing blow at a standing man ends a sequence (combat-sequences.md): the special kills are endings there,
+  picked by the command, what is behind the man and what he has not seen, not by the Flow count. A man on the floor still gets them as here.
 - What all three remember is the fight's own, emptied as it starts, and each kill's leaning is drawn from the fight's seed beside its
   dice: the same seed and the same commands are the same fight still (the dice suite).
 - The camera (`FEEL.cam`), the burst behind the man struck (`FEEL.flash`) and Flow as chips with the next blow picked ahead

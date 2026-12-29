@@ -42,3 +42,4 @@ The react suite (sk_react_test.js) checks the window, each answer and what it pa
 Hold, cover and Flow. `node tools/cmp/flow_probe.js` counts runs and how they end over the 36 auto fights. `node tools/cmp/react_probe.js` and `node tools/cmp/break_causes.js` run 36 auto fights and count answers, breaks and wins;
 `node tools/cmp/fight_trace.js <arena> <n> <seed>` traces one fight. `node uiwork/react_shots.js <out> [react,broken,input]
 [land,port,desk] [arena] [crew]` photographs the answer window and a break.
+Since V143 the published page plays his blows as sequences, and the dining room has rules and a panel of its own: combat-sequences.md.

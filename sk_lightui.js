@@ -158,6 +158,8 @@ function prepass(){
     const J=f.p,dx=f.dep*PSX,dy=-f.dep*PSY,cxm=(J[PEL].x+J[CHE].x)/2,mir=mirrored(f);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     for(const q of J){if(!q)continue;const a=q.x;if(a<x0)x0=a;if(a>x1)x1=a;if(mir){const b=2*cxm-q.x;if(b<x0)x0=b;if(b>x1)x1=b;}if(q.y<y0)y0=q.y;if(q.y>y1)y1=q.y;}
     for(const Q of [f.scarf,f.tail&&f.tail.q])if(Q)for(const q of Q){if(q.x<x0)x0=q.x;if(q.x>x1)x1=q.x;if(q.y<y0)y0=q.y;if(q.y>y1)y1=q.y;}
+    // (and the whip of a sequence, run out past all of him: spike/phrase/whip.js)
+    if(f._wh&&f._whip){const W=f._whip;for(let i=0;i<W.x.length;i++){const a=W.x[i],b=W.y[i];if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b;}}
     if(!Number.isFinite(x0+x1+y0+y1))continue;
     // (on a bike drawn larger than life, coming at the camera, or lying right over: all round where it meets the road, by its size)
     {const T=f.mount&&typeof hwyTurn==='function'?hwyTurn(f.mount):null;if(T&&(T.k>1||Math.abs(T.roll)>.5)){const B=f.mount,r=178*T.k;x0=B.x-r;x1=B.x+r;y0=B.gy-r;y1=B.gy+r*.3;}}

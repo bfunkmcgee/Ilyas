@@ -34,6 +34,7 @@ A branch started before then may carry changes to the old page. Keep this index 
 
 - [Combat and the rules list](docs/how/combat.md): balance, openings and the exchange; `RULES`, where every change to the rules is an entry.
 - [Animation](docs/how/animation.md): poses, moves, the attack as data, styles, rank, variants and combos.
+- [The fighting as sequences, and the dining room's rules](docs/how/combat-sequences.md): his blows, the men's and what he is driven into as short sequences; the dining room's four commands, big blows, Flow and panel.
 - [Stances, the free rise and the spells](docs/how/stances-and-spells.md): the arc-blade's stances, rising at his turn, the newer spells.
 - [Fighting styles](docs/how/styles.md): the registry, each style's rules and motion.
 - [The flow test's parts](docs/how/flow.md): quick answers, Flow, the compact phone HUD, intent labels, build in the motion.
