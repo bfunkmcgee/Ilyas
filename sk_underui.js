@@ -53,7 +53,7 @@ V11UI.init.push(()=>{const snd=S.hooks.sound;
 // it does under the fall's (sk_fallcutui.js), and the shot's picture is put down in its place, under the story's bars and words.
 const UnderFilm=(()=>{let CLIP=null;
   // (alone: the cradle's scene is over and its climb about to begin, with a breath between them that is no scene's)
-  const up=()=>!!UFILM.view&&(!!S.cut||UFILM.view.name==='alone')&&['sundown','roadblock','platform','line','deep','lobby','gondola','officeback','roof'].includes(S.story&&S.story.key)&&typeof THREED!=='undefined'&&!!THREED.reel&&THREED.on&&!THREED.err&&!THREED.lost&&!S.classicLook;
+  const up=()=>!!UFILM.view&&(!!S.cut||UFILM.view.name==='alone')&&['sundown','roadblock','platform','line','deep','lobby','gondola','officeback','roof','ball','duet'].includes(S.story&&S.story.key)&&typeof THREED!=='undefined'&&!!THREED.reel&&THREED.on&&!THREED.err&&!THREED.lost&&!S.classicLook;
   // (the clip is taken off the canvas it was put on: under the sheets, spike/layers/layers.js, a frame starts on one and ends on another)
   function unclip(){if(!CLIP)return;const c=CLIP;CLIP=null;c.restore();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
   // (a film that ends on the page's own view gives way to the page itself: over the last of it, `sit` seconds, the page is drawn as ever and what is

@@ -36,7 +36,7 @@ const WING={x0:-480,x1:900,far:206,h:252,door:{x:826,w:70,h:154},part:{x:-14,w:1
 storyArena('service',{label:'Service wing',name:'The service wing',ground:()=>GB,wall:null,far:206,minX:-450,maxX:850,wide:[-476,896]});
 
 // ---------- the state of the ballroom ----------
-// look: 'full' (the ball), 'red' (the groove), 'dim' (everyone gone); lookK: how far the red has come in, 0 to 1. people: where they are: 'mingle', 'lines' (forming
+// look: 'full' (the ball) or 'dim' (everyone gone); lookK: how far the red has come in over it, 0 to 1. people: where they are: 'mingle', 'lines' (forming
 // since t0), 'dance', 'after', 'gone'. dance: what is being danced: {id, D, map, t0}. call: when the flute was played. lift: how far up the pit's lift is.
 // cracks: where the floor has given, [{x,d,t}]. heard: which talk he has overheard. mask: who has his mask off (the guest he took it from).
 S.ball=null;
@@ -54,7 +54,7 @@ function ballDance(id,seq,map,o){const D=DANCE.danceNew(seq,Object.assign({m:DAN
 // already when he comes in, behind the statues (ROUND), and come forward when the flute is played.
 const COUPLES=[[150,96],[300,96],[600,96],[750,96],[-150,96],[0,96],[900,96],[1050,96]],ROUND=[null,null,null,null,[-60,268],[138,262],[762,262],[960,268]];
 // the groups that stand and talk, by where each is and who is in it: what he overhears as he goes by (TALK, sk_ball.js) is theirs
-const GROUPS={door:[1292,158],arms:[1130,166],lantern:[960,160],guns:[760,158],gods:[300,158],sareth:[136,166],ear:[-190,160],lab:[-392,158]};
+const GROUPS={door:[1292,158],arms:[1130,166],lantern:[960,160],guns:[760,158],gods:[300,158],sareth:[136,166],ear:[-190,160],lab:[-366,236]};
 const GUESTS=(()=>{const L=[],C=['#3a2036','#1f3a44','#4a2a1c','#22324a','#3e3a22','#44202a','#2c2a44','#1f3b30'],D=['#7a2f4a','#2f6a72','#8a5a2a','#4a5a92','#7a7036','#8e3a3a','#5a4a8c','#3a7a5c'],H=['#1c1714','#3a2a1c','#6a5a48','#a89a84','#2a2228','#5a3a22'];
   // (the first eight stand about in the nearer groups till the flute is played)
   const wait=[['lantern',-1],['lantern',1],['guns',-1],['guns',1],['gods',-1],['gods',1],['sareth',-1],['sareth',1]];let w=0;
@@ -62,11 +62,11 @@ const GUESTS=(()=>{const L=[],C=['#3a2036','#1f3a44','#4a2a1c','#22324a','#3e3a2
   const more=[['door','m',-1],['door','w',1],['arms','w',-1],['arms','m',1],['arms','w',0],['guns','m',0],['sareth','w',0],['ear','w',-1],['ear','m',1],['lab','m',-1],['lab','w',1]];
   more.forEach(([g,r,s],i)=>L.push({id:'g'+i,r,pair:null,h:.97+.02*(i%4),col:(r==='m'?C:D)[(i*5+1)%8],hair:H[(i*3+1)%6],mask:1+(i*3+2)%5,late:0,group:g,side:s}));
   // the one who is not looking: his mask is the one Ilyas takes
-  L.push({id:'mark',r:'m',pair:null,h:1.0,col:'#2a2f3e',hair:'#2a2228',mask:2,late:0,at:[1352,132],turn:-.4});
+  L.push({id:'mark',r:'m',pair:null,h:1.0,col:'#2a2f3e',hair:'#2a2228',mask:2,late:0,at:[1352,132],turn:2.75});
   return L;})();
 // the ones with work to do: the band leader and his flute, the four who play for the waltz, the five on the lift; the executives round Tuiolet and the two who guard her
-const STAFF=[{id:'leader',r:'m',h:1.03,col:'#5a4320',hair:'#c9c2b2',mask:3,at:[668,268],turn:1.9,part:'flute'},
-  {id:'viol1',r:'w',h:.98,col:'#26343a',hair:'#3a2a1c',mask:1,at:[722,346],turn:1.5,part:'bow'},{id:'viol2',r:'m',h:1.0,col:'#22282e',hair:'#6a5a48',mask:4,at:[762,352],turn:1.6,part:'bow'},
+const STAFF=[{id:'leader',r:'m',h:1.03,col:'#5a4320',hair:'#c9c2b2',mask:3,at:[766,284],turn:1.9,part:'flute'},
+  {id:'viol1',r:'w',h:.98,col:'#26343a',hair:'#3a2a1c',mask:1,at:[716,346],turn:1.5,part:'bow'},{id:'viol2',r:'m',h:1.0,col:'#22282e',hair:'#6a5a48',mask:4,at:[762,352],turn:1.6,part:'bow'},
   {id:'cello',r:'m',h:1.02,col:'#26262e',hair:'#1c1714',mask:5,at:[806,346],turn:1.6,part:'low'},{id:'harp',r:'w',h:.99,col:'#38303e',hair:'#a89a84',mask:2,at:[850,354],turn:1.8,part:'pluck'},
   {id:'drums',r:'m',h:1.0,col:'#3a1c1c',hair:'#1c1714',mask:0,at:[1000,372],turn:1.57,part:'drum',lift:1},{id:'bass',r:'w',h:1.0,col:'#2a1a22',hair:'#6a2a2a',mask:0,at:[926,340],turn:1.4,part:'strum',lift:1},
   {id:'gtr1',r:'m',h:1.03,col:'#1e2024',hair:'#3a2a1c',mask:0,at:[966,330],turn:1.5,part:'strum',lift:1},{id:'gtr2',r:'w',h:.98,col:'#3e2416',hair:'#2a2228',mask:0,at:[1040,332],turn:1.7,part:'strum',lift:1},
@@ -79,7 +79,7 @@ const TUI_AT=[450,424];
 // (worked out from S.ball and the clock alone, so it is the same however often it is asked). The two dances have the crowd's own steps, on the house's bodies: DANCED below.
 const DANCED={};
 // (the waltz begins with the men on our side facing the women, and ends a quarter round, each pair along the room, so far on: BALL.drift)
-function crowdDance(id){if(!DANCED[id])DANCED[id]=DANCE.danceNew(id==='waltz'?WALTZ:id==='groove'?GROOVE:['box','box','box','box'],{turn:id==='groove'?0:-Math.PI/2,x:id==='waltz'?BALL.drift:0,travel:id==='turn'?.5:BALL.travel});return DANCED[id];}
+function crowdDance(id){if(!DANCED[id])DANCED[id]=DANCE.danceNew(id==='waltz'?WALTZ:id==='groove'?[...GROOVE,...CODA]:['box','box','box','box'],{turn:id==='groove'?0:-Math.PI/2,x:id==='waltz'?BALL.drift:0,travel:id==='turn'?.5:BALL.travel});return DANCED[id];}
 function crowdAt(t=S.t){const B=S.ball;if(!B||B.people==='gone')return[];const out=[],put=(who,x,d,yaw,pose,o)=>out.push(Object.assign({who,x,z:-d,y:ballH(x,d),yaw,pose,b:0,D:null},o));
   const D=B.dance,bt=D?DANCE.beatOf(D.map,t-D.t0):0,u=B.people==='lines'?clamp((t-B.t0)/2.6,0,1):B.people==='after'?1-clamp((t-B.t0-.4)/3.2,0,1):0;
   for(const G of GUESTS){
@@ -96,7 +96,7 @@ function crowdAt(t=S.t){const B=S.ball;if(!B||B.people==='gone')return[];const o
         put(G,px,pd,on?Math.atan2(-(ld-d0),lx-x0)+(B.people==='after'?Math.PI:0):u>=.5?h[2]:yaw??h[2],on?'walk':u>=.98?'stand':pose,{step:k*far});continue;}}
     put(G,x,d,yaw,pose);}
   for(const G of STAFF){let[x,d]=G.at,y=null;if(G.lift){if(B.lift<=.01)continue;y=lerp(-BALL.lift.deep,BALL.lift.up,sstep(B.lift));}
-    put(G,x,d,G.turn,G.part==='flute'&&B.call!=null&&t-B.call<3?'flute':G.part==='fawn'||G.part==='guard'?G.part:D||B.people==='mingle'?G.part==='flute'?'stand':G.part:'stand',{b:D?bt:(t-B.t0)*1.6,y:y??ballH(x,d)});}
+    put(G,x,d,G.turn,G.part==='flute'&&B.call!=null&&t-B.call<3.2?'flute':G.part==='fawn'||G.part==='guard'?G.part:D||B.people==='mingle'?G.part==='flute'?'stand':G.part:'stand',{b:D?bt:(t-B.t0)*1.6,y:y??ballH(x,d)});}
   return out;}
 // ---------- how they stand, talk and play ----------
 // A body for whoever is not dancing, in the terms a dance gives one in (danceAt): on his own spot, facing along x, his right toward z. s: whose (so that no two sway together);
@@ -109,7 +109,7 @@ function crowdPose(kind,B,t,s,b){const br=Math.sin(t*1.5+s*1.7),sw=Math.sin(t*.5
   case'talk':return standPose(B,{pz:sw*1.6,drop:1+.5*br,ts:.12*sw,lean:.02,R:[17+3*e,9+3*sw,-15+5*Math.max(0,e)],L:s%2?[9,9,-31]:null});
   case'fawn':return standPose(B,{drop:2,lean:.22+.03*br,R:[15,2,-20+2*e],L:[15,2,-22+2*e]});
   case'guard':return standPose(B,{drop:0,R:[6,3,-46],L:[6,3,-47],A:[[1,3.06*B.sz+B.heel,11],[1,3.06*B.sz+B.heel,-11]]});
-  case'flute':return standPose(B,{drop:1+hit*1.5,lean:-.04+.05*Math.sin(b*2),R:[11,17,17],L:[10,-5,17]});
+  case'flute':return standPose(B,{drop:1+hit*1.5,lean:-.02+.06*Math.sin(b*2),side:.05*Math.sin(b),R:[12,33,7+hit],L:[14,14,7+hit]});
   case'bow':return standPose(B,{drop:1,lean:.05,ts:.3,R:[15,6+9*Math.sin(b*Math.PI),1],L:[21,8,5]});
   case'low':return standPose(B,{drop:9,lean:.14,R:[17,10+9*Math.sin(b*Math.PI),-26],L:[12,3,0]});
   case'pluck':return standPose(B,{drop:4,lean:.08,R:[22,4+3*Math.sin(b*TAU),-9],L:[22,4-3*Math.sin(b*TAU),-13]});

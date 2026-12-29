@@ -83,7 +83,7 @@ function throwInto(D,P,by,o={}){const T=o.T||.40,dir=Math.sign(P.box.cx-D.p[PEL]
 // A blow of a warrior's that would put him on his back, or a hard one with a statue behind him, sends him through it instead.
 {const ra=resolveAttack;resolveAttack=function(A,D){const r=ra.apply(this,arguments),sv=S.story;if(r&&sv&&sv.key==='duet'&&sv.step==='fight'&&A.team===1&&D===hero()&&(r.out==='hit'||r.out==='crit')){const dir=Math.sign(D.station-A.station)||A.facing,P=statueNear(D.station,dir);
     if(P&&(r.kd||r.out==='crit'||r.dmg>=16)){r.thrown=P;r.kd=true;}}return r;};}
-V11.step.push(()=>{const ex=S.game&&S.game.ex,r=ex&&ex.res,B=S.ball;if(!B||!r||!r.thrown||r.thrownDone||B.fly||!ex.D||ex.D.dead||!ex.D.downed)return;r.thrownDone=true;if(!r.thrown.broken){throwInto(ex.D,r.thrown,ex.A,{T:.42});ex.dur=Math.max(ex.dur||0,S.t-ex.t0+1.5);S.callouts.push({i:ex.D.idx,text:'Thrown',age:0,life:1.2,dx:0,big:true});}});
+V11.step.push(()=>{const ex=S.game&&S.game.ex,r=ex&&ex.res,B=S.ball;if(!B||!r||!r.thrown||r.thrownDone||B.fly||!ex.D||ex.D.dead||!ex.D.downed)return;r.thrownDone=true;if(!r.thrown.broken){throwInto(ex.D,r.thrown,ex.A,{T:.42});S.hooks.log({type:'ball',A:ex.A,D:ex.D,st:r.thrown});ex.dur=Math.max(ex.dur||0,S.t-ex.t0+1.5);S.callouts.push({i:ex.D.idx,text:'Thrown',age:0,life:1.2,dx:0,big:true});}});
 // ---------- one of them, by the two of you ----------
 // The team throw: offered when she is on the same man, near him, and one of the statues is standing behind him or beside him. She takes his legs, he takes the rest.
 ACTIONS.teamthrow={name:'Throw him, together',cost:105};
@@ -98,7 +98,7 @@ cmdDef('Team','teamthrow',A=>!!teamThrowInfo(A));
   P.action={t0:S.t,end:1.9,body:bodyKeys(P,[[0,'now'],[t1,'guard',{px:xp,pz:P.lane},sstep],[t2,'guard',{crouch:.55,lean:.5},sstep],[t3,'guard',{crouch:.92,lean:.2},eIn],[1.9,'guard',sstep]]),arm:[{t:0,v:P.curArm||P.guardArm()},{t:t1,v:{hand:{sh:[.6*q,.5*q]},wAng:1,off:{sh:[.62*q,.55*q]},tilt:.1},e:eOut},{t:t2,v:{hand:{sh:[.5*q,.6*q]},wAng:1,off:{sh:[.52*q,.62*q]},tilt:.1},e:sstep},{t:t3,v:{hand:{sh:[.8*q,-.4*q]},wAng:0,off:{sh:[.8*q,-.3*q]},tilt:-.1},e:eIn},{t:1.9,v:()=>P.guardArm(),e:sstep}]};
   S.callouts.push({i:A.idx,text:'Together',age:0,life:1.2,dx:-dir*18,big:true});S.hooks.sound('swoosh',1);
   const events=[{t:t2,fn:()=>{D.action=null;D.motor=Math.min(D.motor,.2);}},{t:t3-.03,fn:()=>{S.hooks.sound('swoosh',2.4);throwInto(D,st,A,{T:.44,dmg:34+Math.floor(S.rng()*9),spin:2.6,high:118});}}];
-  ex.res={out:'hit',dmg:0,tech:{name:'Throw him, together'},kind:'teamthrow'};ex.plan={att:A.action,events,Tend:2.5,Cfn:()=>({x:D.p[CHE].x,y:D.p[CHE].y}),strikeX:xa,dash:0};ex.dur=2.5;S.hooks.log({type:'note',f:A,text:'throws him with '+P.name});S.hooks.status();return true;};}
+  ex.res={out:'hit',dmg:0,tech:{name:'Throw him, together'},kind:'teamthrow'};ex.plan={att:A.action,events,Tend:2.5,Cfn:()=>({x:D.p[CHE].x,y:D.p[CHE].y}),strikeX:xa,dash:0};ex.dur=2.5;S.hooks.log({type:'ball',A,P,D,st});S.hooks.status();return true;};}
 // (on auto he takes it when it is offered, more often than not)
 {const ac=aiChoice;aiChoice=function(i){const A=S.F[i];if(A&&A===hero()&&teamThrowInfo(A)&&S.rng()<.55)return'teamthrow';return ac(i);};}
 // each of them stays on his own side of the statues once he is up again

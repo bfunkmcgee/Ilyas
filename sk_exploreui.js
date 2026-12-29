@@ -42,7 +42,8 @@ function busyExplore(){return!!S.say||!!S.cut;}
 function exSpotAt(w){if(!S.ex)return null;let best=null,bd=26;
   for(const s of S.ex.spots){if(!exShown(s)||!s.at)continue;const q=P(s.at.x,s.at.y,s.at.d),d=Math.hypot(q.x-w.x,q.y-w.y);if(d<bd){bd=d;best=s;}}return best;}
 // the top line, the action, the jog button
-V11UI.tick.push(()=>{const g=EX_UI.goal;if(!g)return;const on=exOn()&&!S.card,E=S.ex;
+// (and none of it while a scene with the bars up plays in the middle of a walk: the dance)
+V11UI.tick.push(()=>{const g=EX_UI.goal;if(!g)return;const on=exOn()&&!S.card&&!(S.cut&&S.letter),E=S.ex;
   if(g.hidden===on)g.hidden=!on;if(EX_UI.jog.hidden===on)EX_UI.jog.hidden=!on;
   if(!on){if(!EX_UI.act.hidden)EX_UI.act.hidden=true;if(!EX_UI.hand.hidden)EX_UI.hand.hidden=true;if(!EX_UI.note.hidden)EX_UI.note.hidden=true;return;}
   const where=S.arena&&S.arena.name||'',what=E.goal?(typeof E.goal.text==='function'?E.goal.text():E.goal.text):'';

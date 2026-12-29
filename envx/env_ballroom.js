@@ -6,7 +6,8 @@
 (()=>{const E=EnvLook,{pp,poly,line,lerp,clamp}=E;const q=pp,R=BALL;
 const TONE={full:[150,146,138],dim:[84,84,96]};
 // a grey of the room's: k how light, at the look that is up; w how warm
-function g(k,w=0){const B=S.ball,d=B&&B.look==='dim',t=d?TONE.dim:TONE.full;return`rgb(${Math.round(clamp(t[0]*k+w*18,0,255))},${Math.round(clamp(t[1]*k+w*8,0,255))},${Math.round(clamp(t[2]*k-w*14,0,255))})`;}
+// (red: the light itself turns, so every tone of it does. The page hands its picture on in layers, so there is no laying a colour over the whole of it)
+function g(k,w=0){const B=S.ball,d=B&&B.look==='dim',t=d?TONE.dim:TONE.full,r=B?B.lookK:0,c=[t[0]*k+w*18,t[1]*k+w*8,t[2]*k-w*14];if(r>0){const l=(c[0]+c[1]+c[2])/3;c[0]=lerp(c[0],l*1.18+14,r);c[1]=lerp(c[1],l*.20,r);c[2]=lerp(c[2],l*.27,r);}return`rgb(${c.map(v=>Math.round(clamp(v,0,255))).join(',')})`;}
 const box=(c,x0,x1,h0,h1,d,col)=>{const a=q(x0,GB-h0,d),b=q(x1,GB-h1,d);c.fillStyle=col;c.fillRect(a.x,b.y,b.x-a.x,a.y-b.y);};
 const flat=(c,x0,x1,d0,d1,h,col)=>poly(c,[q(x0,GB-h,d0),q(x1,GB-h,d0),q(x1,GB-h,d1),q(x0,GB-h,d1)],col);
 const side=(c,x,d0,d1,h0,h1,col)=>poly(c,[q(x,GB-h0,d0),q(x,GB-h0,d1),q(x,GB-h1,d1),q(x,GB-h1,d0)],col);
@@ -48,10 +49,8 @@ function foot(c,x,d,down){const s=R.statue;box(c,x-s.r,x+s.r,0,s.foot,d-s.r*.6,g
 function prop(P){if(P.type!=='statue')return false;const c=ctx,x=P.box.cx,d=BALL.statue.d,s=R.statue;foot(c,x,d,false);const o=q(x,GB-s.foot,d),H=s.h,i=P.ix;c.save();c.translate(o.x,o.y);c.fillStyle=g(1.22);c.beginPath();c.moveTo(-17,0);c.bezierCurveTo(-24,-H*.3,-13,-H*.45,-17,-H*.72);c.quadraticCurveTo(-13,-H*.82,-5,-H*.83);c.lineTo(5,-H*.83);c.quadraticCurveTo(13,-H*.82,17,-H*.72);c.bezierCurveTo(13,-H*.45,24,-H*.3,17,0);c.fill();c.beginPath();c.ellipse(0,-H*.91,9,12,0,0,Math.PI*2);c.fill();
   // (what each has that the others have not: a finger to the lips, coils, an open hand, a lamp)
   c.strokeStyle=g(1.05);c.lineWidth=7;c.lineCap='round';c.beginPath();if(i===0){c.moveTo(15,-H*.70);c.lineTo(20,-H*.58);c.lineTo(5,-H*.88);}else if(i===1){for(let k=0;k<4;k++){c.moveTo(-20,-20-k*30);c.quadraticCurveTo(0,-6-k*30,20,-26-k*30);}}else if(i===2){c.moveTo(-15,-H*.70);c.lineTo(-34,-H*.62);c.moveTo(15,-H*.70);c.lineTo(34,-H*.62);}else{c.moveTo(15,-H*.70);c.lineTo(28,-H*.80);c.lineTo(27,-H*.98);}c.stroke();if(i===3){c.fillStyle='#e8c47a';c.beginPath();c.arc(27,-H*1.02,8,0,Math.PI*2);c.fill();}c.restore();return true;}
-// the red light, over everyone and everything
-function fore(c){const B=S.ball,k=B?B.lookK:0,T=c.getTransform(),x0=-T.e/T.a,y0=-T.f/T.d,w=c.canvas.width/T.a,h=c.canvas.height/T.d;if(k>.01){c.save();c.globalCompositeOperation='multiply';c.globalAlpha=k*.86;c.fillStyle='#c4243a';c.fillRect(x0,y0,w,h);c.globalCompositeOperation='screen';c.globalAlpha=k*.22;c.fillStyle='#5a0a18';c.fillRect(x0,y0,w,h);c.restore();}}
 function light(f){const B=S.ball,r=B&&B.lookK>.5;return{light:{x:f.p[0].x+90,y:GB-420},col:r?'#ff6a5a':B&&B.look==='dim'?'#b8c4e0':'#ffe2b0'};}
-E.S.ballroom={paint,live,light,prop,fore,ground:.36,set:null};
+E.S.ballroom={paint,live,light,prop,ground:.36,set:null};
 if(E.dress)E.dress('ballroom',{none:true,keepSet:true});
 })();
 // ===== ENV BALLROOM END =====

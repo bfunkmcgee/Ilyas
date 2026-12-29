@@ -1,0 +1,178 @@
+// The masked ball, filmed in the round: the reveal, the dance, the empty ballroom and the same steps (sk_ball.js says which shot is up: UFILM.view, and when each is cut to:
+// on the beats of the dance, where there is one). The room is solid (ballroom.js), the guests are one crowd (crowd.js), and Ilyas, Steeliea and Tuiolet are themselves:
+// where they dance they are held as the dance has them at that beat (DANCE.danceAt), where they lean or bow as it says here, and else as the game has them.
+// ROUGH: the shots are where they are to be and as long as they are to be; the light, the faces and the last of the framing are pass 2's and 3's.
+// Nothing here writes to the game.
+import * as THREE from 'three';
+import { inkOf } from './figs.js';
+import { MAXW, MAXH } from './ink.js';
+import { cl, lerp, ease, nrm, add, sub, madd, mix, dot, cross } from './shape.js';
+import { cast, lit0 } from './reel.js';
+import { hold } from './hold.js';
+import { Ballroom } from './ballroom.js';
+import { crowd, release as letCrowd } from './crowd.js';
+import * as FX from './smoke.js';
+/* global S, hero, reduceMotion, acc, DT, BALL, DANCE, GROUPS, STAFF, GUESTS, TUI_AT, crowdScene */
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v3 = q => [q.x, q.y, q.z], rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+export const film = { shots: null, hid: null, shot: null, n: 0, ms: 0, fine: 1, auto: true, slow: 0, was: 0, cam: null, at: null, crowd: 0 };
+let room = null; const place = () => room || (room = new Ballroom(inkOf()));
+export function warm() { return place().warm() && !!crowd(); }
+export function release() { if (room) { room.free(); room = null; } letCrowd(); }
+// ---------- the shots ----------
+// each is given t (how long it has been up), d (how long it is to be) and who is there, and says where the lens is (p), what it looks at (t), how wide it is across the
+// narrow side of the picture (fov), how far it leans (roll), who of the three is in it (who: K, L, T), and whether the crowd is (no: false). b is the beat of the dance.
+const rel = (o, x, y, z) => [o.x + x, o.y + y, o.z + z], K_ = R => R.k, sm = (a, b, v) => ease((v - a) / (b - a));
+// round the two of them: a, which way from their middle (0 along the line from him to her, a quarter of the way round to his right), r how far, h how high; and what is looked at
+const round = (R, a, r, h, ty, fov, o = {}) => { const [x, , z] = R.mid, w = (o.fixed ? 0 : R.turn) + a; return Object.assign({ p: [x + Math.cos(w) * r, h, z + Math.sin(w) * r], t: [x, ty, z], fov, who: 'KL' }, o); };
+// the same, but from our side of the room, however the two of them have turned: off, how far round to the left of straight on
+const side = (R, off, r, h, ty, fov, o = {}) => round(R, Math.PI / 2 + off, r, h, ty, fov, Object.assign({ fixed: true }, o));
+const face = (e, x, y, z, fov, o = {}) => { const f = e.front || [1, 0, 0], n = nrm([f[0], 0, f[2]]), r = [-n[2], 0, n[0]], h = v3(e.head); return Object.assign({ p: madd(h, n, x, [0, 1, 0], y, r, z), t: madd(h, [0, 1, 0], o.ty ?? -2), fov }, o); };
+const STAIR = [450, 0, -164];
+const SHOTS = {
+  free(t, d, R) { return { p: [450, 180, 190], t: [450, 110, -200], fov: 66, who: 'KLT' }; },
+  // ----- the reveal -----
+  // the door, from inside: he comes through it low
+  b_door(t, d) { const u = ease(t / d); return { p: [lerp(1398, 1408, u), lerp(38, 52, u), lerp(-36, -46, u)], t: [lerp(1440, 1436, u), lerp(76, 82, u), lerp(-206, -176, u)], fov: 50, who: 'K' }; },
+  b_stop(t, d, R) { const h = R.k.head, u = ease(t / d); return { p: rel(h, lerp(-84, -56, u), lerp(-20, -6, u), lerp(76, 54, u)), t: rel(h, 0, lerp(-24, -8, u), 0), fov: 44, who: 'K' }; },
+  // past his shoulder, and up: all of it
+  b_hall(t, d, R) { const h = R.k.head, u = ease(cl(t / d * 1.05, 0, 1)); return { p: [h.x + lerp(62, 96, u), lerp(h.y + 8, 268, u), lerp(h.z + 30, 60, u)], t: [lerp(980, 560, u), lerp(112, 120, u), lerp(-190, -230, u)], fov: lerp(52, 62, u), who: 'KLT' }; },
+  b_look(t, d, R) { const h = R.k.head, u = t / d; return { p: rel(h, lerp(-66, -58, u), 2, lerp(58, 50, u)), t: rel(h, 0, -9, 0), fov: 42, who: 'K' }; },
+  b_dancers(t, d) { const u = t / d; return { p: [lerp(1086, 1050, u), lerp(84, 100, u), lerp(-172, -168, u)], t: [lerp(900, 850, u), 88, -262], fov: 50, who: '' }; },
+  b_gossip(t, d) { const u = ease(t / d), g = GROUPS.arms; return { p: [g[0] + lerp(-58, -40, u), 126, -g[1] + lerp(86, 74, u)], t: [g[0] + 4, 122, -g[1] - 4], fov: lerp(42, 38, u), who: '' }; },
+  // up the stair to who is at the top of it
+  b_stair(t, d) { const u = ease(cl(t / d, 0, 1)); return { p: [lerp(560, 476, u), lerp(56, 150, u), lerp(46, -150, u)], t: [lerp(480, 450, u), lerp(70, 268, u), lerp(-200, -424, u)], fov: lerp(56, 46, u), who: 'LT' }; },
+  b_star(t, d) { const u = ease(t / d); return { p: [lerp(520, 498, u), lerp(236, 246, u), lerp(-262, -286, u)], t: [450, 288, -432], fov: lerp(56, 50, u), who: 'T' }; },
+  b_star2(t, d, R) { const h = R.t.head, u = ease(t / d); return { p: rel(h, lerp(44, 36, u), -14, lerp(76, 64, u)), t: rel(h, -2, -9, 0), fov: 38, who: 'T' }; },
+  // at the foot of it: she is not looking at her as the others do
+  b_lady(t, d, R) { const h = R.l.head, u = ease(t / d); return { p: rel(h, lerp(-92, -62, u), lerp(-60, -22, u), lerp(66, 46, u)), t: rel(h, 0, lerp(-42, -9, u), 0), fov: lerp(50, 40, u), who: 'L' }; },
+  // across the whole of the floor, closer and closer: a plain door
+  b_service(t, d) { const u = ease(cl(t / d * 1.35, 0, 1)); return { p: [lerp(820, -404, u), lerp(186, 88, u), lerp(150, 26, u)], t: [lerp(-240, -540, u), lerp(96, 80, u), -206], fov: lerp(48, 40, u), who: 'L' }; },
+  // (from before him, whoever he is: over his shoulder, Ilyas)
+  b_mark(t, d) { const u = ease(t / d); return { p: [lerp(1262, 1272, u), lerp(118, 124, u), lerp(-74, -82, u)], t: [lerp(1376, 1370, u), 116, -126], fov: 48, who: 'K' }; },
+  b_grab(t, d) { const u = ease(t / d); return { p: [1290, 134, -94], t: [lerp(1358, 1364, u), 136, -130], fov: 42, who: 'K' }; },
+  b_mask(t, d, R) { return face(R.k, lerp(62, 48, ease(t / d)), -6, 14, 38, { who: 'K', ty: -4 }); },
+  // ----- the call -----
+  d_flute(t, d) { const u = ease(t / d), [x, z] = STAFF[0].at; return { p: [x + lerp(52, 34, u), lerp(112, 124, u), -z + lerp(116, 76, u)], t: [x - 9, lerp(104, 126, u), -z], fov: lerp(48, 42, u), who: '' }; },
+  d_lines(t, d) { const u = ease(t / d); return { p: [lerp(1220, 1130, u), lerp(196, 128, u), lerp(60, 6, u)], t: [lerp(500, 440, u), lerp(60, 78, u), -100], fov: 52, who: 'KL' }; },
+  d_push(t, d, R) { const c = R.k.chest, u = ease(t / d); return { p: rel(c, lerp(118, 96, u), lerp(2, 10, u), lerp(56, 40, u)), t: rel(c, 0, 4, -16), fov: 50, who: 'K', shake: t < .3 ? 1.2 : .2 }; },
+  d_says(t, d) { const u = ease(t / d), [x, z] = STAFF[0].at; return { p: [x + lerp(18, 10, u), lerp(98, 106, u), -z + lerp(124, 104, u)], t: [x, 114, -z], fov: 46, who: '' }; },
+  d_caught(t, d, R) { const h = R.l.head, u = ease(t / d); return { p: rel(h, lerp(-54, -46, u), -6, lerp(76, 64, u)), t: rel(h, 0, -10, 0), fov: lerp(48, 42, u), who: 'L' }; },
+  // the space between the two lines: he is on our side of it, and she steps in across from him
+  d_opp(t, d) { const u = ease(t / d); return { p: [lerp(742, 690, u), lerp(96, 104, u), -98], t: [485, 92, -97], fov: 46, who: 'KL' }; },
+  d_odd1(t, d, R) { const h = R.l.head, o = R.k.head, u = ease(t / d); return { p: [o.x + 25, o.y + 1, o.z + lerp(44, 36, u)], t: rel(h, 0, -7, 0), fov: 42, who: 'KL' }; },
+  d_odd2(t, d, R) { const h = R.k.head, o = R.l.head, u = ease(t / d); return { p: [o.x + 30, o.y - 5, o.z - lerp(64, 56, u)], t: rel(h, 8, -7, 0), fov: 44, who: 'KL' }; },
+  // ----- the waltz -----
+  w_bow(t, d) { const u = ease(t / d); return { p: [lerp(690, 662, u), lerp(74, 88, u), lerp(-70, -84, u)], t: [470, 80, -97], fov: 48, who: 'KL' }; },
+  w_hold(t, d, R) { return round(R, 1.9 - .2 * t, 148, 118, 104, 46, {}); },
+  w_feet(t, d, R) { return round(R, 1.7, 104, 17, 26, 48, { shake: .2 }); },
+  w_grin(t, d, R) { const h = R.l.head, f = R.kf; return { p: madd(v3(R.k.head), f, -38, [0, 1, 0], 3, [-f[2], 0, f[0]], 26), t: rel(h, 0, -6, 0), fov: 40, who: 'KL' }; },
+  w_high(t, d) { const u = ease(t / d); return { p: [lerp(1130, 1020, u), lerp(398, 350, u), lerp(120, 96, u)], t: [lerp(470, 440, u), 30, -118], fov: 56, who: 'KL' }; },
+  w_line(t, d) { const u = t / d; return { p: [lerp(900, 806, u), 62, lerp(20, 8, u)], t: [lerp(400, 360, u), 88, -104], fov: 54, who: 'KL' }; },
+  w_eyes(t, d, R) { return round(R, -1.75 + .25 * (t / d), lerp(122, 100, ease(t / d)), 134, 131, 40, {}); },
+  w_sway(t, d, R) { return round(R, 1.2 + .28 * (t / d), 190, 96, 92, 48, {}); },
+  w_under(t, d, R) { return round(R, 1.7, lerp(214, 196, ease(t / d)), 74, 100, 50, {}); },
+  // ----- what comes up out of the pit -----
+  d_turn(t, d) { const u = ease(t / d), [x, z] = STAFF[0].at; return { p: [x + lerp(-6, 6, u), lerp(88, 100, u), -z + lerp(116, 98, u)], t: [x, 114, -z], fov: 46, who: '' }; },
+  d_lift(t, d) { const u = ease(cl(t / d, 0, 1)); return { p: [lerp(1060, 1026, u), lerp(128, 92, u), lerp(-118, -132, u)], t: [1002, lerp(22, 84, ease(t / d * 1.2)), -346], fov: 62, who: '', clear: true }; },
+  // from where Tuiolet stands: the whole floor, and the red coming over it
+  d_red(t, d) { const u = ease(t / d); return { p: [lerp(470, 456, u), lerp(330, 342, u), lerp(-392, -380, u)], t: [450, 26, -60], fov: 70, who: 'KL' }; },
+  // ----- the groove -----
+  g_all(t, d) { const u = t / d; return { p: [lerp(842, 806, u), lerp(70, 78, u), lerp(112, 98, u)], t: [lerp(420, 400, u), 84, -100], fov: 58, who: 'KL' }; },
+  g_know(t, d, R) { return round(R, 1.0, lerp(150, 134, ease(t / d)), 122, 108, 44, {}); },
+  g_rock(t, d, R) { return round(R, 1.57 + .16 * Math.sin(t * .8), 176, 84, 88, 50, {}); },
+  g_prowl(t, d, R) { return round(R, 1.8 - 1.1 * (t / d), 186, lerp(60, 92, t / d), 90, 50, { fixed: true }); },
+  // his eyes go down
+  g_his(t, d, R) { const f = R.kf; return { p: madd(v3(R.k.head), f, 48, [0, 1, 0], 5, [-f[2], 0, f[0]], -30), t: rel(R.k.head, 0, -4, 0), fov: 36, who: 'K' }; },
+  g_knife(t, d, R) { const e = R.lq, o = madd(e.P, e.r, 11, [0, 1, 0], -21, e.f, 1), u = ease(t / d); return { p: madd(o, e.r, lerp(56, 46, u), e.f, 26, [0, 1, 0], 8), t: o, fov: 46, who: 'L', near: 1.5 }; },
+  g_hers(t, d, R) { const f = R.lf; return { p: madd(v3(R.l.head), f, 48, [0, 1, 0], 3, [-f[2], 0, f[0]], 30), t: rel(R.l.head, 0, -4, 0), fov: 36, who: 'L' }; },
+  g_whip(t, d, R) { const e = R.kq, o = madd(e.P, e.r, 14, [0, 1, 0], -1, e.f, 3), u = ease(t / d); return { p: madd(o, e.r, lerp(52, 44, u), e.f, 24, [0, 1, 0], 8), t: o, fov: 44, who: 'K', near: 1.5 }; },
+  g_meet(t, d, R) { return round(R, 1.57, lerp(92, 82, ease(t / d)), 134, 131, 36, {}); },
+  g_roll(t, d, R) { return side(R, .78 - .45 * (t / d), 178, lerp(82, 56, sm(.2, .6, t / d)), 80, 48, {}); },
+  g_hits(t, d) { const u = t / d; return { p: [lerp(470, 450, u), lerp(48, 62, u), lerp(176, 152, u)], t: [450, 84, -100], fov: 72, who: 'KL' }; },
+  g_twirl(t, d, R) { return side(R, -.34 + .5 * (t / d), 186, 38, 104, 52, { roll: -.03 }); },
+  g_dip(t, d, R) { return side(R, .14 - .15 * (t / d), lerp(196, 162, ease(t / d)), lerp(92, 64, ease(t / d)), lerp(94, 72, ease(t / d)), 50, {}); },
+  g_low(t, d, R) { const m = mix(v3(R.k.head), v3(R.l.head), .5), a = 1.46 + .12 * (t / d); return { p: [m[0] + Math.cos(a) * lerp(128, 112, ease(t / d)), m[1] + 2, m[2] + Math.sin(a) * lerp(128, 112, ease(t / d))], t: madd(m, [0, 1, 0], 3), fov: 50, who: 'KL' }; },
+  // ----- the parting -----
+  p_up(t, d, R) { return side(R, -.05, lerp(168, 158, ease(t / d)), 92, 86, 50, {}); },
+  p_bow(t, d, R) { const m = mix(v3(R.k.pel), v3(R.l.pel), .5); return { p: [m[0] - 40, 92, m[2] + lerp(176, 160, ease(t / d))], t: [m[0], 86, m[2]], fov: 48, who: 'KL' }; },
+  p_grin(t, d, R) { return face(R.l, lerp(66, 54, ease(t / d)), -3, 16, 38, { who: 'L', ty: -6 }); },
+  p_away(t, d, R) { const h = R.k.head; return { p: [h.x - 58, h.y - 2, h.z + 56], t: [lerp(h.x + 60, 590, .5), 96, -120], fov: 50, who: 'KL' }; },
+  // ----- the empty ballroom -----
+  e_in(t, d) { const u = ease(t / d); return { p: [lerp(-560, -500, u), lerp(118, 130, u), lerp(-20, 10, u)], t: [lerp(-300, -160, u), 100, -190], fov: 56, who: 'KLT' }; },
+  e_wide(t, d) { const u = ease(t / d); return { p: [lerp(60, 150, u), lerp(74, 96, u), lerp(120, 100, u)], t: [450, lerp(150, 158, u), -300], fov: 62, who: 'KLT' }; },
+  e_ask(t, d, R) { const h = R.l.head, u = ease(t / d); return { p: [lerp(476, 488, u), 318, -386], t: rel(h, lerp(-10, 0, u), -16, 0), fov: lerp(34, 26, u), who: 'KLT' }; },
+  e_ask2(t, d, R) { const h = R.l.head, u = ease(t / d); return { p: rel(h, lerp(-78, -62, u), -20, lerp(58, 48, u)), t: rel(h, 0, -7, 0), fov: 40, who: 'L' }; },
+  e_star(t, d, R) { const h = R.t.head, u = ease(t / d); return { p: [lerp(540, 526, u), 130, lerp(-196, -212, u)], t: rel(h, 0, -26, 0), fov: lerp(34, 30, u), who: 'LT' }; },
+  e_star2(t, d, R) { const h = R.t.head, u = ease(t / d); return { p: rel(h, lerp(-46, -38, u), -12, lerp(76, 62, u)), t: rel(h, 0, -8, 0), fov: 38, who: 'T' }; },
+  e_drop(t, d) { return { p: [386, 40, 44], t: [650, lerp(130, 96, ease(t / .7)), -78], fov: 66, who: 'KLW', shake: S.shake > 6 ? 2.4 : .2 }; },
+  e_rise(t, d, R) { const u = ease(t / d); return { p: [lerp(436, 456, u), lerp(24, 30, u), lerp(70, 56, u)], t: [658, lerp(74, 100, u), -74], fov: 56, who: 'W' }; },
+  e_mock(t, d, R) { const h = R.t.head, u = ease(t / d); return { p: rel(h, lerp(-46, -36, u), -10, lerp(80, 70, u)), t: rel(h, 0, -8, 0), fov: 40, who: 'T' }; },
+  e_flee(t, d) { const u = ease(t / d); return { p: [lerp(548, 536, u), lerp(258, 262, u), -372], t: [450, 276, lerp(-450, -500, u)], fov: 56, who: 'T' }; },
+  e_pact(t, d, R) { return face(R.l, lerp(76, 62, ease(t / d)), -4, 18, 42, { who: 'KL', ty: -7 }); },
+  e_pact2(t, d, R) { return face(R.k, lerp(76, 62, ease(t / d)), -4, -18, 42, { who: 'KL', ty: -7 }); },
+  // ----- the same steps: each from where its like was seen in the dance -----
+  f_look(t, d, R) { const m = mix(v3(R.k.head), v3(R.l.head), .5); return { p: [m[0] - 10, m[1] - 8, m[2] + lerp(178, 158, ease(t / d))], t: [m[0], m[1] - 18, m[2]], fov: 46, who: 'KLW' }; },
+  f_needle(t, d) { const u = ease(t / d); return { p: [lerp(1062, 1070, u), lerp(112, 98, u), lerp(-262, -280, u)], t: [1090, 68, -332], fov: 50, who: '' }; },
+  f_prowl(t, d, R) { return round(R, 1.8 - .55 * (t / d), 198, lerp(56, 70, t / d), 92, 54, { fixed: true, who: 'KLW' }); },
+  f_prowl2(t, d, R) { return round(R, 1.25 - .55 * (t / d), 198, lerp(70, 92, t / d), 92, 54, { fixed: true, who: 'KLW' }); },
+  f_roll(t, d, R) { return side(R, .78 - .2 * (t / d), 188, 78, 84, 52, { who: 'KLW' }); },
+  f_low(t, d, R) { return side(R, .58 - .25 * (t / d), 182, 52, 80, 52, { who: 'KLW' }); },
+  f_twirl(t, d, R) { return side(R, -.34 + .25 * (t / d), 194, 38, 104, 54, { who: 'KLW', roll: -.03 }); },
+  f_twirl2(t, d, R) { return side(R, -.09 + .25 * (t / d), 186, 44, 100, 54, { who: 'KLW', roll: -.03 }); },
+  f_dip(t, d, R) { return side(R, .14 - .15 * (t / d), lerp(204, 176, ease(t / d)), lerp(94, 70, ease(t / d)), lerp(96, 76, ease(t / d)), 52, { who: 'KLW' }); },
+  f_end(t, d, R) { return SHOTS.g_low(t, d, R); },
+  t_up(t, d, R) { return SHOTS.p_up(t, d, R); },
+  t_thanks(t, d, R) { return face(R.l, lerp(70, 58, ease(t / d)), -3, 17, 40, { who: 'KL', ty: -6 }); },
+  t_around(t, d, R) { const m = mix(v3(R.k.head), v3(R.l.head), .5); return { p: [m[0], m[1] - 6, m[2] + 128], t: [m[0], m[1] - 14, m[2]], fov: 44, who: 'KL' }; },
+  t_go(t, d, R) { const h = R.k.head; return { p: [h.x - 64, h.y + 2, h.z + 58], t: [h.x + 190, 92, h.z - 26], fov: 52, who: 'KL' }; },
+  t_grin(t, d, R) { return face(R.k, lerp(64, 48, ease(t / d)), -6, 13, 38, { who: 'K', ty: -5 }); }
+};
+film.shots = SHOTS; export const names = Object.keys(SHOTS); void K_; void STAIR; void cross; void add;
+const CAM = new THREE.PerspectiveCamera(50, 1, 3, 9000);
+function lens(q, asp, t) { const c = CAM, P = V3(...q.p), T = V3(...q.t), k = reduceMotion ? 0 : (q.shake ?? .12) * .004 * Math.min(320, P.distanceTo(T)), n = (f, a) => (Math.sin(t * f + a) + .6 * Math.sin(t * f * 1.73 + a * 2.1)) * k; T.x += n(q.shake > 1 ? 23 : 1.3, 1); T.y += n(q.shake > 1 ? 27 : 1.7, 2); T.z += n(q.shake > 1 ? 25 : 1.1, 3);
+  // (never outside the room's own walls)
+  P.x = cl(P.x, BALL.x0 + 14, BALL.x1 - 14); P.y = cl(P.y, 5, BALL.tall - 30); P.z = Math.min(P.z, 186); c.position.copy(P); c.up.set(0, 1, 0); c.lookAt(T); if (q.roll) c.rotateZ(q.roll); const a = q.fov * Math.PI / 180; c.fov = asp < 1 ? 2 * Math.atan(Math.tan(a / 2) / asp) * 180 / Math.PI : q.wide || q.fov * .80; c.fov = Math.min(c.fov, 112); c.aspect = asp; c.near = q.near || 3; c.updateProjectionMatrix(); c.updateMatrixWorld(true); return c; }
+// ---------- the three of them ----------
+// a body of the dance's, put to its figure. (blade: which way the steel in his right hand points, while they fight)
+function dancer(T3, F, q, blade) { return hold(T3, F, { P: q.P, C: q.C, f: q.f, H: q.H, A: q.A, K: q.K, toe: q.toe, look: q.look, ts: q.ts, th: q.th, blade: blade || null, bar: [null, null] }, 'ball' + (S.ball.dance ? S.ball.dance.t0 : 0)); }
+// leaning on the newel at the foot of the stair, her weight on one hip, her chin up toward whoever is at the top of it. (roll: her eyes going up and over: her head goes with them till she
+// has a face that can)
+function leaning(F, roll) { const b = F.body, x = BALL.at.her[0], z = -BALL.at.her[1], L = b.th + b.sh, h = 10.2, P = [x + 2, h + L * .965, z + 2], C = [x + 9, P[1] + b.torso * .985, z - 2], f = nrm([-.74, 0, -.52]), r = [-f[2], 0, f[0]], top = [TUI_AT[0], BALL.land.h + 150, -TUI_AT[1]];
+  return { P, C, f, H: [[x + 27, BALL.stair.rise + 88, z - 6], madd(P, r, -15, [0, 1, 0], 12, f, 2)], A: [madd([P[0], h, P[2]], r, 8, f, 13), madd([P[0], h, P[2]], r, -6, f, -5)], K: [madd([0, 0, 0], f, 1, r, .3), madd([0, 0, 0], f, 1, r, -.1)], toe: [nrm(madd([0, 0, 0], f, .8, r, .5)), nrm(madd([0, -.25, 0], f, .9, r, -.2))], look: roll != null ? [x - 40 + 90 * roll, C[1] + b.neck + 34 * Math.sin(Math.PI * Math.min(1, roll * 1.1)), z + 80] : top, ts: -.12, th: .1, blade: null, bar: [null, null] }; }
+// where his head is in the room, and which way it goes
+function headOf(e) { const h = e.f.j3 && e.f.j3.head; if (!h) return null; const M = e.f.root.matrix, w = q => V3(...e.f.W(q)).applyMatrix4(M), o = w(h.p), ax = a => w(madd(h.p, a, 1)).sub(o).normalize().toArray(); return { p: o.toArray(), x: ax(h.x), y: ax(h.y), z: ax(h.z), k: h.k || 1 }; }
+// is somebody of the crowd in the way: in the lens, or between it and what it looks at. (whoever is, at any time in the shot, is left out of the whole of it: nobody sees
+// that he is not there, and nobody sees him go)
+function inWay(q, s, e) { const ax = q.t[0] - q.p[0], az = q.t[2] - q.p[2], l = Math.hypot(ax, az) || 1, x = s[0] - q.p[0], z = s[2] - q.p[2], f = (x * ax + z * az) / l, r = Math.abs(x * az - z * ax) / l, top = s[1] + (e.who.r === 'w' ? 168 : 180) * e.h; if (Math.hypot(x, z) < (q.close || 46) && q.p[1] < top + 20) return true; if (!q.who && !q.clear || f < 0 || f > l * .82) return false; const k = f / l, y = q.p[1] + (q.t[1] - q.p[1]) * k; return r < 40 * k + 26 && y < top + 26 * k; }
+const LIT = { u: 0 };
+// ---------- the picture ----------
+export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS[view.name] || film.cam && SHOTS.free; if (!fn) return null; const Q = S.ball; if (!Q) return null; const now = Math.max(view.t0, S.t - DT + (typeof acc === 'number' ? acc : DT)), t = now - view.t0, d = view.dur || 1, ink = inkOf(), pl = place(); while (!pl.warm()) ; const W = crowd(), K = hero(), Ly = Q.lady, Tu = Q.star;
+  // who is there, and how: at the beat they are at if they dance; and the frame the shots are given
+  const D = Q.dance, b = D ? cl(DANCE.beatOf(D.map, now - D.t0), 0, D.D.beats) : 0, pair = D ? DANCE.danceAt(D.D, b) : null, fight = D && D.id === 'same', R = { t, now, b, all: [], mid: [BALL.at.dance[0], 0, -BALL.at.dance[1]], turn: 0 }, men = S.F.filter(f => f.team === 1 && !f.npc && !f.gone && !f.hidden), seen = f => f && !f.gone && !f.hidden;
+  const put = (F, o, id) => { if (!seen(F)) return null; let e = null; if (pair && (F === K || F === Ly)) { const q = pair[F === K ? 'm' : 'w'], j = fight ? nrm(sub(q.H[0], DANCE.joints(q).E[0])) : null; e = dancer(T3, F, q, fight && !F.stow ? nrm(madd(j, q.f, .35)) : null); } else if (o) e = hold(T3, F, o, id); else { e = cast(T3, [F])[0] || null; } if (e) { R.all.push(e); const h = headOf(e); if (h) e.front = h.x; } return e; };
+  const still = Ly && !D && !Ly.cutWalk && S.story.key === 'ball' && Math.abs(Ly.station - BALL.at.her[0]) < 5 && Math.abs(Ly.lane - BALL.at.her[1]) < 5 || Ly && S.story.key === 'duet' && !Q.ready && !Ly.cutWalk && Math.abs(Ly.station - BALL.at.her[0]) < 40, up = view.name === 'd_caught' ? cl((t - .5) / 1.3, 0, 1) : null;
+  R.k = put(K); R.l = put(Ly, still ? leaning(Ly, up != null && up < 1 ? up : null) : null, 'lean'); R.t = put(Tu); R.w = men.map(f => put(f)).filter(Boolean); if (!R.k) return null; R.l = R.l || R.k; R.t = R.t || R.l; if (pair) { R.mid = pair.mid.slice(); R.turn = pair.turn; R.kq = pair.m; R.lq = pair.w; R.kf = pair.m.f; R.lf = pair.w.f; } else { const m = [(R.k.pel.x + R.l.pel.x) / 2, 0, (R.k.pel.z + R.l.pel.z) / 2]; if (Math.hypot(R.k.pel.x - R.l.pel.x, R.k.pel.z - R.l.pel.z) < 160) R.mid = m; const fr = e => { const f = e.front || [1, 0, 0]; return nrm([f[0], 0, f[2]]); }; R.kf = fr(R.k); R.lf = fr(R.l); R.kq = { P: v3(R.k.pel), r: [-R.kf[2], 0, R.kf[0]], f: R.kf }; R.lq = { P: v3(R.l.pel), r: [-R.lf[2], 0, R.lf[0]], f: R.lf }; }
+  const q = Object.assign({}, fn(t, d, R), film.cam || {}); q.name = view.name; const who = q.who || '', them = R.all.filter(e => e === R.k && e.F === K ? who.includes('K') : e.F === Ly ? who.includes('L') : e.F === Tu ? who.includes('T') : who.includes('W'));
+  const w0 = B.w, h0 = B.vh, asp = w0 / h0, k = Math.min(1, MAXW / w0, MAXH / h0), pw = Math.round(w0 * k), ph = Math.round(h0 * k), cam = lens(q, asp, now), P = cam.position, focus = q.focus ? V3(...q.focus) : V3(...q.t);
+  // the crowd: but for whoever would stand in the lens
+  const tc = performance.now(), sc = Q.people === 'gone' ? { rows: [], list: [] } : crowdScene(now), spots = sc.list.length ? W.spots(sc) : [], fw = V3().subVectors(V3(...q.t), P).normalize(), key = view.name + view.t0; if (sc.rows.length) W.bones(sc.rows);
+  if (!film.hid || film.hid.key !== key) { const no = film.hid = { key, ids: new Set() }; if (sc.list.length) for (let i = 0; i <= 8; i++) { const u = i / 8 * d, R2 = Object.assign({}, R, { t: u, now: view.t0 + u }); if (D) { const p = DANCE.danceAt(D.D, cl(DANCE.beatOf(D.map, view.t0 + u - D.t0), 0, D.D.beats)); R2.mid = p.mid.slice(); R2.turn = p.turn; } const q2 = fn(u, d, R2), s2 = crowdScene(view.t0 + u), at = W.spots(s2); s2.list.forEach((e, k) => { if (inWay(q2, at[k], e)) no.ids.add(e.who.id); }); } }
+  const list = sc.list.filter((e, i) => { const s = spots[i], x = s[0] - P.x, z = s[2] - P.z, y = s[1] + 80 - P.y; return !film.hid.ids.has(e.who.id) && x * fw.x + y * fw.y + z * fw.z > -40; });
+  // the light: the room's, by its state, and the dark under everybody's feet
+  const L = pl.light(focus, q.lamps || []); pl.lamps(L); { const s = pl.L[0], roots = them.filter(e => Math.hypot(e.pel.x - focus.x, e.pel.z - focus.z) < 220); if (s && roots.length) pl.shadow(roots.map(e => e.f.scene), s, V3(focus.x, focus.y > 150 ? BALL.land.h : 0, focus.z), 190); else pl.noShadow(); }
+  pl.now(now, spots.concat(R.all.map(e => [e.pel.x, e.F.gr ? Math.max(0, 470 - e.F.gr(e.F.station)) : 0, e.pel.z, 26])));
+  if (film.auto) { const dt = t0 - film.was; film.was = t0; if (dt > 4 && dt < 250) { film.slow += ((dt > 25 ? 1 : -.4) - film.slow) * .06; if (film.slow > .7 && film.fine > .5) { film.fine -= .12; film.slow = 0; } } }
+  const s = Math.min(q.soft || .84, .84) * film.fine, fogC = pl.fogC, fogK = .00030, f1 = h0 / (2 * Math.tan(cam.fov * Math.PI / 360)), dist = Math.max(20, focus.distanceTo(P)), zR = q.zR || cl(dist * 1.6, 300, 1500), fz = focus.clone().applyMatrix4(cam.matrixWorldInverse).z, unit = cl(f1 * k / dist, 1.0, 4.2), warmth = (l, m) => l.col.map(v => lerp(1, v, m)), red = Q.lookK;
+  pl.draw(cam, { amb: pl.amb, sky: pl.sky, fogC, fogK, grade: [1.12, 1.10, 1.08], edge: .5 }, Math.max(8, Math.round(pw * s)), Math.max(8, Math.round(ph * s)), now);
+  c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'medium'; ink.put(c, 0, B.y0, w0, h0); c.beginPath(); c.rect(0, B.y0, w0, h0); c.clip();
+  const zn = Math.min(3, q.near || 3), px = p => { const v = p.clone().applyMatrix4(cam.matrixWorldInverse), z = -v.z; if (z < zn) return { x: 0, y: 0, d: 1, on: false }; return { x: w0 / 2 + v.x * f1 / z, y: B.y0 + h0 / 2 - v.y * f1 / z, d: z, on: true }; }, G = { c, px, f1, B, cam, now, R, q, t, focus, fz };
+  const lit = (M2, z, tone, wash) => { const m = M2.uniforms; m.zAt.value = fz; m.zR.value = zR; m.zMe.value = z; m.tone.value = tone; m.wash.value.set(...wash); m.haze.value.set(...fogC, fogK); }, tone = l => cl(l.k * .98, .5, 1.04), wash = l => mix(warmth(l, .2), [1.20, .46, .48], red * .92);
+  for (const e of them) { const l = pl.at(e.chest, cam), z = e.chest.clone().applyMatrix4(cam.matrixWorldInverse).z; for (const m of e.f.mats) lit(m, z, tone(l), wash(l)); }
+  const scenes = them.map(e => e.f.scene);
+  if (list.length) { const U = W.u, p = V3(), M = new Map(); U.page.value.set(0, 0, 0, 0); U.zAt.value = fz; U.zR.value = zR; U.haze.value.set(...fogC, fogK); LIT.n = W.put(list, e => { const key = Math.round(e.x / 90) + ',' + Math.round(e.z / 90) + ',' + Math.round(e.y / 90); let v = M.get(key); if (!v) { const l = pl.at(p.set(e.x, e.y + 100, e.z), cam); M.set(key, v = [...wash(l), tone(l)]); } return v; }); scenes.push(W.scene); }
+  film.crowd += (performance.now() - tc - film.crowd) * .1;
+  const li = pl.at(focus, cam), Dv = [li.dir.x, li.dir.y], n = Math.hypot(...Dv) || 1, lv = [Dv[0] / n * .74, Dv[1] / n * .60, .50], ln = Math.hypot(...lv);
+  ink.u.gapK.value = 150 / zR; ink.u.farK.value = 0; ink.u.sleeve.value = 0; ink.size(pw, ph);
+  try { ink.film(scenes, cam, unit, { key: mix(li.col.map((v, i) => lerp([1, .86, .62][i], v, .5)), [1, .46, .38], red), dir: [Dv[0] / n, Dv[1] / n], L: lv.map(v => v / ln), k: Math.min(.92, .5 + li.k * .4) }, r => pl.depth(r, cam)); } finally { ink.u.gapK.value = 1; ink.u.farK.value = 1; for (const e of them) for (const m of e.f.mats) lit0(m); }
+  ink.put(c, 0, B.y0, w0, h0); FX.eyesOf(G, them); c.restore(); void rgb; void dot; void GUESTS;
+  film.shot = view.name; film.n++; film.ms += (performance.now() - t0 - film.ms) * .1; film.at = G; film.b = b; film.who = LIT.n || 0; return { glow: red > .5 ? .6 : .42, col: red > .5 ? '#ff5a50' : '#ffe0b0', finish: {} }; }

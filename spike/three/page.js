@@ -25,6 +25,8 @@ const pit = () => { const E = EnvLook.S.station; return E.round && E.round() ? -
 export const PLACES = {
   office: { blur: 1.9, up: 50, walls: r => room(236, r), top: [271, 10, -90, 180], night: () => { const N = EnvLook.S.office.win(); return { x0: N.x0 - N.m.l, y0: N.y0 - N.m.t, w: N.x1 - N.x0 + N.m.l, h: N.y1 - N.y0 + N.m.t + N.m.b, at: [520, N.y1 - 30], d: 306 }; }, hold: [up(236, 0, 26, -900, 1600), up(236, 253, 900, -900, 1600), up(236, 0, 900, -900, 604), flat(0, -600, 236, -900, 1600)] },
   lobby: { blur: 1.1, up: 66, walls: r => room(236, r), top: [251, 42, -90, 264], night: () => { const { a: A, m: M } = EnvLook.S.lobby.wins(); return { x0: A.x0 - M.x, y0: A.y0 - M.t, w: A.x1 - A.x0 + 2 * M.x, h: A.y1 - A.y0 + M.t + M.b, at: [500, A.y0 + (A.y1 - A.y0) * .6], d: 306 }; } },
+  // the ballroom, for now as its grey walls are: the long wall and the floor (envx/env_ballroom.js)
+  ballroom: { walls: r => room(400, r) },
   // the car on the line: the wall going by, the bed under it all, the deck, and the car's near side
   tunnel: { moves: 1, walls: r => [up(250, -40, high(r, 250), ...wide(r, 250), { soft: 1 }), flat(-40, -260, 250, r.x0 - 60, r.x1 + 60), flat(0, 0, 186, LINE_REAR, 1160), ...stacks(), up(0, -40, 0, LINE_REAR, 1160)] },
   // the deep station: its wall, the pit the engine is in, the platform, the lower floor before it
