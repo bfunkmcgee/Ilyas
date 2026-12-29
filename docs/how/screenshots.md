@@ -117,7 +117,7 @@ Look at the pictures at phone sizes (390x844 upright, 844x390 sideways) as well 
   with its frames, the review's numbers and its word, and a verdict by eye (holds, mixed, falls off) with notes; the four frames
   to match, the colour script in story order (each frame's light and its gold) and the review's rules. It is built from a look
   review's folder and uiwork/look/lookbook.json (the places, their kinds and frames, the verdicts and notes, judged by eye at V88,
-  the 13 mixed ones again at V90: judge a place again when it changes), into index.html and img/ (each frame's phone still at 618 by 1071, a small one, its wide
+  the 13 mixed ones again at V90, all 41 again at V144: judge a place again when it changes), into index.html and img/ (each frame's phone still at 618 by 1071, a small one, its wide
   one at 960 by 600; about 10 MB).
 - `node uiwork/look/costs.js <out.json> <frame,...> [w h dpr]`: frames held where the audit shoots them, each in a page of its own,
   timed by turns against the fall as it plays drawn all the way: at each of its four moments the held frames one after another,

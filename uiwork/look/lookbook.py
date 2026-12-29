@@ -196,6 +196,7 @@ th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);verti
 th{font:600 12px/1.2 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);background:var(--panel2)}
 td{font-variant-numeric:tabular-nums}
 td.ok{color:var(--ok);font-weight:600;white-space:nowrap}
+td.bad{color:var(--bad);font-weight:600;white-space:nowrap}
 tr:last-child td{border-bottom:0}
 .kept{margin:0;padding-left:1.2em;display:grid;gap:6px;max-width:74ch;color:var(--muted);font-size:15px}
 .kept li::marker{color:var(--gold)}
@@ -265,7 +266,7 @@ def build(review_dir, out):
     A = book['audit']
     # (the lookbook's own last judging, when a version judged places again: since V90)
     B = book.get('before')
-    was = (' At %s (%s): %d hold, %d mixed, %d fall off.' % (esc(B['version']), esc(B['date']), B['ok'], B['mid'], B['bad'])) if B else ''
+    was = (' At %s (%s): %d hold, %d mixed, %d fall off.' % (esc(B['version']), esc(B['date']), B['ok'], B['mid'], B['bad']) + (' ' + esc(B['note']) if B.get('note') else '')) if B else ''
     H = []
     w = H.append
     w('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n'
@@ -344,7 +345,7 @@ def build(review_dir, out):
     # the colour script
     w('<section id="script"><h2>The colour script</h2><p>Each column is one frame, in story order: the colours its light is made of '
       '(the near-black left out), the most used at the top, each as tall as its share; under it, gold\'s share of the lit picture. '
-      'Gold belongs to the family\'s rooms and drains on the roof; the Pit has none. Tap a column to see its frame.</p><div class="script">')
+      'Gold belongs to the family\'s rooms, there is little of it on the roof, and the Pit has none. Tap a column to see its frame.</p><div class="script">')
     gmax = max([FD[n]['gold'] or 0 for s in book['script'] for n in s['frames']] + [1])
     loc = {n: (p['id'], i) for p in places for i, n in enumerate(p['frames'])}
     for s in book['script']:
@@ -358,9 +359,9 @@ def build(review_dir, out):
             w('<button type="button" class="col" data-open="%s:%d" aria-label="%s, %s: gold %.1f%%"><span class="bar">%s</span><span class="gold"><span style="height:%.0f%%"></span></span><span class="nm">%s</span></button>'
               % (esc(pid), i, esc(byid[pid]['title']), esc(d['when']), g, bar, 100 * g / gmax, esc(byid[pid]['title'].split('. ')[-1])))
         w('</div></div>')
-    w('<div class="key"><span>Gold\'s share, tallest: %.0f%% (the office)</span><span>The roof before the shot, as it fires and after: %.1f%%, %.1f%%, %.1f%%</span><span>The Pit, most: %.1f%%</span></div>'
-      % (gmax, FD['roof_t22']['gold'], FD['roof_t32.9']['gold'], FD['roof_t33.9']['gold'],
-         max(FD[n]['gold'] or 0 for p in places if p['kind'] == 'pit' for n in p['frames'] if (FD[n]['lit'] or 0) >= 2)))
+    w('<div class="key"><span>Gold\'s share, tallest: %.0f%% (the office)</span><span>The roof before the shot, as he is hit and at the edge: %.1f%%, %.1f%%, %.1f%%</span><span>The Pit, most: %.1f%%</span></div>'
+      % (gmax, FD['roof_t22']['gold'], FD['roof_t39.2']['gold'], FD['roof_t41.8']['gold'],
+         max(FD[n]['gold'] or 0 for p in places if p['kind'] == 'pit' for n in p['frames'] if (FD[n]['lit'] or 0) >= 2 and not n.startswith('lab_'))))
     w('</div></section>')
     # the review's rules
     rv = review
@@ -381,29 +382,35 @@ def build(review_dir, out):
     pit_gold = max(((p.get('hues') or {}).get('gold', 0), n) for n, p in ph if rv['frames'][n]['id'] in act1 and (p.get('hues') or {}).get('lit', 0) >= 2)
     words = max((p.get('words') or {}).get('n') or 0 for n, p in ph)
     L = rv['lines']
+    # (each rule's own word, since V144: a review that fails says which rules it fails and where)
+    def broke(rule):
+        by = list(dict.fromkeys(f['frame'] for f in rv['fails'] if f['rule'] == rule))
+        return 'In %s' % '; '.join(fname(n) for n in by) if by else 'None but those kept'
+    rules = ['black', 'outline', 'ground', 'cost', 'gold', 'rooms', 'words', 'flat', 'repeat', 'thin']
     rows = [
-        ('Flat black', 'The style guide\'s rule 1: 5% of the picture or less, in the action and the scenes', 'At most %s (%s); the three title cards kept' % (pct(worst_black[0]), fname(worst_black[1]))),
+        ('Flat black', 'The style guide\'s rule 1: 5% of the picture or less, in the action and the scenes', 'At most %s (%s); those kept below aside' % (pct(worst_black[0]), fname(worst_black[1]))),
         ('Ilyas stands out', 'Rule 8: two thirds of his outline or more, on a phone and a wide screen', 'Least %s (%s); a struck outline is not judged' % (pct(worst_read[0]), fname(worst_read[1]))),
         ('The ground round him', 'Rule 8: .2 or more', 'Least %.2f (%s)' % (worst_ground[0], fname(worst_ground[1]))),
         ('The cost', 'Rule 6: no more than the fall\'s dearest frame, timed by turns, 5% over for the timing\'s wander', 'The fall\'s dearest %.1f ms; the dearest place %s at %.1f ms (%s)' % (rv['fall_ms'], fname(costs[0][1]), costs[0][2], pct(costs[0][0])) if costs else '-'),
         ('No gold in the Pit', 'Rule 3: under 1% of the lit picture in every frame of Act I', 'At most %.1f%% (%s)' % (pit_gold[0], fname(pit_gold[1]))),
         ('The family\'s rooms are gold', 'Rule 3: gold at least matches sodium orange across the lobby\'s and the office\'s frames', 'The lobby %.1f%% against %.1f%%; the office %.1f%% against %.1f%%' % (rv['rooms']['lobby']['gold'], rv['rooms']['lobby']['sodium'], rv['rooms']['office']['gold'], rv['rooms']['office']['sodium'])),
         ('Two words at most', 'Rule 7: over the fighters at once', 'At most %d' % words),
-        ('Flat patches', 'The drawing guide\'s rule 5: none lit over 2% of the picture', 'None but those kept'),
-        ('Repeats', 'The drawing guide\'s rule 6: no band that repeats across the picture, but where a world\'s rhythm is its style', 'None but those kept'),
+        ('Flat patches', 'The drawing guide\'s rule 5: none lit over 2% of the picture', broke('flat')),
+        ('Repeats', 'The drawing guide\'s rule 6: no band that repeats across the picture, but where a world\'s rhythm is its style', broke('repeat')),
         ('Thin lines', 'The drawing guide\'s rule 2: 1.5 units at the least (1 for a highlight), faint lines aside', '%d of %d meet it; %d faint; %d kept as judged in V83 and V84' % (L['meet'], L['assignments'], L['faint'], L['kept'])),
     ]
     w('<section id="review"><h2>The review</h2><p>The measured rules, as <code>python3 test.py look</code> applied them to this version: every frame '
       'on a phone and on a wide screen. A frame that breaks one fails, unless it was judged and kept.</p>')
     w('<div class="tbl"><table><thead><tr><th>Rule</th><th>Passes when</th><th>%s</th><th>Verdict</th></tr></thead><tbody>' % esc(book['version']))
-    for a, b, c2 in rows:
-        w('<tr><td>%s</td><td>%s</td><td>%s</td><td class="ok">%s</td></tr>' % (esc(a), esc(b), esc(c2), 'Passes' if rv['pass'] else 'See the review'))
+    for rule, (a, b, c2) in zip(rules, rows):
+        short = len(set(f['frame'] for f in rv['fails'] if f['rule'] == rule))
+        w('<tr><td>%s</td><td>%s</td><td>%s</td><td class="%s">%s</td></tr>' % (esc(a), esc(b), esc(c2), 'bad' if short else 'ok', 'Fails in %d' % short if short else 'Passes'))
     w('</tbody></table></div><h3>Judged and kept</h3><ul class="kept">')
     for rule, K in kept.items():
         if rule.startswith('_'):
             continue
         for name, v in K.items():
-            if name.startswith('_'):
+            if name.startswith('_') or '%s %s' % (rule, name) in rv.get('stale', []):   # (a keep nothing needs any more is not shown)
                 continue
             why = v['why'] if isinstance(v, dict) else v
             nm = name.split('@')[0]   # (a frame kept at one size: name@412x714)
@@ -416,6 +423,9 @@ def build(review_dir, out):
       '<p><b>The frames.</b> The look review\'s, of %s as published: every place on auto at set moments (seconds after its stage starts, '
       'or after its fight\'s first turn), shot as a player sees it on a 412 &times; 714 phone held upright, two pixels to the point, effects at Full. '
       'Each still is the page with the game\'s canvas under it; nothing is retouched. The wide-screen stills are 1280 &times; 800.</p>'
+      '<p><b>What is not here.</b> The review runs without a graphics card, so these are the side-on scenes with their people painted. On a phone that can, '
+      'the live game shows its people as 3D figures and plays the opening, the train, the stations, the lobby, the cradle, the roof and the fall as filmed scenes in depth. '
+      'Those films are not in this book and have no verdict here.</p>'
       '<p><b>The numbers.</b> Flat black is the share of the picture\'s rows that are flat near-black; the outline, the share of Ilyas\'s '
       'outline where the light steps by .08 or more; the ground, the light right round him (0 black, 1 white); the cost, milliseconds to '
       'draw the frame on a canvas with no graphics chip, timed by turns against the fall where it comes near; gold, sodium and cyan, '
