@@ -389,16 +389,8 @@ function upperPaint(c,P,x0,x1,y0,y1){const X0=-170,X1=W+250;
 // ---------- what moves ----------
 // smoke from the kettle and up the wall and out of the drop; the fires below and the lamps breathing; the tarps' torn valances and
 // the bunting stirring in the draught that comes up the Pit
-function live(){syncST();const t=S.t,P=K.pal();ctx.save();
-  K.upper('shelf:'+P.key,-1000,(c,x0,x1,y0,y1)=>upperPaint(c,P,x0,x1,y0,y1));
-  K.tram(ctx,t,P,-760);
-  {const srcs=SMOKES.slice();for(const ch of UPW.chims.slice(0,6))srcs.push({x:ch.x,y:ch.y,s:2.6*(ch.s||1),sp:.08,n:5,h:60+50*(ch.s||1),dx:12,a:.4*(1-ch.hz*.6),ph:ch.x*.013});K.smoke(ctx,srcs,t,P.smoke,1);}
-  {const pf=K.puffSpr(P.smoke);for(let q=0;q<4;q++){const u=(t*.04+q/4)%1,x=90+q*230+Math.sin(t*.3+q*2)*30,y=548-u*120,R=16+u*30;ctx.globalAlpha=.22*(1-u)*Math.min(1,u*4);ctx.drawImage(pf,x-R,y-R,R*2,R*2);}ctx.globalAlpha=1;}
-  ctx.globalCompositeOperation='lighter';
-  for(const L1 of [BEL.fires,FAR.fires,UPW.fires])for(const f of L1){const a=(.6+.4*Math.sin(t*9+f.x)*Math.sin(t*3.3+f.y))*P.fire*(1-(f.hz||0)*.6);K.glowAt(ctx,f.x,f.y-4*f.s,14*f.s,'#ff8a3c',.5*a);K.glowAt(ctx,f.x,f.y-3*f.s,4*f.s,'#ffd28a',.7*a);}
-  for(const L2 of LAMPS){const k=.9+.1*Math.sin(t*7+L2.x)*Math.sin(t*2.3+L2.y);if(L2.fire){K.glowAt(ctx,L2.x,L2.y-4,22,'#ff8a3c',.45*k*P.fire+.15);continue;}
-    K.glowAt(ctx,L2.x,L2.y,8,'#fff0c8',.7*k*(.55+.45*P.lamp));K.glowAt(ctx,L2.x,L2.y,24,'#ffb25e',.26*k*(.55+.45*P.lamp));}
-  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+// what hangs in the wind over the stalls (a picture of the place has it in it)
+function hung(ctx,P,t){
   // the valance along each tarp's front, torn into tongues
   for(const s of stalls()){const x0=s.x-s.w/2-8,x1=s.x+s.w/2+8,n=7;ctx.fillStyle=K.shade(P,TARP[s.id]||'#3e3a2a',1.2);ctx.beginPath();
     for(let k=0;k<=n;k++){const p=Q(lerp(x0,x1,k/n),ST.th,ST.tf);k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);}
@@ -409,7 +401,18 @@ function live(){syncST();const t=S.t,P=K.pal();ctx.save();
       ctx.moveTo(a.x,a.y);for(let k=1;k<=10;k++){const u=k/10;ctx.lineTo(lerp(a.x,b.x,u),at(u));}
       for(let k=0;k<n;k++){const u=(k+.5)/n;flags.push([lerp(a.x,b.x,u),at(u),Math.sin(t*2.2+k*1.3+i*2.1)*1.2,(k+i*3)%nc]);}}
     ctx.stroke();
-    for(let ci=0;ci<nc;ci++){ctx.fillStyle=K.shade(P,BUNTC[ci],.9);ctx.beginPath();for(const [x,y,sw,cc] of flags)if(cc===ci){ctx.moveTo(x-3.4,y);ctx.lineTo(x+3.4,y);ctx.lineTo(x+sw,y+8);ctx.closePath();}ctx.fill();}}
+    for(let ci=0;ci<nc;ci++){ctx.fillStyle=K.shade(P,BUNTC[ci],.9);ctx.beginPath();for(const [x,y,sw,cc] of flags)if(cc===ci){ctx.moveTo(x-3.4,y);ctx.lineTo(x+3.4,y);ctx.lineTo(x+sw,y+8);ctx.closePath();}ctx.fill();}}}
+function live(){syncST();const t=S.t,P=K.pal();ctx.save();
+  K.upper('shelf:'+P.key,-1000,(c,x0,x1,y0,y1)=>upperPaint(c,P,x0,x1,y0,y1));
+  K.tram(ctx,t,P,-760);
+  {const srcs=SMOKES.slice();for(const ch of UPW.chims.slice(0,6))srcs.push({x:ch.x,y:ch.y,s:2.6*(ch.s||1),sp:.08,n:5,h:60+50*(ch.s||1),dx:12,a:.4*(1-ch.hz*.6),ph:ch.x*.013});K.smoke(ctx,srcs,t,P.smoke,1);}
+  {const pf=K.puffSpr(P.smoke);for(let q=0;q<4;q++){const u=(t*.04+q/4)%1,x=90+q*230+Math.sin(t*.3+q*2)*30,y=548-u*120,R=16+u*30;ctx.globalAlpha=.22*(1-u)*Math.min(1,u*4);ctx.drawImage(pf,x-R,y-R,R*2,R*2);}ctx.globalAlpha=1;}
+  ctx.globalCompositeOperation='lighter';
+  for(const L1 of [BEL.fires,FAR.fires,UPW.fires])for(const f of L1){const a=(.6+.4*Math.sin(t*9+f.x)*Math.sin(t*3.3+f.y))*P.fire*(1-(f.hz||0)*.6);K.glowAt(ctx,f.x,f.y-4*f.s,14*f.s,'#ff8a3c',.5*a);K.glowAt(ctx,f.x,f.y-3*f.s,4*f.s,'#ffd28a',.7*a);}
+  for(const L2 of LAMPS){const k=.9+.1*Math.sin(t*7+L2.x)*Math.sin(t*2.3+L2.y);if(L2.fire){K.glowAt(ctx,L2.x,L2.y-4,22,'#ff8a3c',.45*k*P.fire+.15);continue;}
+    K.glowAt(ctx,L2.x,L2.y,8,'#fff0c8',.7*k*(.55+.45*P.lamp));K.glowAt(ctx,L2.x,L2.y,24,'#ffb25e',.26*k*(.55+.45*P.lamp));}
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  if(!(E.pitPics&&E.pitPics()))hung(ctx,P,t);
   ctx.restore();}
 // the light that rims a man on the Shelf: the nearest of the stalls' lamps
 function light(f){syncST();const px=f.p[PEL].x;let best=450,bd=1e9;for(const s of stalls())for(const x of [s.x-s.w/2+12,s.x+s.w/2-12]){const dd=Math.abs(x-px);if(dd<bd){bd=dd;best=x;}}
@@ -417,6 +420,6 @@ function light(f){syncST();const px=f.p[PEL].x;let best=450,bd=1e9;for(const s o
 const LAYOUT={stall:ST,ledge:LEDGE,stair:SR,hoist:DK,signs:SIGN};
 // the light on the fight (the style guide's rule 8, sceneSet in sk_scene_glue.js): the stalls' lamps on the shelf's boards and its counters behind the fight
 const SET={col:'#ffdbaa',soft:.8,y:[GB-360,GB-280,GB-60,GB+20]};
-E.S.shelf={set:SET,paint,live,fore,light,key,pieces,LAYOUT};
+E.S.shelf={made:{hung},set:SET,paint,live,fore,light,key,pieces,LAYOUT};
 })();
 // ===== ENV SHELF END =====

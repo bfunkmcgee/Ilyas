@@ -434,7 +434,7 @@ function paint(c){const P=K.pal();far(c,P,-110);
   terraceWall(c,P);stairFoot(c,P);wayPost(c,P);cistern(c,P);standpipe(c,P);stall(c,P);stallFront(c,P);den(c,P);kerb(c,P);shadowsOf(c,P);
   lightPass(c,P);sign(c,P);}
 // what stands before a man deep in the picture: a part of the painted layer laid over him again at its own depth
-function over(d,x0,y0,x1,y1,path){return{d,draw:c=>{const Ly=SCENE_LY;if(!Ly||Ly.k!=='lane')return;const k=Ly.sc;c.save();if(path){c.beginPath();path(c);c.clip();}
+function over(d,x0,y0,x1,y1,path){return{d,over:1,draw:c=>{const Ly=SCENE_LY;if(!Ly||Ly.k!=='lane')return;const k=Ly.sc;c.save();if(path){c.beginPath();path(c);c.clip();}
   c.drawImage(Ly.cv,(x0-RC.x0)*k,(y0-RC.y0)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0);c.restore();}};}
 const rectOver=(d,x0,x1,h0,h1,dd)=>{const a=Q(x0,h1,dd==null?d:dd),b=Q(x1,h0,dd==null?d:dd);return over(d,a.x,a.y,b.x,b.y);};
 // a piece of the lane's own: after dark the lamps are on it as they are on the ground it stands on
@@ -457,6 +457,7 @@ function cartPiece(x,d){const P=K.pal(),p=Q(x,0,d);return pieceL('lanecart|'+P.k
   for(let i=0;i<26;i++){const w=26+r()*26;c.save();c.translate(p.x-52+r()*70,y-8-r()*26);c.rotate((r()-.5)*.3);c.fillStyle=K.topLit(P,['#6a5038','#54402e','#7a5e42'][(r()*3)|0],.7*r());c.fillRect(-4,-3,w,6);c.fillStyle=rgba('#000000',.3);c.fillRect(-4,2,w,1.5);c.restore();}
   c.strokeStyle=sh('#8a7a5a',.6);c.lineWidth=2;c.beginPath();c.moveTo(p.x-30,y-38);c.quadraticCurveTo(p.x-38,y-20,p.x-32,y+2);c.stroke();K.poly(c,[{x:p.x-64,y:y-4},{x:p.x+40,y:y-4},{x:p.x+36,y:y+9},{x:p.x-60,y:y+9}]);c.fillStyle=K.topLit(P,'#4c3a2a',.5);c.fill();c.strokeStyle='#1c130d';c.lineWidth=1.8;c.stroke();
   c.strokeStyle=sh('#3a2a1e',1);c.lineWidth=5;c.beginPath();c.arc(p.x-24,p.y-21,20,0,TAU);c.stroke();c.lineWidth=2.6;c.beginPath();for(let k=0;k<8;k++){const a=k/8*TAU+.2;c.moveTo(p.x-24,p.y-21);c.lineTo(p.x-24+Math.cos(a)*19,p.y-21+Math.sin(a)*19);}c.stroke();c.fillStyle=K.topLit(P,'#54402e',.8);c.beginPath();c.arc(p.x-24,p.y-21,4.6,0,TAU);c.fill();});}
+const pics=()=>!!(E.pitPics&&E.pitPics());
 let PCS=null;
 function pieces(){const G=L(),B=G.sump,Po=G.porch,out=[],zz=-G.low;
   if(!PCS){PCS=[];
@@ -485,6 +486,13 @@ function pieces(){const G=L(),B=G.sump,Po=G.porch,out=[],zz=-G.low;
 // ---------- what moves ----------
 let FCL=null;
 function farClip(){if(FCL)return FCL;const p=new Path2D(),G=L(),T=G.terrace,y=Q(0,T.h,T.d1).y;p.moveTo(X0,-1200);for(const q of [[X0,-34],[138,-34],[140,4],[196,4],[198,-66],[735,-66],[737,y],[X1,y],[X1,-1200]])p.lineTo(q[0],q[1]);p.closePath();return FCL=p;}
+// the string of lamps from the bar's corner out over the terrace, and the washing over the alley (ink: no, a picture of the place has
+// them in it, and only the lamps' glow is wanted)
+function strung(ctx,P,G,t,still,lk,ink){
+  {const a=Q(G.sump.x1+6,G.sump.eave-6,G.sump.d),b=Q(G.terrace.x1-30,150,G.terrace.d1-30),pb=Q(G.terrace.x1-30,G.terrace.h,G.terrace.d1-30),sw=still?0:Math.sin(t*.8)*3;if(ink){ctx.fillStyle=K.shade(P,'#2a211a',1);ctx.fillRect(pb.x-3,b.y-6,6,pb.y-b.y+6);ctx.strokeStyle=rgba('#15100d',.9);ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+b.x)/2+sw,Math.max(a.y,b.y)+44,b.x,b.y);ctx.stroke();}
+    for(let q=1;q<9;q++){const u=q/9,mx=(a.x+b.x)/2+sw,my=Math.max(a.y,b.y)+44,x=(1-u)*(1-u)*a.x+2*u*(1-u)*mx+u*u*b.x,y=(1-u)*(1-u)*a.y+2*u*(1-u)*my+u*u*b.y;if(ink){ctx.fillStyle='#1a1410';ctx.fillRect(x-1.6,y,3.2,3);ctx.fillStyle=['#ffd59a','#ff9ad8','#9ff0e2'][q%3];ctx.beginPath();ctx.arc(x,y+6,3,0,TAU);ctx.fill();}ctx.globalCompositeOperation='lighter';K.glowAt(ctx,x,y+6,18,['#ffb25e','#ff6ad0','#7ff3e3'][q%3],.4*(.4+.6*lk));ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}}}
+function washing(ctx,P,G,t,still){
+  {const a=Q(30,196,206),b=Q(G.sump.x0+10,214,G.sump.d-4),sw=still?0:Math.sin(t*.9+2)*2,my=Math.max(a.y,b.y)+16;ctx.strokeStyle=rgba('#15100d',.9);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+b.x)/2+sw,my,b.x,b.y);ctx.stroke();const cl=['#8a6a5a','#5a6a8a','#a8946a','#9a5a4a','#c8bca0'];for(let q=0;q<5;q++){const u=.12+q*.18,x=(1-u)*(1-u)*a.x+2*u*(1-u)*((a.x+b.x)/2+sw)+u*u*b.x,y=(1-u)*(1-u)*a.y+2*u*(1-u)*my+u*u*b.y,w=15,h=[28,22,32,20,26][q],k=still?0:K.windAt(t,x)*7;ctx.fillStyle=K.shade(P,cl[q],.7);ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x+w/2,y);ctx.lineTo(x+w/2+k,y+h);ctx.quadraticCurveTo(x+k,y+h+3,x-w/2+k*1.1,y+h-2);ctx.closePath();ctx.fill();ctx.fillStyle=rgba('#000000',.2);ctx.fillRect(x-1,y+3,1.6,h-7);}}}
 function live(){const t=S.t,P=K.pal(),T=P.key,G=L(),still=typeof reduceMotion!=='undefined'&&reduceMotion,tt=still?2:t,lk=litK(P);ctx.save();
   K.upper('lane:'+T,-760,(c,x0,x1,y0,y1)=>{far(c,P,y0);cliff(c,P,y0);K.sunlight(c,P,X0,X1,-560,GB+120,SUNO);});
   // smoke off the Pit's chimneys; the lamps' glow through the haze
@@ -503,9 +511,7 @@ function live(){const t=S.t,P=K.pal(),T=P.key,G=L(),still=typeof reduceMotion!==
   G.terrace.tables.forEach(([x,d],i)=>{const p=Q(x,G.terrace.h,d);lamp({x:p.x-9.4,y:p.y-72},40,.9,i+11);});
   // the string of lamps from the bar's corner out over the terrace
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
-  {const a=Q(G.sump.x1+6,G.sump.eave-6,G.sump.d),b=Q(G.terrace.x1-30,150,G.terrace.d1-30),pb=Q(G.terrace.x1-30,G.terrace.h,G.terrace.d1-30),sw=still?0:Math.sin(t*.8)*3;ctx.fillStyle=K.shade(P,'#2a211a',1);ctx.fillRect(pb.x-3,b.y-6,6,pb.y-b.y+6);ctx.strokeStyle=rgba('#15100d',.9);ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+b.x)/2+sw,Math.max(a.y,b.y)+44,b.x,b.y);ctx.stroke();
-    for(let q=1;q<9;q++){const u=q/9,mx=(a.x+b.x)/2+sw,my=Math.max(a.y,b.y)+44,x=(1-u)*(1-u)*a.x+2*u*(1-u)*mx+u*u*b.x,y=(1-u)*(1-u)*a.y+2*u*(1-u)*my+u*u*b.y;ctx.fillStyle='#1a1410';ctx.fillRect(x-1.6,y,3.2,3);ctx.fillStyle=['#ffd59a','#ff9ad8','#9ff0e2'][q%3];ctx.beginPath();ctx.arc(x,y+6,3,0,TAU);ctx.fill();ctx.globalCompositeOperation='lighter';K.glowAt(ctx,x,y+6,18,['#ffb25e','#ff6ad0','#7ff3e3'][q%3],.4*(.4+.6*lk));ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}}
-  {const a=Q(30,196,206),b=Q(G.sump.x0+10,214,G.sump.d-4),sw=still?0:Math.sin(t*.9+2)*2,my=Math.max(a.y,b.y)+16;ctx.strokeStyle=rgba('#15100d',.9);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+b.x)/2+sw,my,b.x,b.y);ctx.stroke();const cl=['#8a6a5a','#5a6a8a','#a8946a','#9a5a4a','#c8bca0'];for(let q=0;q<5;q++){const u=.12+q*.18,x=(1-u)*(1-u)*a.x+2*u*(1-u)*((a.x+b.x)/2+sw)+u*u*b.x,y=(1-u)*(1-u)*a.y+2*u*(1-u)*my+u*u*b.y,w=15,h=[28,22,32,20,26][q],k=still?0:K.windAt(t,x)*7;ctx.fillStyle=K.shade(P,cl[q],.7);ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x+w/2,y);ctx.lineTo(x+w/2+k,y+h);ctx.quadraticCurveTo(x+k,y+h+3,x-w/2+k*1.1,y+h-2);ctx.closePath();ctx.fill();ctx.fillStyle=rgba('#000000',.2);ctx.fillRect(x-1,y+3,1.6,h-7);}}
+  strung(ctx,P,G,t,still,lk,true);if(!pics())washing(ctx,P,G,t,still);
   // the bar's stovepipe, the pot's steam, the den's smoke; the drain's run
   {const sp=Q(208,G.sump.ridge+34,(G.sump.d+G.sump.d1)/2);K.smoke(ctx,[{x:sp.x,y:sp.y-36,s:6,sp:.09,n:8,h:190,dx:-34,a:.5},{x:DENP.x,y:DENP.y,s:3,sp:.1,n:5,h:70,dx:-12,a:.4}],tt,P.smoke,T==='night'?.6:1);K.smoke(ctx,[{x:STEAM.x,y:STEAM.y,s:5,sp:.2,n:6,h:70,dx:-8,a:.5}],tt,'#d8d0c4',.8);}
   {const p=Q(610,-46,G.wall);for(let i=0;i<4;i++){const u=(tt*1.4+i/4)%1;ctx.fillStyle=rgba(wetCol(P),.5*(1-u*.5));ctx.fillRect(p.x-3+i*1.7,p.y+8+u*56,1.6,9);}}
@@ -517,6 +523,6 @@ function live(){const t=S.t,P=K.pal(),T=P.key,G=L(),still=typeof reduceMotion!==
 function light(f){const P=K.pal(),G=L();if(dark(P)){const B=G.sump,p=f.dep>-60?Q((B.front.x0+B.front.x1)/2,120,B.d):Q((G.stall.x0+G.stall.x1)/2,-G.low+140,G.stall.d);return{light:{x:p.x-f.dep*PSX,y:p.y+f.dep*PSY},col:'#ffb060'};}
   const S2=K.sun();return{light:{x:S2.x-f.dep*PSX,y:S2.y+f.dep*PSY},col:S2.col};}
 const SY=[GB-330,GB-240,GB+440,GB+560],SETS={day:{col:'#fbe8d0',soft:.42,y:SY},morning:{col:'#dce6f4',soft:.6,y:SY},dusk:{col:'#ffb884',soft:.7,gain:1.2,air:.03,y:SY},night:{col:'#ffc48a',soft:.7,gain:1.3,air:.05,y:SY}};
-E.S.lane={set:()=>SETS[K.tod()]||SETS.day,paint,live,light,key,pieces,LAYOUT:{ROOF},deep:YFOOT+90};
+E.S.lane={made:{strung,washing,G:L},set:()=>SETS[K.tod()]||SETS.day,paint,live,light,key,pieces,LAYOUT:{ROOF},deep:YFOOT+90};
 })();
 // ===== ENV LANE END =====
