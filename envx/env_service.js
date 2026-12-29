@@ -1,0 +1,40 @@
+// ===== ENV SERVICE =====
+// The service wing behind the ballroom, side-on: the hallway from the ballroom's service door, and the security office through a doorway at its left end. GREY FOR NOW, as
+// the ballroom is: every wall, door, desk and slab of cover at its true size and place (WING, sk_ballroom.js). What moves is the game's (S.wing): the mask on the floor, the
+// case's lid, what is still in it and on the desk, how far the cover is out of the walls.
+(()=>{const E=EnvLook,{pp,poly,line,lerp,clamp}=E;const q=pp,G=WING;
+const g=(k,w=0)=>`rgb(${Math.round(clamp(118*k+w*14,0,255))},${Math.round(clamp(122*k+w*6,0,255))},${Math.round(clamp(130*k-w*12,0,255))})`;
+const box=(c,x0,x1,h0,h1,d,col)=>{const a=q(x0,GB-h0,d),b=q(x1,GB-h1,d);c.fillStyle=col;c.fillRect(a.x,b.y,b.x-a.x,a.y-b.y);};
+const flat=(c,x0,x1,d0,d1,h,col)=>poly(c,[q(x0,GB-h,d0),q(x1,GB-h,d0),q(x1,GB-h,d1),q(x0,GB-h,d1)],col);
+const side=(c,x,d0,d1,h0,h1,col)=>poly(c,[q(x,GB-h0,d0),q(x,GB-h0,d1),q(x,GB-h1,d1),q(x,GB-h1,d0)],col);
+function paint(c){c.fillStyle='#08080b';c.fillRect(-400,-1200,W+900,GB+2400);}
+function live(){const c=ctx,S0=S.wing||{},t=S.t;c.save();
+  flat(c,G.x0,G.x1+30,-140,G.far,0,g(.6));c.strokeStyle=g(.5);c.lineWidth=1.5;c.beginPath();for(let x=G.x0;x<=G.x1;x+=86){const a=q(x,GB,-140),b=q(x,GB,G.far);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}for(const d of[-86,0,86,172]){const a=q(G.x0,GB,d),b=q(G.x1,GB,d);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}c.stroke();
+  // the office's wall and the hallway's
+  box(c,G.x0,G.office.x1,0,G.h,G.far,g(.82,.5));box(c,G.office.x1,G.x1+30,0,G.h,G.far,g(1));box(c,G.office.x1,G.x1+30,0,10,G.far-1,g(.6));box(c,G.office.x1,G.x1+30,92,96,G.far-1,g(1.2));
+  for(let x=90;x<G.x1;x+=150){box(c,x-30,x+30,G.h-16,G.h-8,G.far-1,'#e8ecf4');}
+  // where the cover comes out: the panels, shut till it does
+  for(const[x]of G.cover)box(c,x-17,x+17,0,88,G.far-1,g(.86));
+  // the door back to the ballroom
+  {const D=G.door,o=S0.door||0;box(c,D.x-D.w/2-7,D.x+D.w/2+7,0,D.h+7,G.far-1,g(.7));box(c,D.x-D.w/2,D.x+D.w/2,0,D.h,G.far-2,o?'#e2c48a':g(.8,.4));if(!o)box(c,D.x-D.w/2+4,D.x+D.w/2-4,D.h-44,D.h-14,G.far-3,'#2a2c32');}
+  // the office: its screens, the case on the wall
+  {const Z=G.screens;for(let i=0;i<3;i++){const w=(Z.x1-Z.x0)/3;box(c,Z.x0+i*w+3,Z.x0+(i+1)*w-3,Z.y,Z.y+Z.h,G.far-1,'#1a2a34');box(c,Z.x0+i*w+7,Z.x0+(i+1)*w-7,Z.y+4,Z.y+Z.h-4,G.far-2,`rgba(110,170,190,${(.42+.06*Math.sin(t*2.3+i*2)).toFixed(3)})`);}}
+  {const Q=G.case,x0=Q.x-Q.w/2,x1=Q.x+Q.w/2,o=S0.case||0;box(c,x0-4,x1+4,Q.y-4,Q.y+Q.h+4,G.far-1,'#2c2a2c');box(c,x0,x1,Q.y,Q.y+Q.h,G.far-2,'#4a2030');if(S0.guns)for(const s of[-1,1]){const p=q(Q.x+s*20,GB-Q.y-Q.h/2-4,G.far-3);c.fillStyle='#d8c68a';c.fillRect(p.x-14,p.y-4,28,7);c.fillRect(p.x+(s<0?-14:7),p.y,7,16);}
+    // (the gilt runs into the lock under his finger)
+    if(S0.gilt!=null){const u=clamp((t-S0.gilt)/.9,0,1),p=q(Q.x+Q.w/2-8,GB-Q.y-10,G.far-4);c.fillStyle=`rgba(255,214,110,${(.8*Math.sin(Math.PI*Math.min(1,u*1.1))).toFixed(3)})`;c.beginPath();c.arc(p.x,p.y,5+9*u,0,Math.PI*2);c.fill();}
+    c.save();c.globalAlpha=.34;box(c,x0,x1,Q.y+Q.h*o,Q.y+Q.h+Q.h*o,G.far-4,'#dfe8f0');c.restore();line(c,[q(x0,GB-Q.y-Q.h*o,G.far-4),q(x1,GB-Q.y-Q.h*o,G.far-4)],'#c8ccd4',2);}
+  // the wall between the two rooms, seen from its end, open toward us for the way through
+  side(c,G.part.x,128,G.far,0,G.h,g(.55));box(c,G.part.x-3,G.part.x+3,0,G.h,128,g(.7));
+  c.restore();}
+// the desk, before whoever sits at it; the mask where he dropped it
+function desk(c){const D=G.desk,S0=S.wing||{},x0=D.x-D.w/2,x1=D.x+D.w/2;box(c,x0,x1,0,D.h,D.d-14,g(.5,.6));flat(c,x0-4,x1+4,D.d-16,D.d+18,D.h,g(.95,.7));
+  {const p=q(D.x+20,GB-D.h-1,D.d-2);c.fillStyle='#e8ecf0';c.fillRect(p.x-8,p.y-3,16,8);c.fillStyle='#3a6ea8';c.fillRect(p.x-8,p.y-3,16,2.4);}
+  if(S0.charge){const p=q(D.x+46,GB-D.h-2,D.d);c.fillStyle='#23252b';c.fillRect(p.x-12,p.y-12,24,14);c.strokeStyle='#ff9a4a';c.lineWidth=1.6;c.strokeRect(p.x-8,p.y-9,16,8);c.beginPath();c.moveTo(p.x-5,p.y-2);c.lineTo(p.x,p.y-8);c.lineTo(p.x+5,p.y-2);c.stroke();}}
+function mask(c,M){const p=q(M[0],GB,M[1]);c.save();c.translate(p.x,p.y-2);c.scale(1,.55);c.fillStyle='#b9c0cc';c.beginPath();c.ellipse(-5,0,7,5,0,0,Math.PI*2);c.ellipse(6,0,7,5,0,0,Math.PI*2);c.fill();c.fillStyle='#15141a';c.beginPath();c.ellipse(-5,0,3,2,0,0,Math.PI*2);c.ellipse(6,0,3,2,0,0,Math.PI*2);c.fill();c.restore();}
+// the cover: a slab out of the wall across part of the hallway (a divider of the game's, w.pop)
+function div(it){const w=it.dv;if(!w||!w.pop)return false;const o=S.wing?S.wing.cover:1,h=w.h*o,x0=w.x-w.t/2,x1=w.x+w.t/2,a=it.a,b=it.b;flat(ctx,x0,x1,a,b,h,g(.95,.3));side(ctx,x1,a,b,0,h,g(.46));if(it.first){box(ctx,x0,x1,0,h,a,g(.62,.4));line(ctx,[q(x0,GB-h+5,a),q(x1,GB-h+5,a)],'#d99a3a',2.4);}return true;}
+function light(f){return{light:{x:f.p[0].x+60,y:GB-300},col:'#dfe8ff'};}
+E.S.service={paint,live,light,div,ground:.36,set:null,desk,mask};
+if(E.dress)E.dress('service',{none:true,keepSet:true});
+})();
+// ===== ENV SERVICE END =====

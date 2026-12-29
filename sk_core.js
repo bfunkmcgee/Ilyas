@@ -257,7 +257,7 @@ function wallStanding(){return!!(S.arena.wall&&(!S.wall||S.wall.state==='standin
 function wallSolid(){return!!(S.arena.wall&&S.wall&&S.wall.state!=='breached');}
 function maxStation(){if(!S.arena.wall)return S.arena.maxX||W-60;return wallStanding()?S.arena.wall-30:W-40;}
 function clampStage(x){return clamp(x,60,maxStation());}
-function clampFoot(x){return clamp(x,14,wallStanding()?S.arena.wall-5:W-14);}
+function clampFoot(x){const w=S.arena.wide;return w?clamp(x,w[0],w[1]):clamp(x,14,wallStanding()?S.arena.wall-5:W-14);}
 // once it is broken through, the wall has come down along the whole stretch where anyone fights: nothing of it is left to hit there
 function wallCollide(q){
   const wx=S.arena.wall;if(!wx)return;
@@ -788,7 +788,8 @@ function collide(f,final){
     if(q.y>g)q.y=g;
     wallCollide(q);
     if(S.divs.length)divCollideQ(f,q,i,final);
-    if(!f.offstage){if(q.x<8)q.x=8;else if(q.x>W-8)q.x=W-8;}
+    // (a place wider than a room says how far it goes: arena.wide, the masked ball's)
+    if(!f.offstage){const w=S.arena.wide,lo=w?w[0]:8,hi=w?w[1]:W-8;if(q.x<lo)q.x=lo;else if(q.x>hi)q.x=hi;}
     if(!final)continue;
     if(q.y>=g-.6){
       const isFoot=i===FTF||i===FTB,planted=isFoot&&!f.steps[i===FTF?0:1].active&&f.motor>=.45;

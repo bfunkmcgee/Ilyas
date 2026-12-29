@@ -203,7 +203,7 @@ function sceneExecDoor(){
 const SCENE_LIVE={
   dining(){EnvLook.S.dining.live();},
   kitchen(){EnvLook.S.kitchen.live();drawSecretDoor();sceneBackDoor();},
-  lobby(){EnvLook.S.lobby.live();sceneExecDoor();},
+  lobby(){EnvLook.S.lobby.live();sceneExecDoor();if(typeof lobbyWayDraw==='function')lobbyWayDraw();},
   office(){EnvLook.S.office.live();}};
 
 // ---------- what breaks, in the scene's own materials ----------

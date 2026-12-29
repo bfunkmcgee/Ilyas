@@ -10,7 +10,7 @@
 // (an item: using the spot puts it in his hand)}. An exit: {id, x0,x1,z0,z1 (the ground that leads out), to, label}.
 // The goal: {text (or a function giving it), done()}; when done() turns true the stage's exploring is over and its closing scene plays.
 // His hand (S.ex.hand): what his one hand holds, an item {id, name} or null. What he holds he can set down at his feet, where it
-// becomes a spot to take it again. A refusal shows as a short note (S.ex.note) and plays the spot's refused scene, if it has one.
+// becomes a spot to take it again. (a spot's or an exit's scene that can be skipped gives skip(), as any scene does.) A refusal shows as a short note (S.ex.note) and plays the spot's refused scene, if it has one.
 // blocks: what stands on the floor that he walks round (exBlock, below). The floor is bounds' box; its foot may run aslant
 // (bounds.foot, since V118: [[x,z],...] by x, the nearest he may come at each x: the yard's edge over the Pit's last cut).
 
@@ -86,7 +86,7 @@ function exRun(s){const K=hero();if(s.at){const dx=s.at.x-K.station;if(Math.abs(
   if(s.take){S.ex.hand=s.take;s.gone=true;S.ex.lift=s.at?{until:S.t+EX.lift,x:s.at.x,z:s.at.d??s.z}:null;K.action=stoopAction(K,.7,{crouch:.84,lean:.42});}
   s.used++;if(s.once)s.gone=true;S.hooks.explore('use',s);
   if(!s.run){exGoalCheck();return;}
-  cutStart('spot:'+s.id,s.run(s),{then:()=>{if(exOn()){S.game.phase='explore';exGoalCheck();}}});}
+  cutStart('spot:'+s.id,s.run(s),{skip:s.skip?()=>s.skip(s):null,then:()=>{if(exOn()){S.game.phase='explore';exGoalCheck();}}});}
 // what he holds, set down at his feet: a spot to take it up again
 function exSetDown(){const E=S.ex;if(!exOn()||S.cut||!E.hand)return false;const K=hero(),it=E.hand,at=exOutOf(clamp(K.station+K.facing*12,E.bounds.x0,E.bounds.x1),K.lane),x=at.x,z=at.z;
   E.hand=null;E.dropped++;exHalt(K);
@@ -125,7 +125,7 @@ function exStep(){const E=S.ex;if(!E||!E.on||S.cut||S.warming)return;const K=her
   K.station=p.x;K.lane=p.z;if(Math.abs(vx)>4)K.facing=Math.sign(vx);K.cutWalk=true;K.walkEnd=E.to&&!E.keys.x&&!E.keys.z&&!(E.to.path&&E.to.path.length)?{x:E.to.x,z:E.to.z}:null;K.walkV={x:vx,z:vz};E.moving=true;
   // a way out
   for(const X of E.exits){if(X.when&&!X.when())continue;if(K.station>=X.x0&&K.station<=X.x1&&K.lane>=X.z0&&K.lane<=X.z1){exHalt(K);S.hooks.explore('exit',X);
-    if(X.run)cutStart('exit:'+X.id,X.run(X),{then:()=>{if(exOn()){S.game.phase='explore';exGoalCheck();}}});else exGoalCheck();return;}}}
+    if(X.run)cutStart('exit:'+X.id,X.run(X),{skip:X.skip?()=>X.skip(X):null,then:()=>{if(exOn()){S.game.phase='explore';exGoalCheck();}}});else exGoalCheck();return;}}}
 V11.step.push(exStep);
 // a scene that starts while he is walking about (a line called out to him as he goes) stops him where he is: the step in the air
 // comes down and he stands, rather than going on stepping in place under the scene (exStep does not run while a scene plays). Where

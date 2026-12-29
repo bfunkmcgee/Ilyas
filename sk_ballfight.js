@@ -1,0 +1,113 @@
+// ===== BALL FIGHT START =====
+// The masked ball's two fights (docs/briefs/ballroom.md, scenes 8 and 10), on the game's own rules for now: they stand in for the ones that are to come (the dining
+// room's, spike/duel, with guns and a partner added). What is here to stay is what they must hold to: the last guard cannot die before the empty guns, nor the last of
+// the warriors before the dance; Steeliea fights by herself, goes down but never dies, and the fight is lost only if Ilyas falls; the statues are broken by what is thrown into
+// them, him by the warriors or a warrior by the two of them.
+// The scenes these belong to, and the stages, are sk_ball.js's.
+
+// ---------- what they carry ----------
+// Maben's Aria Duet, a matched pair (one of each hand: the pictures of them, envx/fx_guns.js, are the Guardian Nine's till they have their own); the blade every one of the
+// elite guard wears; and what the two warriors were built round.
+Object.assign(WEAPONS,{duet:Object.assign({},WEAPONS.pistol,{key:'duet',name:'Maben Aria Duet',short:'Aria Duet',len:16,dice:[2,6,9],gun:{kind:'pistol',acc:4,range:820,speed:3600}})});
+GUARD.duet=Object.assign({},GUARD.pistol);
+function armDuet(K){K.setWeapon('duet');K.holsters=true;}
+// his two hands take turns: which of them the next round goes from (drawn by the page: the second pistol is in his other hand all the while)
+{const fs=fireShot;fireShot=function(A,D,s){if(A.weaponKey==='duet'){A.duetN=(A.duetN||0)+1;A.duetT=S.t;}return fs(A,D,s);};}
+
+// ---------- who may not die yet ----------
+// (as Kade may not before his scenes: kadeFloor, sk_gondola.js) How low a man's strength may go for now; 0: as low as it goes
+function ballDone(k){const sv=S.story;return!!(sv&&sv.pieces&&sv.pieces[k]);}
+function ballFloor(D){const sv=S.story;if(!D||!sv||sv.step!=='fight'||S.cut||D.npc)return 0;
+  if(sv.key==='duet'&&D.ally)return 1;if(D.team!==1)return 0;const last=S.F.filter(f=>f.team===1&&!f.dead&&!f.npc).length<=1;
+  if(sv.key==='order'&&!ballDone('empty')&&last)return Math.ceil(D.maxHp*.4);
+  if(sv.key==='duet'&&!ballDone('same')&&last)return Math.ceil(D.maxHp*.2);return 0;}
+{const hold=(D,r)=>{const fl=ballFloor(D);if(r&&fl&&(r.out==='hit'||r.out==='crit')){if(D.hp-r.dmg<fl){if(r.dmg>=D.hp)r.kd=true;r.dmg=Math.max(0,D.hp-fl);}if(r.tech&&r.tech.fin)r.tech={...r.tech,fin:null};}return r;};
+  const ra=resolveAttack;resolveAttack=function(A,D){return hold(D,ra.apply(this,arguments));};const rs=resolveShot;resolveShot=function(A,D){return hold(D,rs.apply(this,arguments));};
+  const k=kill;kill=function(D,dir){const fl=ballFloor(D);if(fl&&!D.dead){D.hp=Math.max(fl,D.hp);if(!D.downed)knockDown(D);return;}return k.apply(this,arguments);};}
+
+// ===== SCENE 8: THE EMPTY GUNS =====
+// One of them left: both guns come up, both triggers go, and there is nothing in either. They look at them, and throw them away.
+setPiece({stage:'order',key:'empty',
+  due(sv){const K=hero(),A=foes();return A.length===1&&K.weaponKey==='duet'&&setPieceFree(K,A[0]);},
+  *run(sv){const K=hero(),G=foes()[0],T=BALLSAYS.empty,s=Math.sign(G.station-K.station)||1,mid=(K.station+G.station)/2;letter(1);sv.emptyG=G;
+    for(const f of [K,G]){f.guarding=false;f.counter=false;f.intent=null;}K.facing=s;G.facing=-s;
+    // up, both of them
+    const up=f=>({t0:S.t,end:30,body:[{t:0,v:f.curBody||f.guardBody()},{t:.3,v:()=>aimBody(f),e:eOut},{t:30,v:()=>aimBody(f)}],arm:[{t:0,v:f.curArm||f.guardArm()},{t:.28,v:()=>aimArmAt(f,aimPoint(f===K?G:K),0),e:eOut},{t:30,v:()=>aimArmAt(f,aimPoint(f===K?G:K),0)}]});
+    wingCam(mid,Math.max(420,Math.abs(G.station-K.station)+180),3,mid,Math.max(300,Math.min(430,Math.abs(G.station-K.station)+120)));K.action=up(K);yield* wait(.12);G.action=up(G);yield* wait(.75);
+    // and nothing in either
+    S.hooks.sound('click',1);yield* wait(.16);S.hooks.sound('click',1);yield* wait(.35);wingCam(K.station+s*20,300,3,K.station+s*16,210);S.hooks.sound('click',1);yield* wait(.55);
+    wingCam(G.station-s*20,300,3,G.station-s*16,210);S.hooks.sound('click',1);yield* wait(.6);
+    // away with them
+    wingCam(mid,620,2.4,mid,400);emptyHands(K,s);S.hooks.sound('drop_gun',1,{delay:.3});yield* wait(.35);emptyHands(G,-s);S.hooks.sound('drop_gun',1,{delay:.3});yield* wait(.5);
+    yield* says([G.name,T[0][1]]);G.action=null;G.setWeapon('sword');S.hooks.sound('clang',.5);yield* wait(.3);yield* says(T[1]);emptyDone(sv);yield* wait(.4);},
+  skip(sv){emptyDone(sv);}});
+// a gun let go of, end over end, off to one side. (his are two)
+function emptyHands(f,s){if(!isGun(f))return;f.action=null;const two=f.weaponKey==='duet';if(two){const h=f.p[HAB];S.items.push(itemOf('duet',{x:h.x,y:h.y},{x:h.x+s*14,y:h.y-4},f.dep+8,-s));}dropWeapon(f,-s,false);if(f===hero()){f.holsters=false;S.story.flags.pistols=false;}f.setWeapon('fists');}
+function itemOf(key,a,b,dep,dir){const mk=(q,k)=>({x:q.x,y:q.y,px:q.x-dir*(2.2+k)*1,py:q.y+2.6-k*1.6,r:2,im:.5,vx0:0,vy0:0});return{key,a:mk(a,0),b:mk(b,1),len:Math.hypot(b.x-a.x,b.y-a.y),dep:clamp(dep,DEP_MIN,DEP_MAX),stuck:false,owner:null,t0:S.t};}
+function emptyDone(sv){const K=hero(),G=sv.emptyG||foes()[0];ufilm(null);emptyHands(K,1);K.holsters=false;S.story.flags.pistols=false;K.stow=false;K.setWeapon('elven');K.action=null;if(G&&!G.dead){emptyHands(G,-1);G.setWeapon('sword');G.action=null;G.guarding=false;}for(const f of [K,G])if(f){f.intent=null;f.lastAct=null;}}
+
+// ===== SCENE 10: TWO AGAINST TWO =====
+// ---------- the warriors ----------
+// 2.1 metres of them, and as broad again as a man: the body the game gives anyone by that name
+{const hb=S.hooks.body;S.hooks.body=(f,b)=>{if(f&&/^Chaperone/.test(f.name||'')){rebuild(b,212,1.34);return b;}return hb?hb(f,b):b;};}
+// ---------- Steeliea ----------
+// She is on his side and nobody's to command (isAI). She has more behind her than he has, and gets some of it back each time she is put down.
+const LADY_HP=220;
+function ladyJoins(x,z){const f=new Fighter(S.F.length,0,LADY_KEY,PLATE[LADY]);Object.assign(f,{seed:LADY_SEED,weaponKey:'dagger',skill:5,ally:true});f.scfg={seed:LADY_SEED,weapon:'dagger',skill:5,temper:'plain'};S.F.push(f);S.trails.push([]);
+  const was=S.cfg.ally.weapon;S.cfg.ally.weapon='dagger';try{initFighter(f,[x,z],[[x,z],[620,96,1]]);}finally{S.cfg.ally.weapon=was;}f.maxHp=f.hp=LADY_HP;f.zMax=BALL.far-8;f.lane=f.dep=f.stepDep=z;f.tgt=1;standEasy(f);f.stow=true;f.build();return f;}
+{const ia=isAI;isAI=function(i){const f=S.F[i];return f&&f.ally&&S.story&&S.story.key==='duet'?true:ia(i);};}
+// on her feet again before anybody has to come for her: her turn begins with it, and it costs her nothing
+V11.turnStart.push(i=>{const sv=S.story;if(!sv||sv.key!=='duet'||sv.step!=='fight')return;const L=S.F.find(f=>f.ally);if(!L||L.dead)return;if(L.downed&&!(L.knockUntil>S.t)){standUp(L);L.hp=Math.min(L.maxHp,L.hp+Math.round(L.maxHp*.12));L.foot=Math.max(L.foot,FOOT_RISE);S.hooks.status();}});
+
+// ---------- the statues ----------
+Object.assign(PROP,{statue:{name:'statue',brk:1e9,dz:BALL.statue.r-1,fr:.95,land:6}});
+Object.assign(PRICE,{statue:9000});Object.assign(PRICE_NAME,{statue:'statue'});BILL_ORDER.push('statue');
+Object.assign(PROP_SHAPE,{statue(P,x,g){P.fixed=true;const r=BALL.statue.r,h=BALL.statue.foot+BALL.statue.h,m=Infinity;P.pts=[mkPt(x-r*.7,g-h,m,4),mkPt(x+r*.7,g-h,m,4),mkPt(x-r,g-2,m,3),mkPt(x+r,g-2,m,3)];P.segs=[[0,1,4],[0,2,4],[1,3,4],[2,3,4]];}});
+Object.assign(PROP_BREAK,{statue(P,piece,dir,c,cy,D){const g=P.box.b,f=BALL.statue.foot,at=(x,y)=>({x:c+x,y:g-y,px:c+x,py:g-y}),A='#c9c2b0',B='#a79f8c';
+  piece(at(-9,f+150),at(11,f+206),17,A);piece(at(-12,f+92),at(10,f+146),20,B);piece(at(-26,f+124),at(-10,f+172),9,A);piece(at(12,f+116),at(28,f+170),9,B);piece(at(-13,f+30),at(-6,f+90),14,A);piece(at(6,f+26),at(12,f+88),14,B);piece(at(-6,f+208),at(8,f+226),13,A);
+  for(let i=0;i<34;i++)shard('stone',c+(simRand()-.5)*30,g-f-20-simRand()*180,D,dir,1.5);for(let i=0;i<7;i++)dust(c+(simRand()-.5)*40,g-20-i*26,1.9,D,'#d8d2c4');}});
+// the four of them set up in the room: the ones already down stay down
+function statuesUp(){const B=S.ball;BALL.statues.forEach((s,i)=>{const P=addProp('statue',s.x,BALL.statue.d,1,{ix:i});P.name=s.name;if(B&&B.down&&B.down[i])P.broken=true;});}
+function statueNear(x,dir,far){let best=null,bd=1e9;for(const P of S.props){if(P.type!=='statue'||P.broken)continue;const d=(P.box.cx-x)*dir;if(d<(far?-20:10)||d>330)continue;if(d<bd){bd=d;best=P;}}return best;}
+function statueBreak(P,dir,by){if(!P||P.broken)return;breakProp(P,dir,900);const B=S.ball;if(B){(B.down||(B.down={}))[P.ix]=S.t;}S.shake=Math.max(S.shake,16);S.freeze=Math.max(S.freeze,.07);S.slowT=Math.max(S.slowT,.7);S.hooks.sound('boom',.8);if(!S.warming)S.punch={x:prjX(P.box.cx,P.dep),t:0};S.hooks.ball('statue',P.ix);void by;}
+
+// ---------- somebody thrown into one ----------
+// A body carried to the statue along an arc of its own, turning over; the statue goes, and he falls where it stood. (S.ball.fly: {D, P, by, t0, T, ...}. The body is put where the
+// arc has it after each of the world's steps, as a scene's is: f.pin)
+function throwInto(D,P,by,o={}){const T=o.T||.40,dir=Math.sign(P.box.cx-D.p[PEL].x)||1,p0=D.p[PEL],x0=p0.x,y0=p0.y,d0=D.dep,x1=P.box.cx-dir*15,y1=S.arena.ground(P.box.cx,P.dep)-(o.high||104),d1=P.dep-13,B0=D.p.map(q=>[q.x-x0,q.y-y0]),t0=S.t,spin=dir*(o.spin||2.2);
+  D.action=null;D.guarding=D.counter=false;D.motor=Math.min(D.motor,.08);D.zMax=BALL.statue.d;D.knockUntil=S.t+T+.9;const F=S.ball.fly={D,P,by,t0,T};
+  D.pin=()=>{const u=clamp((S.t-t0)/T,0,1),x=lerp(x0,x1,u),y=lerp(y0,y1,u)-52*Math.sin(Math.PI*u),a=spin*sstep(u),c=Math.cos(a),s=Math.sin(a);D.p.forEach((q,i)=>{const[bx,by2]=B0[i];q.x=q.px=x+bx*c-by2*s;q.y=q.py=Math.min(y+bx*s+by2*c,D.gr(x)-3);});D.dep=lerp(d0,d1,u);D.vdep=0;D.station=x;
+    if(u>=1){D.pin=null;S.ball.fly=null;statueBreak(P,dir,by);D.p.forEach(q=>{q.px=q.x+dir*1.2;q.py=q.y-.4;});if(o.dmg&&!D.dead){const fl=ballFloor(D);D.hp=Math.max(fl,D.hp-o.dmg);popup(D,String(o.dmg),'#ffd36b','Through the statue',30);if(D.hp<=0){D.finName='Through the statue';D.finBy=by?by.name:'';kill(D,dir);}}if(!D.dead&&!D.downed)knockDown(D);S.hooks.status();}
+    return null;};void F;return T;}
+// ---------- him, by them ----------
+// A blow of a warrior's that would put him on his back, or a hard one with a statue behind him, sends him through it instead.
+{const ra=resolveAttack;resolveAttack=function(A,D){const r=ra.apply(this,arguments),sv=S.story;if(r&&sv&&sv.key==='duet'&&sv.step==='fight'&&A.team===1&&D===hero()&&(r.out==='hit'||r.out==='crit')){const dir=Math.sign(D.station-A.station)||A.facing,P=statueNear(D.station,dir);
+    if(P&&(r.kd||r.out==='crit'||r.dmg>=16)){r.thrown=P;r.kd=true;}}return r;};}
+V11.step.push(()=>{const ex=S.game&&S.game.ex,r=ex&&ex.res,B=S.ball;if(!B||!r||!r.thrown||r.thrownDone||B.fly||!ex.D||ex.D.dead||!ex.D.downed)return;r.thrownDone=true;if(!r.thrown.broken){throwInto(ex.D,r.thrown,ex.A,{T:.42});ex.dur=Math.max(ex.dur||0,S.t-ex.t0+1.5);S.callouts.push({i:ex.D.idx,text:'Thrown',age:0,life:1.2,dx:0,big:true});}});
+// ---------- one of them, by the two of you ----------
+// The team throw: offered when she is on the same man, near him, and one of the statues is standing behind him or beside him. She takes his legs, he takes the rest.
+ACTIONS.teamthrow={name:'Throw him, together',cost:105};
+function teamThrowInfo(A){const sv=S.story;if(!sv||sv.key!=='duet'||!A||A!==hero()||A.dead||A.downed||A.clinch)return null;const P=partnerOf(A),D=targetOf(A);if(!P||P.downed||P.clinch||!D||D.dead||D.downed||D.clinch)return null;
+  if(Math.abs(P.station-D.station)>190||Math.abs(A.station-D.station)>240)return null;const dir=Math.sign(D.station-A.station)||A.facing,st=statueNear(D.station,dir,true)||statueNear(D.station,-dir,true);return st?{D,P,st,dir:Math.sign(st.box.cx-D.station)||dir}:null;}
+cmdDef('Team','teamthrow',A=>!!teamThrowInfo(A));
+{const sa=slotAction;slotAction=function(A,D,slot){if(slot==='team'&&!(partnerOf(A)&&helpInfo(A))&&teamThrowInfo(A))return'teamthrow';return sa(A,D,slot);};}
+{const cm=command;command=function(i,cmd,opts){if(cmd!=='teamthrow')return cm(i,cmd,opts);const g=S.game;if(g.phase!=='input'||g.active!==i||S.opening)return false;const A=S.F[i],I=teamThrowInfo(A);if(!I)return false;const{D,P,st,dir}=I;
+  g.phase='exchange';g.aiAt=null;if(!(opts&&opts.prepaid))A.ready+=actionCost(A,cmd);const ex={A,D,t0:S.t,cmd,perf:{},depth:0,dazedAtStart:false};g.ex=ex;A.covering=null;A.counter=A.guarding=false;A.lastAct=cmd;beginAction(A,cmd);
+  const z=D.lane,xa=clampSt(A,D.station-dir*44,z),xp=clampSt(P,D.station-dir*20,z+18),t1=.34,t2=.78,t3=1.0,a=A.arm,q=P.arm;A.station=xa;A.lane=clamp(z-4,DEP_MIN,DEP_MAX);P.station=xp;P.lane=clamp(z+22,DEP_MIN,DEP_MAX);A.facing=P.facing=dir;D.facing=-dir;
+  A.action={t0:S.t,end:1.9,body:bodyKeys(A,[[0,'now'],[t1,'guard',{px:xa,pz:A.lane},sstep],[t2,'guard',{crouch:.7,lean:.3},sstep],[t3,'guard',{crouch:.9,lean:.55},eIn],[1.9,'guard',sstep]]),arm:[{t:0,v:A.curArm||A.guardArm()},{t:t1,v:{hand:{sh:[.7*a,.1*a]},wAng:.2,off:{sh:[.72*a,.2*a]},tilt:.05},e:eOut},{t:t2,v:{hand:{sh:[.4*a,.2*a]},wAng:.2,off:{sh:[.42*a,.3*a]},tilt:.05},e:sstep},{t:t3,v:{hand:{sh:[.9*a,-.5*a]},wAng:-.5,off:{sh:[.92*a,-.4*a]},tilt:-.1},e:eIn},{t:1.9,v:()=>A.guardArm(),e:sstep}]};
+  P.action={t0:S.t,end:1.9,body:bodyKeys(P,[[0,'now'],[t1,'guard',{px:xp,pz:P.lane},sstep],[t2,'guard',{crouch:.55,lean:.5},sstep],[t3,'guard',{crouch:.92,lean:.2},eIn],[1.9,'guard',sstep]]),arm:[{t:0,v:P.curArm||P.guardArm()},{t:t1,v:{hand:{sh:[.6*q,.5*q]},wAng:1,off:{sh:[.62*q,.55*q]},tilt:.1},e:eOut},{t:t2,v:{hand:{sh:[.5*q,.6*q]},wAng:1,off:{sh:[.52*q,.62*q]},tilt:.1},e:sstep},{t:t3,v:{hand:{sh:[.8*q,-.4*q]},wAng:0,off:{sh:[.8*q,-.3*q]},tilt:-.1},e:eIn},{t:1.9,v:()=>P.guardArm(),e:sstep}]};
+  S.callouts.push({i:A.idx,text:'Together',age:0,life:1.2,dx:-dir*18,big:true});S.hooks.sound('swoosh',1);
+  const events=[{t:t2,fn:()=>{D.action=null;D.motor=Math.min(D.motor,.2);}},{t:t3-.03,fn:()=>{S.hooks.sound('swoosh',2.4);throwInto(D,st,A,{T:.44,dmg:34+Math.floor(S.rng()*9),spin:2.6,high:118});}}];
+  ex.res={out:'hit',dmg:0,tech:{name:'Throw him, together'},kind:'teamthrow'};ex.plan={att:A.action,events,Tend:2.5,Cfn:()=>({x:D.p[CHE].x,y:D.p[CHE].y}),strikeX:xa,dash:0};ex.dur=2.5;S.hooks.log({type:'note',f:A,text:'throws him with '+P.name});S.hooks.status();return true;};}
+// (on auto he takes it when it is offered, more often than not)
+{const ac=aiChoice;aiChoice=function(i){const A=S.F[i];if(A&&A===hero()&&teamThrowInfo(A)&&S.rng()<.55)return'teamthrow';return ac(i);};}
+// each of them stays on his own side of the statues once he is up again
+V11.turnStart.push(()=>{const sv=S.story;if(!sv||sv.key!=='duet'||sv.step!=='fight')return;for(const f of S.F)if(!f.npc&&!f.dead&&!f.downed)f.zMax=BALL.fight.zMax;});
+
+// ---------- the last of them ----------
+// One left, and no more than a third of him: the music, and the same steps (sameSteps, sk_ball.js). It is asked before every turn, so if the other is already that low when the first
+// falls, it is at once.
+setPiece({stage:'duet',key:'same',
+  due(sv){const A=foes(),K=hero(),L=S.F.find(f=>f.ally);return A.length===1&&A[0].hp<=A[0].maxHp/3&&!K.dead&&!K.clinch&&!!L&&!L.dead&&!A[0].clinch;},
+  run(sv){return sameSteps(sv);},skip(sv){sameDone(sv);}});
+// ===== BALL FIGHT END =====

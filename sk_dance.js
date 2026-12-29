@@ -6,8 +6,8 @@
 //
 // A BEAT MAP says when each beat of a track is: {id, meter, bpm, src, beats: [seconds from the track's start, one a beat], down: [which of
 // them begin a bar], marks: {name: beat}}. The click track's are made here (clickMap); a song's will come out of its analysis in the same form.
-// A MOVE is so many beats of what the two of them do (MOVES below: bounce, rock, prowl, glance, roll, hits, twirl, dip; for the waltz honours, box,
-// natural, promenade, under). A DANCE is moves one after another (danceNew). Its two roles are m, who leads, and w.
+// A MOVE is so many beats of what the two of them do (DANCE_STEPS below: bounce, rock, prowl, glance, roll, hits, twirl, dip; for the waltz honours, box,
+// natural, promenade, sway, under). A DANCE is moves one after another (danceNew). Its two roles are m, who leads, and w.
 //
 // The couple has a frame of its own: a middle on the floor and the way from him to her (its angle, 0 along x, a quarter turn toward the viewer).
 //   go    [[beat, along, across, turn]]        where the middle goes in the move, from where the move found it. A turn to the left is less than 0
@@ -67,13 +67,13 @@ const DANCE=(()=>{
   const LAT=5.6,wrap=d=>Math.atan2(Math.sin(d),Math.cos(d));
   const START={go:[[0,0,0,0]],at:{m:[[0,-40,0,0]],w:[[0,40,0,0]]},hip:[[0,2,0,0,0,0]],rise:[[0,0]],R:[[0,'side']],L:[[0,'side']],look:[[0,'you']],join:[[0,0,-30,92]],join2:[[0,0,14,92]],sway:[[0,1]],bounce:[[0,0,0]]};
   // seq: [[move, {as it differs}], ...] or move names; o: {m, w: their bodies, own: what one of them does otherwise, by his role: {m: {box: {...}}}, x, z, turn: where it
-  // begins}
+  // begins, travel: how much of the way a move goes is gone (a full floor: less than 1)}
   function danceNew(seq,o={}){const D={beats:0,moves:[],go:[],x:o.x||0,z:o.z||0,turn:o.turn||0,m:{body:o.m||HOUSE.m},w:{body:o.w||HOUSE.w},join:START.join.slice(),join2:START.join2.slice()};
     let fr=[0,0,0];D.go.push([0,0,0,0]);for(const r of['m','w'])Object.assign(D[r],{role:r,at:START.at[r].slice(),hip:START.hip.slice(),rise:START.rise.slice(),R:START.R.slice(),L:START.L.slice(),look:START.look.slice(),sway:START.sway.slice(),bounce:START.bounce.slice(),feet:[]});
     const put=(K,list,b0)=>{if(!list)return;for(const k of list){const q=[b0+k[0],...k.slice(1)];while(K.length&&K[K.length-1][0]>=q[0]-1e-6)K.pop();K.push(q);}};
-    seq.forEach((s,n)=>{const[name,also]=Array.isArray(s)?s:[s,null],Mv=MOVES[name];if(!Mv)throw new Error('no such step: '+name);const b0=D.beats,key=name+(also&&also.tag||'');D.moves.push({name,b0,n:Mv.beats});
+    seq.forEach((s,n)=>{const[name,also]=Array.isArray(s)?s:[s,null],Mv=DANCE_STEPS[name];if(!Mv)throw new Error('no such step: '+name);const b0=D.beats,key=name+(also&&also.tag||'');D.moves.push({name,b0,n:Mv.beats});
       // (the middle's way is said from where the move found it: turned into the room's)
-      const c=Math.cos(fr[2]),q=Math.sin(fr[2]),G=also&&also.go||Mv.go||[[0,0,0,0]];put(D.go,G.map(k=>[k[0],fr[0]+k[1]*c-k[2]*q,fr[1]+k[1]*q+k[2]*c,fr[2]+k[3]]),b0);const e=G[G.length-1];fr=[fr[0]+e[1]*c-e[2]*q,fr[1]+e[1]*q+e[2]*c,fr[2]+e[3]];
+      const c=Math.cos(fr[2]),q=Math.sin(fr[2]),kv=o.travel??1,G=(also&&also.go||Mv.go||[[0,0,0,0]]).map(k=>[k[0],k[1]*kv,k[2]*kv,k[3]]);put(D.go,G.map(k=>[k[0],fr[0]+k[1]*c-k[2]*q,fr[1]+k[1]*q+k[2]*c,fr[2]+k[3]]),b0);const e=G[G.length-1];fr=[fr[0]+e[1]*c-e[2]*q,fr[1]+e[1]*q+e[2]*c,fr[2]+e[3]];
       put(D.join,Mv.join,b0);put(D.join2,Mv.join2,b0);
       for(const r of['m','w']){const own=o.own&&o.own[r]&&(o.own[r][key]||o.own[r][name+'#'+n])||null,T=own?Object.assign({},Mv[r],own):Mv[r];for(const k of['at','hip','rise','R','L','look','sway','bounce'])put(D[r][k],T[k]||(k==='bounce'&&Mv.bounce?[[0,...Mv.bounce]]:null),b0);
         for(const f of T.feet||[])D[r].feet.push({b:b0+f[0],foot:f[1],o:f[2]||{}});}
@@ -140,7 +140,7 @@ const DANCE=(()=>{
 
 // ---------- the steps ----------
 // (Times are beats from the move's start. A step on the last beat of a move is the next move's first.)
-const MOVES={
+const DANCE_STEPS={
   // ===== the waltz: a slow one, proper, in three =====
   // he bows, she curtsies, and they take hold of each other
   honours:{beats:6,join:[[0,0,-30,86],[3.6,0,-38,100],[5.6,0,-41,112]],
@@ -155,19 +155,25 @@ const MOVES={
     w:{at:[[0,15,4,0]],hip:[[0,6,-.05,0,0,0],[.45,8,-.08,0,0,.06],[1.35,3,-.07,-.05,0,0],[2.2,0,-.07,-.03,0,0],[3,6,-.05,0,0,0],[3.45,8,-.02,0,0,-.06],[4.35,3,-.07,.05,0,0],[5.2,0,-.07,.03,0,0],[6,6,-.05,0,0,0]],rise:[[0,0],[.7,0],[1.6,.22],[2.35,.34],[2.95,0],[3.7,0],[4.6,.22],[5.35,.34],[5.95,0]],
       feet:[[0,'R',{how:'ball'}],[1,'L',{how:'ball'}],[2,'R',{how:'ball'}],[3,'L',{how:'heel'}],[4,'R',{how:'ball'}],[5,'L',{how:'ball'}]],look:[[0,'you']]}},
   // two bars of turning to the right down the room, half a turn a bar
-  natural:{beats:6,go:[[0,0,0,0],[1,24,-4,.55],[2,44,-6,2.1],[2.9,50,-4,3.1416],[4,70,2,3.7],[5,92,6,5.2],[5.9,100,4,6.2832],[6,100,4,6.2832]],
+  natural:{beats:6,go:[[0,0,0,0],[1,13,-4,.55],[2,21,-6,2.1],[2.9,24,-4,3.1416],[4,33,2,3.7],[5,43,4,5.2],[5.9,46,0,6.2832],[6,46,0,6.2832]],
     m:{at:[[0,-15,-4,0]],hip:[[0,6,-.02,0,0,0],[.45,8,.02,0,0,-.08],[1.35,3,-.03,-.06,0,0],[2.2,0,-.03,-.04,0,0],[3,6,-.02,0,0,0],[3.45,8,-.05,0,0,.08],[4.35,3,-.03,.06,0,0],[5.2,0,-.03,.04,0,0],[6,6,-.02,0,0,0]],rise:[[0,0],[.7,0],[1.6,.32],[2.35,.48],[2.95,0],[3.7,0],[4.6,.32],[5.35,.48],[5.95,0]],
       feet:[[0,'L',{how:'heel'}],[1,'R',{how:'ball'}],[2,'L',{how:'ball'}],[3,'R',{how:'ball'}],[4,'L',{how:'ball'}],[5,'R',{how:'ball'}]]},
     w:{at:[[0,15,4,0]],hip:[[0,6,-.06,0,0,0],[.45,8,-.08,0,0,-.08],[1.35,3,-.09,.06,0,0],[2.2,0,-.09,.04,0,0],[3,6,-.06,0,0,0],[3.45,8,-.04,0,0,.08],[4.35,3,-.09,-.06,0,0],[5.2,0,-.09,-.04,0,0],[6,6,-.06,0,0,0]],rise:[[0,0],[.7,0],[1.6,.24],[2.35,.36],[2.95,0],[3.7,0],[4.6,.24],[5.35,.36],[5.95,0]],
       feet:[[0,'R',{how:'ball'}],[1,'L',{how:'ball'}],[2,'R',{how:'ball'}],[3,'L',{how:'heel'}],[4,'R',{how:'ball'}],[5,'L',{how:'ball'}]]}},
   // side by side down the room, their joined hands before them, and round to face each other again
-  promenade:{beats:6,go:[[0,0,0,0],[1,-8,-22,0],[2,-10,-48,0],[3,-10,-74,0],[4,-8,-100,0],[5,-4,-116,0],[6,0,-120,0]],join:[[0,0,-41,112],[1,2,-44,108],[4,2,-44,108],[5.4,0,-41,112]],
+  promenade:{beats:6,go:[[0,0,0,0],[1,-6,-14,0],[2,-8,-32,0],[3,-8,-50,0],[4,-6,-66,0],[5,-3,-74,0],[6,0,-76,0]],join:[[0,0,-41,112],[1,2,-44,108],[4,2,-44,108],[5.4,0,-41,112]],
     m:{at:[[0,-15,-4,0],[1.2,-15,-2,-1.02],[4.2,-15,-2,-1.02],[5.6,-15,-4,0]],hip:[[0,6,-.02,0,0,0],[1,3,-.02,0,0,.12],[2,1,-.02,0,0,.12],[3,6,0,0,0,.12],[4,2,-.02,0,0,.12],[5,1,-.02,0,0,0],[6,6,-.02,0,0,0]],rise:[[0,0],[1.6,.22],[2.35,.30],[2.95,0],[4.6,.26],[5.35,.42],[5.95,0]],
       feet:[[0,'L',{how:'heel'}],[1,'R',{how:'heel'}],[2,'L',{how:'ball'}],[3,'R',{how:'heel'}],[4,'L',{how:'ball'}],[5,'R',{how:'ball'}]],look:[[0,'you'],[.9,'you'],[1.5,'ahead'],[3.6,'ahead'],[4.4,'you']]},
     w:{at:[[0,15,4,0],[1.2,15,-2,1.02],[4.2,15,-2,1.02],[5.6,15,4,0]],hip:[[0,6,-.05,0,0,0],[1,3,-.05,0,0,-.12],[2,1,-.05,0,0,-.12],[3,6,-.03,0,0,-.12],[4,2,-.05,0,0,-.12],[5,1,-.06,0,0,0],[6,6,-.05,0,0,0]],rise:[[0,0],[1.6,.18],[2.35,.24],[2.95,0],[4.6,.2],[5.35,.32],[5.95,0]],
       feet:[[0,'R',{how:'heel'}],[1,'L',{how:'heel'}],[2,'R',{how:'ball'}],[3,'L',{how:'heel'}],[4,'R',{how:'ball'}],[5,'L',{how:'ball'}]],look:[[0,'you'],[.9,'you'],[1.5,'ahead'],[3.6,'ahead'],[4.4,'you']]}},
-  // she turns once under his hand, and they stand as they began, a step apart
-  under:{beats:6,join:[[0,0,-41,112],[.8,0,-24,150],[1.4,6,-6,166],[3.2,6,-6,166],[4.2,0,-14,120],[5.4,0,-10,98]],
+  // two bars in place: to his left and rise, to his right and rise
+  sway:{beats:6,go:[[0,0,0,0],[.9,1,-17,-.10],[2.3,0,-19,-.10],[3.9,1,15,.12],[5.3,0,17,.12],[6,0,14,0]],
+    m:{at:[[0,-15,-4,0]],hip:[[0,6,-.02,0,0,0],[1,3,-.02,-.07,0,-.05],[2,0,-.02,-.09,0,-.08],[3,6,-.02,0,0,0],[4,3,-.02,.07,0,.05],[5,0,-.02,.09,0,.08],[6,6,-.02,0,0,0]],rise:[[0,0],[1.4,.24],[2.35,.34],[2.95,0],[4.4,.24],[5.35,.34],[5.95,0]],
+      feet:[[0,'L',{how:'ball',l:-6}],[1,'R',{how:'ball',a:-4}],[2,'L',{how:'ball'}],[3,'R',{how:'ball',l:6}],[4,'L',{how:'ball',a:-4}],[5,'R',{how:'ball'}]],look:[[0,'you']]},
+    w:{at:[[0,15,4,0]],hip:[[0,6,-.05,0,0,0],[1,3,-.06,.07,0,-.05],[2,0,-.07,.10,0,-.08],[3,6,-.05,0,0,0],[4,3,-.06,-.07,0,.05],[5,0,-.07,-.10,0,.08],[6,6,-.05,0,0,0]],rise:[[0,0],[1.4,.2],[2.35,.28],[2.95,0],[4.4,.2],[5.35,.28],[5.95,0]],
+      feet:[[0,'R',{how:'ball',l:6}],[1,'L',{how:'ball',a:-4}],[2,'R',{how:'ball'}],[3,'L',{how:'ball',l:-6}],[4,'R',{how:'ball',a:-4}],[5,'L',{how:'ball'}]],look:[[0,'you']]}},
+  // she turns once under his hand, and they stand as they began, a step apart and a quarter of the way round
+  under:{beats:6,go:[[0,0,0,0],[1,-1,4,.2],[3,-2,10,1.0],[5,0,14,1.571],[6,0,14,1.571]],join:[[0,0,-41,112],[.8,0,-24,150],[1.4,6,-6,166],[3.2,6,-6,166],[4.2,0,-14,120],[5.4,0,-10,98]],
     m:{at:[[0,-15,-4,0],[1.6,-24,-2,0],[4,-28,0,0],[6,-30,0,0]],hip:[[0,6,-.02,0,0,0],[1.4,2,0,0,0,.22],[3.2,1,0,0,0,.22],[4.2,2,.05,0,0,0],[5.2,1,.10,0,0,0],[6,1,.02,0,0,0]],rise:[[0,0],[1.6,.14],[2.8,.1],[3.4,0]],R:[[0,'back'],[.9,'own',20,14,-20],[4.4,'side'],[5.4,'behind']],L:[[0,'join']],feet:[[0,'L',{how:'flat'}],[1,'R',{how:'ball'}],[2,'L',{how:'ball'}],[3,'R',{how:'flat'}],[4,'L',{how:'flat'}]],look:[[0,'you']]},
     w:{at:[[0,15,4,0],[.8,18,2,.4],[1.6,20,0,2.0],[2.6,20,0,4.4],[3.5,24,0,6.0],[4.2,28,0,6.2832],[6,30,0,6.2832]],hip:[[0,6,-.05,0,0,0],[1.4,1,0,0,0,0],[3.2,0,0,0,0,0],[4.2,4,0,0,0,0],[5.0,12,.10,0,0,0],[6,2,0,0,0,0]],rise:[[0,0],[.9,.3],[3.2,.36],[3.9,0]],R:[[0,'join']],L:[[0,'arm'],[.8,'own',16,16,-22],[3.6,'own',10,18,-34],[4.6,'skirt']],
       feet:[[0,'R',{how:'ball'}],[1,'L',{how:'ball'}],[2,'R',{how:'ball'}],[2.6,'L',{how:'ball'}],[3.2,'R',{how:'ball'}],[4,'L',{how:'flat'}]],look:[[0,'you'],[1.2,'you'],[1.8,'ahead'],[2.9,'ahead'],[3.4,'you']]}},
@@ -226,7 +232,7 @@ const MOVES={
     w:{at:[[0,15,2,0],[1.6,14,2,0],[2.6,15,2,0],[3.98,25,3,0],[8,25,3,0]],hip:[[0,9,-.03,0,0,0],[1.6,8,-.04,0,0,0],[2.6,10,-.30,0,0,0],[3.98,25,-1.10,0,0,0],[5,26,-1.16,0,0,0],[8,26,-1.14,0,0,0]],sway:[[0,1],[2,1],[3.5,0]],bounce:[[0,3.5,0],[1.8,0,0]],
       R:[[0,'join']],L:[[0,'neck'],[8,'neck']],feet:[[0,'L'],[1,'R',{how:'ball'}],[2,'L',{l:-3,mid:0,a:2}],[3.98,'R',{how:'tap',a:34,l:7,mid:0,swing:1.1,lift:16}]],look:[[0,'you']]}}};
 // how the two dances go: 16 bars each. (the waltz's honours are its first two bars)
-const WALTZ=['honours','box','box','box','natural','natural','promenade','under'],GROOVE=['bounce','rock','prowl','glance','roll','hits','twirl','dip'];
+const WALTZ=['honours','box','natural','box','natural','promenade','sway','under'],GROOVE=['bounce','rock','prowl','glance','roll','hits','twirl','dip'];
 // What each of the two tracks says, for the click: at 96 beats a minute 16 bars of three are 30 seconds and 16 bars of four are 40
 const BEATS={waltz:DANCE.clickMap('waltz',3,16),turn:DANCE.clickMap('turn',4,4),groove:DANCE.clickMap('groove',4,16)};
 // ===== DANCE END =====

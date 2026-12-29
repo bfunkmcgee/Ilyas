@@ -396,7 +396,7 @@ function storyDuel(st){
   storyRoster(st);
   const sp=st.spawn,K=S.F[0],hw=S.cfg.hero.weapon;S.cfg.hero.weapon=STORY_KAEL.weapon;
   S.F.forEach((f,i)=>initFighter(f,sp[i],sp));S.cfg.hero.weapon=hw;K.stow=false;K.arcRev=null;K.perch=null;K.grenade=S.story.flags.grenade?'coat':null;K.coatOpen=0;K.nadeUp=0;K.nadeAng=0;K.nadePin=false;
-  K.zMax=null;K.zMin=null;K.hidden=false;K.pitClip=null;K.coatOff=!!S.story.flags.coatOff;K.coatShield=0;K.coatShred=0;K.charge=S.story.flags.coatOff&&!S.story.flags.charged?'belt':null;K.rideLift=false;K.drain=0;K.eyeLit=0;K.burn=null;
+  K.zMax=null;K.zMin=null;K.hidden=false;K.pitClip=null;K.coatOff=!!S.story.flags.coatOff;K.coatShield=0;K.coatShred=0;K.charge=S.story.flags.rune&&!S.story.flags.charged?'belt':null;K.rideLift=false;K.drain=0;K.eyeLit=0;K.burn=null;
   // between stages he gets some of his breath back: a third of his strength, never more than all of it
   K.maxHp=ruleNum('hpmax',{f:K},()=>STORY_KAEL.hp);K.hp=SV.hp==null?K.maxHp:Math.min(K.maxHp,Math.round(SV.hp+K.maxHp*(SV.healAt===SV.key?0:.3)));SV.healAt=SV.key;K.sidearm='sheathed';
   for(const f of S.F)if(f.team===1&&f.storyHp){f.maxHp=f.hp=f.storyHp;}
@@ -440,13 +440,15 @@ function storyStage(key){const st=STAGES[stageIx(key)];if(!stageReady(st)){story
   cutStart(st.key+':intro',(function*(){if(S.card){yield* wait(S.card.dur-.6);S.card.out=S.t;}yield* st.intro(st);})(),{skip:st.introSkip?()=>{S.card=null;st.introSkip(st);}:null,then:()=>{if(S.story&&S.story.step!=='fight')storyFight();}});
   // (a stage with no card is cut to: its scene has its camera and its shot up before anything of it is drawn)
   if(!S.card)cutStep();}
-// every enemy down: the stage's closing scene, then the next stage
-function storyCleared(){const SV=S.story,st=STAGES[SV.i];SV.step='outro';SV.outroT0=S.t;SV.hp=hero().hp;
+// every enemy down: the stage's closing scene, then the next stage. (A stage with walk(st) goes on after that scene: the player walks about in what the
+// fight has left, by walk's word, which says what explore's does (sk_explore.js), and leave(st) is the scene that takes him out of it: the lobby, on his way to the ball.)
+function storyCleared(){const SV=S.story,st=STAGES[SV.i],left=SV.step==='explore'&&!!st.leave;SV.step='outro';SV.outroT0=S.t;SV.hp=hero().hp;
   const g=S.game;g.phase='cut';g.ex=null;g.aiAt=null;for(const f of S.F)f.intent=null;S.hooks.status();
   if(!st.outro){storyStage(st.next);return;}
   // (a stage whose last scene runs on into its outro keeps the shot that is up over the breath between them: viewOn)
-  const V=st.viewOn?UFILM.view:null;
-  cutStart(st.key+':outro',(function*(){yield* wait(.9);yield* st.outro(st);})(),{skip:st.outroSkip?()=>st.outroSkip(st):null,then:()=>{if(S.story)storyStage(st.next);}});if(V)UFILM.view=V;}
+  const V=st.viewOn?UFILM.view:null,on=()=>{if(S.story)storyStage(st.next);};
+  if(left){cutStart(st.key+':leave',st.leave(st),{skip:st.leaveSkip?()=>st.leaveSkip(st):null,then:on});return;}
+  cutStart(st.key+':outro',(function*(){yield* wait(.9);yield* st.outro(st);})(),{skip:st.outroSkip?()=>st.outroSkip(st):null,then:st.walk?()=>{if(!S.story)return;letter(0);SV.step='explore';exStart(st.walk(st));S.hooks.story('explore');}:on});if(V)UFILM.view=V;}
 // Kael down: the stage can be tried again from its start, with the state it began with
 function storyRetry(){const SV=S.story;if(!SV)return;SV.flags=JSON.parse(SV.flagsAt||'{}');SV.hp=SV.hpAt;storyStage(SV.key);}
 function storyEnd(done){const SV=S.story;if(!SV)return;SV.step='done';S.hooks.story('end',done);}
@@ -1251,11 +1253,12 @@ STAGES.push({key:'deep',num:'VIII',title:'The Deep Station',sub:'Under Hallowell
 
 // ===== STAGE IX: THE LOBBY =====
 // The lift opens on the Hallowell lobby and three guards with submachine guns empty them at him. The coat takes all of it and is torn to
-// rags; he throws it off. Under it: the vest, the tattoos, the dagger, the charge. Then Sable and the three of them, and the charge on
-// the executive's door. The guards' batons come out when the guns run dry, and with them the course every licensed guard in the city
+// rags; he throws it off. Under it: the vest, the tattoos, the dagger. Then Sable and the three of them. The executive's door is shut
+// and nothing he has will open it, so the player has him for a moment, and the way on is the doorway at the lobby's far left (the masked
+// ball, sk_ball.js); what opens the door is found there. The guards' batons come out when the guns run dry, and with them the course every licensed guard in the city
 // has sat (since V95: the Order drill, sk_order.js).
 const COAT={boots:1.35,eyes:.75,take:.40,sweep:1.05,veil:.32,slug:.46,bite:.40,storm:1.15,stand:1.25,brass:.7,dark:1.35,rags:.60,dry:1.15,hush:2.1,throw:.95,bare:1.9,falls:1.1};
-STAGES.push({key:'lobby',num:'IX',title:'The Lobby',sub:'Hallowell Tower, the executive floor',arena:'restaurant',room:'lobby',next:'office',flagsOut:{coatOff:true,charged:true},
+STAGES.push({key:'lobby',num:'IX',title:'The Lobby',sub:'Hallowell Tower, the executive floor',arena:'restaurant',room:'lobby',next:'ball',flagsOut:{coatOff:true},
   foes:[{name:'Sable',seed:9001,weapon:'sword',skill:3,temper:'keeper',hp:80,color:'#e3e6f2'},
         {name:'Guard',human:true,ward:'lobby',arms:'lobby',seed:9033,weapon:'smg',skill:1,temper:'plain',hp:26,style:'order'},
         {name:'Guard',human:true,ward:'lobby',arms:'lobby',seed:9061,weapon:'smg',skill:1,temper:'plain',hp:26,style:'order'},
@@ -1314,7 +1317,7 @@ STAGES.push({key:'lobby',num:'IX',title:'The Lobby',sub:'Hallowell Tower, the ex
       // over his head and out in front of him, and the air takes it: it comes down at their feet
       if(typeof KaelLook!=='undefined'&&KaelLook.coatCloth){try{const C=KaelLook.coatCloth(K);C.shred=K.coatShred;C.dep=K.dep;
         for(const q of C.pts||[]){q.px=q.x-K.facing*300*DT;q.py=q.y+330*DT;if(q.z!=null)q.pz=q.z-60*DT;}S.cloths.push(C);}catch(e){}}
-      K.coatOff=true;K.charge='belt';S.story.flags.coatOff=true;S.hooks.sound('swoosh',2,{s:'coat_throw'});})(),(function*(){yield* wait(.34);yield* slowly(COAT.throw-.34);})());
+      K.coatOff=true;S.story.flags.coatOff=true;S.hooks.sound('swoosh',2,{s:'coat_throw'});})(),(function*(){yield* wait(.34);yield* slowly(COAT.throw-.34);})());
     yield* shot('bare');
     // empty guns on the marble; out come the batons
     camTo(480,620,2);gs.forEach((f,i)=>{f.action=null;dropWeapon(f,-1,false);f.setWeapon('baton');S.hooks.sound('drop_gun',.9,{delay:.2+i*.14});});
@@ -1325,27 +1328,25 @@ STAGES.push({key:'lobby',num:'IX',title:'The Lobby',sub:'Hallowell Tower, the ex
     yield* speak(HERO_NAME,'Send Hallowell the bill.',{dur:1.8});
     yield* filmHome({x:440,w:880,xn:425,wn:780},{u:[.62,-.3],high:84,off:160});standEasy(Sb,false);
     yield* wait(.1);},
-  introSkip(st){const K=hero(),gs=S.F.slice(2,5);S.fade=0;ufilm(null);S.slowT=0;K.action=null;K.coatShield=0;K.coatShred=1;K.coatOff=true;K.charge='belt';S.story.flags.coatOff=true;
+  introSkip(st){const K=hero(),gs=S.F.slice(2,5);S.fade=0;ufilm(null);S.slowT=0;K.action=null;K.coatShield=0;K.coatShred=1;K.coatOff=true;S.story.flags.coatOff=true;
     K.station=st.spawn[0][0];K.lane=K.dep=st.spawn[0][1];K.offstage=false;K.facing=1;K.build();
     for(const f of gs)if(f.weaponKey==='smg'){f.action=null;dropWeapon(f,-1,false);f.setWeapon('baton');}standEasy(S.F[1],false);},
   *outro(st){const K=hero();letter(1);camTo(EXEC_DOOR.x-80,800,1);
     K.guarding=false;K.counter=false;
     yield* act(K,rollUpAction(K,S.t));stowBlade(K);
-    // the charge goes on the executive's door: the game's own breach
-    const step=breachStart(null);
-    yield* until(()=>{if(S.breach&&S.breach.charge&&K.charge){K.charge=null;S.story.flags.charged=true;}return step();},14);
-    yield* wait(.4);
-    yield* goTo(K,EXEC_DOOR.x,EXEC_DOOR.slots[0][1],100);K.offstage=true;
-    yield* wait(.3);},
-  outroSkip(st){}});
+    // the door, and what it would take (sk_ball.js); then the player has him (walk), and leaves by the doorway at the far left (leave)
+    yield* lockedDoor(st);lockedDone(st);},
+  outroSkip(st){lockedDone(st);},
+  walk(st){return lobbyWalk(st);},*leave(st){yield* lobbyLeave(st);}});
 S.cloths=[];V11.duelStart.push(()=>{S.cloths=[];});
 // the thrown coat falls through the air on the sim's own clock (Kael's painter moves its cloth)
 V11.step.push(()=>{if(!S.cloths.length||typeof KaelLook==='undefined'||!KaelLook.coatClothStep)return;for(const C of S.cloths){try{KaelLook.coatClothStep(C,DT,S.arena.ground(0,C.dep||100));}catch(e){}}});
 
-// ===== STAGE X: THE OFFICE =====
+// (stage X is the masked ball, and what comes after it before the office: sk_ball.js)
+// ===== STAGE XI: THE OFFICE =====
 // Through the smoke of the doorway: Kade, Hallowell's head of security, and behind his desk the executive himself, who never fights.
 // When Kade is down the game's own last scene plays with Hallowell, and the player decides what becomes of him.
-STAGES.push({key:'office',num:'X',title:'The Office',sub:'The top of Hallowell Tower',arena:'restaurant',room:'office',next:'roof',
+STAGES.push({key:'office',num:'XI',title:'The Office',sub:'The top of Hallowell Tower',arena:'restaurant',room:'office',next:'roof',
   foes:[{name:'Kade',seed:9301,weapon:'sword',skill:3,temper:'keeper',hp:104,color:'#ff4d6d'}],
   spawn:[[300,96],[560,96,1]],
   setup(st){const K=hero();officeSetup(st.spawn,[K]);S.finaleDone=false;
@@ -1476,7 +1477,7 @@ const WHITE='The man in white';
 // his face over it, the steps back from behind the man who fired, and over
 const ROOF_T={near:4,bore:.95,round:.5,hit:.95,burn:1.8,back:1.5,over:1.3};
 if(typeof ELVES!=='undefined')ELVES[WHITE]={cm:191,bulk:1.02,min:1};
-STAGES.push({key:'roof',num:'XI',title:'The Roof',sub:'Midnight, at the top of the tower',arena:'roof',next:'fall',noFight:true,
+STAGES.push({key:'roof',num:'XII',title:'The Roof',sub:'Midnight, at the top of the tower',arena:'roof',next:'fall',noFight:true,
   foes:[],spawn:[[690,112]],
   // he comes up the outside of the tower in the Glimmer step's light, and lands on the roof by its edge
   setup(st){const K=hero();standEasy(K);stowBlade(K);S.fade=1;K.station=ROOF_LAND.x;K.lane=K.dep=K.stepDep=ROOF_LAND.d;K.facing=-1;K.offstage=true;K.hidden=true;K.build();
