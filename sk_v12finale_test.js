@@ -1,5 +1,5 @@
 // Forced tests for V12, the executive and the last scene (headless): his seat through whole office fights, the scene's beats and their
-// timing, the choice (waits, spare, behead, gore off, auto), Amri, and a restart at every stage. Ends with "errors 0 []".
+// timing, the one choice left (waits, behead, gore off, auto), Amri, and a restart at every stage. Ends with "errors 0 []".
 const core=require('./sk_src.js')(process.argv[2]);
 eval(core+`
 const errs=[],rep=[];let base=mulberry32(29);S.rng=()=>base();
@@ -68,7 +68,7 @@ function runScene(o){
     if(F.fx.cut&&R.cutOut==null)R.cutOut=S.callouts.filter(c=>c.i===X.idx).length;
     if(K.p[PEL].x>OFFICE.maxX+2)R.kx++;
     // asking for the choice early does nothing
-    if(F.step!=='choice'&&F.step!=='spare'&&F.step!=='behead'&&F.step!=='done'&&n%30===0){if(finaleChoose('spare')||finaleChoose('behead'))R.early++;}
+    if(F.step!=='choice'&&F.step!=='behead'&&F.step!=='done'&&n%30===0){if(finaleChoose('behead'))R.early++;}
     if(F.step==='choice'&&o.choice&&!asked&&S.t-R.choiceAt>=(o.wait||0)){asked=true;R.chosenAt=S.t;finaleChoose(o.choice);}
     if(o.stopAt!=null&&t>=o.stopAt)break;
     if(S.game.phase==='over'&&S.t-overAt>.6)break;
@@ -78,9 +78,9 @@ function runScene(o){
 const order=R=>R.tl.map(e=>e.step);
 const at=(R,s)=>{const e=R.tl.find(e=>e.step===s);return e?e.t:null;};
 
-// the beats come in order and in time (a spare)
-{const R=runScene({seed:3,choice:'spare'}),o=order(R);
-  expect('the beats come in order',ORDER.every((s,i)=>o[i]===s)&&o[8]==='spare'&&o[9]==='done',o.join(' '));
+// the beats come in order and in time
+{const R=runScene({seed:3,choice:'behead'}),o=order(R);
+  expect('the beats come in order',ORDER.every((s,i)=>o[i]===s)&&o[8]==='behead'&&o[9]==='done',o.join(' '));
   const tc=at(R,'choice');
   expect('the choice is asked 7 to 10 s after the fall',tc>=7&&tc<=10,tc&&tc.toFixed(2));
   expect('each beat has its time: settle, walk, slam, haul, drop',at(R,'walk')>=.5&&at(R,'walk')<=2.6&&at(R,'reach')>at(R,'walk')+.5&&at(R,'slam')>at(R,'reach')+.1&&at(R,'haul')>at(R,'slam')+.25&&at(R,'drop')>at(R,'haul')+.8&&at(R,'kneel')>at(R,'drop')+.4&&tc>at(R,'kneel')+1.5,
@@ -88,7 +88,7 @@ const at=(R,s)=>{const e=R.tl.find(e=>e.step===s);return e?e.t:null;};
   expect('the phase is finale all the way to the end',R.phases.has('finale')&&S.game.phase==='over',[...R.phases].join());
   expect('it starts once, asks once, ends once',hooks.filter(h=>h.k==='begin').length===1&&hooks.filter(h=>h.k==='choice').length===1&&hooks.filter(h=>h.k==='end').length===1&&hooks.findIndex(h=>h.k==='chosen')>hooks.findIndex(h=>h.k==='choice'),hooks.map(h=>h.k).join(' '));
   expect('his line comes first, in the settle beat',R.lines.length>=1&&R.lines[0].text==="Do you know what that man cost me?"&&R.lines[0].t<at(R,'walk'),R.lines[0]&&R.lines[0].text);
-  expect('he begs, two or three short lines, one after another, on his knees',R.lines.length===4&&R.lines.slice(1).every((l,i)=>l.t>at(R,'kneel')-.01&&l.text.length<45&&(i===0||l.t>R.lines[i].t+.8)),R.lines.map(l=>l.text+'@'+l.t.toFixed(1)).join(' | '));
+  expect('he begs, two or three short lines, one after another, on his knees',R.lines.length===5&&R.lines.slice(1,4).every((l,i)=>l.t>at(R,'kneel')-.01&&l.text.length<45&&(i===0||l.t>R.lines[i].t+.8)),R.lines.map(l=>l.text+'@'+l.t.toFixed(1)).join(' | '));
   expect('asking early does nothing',R.early===0,R.early);
   expect('the slam: a hit stop, a shake, thud and crit',R.peak.freeze>=.05&&R.peak.shake>=8&&snd.some(s=>s.k==='thud'&&Math.abs(s.t-R.T0-at(R,'slam'))<.5)&&snd.some(s=>s.k==='crit'&&Math.abs(s.t-R.T0-at(R,'slam'))<.5),'freeze '+R.peak.freeze.toFixed(2)+' shake '+R.peak.shake.toFixed(0)+' '+snd.map(s=>s.k+'@'+(s.t-R.T0).toFixed(1)).join(' '));
   expect('his face meets the top of the desk',R.snaps.hit&&near(R.snaps.hit.hd.y,R.D.top-R.X.body.headR,9)&&R.snaps.hit.hd.x>R.D.x0&&R.snaps.hit.hd.x<R.D.x1,R.snaps.hit&&JSON.stringify(R.snaps.hit.hd)+' top '+R.D.top);
@@ -101,16 +101,15 @@ const at=(R,s)=>{const e=R.tl.find(e=>e.step===s);return e?e.t:null;};
   expect('feet and shins are on the floor behind him, torso up',c.p[FTF].y>GB-13&&c.p[FTB].y>GB-13&&c.p[CHE].y<c.p[PEL].y-25,'chest '+(c.p[PEL].y-c.p[CHE].y).toFixed(0)+' over the pelvis');
   expect('Kael stands over him, facing him',c.K.x<c.p[PEL].x-30&&c.K.x>c.p[PEL].x-120,'gap '+(c.p[PEL].x-c.K.x).toFixed(0));
   expect('nothing has ended yet when he is asked',c.endText==null&&c.overs===0&&!R.X.dead,c.endText);
-  expect('spared, he lives; not severed; the fight is won',!R.X.dead&&!R.X.severed&&won===true&&S.game.phase==='over'&&!R.K.dead,'dead '+R.X.dead);
-  expect('endFight once, with the text already set',overs===1&&overText==='Mr. Hallowell is spared.'&&S.endText==='Mr. Hallowell is spared.',overs+' '+overText);
-  const de=overAt-R.chosenAt;expect('the card comes 1.5 to 3 s after a spare',de>=1.5&&de<=3,de.toFixed(2));
-  expect('the blade rolls back into its hilt',!!R.K.arcRoll&&snd.some(s=>s.k==='reroll'),JSON.stringify(R.K.arcRoll));
-  expect('the log tells it',logs.filter(e=>e.type==='finale').map(e=>e.kind).join()==='down,begs,spare',logs.filter(e=>e.type==='finale').map(e=>e.kind).join());
+  expect('the fight is won',R.X.dead&&won===true&&S.game.phase==='over'&&!R.K.dead,'dead '+R.X.dead);
+  expect('endFight once, with the text already set',overs===1&&overText==='Mr. Hallowell is beheaded.'&&S.endText==='Mr. Hallowell is beheaded.',overs+' '+overText);
+  const de=overAt-R.chosenAt;expect('the card comes 1.5 to 3 s after it',de>=1.5&&de<=3,de.toFixed(2));
+  expect('the log tells it',logs.filter(e=>e.type==='finale').map(e=>e.kind).join()==='down,begs,behead',logs.filter(e=>e.type==='finale').map(e=>e.kind).join());
   expect('no NaN, all ids in place',!R.nan&&S.F.every((f,i)=>f.idx===i),R.nan);
-  expect('he is not a foe, still alive in the roster',!foes().includes(R.X)&&S.F.includes(R.X));}
+  expect('he is not a foe, and still in the roster',!foes().includes(R.X)&&S.F.includes(R.X));}
 
 // things on the desk: the stub desk has none, so a tumbler, a bottle, a plate and a lamp are put there
-{const R=runScene({seed:3,choice:'spare',stuff:1,len:12});
+{const R=runScene({seed:3,choice:'behead',stuff:1,len:12});
   expect('the wares on the desk jump at the slam',R.wares>=3,R.wares+' of 3');
   expect('the lamp over the desk rocks',R.snaps.hit&&R.snaps.hit.lamp>0&&R.lamp.dead===0&&!R.lamp.fallen,R.snaps.hit&&R.snaps.hit.lamp);
   expect('the scene still finishes, no NaN',!R.nan&&order(R).includes('choice')&&S.game.phase==='over',order(R).join(' '));}
@@ -120,9 +119,9 @@ const at=(R,s)=>{const e=R.tl.find(e=>e.step===s);return e?e.t:null;};
   expect('without auto the scene stops at the choice',F.step==='choice'&&S.game.phase==='finale',F.step);
   let drift=0,steps=0;for(let n=0;n<120*20;n++){simStep();steps++;if(nan()){drift=1e9;break;}drift=Math.max(drift,Math.hypot(X.p[PEL].x-p0,X.p[PEL].y-y0));}
   expect('it waits 20 s and he is still there, on his knees, trembling',F.step==='choice'&&S.game.phase==='finale'&&overs===0&&S.endText==null&&drift<8&&!X.dead,'drift '+drift.toFixed(1)+' px, '+F.step);
-  expect('a wrong answer does nothing',finaleChoose('dance')===false&&finaleChoose()===false&&F.step==='choice',F.step);
+  expect('a wrong answer does nothing, and to spare him is one',finaleChoose('dance')===false&&finaleChoose('spare')===false&&finaleChoose()===false&&F.step==='choice',F.step);
   expect('the panel state is there for the page',hooks.some(h=>h.k==='choice')&&!hooks.some(h=>h.k==='decide'),hooks.map(h=>h.k).join(' '));
-  expect('a choice is taken once',finaleChoose('behead')===true&&finaleChoose('spare')===false&&F.step==='behead',F.step);}
+  expect('a choice is taken once',finaleChoose('behead')===true&&finaleChoose('behead')===false&&F.step==='behead',F.step);}
 
 // beheaded, gore on
 {const R=runScene({seed:3,choice:'behead'}),X=R.X,o=order(R),de=overAt-R.chosenAt;
@@ -141,23 +140,20 @@ const at=(R,s)=>{const e=R.tl.find(e=>e.step===s);return e?e.t:null;};
   expect('gore off: the text and the callout',overText==='Mr. Hallowell is struck down.'&&R.lines.some(l=>l.text==='Struck down'&&l.big)&&!R.lines.some(l=>l.text==='Beheaded'),overText+' '+R.lines.map(l=>l.text).join('|'));
   expect('gore off: no blood anywhere in the scene',S.blood.length===0&&!(X.marks&&X.marks.length),'blood '+S.blood.length);
   expect('gore off: the cut still lands with a flash and a stop',R.peak.freeze>=.05&&overs===1,R.peak.freeze);
-  const R2=runScene({seed:3,choice:'spare',gore:'off'});
-  expect('gore off: a spare has no blood either',S.blood.length===0&&!R2.X.dead,S.blood.length);}
+}
 
 // waiting a while before choosing changes nothing
 {const R=runScene({seed:4,choice:'behead',wait:6});
   expect('a late choice plays the same',R.X.dead&&!!R.X.severed&&overs===1&&R.chosenAt-R.choiceAt>5.9,(R.chosenAt-R.choiceAt).toFixed(1));}
 
-// on auto: Kael decides after about two seconds, the same way each time for a run
+// on auto: Kael does it himself after about two seconds
 {const picks=[];
   for(const seed of [3,3,5]){const R=runScene({seed,auto:true,len:30});
     const dec=hooks.find(h=>h.k==='decide'),ch=hooks.find(h=>h.k==='chosen');
     picks.push(R.F.choice);
     expect('auto, seed '+seed+': the panel is told he is deciding, then the pick comes in 1.5 to 3 s',!!dec&&!!ch&&ch.t-dec.t>=1.5&&ch.t-dec.t<=3,dec&&ch&&(ch.t-dec.t).toFixed(2));
-    expect('auto: the fight ends and the text matches the pick',overs===1&&overText===(R.F.choice==='spare'?'Mr. Hallowell is spared.':'Mr. Hallowell is beheaded.')&&R.X.dead===(R.F.choice==='behead'),R.F.choice+' '+overText);}
-  expect('auto is deterministic for a run',picks[0]===picks[1],picks.join());
-  let sp=0;const t0=S.game.turnNo;for(let n=1;n<=60;n++){S.game.turnNo=n;if(autoPick()==='spare')sp++;}S.game.turnNo=t0;
-  expect('about half each way over turn numbers',sp>=18&&sp<=42,sp+' of 60 spare');}
+    expect('auto: the fight ends and the text matches the pick',overs===1&&overText==='Mr. Hallowell is beheaded.'&&R.X.dead,R.F.choice+' '+overText);}
+  expect('on auto it is always the one thing',picks.every(c=>c==='behead'),picks.join());}
 
 // Amri watches from a few steps back and takes no part
 {const R=runScene({seed:3,ally:true,choice:'behead',probe:(R,t)=>{const M=R.M;if(M&&t>2.4&&t<8.3){R.mmin=Math.min(R.mmin==null?1e9:R.mmin,R.K.p[PEL].x-M.p[PEL].x);R.mx=Math.max(R.mx||-1e9,M.p[PEL].x);}if(R.X.hp<R.X.maxHp&&!R.X.dead&&t<9)R.hurt=true;}}),M=R.M;
@@ -168,7 +164,7 @@ const at=(R,s)=>{const e=R.tl.find(e=>e.step===s);return e?e.t:null;};
   expect('her weapon is still hers and she is not downed',!M.downed&&M.weaponKey==='spear',M.weaponKey);}
 
 // a restart at any moment leaves nothing behind
-for(const [label,stop,choice] of [['settle',.5],['walk',1.6],['reach',2.3],['the slam',2.75],['the haul',3.9],['the landing',5.3],['the kneel',6.8],['the choice',9.3],['a spare',9.9,'spare'],['a beheading',9.1,'behead']]){
+for(const [label,stop,choice] of [['settle',.5],['walk',1.6],['reach',2.3],['the slam',2.75],['the haul',3.9],['the landing',5.3],['the kneel',6.8],['the choice',9.3],['a beheading',9.1,'behead']]){
   const R=runScene({seed:3,choice,stopAt:stop,len:20}),K=R.K;
   const before=S.finale&&S.finale.step;
   S.F=[];rosterBuild();initDuel();

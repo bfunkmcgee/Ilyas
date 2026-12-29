@@ -2,10 +2,11 @@
 // The executive and the last scene. Mr. Hallowell never fights: he sits behind his desk through the office fight on a puppet controller
 // (every point of his ragdoll is driven to a pose by springs, so he holds his seat whatever happens around him). When his head of
 // security is down, beginFinale() plays the last scene: Kael slams his face on the desk, hauls him over it onto the floor, he begs on
-// his knees, and the player chooses to spare him or behead him. The scene ends the fight with endFight(true) after setting S.endText.
+// his knees, and there is one thing left to choose: to behead him. (Till 29 December 2026 he could be spared.) If Ilyas has met Tuiolet
+// (the story: S.story.flags.met, sk_ball.js), he asks about her first. The scene ends the fight with endFight(true) after setting S.endText.
 // Contract: EXEC {name,color}; officeSetup(sp,party) appends the executive to S.F as a Fighter with npc=true and hc={seed,weapon:'fists',
 // skill,temper}; officeCardLine(); beginFinale(); S.finale holds the scene's state (S.finale.step==='choice' while it waits for the
-// player); finaleChoose('spare'|'behead') makes the choice. S.hooks.finale(kind,info) tells the UI (banner, choice panel, log).
+// player); finaleChoose('behead') makes the choice. S.hooks.finale(kind,info) tells the UI (banner, choice panel, log).
 const EXEC={name:'Mr. Hallowell',color:'#d8cfa8'};
 S.finale=null;S.hooks.finale=()=>{};
 const PI2=Math.PI/2,dirv=a=>({x:Math.cos(a),y:Math.sin(a)});
@@ -162,18 +163,13 @@ function poseKneel(f,X){
   const [uF,fF]=limbA(C,{x:C.x-24-2*up+.8*tr,y:C.y-6-4*up},b.ua,b.fa,-1,true),[uB,fB]=limbA(C,{x:C.x-18-2*up+.6*tr,y:C.y+4-3*up},b.ua,b.fa,-1,true);
   return{x:P.x,y:P.y,aT,aN:-PI2-.1+K.look+.02*tr,uF,fF,uB,fB,tF:PI2+a,sF:.07,tB:PI2+a-.08,sB:.06,wp:1,wc:1,wh:1,wa:1,wl:1,kx:0,ky:0,kw:0,tz:K.tz};
 }
-// spared: he folds forward onto his hands
-function poseSlump(f,X){
-  const b=f.body,t=S.t,K=X.kn,a=.18,py=GB-5.5-b.th*Math.cos(a),u=sstep((t-X.t0)/.9),th=lerp(0,1.3,u),tr=(1-u*.6)*(Math.sin(t*23)*.6+Math.sin(t*37+1)*.4);
-  const P={x:K.x+3*u,y:py+3*u},aT=-PI2-th,C={x:P.x+Math.cos(aT)*b.torso,y:P.y+Math.sin(aT)*b.torso};
-  const [uF,fF]=limbA(C,{x:C.x-8-10*u,y:GB-4},b.ua,b.fa,-1,true),[uB,fB]=limbA(C,{x:C.x+2-10*u,y:GB-4},b.ua,b.fa,-1,true);
-  return{x:P.x,y:P.y,aT,aN:aT-.25*u-.1*(1-u)+.02*tr,uF,fF,uB,fB,tF:PI2+a,sF:.07,tB:PI2+a-.08,sB:.06,wp:1,wc:1,wh:1,wa:1,wl:1,kx:0,ky:0,kw:0,tz:K.tz};
-}
-
 // ---------- the scene ----------
 const FIN_LINES=[['Wait. Wait.',.25,1.2],['Name a number. Lumen Vast will double it.',1.2,1.55],['Please. I have grandchildren.',2.6,1.9]];
+// What he asks about her, and what he is told: whose line, the line, when, for how long, and where the old man looks as it is said (his eyes go
+// down with the denial, and come up again for what he really wants to know). DRAFT until he has approved them. The panel comes up after the last
+const FIN_ASK=[['K','I met one. She was sorry to hear you are still alive.',4.7,2.7],['K','Does Tuiolet want you dead?',7.6,2.0],['X','Tuiolet? No. No, she would never.',9.8,2.4,.34],['X','What did she say?',12.5,1.9,-.16]],FIN_ASKED=14.1;
 const STEPS=['settle','walk','reach','slam','haul','drop','kneel','choice'];
-function say(F,text,life){const X=F.X,h=X.p[HEAD],sx=prjX(h.x,X.dep),hw=text.length*5.6+12;
+function say(F,text,life,f){const X=f||F.X,h=X.p[HEAD],sx=prjX(h.x,X.dep),hw=text.length*5.6+12;
   S.callouts.push({i:X.idx,text,age:0,life:life||1.8,dx:Math.min(0,W-6-hw-sx)+Math.max(0,hw+6-sx),fin:1});}
 function flog(kind){S.hooks.log({type:'finale',kind});}
 function go(F,step){F.step=step;F.ts=S.t;S.hooks.finale('step',F);}
@@ -189,7 +185,7 @@ function beginFinale(){
   readyHero(K,S.cfg.hero.weapon);if(M)readyHero(M,S.cfg.ally.weapon);
   K.facing=1;if(M)M.facing=1;
   const D=deskInfo();
-  S.finale={step:'settle',t0:S.t,ts:S.t,K,X,M,D,cb:null,ca:null,kx:K.p[PEL].x,mx:M?M.p[PEL].x:0,walkX:Math.min(OFFICE.maxX,D.x0-26),lines:0,fx:{},smear:null,choice:null,autoAt:null,endAt:null,ended:false};
+  S.finale={step:'settle',t0:S.t,ts:S.t,K,X,M,D,cb:null,ca:null,kx:K.p[PEL].x,mx:M?M.p[PEL].x:0,walkX:Math.min(OFFICE.maxX,D.x0-26),lines:0,fx:{},smear:null,choice:null,autoAt:null,endAt:null,ended:false,ask:!!(S.story&&S.story.flags&&S.story.flags.met),asked:0};
   if(X&&X.pup){X.pup.sl=0;X.pup.tie=0;}
   S.hooks.finale('begin',S.finale);flog('down');
 }
@@ -275,20 +271,20 @@ function finaleStep(){
     walkTo(F,F.stand,150);
     kdrive(F,{b:{px:F.kx,pz:X.dep,...over(leg)},...sideHand(),...idleOff(),tl:0},6);
     for(const [i,L] of FIN_LINES.entries())if(F.lines<=i&&u>=L[1]){F.lines=i+1;say(F,L[0],L[2]);if(i===0)flog('begs');}
-    if(u>=2.75&&F.lines>=3)askChoice(F);
+    if(F.ask){for(const [i,L] of FIN_ASK.entries())if(F.asked<=i&&u>=L[2]){F.asked=i+1;say(F,L[1],L[3],L[0]==='K'?K:X);if(L[4]!=null)F.look=L[4];if(i===0)flog('asks');}
+      if(F.look!=null)XP.kn.look+=(F.look-XP.kn.look)*Math.min(1,5*DT);}
+    if(F.ask?u>=FIN_ASKED:u>=2.75&&F.lines>=3)askChoice(F);
     break;}
   case'choice':{
     const w=S.t-F.ts;
     walkTo(F,F.stand,150);
     kdrive(F,{b:{px:F.kx,pz:X.dep,...over(leg),lean:.05+.01*Math.sin(S.t*1.6)},...sideHand(),...idleOff(),tl:0},6);
-    if(S.auto){if(F.autoAt==null){F.autoAt=S.t+2;S.hooks.finale('decide',F);}if(S.t>=F.autoAt)finaleChoose(autoPick());}
+    if(S.auto){if(F.autoAt==null){F.autoAt=S.t+2;S.hooks.finale('decide',F);}if(S.t>=F.autoAt)finaleChoose('behead');}
     else if(F.autoAt!=null){F.autoAt=null;S.hooks.finale('hands',F);}
     break;}
-  case'spare':{sparing(F,u,a,leg,idleOff,lowHand);break;}
   case'behead':{beheading(F,u,a,leg,idleOff,lowHand);break;}
   case'done':{
-    if(F.choice==='spare'){F.kx=Math.max(F.kx-130*DT,F.stand-260);kdrive(F,{b:{px:F.kx,pz:106,crouch:.9,lean:.08,stF:.2*leg,stB:-.24*leg},...lowHand(),...idleOff(),tl:0},6);}
-    else kdrive(F,{b:{px:F.kx,pz:X.dep,crouch:.9,lean:.08,stF:.2*leg,stB:-.24*leg},...lowHand(),...idleOff(),tl:0},6);
+    kdrive(F,{b:{px:F.kx,pz:X.dep,crouch:.9,lean:.08,stF:.2*leg,stB:-.24*leg},...lowHand(),...idleOff(),tl:0},6);
     break;}
   }
 }
@@ -329,24 +325,13 @@ function startKneel(F){
   F.kx=K.p[PEL].x;F.stand=kx-64;go(F,'kneel');
 }
 function askChoice(F){go(F,'choice');S.hooks.finale('choice',F);}
-function autoPick(){return hash32('halloran|'+S.game.turnNo+'|'+S.cfg.hero.seed+'|'+S.cfg.boss.seed)%2?'behead':'spare';}
 function finaleChoose(kind){
-  const F=S.finale;if(!F||F.step!=='choice'||(kind!=='spare'&&kind!=='behead'))return false;
+  const F=S.finale;if(!F||F.step!=='choice'||kind!=='behead')return false;
   F.choice=kind;F.autoAt=null;
-  S.endText=kind==='spare'?'Mr. Hallowell is spared.':S.gore==='off'?'Mr. Hallowell is struck down.':'Mr. Hallowell is beheaded.';
+  S.endText=S.gore==='off'?'Mr. Hallowell is struck down.':'Mr. Hallowell is beheaded.';
   go(F,kind);S.hooks.finale('chosen',F);flog(kind);return true;
 }
 function finish(F,after){if(F.endAt==null)F.endAt=S.t+after;if(!F.ended&&S.t>=F.endAt){F.ended=true;endFight(true);go(F,'done');S.hooks.finale('end',F);}}
-// spare: a held breath, the blade rolls back into its hilt, Kael turns and walks out; once his back is turned he folds onto his hands
-function sparing(F,u,a,leg,idleOff,lowHand){
-  const K=F.K,X=F.X;
-  if(u>.45&&!K.arcRoll&&K.weaponKey==='elven'){K.arcRoll={t0:S.t,dur:.7};S.hooks.sound('reroll',1);}
-  if(u>.9&&F.kface!==-1){F.kface=-1;}
-  if(u>.95&&!F.fx.slump){F.fx.slump=1;puppetGo(X,poseSlump,.4,{fit:true});}
-  if(u>1.05)F.kx=Math.max(F.kx-130*DT,F.stand-300);
-  kdrive(F,{b:{px:F.kx,pz:106,crouch:.97,lean:u<.9?.05:.06,stF:.12*leg,stB:-.16*leg},...lowHand(),hy:K.p[CHE].y+.8*a,hx:K.p[CHE].x+.16*a,wa:2.3,...idleOff(),tl:.04},6);
-  finish(F,2.6);
-}
 // behead: feet set, the blade back, one cut through the neck, the follow-through, and he goes down
 function beheading(F,u,a,leg,idleOff,lowHand){
   const K=F.K,X=F.X,C=K.p[CHE],cutAt=.56;

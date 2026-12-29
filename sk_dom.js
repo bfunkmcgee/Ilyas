@@ -54,7 +54,7 @@ for(const ally of [false,true])for(const ak of Object.keys(ARENAS))for(const aut
 S.auto=false;S.cfg.crew=false;
 // the whole restaurant run on auto: four rooms and the last scene. The first run leaves the choice to auto; the others take
 // the hero off auto in the last scene and choose by hand
-for(const [n,ally,crew,pick] of [[1,false,false,null],[2,true,false,'behead'],[1,false,true,'spare']]){
+for(const [n,ally,crew,pick] of [[1,false,false,null],[2,true,false,'behead'],[1,false,true,'behead']]){
   S.cfg.n=n;S.cfg.crew=crew;S.arenaKey='restaurant';S.backroom=true;S.deep=true;S.cfg.ally.on=ally;S.allyAuto=ally;S.F=[];rosterBuild();restart();S.auto=true;
   S.F[0].maxHp=S.F[0].hp=600;let fin=0,asked=0;
   for(let i=0;i<60*1500&&S.game.phase!=='over';i++){step(1);

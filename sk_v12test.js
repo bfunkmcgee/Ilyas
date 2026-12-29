@@ -62,10 +62,10 @@ const roster=()=>S.F.map(f=>f.name+(f.npc?'(npc)':'')).join(',');
   expect('it names how it ended',typeof S.endText==='string'&&S.endText.length>4,S.endText);
   expect('the executive is still not a foe at the end',!foes().includes(X));}
 // ---------------- the choice ----------------
-for(const choice of ['spare','behead']){setup({n:1});clearRoom();clearRoom();clearRoom();const X=S.F.find(f=>f.npc);clearRoom();
+for(const choice of ['behead']){setup({n:1});clearRoom();clearRoom();clearRoom();const X=S.F.find(f=>f.npc);clearRoom();
   if(typeof finaleChoose==='function'){const r=playFinale(choice);
     expect('the player is asked: '+choice,r.asked,S.finale&&S.finale.step);
-    expect(choice==='spare'?'spared, he lives':'beheaded, he dies',choice==='spare'?!X.dead:X.dead&&(S.gore==='off'||X.severed),'dead '+X.dead+' severed '+X.severed);
+    expect('beheaded, he dies',X.dead&&(S.gore==='off'||X.severed),'dead '+X.dead+' severed '+X.severed);
     expect('and the fight is won',S.game.phase==='over'&&won===true,S.game.phase);}
   else rep.push('      (no finaleChoose yet: the finale module still has its stub)');}
 // ---------------- the whole run switched off ----------------
@@ -90,7 +90,7 @@ for(const choice of ['spare','behead']){setup({n:1});clearRoom();clearRoom();cle
   for(const [n,ally,crew] of [[1,false,false],[3,false,false],[2,true,false],[1,false,true]]){
     setup({n,ally,crew});S.introOn=true;base=mulberry32(n*31+(ally?7:0)+(crew?3:0));S.F=[];rosterBuild();initDuel();S.F[0].maxHp=S.F[0].hp=500;
     let k=0;for(;k<120*1500&&S.game.phase!=='over';k++){simStep();tickOpening(DT*3);
-      if(typeof finaleChoose==='function'&&S.finale&&S.finale.step==='choice'&&!S.auto)finaleChoose('spare');}
+      if(typeof finaleChoose==='function'&&S.finale&&S.finale.step==='choice'&&!S.auto)finaleChoose('behead');}
     const nan=S.F.some(f=>!f.gone&&!Number.isFinite(f.p[PEL].x+f.p[HEAD].y+f.p[TIP].x));
     if(S.game.phase==='over'&&!nan&&S.room==='office')done++;else bad.push(n+(ally?'a':'')+(crew?'c':'')+':'+S.game.phase+'@'+S.room+(nan?' NaN':''));}
   expect('four whole runs reach the end of the office',done===4,bad.join(' '));}

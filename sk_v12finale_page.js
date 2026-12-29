@@ -1,5 +1,5 @@
 // V12 finale, in the real page (Playwright, a fake clock): the page around the last scene (command panel, status rows, order, banner, log),
-// the choice panel (buttons, keys 1 and 2, focus, auto, phone width), the victory card text, and a restart in the middle of it.
+// the choice panel (its one button, key 1, focus, auto, phone width), the victory card text, and a restart in the middle of it.
 // Needs test_page.html (python3 build.py). Ends with "errors 0 []".
 // Frames are drawn one in eight (window.step) and the game is the same either way (probes/draw_free.js); a check that counts or
 // reads what is drawn runs inside drawAll(), which draws every frame.
@@ -43,7 +43,7 @@ const info=p=>p.evaluate(()=>({step:S.finale&&S.finale.step,phase:S.game.phase,h
   expect('the office fight: the tempo line, the turn order and the targets leave him out',r.room==='office'&&/Tempo per slash/.test(r.tempo)&&!/Hallowell/.test(r.tempo+r.order+r.tg),JSON.stringify(r));
   await p.context().close();}
 
-// ---- desktop: the page around the scene, the panel, key 1 (spare), the card
+// ---- desktop: the page around the scene, the panel, key 1, the card
 {const p=await scene(false);await seconds(p,.4);let i=await info(p);
   expect('the scene has begun and the panel is not up yet',i.phase==='finale'&&i.step==='settle'&&i.panelHidden,i.phase+' '+i.step);
   expect('the command panel is headed for the executive and nothing in it is clickable',i.head==='The executive'&&i.cmdsOff,i.head);
@@ -54,34 +54,31 @@ const info=p=>p.evaluate(()=>({step:S.finale&&S.finale.step,phase:S.game.phase,h
   expect('the log has the first entry',/is down/.test(i.log)&&/Ilyas goes for the executive/.test(i.log),i.log.slice(0,120));
   await p.evaluate(()=>{document.activeElement&&document.activeElement.blur();});
   await upto(p,'S.finale&&S.finale.step==="choice"');i=await info(p);
-  expect('the panel comes up at the choice',i.step==='choice'&&!i.panelHidden&&i.btns.length===2,i.step);
-  expect('two buttons, enabled, named and keyed',i.btns[0].t.startsWith('Spare him')&&i.btns[1].t.startsWith('Behead him')&&i.btns.every(x=>!x.off)&&/1/.test(i.btns[0].t)&&/2/.test(i.btns[1].t),JSON.stringify(i.btns));
-  expect('nobody is deciding: the sub line is empty; the first button has the focus',i.sub===''&&i.focus==='spare',i.sub+' / '+i.focus);
+  expect('the panel comes up at the choice',i.step==='choice'&&!i.panelHidden&&i.btns.length===1,i.step);
+  expect('one button, enabled, named and keyed: there is no sparing him',i.btns[0].t.startsWith('Behead him')&&i.btns.every(x=>!x.off)&&/1/.test(i.btns[0].t),JSON.stringify(i.btns));
+  expect('nobody is deciding: the sub line is empty; the button has the focus',i.sub===''&&i.focus==='behead',i.sub+' / '+i.focus);
   expect('the field line says on his knees',/on his knees/.test(i.field),i.field);
   await seconds(p,6);i=await info(p);
   expect('it waits (6 s on)',i.step==='choice'&&!i.panelHidden&&!i.over,i.step);
-  await p.keyboard.press('3');await seconds(p,.2);i=await info(p);
+  await p.keyboard.press('2');await seconds(p,.2);i=await info(p);
   expect('another key does nothing',i.step==='choice',i.step);
   await p.keyboard.press('1');await seconds(p,.2);i=await info(p);
-  expect('key 1 spares him and the panel goes',i.step==='spare'&&i.panelHidden&&i.endText==='Mr. Hallowell is spared.',i.step+' '+i.panelHidden+' '+i.endText);
-  expect('the log says it',/spares/.test(i.log)&&/begs for his life/.test(i.log),i.log.slice(0,200));
+  expect('key 1 beheads him and the panel goes',i.step==='behead'&&i.panelHidden&&i.endText==='Mr. Hallowell is beheaded.',i.step+' '+i.panelHidden+' '+i.endText);
+  expect('the log says it',/beheads/.test(i.log)&&/begs for his life/.test(i.log),i.log.slice(0,200));
   await upto(p,'S.game.phase==="over"');await p.waitForTimeout(1500);i=await info(p);
-  expect('the card carries the ending',i.over&&/Mr\. Hallowell is spared\./.test(i.overT),i.overT);
+  expect('the card carries the ending',i.over&&/Mr\. Hallowell is beheaded\./.test(i.overT),i.overT);
   expect('the page after it: header "Fight over", the order row is back',i.head==='Fight over'&&!i.orderHidden&&!i.targetsHidden,i.head);
-  expect('the tempo line counts Kael only, not the man he spared',/Tempo per slash/.test(i.tempo)&&!/Hallowell/.test(i.tempo),i.tempo);
+  expect('the tempo line counts Kael only, not the man at the desk',/Tempo per slash/.test(i.tempo)&&!/Hallowell/.test(i.tempo),i.tempo);
   await p.context().close();}
 
-// ---- desktop: key 2 and a click, gore on, then the card
+// ---- desktop: a click, gore on, then the card
 {const p=await scene(false);await upto(p,'S.finale&&S.finale.step==="choice"');
-  await p.keyboard.press('2');await seconds(p,.2);let i=await info(p);
-  expect('key 2 beheads him',i.step==='behead'&&i.panelHidden&&i.endText==='Mr. Hallowell is beheaded.',i.step+' '+i.endText);
+  await p.click('#finalePanel button[data-c=behead]');await seconds(p,.2);let i=await info(p);
+  expect('a click beheads him',i.step==='behead'&&i.panelHidden&&i.endText==='Mr. Hallowell is beheaded.',i.step+' '+i.endText);
   await upto(p,'S.game.phase==="over"');await p.waitForTimeout(1500);i=await info(p);
   expect('the card says he was beheaded',i.over&&/Mr\. Hallowell is beheaded\./.test(i.overT),i.overT);
   expect('and he is dead and severed',await p.evaluate(()=>{const X=S.F.find(f=>f.npc);return X.dead&&!!X.severed;}));
   await p.context().close();}
-{const p=await scene(false);await upto(p,'S.finale&&S.finale.step==="choice"');
-  await p.click('#finalePanel button[data-c=spare]');await seconds(p,.2);let i=await info(p);
-  expect('clicking Spare him spares him',i.step==='spare',i.step);await p.context().close();}
 {const p=await scene(false,'off');await upto(p,'S.finale&&S.finale.step==="choice"');
   await p.click('#finalePanel button[data-c=behead]');await upto(p,'S.game.phase==="over"');await p.waitForTimeout(1500);const i=await info(p);
   expect('gore off: struck down, nothing severed',/Mr\. Hallowell is struck down\./.test(i.overT)&&await p.evaluate(()=>{const X=S.F.find(f=>f.npc);return X.dead&&!X.severed&&S.blood.length===0;}),i.overT);
@@ -112,7 +109,7 @@ const info=p=>p.evaluate(()=>({step:S.finale&&S.finale.step,phase:S.game.phase,h
   expect('a toggle mid scene restarts clean',i.step===null&&i.phase!=='finale'&&i.panelHidden&&!i.orderHidden&&!i.targetsHidden&&await p.evaluate(()=>!S.F[0].entering&&!S.endText),JSON.stringify([i.step,i.phase,i.panelHidden]));
   await p.context().close();}
 
-// ---- a phone-sized page: the panel docked at the foot of the screen in the commands' place, whole and in reach; key 2 works
+// ---- a phone-sized page: the panel docked at the foot of the screen in the commands' place, whole and in reach; key 1 works
 {const p=await scene(true);await upto(p,'S.finale&&S.finale.step==="choice"');await seconds(p,.3);
   const r=await p.evaluate(()=>{const pn=document.getElementById('finalePanel').getBoundingClientRect(),top=document.getElementById('hudTop').getBoundingClientRect(),bs=[...document.querySelectorAll('#finalePanel button')].map(x=>x.getBoundingClientRect());
     return{pn:{l:pn.left,r:pn.right,t:pn.top,b:pn.bottom},top:top.bottom,vh:innerHeight,bs:bs.map(x=>({w:x.width,h:x.height})),sw:document.documentElement.scrollWidth,vw:innerWidth,
@@ -120,8 +117,8 @@ const info=p=>p.evaluate(()=>({step:S.finale&&S.finale.step,phase:S.game.phase,h
   expect('phone: the panel is whole inside the width, no sideways scroll',r.pn.l>=0&&r.pn.r<=r.vw+.5&&r.sw<=r.vw+1,JSON.stringify([r.pn.l,r.pn.r,r.sw,r.vw]));
   expect('phone: it docks at the foot of the screen in the place of the commands, which step aside, and stays under the top bar',
     r.pn.b<=r.vh+.5&&r.vh-r.pn.b<=40&&r.pn.t>=r.top&&r.pn.t>=r.vh-r.band[1]-60&&r.cmds==='hidden',JSON.stringify([r.pn.t,r.pn.b,r.vh,r.top,r.band,r.cmds,r.pos]));
-  expect('phone: the buttons are big enough to touch',r.bs.length===2&&r.bs.every(x=>x.h>=32&&x.w>=100),JSON.stringify(r.bs));
-  await p.keyboard.press('2');await seconds(p,.2);const i=await info(p);expect('phone: key 2 beheads him',i.step==='behead',i.step);
+  expect('phone: the button is big enough to touch',r.bs.length===1&&r.bs.every(x=>x.h>=32&&x.w>=100),JSON.stringify(r.bs));
+  await p.keyboard.press('1');await seconds(p,.2);const i=await info(p);expect('phone: key 1 beheads him',i.step==='behead',i.step);
   await p.context().close();}
 
 for(const l of rep)console.log(l);

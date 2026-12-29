@@ -58,7 +58,7 @@ V11UI.init.push(()=>{
       const rows={
         down:`<div class="lg-l">${who(B)}<span>is down</span><span class="out out-move">Last scene</span></div><div class="lg-perf">${HERO_NAME} goes for the executive.</div>`,
         begs:`<div class="lg-l">${who(X)}<span>begs for his life</span></div>`,
-        spare:`<div class="lg-l">${who(K)}<span>spares</span>${who(X)}<span class="out out-guard">Spared</span></div>`,
+        asks:`<div class="lg-l">${who(K)}<span>asks</span>${who(X)}<span>if Tuiolet wants him dead</span></div>`,
         behead:`<div class="lg-l">${who(K)}<span>${gore?'beheads':'strikes down'}</span>${who(X)}<span class="out out-crit">${gore?'Beheaded':'Struck down'}</span></div>`};
       li.innerHTML=rows[e.kind]||'';if(!li.innerHTML)return;pushEntry(li);return;}
     log(e);};
@@ -74,10 +74,10 @@ V11UI.init.push(()=>{
     if(kind==='step'&&F)finalePanelState();
   };
   for(const b of $('finalePanel').querySelectorAll('button'))b.addEventListener('click',()=>{if(!S.auto)finaleChoose(b.dataset.c);});
-  // keys 1 and 2 while the panel is up (on window, so the page's own key handler stays as it is)
+  // key 1 while the panel is up (on window, so the page's own key handler stays as it is)
   window.addEventListener('keydown',e=>{const F=S.finale;if(!F||F.step!=='choice'||S.auto||e.ctrlKey||e.metaKey||e.altKey)return;
     if(typingIn(e.target))return;
-    if(e.key==='1'){finaleChoose('spare');e.preventDefault();}else if(e.key==='2'){finaleChoose('behead');e.preventDefault();}});
+    if(e.key==='1'){finaleChoose('behead');e.preventDefault();}});
   // the camera on a narrow page frames the two of them: he stays in, a far-off Amri and the fallen are left out once the scene moves on
   const uc=updateCamera;updateCamera=function(rdt){
     const F=S.finale;if(!F){uc(rdt);return;}
