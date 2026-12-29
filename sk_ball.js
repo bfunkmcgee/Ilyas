@@ -351,7 +351,7 @@ BALL_STAGES.push({key:'duet',num:'',title:'',sub:'',part:'ball',arena:'ballroom'
   leaveSkip(st){S.fade=1;}});
 function ballBlocksGone(){const L=[];for(const P of S.props)if(!P.broken&&P.type==='statue')L.push({x0:P.box.cx-34,x1:P.box.cx+34,z0:BALL.statue.d-32,z1:BALL.statue.d+30});L.push({x0:BALL.stair.x-190,x1:BALL.stair.x+190,z0:BALL.stair.foot-22,z1:400});return L;}
 // ready for the fight, watched or skipped: she beside him with the knife out, the two of them on their feet on the broken floor
-function duetReady(){const K=hero(),B=S.ball,L=B.lady,st=STAGES[stageIx('duet')];if(B.ready)return;B.ready=true;ufilm(null);S.fade=0;if(B.star){B.star.gone=true;putAt(B.star,BALL.stair.x,BALL.land.d1-4,-1);}if(B.grand==null)B.grand=S.t-9;B.look='dim';
+function duetReady(){const K=hero(),B=S.ball,L=B.lady,st=STAGES[stageIx('duet')];if(B.ready)return;B.ready=true;S.arena=Object.assign({},ARENAS.ballroom,{minX:BALL.fight.x0,maxX:BALL.fight.x1});ufilm(null);S.fade=0;if(B.star){B.star.gone=true;putAt(B.star,BALL.stair.x,BALL.land.d1-4,-1);}if(B.grand==null)B.grand=S.t-9;B.look='dim';
   st.spawn.slice(1).forEach(([x,z],i)=>{const f=S.F[i+1];f.hidden=false;f.offstage=false;f.lift3=0;f.pin=null;putAt(f,x,z,-1);if(!B.cracks.some(c=>c.i===i))B.cracks.push({i,x,d:z,t:S.t-9});});
   putAt(K,st.spawn[0][0],st.spawn[0][1],1);putAt(L,430,122,1);standEasy(L,false);L.stow=false;K.stow=false;K.arc=null;K.zMax=L.zMax=BALL.fight.zMax;for(const f of S.F)if(f.team===1&&!f.npc)f.zMax=BALL.fight.zMax;}
 // one of them down out of the dark over the room: the floor gives where he lands
@@ -366,7 +366,7 @@ function* warriorDrop(f,[x,z],i){const B=S.ball;f.hidden=false;f.offstage=true;f
 const SAME=['prowl','roll','twirl','dip'],SAME_BEATS=DANCE.clickMap('same',4,8);
 // (where on the floor: beside the last of them, clear of the room's ends)
 const SAME_D=88,sameAt=V=>clamp(V?V.station-40:450,240,680);
-function* sameSteps(sv){const K=hero(),B=S.ball,L=B.lady,V=S.F.find(f=>f.team===1&&!f.npc&&!f.dead),T=BALLSAYS;letter(1);sv.sameX=sameAt(V);const x=sv.sameX,d=SAME_D;
+function* sameSteps(sv){const K=hero(),B=S.ball,L=B.lady,V=S.F.find(f=>f.team===1&&!f.npc&&!f.dead),T=BALLSAYS;letter(1);S.arena=ARENAS.ballroom;sv.sameX=sameAt(V);const x=sv.sameX,d=SAME_D;
   for(const f of [K,L,V])if(f){f.guarding=f.counter=false;f.action=null;f.intent=null;if(f.downed)standUp(f);}
   ballCam(x,460,2.2,{xn:x,wn:300,band:[80,470]});ufilm('f_look',1.5);K.facing=1;L.facing=-1;yield* all(goTo(K,x-32,d,220,{direct:true}),goTo(L,x+32,d,220,{direct:true}),wait(1.4));
   // the decks are still down there in the pit, and the platter is still turning: a hand's weight of dust falls on the arm, and there it is again
@@ -390,7 +390,7 @@ function sameCut(V,who,k){const c=V.p[CHE],fa=Math.sign(V.station-who.station)||
 function sameKill(V){const c=V.p[CHE],K=hero(),fa=Math.sign(V.station-K.station)||1;S.slowT=Math.max(S.slowT,.6);S.freeze=Math.max(S.freeze,.08);S.shake=Math.max(S.shake,10);flash({x:c.x,y:c.y},40,'#fff1c9',V.dep);sparks({x:c.x,y:c.y},26,'#ffd36b',V.dep);S.hooks.sound('crit',40);if(S.gore!=='off')bleed({x:c.x,y:c.y},fa,26,V.dep,.9);sceneKill(V,fa);}
 function sameDone(sv){const K=hero(),B=S.ball,L=B.lady,V=S.F.find(f=>f.team===1&&!f.npc&&!f.dead),x=sv.sameX??(sv.sameX=sameAt(V));ufilm(null);S.slowT=0;B.dance=null;K.pin=L.pin=null;B.look='dim';B.lookK=0;S.hooks.ball('music',null);if(V){V.zMax=null;sceneKill(V,1);}
   if(L.downed)standUp(L);putAt(L,x+430,130,1);L.gone=true;L.pin=null;L.stow=true;if(K.downed)standUp(K);K.guarding=K.counter=false;stowBlade(K);standEasy(K);putAt(K,x-30,SAME_D,1);}
-function duetOver(){const K=hero(),B=S.ball;ufilm(null);B.look='dim';B.lady.gone=true;K.zMax=BALL.far-8;standEasy(K);stowBlade(K);}
+function duetOver(){const K=hero(),B=S.ball;S.arena=ARENAS.ballroom;ufilm(null);B.look='dim';B.lady.gone=true;K.zMax=BALL.far-8;standEasy(K);stowBlade(K);}
 
 // ===== SCENE 12: BACK TO THE DOOR =====
 BALL_STAGES.push({key:'lobbyback',num:'',title:'',sub:'',part:'ball',arena:'restaurant',room:'lobby',next:'office',noFight:true,noXP:true,cardDur:0,foes:[],spawn:[[60,150]],flagsOut:{charged:true},

@@ -34,7 +34,8 @@ function updateCamera(rdt){
   const pz=(S.punch&&S.punch.z)||.1,tw=(narrow?camNarrowW(hi-lo,280,220):W)*(1-pz*pk),k=camRate(rdt,pk>0?6:3.5);
   cam.viewW+=(tw-cam.viewW)*k;const half=cam.viewW/2;
   const cx=pk>0?lerp((lo+hi)/2,S.punch.x,(pz>.12?.6:.45)*pk):(lo+hi)/2;
-  cam.x+=(clamp(cx,half,W-half)-cam.x)*k;
+  // (a place wider than a room is looked at as far as it goes: arena.wide)
+  const w=S.arena.wide||[0,W];cam.x+=(clamp(cx,w[0]+half,w[1]-half)-cam.x)*k;
 }
 // ---------- the push-in ----------
 // On an upright phone the moves drop away while the player has nothing to press (HUD.drop, sk_hudui.js) and the camera pushes in for
