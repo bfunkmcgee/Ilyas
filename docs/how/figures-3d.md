@@ -27,7 +27,7 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
   drawn on it (drawnface.js, `faceTex`). **The top half of her left ear is ornate silver**, cut off by the High Council as a punishment: `short`
   ends the ear, `tip` is the silver, set on her head as one stiff piece (`onHead`). Her loose hair is tresses.js, the bare leg `bareLegs`,
   the slit coat's two panels coat.js (`lens`, `ring`). All of it is asked for by her kit; nobody else's picture changed by a pixel (twelve of the
-  cast beside V147). What she needed of the shared body was first made for Tuiolet (violet.js), who is still a sketch.
+  cast beside V147). What she needed of the shared body was first made for Tuiolet (below).
 - **Her knife, Non Cado** (V151: "Make the knife worn on the thigh of Steeliea", 29 December 2026, then "Looks good"), is his own, made from his
   photographs of it. Its measures and its painting are sk_noncadoui.js (`ArmsLook.NONCADO`); its shape in the round is noncado.js, made by hand
   from the same measures, where every other weapon is blown up from its painting (`MADE`, armoury.js). It is a dagger in every number.
@@ -39,6 +39,20 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
   side, bends for the reach (`hilt`); her hand comes away on a line that bows a little to the front (`bow`); the blade turns up to 6 degrees along the
   sheath's curve (`turn`). Without the first of them the point came out through the side of the sheath. Nobody else's picture changed: 31 moments
   of the prologue, Act I and the lab beside V150's, the same to the byte. How thick the knife is and how deep it sits are guesses: his photographs do not show them.
+- **Tuiolet Hallowell** (violet.js, V152, from his picture of 29 December 2026; Auden Hallowell's granddaughter, Veil_lore LN16 and LN17). **A main
+  character and an antagonist** (his word), in no scene yet. Her picture is where she began; three things since are his word over it: her face made to
+  hold from every side and to be nobody's but hers beside Steeliea, her hair violet where the picture has it platinum, and her face round.
+  - **Her head** is her own (violetface.js; `faceSheet` in silverface.js makes the mesh for both). WIDE, how broad she is at each height, and JAW, how low
+    her face goes by how far round, are what make it round. `threepage` holds it: at the mouth as broad as .84 of its broadest, and more so than Steeliea's.
+  - **Her face** is a picture drawn on it (`faceTex`, drawnface.js): one eye smoke-green (her right), one garnet, plum on the lids, thin brows with the
+    left one lifted, a wine-dark mouth drawn up at her left corner. A light patch on a face over half red was taken for gold by the finish and cut out
+    with a hard edge; `fineFace: 2` in a kit keeps a face skin all over, however light it is painted (ink.js, the .872 in a picture's alpha).
+  - **Her hair** is two combed sheets either side of a parting high on her left (RIGHT and LEFT, the left going in a little under the right, or skin shows
+    between them) and loose locks (tresses.js). `dyed` marks hair whose shade is violet: the finish turns any other dark hair brown in the shade.
+  - The dress, the puffed and bell sleeves, the ring skirt with its frill, the bare leg and the heels were made for her in the shared body and are asked
+    for by her kit alone. Nobody else's picture changed by a pixel (Steeliea and ten of the cast beside V151).
+  - The dagger is a stand-in. Her page to turn her on is "Tuiolet in 3D: test" (artifact 2af9cf95-7255-495c-bb54-0931842a3ff9):
+    `WHO=Tuiolet python3 spike/three/build_three.py`.
 - **Ilyas with one arm** (gear.js, V146) is a kit for whatever `F.wear` holds, kept by what is in it; a new thing in the gear (sk_gear.js) wants its look
   there, and the check below fails until it is seen. The arm he has is his left, and it is the one the game fights with: he is made right-handed and
   mirrored (`q.mirror`, `zs` in figure.js), so in there index 0 is his left. Mind it in anything that goes from his frame to the room's by hand. While he
@@ -88,7 +102,7 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **To look at it**: `python3 spike/three/build_three.py` makes the test page (one of them at a time beside his painting, standing, walking,
   turning, cutting; any fight), with `--knife` the one of Non Cado (by itself, on Steeliea, in two fights). `INJ=spike/three/out/three.js node uiwork/look/audit.js ...` is the look audit with them in.
 - **Its checks** are `threepage`, `ridepage` and `filmpage` (sk_three_page.js, seven, five and five and a half minutes here): the prologue's fights and every scene of Act I with nobody painted, everything
-  the gear has on him, Steeliea and her ear, her knife drawn and put back, which arm he has, the beggars not drawn again for nothing, the ride between the
+  the gear has on him, Steeliea and her ear, her knife drawn and put back, Tuiolet's face, hair and eyes, which arm he has, the beggars not drawn again for nothing, the ride between the
   bike fights (scene-ride.md), four fights the same in 3D and painted, the filmed scenes (every picture drawn, what happens the same, his feet on the floor, the join where one hands over), the carrier and the cars, the row in Options, the card taken away and given back, no WebGL.
 - **The look audit with them in** (V128, an upright phone, the prologue's 47 frames): his outline reads as well as the painting's or better in
   most, and the ground round him is as it was. Two frames are under the rule's two thirds: dining f5 (.62; painted .59) and kitchen f2 (.64;

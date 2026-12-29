@@ -5,6 +5,7 @@
 //   1a. Act I, the Pit (V146): every scene of it the same way; each of its people seen, and Ilyas in everything the gear has; the arm he has is
 //      his left whichever way he faces; those who only sit or stand about are set down again, not drawn again; the crate in Tamm's arms.
 //   1c. Steeliea (V150), who is in no scene yet: drawn in 3D, the silver half of her left ear where it should be.
+//   1e. Tuiolet (V152), in no scene yet either: drawn in 3D, her face round, her hair violet, one eye green and the other red.
 //   1d. Her knife (V151, spike/three/thighrig.js): on her right thigh, drawn from it and put back, her hand on it and the blade inside its sheath all the way.
 //   1b. The ride from the Avenue to the Tower Road (since V129, sk_ride.js), played through and skipped: the pack leader cannot be killed on
 //      the one and leads the riders on the other; Ilyas goes under the lorry with room over him, leans over the bars through the bend, and
@@ -70,6 +71,21 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
         out.push({kit:f.K.name,left:q[2]<-4,with:tip.matrix.elements.every((v,i)=>Math.abs(v-head.matrix.elements[i])<1e-6),seen:tip.visible!==false});}
       return{out,drawn:THREED.n-n0,fell:Object.keys(THREED.fell),err:THREED.err};});
     expect('Steeliea is drawn in 3D, the silver of her ear on the left side of her head and going with it, whichever way she faces',!!r.out&&r.out.every(o=>o&&o.kit==='Steeliea'&&o.left&&o.with&&o.seen)&&r.drawn>0&&!r.fell.length&&!r.err&&!pe.length,J([r,pe.slice(0,3)]));
+    await c.close();});
+
+  await part('Tuiolet, in no scene yet either',async()=>{const{p,c,pe}=await open();
+    // (V152: in Odile's place, as Steeliea is, and Steeliea after her to be set beside. low: how broad a face is at the mouth, of its broadest; hair: its colour, as
+    // it is dyed; eyes: the iris under each pupil, in the picture drawn on her face, her right one first)
+    const r=await p.evaluate(()=>{scene('kitchen',43);step(300,20);THREED.fell={};const F=S.F.find(f=>f.name==='Odile');if(!F)return{none:S.F.map(f=>f.name)};const out={},n0=THREED.n;
+      for(const who of ['Tuiolet','Steeliea']){F.name=who;step(20,10);const f=THREED.figOf(F);if(!f||!f.head){out[who]=null;continue;}
+        const g=f.head.geometry.attributes,P=g.position,I=g.idem,at=y=>{let w=0;for(let i=0;i<P.count;i++)if(I.getX(i)===14&&P.getX(i)>-1&&Math.abs(P.getY(i)-y)<.35)w=Math.max(w,Math.abs(P.getZ(i)));return w;};let all=0;for(let y=-6;y<4;y+=.5)all=Math.max(all,at(y));
+        const H=f.hair.geometry.attributes.color,h=[0,0,0];for(let i=0;i<H.count;i++)for(let j=0;j<3;j++)h[j]+=H.array[i*3+j]/H.count;
+        const im=f.head.material.uniforms.map.value.image,eye=z=>Array.from(im.getContext('2d').getImageData(Math.round((z/12.4+.5)*im.width),Math.round((6.5+.08)/15.5*im.height),1,1).data).slice(0,3);
+        out[who]={kit:f.K.name,low:+(at(-5)/all).toFixed(3),hair:h.map(v=>+v.toFixed(3)),eyes:[eye(3.05),eye(-3.15)],seen:f.head.visible!==false};}
+      return{...out,drawn:THREED.n-n0,fell:Object.keys(THREED.fell),err:THREED.err};}),T=r.Tuiolet,Q=r.Steeliea;
+    expect('Tuiolet is drawn in 3D, and nothing fails in it',!!T&&T.kit==='Tuiolet'&&T.seen&&r.drawn>0&&!r.fell.length&&!r.err&&!pe.length,J([r,pe.slice(0,3)]));
+    expect('her face is round and nobody else\'s: at the mouth as broad as .84 of its broadest, and more so than Steeliea\'s',!!T&&!!Q&&T.low>.84&&T.low>Q.low+.04,J([T&&T.low,Q&&Q.low]));
+    expect('her hair is violet, and her eyes one of each: green on her right, red on her left',!!T&&T.hair[2]>T.hair[0]*1.3&&T.hair[0]>T.hair[1]*1.3&&T.eyes[0][1]>T.eyes[0][0]&&T.eyes[1][0]>T.eyes[1][1]*1.5,J(T&&[T.hair,T.eyes]));
     await c.close();});
 
   await part('the knife on her thigh',async()=>{const{p,c,pe}=await open();

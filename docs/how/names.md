@@ -17,7 +17,7 @@ the violet coat with the spear Reservation, Qadir's second; Brask the small man 
 with their names. Each named fighter in the story carries `color`, the accent of their own clothes (sk_castui.js, `elfCol`), so a name
 on a plate, in the turn order or over a line is in the colour its owner wears; a fighter without one takes FOE_COLORS by his place.
 
-**Steeliea (since V150)** is Steeliea Razorgrove: `Steeliea` in the code and wherever her name is shown. **Tuiolet** is Tuiolet Hallowell, Mr. Hallowell's granddaughter (he named her on 29 December 2026; until then the woman in violet).
+**Steeliea (since V150)** is Steeliea Razorgrove: `Steeliea` in the code and wherever her name is shown. **Tuiolet (since V152)** is Tuiolet Hallowell, Mr. Hallowell's granddaughter, a main character and an antagonist (he named her on 29 December 2026; until then the woman in violet): `Tuiolet` in the code.
 
 **Non Cado (since V151)** is Steeliea's knife, the author's own (figures-3d.md). Cut into one face of it is Non Cado (I do not fall), into the
 other Gratiam Teneo (I hold grace). `crew:noncado` in the code, Non Cado on her card.

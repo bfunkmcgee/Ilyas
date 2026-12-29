@@ -1,5 +1,5 @@
 // Tuiolet Hallowell, Mr. Hallowell's granddaughter, from his picture of her (29 December 2026): a boned violet dress edged in dark lace, puffed at the shoulders, its sleeves
-// opening like bells; a tall lace choker with a blue stone; platinum hair parted on her left and let fall over her right shoulder; black heels.
+// opening like bells; a tall lace choker with a blue stone; violet hair (his word: the picture has it platinum) parted on her left and let fall over her right shoulder; black heels.
 import * as M from './model.js';
 import { Solid, TAU, cl, lerp, ease, madd, nrm, Grid, lin } from './shape.js';
 import { H } from './wardrobe.js';
