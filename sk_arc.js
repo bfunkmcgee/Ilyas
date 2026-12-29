@@ -50,7 +50,7 @@ function scabFrame(f,k){const P=f.p[PEL],C=f.p[CHE],fa=f.facing,dx=C.x-P.x,dy=C.
   const mouth={x:P.x+ux*8+fx*5,y:P.y+uy*8+fy*5};let sx=-ux*s.down-fx*s.back,sy=-uy*s.down-fy*s.back;const n=Math.hypot(sx,sy)||1;sx/=n;sy/=n;
   return{mouth,sx,sy,len:s.len,ang:Math.atan2(sy,sx*fa)};}
 // the hilt is gripped just above the mouth; pulled out by s along the scabbard's line
-function hiltAt(f,s){const q=scabFrame(f);return{x:q.mouth.x-q.sx*(6+s),y:q.mouth.y-q.sy*(6+s)};}
+function hiltAt(f,s){const q=scabFrame(f),g=q.grip||6;return{x:q.mouth.x-q.sx*(g+s),y:q.mouth.y-q.sy*(g+s)};}
 // timings for each kind, in seconds from the fighter's own start
 const READY={draw:{sword:{grip:.12,pull:.3,swing:.36},dagger:{grip:.08,pull:.16,swing:.24}},twirl:{lift:.2,spin:.62,set:.3},shoulder:{lift:.22,swing:.3,rise:.4},
   unroll:{raise:.32,unroll:.62,lock:.36,settle:.34}};

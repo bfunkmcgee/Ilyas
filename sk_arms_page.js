@@ -33,8 +33,8 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
   const t0=await ev(()=>{const bad=[];for(const r in ARMS.crew)for(const k in ARMS.crew[r])for(const [d,n] of ARMS.crew[r][k]){const D=ArmsLook.D[d];if(!D||D.name!==n||D.kind!==k)bad.push(r+':'+d);}
     for(const n in ARMS.sig){const s=ArmsLook.spec('sig:'+n);if(!s||s.name!==ARMS.sig[n].name||(ARMS.sig[n].key&&s.kind!==ARMS.sig[n].key))bad.push('sig:'+n);}
     const sigOf=k=>Object.keys(ARMS.sig).find(n=>ArmsLook.SIGKEY[n]===k),built=Object.keys(ArmsLook.D).map(k=>!!ArmsLook.get(sigOf(k)?'sig:'+sigOf(k):'crew:'+k));
-    return{ok:ArmsLook.ok,bad,built:built.every(Boolean),n:Object.keys(ArmsLook.D).length,kael:!!ArmsLook.D.kaeldagger,dull:!!ArmsLook.D.kaeldull,broom:!!ArmsLook.D.broom};});
-  expect('every design in the game has its drawing, under the same name and kind: the restaurant\'s 36, Kael\'s hip dagger, its dull Act I fittings and Tamm\'s broom',t0.ok&&!t0.bad.length&&t0.built&&t0.n===39&&t0.kael&&t0.dull&&t0.broom,JSON.stringify(t0));
+    return{ok:ArmsLook.ok,bad,built:built.every(Boolean),n:Object.keys(ArmsLook.D).length,kael:!!ArmsLook.D.kaeldagger,dull:!!ArmsLook.D.kaeldull,broom:!!ArmsLook.D.broom,nonCado:!!ArmsLook.D.noncado&&ArmsLook.D.noncado.name==='Non Cado'};});
+  expect('every design in the game has its drawing, under the same name and kind: the restaurant\'s 36, Kael\'s hip dagger, its dull Act I fittings, Tamm\'s broom and Steeliea\'s Non Cado',t0.ok&&!t0.bad.length&&t0.built&&t0.n===40&&t0.kael&&t0.dull&&t0.broom&&t0.nonCado,JSON.stringify(t0));
 
   // ---- who is drawn how ----
   const who=await ev(()=>drawAll(()=>{fight({crew:true,ally:true});reset();step(40);const H=S.F.filter(f=>f.hench);
@@ -57,6 +57,14 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
   // ---- out of the scabbard ----
   const draw=await ev(()=>drawAll(()=>{fight({n:3,intro:true});reset();step(150);return{cut:{...DR.cut},brask:DR.ids['sig:Brask']||0};}));
   expect('as the fight opens Brask draws Corkscrew out of its scabbard, the blade showing only as far as its mouth',(draw.cut['sig:Brask']||0)>=3,JSON.stringify(draw));
+
+  // ---- worn on the thigh (Steeliea's Non Cado, V151; in 3D: sk_three_page.js) ----
+  const worn=await ev(()=>drawAll(()=>{const C=S.cfg.foes[0],was=C.weapon;C.weapon='dagger';S.arenaKey='restaurant';S.backroom=S.deep=S.introOn=S.tableOn=S.divOn=false;S.cfg.n=1;S.cfg.crew=S.cfg.ally.on=false;S.auto=true;S.F=[];rosterBuild();const F=S.F[1];F.name='Steeliea';restart();C.weapon=was;step(3);
+    const at=[],_a=ArmsLook.draw;ArmsLook.draw=function(c,id,h){if(id==='crew:noncado')at.push(h);return _a.apply(this,arguments);};
+    const look=()=>{reset();at.length=0;step(5);const h=at[at.length-1],g=F.p[HAF];return{n:DR.ids['crew:noncado']||0,cut:DR.cut['crew:noncado']||0,scab:DR.scab['crew:noncado']||0,hand:h?Math.round(Math.hypot(h.x-g.x,h.y-g.y)):null};};
+    const out=look();F.stow=true;const put=look();F.stow=false;ArmsLook.draw=_a;const q=scabFrame(F,'dagger').mouth,P=F.p[PEL],K=F.p[KNF],l=Math.hypot(K.x-P.x,K.y-P.y),dx=(K.x-P.x)/l,dy=(K.y-P.y)/l;
+    return{des:F.wdes,name:F.wp.name,out,put,along:+(((q.x-P.x)*dx+(q.y-P.y)*dy)/l).toFixed(2),off:+Math.abs((q.x-P.x)*dy-(q.y-P.y)*dx).toFixed(1)};}));
+  expect('Steeliea carries Non Cado; painted too it is in her hand with the sheath empty on her thigh, or put away in that sheath and not in her hand',worn.des==='crew:noncado'&&worn.name==='Non Cado'&&worn.out.n>=5&&!worn.out.cut&&worn.out.scab>=5&&worn.out.hand<3&&worn.put.n>=5&&worn.put.cut===worn.put.n&&worn.put.scab>=5&&worn.put.hand>6&&worn.along>.1&&worn.along<.5&&worn.off<8,JSON.stringify(worn));
 
   // ---- on the floor ----
   const floor=await ev(()=>drawAll(()=>{fight({n:1});const V=S.F[1];const it=dropWeapon(V,1,true);reset();step(30);const lying=DR.ids['sig:Qadir']||0;

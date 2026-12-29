@@ -32,6 +32,7 @@ the camera are the game's own.
 | `goblin.js` | the goblins, runt, skulker and brute, from the game's own roll (`BeastLook.specOf`, envx/beasts.js): a body of their own on the game's skeleton (hocked legs, clawed hands and feet), a head carved from a distance field (`carve`), what they wear, and the two halves of one cut in two; the heads are carved as the station's scene opens (`carveAhead`) |
 | `ixet.js` | Ixet, on the goblins' tools: a crocodile's head carved in one piece, a plated barrel of a trunk, one mesh of hooked spines placed each frame from his nape to the end of his tail, his gear, and the tail laid along the game's chain (`F.tail.q`), on him or cut off (`TailBit`, drawn for `BeastLook.tailPiece`) |
 | `armoury.js` | any weapon, gun or scabbard the game can paint, made solid from its own picture; it is what a man holds when his kit has no blade of its own |
+| `noncado.js`, `thighrig.js` | Non Cado, Steeliea's knife, and its sheath, made by hand from their measures (sk_noncadoui.js); how she wears them on her thigh, and the knife on its way out and back |
 | `bike.js` | the road's bikes: Ilyas's and the gangs' |
 | `guns.js` | the prologue's guns, and the beam-lance in the helicopter's door |
 | `heli.js` | the family's helicopter |
@@ -56,6 +57,7 @@ the camera are the game's own.
 | `figs.js` | the figures there are: making one, keeping it for the next man of the same look, letting go of the rest |
 | `dice.js` | the bundle's own dice, in place of `Math.random` |
 | `show.js`, `show_main.js` | not in the game: the test page, one of them at a time beside his painting, any fight, the buttons |
+| `show_knife.js`, `show_knife_main.js`, `knife_view.js` | not in the game: the test page of Non Cado (`--knife`) |
 
 A new character is a file like `orrin.js` and a line in `game.js` (`CAST3`).
 

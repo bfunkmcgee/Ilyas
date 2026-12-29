@@ -5,6 +5,7 @@ standing, walking, turning, cutting) handed to its loader as one more part. The 
     python3 build.py                      (the game, as always)
     python3 spike/three/build_three.py    spike/three/out/three-test.html, and out/index.html wrapped for publishing
     WHO=Tuiolet python3 spike/three/build_three.py    the same, opening on one of them and named for them
+    python3 spike/three/build_three.py --knife    the same with the test page of the knife Non Cado in place of the show (show_knife.js)
 """
 import json
 import os
@@ -18,8 +19,15 @@ ABOUT = ('A test page for the Ilyas RPG: its people as 3D models inked to look d
          '(stand, walk, full turn). Any scene of Act I, the Pit, and any fight of the prologue can be played with either.')
 
 
+KNIFE = '--knife' in sys.argv[1:]
+NAME, ENTRY = ('Ilyas: the knife Non Cado', 'show_knife_main.js') if KNIFE else ('Ilyas: the Pit in 3D', 'show_main.js')
+if KNIFE:
+    ABOUT = ('A test page for the Ilyas RPG: the knife Non Cado, made from photographs of the real one and worn on the thigh by Steeliea, an elf. Turn it over in 3D, '
+             'sheathe it, see her stand, walk, draw it, cut with it and put it back, and fight her or beside her.')
+
+
 def main():
-    subprocess.check_call([os.path.join(ROOT, 'node_modules', '.bin', 'esbuild'), 'show_main.js', '--bundle', '--minify', '--format=iife', '--outfile=out/show.js',
+    subprocess.check_call([os.path.join(ROOT, 'node_modules', '.bin', 'esbuild'), ENTRY, '--bundle', '--minify', '--format=iife', '--outfile=out/show.js',
                            '--log-level=error'], cwd=HERE)
     page = open(os.path.join(ROOT, 'ragdoll-skirmish-lab.html'), encoding='utf-8').read()
     part = open(os.path.join(HERE, 'out', 'show.js'), encoding='utf-8').read()
@@ -35,7 +43,7 @@ def main():
     about = ABOUT if not who else ('A test page for the Ilyas RPG: %s as a 3D model inked to look drawn, in the Kitchen. She stands, walks, makes a full turn and two cuts. The rest of the cast can be picked too, and any of the prologue\'s fights played.' % who.replace('The ', 'the ', 1))
     title = '<title>Ragdoll Skirmish Lab</title>'
     if page.count(title) == 1:
-        page = page.replace(title, '<title>' + (who + ' in 3D: test' if who else 'Ilyas: the Pit in 3D') + '</title>\n<meta name="claude:search" content="' + about + '">')
+        page = page.replace(title, '<title>' + (who + ' in 3D: test' if who else NAME) + '</title>\n<meta name="claude:search" content="' + about + '">')
     p = os.path.join(HERE, 'out', 'three-test.html')
     open(p, 'w', encoding='utf-8').write(page)
     print('built %s (%d KB)' % (os.path.relpath(p, ROOT), len(page.encode('utf-8')) // 1024))

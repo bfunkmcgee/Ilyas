@@ -82,7 +82,7 @@ const STANDS={
   // Tuiolet Hallowell, his granddaughter: her weight on the back leg and one knee let go, a hand on her hip, looking out from under her brow
   Tuiolet:{...STAND_ELF,lean:-.05,feet:[.10,-.05],chin:.05,hand:[.05,.94],off:ON_HIP,sway:.35},
   // Steeliea Razorgrove, the woman with the silver ear: straight and square, her weight even, both arms down, looking right at whoever it is
-  'Steeliea':{...STAND_ELF,lean:0,feet:[.08,-.06],settle:.05,chin:0,hand:[.03,.955],off:[-.02,.955]},
+  'Steeliea':{...STAND_ELF,lean:0,feet:[.08,-.06],settle:.05,chin:0,hand:[-.045,.95],off:[-.02,.955]},
   // Kael's partner: easy, her weight back, one foot forward
   Amri:{...STAND_ELF,lean:-.04,feet:[.14,-.08],chin:-.01,off:[.06,.92],sway:.3}};
 // the crews, by the wardrobe they wear (f.ward in the story; the restaurant's rooms in the lab)
