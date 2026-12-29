@@ -115,7 +115,7 @@ STAGES.splice(stageIx('office')+1,0,
       S.hooks.sound('wind_in',1);
       // down out of the night onto the deck, one after the other; it bucks on its ropes
       yield* all(dropOn(K,GOND_SPAWN[0][0],GOND_SPAWN[0][1],.55),(function*(){yield* wait(.22);yield* dropOn(Kd,GOND_SPAWN[1][0],GOND_SPAWN[1][1],.5);})(),
-        (function*(){yield* wait(.5);s.buck=S.t;S.hooks.sound('thud_metal',1.4);S.hooks.sound('creak',1);S.shake=Math.max(S.shake,9);})());
+        (function*(){yield* wait(.5);s.buck=S.t;S.hooks.sound('cradle_land',1.4);S.hooks.sound('creak',1);S.shake=Math.max(S.shake,9);})());
       yield* wait(.35);
       // up again, both of them, on the swaying deck
       for(const f of [K,Kd]){f.carry=null;f.motor=1;standUp(f);f.offstage=false;}
@@ -213,7 +213,7 @@ setPiece({stage:'gondola',key:'snap',
     yield* shot('gone');see(720,760,-260,420,2);
     yield* shot('run',slowly(CRADLE.run*.92));
     sound('hand_rail',1.2);S.shake=Math.max(S.shake,4);yield* shot('hand');
-    see(830,760,-240,620,3);S.hooks.sound('thud_metal',1.5);S.hooks.sound('creak',1.2);S.shake=Math.max(S.shake,8);yield* shot('swing');
+    see(830,760,-240,620,3);S.hooks.sound('cradle_slam',1.5);S.hooks.sound('creak',1.2);S.shake=Math.max(S.shake,8);yield* shot('swing');
     S.hooks.sound('wind_in',.8);yield* shot('over');
     // Kade, at the bottom: he looks up, and climbs, his sword through the plate for a hold, hand over hand
     sv.kdAt=KdBot;see(860,470,120,640,2.4);yield* shot('low',(function*(){yield* wait(CRADLE.low*.7);S.hooks.sound('swing',1,{s:'swing_heavy'});})());

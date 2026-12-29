@@ -78,7 +78,7 @@ function* leadRuns(st){const K=hero(),B=K.mount,L=leadOf(),LB=L&&L.mount;
   camTo(618,440,0);Object.assign(S.camCut,{band:{top:176,foot:400},xn:664,wn:306,bandN:{top:-40,foot:560},snap:true});
   // (and the shot goes in on him slowly while he holds it up)
   const push=(function*(){const C=S.camCut,t0=S.t;while(S.camCut===C&&S.t-t0<1.45){const e=sstep((S.t-t0)/1.6);C.w=lerp(440,412,e);C.wn=lerp(306,282,e);C.xn=lerp(664,670,e);yield;}})();
-  const talk=(function*(){lookAt(L,-1,2.0);yield* wait(.10);const t0=S.t,F=FLARE;S.flare={held:L,x:0,y:0,dep:L.dep,vx:0,vy:0,t0};S.hooks.sound('bolt_hit',.5);S.hooks.sound('flare',.5,{s:'sizzle',g:.7});
+  const talk=(function*(){lookAt(L,-1,2.0);yield* wait(.10);const t0=S.t,F=FLARE;S.flare={held:L,x:0,y:0,dep:L.dep,vx:0,vy:0,t0};S.hooks.sound('bolt_hit',.5,{skip:'flare_strike'});S.hooks.sound('flare',.5,{s:'flare_strike'});
     let gone=false;while(true){const t=S.t+DT-t0;q.u=clamp(F.u(t),0,1);q.th=F.th(t);q.r=F.r(t);L.rideLean=F.lean(t);
       // up it goes, and the picture opens after it
       if(t>F.off&&!gone){gone=true;S.flare.held=null;S.flare.vy=-1080;S.flare.vx=70;S.flare.up=S.t;S.hooks.sound('swing',1,{s:'swing_mid'});LB.pitchT=.03;rideShot({x:560,w:900,band:null,xn:596,wn:560,bandN:null},1.35);}
@@ -133,13 +133,13 @@ function* dive(){const K=hero(),KB=K.mount,L=leadOf(),LB=L&&L.mount,D=DIVE;
     if(S.camCut===C){const s=q.V/1450;C.xn=C.x=D.cam.x(t)+(Math.sin(t*23)*.8+Math.sin(t*37+1)*.6)*s;C.wn=D.cam.wn(t);C.w=D.cam.w(t);C.band.top=D.cam.top(t);}
     if(LB){if(t<1.86)diveRide(LB,D.L,t,q.V);else if(!past){past=true;LB.hide=true;L.hidden=true;S.shake=Math.max(S.shake,5);S.hooks.sound('rev',.8);}}
     if(t>D.T.in-.42&&!horn){horn=true;S.hooks.sound('lorryhorn',1);}
-    if(t>D.T.in){const T=q.lorry||(q.lorry={X:0,z:0,t:0,dip:0});T.X=D.T.X(t);T.z=D.T.z(t);T.t=t;T.dip=D.T.dip(t);if(!skid){skid=true;S.hooks.sound('brake',1,{s:'brake'});}}
+    if(t>D.T.in){const T=q.lorry||(q.lorry={X:0,z:0,t:0,dip:0});T.X=D.T.X(t);T.z=D.T.z(t);T.t=t;T.dip=D.T.dip(t);if(!skid){skid=true;S.hooks.sound('brake',1,{s:'lorry_skid'});}}
     // down it goes: the pegs on the road, sparks off them the whole way under
-    if(t>1.70&&!slid){slid=true;S.hooks.sound('crash',.8,{s:'debris_rattle'});S.hooks.sound('scrape',1);S.shake=Math.max(S.shake,7);}
+    if(t>1.70&&!slid){slid=true;S.hooks.sound('crash',.8,{skip:'bike_slide'});S.hooks.sound('scrape',1);S.shake=Math.max(S.shake,7);}
     if(t>D.slow[0]&&!slow){slow=true;slowEase(...D.slow.slice(1));}
     if(t>1.70&&t<2.34){const s=KB.vk||1,n=t<2.3?1:simRand()<.5?1:0;for(let i=0;i<n;i++){const l=(simRand()*110-50)*s,v=(150+simRand()*420)*s*.8;
       S.sparks.push({x:KB.x+l,y:GB-(2+simRand()*5)*s,d:KB.dep+1,vx:-v*(.25+simRand()*.75),vy:-(30+simRand()*230)*s,age:0,life:.16+simRand()*.26,color:simRand()<.5?'#ffd27a':simRand()<.4?'#7ff3e3':'#fff3cf'});}}
-    if(t>1.98&&!sheets){sheets=true;q.sheet=q.run;S.hooks.sound('paper',.8,{s:'paper'});}
+    if(t>1.98&&!sheets){sheets=true;q.sheet=q.run;S.hooks.sound('paper',.8,{s:'pages_flutter'});}
     if(t>2.38&&!up){up=true;S.hooks.sound('rev',1);KB.pitchT=.16;}
     if(t>=D.dur)break;yield;}
   S.shake=Math.max(S.shake,9);S.hwy.flash={t0:S.t,dur:.42};K.rideLean=undefined;KB.pitchT=KB.pitch=KB.pv=0;tiltOff(KB);if(LB)tiltOff(LB);S.dive=null;}
@@ -163,11 +163,11 @@ function tuck(K,l){const w=clamp((l-.48)/.42,0,1);K.rideLean=l;K.rideArm=w>.01?f
 function* tuckDown(K,dur){const t0=S.t;while(true){const t=S.t+DT-t0;tuck(K,TUCK(t));if(t>=dur)return;yield;}}
 function* tuckUp(K,at,dur){yield* wait(at);const t0=S.t,l=K.rideLean??.48;while(true){const u=clamp((S.t+DT-t0)/dur,0,1);tuck(K,lerp(l,.48,sstep(u)));if(u>=1)break;yield;}K.rideLean=undefined;K.rideArm=null;}
 // (sparks off its point while it is there)
-V11.step.push(()=>{if(S.arenaKey!=='highway')return;const L=leadOf();if(!L||!L.rideArm||!L.mount||L.hidden)return;const T=L.p[TIP],H=L.p[HAF];if((T.x-H.x)*L.facing<-40)for(let n=simRand()<.8?1:0;n>0;n--)S.sparks.push({x:T.x+1,y:T.y+(simRand()-.5)*3,d:L.dep+2,vx:160+simRand()*420-(S.scrollV||0)*.35,vy:-150+simRand()*260,age:0,life:.16+simRand()*.28,color:simRand()<.6?'#ffd27a':'#fff3cf'});});
+V11.step.push(()=>{if(S.arenaKey!=='highway')return;const L=leadOf();if(!L||!L.rideArm||!L.mount||L.hidden)return;const T=L.p[TIP],H=L.p[HAF];if((T.x-H.x)*L.facing<-40&&S.t-(L.dragT??-9)>1.05){L.dragT=S.t;S.hooks.sound('sword_drag',1);}if((T.x-H.x)*L.facing<-40)for(let n=simRand()<.8?1:0;n>0;n--)S.sparks.push({x:T.x+1,y:T.y+(simRand()-.5)*3,d:L.dep+2,vx:160+simRand()*420-(S.scrollV||0)*.35,vy:-150+simRand()*260,age:0,life:.16+simRand()*.28,color:simRand()<.6?'#ffd27a':'#fff3cf'});});
 // one of his men who has misjudged it: off the deck, over Ilyas's head and through the ramp's far parapet
 const STRAY={from:[742,70],to:[908,258],X:spline([[0,742],[.34,806],[.64,862],[1,908]],210,130),Y:spline([[0,70],[.34,126],[.64,196],[1,258]],150,190),at:1.80,dur:1.10,up:108,slow:[.30,.14,.72,.34]};
 function* strayLeap(X){const B=X.mount,Q=STRAY,at=u=>[Q.X(u),Q.Y(u)];
-  yield* wait(Q.at);B.hide=false;X.hidden=false;B.spd=HWY_V;B.carry=1;tiltOff(B);(S.hwy.broke||(S.hwy.broke=[])).push(Q.from[0]);S.hooks.sound('crash',.5,{s:'debris_rattle'});S.hooks.sound('rev',.9);
+  yield* wait(Q.at);B.hide=false;X.hidden=false;B.spd=HWY_V;B.carry=1;tiltOff(B);(S.hwy.broke||(S.hwy.broke=[])).push(Q.from[0]);S.hooks.sound('crash',.5,{s:'rail_burst'});S.hooks.sound('rev',.9);
   // (he sees where he is going to come down, and lets go of it)
   let g=0;X.rideArm=f=>{const a=f.arm,A=barGrip(B,0),C=barGrip(B,1),c=f.p[CHE],w=Math.sin(S.t*17)*.16,h={x:c.x-f.facing*.30*a,y:c.y-(.84+w*.4)*a},o={x:c.x+f.facing*(.46+w)*a,y:c.y-(.70-w*.5)*a};f.offBar=g>0?false:undefined;
     return{hand:{w:{x:lerp(A.x,h.x,g),y:lerp(A.y,h.y,g)}},wAng:1.2,off:{w:{x:lerp(C.x,o.x,g),y:lerp(C.y,o.y,g)}},tilt:.05-.35*g};};
@@ -196,7 +196,7 @@ V11.step.push(()=>{const q=S.loose;if(!q)return;q.vy-=760*DT;q.y+=q.vy*DT;if(q.y
 function* leadCalls(){const L=leadOf(),B=L&&L.mount,T=S.story.truck,M=S.story.drummer;if(!B||L.dead||!T)return;const a=L.arm;L.rideArm=null;L.rideLean=undefined;rideShot(shotOf('call'),.75);
   const up={hand:{sh:[.1*a,-.9*a]},wAng:-1.9,off:{sh:[.3*a,.5*a]},tilt:-.05},hit={hand:{sh:[.62*a,-.42*a]},wAng:-.35,off:{sh:[.3*a,.5*a]},tilt:.05},g=()=>rideArm(L);
   L.action={t0:S.t,end:1.1,body:[{t:0,v:()=>L.guardBody()}],arm:[{t:0,v:g},{t:.24,v:up,e:sstep},{t:.36,v:hit,e:eIn},{t:.42,v:hit},{t:.60,v:up,e:sstep},{t:.72,v:hit,e:eIn},{t:.80,v:hit},{t:1.1,v:g,e:sstep}]};
-  const clang=()=>{const q=L.p[TIP];sparks({x:q.x,y:q.y},9,'#ffd27a',L.dep+6);S.hooks.sound('thud',300,{s:'thud_metal'});S.shake=Math.max(S.shake,2.4);T.jolt=Math.max(T.jolt||0,.5);
+  const clang=()=>{const q=L.p[TIP];sparks({x:q.x,y:q.y},9,'#ffd27a',L.dep+6);S.hooks.sound('thud',300,{s:'truck_bang'});S.shake=Math.max(S.shake,2.4);T.jolt=Math.max(T.jolt||0,.5);
     // (the man among the drums feels it through his boots)
     if(M&&!M.dead)for(const i of [HEAD,CHE])M.p[i].px+=70*DT;};
   yield* all((function*(){yield* wait(.36);clang();yield* wait(.36);clang();if(M)lookAt(M,1,1.8);

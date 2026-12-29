@@ -73,7 +73,7 @@ function* hwyLeap(B,J,left){const [X0,,s1,o1]=J,dur=.95,F1=hwyFloor(s1,o1),z0=GA
     B.vx=(lerp(x0-26,x0,e)-B.x)/DT;B.dep=z;B.vk=hwyK(z);B.vyaw=yRun;B.fa=-1;B.pitchT=u>.75?.22:0;if(f0){f0.dep=f0.stepDep=z;f0.facing=-1;}if(u>=1)break;yield;}}
   const r=left?(J[4]-s1)/left:0,Fr=hwyFloor(s1+.01,o1),mx=r?(Fr.x-F1.x)/.01*r:(F1.x-x0)/dur,mz=r?(Fr.dep-F1.dep)/.01*r:(F1.dep-z0)/dur,her=(a,b,m,n,u)=>{const u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*a+(u3-2*u2+u)*dur*m+(3*u2-2*u3)*b+(u3-u2)*dur*n;};
   const t0=S.t;B.spd=HWY_V*.8;if(S.hwy)(S.hwy.broke||(S.hwy.broke=[])).push(X0);
-  S.hooks.sound('crash',.45,{s:'debris_rattle'});
+  S.hooks.sound('crash',.45,{s:'rail_burst'});
   sparks({x:x0-10,y:GB-6},10,'#ffd27a',z0);dust(x0,GB,.7,z0,'rgba(150,140,130,.5)');
   while(true){const u=clamp((S.t+DT-t0)/dur,0,1),z=her(z0,F1.dep,-2*GARAGE.back/GARAGE.run,mz,u);
     B.vx=(her(x0,F1.x,52/GARAGE.run,mx,u)-B.x)/DT;B.dep=z;B.air=up*4*u*(1-u);B.vk=hwyK(z);B.vyaw=u<.3?lerp(yRun,yLeap,sstep(u/.3)):lerp(yLeap,F1.yaw,sstep((u-.3)/.7));B.fa=-1;B.pitchT=u<.3?.24:u<.75?.06:-.03;
@@ -81,7 +81,7 @@ function* hwyLeap(B,J,left){const [X0,,s1,o1]=J,dur=.95,F1=hwyFloor(s1,o1),z0=GA
     if(u>=1)break;yield;}
   // down on the ramp: the springs bottom out, sparks off the frame, and on
   B.air=0;B.pitchT=0;B.jolt=1;landed(B,1);wobble(B,.07,17,5);sparks({x:B.x,y:GB-6},12,'#ffd27a',B.dep);dust(B.x,GB,.9,B.dep,'rgba(150,140,130,.5)');
-  S.hooks.sound('thud',260,{s:'thud_metal'});}
+  S.hooks.sound('thud',260,{s:'bike_land_road'});}
 // every step, after the bikes have moved: a bike in the air rides its height over the floor, and its rider goes up and down with it;
 // on the ramp the wheels turn at the road's pace, though the bike only creeps down the picture
 V11.step.push(()=>{if(S.arenaKey!=='highway')return;for(const B of S.veh){if(B.kind!=='bike')continue;
@@ -126,7 +126,7 @@ function throwDrum(M,T,dur,after){const h={x:(M.p[HAF].x+M.p[HAB].x)/2,y:Math.mi
 V11.step.push(()=>{if(!S.drums.length)return;if(S.arenaKey!=='highway'){S.drums=[];return;}const sv=S.scrollV||0;
   for(let i=S.drums.length-1;i>=0;i--){const o=S.drums[i];o.vy+=G*.9*DT;o.x+=o.vx*DT;o.y+=o.vy*DT;o.dep+=o.vdep*DT;o.ang+=o.spin*DT;const g=S.arena.ground(o.x,o.dep)-DRUM.r;
     if(o.y>=g){o.y=g;
-      if(!o.landed){o.landed=S.t;o.goAt=S.t+o.after;S.hooks.sound('thud',300,{s:'thud_metal'});dust(o.x,g+DRUM.r,.8,o.dep,'rgba(140,130,120,.5)');}
+      if(!o.landed){o.landed=S.t;o.goAt=S.t+o.after;S.hooks.sound('thud',300,{s:'drum_land'});dust(o.x,g+DRUM.r,.8,o.dep,'rgba(140,130,120,.5)');}
       if(o.vy>140&&!o.bounced){o.vy*=-.28;o.bounced=true;}else o.vy=0;
       // rolling: it loses its own pace against the road, and the road takes it the way it goes
       o.vx+=(-sv*.82-o.vx)*Math.min(1,DT*3.4);o.vdep*=1-DT*4;o.spin=o.vx/DRUM.r;}
@@ -164,7 +164,7 @@ function lanceOn(H){return S.lance=S.lance&&S.lance.H===H?S.lance:{H,mode:null,t
 function lanceLay(H,T,now){const L=lanceOn(H);L.to={x:T.x,y:T.y,dep:T.dep};H.gunAngT=hwyAimAng(H,T);if(now)H.gunAng=H.gunAngT;}
 // along a run of points ({x,y,dep,t}, t from 0 to 1) over dur seconds, as its sight or its fire; o.at(u, T) for what it does as it goes by; a
 // point marked skip is where its light is out until the next one
-function* lanceRun(H,mode,Q,dur,o={}){const L=lanceOn(H),t0=S.t;L.mode=mode;L.t0=S.t;if(mode==='fire'){H.recoil=1;H.drain=1;H.heat=1;S.shake=Math.max(S.shake,6);S.hooks.sound('bolt');}
+function* lanceRun(H,mode,Q,dur,o={}){const L=lanceOn(H),t0=S.t;L.mode=mode;L.t0=S.t;if(mode==='fire'){H.recoil=1;H.drain=1;H.heat=1;S.shake=Math.max(S.shake,6);S.hooks.sound('bolt',1,{s:'lance_fire'});}
   while(true){const u=clamp((S.t+DT-t0)/dur,0,1),e=(o.ease||lin)(u);let i=1;while(i<Q.length-1&&Q[i].t<e)i++;const A=Q[i-1],B=Q[i],w=clamp((e-A.t)/((B.t-A.t)||1),0,1),T={x:lerp(A.x,B.x,w),y:lerp(A.y,B.y,w),dep:lerp(A.dep,B.dep,w)};
     lanceLay(H,T,mode==='fire');L.dark=!!A.skip;if(mode==='fire'){H.drain=1;H.heat=1;if(!A.skip){const g=S.arena.ground(T.x,T.dep);if(!o.off)L.scar.push({x:T.x,y:Math.max(T.y,g-2),dep:T.dep,t0:S.t,cut:!!(L.last&&L.last.skip)});
         if(simRand()<.6)sparks({x:T.x,y:T.y},2,simRand()<.5?'#c9fbf3':'#ffd98a',T.dep);}L.last=A;}
@@ -414,11 +414,11 @@ function* hwyHeli(last){const sv=S.story,K=hero(),T=sv.truck,M=sv.white,D0=sv.dr
     let L=0;const l=Q.map((q,i)=>i?L+=Math.hypot(q.x-Q[i-1].x,(q.y-Q[i-1].y)*1.2,(q.dep-Q[i-1].dep)*.6)*(Q[i-1].skip?.35:1):0);Q.forEach((q,i)=>q.t=l[i]/L);
     // (the thread first, down on the road behind them)
     yield* lanceRun(H,'sight',[{...road(Q[0].x+190,z0-10),t:0},{...Q[0],t:1}],.5,{ease:eOut});
-    yield* lanceRun(H,'fire',Q,.42+.2*up.length,{at:e=>{for(const q of Q)if(q.f&&!q.hit&&e>=q.t){q.hit=1;const f=q.f;sparks({x:f.p[CHE].x,y:f.p[CHE].y},16,'#c9fbf3',f.dep);S.hooks.sound('bolt_hit');
+    yield* lanceRun(H,'fire',Q,.42+.2*up.length,{at:e=>{for(const q of Q)if(q.f&&!q.hit&&e>=q.t){q.hit=1;const f=q.f;sparks({x:f.p[CHE].x,y:f.p[CHE].y},16,'#c9fbf3',f.dep);S.hooks.sound('bolt_hit',1,{s:'lance_hit'});
       if(!f.dead){f.hp=0;kill(f,-1);logNote(f,'Cut down from the helicopter');}}}});
     H.yT=HWY_HELI.y-20;yield* wait(.4);H.yT=HWY_HELI.y;}
   // the cells come back, the note of it climbing, and its sight comes along the road and up onto him
-  S.hooks.sound('charge');
+  S.hooks.sound('charge',1,{s:'lance_charge'});
   yield* lanceRun(H,'sight',[{...road(K.p[CHE].x+210,K.dep),t:0},{...road(K.p[CHE].x+46,K.dep),t:.62},{...chest(),t:1}],.85,{ease:sstep});
   // Kael knows the helicopter, and not the man at its lance (since V107, asked for; its words since V108)
   lookAt(K,1,3.6);let said=false;
@@ -431,7 +431,7 @@ function* hwyHeli(last){const sv=S.story,K=hero(),T=sv.truck,M=sv.white,D0=sv.dr
     yield* lanceRun(H,'fire',[{...bed(0,34),t:0},{...bed(.5,24),t:.5},{...bed(1,32),t:1}],.5,{off:1,at:(e,q)=>{while(n<go.length&&e>=go[n]){n++;sparks({x:q.x+30,y:q.y},14,'#ffd98a',T.dep-5);S.hooks.sound('bullet_metal',.7);}}});
     const c={x:(tb.x0+tb.x1)/2,y:tb.y-26};boom(c.x,c.y,T.dep-6,2,'fuel',{spare:S.F.slice()});
     yield* wait(.16);boom(tb.x0-80,c.y+12,T.dep-4,1.3,'fuel',{spare:S.F.slice()});
-    T.ctl='wreck';T.wreckT=S.t;T.burn=1;T.wreck=1;T.lamp=0;T.jolt=1;T.drums=0;
+    T.ctl='wreck';T.wreckT=S.t;S.hooks.sound('truck_wreck',1,{delay:.25});T.burn=1;T.wreck=1;T.lamp=0;T.jolt=1;T.drums=0;
     S.fires.push({x:tb.x0+90,y:tb.y,dep:T.dep-3,w:170,h:120,seed:41,k:1,truck:T},{x:tb.x0-110,y:tb.y-20,dep:T.dep-2,w:120,h:90,seed:57,k:.9,truck:T});
     // the man in the bed thrown off it, back and up over the tail
     if(D0&&!D0.dead){D0.offTruck=true;D0.crashed=true;D0.offstage=true;D0.hp=0;kill(D0,1);for(const q of D0.p){q.px-=(170+40*simRand())*DT;q.py+=(300+60*simRand())*DT;}}
@@ -439,7 +439,7 @@ function* hwyHeli(last){const sv=S.story,K=hero(),T=sv.truck,M=sv.white,D0=sv.dr
   if(S.lance)S.lance.mode=null;H.gunAngT=HWY_GUN.rest;
   yield* wait(.9);
   // two shots, and it is done: it lifts away ahead of them over the city
-  H.gunOn=false;H.xT=-760;H.yT=430;S.hooks.sound('heli',.6);
+  H.gunOn=false;H.xT=-760;H.yT=430;S.hooks.sound('heli',.6,{s:'heli_away'});
   yield* wait(.8);
   if(!last)camFree();}
 // the helicopter gone from the picture: the man in its door with it

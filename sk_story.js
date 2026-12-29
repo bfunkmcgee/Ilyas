@@ -155,7 +155,7 @@ function dashPlan(f,x1,z1,o={}){const x0=f.station,z0=f.lane,dir=Math.sign(x1-x0
   arm.push({t:tt(.86),v:runArm},{t:tt(1),v:landArm,e:sstep},{t:end,v:o.low?landArm:()=>easyArm(f),e:sstep});
   return{act:{t0:S.t,end,body,arm,quiet:true},hops,G,T,tt,dir,end};}
 function* dashTo(f,x,z,o={}){const P=dashPlan(f,x,z,o),A=P.act,ag=f.sceneAgile;
-  f.facing=P.dir;f.action=A;f.station=x;f.lane=z;f.sceneAgile=true;f.blur=S.t+P.end;if(f===S.F[0])f.flare=Math.max(f.flare||0,.6);
+  f.facing=P.dir;f.action=A;f.station=x;f.lane=z;f.sceneAgile=true;f.blur=S.t+P.end;if(f===S.F[0])f.flare=Math.max(f.flare||0,.6);if(!S.warming)S.hooks.sound('elf_dash',1);
   const at=k=>A.t0+k,ev=[{t:P.G,fn:()=>{dust(f.p[FTB].x,f.gr(f.p[FTB].x),.8,f.dep);S.hooks.sound('vault',.7);}}];
   for(const h of P.hops)ev.push({t:P.tt(h.u-h.du),fn:()=>{f.vaultDiv=h.w;}},{t:P.tt(h.u-h.du*.4),fn:()=>S.hooks.sound('vault',1)},
     {t:P.tt(h.u+h.du),fn:()=>{f.vaultDiv=null;dust(f.p[FTF].x,f.gr(f.p[FTF].x),.6,f.dep);S.hooks.sound('thud',120);}});
@@ -510,7 +510,7 @@ STAGES.push({key:'sundown',num:'',title:'',sub:'',arena:'outskirts',next:'field'
     yield* shot(0,until(()=>{S.fade=Math.max(0,S.fade-DT*.5);return S.fade<=0;},2.6),(function*(){yield* wait(.7);yield* sundownTilt(SH.sky,SH.road,3.4);})(),
       (function*(){yield* wait(.4+SUNDOWN.title.dur);S.story.title=null;})());
     // by us, and away down the road
-    B.rev=.6;S.hooks.sound('rev',1);B.dust=1;
+    B.rev=.6;S.hooks.sound('rev',1,{s:'bike_pass'});B.dust=1;
     yield* shot(1,until(()=>{B.vx=760;B.dep=SUNDOWN.road(B.x);B.dust=Math.max(B.dust,.8);return B.x>W+300;},2.05));
     B.vx=0;B.rev=0;bikePlace(B,W+380,SUNDOWN.road(W+380));sundownCam(SH.close,.28);
     // beside him
@@ -522,7 +522,7 @@ STAGES.push({key:'sundown',num:'',title:'',sub:'',arena:'outskirts',next:'field'
     yield* shot(5,(function*(){yield* wait(.35);yield* turnHead(K,-2.3,.9);yield* wait(1.9);yield* turnHead(K,0,.9);})(),(function*(){yield* wait(1.1);yield* speak(HERO_NAME,'On the wire it dropped like a stone, and the cold came up out of the ground.',{dur:5.3,timed:true});})(),sand);
     // over the crest
     B.rev=1;S.hooks.sound('rev',1);
-    yield* shot(6,(function*(){yield* leanTo(K,.30,.55);yield* wait(1.0);yield* leanTo(K,.62,.3);S.hooks.sound('thud',420,{s:'thud_dirt'});B.rev=0;yield* leanTo(K,.48,.4);})());
+    yield* shot(6,(function*(){yield* leanTo(K,.30,.55);yield* wait(1.0);yield* leanTo(K,.62,.3);S.hooks.sound('thud',420,{s:'bike_land_dirt'});B.rev=0;yield* leanTo(K,.48,.4);})());
     // the city, and his tail light going down to it as the last of the sun goes
     sundownCam(SH.city,.7);S.story.far={t0:S.t+.6};
     yield* shot(7,(function*(){yield* wait(.7);yield* speak(HERO_NAME,'Going to be a long night.',{dur:3.2,timed:true});})(),(function*(){yield* wait(1.6);yield* until(()=>{B.near=Math.max(.15,B.near-DT*.22);return false;},3.6);})(),
@@ -572,7 +572,7 @@ STAGES.push({key:'field',num:'I',title:'The Field',sub:'The Sprawl’s farm edge
     yield* dashTo(K,B.x-B.fa*12,B.dep-1,{v:640});
     K.facing=B.fa;
     // on: the far leg over the seat, hips down, hands to the bars
-    mount(K,B,.7);B.light=.25;yield* wait(.75);
+    mount(K,B,.7);B.light=.25;S.hooks.sound('bike_mount',1);yield* wait(.75);
     B.run=1;B.light=1;S.hooks.sound('engine',1);yield* wait(.5);
     // the back wheel spins in the dirt, the front comes up, and he is gone toward the city: flat out (1300 units a second, the
     // avenue's pace and more) in under a second, the front down again once he is past the shift, and off the edge of the picture.
@@ -837,7 +837,7 @@ STAGES.push({key:'roadblock',num:'III',title:'The Checkpoint',sub:'The Tower Dis
     // the film's shots, one after another, and the rate of time in each
     const reel=(function*(){for(const [i,q] of RAM.shots.entries()){yield* at(q[1]);const n=RAM.shots[i+1];ufilm(q[0],(n?n[1]:RAM.end)-q[1]);paceAt(q[2]);}yield* at(RAM.end);paceAt(1);})();
     // the gun on the roof comes round onto him and opens up: rounds walking up the road toward the bike
-    const mg=(function*(){yield* at(.12);A.gunT=.06;yield* at(RAM.mg[0]);while(S.t<t0+RAM.mg[2]){const M=apcGun(A),T={x:B.x+(simRand()-.3)*120,y:S.arena.ground(B.x,B.dep)};
+    const mg=(function*(){yield* at(.12);A.gunT=.06;S.hooks.sound('turret_turn',1);yield* at(RAM.mg[0]);while(S.t<t0+RAM.mg[2]){const M=apcGun(A),T={x:B.x+(simRand()-.3)*120,y:S.arena.ground(B.x,B.dep)};
       S.muzzles.push({x:M.x,y:M.y,dep:A.dep,ang:M.ang,kind:'mg',t0:S.t});S.tracers.push({a:{x:M.x,y:M.y,dep:A.dep},b:{x:T.x,y:T.y,dep:B.dep},dep:A.dep,dep1:B.dep,t0:S.t,kind:'mg',dur:.05});
       S.impacts.push({x:T.x,y:T.y,dep:B.dep+(simRand()-.5)*20,t0:S.t+.05,kind:'ground',ang:Math.PI-.3});A.muzzle=1;S.hooks.sound('shot','mg');S.hooks.sound('bullet_ground',.8,{delay:.05});yield* wait(RAM.mg[1]);}})();
     // he goes: up off the seat with the rifle, and the bike goes on into the carrier
@@ -991,7 +991,7 @@ STAGES.push({key:'vargo',num:'IV',title:'Lamplight Street',sub:'Outside the Lant
     // up once off his palm, turning over, and caught
     {const lo={hand:{sh:[.34*a,.4*a]},wAng:-.3,off:{sh:[-.04*a,.62*a]},tilt:.04},hi={...lo,hand:{sh:[.36*a,.22*a]}};
       K.action={t0:S.t,end:.62,body:[{t:0,v:()=>easyBody(K)}],arm:[{t:0,v:K.curArm},{t:.12,v:lo,e:sstep},{t:.2,v:hi,e:eOut},{t:.48,v:lo,e:sstep},{t:.62,v:{...lo,hand:{sh:[.32*a,.32*a]}},e:sstep}]};
-      const t0=S.t+.18,T=.34,H=30;while(S.t<t0+T){const u=clamp((S.t-t0)/T,0,1);K.nadeUp=H*4*u*(1-u);K.nadeAng=Math.max(0,S.t-t0)*-K.facing*20;yield;}K.nadeUp=0;K.nadeAng=0;
+      const t0=S.t+.18,T=.34,H=30;while(S.t<t0+T){const u=clamp((S.t-t0)/T,0,1);K.nadeUp=H*4*u*(1-u);K.nadeAng=Math.max(0,S.t-t0)*-K.facing*20;yield;}K.nadeUp=0;K.nadeAng=0;S.hooks.sound('grenade_catch',1);
       yield* until(()=>!K.action,.5);}
     yield* wait(.15);
     // he turns his back on the door, and the grenade goes back over his shoulder without a look: high, turning over, onto the step
@@ -1515,14 +1515,14 @@ STAGES.push({key:'roof',num:'XI',title:'The Roof',sub:'Midnight, at the top of t
     const D=ROOF_T,sh=S.story.shot={t0:S.t,fired:false},to=t=>until(()=>S.t>=sh.t0+t,t+1);let T1=D.near;ufilm('near',D.near);
     M.action={t0:S.t,end:9,body:[{t:0,v:()=>M.guardBody()}],arm:[{t:0,v:M.curArm||M.guardArm()},{t:.9,v:()=>aimArmAt(M,aimPoint(K),0),e:eOut},{t:9,v:()=>aimArmAt(M,aimPoint(K),0)}]};
     yield* to(1.5);yield* speak(WHITE,'By morning, you were never ours.',{dur:2.25,timed:true,gap:.05,col:'#f2ece0'});yield* to(T1);
-    ufilm('bore',D.bore);S.hooks.sound('click',1);yield* to(T1+=D.bore);
+    ufilm('bore',D.bore);S.hooks.sound('click',1,{s:'hex_cock'});yield* to(T1+=D.bore);
     // the round: through him, and every bit of the magic in him goes out with it
     ufilm('round',D.round);sh.fired=true;const T=aimPoint(K);fireAt(M,T,{dep:K.dep});S.tracers[S.tracers.length-1].dur=D.round;M.charge=0;S.hooks.sound('hex',1);
     yield* to(T1+=D.round);ufilm('hit',D.hit);yield* to(T1+.06);
     const fa=Math.sign(K.station-M.station)||1;
     S.impacts.push({x:T.x,y:T.y,dep:K.dep,t0:S.t,kind:'flesh',ang:0});S.hooks.sound('hex_wound',1);bleed(T,fa,30,K.dep,1.3);flash(T,60,'#d8c8ff',K.dep);S.shake=Math.max(S.shake,7);
     // (what it leaves in him: a hole that burns with its light, through the whole of the fall. How it looks: spike/three/cuts.js, ink.js, and sk_lookui.js)
-    K.burn={t0:S.t};
+    K.burn={t0:S.t};S.hooks.sound('chest_burn',1,{delay:.5});
     // out through his back, still burning
     S.tracers.push({a:{x:T.x,y:T.y,dep:K.dep},b:{x:T.x+fa*700,y:T.y-60,dep:K.dep},dep:K.dep,dep1:K.dep,t0:S.t,kind:'hex',dur:.25});
     for(let i=0;i<K.p.length;i++){if(i===TIP)continue;const q=K.p[i];q.px-=fa*(i===CHE?260:120)*DT;q.py+=40*DT;}

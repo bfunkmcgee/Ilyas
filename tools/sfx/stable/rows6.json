@@ -1,0 +1,50 @@
+[
+ {
+  "key": "man_die",
+  "prompt": "Male death groan, video game character dying, one low falling 'uuugh' that fades away, solo voice. Length: 2 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 67137065,
+  "base": 140
+ },
+ {
+  "key": "man_die",
+  "prompt": "One man gasps sharply and lets out a last breath, solo voice, close-up, dry. Length: 2 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 1929862847,
+  "base": 160
+ },
+ {
+  "key": "scuff",
+  "prompt": "Shoe sole sliding softly on a polished floor, one quick smooth swish, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 674068869,
+  "base": 140
+ },
+ {
+  "key": "scuff",
+  "prompt": "Fencer's quick footwork, one light shoe step sliding on a gym floor, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 1596606739,
+  "base": 160
+ },
+ {
+  "key": "arm_tear",
+  "prompt": "Raw meat torn off the bone by hand, slow wet stretching then a long rip, gore foley, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 12,
+  "seed": 2050069189,
+  "base": 140
+ },
+ {
+  "key": "arm_tear",
+  "prompt": "Celery stalks twisted and ripped apart with wet squelching, bone and flesh tearing foley, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 12,
+  "seed": 221684307,
+  "base": 160
+ }
+]

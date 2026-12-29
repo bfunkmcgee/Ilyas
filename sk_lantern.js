@@ -71,7 +71,7 @@ setPiece({stage:'vargo',key:'lock',
     let talking=true;
     const hold=(function*(){let n=0;while(talking){const w=n%2?1:-1;n++;
         K.action=lockHold(K,lockK,w);Q.action=lockHold(Q,lockQ,-w);
-        if(n%2===0){const p=lockPoint(K,Q);sparks(p,5,'#ffd890',z);S.hooks.sound('clang',.5,{s:'shing'});}
+        if(n%2===0){const p=lockPoint(K,Q);sparks(p,5,'#ffd890',z);S.hooks.sound('clang',.5,{s:'blade_lock'});}
         yield* wait(.9);}})();
     const talk=(function*(){yield* wait(.4);
       yield* speak('Qadir','Thirty years I kept your table, Ilyas.',{dur:2.6});
@@ -98,7 +98,7 @@ setPiece({stage:'vargo',key:'lock',
     yield* wait(imp);
     // in: the post rings, and stands a moment with the axe in it (its blade held there: S.lampFall.pin)
     S.lampCut=lx;S.lampFall={lx,s,t0:null,bite:S.t,hx:-s*.5,hd:-.866,pin:{i:Q.idx,x:bite.x,y:bite.y,d:bite.d}};
-    S.hooks.sound('clang',1.4,{s:'thud_metal'});S.hooks.sound('clang',1,{s:'clang',delay:.03});
+    S.hooks.sound('clang',1.4,{s:'axe_in_post'});S.hooks.sound('clang',1,{skip:'axe_in_post'});
     {const p={x:bite.x,y:bite.y};sparks(p,22,'#ffe8b8',bite.d);flash(p,26,'#fff2d8',bite.d);}S.shake=Math.max(S.shake,7);S.freeze=Math.max(S.freeze,.07);
     yield* wait(.55);
     // he wrenches it out, and the post goes, slowly and then all at once
@@ -106,7 +106,7 @@ setPiece({stage:'vargo',key:'lock',
       arm:[{t:0,v:Q.curArm},{t:.24,v:{hand:{sh:[.1*b,.34*b]},wAng:-.3,off:'grip',tilt:-.08},e:eOut},{t:.6,v:()=>Q.guardArm(),e:sstep}]};
     S.hooks.sound('clang',.6,{s:'lamp_knock'});S.lampFall.pin=null;Q.station=qx+s*26;
     yield* wait(.18);
-    S.lampFall.t0=S.t;lookAt(K,-s,LAMP_FELL.fall+1.2);
+    S.lampFall.t0=S.t;S.hooks.sound('post_fall',1);lookAt(K,-s,LAMP_FELL.fall+1.2);
     // the camera goes back to see it come down across the street
     bistroCam(prjX(lx-s*30,(STREET_LAMP_D+60)/2),720,1.4,top,GB+16,440,top-20,GB+30);
     yield* wait(LAMP_FELL.fall+LAMP_FELL.drop);
@@ -190,7 +190,7 @@ setPiece({stage:'kitchen',key:'cleaver',
     O.action={t0:S.t,end:.6,body:[{t:0,v:O.curBody},{t:.6,v:{...lean,lean:.95,crouch:.66},e:sstep}],
       arm:[{t:0,v:O.curArm},{t:.25,v:{hand:{fn:pinO},wAng:-2.3,off:{fn:wristO},tilt:.2},e:eOut},{t:.6,v:{hand:{fn:pinO},wAng:-2.3,off:{fn:cleaverAt},tilt:.2},e:sstep}]};
     yield* wait(.65);
-    S.cleaver={state:'hand',f:O.idx};S.hooks.sound('clang',.5,{s:'clang_light'});
+    S.cleaver={state:'hand',f:O.idx};S.hooks.sound('clang',.5,{s:'cleaver_pull'});
     // up it goes over his head
     // (held there, however long the line is on the screen)
     O.action={t0:S.t,end:30,body:[{t:0,v:O.curBody},{t:.5,v:{...lean,lean:.5,crouch:.8},e:sstep},{t:30,v:{...lean,lean:.5,crouch:.8}}],
@@ -207,7 +207,7 @@ setPiece({stage:'kitchen',key:'cleaver',
         {t:.95,v:()=>K.guardArm(),e:sstep}]};
     S.hooks.sound('swing',1.4,{s:'swing_heavy',delay:.05});
     yield* wait(imp);
-    {const q=blockTop(bx);S.cleaver={state:'block',x:bx,deep:1,t0:S.t};S.hooks.sound('wood',1.5,{s:'thud_heavy'});S.hooks.sound('clang',.6,{s:'clang_light',delay:.02});
+    {const q=blockTop(bx);S.cleaver={state:'block',x:bx,deep:1,t0:S.t};S.hooks.sound('wood',1.5,{s:'cleaver_chop'});S.hooks.sound('clang',.6,{skip:'cleaver_chop'});
       S.shake=Math.max(S.shake,7);S.freeze=Math.max(S.freeze,.08);dust(q.x,q.y,.9,q.d,'rgba(236,226,206,.6)');sparks({x:q.x,y:q.y-3},8,'#e9c48a',q.d);}
     K.station=kx+e*18;lookAt(K,-e,1.2);
     yield* wait(.7);
@@ -320,20 +320,20 @@ setPiece({stage:'dining',key:'tank',
     yield* wait(.42);
     // the glass stars round him
     {const c=V.p[CHE];S.tank={state:'cracked',hit:{x:c.x+V.dep*PSX,y:c.y-V.dep*PSY},crackT:S.t,seed:(S.rng()*1e9)|0};
-      S.hooks.sound('glass',.9,{s:'glass_small'});S.hooks.sound('crack',1,{s:'crack',delay:.02});S.shake=Math.max(S.shake,9);S.freeze=Math.max(S.freeze,.09);
+      S.hooks.sound('glass',.9,{s:'tank_crack'});S.hooks.sound('crack',1,{skip:'tank_crack'});S.shake=Math.max(S.shake,9);S.freeze=Math.max(S.freeze,.09);
       sparks(c,10,'#e8fff0',V.dep);}
     if(V.hench){V.hp=0;sceneKill(V,s);}else{const d=12;V.hp=Math.max(1,V.hp-d);popup(V,String(d),'#ffffff','Through the glass',24);logNote(V,'Kicked into the tank','−'+d);}
     S.hooks.status();
     lookAt(K,s,1.6);
     // a moment: the cracks run, the water starts through, the glass creaks
-    yield* wait(.5);S.hooks.sound('crack',.6,{s:'crack'});
+    yield* wait(.5);S.hooks.sound('crack',.6,{skip:'tank_crack'});
     yield* wait(.55);
     // and it goes
     S.tank.state='burst';S.tank.burstT=S.t;S.flood={t0:S.t};
-    S.hooks.sound('glass',1.6,{s:'glass_large'});S.hooks.sound('plaster',1.4,{s:'table_break',delay:.05});S.shake=Math.max(S.shake,14);S.freeze=Math.max(S.freeze,.06);
+    S.hooks.sound('glass',1.6,{s:'tank_burst'});S.hooks.sound('plaster',1.4,{skip:'tank_burst'});S.hooks.sound('fish_flop',1,{delay:1.3});S.hooks.sound('fish_flop',1,{delay:2.7,g:.8});S.shake=Math.max(S.shake,14);S.freeze=Math.max(S.freeze,.06);
     // the water takes everyone off his feet or near it as it comes past him (the man in the glass with it)
     const hitAt=f=>S.flood.t0+(TANK_W.d-f.dep)/FLOOD_V;
-    const wash=(function*(){const done=new Set();while(done.size<S.F.length&&S.t<S.flood.t0+1.6){for(const f of S.F){if(done.has(f)||S.t<hitAt(f))continue;done.add(f);if(f.dead||f.offstage||f.mount)continue;
+    const wash=(function*(){const done=new Set();while(done.size<S.F.length&&S.t<S.flood.t0+1.6){for(const f of S.F){if(done.has(f)||S.t<hitAt(f))continue;done.add(f);if(f.dead||f.offstage||f.mount)continue;S.hooks.sound('slip_splash',1);
         f.action=slipAction(f,f===V?Math.max(DEP_MIN,f.lane-70):clamp(f.lane-14,DEP_MIN,DEP_MAX));if(f===V||f.lane>DEP_MAX)f.lane=clamp(f===V?f.lane-70:f.lane-14,DEP_MIN,DEP_MAX);
         dust(f.p[FTF].x,f.gr(f.p[FTF].x),1,f.dep,'rgba(200,232,214,.6)');}yield;}})();
     yield* all(wash,wait(1.9));
@@ -392,7 +392,7 @@ function* kitchenExit(st){const K=hero();letter(1);K.guarding=false;K.counter=fa
   K.zMax=GAS.sz+6;yield* stepTo(K,GAS.sx,GAS.sz,110);K.facing=1;K.station=GAS.sx;K.lane=GAS.sz;
   K.action=gasCut(K,gasPoint(K));S.hooks.sound('swing',1.5,{s:'swing_mid',delay:.2});
   yield* wait(.36);
-  S.gas={cut:S.t};S.hooks.sound('shing',.8,{s:'shing'});S.hooks.sound('hiss',1);
+  S.gas={cut:S.t};S.hooks.sound('shing',.8,{s:'pipe_cut'});S.hooks.sound('hiss',1);
   yield* wait(.6);
   // the burners going out under the pans, the gas loose in the room; a look, and on
   yield* wait(.7);
@@ -483,9 +483,9 @@ STAGES.splice(stageIx('kitchen')+1,0,
       S.hooks.sound('roar',1);K.action=shaftLookUp(K,4);
       yield* wait(.55);
       // a pan off the range, come down ahead of the fire, onto the roof
-      s.pan=S.t;yield* wait(.75);S.hooks.sound('clang',.8,{s:'clang_light'});S.shake=Math.max(S.shake,2);
+      s.pan=S.t;yield* wait(.75);S.hooks.sound('clang',.8,{s:'pan_drop'});S.shake=Math.max(S.shake,2);
       // the foot of the shaft: the brakes
-      yield* wait(.2);s.acc=-SHAFT.vmax/1.4;s.brake=S.t;s.brakeDur=1.5;S.hooks.sound('brake',1);
+      yield* wait(.2);s.acc=-SHAFT.vmax/1.4;s.brake=S.t;s.brakeDur=1.5;S.hooks.sound('brake',1,{s:'lift_brake'});
       yield* until(()=>s.v<=0,2.2);
       // (the cut comes as the fire reaches the roof)
       yield* until(()=>s.ballH!=null&&s.ballH<24,1.2);},
@@ -496,7 +496,7 @@ function bistroOpenings(){const L=typeof EnvLook!=='undefined'&&EnvLook.S&&EnvLo
 function lanternUp(){const D=bistroDoor(),O=bistroOpenings(),t=S.t;S.lanternUp={t0:t,go:t};
   // (the ground floor's blast is the street's painter's own, in the Lantern going up: S.lanternUp)
   S.shake=Math.max(S.shake,22);S.freeze=Math.max(S.freeze,.08);if(!S.warming)S.punch={x:prjX(D.x,D.dep),t:0};
-  S.hooks.sound('boom',2,{kind:'fuel'});S.hooks.sound('glass',1.6,{s:'glass_large',delay:.08});S.hooks.sound('rattle',1,{delay:.3});
+  S.hooks.sound('boom',2,{s:'boom_lantern'});S.hooks.sound('glass',1.6,{s:'glass_large',delay:.08});S.hooks.sound('rattle',1,{delay:.3});
   // the fireball out through the roof (the blast out of the door is the ground floor's, the street's painter's; a second fireball
   // there, until V104's review, cost the phone's frame a quarter again and left a flat cloud over the door)
   const R=O.find(o=>o.kind==='roof');if(R)S.booms.push({x:R.x,y:R.y,dep:R.dep,t0:t+.05,size:2.3,seed:4401,kind:'fuel'});

@@ -76,7 +76,7 @@ function glareHit(A,D,ex){if(D.dead||A.dead)return;D.glare={by:A,t:S.t,acted:fal
     (S.glares=S.glares||[]).push({A,D,t0:S.t,life:.32});}
   const it=D.intent,blow=it&&it.tgt===A.idx&&ATTACKS.includes(it.cmd)?it.cmd:null;
   popup(D,'Dazzled','#ffe299',blow?`his ${ACTIONS[blow].name} at ${glareMod(blow)}`:'blind till he acts',20,-30);
-  S.hooks.sound('blink',.5);if(S.hooks.spell2)S.hooks.spell2(ex,{D,label:'dazzled'});S.hooks.status();}
+  S.hooks.sound('blink',.5,{s:'glare'});if(S.hooks.spell2)S.hooks.spell2(ex,{D,label:'dazzled'});S.hooks.status();}
 // he swings blind, and cannot see Ilyas's blows coming, till he has acted (his own move, whatever it is)
 {const cm=command;command=function(i,cmd,opts){const f=S.F[i];if(f&&f.glare&&f!==f.glare.by)f.glare.acted=true;return cm.apply(this,arguments);};}
 V11.exchangeEnd.push(()=>{for(const f of S.F)if(f.glare&&(f.glare.acted||f.dead))f.glare=null;});
@@ -94,7 +94,7 @@ function launchLine(A,D,ex){const fa=Math.sign(D.station-A.station)||A.facing,ar
   const body=[{t:0,v:{...A.curBody}},{t:Tc,v:()=>({...A.guardBody(),crouch:.82,lean:.26,stF:.46*A.leg,stB:-.38*A.leg}),e:eOut},{t:Ty,v:()=>({...A.guardBody(),crouch:.8,lean:-.18,stF:.4*A.leg,stB:-.42*A.leg}),e:eOut},{t:Tend,v:()=>A.guardBody(),e:sstep}];
   const armK=[{t:0,v:{...A.curArm}},{t:Tc,v:cast,e:eOut},{t:Ty-.04,v:cast},{t:Ty,v:pull,e:eOut},{t:Tend,v:()=>A.guardArm(),e:sstep}];
   const roll=rollVs(lineMods(A,D),{kind:'line'});
-  const events=[{t:Tc-.06,fn:()=>glyphAt(A,HAB,.3)},{t:Tc,fn:()=>{if(!S.warming)(S.lines=S.lines||[]).push({A,D,t0:S.t,ty:null,life:.5});S.hooks.sound('bolt',.5);}},
+  const events=[{t:Tc-.06,fn:()=>glyphAt(A,HAB,.3)},{t:Tc,fn:()=>{if(!S.warming)(S.lines=S.lines||[]).push({A,D,t0:S.t,ty:null,life:.5});S.hooks.sound('bolt',.5,{s:'gilt_line'});}},
     {t:Ty,fn:()=>lineYank(A,D,roll,fa,ex)}];
   A.action={t0:S.t,end:Tend,body,arm:armK,spell:true};
   ex.res={kind:'magic',out:roll.ok?'hit':'block',tech:{name:'Gilt line',why:'A thread of gilt from the hand to his chest, and a yank: he comes to where the stance strikes best, off balance.'}};
@@ -118,7 +118,7 @@ function edgeOK(A){return SPELL2.on&&!SPELL2.off.includes('edge')&&!!A&&A===hero
 function lightEdge(A){const g=S.game;if(!edgeOK(A)||g.phase!=='input'||g.active!==A.idx||S.opening)return false;const short=aetherShort(A,'edge');
   A.aether=Math.max(0,(A.aether||0)-SPELLS.edge.cost);A.edge={t:S.t,turn:g.turnNo};A.flare=1.2;A.castT=S.t;glyphAt(A,HAB,.3);
   logNote(A,'Gilt edge',{bound:'+1, through a guard',unbound:'the tip burns',close:'the hilt sears'}[edgeStance(A)]);
-  S.hooks.sound('blink',.35);if(short)overdriveBurn(A,short);S.hooks.status();return true;}
+  S.hooks.sound('blink',.35,{s:'gilt_edge'});if(short)overdriveBurn(A,short);S.hooks.status();return true;}
 V11.turnStart.push(i=>{const f=S.F[i];if(f&&f===S.F[0]&&f.edge)f.edge=null;});
 V11.duelStart.push(()=>{for(const f of S.F){f.edge=null;f.glare=null;f.wardT=null;f.wardHitT=null;}S.lines=[];S.glares=[];});
 // Unbound: the burning tip reaches nearer in

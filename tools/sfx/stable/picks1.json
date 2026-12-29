@@ -1,0 +1,1728 @@
+{
+"swing_light": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"swing_mid": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"swing_heavy": {
+"what": "keep",
+"keep": [
+7,
+3,
+2
+],
+"note": ""
+},
+"hit_cut": {
+"what": "keep",
+"keep": [
+7,
+5,
+3,
+2
+],
+"note": ""
+},
+"hit_blunt": {
+"what": "keep",
+"keep": [
+2,
+8,
+3,
+10
+],
+"note": ""
+},
+"crit_cut": {
+"what": "keep",
+"keep": [
+2,
+4,
+8
+],
+"note": ""
+},
+"crit_blunt": {
+"what": "keep",
+"keep": [
+2,
+5,
+7
+],
+"note": ""
+},
+"finish_through": {
+"what": "redo",
+"keep": [],
+"note": "Sounds like a creaky door, Sounds should be less abrasive "
+},
+"finish_neck": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"clang": {
+"what": "keep",
+"keep": [
+10,
+2,
+3,
+9
+],
+"note": ""
+},
+"clang_light": {
+"what": "keep",
+"keep": [
+8,
+2,
+7
+],
+"note": ""
+},
+"shing": {
+"what": "keep",
+"keep": [
+2,
+5,
+8
+],
+"note": ""
+},
+"crack": {
+"what": "keep",
+"keep": [
+5,
+4,
+7
+],
+"note": ""
+},
+"bottle_smash": {
+"what": "keep",
+"keep": [
+4,
+3,
+8
+],
+"note": ""
+},
+"drop_blade": {
+"what": "keep",
+"keep": [
+1,
+6,
+2
+],
+"note": ""
+},
+"thud_light": {
+"what": "keep",
+"keep": [
+2,
+1,
+10,
+7
+],
+"note": ""
+},
+"thud": {
+"what": "keep",
+"keep": [
+10,
+1,
+3,
+2
+],
+"note": ""
+},
+"thud_heavy": {
+"what": "keep",
+"keep": [
+2,
+1,
+8
+],
+"note": ""
+},
+"thud_dirt": {
+"what": "redo",
+"keep": [],
+"note": "Sound should have more impact "
+},
+"thud_metal": {
+"what": "keep",
+"keep": [
+2,
+1,
+8
+],
+"note": ""
+},
+"arc_unroll": {
+"what": "keep",
+"keep": [
+1,
+3
+],
+"note": ""
+},
+"arc_lock": {
+"what": "keep",
+"keep": [
+4
+],
+"note": ""
+},
+"arc_reroll": {
+"what": "keep",
+"keep": [
+2,
+1
+],
+"note": ""
+},
+"arc_lash": {
+"what": "keep",
+"keep": [
+6,
+1,
+5
+],
+"note": ""
+},
+"bolt": {
+"what": "keep",
+"keep": [
+4,
+1,
+8
+],
+"note": ""
+},
+"bolt_hit": {
+"what": "keep",
+"keep": [
+45,
+7,
+46
+],
+"note": ""
+},
+"gale": {
+"what": "keep",
+"keep": [
+7,
+6
+],
+"note": ""
+},
+"blink": {
+"what": "keep",
+"keep": [
+1,
+7,
+2
+],
+"note": ""
+},
+"vault": {
+"what": "keep",
+"keep": [
+4,
+8,
+3
+],
+"note": ""
+},
+"wow": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"whip_crack": {
+"what": "keep",
+"keep": [
+7,
+6,
+3,
+8
+],
+"note": ""
+},
+"whip_reel": {
+"what": "keep",
+"keep": [
+2,
+25
+],
+"note": ""
+},
+"elf_dash": {
+"what": "redo",
+"keep": [],
+"note": "Just sounds like a rustle, its more of a supernatural burst of speed"
+},
+"glare": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"gilt_line": {
+"what": "keep",
+"keep": [
+45,
+48
+],
+"note": ""
+},
+"gilt_edge": {
+"what": "keep",
+"keep": [
+45,
+4
+],
+"note": ""
+},
+"ward_up": {
+"what": "keep",
+"keep": [
+5,
+21,
+27
+],
+"note": ""
+},
+"hit_bullet": {
+"what": "redo",
+"keep": [],
+"note": "Just sounds like stuff rustling"
+},
+"drop_gun": {
+"what": "keep",
+"keep": [
+7,
+5,
+8
+],
+"note": ""
+},
+"shot_pistol": {
+"what": "keep",
+"keep": [
+8,
+4,
+6,
+1
+],
+"note": ""
+},
+"shot_rifle": {
+"what": "keep",
+"keep": [
+3,
+8,
+6
+],
+"note": ""
+},
+"shot_smg": {
+"what": "keep",
+"keep": [
+6,
+10,
+3,
+7
+],
+"note": ""
+},
+"shot_mg": {
+"what": "keep",
+"keep": [
+5,
+1,
+2
+],
+"note": ""
+},
+"gun_dryfire": {
+"what": "keep",
+"keep": [
+6,
+8,
+7
+],
+"note": ""
+},
+"ricochet": {
+"what": "keep",
+"keep": [
+3,
+1,
+4,
+5
+],
+"note": ""
+},
+"bullet_ground": {
+"what": "keep",
+"keep": [
+4,
+7,
+2
+],
+"note": ""
+},
+"bullet_metal": {
+"what": "redo",
+"keep": [],
+"note": "Shouldn't be so chain sounding, more if a short punctuated  impact noise with maybe a subtle magical element to it"
+},
+"casing": {
+"what": "keep",
+"keep": [
+9,
+5,
+4,
+2
+],
+"note": ""
+},
+"bullet_whiz": {
+"what": "keep",
+"keep": [
+2,
+4,
+5
+],
+"note": ""
+},
+"man_effort": {
+"what": "keep",
+"keep": [
+8,
+7,
+1,
+4,
+6
+],
+"note": ""
+},
+"man_hurt": {
+"what": "redo",
+"keep": [],
+"note": "Sounds like multiple voices groaning in unison"
+},
+"man_die": {
+"what": "redo",
+"keep": [],
+"note": "This sounds odd like someone is stuttering and groaning"
+},
+"ily_effort": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"ily_hurt": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"woman_effort": {
+"what": "keep",
+"keep": [
+1,
+4,
+7
+],
+"note": ""
+},
+"woman_hurt": {
+"what": "keep",
+"keep": [
+1,
+7,
+4
+],
+"note": ""
+},
+"step_dirt": {
+"what": "keep",
+"keep": [
+24
+],
+"note": ""
+},
+"step_wet_stone": {
+"what": "keep",
+"keep": [
+1,
+2
+],
+"note": ""
+},
+"step_wood": {
+"what": "keep",
+"keep": [
+3,
+4
+],
+"note": ""
+},
+"step_tile": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"step_iron": {
+"what": "keep",
+"keep": [
+5,
+2
+],
+"note": ""
+},
+"step_marble": {
+"what": "keep",
+"keep": [
+3,
+4
+],
+"note": ""
+},
+"scuff": {
+"what": "redo",
+"keep": [],
+"note": "Sounds too scrapy"
+},
+"step_goblin": {
+"what": "keep",
+"keep": [
+24
+],
+"note": ""
+},
+"glass_small": {
+"what": "keep",
+"keep": [
+1,
+4,
+8,
+5
+],
+"note": ""
+},
+"glass_large": {
+"what": "keep",
+"keep": [
+1,
+5,
+7
+],
+"note": ""
+},
+"glass_crunch": {
+"what": "keep",
+"keep": [
+21,
+7,
+27
+],
+"note": ""
+},
+"china": {
+"what": "keep",
+"keep": [
+3,
+2,
+5,
+10
+],
+"note": ""
+},
+"paper": {
+"what": "keep",
+"keep": [
+3,
+4,
+6
+],
+"note": ""
+},
+"plaster": {
+"what": "keep",
+"keep": [
+7,
+5,
+4
+],
+"note": ""
+},
+"door_swing": {
+"what": "keep",
+"keep": [
+1,
+3
+],
+"note": ""
+},
+"table_topple": {
+"what": "keep",
+"keep": [
+4,
+2
+],
+"note": ""
+},
+"table_break": {
+"what": "keep",
+"keep": [
+2,
+4
+],
+"note": ""
+},
+"prop_tumble": {
+"what": "keep",
+"keep": [
+6,
+5,
+2
+],
+"note": ""
+},
+"prop_break": {
+"what": "keep",
+"keep": [
+3,
+2,
+8
+],
+"note": ""
+},
+"lamp_knock": {
+"what": "keep",
+"keep": [
+3,
+4
+],
+"note": ""
+},
+"lamp_fall": {
+"what": "keep",
+"keep": [
+5,
+7
+],
+"note": ""
+},
+"amb_sundown_loop": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"bike_start": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"bike_loop_low": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"bike_loop_high": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"bike_rev_dirt": {
+"what": "keep",
+"keep": [
+47,
+44
+],
+"note": ""
+},
+"amb_field_loop": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"maize_push": {
+"what": "keep",
+"keep": [
+4,
+27,
+26
+],
+"note": ""
+},
+"bike_pass": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"bike_land_dirt": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"bike_mount": {
+"what": "keep",
+"keep": [
+6
+],
+"note": ""
+},
+"amb_avenue_loop": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"bike_rival_loop": {
+"what": "redo",
+"keep": [],
+"note": "Should be the motor running at speed not sputtering"
+},
+"bike_rev": {
+"what": "keep",
+"keep": [
+5,
+4
+],
+"note": ""
+},
+"bike_crash": {
+"what": "keep",
+"keep": [
+5,
+8,
+1
+],
+"note": ""
+},
+"road_tumble": {
+"what": "keep",
+"keep": [
+5,
+3
+],
+"note": ""
+},
+"flare_strike": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"lorry_horn": {
+"what": "keep",
+"keep": [
+6
+],
+"note": ""
+},
+"lorry_skid": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"bike_slide": {
+"what": "keep",
+"keep": [
+6
+],
+"note": ""
+},
+"pages_flutter": {
+"what": "keep",
+"keep": [
+4
+],
+"note": ""
+},
+"rail_burst": {
+"what": "keep",
+"keep": [
+8,
+2,
+4
+],
+"note": ""
+},
+"bike_land_road": {
+"what": "keep",
+"keep": [
+8,
+6,
+5
+],
+"note": ""
+},
+"sword_drag": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"truck_bang": {
+"what": "keep",
+"keep": [
+4,
+7
+],
+"note": ""
+},
+"drum_land": {
+"what": "keep",
+"keep": [
+7,
+2,
+1
+],
+"note": ""
+},
+"lance_charge": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"lance_fire": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"lance_hit": {
+"what": "keep",
+"keep": [
+1,
+6
+],
+"note": ""
+},
+"truck_wreck": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"heli_away": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"amb_highway_loop": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"amb_checkpoint_loop": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"apc_idle_loop": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"rifle_draw": {
+"what": "keep",
+"keep": [
+25
+],
+"note": ""
+},
+"bike_into_apc": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"boom_fuel": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"fire_loop": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"concrete_slam": {
+"what": "keep",
+"keep": [
+6,
+2,
+1
+],
+"note": ""
+},
+"grenade_unclip": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"turret_turn": {
+"what": "keep",
+"keep": [
+25
+],
+"note": ""
+},
+"amb_street_loop": {
+"what": "keep",
+"keep": [
+61
+],
+"note": ""
+},
+"grenade_pin": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"grenade_bounce": {
+"what": "keep",
+"keep": [
+6,
+2
+],
+"note": ""
+},
+"boom_grenade": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"blade_lock": {
+"what": "keep",
+"keep": [
+3,
+8,
+4
+],
+"note": ""
+},
+"axe_in_post": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"post_fall": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"grenade_catch": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"range_slam": {
+"what": "keep",
+"keep": [
+5,
+1
+],
+"note": ""
+},
+"sizzle": {
+"what": "keep",
+"keep": [
+2,
+1
+],
+"note": ""
+},
+"amb_dining_loop": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"amb_kitchen_loop": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"wall_latch": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"wall_slide": {
+"what": "keep",
+"keep": [
+25
+],
+"note": ""
+},
+"lift_bell": {
+"what": "keep",
+"keep": [
+27
+],
+"note": ""
+},
+"lift_doors": {
+"what": "keep",
+"keep": [
+23,
+26
+],
+"note": ""
+},
+"tank_crack": {
+"what": "keep",
+"keep": [
+24
+],
+"note": ""
+},
+"tank_burst": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"slip_splash": {
+"what": "keep",
+"keep": [
+4,
+3,
+7
+],
+"note": ""
+},
+"step_water": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"fish_flop": {
+"what": "keep",
+"keep": [
+1,
+6
+],
+"note": ""
+},
+"cleaver_pull": {
+"what": "keep",
+"keep": [
+6
+],
+"note": ""
+},
+"cleaver_chop": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"pipe_cut": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"gas_hiss": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"arc_spark": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"gas_ignite": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"house_rumble": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"boom_lantern": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"fire_down": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"pan_drop": {
+"what": "keep",
+"keep": [
+1,
+6,
+3
+],
+"note": ""
+},
+"lift_brake": {
+"what": "keep",
+"keep": [
+4
+],
+"note": ""
+},
+"amb_station_loop": {
+"what": "keep",
+"keep": [
+21
+],
+"note": ""
+},
+"train_idle_loop": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"train_depart": {
+"what": "keep",
+"keep": [
+6
+],
+"note": ""
+},
+"rail_loop": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"rail_clack": {
+"what": "keep",
+"keep": [
+7,
+1,
+10,
+5
+],
+"note": ""
+},
+"goblin_chitter": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"goblin_drop": {
+"what": "keep",
+"keep": [
+7,
+5,
+2
+],
+"note": ""
+},
+"goblin_squeal": {
+"what": "keep",
+"keep": [
+1,
+4,
+10,
+2
+],
+"note": ""
+},
+"goblin_snarl": {
+"what": "keep",
+"keep": [
+5,
+3
+],
+"note": ""
+},
+"goblin_death": {
+"what": "keep",
+"keep": [
+4,
+8,
+3
+],
+"note": ""
+},
+"splat": {
+"what": "keep",
+"keep": [
+8,
+1,
+3
+],
+"note": ""
+},
+"brake": {
+"what": "keep",
+"keep": [
+7,
+2
+],
+"note": ""
+},
+"ixet_roar": {
+"what": "keep",
+"keep": [
+1,
+7
+],
+"note": ""
+},
+"ixet_hiss": {
+"what": "keep",
+"keep": [
+2,
+6,
+4
+],
+"note": ""
+},
+"tail_swing": {
+"what": "keep",
+"keep": [
+2,
+1
+],
+"note": ""
+},
+"tail_writhe": {
+"what": "keep",
+"keep": [
+45,
+42
+],
+"note": ""
+},
+"cage_gate": {
+"what": "keep",
+"keep": [
+6,
+3
+],
+"note": ""
+},
+"freight_start": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"freight_loop": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"trolley_run": {
+"what": "keep",
+"keep": [
+6
+],
+"note": ""
+},
+"trolley_crash": {
+"what": "keep",
+"keep": [
+6
+],
+"note": ""
+},
+"trestle_break": {
+"what": "keep",
+"keep": [
+2,
+6,
+5,
+9
+],
+"note": ""
+},
+"trestle_splash": {
+"what": "keep",
+"keep": [
+1,
+8,
+2
+],
+"note": ""
+},
+"cistern_open": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"hose_cut": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"train_runaway": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"train_crash": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"amb_lobby_loop": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"coat_sweep": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"coat_throw": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"charge_plant": {
+"what": "keep",
+"keep": [
+21
+],
+"note": ""
+},
+"boom_breach": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"debris_rattle": {
+"what": "redo",
+"keep": [],
+"note": "Sounds too much like loose change"
+},
+"wood_clack": {
+"what": "keep",
+"keep": [
+8,
+5,
+2,
+6
+],
+"note": ""
+},
+"amb_office_loop": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"chair_topple": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"desk_slam": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"over_desk": {
+"what": "keep",
+"keep": [
+4
+],
+"note": ""
+},
+"window_crash": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"wind_in": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"cradle_land": {
+"what": "keep",
+"keep": [
+1
+],
+"note": ""
+},
+"cradle_creak": {
+"what": "keep",
+"keep": [
+6,
+22,
+26
+],
+"note": ""
+},
+"wire_ping": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"cable_snap": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"cradle_slam": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"hand_grab": {
+"what": "keep",
+"keep": [
+7,
+5,
+1
+],
+"note": ""
+},
+"hand_slip": {
+"what": "keep",
+"keep": [
+3,
+6
+],
+"note": ""
+},
+"plate_stab": {
+"what": "keep",
+"keep": [
+2,
+5
+],
+"note": ""
+},
+"fall_away": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"rope_climb": {
+"what": "keep",
+"keep": [
+3,
+2
+],
+"note": ""
+},
+"glass_kick": {
+"what": "keep",
+"keep": [
+4
+],
+"note": ""
+},
+"amb_roof_loop": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"heli_approach": {
+"what": "keep",
+"keep": [
+6
+],
+"note": ""
+},
+"heli_loop": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"heli_door": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"hex_charge": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"hex_shot": {
+"what": "redo",
+"keep": [],
+"note": "Needs to sound more magic influenced"
+},
+"hex_wound": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"aether_drain": {
+"what": "keep",
+"keep": [
+27
+],
+"note": ""
+},
+"over_edge": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"fall_wind_loop": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"pit_steel": {
+"what": "keep",
+"keep": [
+7,
+2
+],
+"note": ""
+},
+"pit_wood": {
+"what": "keep",
+"keep": [
+1,
+5
+],
+"note": ""
+},
+"pit_wood_break": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"pit_car": {
+"what": "keep",
+"keep": [
+1,
+3
+],
+"note": ""
+},
+"pit_pipe": {
+"what": "keep",
+"keep": [
+4,
+1
+],
+"note": ""
+},
+"pit_neon": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"pit_rock": {
+"what": "keep",
+"keep": [
+1,
+8,
+3
+],
+"note": ""
+},
+"gravel": {
+"what": "keep",
+"keep": [
+4,
+3
+],
+"note": ""
+},
+"spike_impale": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"arm_tear": {
+"what": "redo",
+"keep": [],
+"note": "Needs more stretching and ripping"
+},
+"sleeve_tear": {
+"what": "keep",
+"keep": [
+9,
+5,
+7,
+1,
+6
+],
+"note": ""
+},
+"arm_rip": {
+"what": "keep",
+"keep": [
+2
+],
+"note": ""
+},
+"hay_land": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"birds_up": {
+"what": "keep",
+"keep": [
+4
+],
+"note": ""
+},
+"eye_light": {
+"what": "leave",
+"keep": [],
+"note": ""
+},
+"hex_cock": {
+"what": "keep",
+"keep": [
+5
+],
+"note": ""
+},
+"chest_burn": {
+"what": "keep",
+"keep": [
+21
+],
+"note": ""
+},
+"amb_desert_loop": {
+"what": "keep",
+"keep": [
+3
+],
+"note": ""
+},
+"well_pour": {
+"what": "leave",
+"keep": [],
+"note": ""
+}
+}

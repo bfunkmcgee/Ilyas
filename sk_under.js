@@ -134,7 +134,7 @@ setPiece({stage:'line',key:'trolley',
     yield* wait(air);ufilm('flip',.6);
     // the beam stops dead on it, the front wheels dig in, and over it goes, its crew thrown off
     T.state='flip';T.flipT=S.t;T.stuck=T.stuck??trolleyBeam(T).rock;crewFling(T);S.slowT=Math.max(S.slowT,1.2);S.shake=Math.max(S.shake,6);S.freeze=Math.max(S.freeze,.06);
-    S.hooks.sound('clang',1.4,{s:'clang'});S.hooks.sound('trolley_crash',1,{delay:.08});S.hooks.sound('squeal',1,{s:'goblin_squeal',delay:.05});
+    S.hooks.sound('clang',1.4,{skip:'trolley_crash'});S.hooks.sound('trolley_crash',1);S.hooks.sound('squeal',1,{s:'goblin_squeal',delay:.05});
     sparks({x:lev.x,y:lev.y+6},18,'#ffd27a',TROLLEY.dep);sparks({x:T.x+TROLLEY.L/2-14,y:LINE_RT-2},26,'#ffcf86',TROLLEY.dep+70);
     const ns=S.stains.length,ni=S.items.length;sceneKill(G,-1);S.stains.length=ns;S.items.length=ni;G.leftBehind=true;
     // (it goes with the cart, back into the dark)
@@ -205,7 +205,7 @@ function* lineEnd(st){const K=hero();letter(1);camTo(450,900,1);
   S.hooks.sound('goblin_chitter',1);yield* stepToEasy(K,BRAKE.x+96,22,170);K.facing=-1;
   // he goes down on a knee at the edge to look over it; it looks up at him, and the hose parts
   K.action=edgeLook(K);ufilm('over',1.1);yield* wait(.55);
-  B.cut=S.t;ufilm('part',1);S.slowT=Math.max(S.slowT,.7);S.hooks.sound('cable_snap',1);S.hooks.sound('hose',1);S.shake=Math.max(S.shake,2);
+  B.cut=S.t;ufilm('part',1);S.slowT=Math.max(S.slowT,.7);S.hooks.sound('cable_snap',1,{skip:'hose_cut'});S.hooks.sound('hose',1);S.shake=Math.max(S.shake,2);
   yield* wait(.55);B.drop=S.t;S.hooks.sound('squeal',.8,{s:'goblin_squeal'});
   yield* wait(.45);
   // and the train runs on downhill into the dark with nothing to stop it
@@ -231,7 +231,7 @@ S.wreck=null;S.boreLight=0;V11.duelStart.push(()=>{S.wreck=null;S.boreLight=0;})
 // rails; dust, sparks, the crystal core spitting
 function trainCrash(T){const t=S.t;S.wreck={t0:t,x:BUF.x,v0:T.v};
   S.shake=Math.max(S.shake,24);S.shakeDir={x:1,y:.4};S.freeze=Math.max(S.freeze,.1);if(!S.warming)S.punch={x:prjX(BUF.x,T.dep),t:0};
-  S.hooks.sound('crash_train',1.6);S.hooks.sound('boom',1,{kind:'charge',delay:.04});S.hooks.sound('rattle',1.2,{delay:.25});S.hooks.sound('glass',1,{s:'glass_large',delay:.1});
+  S.hooks.sound('crash_train',1.6);S.hooks.sound('boom',1,{kind:'charge',delay:.04,g:.6});S.hooks.sound('rattle',1.2,{skip:'train_crash'});S.hooks.sound('glass',1,{s:'glass_large',delay:.1});
   const P=q=>({x:q.x,y:q.y});
   sparks(P({x:BUF.x,y:T.gy-30}),40,'#ffd27a',T.dep);sparks(P({x:BUF.x-20,y:T.gy-80}),24,'#bff8ff',T.dep-10);flash({x:BUF.x,y:T.gy-50},60,'#fff0d0',T.dep);
   for(let i=0;i<6;i++)dust(BUF.x-60+i*24,T.gy-6,2.2,T.dep-30,'rgba(130,118,100,.7)');

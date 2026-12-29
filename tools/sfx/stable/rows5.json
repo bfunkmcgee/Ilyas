@@ -1,0 +1,194 @@
+[
+ {
+  "key": "finish_through",
+  "prompt": "Knife stabbed deep into a watermelon, soft wet squelching thud, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 1235924412,
+  "base": 100
+ },
+ {
+  "key": "finish_through",
+  "prompt": "Blade thrust into flesh, short heavy wet stab, gore sound effect, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 1051559210,
+  "base": 120
+ },
+ {
+  "key": "thud_dirt",
+  "prompt": "Heavy body slammed onto packed earth, deep powerful bass thump, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 881516522,
+  "base": 100
+ },
+ {
+  "key": "thud_dirt",
+  "prompt": "Heavy sandbag dropped hard onto dirt ground, big deep thud with dust and grit, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 1133375356,
+  "base": 120
+ },
+ {
+  "key": "elf_dash",
+  "prompt": "Superhero super speed burst, explosive whoosh with a deep bass boom, cinematic. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 551254035,
+  "base": 100
+ },
+ {
+  "key": "elf_dash",
+  "prompt": "Magical teleport dash, powerful fast air blast tearing past with a shimmering tail, fantasy game sound effect. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 1474054277,
+  "base": 120
+ },
+ {
+  "key": "hit_bullet",
+  "prompt": "Bullet hitting flesh, single sharp wet punchy smack, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 121111848,
+  "base": 100
+ },
+ {
+  "key": "hit_bullet",
+  "prompt": "Raw slab of meat struck hard once, short sharp wet slap with a deep thump, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 1883190718,
+  "base": 120
+ },
+ {
+  "key": "bullet_metal",
+  "prompt": "Single bullet stopped dead by a steel plate, one short hard punchy metal clank, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 162586101,
+  "base": 100
+ },
+ {
+  "key": "bullet_metal",
+  "prompt": "Bullet deflected by a magic shield, one short hard metallic impact with a faint crystal chime, fantasy game sound effect. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 2125983075,
+  "base": 120
+ },
+ {
+  "key": "man_hurt",
+  "prompt": "One man grunting in pain once, single short 'ugh', solo male voice, dry studio recording. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 1585711181,
+  "base": 100
+ },
+ {
+  "key": "man_hurt",
+  "prompt": "Single male hurt grunt, one man punched in the stomach, video game voice, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 696465627,
+  "base": 120
+ },
+ {
+  "key": "man_die",
+  "prompt": "One man's dying breath, single long falling exhale, solo male voice, dry studio recording. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 501352488,
+  "base": 100
+ },
+ {
+  "key": "man_die",
+  "prompt": "Single male death cry, one man, short falling 'aagh', video game voice, dry. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 1793407166,
+  "base": 120
+ },
+ {
+  "key": "scuff",
+  "prompt": "Single soft shoe pivot on a smooth stone floor, light quick brush and tap, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 295716160,
+  "base": 100
+ },
+ {
+  "key": "scuff",
+  "prompt": "One quick leather shoe step and turn on stone, soft tap, close-up. Length: 1 seconds",
+  "secs": 2,
+  "n": 12,
+  "seed": 1722250710,
+  "base": 120
+ },
+ {
+  "key": "bike_rival_loop",
+  "prompt": "Motorcycle engine running at a constant high speed, smooth continuous loud roar. Length: 9 seconds",
+  "secs": 9,
+  "n": 12,
+  "seed": 882103308,
+  "base": 100
+ },
+ {
+  "key": "bike_rival_loop",
+  "prompt": "Sport bike engine held at steady high rpm on a highway, continuous even drone. Length: 9 seconds",
+  "secs": 9,
+  "n": 12,
+  "seed": 1133831322,
+  "base": 120
+ },
+ {
+  "key": "debris_rattle",
+  "prompt": "Broken wooden planks and chunks of plaster falling and tumbling onto a stone floor, heavy thuds and clatter. Length: 2 seconds",
+  "secs": 3,
+  "n": 12,
+  "seed": 1855956092,
+  "base": 100
+ },
+ {
+  "key": "debris_rattle",
+  "prompt": "Splintered wood and rubble raining down after an explosion, large pieces thudding onto the floor. Length: 2 seconds",
+  "secs": 3,
+  "n": 12,
+  "seed": 429429994,
+  "base": 120
+ },
+ {
+  "key": "hex_shot",
+  "prompt": "Arcane energy cannon fired once, huge deep boom with a shimmering crystalline discharge and a long eerie magical tail. Length: 2 seconds",
+  "secs": 3,
+  "n": 12,
+  "seed": 210207872,
+  "base": 100
+ },
+ {
+  "key": "hex_shot",
+  "prompt": "Dark magic spell blast, heavy thunderous shot with crackling energy and a falling supernatural howl. Length: 2 seconds",
+  "secs": 3,
+  "n": 12,
+  "seed": 2072032278,
+  "base": 120
+ },
+ {
+  "key": "arm_tear",
+  "prompt": "Flesh slowly stretching and ripping apart, wet sinew tearing and snapping, gore sound effect, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 12,
+  "seed": 229589045,
+  "base": 100
+ },
+ {
+  "key": "arm_tear",
+  "prompt": "Thick wet leather stretched tight and torn slowly, long wet rip with stretching creaks, close-up. Length: 2 seconds",
+  "secs": 3,
+  "n": 12,
+  "seed": 2057859235,
+  "base": 120
+ }
+]
