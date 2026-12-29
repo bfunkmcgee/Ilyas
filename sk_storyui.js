@@ -416,8 +416,8 @@ Object.assign(CastLook.CAST,{'The man in white':{race:'elf',room:'office',role:'
     hair:'#dfe2e8',hairShade:'#80858f',hairHi:'#ffffff',hairLine:'#6a6e78',glasses:'#e2b65a',dark:'#0e0c14',eye:'#ffe6a8',accent:'#e2b65a',accentShade:'#8a6a2e',shoe:'#e6dfcf',shoeFar:'#b9b2a2'}),
   head:{skull:'old',ear:'swept',hair:'slick',glasses:1},
   outfit:{top:'suit',sleeves:'jacket',neck:'collar',tie:'tie',piping:0,square:1,watch:1,three:1},trail:null,build:{cm:191,bulk:1.02}}});
-// Tuiolet Hallowell, Mr. Hallowell's granddaughter (the user named her, 29 December 2026), from his picture of her. In no scene yet; the painting is only what stands in where the 3D cannot be had
-Object.assign(CastLook.CAST,{Tuiolet:{race:'elf',room:null,role:'Mr. Hallowell\u2019s granddaughter. In no scene yet',temper:null,
+// Tuiolet Hallowell, Mr. Hallowell's granddaughter (the user named her, 29 December 2026), from his picture of her. A main character and an antagonist (his word, the same day). In no scene yet; the painting is only what stands in where the 3D cannot be had
+Object.assign(CastLook.CAST,{Tuiolet:{race:'elf',room:null,role:'Mr. Hallowell\u2019s granddaughter, and an antagonist. In no scene yet',temper:null,
   col:CastLook.elfCol('#8a63b8',{hair:'#e4dfd2',hairShade:'#8f897c',hairHi:'#ffffff',dark:'#1d1526',eye:'#ffd9b0',button:'#3f6fe0'}),
   head:{skull:'soft',ear:'swept',hair:'longfall',scale:.96},
   outfit:{top:'coat',sleeves:'jacket',neck:'turtle',coat:{len:34},piping:1},trail:null,build:{cm:186,bulk:.94},

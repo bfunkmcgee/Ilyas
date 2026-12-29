@@ -69,7 +69,7 @@ void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y,clo=1.;
  // stands (wash), and the air between him and the lens (haze: its colour, how thick)
  if(zMe<0.&&em<.5){float fr=smoothstep(-2.2,-10.5,vZ-zMe),lm=dot(c,vec3(.3,.6,.1));if(!(id>23.5&&id<63.5)&&!(id>13.5&&id<16.5||id==19.||sk>.5)&&id!=3.&&!(c.r>.5&&c.r>c.b*1.5))c=mix(c,vec3(.170,.128,.262),fr*(id>63.5?.0:id>20.5&&id<23.5?.26:lm>.35?.40:.62));}
  if(em<.5)c*=wash;if(haze.w>0.)c=mix(haze.rgb,c,exp(vZ*haze.w));
- o0=vec4(em>.5?c:c*tone,em>.5?.55:face>1.5&&id==14.||em>.2?.86:sk>.5?.82:1.);   // (.86: a face drawn fine, whose edges are inked lightly)
+ o0=vec4(em>.5?c:c*tone,em>.5?.55:face>2.5&&id==14.?.872:face>1.5&&id==14.||em>.2?.86:sk>.5?.82:1.);   // (.86: a face drawn fine, whose edges are inked lightly; .872: and skin all over, however light it is painted, never taken for gold)
  o1=vec4(n.xy*.5+.5,id/127.,clamp((vZ-zAt)/zR+.5,0.,1.));}`;
 const NOCUT = new Float32Array(16 * CUTS);
 // the blood's colours, everyone's: dark, middling, and the open cut's
@@ -86,12 +86,12 @@ float gapOf(float i,float j){bool a=i>3.5&&i<5.5,b=j>3.5&&j<5.5;return (a&&j==1.
 void main(){vec4 a=texture(A,u),b=texture(B,u);float id=a.a<.1?0.:floor(b.z*127.+.5);
  if(id<.5){o=vec4(0.);return;}
  vec3 c=a.rgb;bool em=a.a<.7;vec2 nx=b.xy*2.-1.;vec3 n=vec3(nx,sqrt(max(0.,1.-dot(nx,nx))));float lum=dot(c,vec3(.3,.6,.1));
- float d=dot(n,L);bool hair=hairId(id),skin=id>13.5&&id<16.5||id==19.||a.a>.7&&a.a<.9,mach=id>63.5,gold=c.r>.5&&c.r>c.b*1.5&&!hair&&!em&&!(mach&&c.g<c.r*.6);
+ float d=dot(n,L);bool own=a.a>.866&&a.a<.88,hair=hairId(id),skin=id>13.5&&id<16.5||id==19.||a.a>.7&&a.a<.9,mach=id>63.5,gold=c.r>.5&&c.r>c.b*1.5&&!own&&!hair&&!em&&!(mach&&c.g<c.r*.6);
  if(em){o=vec4(c,1.);return;}
  // the planes of light: a dark cloth takes the key's colour in one flat plane and a narrow brighter one; hair and gold have a shade
  if(hair){float s=smoothstep(.16,.20,d),h=smoothstep(.80,.83,d);c=mix(c*(lum>.6&&c.b>=c.r*.88?vec3(.64,.67,.75):vec3(.70,.64,.50)),c,s);c=mix(c,min(c*1.12+.012,vec3(1.)),h*.8);}
  else if(gold){c*=mix(.62,1.,smoothstep(.05,.12,d));c=mix(c,min(c*1.2+.05,vec3(1.)),smoothstep(.86,.9,d)*.6);}
- else if(skin){float s=smoothstep(.10,.14,d),h=smoothstep(.70,.74,d);c=mix(c*.40,c,s);c=mix(c,c*1.3+key*.03,h);}
+ else if(skin){float s=smoothstep(.10,.14,d),h=smoothstep(.70,.74,d);if(own){s=smoothstep(.07,.17,d);h=smoothstep(.66,.78,d);}c=mix(c*(own?.54:.40),c,s);c=mix(c,c*1.3+key*.03,h);}
  // the deep lacquer of the helicopter: a mirror for the night, so by which way each place on it throws the eye: up into the sky in two flat steps, along
  // the horizon in one bright line, or down into the dark
  else if(id>111.5&&id<113.5){float s=smoothstep(-.02,.03,d),h=smoothstep(.52,.56,d),rv=2.*n.z*n.y;c=mix(c*vec3(.34,.38,.50),c*vec3(.80,.84,.92),s);c=mix(c,min(c*1.30+.05,vec3(1.)),h);c=mix(c,vec3(.97,.985,1.),smoothstep(.40,.44,rv)*(1.-smoothstep(.60,.64,rv))*.75*step(.2,lum));}
