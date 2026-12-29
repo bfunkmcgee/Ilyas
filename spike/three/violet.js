@@ -94,9 +94,9 @@ function pump(id) { const S = new Solid(), F = -3 - HEEL, n = 16, tab = (T, x) =
 const behind = ph => (1 - Math.cos(ph)) / 2;
 export const VIOLET = { name: 'The woman in violet', slim: true, half: 150, heel: HEEL, bareLegs: true, peau: true, skinHands: true, glow: [255, 200, 150],
   col: { cloth: C.cloth, cuff: C.cloth, trim: C.accent, trouser: C.skin, neck: '#4f2f24', glove: C.skin, toe: C.shoe, puff: C.cloth, frill: C.cloth, frillEdge: C.lace, panel: C.clothLt, lining: C.lining },
-  build: { fem: true, wide: .95, span: .88, stance: .90, chest: 1.0, waist: .96, hips: 1.02, belly: 1, back: 1, bust: .42, full: 6.6, part: 6.4, perk: 1, neck: .74, shoulder: .84, arms: .80, legs: .92, hands: .84, feet: .92 }, headK: 1.0, hem: HEM, cuffEdge: false, collar: false, weapon: null, reach: [4.5, 60], bareFrom: .80,
+  build: { fem: true, wide: .95, span: .81, stance: .90, chest: 1.0, waist: .96, hips: 1.02, belly: 1, back: 1, bust: .42, full: 6.6, part: 6.4, perk: 1, neck: .74, shoulder: .84, arms: .80, legs: .92, hands: .84, feet: .92 }, headK: 1.04, hem: HEM, cuffEdge: false, collar: false, weapon: null, reach: [4.5, 60], bareFrom: .80,
   head, hair, tresses, neckwear: choker, bodyTex, sleeveTex: sleeve, legTex, shoe: pump,
-  puff: { from: -.17, to: .49, out: 1.5, folds: 7, shape: [[0, .1, 1.6, 0], [.07, 3.6, 2.2, .06], [.18, 6.1, 2.7, .06], [.38, 7.5, 2.1, .03], [.64, 7.3, .9, .035], [.86, 5.9, .2, .06], [1, 3.9, 0, .07]] },
+  puff: { from: -.17, to: .49, out: 1.0, folds: 7, shape: [[0, .1, 1.6, 0], [.07, 3.6, 2.2, .06], [.18, 5.4, 2.6, .06], [.38, 6.5, 2.1, .03], [.64, 6.4, .9, .035], [.86, 5.3, .2, .06], [1, 3.8, 0, .07]] },
   bell: { from: .06, to: 1.04, r0: 2.8, r1: 6.4, drop: 3.4 },
   skirt: { tex: skirtTex, lining: [.110, .070, .157], ring: true, over: true, from: 0, to: TAU, cols: 29, lens: ph => lerp(19.5, 48, behind(ph) ** 1.7), flare: .85, folds: [2.6, 7, Math.PI], at: ph => lerp(.035, .075, behind(ph)), out: 1.05, hug: .84 },
   basque: BASQUE,
