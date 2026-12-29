@@ -28,7 +28,7 @@ try{new ResizeObserver(resize).observe(cv.parentElement);}catch(e){window.addEve
 resize();
 function updateCamera(rdt){
   const narrow=camNarrow();let lo=1e9,hi=-1e9;
-  for(const f of S.F){if(f.gone||f.entering)continue;const x=prjX(f.p[PEL].x,f.dep);if(x<lo)lo=x;if(x>hi)hi=x;}
+  for(const f of S.F){if(f.gone||f.entering||f.camSkip)continue;const x=prjX(f.p[PEL].x,f.dep);if(x<lo)lo=x;if(x>hi)hi=x;}
   // a short punch-in on the biggest moments
   const pk=S.punch&&!reduceMotion?(S.punch.t<.22?1:Math.max(0,1-(S.punch.t-.22)/.7)):0;
   const pz=(S.punch&&S.punch.z)||.1,tw=(narrow?camNarrowW(hi-lo,280,220):W)*(1-pz*pk),k=camRate(rdt,pk>0?6:3.5);

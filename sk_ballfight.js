@@ -109,7 +109,7 @@ function hurlInfo(A){const sv=S.story,K=hero();if(!sv||sv.key!=='duet'||sv.step!
 {const hi=helpInfo;helpInfo=function(A){const sv=S.story;return sv&&sv.key==='duet'?null:hi(A);};}
 // ---------- one of them, by the two of you ----------
 // The team throw: offered when she is on the same man, near him, and one of the statues is standing behind him or beside him. She takes his legs, he takes the rest.
-ACTIONS.teamthrow={name:'Throw him, together',cost:105};
+ACTIONS.teamthrow={name:'Team throw',cost:105};
 function teamThrowInfo(A){const sv=S.story;if(!sv||sv.key!=='duet'||!A||A!==hero()||A.dead||A.downed||A.clinch)return null;const P=partnerOf(A),D=targetOf(A);if(!P||P.downed||P.clinch||!D||D.dead||D.downed||D.clinch)return null;
   if(Math.abs(P.station-D.station)>280||Math.abs(A.station-D.station)>300)return null;const dir=Math.sign(D.station-A.station)||A.facing,st=statueNear(D.station,dir,true)||statueNear(D.station,-dir,true);return st?{D,P,st,dir:Math.sign(st.box.cx-D.station)||dir}:null;}
 cmdDef('Team','teamthrow',A=>!!teamThrowInfo(A));
@@ -121,7 +121,7 @@ cmdDef('Team','teamthrow',A=>!!teamThrowInfo(A));
   P.action={t0:S.t,end:1.9,body:bodyKeys(P,[[0,'now'],[t1,'guard',{px:xp,pz:P.lane},sstep],[t2,'guard',{crouch:.55,lean:.5},sstep],[t3,'guard',{crouch:.92,lean:.2},eIn],[1.9,'guard',sstep]]),arm:[{t:0,v:P.curArm||P.guardArm()},{t:t1,v:{hand:{sh:[.6*q,.5*q]},wAng:1,off:{sh:[.62*q,.55*q]},tilt:.1},e:eOut},{t:t2,v:{hand:{sh:[.5*q,.6*q]},wAng:1,off:{sh:[.52*q,.62*q]},tilt:.1},e:sstep},{t:t3,v:{hand:{sh:[.8*q,-.4*q]},wAng:0,off:{sh:[.8*q,-.3*q]},tilt:-.1},e:eIn},{t:1.9,v:()=>P.guardArm(),e:sstep}]};
   S.callouts.push({i:A.idx,text:'Together',age:0,life:1.2,dx:-dir*18,big:true});S.hooks.sound('swoosh',1);
   const events=[{t:t2,fn:()=>{D.action=null;D.motor=Math.min(D.motor,.2);}},{t:t3-.03,fn:()=>{S.hooks.sound('swoosh',2.4);throwInto(D,st,A,{T:.44,dmg:34+Math.floor(S.rng()*9),spin:2.6,high:118});}}];
-  ex.res={out:'hit',dmg:0,tech:{name:'Throw him, together'},kind:'teamthrow'};ex.plan={att:A.action,events,Tend:2.5,Cfn:()=>({x:D.p[CHE].x,y:D.p[CHE].y}),strikeX:xa,dash:0};ex.dur=2.5;S.hooks.log({type:'ball',A,P,D,st});S.hooks.status();return true;};}
+  ex.res={out:'hit',dmg:0,tech:{name:'Team throw'},kind:'teamthrow'};ex.plan={att:A.action,events,Tend:2.5,Cfn:()=>({x:D.p[CHE].x,y:D.p[CHE].y}),strikeX:xa,dash:0};ex.dur=2.5;S.hooks.log({type:'ball',A,P,D,st});S.hooks.status();return true;};}
 // (on auto he takes it when it is offered, more often than not)
 {const ac=aiChoice;aiChoice=function(i){const A=S.F[i];if(A&&A===hero()&&teamThrowInfo(A)&&S.rng()<.55)return'teamthrow';return ac(i);};}
 // each of them stays on his own side of the statues once he is up again

@@ -35,6 +35,11 @@ function ballBody(c,q,e){const J=DANCE.joints(q),h=e.h,cy=Math.cos(e.yaw),sy=Mat
 function lobbyWayDraw(){const D=LOBBY_WAY,f=LOBBY.far,b=(x0,x1,h0,h1,d,col)=>{const a=P(x0,GB-h0,d),e=P(x1,GB-h1,d);ctx.fillStyle=col;ctx.fillRect(a.x,e.y,e.x-a.x,a.y-e.y);},x0=D.x-D.w/2,x1=D.x+D.w/2,o=clamp(S.lobbyWay||0,0,1);
   b(x0-10,x1+10,0,D.h+12,f,'#17130f');b(x0-6,x1+6,0,D.h+7,f,'#8a6a34');b(x0-3,x1+3,0,D.h+4,f,'#17130f');b(x0,x1,0,D.h,f,'#040305');if(o<1){const w=D.w/2*(1-o*.86);for(const[u,v]of[[x0,x0+w],[x1-w,x1]]){b(u,v,0,D.h,f,'#2c2119');b(u+4,v-4,12,68,f,'#3a2c20');b(u+4,v-4,78,D.h-8,f,'#3a2c20');}b(D.x-3,D.x-1,72,92,f,'#c9a24a');b(D.x+1,D.x+3,72,92,f,'#c9a24a');}}
 
+// ---------- the team throw on the panel ----------
+// (it takes no roll: what it says is what it does)
+V11UI.init.push(()=>{const ci=cmdInfo0;cmdInfo0=function(A,D,k){if(k!=='teamthrow')return ci(A,D,k);const I=teamThrowInfo(A);return{tq:I?'Into the statue':'Not in reach',h:`sure \u00b7 ${actionCost(A,k,0)} tempo`,ok:!!I,mark:'team'};};
+  const rt=roleTextBase;roleTextBase=function(A,D,k){if(k!=='teamthrow')return rt(A,D,k);const I=teamThrowInfo(A);return I?`You and ${I.P.name} throw ${I.D.name} through the statue beside him. No roll. He takes 34 to 42 and is on the floor.`:'';};});
+
 // ---------- what he overhears ----------
 // The line that is being said, on a dark plate over whoever says it, with a point down to them; it stays inside the picture
 V11UI.screen.push(()=>{const B=S.ball,T=B&&B.talk;if(!T||S.card)return;const text=BALLSAYS.talk[T.g][T.i],u=S.t-T.t0,d=HEAR.line(text),a=clamp(Math.min(u/.14,(d-u)/.18),0,1);if(!(a>0)||!GROUPS[T.g])return;

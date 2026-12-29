@@ -303,7 +303,7 @@ BALL_STAGES.push({key:'order',num:'',title:'',sub:'',part:'ball',arena:'service'
   spawn:[WING.at.fight,[400,124,1],[432,40,1],[486,46,1],[596,132,1],[640,70,1]],
   setup(st){const K=hero(),W0=wingNew({mask:[WING.at.drop[0]-16,WING.at.drop[1],-1,S.t-9],case:1,guns:false,charge:false,inside:true});S.fade=0;K.zMax=WING.far-14;K.holsters=true;
     standEasy(K);stowBlade(K);putAt(K,WING.at.out[0],WING.at.out[1],1);K.build();S.F.forEach((f,i)=>{if(f.team===1){f.name='Elite guard '+['','A','B','C','D','E'][i];f.facing=-1;f.build();}});
-    W0.star=ballNpc(STAR_KEY,STAR_SEED,WING.at.star[0],WING.at.star[1],-1);W0.star.zMax=WING.far+20;W0.sleeper=storyExtra('Guard',{seed:9131,ward:'lobby',arms:'lobby',x:WING.chair.x,dep:WING.chair.d,facing:1});sleepAt(W0.sleeper);},
+    W0.star=ballNpc(STAR_KEY,STAR_SEED,WING.at.star[0],WING.at.star[1],-1);W0.star.zMax=WING.far+20;W0.sleeper=storyExtra('Guard',{seed:9131,ward:'lobby',arms:'lobby',x:WING.chair.x,dep:WING.chair.d,facing:1});sleepAt(W0.sleeper);W0.sleeper.camSkip=true;},
   *intro(st){const K=hero(),W0=S.wing,Tu=W0.star,T=BALLSAYS;letter(1);wingCam(120,620,0,40,380);S.camCut.snap=true;
     yield* goTo(K,WING.at.fight[0],WING.at.fight[1],84,{direct:true});K.facing=1;
     // they are already there
@@ -315,8 +315,10 @@ BALL_STAGES.push({key:'order',num:'',title:'',sub:'',part:'ball',arena:'service'
     // the walls open: cover, his and theirs
     wingCam(430,900,1.6,330,430);S.hooks.sound('gate',1,{take:1});S.shake=Math.max(S.shake,6);const t0=S.t;wingCover();yield* until(()=>{W0.cover=clamp((S.t-t0)/.42,0,1);return W0.cover>=1;},.7);S.hooks.sound('thud',300);yield* wait(.45);},
   introSkip(st){},
-  *outro(st){const K=hero(),W0=S.wing;letter(1);wingCam(760,620,1.4,780,380);K.guarding=K.counter=false;yield* act(K,rollUpAction(K,S.t));stowBlade(K);standEasy(K);
-    yield* goTo(K,WING.door.x,WING.far-18,112);W0.door=1;S.hooks.sound('gate',.7,{take:0});yield* all(goTo(K,WING.door.x,WING.far+12,80,{direct:true}),(function*(){yield* wait(.25);yield* fadeTo(1,.5);})());},
+  // (the picture goes with him, over the men he has left on the floor, to the ballroom's door)
+  *outro(st){const K=hero(),W0=S.wing,at=()=>clamp(K.p[PEL].x+44,WING.at.fight[0],WING.door.x-54);let on=true;letter(1);wingCam(at(),520,2.6,at(),330);K.guarding=K.counter=false;
+    yield* all(until(()=>{if(S.camCut)S.camCut.x=S.camCut.xn=at();return!on;},40),(function*(){yield* act(K,rollUpAction(K,S.t));stowBlade(K);standEasy(K);
+      yield* goTo(K,WING.door.x,WING.far-18,112);W0.door=1;S.hooks.sound('gate',.7,{take:0});yield* all(goTo(K,WING.door.x,WING.far+12,80,{direct:true}),(function*(){yield* wait(.25);yield* fadeTo(1,.5);})());on=false;})());},
   outroSkip(st){S.fade=1;}});
 // the cover out of the walls: four slabs of it, that nobody breaks (barrierNew, sk_story.js)
 function wingCover(){if(S.divs.some(w=>w.pop))return;for(const[x,d0,d1]of WING.cover){const w=barrierNew(x,d0,d1);w.pop=true;}}
