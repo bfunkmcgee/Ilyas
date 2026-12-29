@@ -94,3 +94,7 @@
   painters; the published page draws them through their skins, and most of those painters' lines never run there. And at two
   pixels a point: at one the painters leave their fine lines out. V122's pooled points passed 1,440 frames on the published
   page at one pixel a point and were wrong on the other page at two (the coat's piping: above, the scratch points).
+- `bootpage` on GitHub, red with no FAIL line in it (V150, twice): the page opened as a file took over 30 s beside the other suites, and the
+  check stops there. Three of it at once do the same here; alone it passes, and the page opened as fast as V149's by turns.
+- The look review's timing step holds a page open for each frame it times: with 23 of them Chromium ran out of memory on a machine of 8 GB ("Target
+  crashed" in costs.log). Its frames timed six at a time with costs.js, and the review then read with `--analyse`, came through.

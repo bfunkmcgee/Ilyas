@@ -12,6 +12,8 @@ import { SABLE } from './sable.js';
 import { goblinKit, carveAhead } from './goblin.js';
 import { ixetKit, ixetAhead, TailBit } from './ixet.js';
 import { QADIR, BRASK, IYLA, DORAN, KESSA, KADE, HALLOWELL, WHITE, AMRI } from './elves.js';
+import { VIOLET } from './violet.js';
+import { SILVER } from './silver.js';
 import { crewKit, crewOK } from './crew.js';
 import { folkKit, folkOK, folkAhead } from './folk.js';
 import { pitKit, pitOK } from './gear.js';
@@ -34,7 +36,7 @@ import { install as standBehind } from './stand.js';
 import { install as checkpoint } from './checkpoint.js';
 import { shield } from './carrier.js';
 // who has a 3D figure, by his name in the game
-const CAST3 = { Orrin: ORRIN, Hesk: HESK, Odile: ODILE, Sable: SABLE, Qadir: QADIR, Brask: BRASK, Iyla: IYLA, Doran: DORAN, Kessa: KESSA, Kade: KADE, Hallowell: HALLOWELL, 'The man in white': WHITE, Amri: AMRI };
+const CAST3 = { Orrin: ORRIN, Hesk: HESK, Odile: ODILE, Sable: SABLE, Qadir: QADIR, Brask: BRASK, Iyla: IYLA, Doran: DORAN, Kessa: KESSA, Kade: KADE, Hallowell: HALLOWELL, 'The man in white': WHITE, Amri: AMRI, 'The woman in violet': VIOLET, 'Steeliea': SILVER };
 // (a named one by the look the game has for him; an ordinary man by what the game rolled for him, sk_castui.js crewSpec)
 const WHO = new Map(), who = spec => { if (!spec) return null; if (!WHO.has(spec)) WHO.set(spec, Object.keys(CastLook.CAST).find(k => CastLook.CAST[k] === spec) || null); return WHO.get(spec); };
 const kitOf = (F, spec) => F.pitCast && !F.beast && folkOK(spec) ? folkKit(spec, F) : CAST3[who(spec)] || (crewOK(spec) && !F.pitCast && !F.beast ? crewKit(spec, F) : null);
@@ -64,7 +66,7 @@ export function draw(c, F, o, K = ILYAS) {
   // (the bike under him is in the same picture, so each is before or behind the other as it is in the round)
   const V = F.mount && F.mount.kind === 'bike' && !F.mount.hide ? F.mount : null, bike = V ? bikeOf(V) : null, ride = V ? { B: V, bike, dep: F.dep, u: F.mountU ?? 1, v: Math.max(-900, Math.min(900, V.spd || ((V.vx || 0) + (S.scrollV || 0)) * V.fa)), yaw: o.yaw || 0 } : null; if (f.bike !== bike) { if (f.bike && f.bike.g.parent === f.body) f.bike.g.removeFromParent(); f.bike = bike; } if (bike && bike.g.parent !== f.body) f.body.add(bike.g);
   // (in the helicopter's door his coat goes with the machine, and hangs in the wind of it)
-  let gust = 0; if (F.inHeli && typeof heliDoor === 'function') { const D = heliDoor(F.inHeli), w = f.rode; if (w && w.H === F.inHeli && f.coat) f.coat.carry(D.x - w.x, 0); f.rode = { H: F.inHeli, x: D.x, y: D.y }; gust = Math.max(-260, Math.min(260, ((F.inHeli.xT ?? F.inHeli.x) - F.inHeli.x) * -.5)); } else f.rode = null;
+  let gust = 0; if (F.inHeli && typeof heliDoor === 'function') { const D = heliDoor(F.inHeli), w = f.rode; if (w && w.H === F.inHeli && f.coat) { f.coat.carry(D.x - w.x, 0); if (f.train) f.train.carry(D.x - w.x, 0); } f.rode = { H: F.inHeli, x: D.x, y: D.y }; gust = Math.max(-260, Math.min(260, ((F.inHeli.xT ?? F.inHeli.x) - F.inHeli.x) * -.5)); } else f.rode = null;
   f.other = other; f.rideDep = F.dep; const chain = chainOf(gy); const held = T3.pose ? T3.body : null; f.pose(held ? held.J : T3.pose && T3.stride ? T3.stride.J : p, held ? 1 : fa, b, held ? 0 : gy, held ? 0 : o.yaw || 0, o.headYaw ?? (o.yaw && typeof FigKit !== 'undefined' && FigKit.headYaw && o.spin != null ? FigKit.headYaw(o.yaw) : o.yaw || 0), o, { armed, two, easy, severed: !!F.severed, gore: typeof GoreLook !== 'undefined' && GoreLook.PAL && GoreLook.PAL[S.gore] ? GoreLook.PAL[S.gore].mid : '#1c1420', blade: mine || belt, stow: stow || belt, other, rc: cl01(1 - ((o.now || 0) - (F.lastShot || -9)) / .12), charge: typeof F.charge === 'number' ? F.charge : 0, sheath, grips: mgun, gust, wear, ride, body: held, stride: T3.pose ? T3.stride : null, face: T3.pose ? T3.face : null, cape: T3.pose && K.wears && !F.coatOff ? T3.cape : null, run: T3.pose ? T3.run : null, mirror: !!K.pit, pocket: !!F.pocketHand, phantom: F.phantom || 0, drain: cl01(F.drain), eyeDr: cl01(F.drain) * (1 - cl01(F.eyeLit)), arc: mode, chain, scab: !!F.scab && !F.dead, openR: !armed, openL: !two && (easy || !!F.dead) && !cleave, lying, walking: !!F.cutWalk || Math.abs(F.velX || 0) > 30 });
   if (T3.pose) { f.at = o.now || 0; wounds(f, F, K); T3.pose.push({ f, gy, F }); return true; }
   tipped(f, V, gy, bike ? tip3 : 0);
@@ -90,7 +92,7 @@ export function draw(c, F, o, K = ILYAS) {
   // the charge in the old pistol's runes, spilling off it
   if (other && other.key === 'hexpistol' && typeof F.charge === 'number' && F.charge > 0 && f.muzzle) { c.save(); c.globalCompositeOperation = 'lighter'; const g = .8 + .2 * Math.sin((o.now || 0) * 14); for (const [x, r, a] of [[4.4, 7, .7], [11, 10, .34], [17, 11, .4], [23, 13, .5]]) { const q = flat(f, f.muzzle.at(x, other.gun.bore + (x < 5 ? 2.9 : 0))), R = r * (.6 + .5 * F.charge); c.globalAlpha = a * F.charge * g; c.drawImage(spot(185, 140, 255), q.x - R, q.y - R, 2 * R, 2 * R); } c.restore(); }
   // the light of his eyes, spilling a little past them
-  c.save(); c.globalCompositeOperation = 'lighter'; if (K.glow && !F.severed) for (const e of f.eyes) { if (e.n < .12) continue; const { x, y } = flat(f, e.p), r = 5.2 * (o.opening ? 1.4 : 1); c.globalAlpha *= 1; const al = Math.min(1, e.n * 1.5) * .5 * (wear ? 1 - wear.eyeDr : K.pit ? 1 - cl01(F.drain) * (1 - cl01(F.eyeLit)) : 1); c.save(); c.globalAlpha *= al; c.drawImage(glow(K), x - r, y - r, 2 * r, 2 * r); c.restore(); } c.restore();
+  c.save(); c.globalCompositeOperation = 'lighter'; if (K.glow && !F.severed) for (const e of f.eyes) { if (e.n < .12) continue; const { x, y } = flat(f, e.p), g = o.opening ? 1 : K.eyeGlow ?? 1, r = 5.2 * (o.opening ? 1.4 : .5 + .5 * g); c.globalAlpha *= 1; const al = Math.min(1, e.n * 1.5) * .5 * g * (wear ? 1 - wear.eyeDr : K.pit ? 1 - cl01(F.drain) * (1 - cl01(F.eyeLit)) : 1); c.save(); c.globalAlpha *= al; c.drawImage(glow(K), x - r, y - r, 2 * r, 2 * r); c.restore(); } c.restore();
   // a weapon the model does not have is the game's own drawing of it
   if (armed && !mine && !other) { if (elven && typeof KaelLook !== 'undefined') bladeBy(c, F, o, mode); else if (o.drawOther) o.drawOther(F); }
   if (o.afterTorso && !K.scab && !stow && !belt && !sheath) o.afterTorso(F);

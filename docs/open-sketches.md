@@ -4,6 +4,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 
 One line each: the date, the branch, what it is, what is still open.
 
+- 29 Dec, `claude/woman-in-violet`: the woman in violet, a new 3D figure from his picture of her (`spike/three/violet.js`, with loose hair in `tresses.js`; a working name, in no scene yet). Her page is "The woman in violet in 3D: test", artifact `2af9cf95-7255-495c-bb54-0931842a3ff9`. On main since V150 with what Steeliea needed of it, still unfinished. On 29 December he said that a sketch of Tuiolet Hallowell, Auden Hallowell's granddaughter (Veil_lore LN16, LN17), is made already: most likely this is she, to be confirmed before she is given the name. Open: his verdict; her name, her part and her weapon; whether her drawn face (`faceTex`: eyes with an iris, where everyone else has blank lit ones) goes to the rest of the cast; the painted stand-in is only roughly her; no suites run.
 - Since V136, the city's skyline and the new Hallowell Tower (`docs/how/city.md`): the sand in the windows of the desert dream (the fall) has not been looked at against the new tower; Act I is as it was. No phone has been timed.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
@@ -11,6 +12,7 @@ One line each: the date, the branch, what it is, what is still open.
 
 ## Faults seen, not started
 
+- Since V150, Steeliea (`docs/how/figures-3d.md`): in no scene yet, her part in the story and her weapon not chosen (the dagger is a stand-in); painted, where the 3D cannot be had, she is only roughly herself and both her ears are whole; no phone has been timed with her.
 - 28 Dec, on V142 and V143: the dining room on the game's older rules, from one seed (`Math.random=mulberry32(7*977+5)`), played twice in fresh pages and neither drawn, came out once with a body half a unit off at the 18th blow and otherwise the same. Something in the page answers to the real clock. Not seen under the new rules in seven seeds. (29 Dec: the Line's fight came out another way in 2 of 9 runs of the look review on one build, so its `line_c3.7` read .65 once on a wide screen, .84 in the others.)
 - Since V148, the jump at the Checkpoint (`docs/how/scene-checkpoint.md`): nobody has listened to it, and no sound was made for its slow stretches; the signs down its street (Bar, Hotel, Diner, Loans, Pawn, Tea, Baths, Rooms) are stand-in words in plain block letters, passed with the look on 29 December but not made as `docs/how/signs.md` has signs made (`EnvSigns`); no phone has been timed.
 - Since V145, the Pit (`docs/how/act1-places.md`, `docs/how/picture-places.md`): what Ilyas thinks at the lane's six things to look at are stand-in lines he has not chosen; no scene is set on the lane at dusk or at night yet, though both are painted; no phone has been timed with the Pit's pictures.
