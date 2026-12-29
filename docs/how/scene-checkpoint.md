@@ -1,6 +1,6 @@
 # The Checkpoint
 
-**The jump is filmed in the round (since V147; spike/three/ram.js, block.js, town.js, blaze.js).** Asked for on 29 December 2026: the jump off his bike, the shot
+**The jump is filmed in the round (since V148; spike/three/ram.js, block.js, town.js, blaze.js).** Asked for on 29 December 2026: the jump off his bike, the shot
 into its tank and the blast that wrecks the carrier as "a action packed 3d cut scene" that "pulls back out to the vantage point of the 2d scene so it feels like a
 seamless transition"; then, of the first sketch, "make the background have depth ... instead of looking like a flat wall, then while zooming back out ... transition back to
 the flat background". It runs about ten seconds, on the stage's `intro`, and can be skipped at any moment (`introSkip`).
@@ -19,7 +19,9 @@ the flat background". It runs about ten seconds, on the stage's `intro`, and can
   distance all the way (`wy`), while the colour goes over to the picture's; so by four fifths of the move the city is the page's picture on its wall, whatever was built. The lens
   starts turned toward the carrier and comes round as it draws back (page.js, `toward` and `crane`). Nothing new needs lining up by hand: give it a place on the picture.
 - **The join.** The fight's page is drawn as ever under the last half second, and the film is laid over it thinner and thinner (`UFILM.view.sit`, sk_underui.js). On the picture
-  the two differ by 0.2 of 255.
+  the two differ by 0.2 of 255. What moves in the page's picture (living-places.md) is still while a film covers it and may move again from the moment the page comes up through this one
+  (`UnderFilm.covers`), so that it fades in: let go only when the film was over, the wet road and the lamps all jumped in that one picture (1.6 of 255 for .35). A machine with
+  no graphics card shows none of it unless told to (`EnvLook.moving('force')`), and it is on another sheet than `cv`: measure it from a screenshot.
 - **Without its picture** (not read yet, or refused) the city is stood up from the painter's own drawing (`drawn`, block.js), as the page has it then. The street's
   photographed surfaces are read ahead with it (`WAY`, envx/env_pics.js). Without the 3D the jump plays side on in the page's picture, at the same pace.
 - **The fire** (blaze.js) is soft rounds drawn at half the size, hidden by the people and by the concrete barriers.
