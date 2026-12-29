@@ -1,4 +1,4 @@
-// The head of the woman with the silver ear: her own, not one of the generator's (head_data.js). A line down the middle of her face, as she is seen
+// The head of Steeliea Razorgrove: her own, not one of the generator's (head_data.js). A line down the middle of her face, as she is seen
 // from the side, and how wide she is at each height; then what stands on it: her nose, lips, brow and cheekbones, the hollows for her eyes. In the
 // head's own places: x forward, y up, z out to her right. Her eyes are at y .6, her mouth at -5, her chin at -8.
 import { Grid, lerp, ease, cl } from './shape.js';
