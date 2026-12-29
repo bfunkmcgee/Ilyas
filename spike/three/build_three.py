@@ -6,6 +6,7 @@ standing, walking, turning, cutting) handed to its loader as one more part. The 
     python3 spike/three/build_three.py    spike/three/out/three-test.html, and out/index.html wrapped for publishing
     WHO=Tuiolet python3 spike/three/build_three.py    the same, opening on one of them and named for them
     python3 spike/three/build_three.py --knife    the same with the test page of the knife Non Cado in place of the show (show_knife.js)
+    python3 spike/three/build_three.py --ball     the same with the masked ball's test page (show_ball.js): a button for each scene, and the two proofs
 """
 import json
 import os
@@ -24,6 +25,10 @@ NAME, ENTRY = ('Ilyas: the knife Non Cado', 'show_knife_main.js') if KNIFE else 
 if KNIFE:
     ABOUT = ('A test page for the Ilyas RPG: the knife Non Cado, made from photographs of the real one and worn on the thigh by Steeliea, an elf. Turn it over in 3D, '
              'sheathe it, see her stand, walk, draw it, cut with it and put it back, and fight her or beside her.')
+if '--ball' in sys.argv[1:]:
+    NAME, ENTRY = 'Ilyas: the masked ball, test', 'show_ball_main.js'
+    ABOUT = ('A private test page for the Ilyas RPG: the new stretch of the prologue, the masked ball, rough. A button for each scene, one couple dancing on the beat map, '
+             'and the crowd with the frame time on the screen.')
 
 
 def main():

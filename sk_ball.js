@@ -193,7 +193,7 @@ const HEAR={near:98,gone:300,line:t=>1.35+t.length*.047};
 V11.step.push(()=>{const B=S.ball;if(!B)return;const T=B.talk;
   if(T){const L=BALLSAYS.talk[T.g];if(S.cut&&S.story.step!=='explore'||S.cut&&!B.keepTalk){B.talk=null;}else if(S.t-T.t0>=HEAR.line(L[T.i])){if(T.i+1<L.length){T.i++;T.t0=S.t;}else B.talk=null;}}
   if(!exOn()||S.cut||B.people==='gone')return;const K=hero();
-  for(const g in GROUPS){if(B.heard[g])continue;const[x]=GROUPS[g];if(Math.abs(K.station-x)>HEAR.near)continue;if(B.talk&&Math.abs(K.station-GROUPS[B.talk.g][0])<HEAR.near)continue;B.heard[g]=true;B.talk={g,i:0,t0:S.t};S.hooks.ball('hear',g);break;}});
+  for(const g in GROUPS){if(B.heard[g])continue;const[x]=GROUPS[g];if(Math.abs(K.station-x)>HEAR.near)continue;if(B.talk&&Math.abs(K.station-GROUPS[B.talk.g][0])<HEAR.near)continue;if(B.talk)B.heard[B.talk.g]=false;B.heard[g]=true;B.talk={g,i:0,t0:S.t};S.hooks.ball('hear',g);break;}});
 S.hooks.ball=()=>{};
 
 // ===== SCENE 4: THE DANCE =====
@@ -326,7 +326,7 @@ function orderDone(){const K=hero(),W0=S.wing;S.story.flags.met=true;if(W0.star)
 
 // ===== SCENES 9 TO 11: THE EMPTY BALLROOM =====
 BALL_STAGES.push({key:'duet',num:'',title:'',sub:'',part:'ball',arena:'ballroom',next:'lobbyback',noXP:true,cardDur:0,
-  foes:[{name:'Chaperone',seed:9311,weapon:'sword',skill:4,temper:'plain',hp:150,color:'#d9a441',human:true,ward:'lobby',arms:'lobby'},{name:'Chaperone',seed:9353,weapon:'axe',skill:4,temper:'rusher',hp:150,color:'#c9563f',human:true,ward:'lobby',arms:'lobby'}],
+  foes:[{name:'Chaperone',seed:9311,weapon:'sword',skill:4,temper:'plain',hp:380,color:'#d9a441',human:true,ward:'lobby',arms:'lobby'},{name:'Chaperone',seed:9353,weapon:'axe',skill:4,temper:'rusher',hp:380,color:'#c9563f',human:true,ward:'lobby',arms:'lobby'}],
   spawn:[[330,84],[620,96,1],[700,44,1]],
   setup(st){const K=hero(),B=ballNew({look:'dim',people:'gone',lift:1,danced:true,taken:true});S.fade=1;K.zMax=BALL.far-8;standEasy(K);stowBlade(K);putAt(K,BALL.doors.service.x,BALL.end.d+10,1);K.build();statuesUp();
     B.star=ballNpc(STAR_KEY,STAR_SEED,TUI_AT[0],TUI_AT[1],1);const L=B.lady=ladyJoins(BALL.at.her[0]-30,BALL.at.her[1]-6);L.facing=-1;S.F.forEach((f,i)=>{if(f.team===1&&!f.npc){f.name=i===1?'Chaperone A':'Chaperone B';f.hidden=true;f.offstage=true;}});},

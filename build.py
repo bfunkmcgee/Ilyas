@@ -113,7 +113,7 @@ MOVE_PARTS = (('spike', 'motion', 'motion.js'), ('spike', 'layers', 'layers.js')
 # Not in test_page.html: the browser checks draw the painted figures, and the 3D has its own (sk_three_page.js, on the published page).
 THREE_OUT = os.path.join('spike', 'three', 'out', 'three.js')
 # (not in the game: the test page's own part, build_three.py)
-THREE_NOT = ('show.js', 'show_main.js', 'show_knife.js', 'show_knife_main.js', 'knife_view.js')
+THREE_NOT = ('show.js', 'show_main.js', 'show_knife.js', 'show_knife_main.js', 'knife_view.js', 'show_ball.js', 'show_ball_main.js')
 def build_three(force=False):
     here = path('spike', 'three'); out = path(THREE_OUT)
     srcs = [os.path.join(here, f) for f in sorted(os.listdir(here)) if f.endswith('.js') and f not in THREE_NOT] + [path('package-lock.json')]

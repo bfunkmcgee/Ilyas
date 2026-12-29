@@ -93,7 +93,7 @@ const DANCE=(()=>{
       f=q.how==='tap'?e:land<-.004?land:Math.max(up,land*(1-sstep((b-q.b)/.5)));const t=tip(f,k,h0);x=q.x+Math.cos(a)*t[0];z=q.z+Math.sin(a)*t[0];y=t[1];w=q.tap?.12:sstep((b-q.b)/.22);if(q.b<-5)w=1;}
     else{const u=clamp((b-q.up)/(nx.b-q.up),0,1),e=sstep(u),f0=foot(D,r,i,q.up-1e-4,at(D[r].rise,q.up)[0],home(D,r,q.up)),f1=PITCH[nx.how],t=tip(f1,k,h0),x1=nx.x+Math.cos(nx.a)*t[0],z1=nx.z+Math.sin(nx.a)*t[0],far=Math.hypot(x1-f0.x,z1-f0.z),fwd=((nx.x-f0.x)*Math.cos(nx.a)+(nx.z-f0.z)*Math.sin(nx.a))>8;
       x=lerp(f0.x,x1,e);z=lerp(f0.z,z1,e);a=f0.a+wrap(nx.a-f0.a)*e;f=keyed(fwd?[[0,f0.f],[.25,Math.max(.5,f0.f)],[.7,.08],[1,f1]]:[[0,f0.f],[.3,Math.max(.40,f0.f)],[1,Math.max(f1,.02)]],u);
-      y=lerp(f0.y,t[1],e)+(nx.lift??Math.min(7,2.2+far*.07))*k*Math.sin(Math.PI*Math.min(1,u*1.06));const low=k*Math.max(11.4*Math.sin(f)-3+h0/k*Math.cos(f),0)*0;y=Math.max(y,low);w=0;}
+      y=lerp(f0.y,t[1],e)+(nx.lift??Math.min(7,2.9+far*.07))*k*Math.sin(Math.PI*u);const low=k*Math.max(11.4*Math.sin(f)-3+h0/k*Math.cos(f),0)*0;y=Math.max(y,low);w=0;}
     return{x,y,z,a,f,w};}
 
   // ---------- what a hand is at ----------

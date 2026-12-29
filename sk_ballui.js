@@ -65,6 +65,8 @@ S.hooks.ball=(k,v)=>{if(k==='music'){CLICK.on=v;return;}if(!S.soundOn||!AC||AC.s
   try{if(k==='flute'){const a=AC,t0=a.currentTime+.05;CALL_NOTES.forEach(([t,f],i)=>{const d=i===CALL_NOTES.length-1?.75:.2,s=a.createOscillator(),s2=a.createOscillator(),g=a.createGain();s.type='sine';s2.type='triangle';s.frequency.value=f;s2.frequency.value=f*2;const g2=a.createGain();g2.gain.value=.12;s2.connect(g2);g2.connect(g);g.gain.setValueAtTime(.0001,t0+t);g.gain.linearRampToValueAtTime(.42,t0+t+.03);g.gain.setValueAtTime(.36,t0+t+d*.6);g.gain.exponentialRampToValueAtTime(.0001,t0+t+d);s.connect(g);g.connect(master);for(const q of[s,s2]){q.start(t0+t);q.stop(t0+t+d+.03);}});}
     else if(k==='lift')nz(2.4,'lowpass',160,240,.8,.35);}catch(e){}};
 // the song under the prologue is not heard at the ball: it goes out as he opens the door to it, and comes up again in the hallway
+// (on an upright phone the goal of a walk stands under the two buttons at the top: sk_css_ball.css)
+V11UI.tick.push(()=>{const on=!!(S.ex&&S.ex.on&&S.story&&['lobby','ball','wing','duet','lobbyback'].includes(S.story.key)),c=document.body.classList;if(on!==c.contains('ball-walk'))c.toggle('ball-walk',on);});
 MUSIC.out=1;
 V11UI.tick.push(()=>{const k=S.story&&S.story.key,off=k==='ball'||k==='duet'||k==='lobby'&&S.lobbyWay>0,to=off?0:1;if(MUSIC.out!==to){const d=to>MUSIC.out?.012:-.02;MUSIC.out=clamp(MUSIC.out+d,0,1);if(Math.abs(MUSIC.out-to)<.02)MUSIC.out=to;}});
 // ===== BALL UI END =====

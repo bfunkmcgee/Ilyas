@@ -23,10 +23,11 @@ function ballDone(k){const sv=S.story;return!!(sv&&sv.pieces&&sv.pieces[k]);}
 function ballFloor(D){const sv=S.story;if(!D||!sv||sv.step!=='fight'||S.cut||D.npc)return 0;
   if(sv.key==='duet'&&D.ally)return 1;if(D.team!==1)return 0;const last=S.F.filter(f=>f.team===1&&!f.dead&&!f.npc).length<=1;
   if(sv.key==='order'&&!ballDone('empty')&&last)return Math.ceil(D.maxHp*.4);
-  if(sv.key==='duet'&&!ballDone('same')&&last)return Math.ceil(D.maxHp*.2);return 0;}
+  // (nor is the other of the two put down for good in one blow while he has any strength to speak of)
+  if(sv.key==='duet'&&!ballDone('same'))return last?Math.ceil(D.maxHp*.2):D.hp>D.maxHp*.3?Math.ceil(D.maxHp*.12):0;return 0;}
 {const hold=(D,r)=>{const fl=ballFloor(D);if(r&&fl&&(r.out==='hit'||r.out==='crit')){if(D.hp-r.dmg<fl){if(r.dmg>=D.hp)r.kd=true;r.dmg=Math.max(0,D.hp-fl);}if(r.tech&&r.tech.fin)r.tech={...r.tech,fin:null};}return r;};
   const ra=resolveAttack;resolveAttack=function(A,D){return hold(D,ra.apply(this,arguments));};const rs=resolveShot;resolveShot=function(A,D){return hold(D,rs.apply(this,arguments));};
-  const k=kill;kill=function(D,dir){const fl=ballFloor(D);if(fl&&!D.dead){D.hp=Math.max(fl,D.hp);if(!D.downed)knockDown(D);return;}return k.apply(this,arguments);};}
+  const k=kill;kill=function(D,dir){const fl=ballFloor(D);if(fl&&!D.dead){D.hp=D.team===1?Math.max(fl,Math.min(D.hp,Math.round(D.hp-D.maxHp*.4))):Math.max(fl,D.hp);if(!D.downed)knockDown(D);return;}return k.apply(this,arguments);};}
 
 // ===== SCENE 8: THE EMPTY GUNS =====
 // One of them left: both guns come up, both triggers go, and there is nothing in either. They look at them, and throw them away.
@@ -88,6 +89,22 @@ function throwInto(D,P,by,o={}){const T=o.T||.40,dir=Math.sign(P.box.cx-D.p[PEL]
 {const ra=resolveAttack;resolveAttack=function(A,D){const r=ra.apply(this,arguments),sv=S.story;if(r&&sv&&sv.key==='duet'&&sv.step==='fight'&&A.team===1&&D===hero()&&(r.out==='hit'||r.out==='crit')){const dir=Math.sign(D.station-A.station)||A.facing,P=statueNear(D.station,dir);
     if(P&&(r.kd||r.out==='crit'||r.dmg>=16)){r.thrown=P;r.kd=true;}}return r;};}
 V11.step.push(()=>{const ex=S.game&&S.game.ex,r=ex&&ex.res,B=S.ball;if(!B||!r||!r.thrown||r.thrownDone||B.fly||!ex.D||ex.D.dead||!ex.D.downed)return;r.thrownDone=true;if(!r.thrown.broken){throwInto(ex.D,r.thrown,ex.A,{T:.42});S.hooks.log({type:'ball',A:ex.A,D:ex.D,st:r.thrown});ex.dur=Math.max(ex.dur||0,S.t-ex.t0+1.5);S.callouts.push({i:ex.D.idx,text:'Thrown',age:0,life:1.2,dx:0,big:true});}});
+// And one of them picks him up on purpose and does it (Hurl: his plan says so over his head, as any does): when there is a whole statue near enough, no more than three times in the
+// fight, and never the last of Ilyas's strength. A guard may slip it. (S.story.hurls: how many so far)
+ACTIONS.hurl={name:'Hurl',cost:115};
+function hurlInfo(A){const sv=S.story,K=hero();if(!sv||sv.key!=='duet'||sv.step!=='fight'||!A||A.team!==1||A.npc||A.dead||A.downed||A.clinch||K.dead||K.downed||K.clinch||S.ball.fly||(sv.hurls||0)>=3||S.game.turnNo-(sv.hurlAt??-9)<4)return null;
+  if(Math.abs(K.station-A.station)>280)return null;const s=Math.sign(K.station-A.station)||A.facing,st=statueNear(K.station,s,true)||statueNear(K.station,-s,true);return st?{D:K,st,s,dir:Math.sign(st.box.cx-K.station)||s}:null;}
+{const cm=command;command=function(i,cmd,opts){if(cmd!=='hurl')return cm(i,cmd,opts);const g=S.game;if(g.phase!=='input'||g.active!==i||S.opening)return false;const A=S.F[i],I=hurlInfo(A);if(!I)return cm(i,'wait',opts);const{D,st,s,dir}=I,sv=S.story,a=A.arm,slip=S.rng()<(D.guarding?.5:.2);sv.hurls=(sv.hurls||0)+1;sv.hurlAt=g.turnNo;
+  g.phase='exchange';g.aiAt=null;if(!(opts&&opts.prepaid))A.ready+=actionCost(A,cmd);const ex={A,D,t0:S.t,cmd,perf:{},depth:0,dazedAtStart:false};g.ex=ex;A.covering=null;A.counter=A.guarding=false;A.intent=null;A.lastAct=cmd;beginAction(A,cmd);
+  const z=D.lane,xa=clampSt(A,D.station-s*42,z);A.station=xa;A.lane=clamp(z-3,DEP_MIN,DEP_MAX);A.facing=s;
+  A.action={t0:S.t,end:2.0,body:bodyKeys(A,[[0,'now'],[.42,'guard',{px:xa,pz:A.lane,lean:.34},sstep],[.62,'guard',{crouch:.62,lean:.48},eOut],[.92,'guard',{crouch:1.0,lean:-.12},eIn],[1.08,'guard',{crouch:.86,lean:.5*(dir===s?1:-.4)},eIn],[2.0,'guard',sstep]]),
+    arm:[{t:0,v:A.curArm||A.guardArm()},{t:.42,v:{hand:{sh:[.86*a,.10*a]},wAng:.2,off:{sh:[.88*a,.16*a]},tilt:.05},e:eOut},{t:.62,v:{hand:{sh:[.62*a,.30*a]},wAng:.2,off:{sh:[.64*a,.34*a]},tilt:.1},e:sstep},{t:.92,v:{hand:{sh:[.30*a,-.80*a]},wAng:-.6,off:{sh:[.34*a,-.78*a]},tilt:-.2},e:eIn},{t:1.08,v:{hand:{sh:[(dir===s?.95:-.6)*a,-.1*a]},wAng:.3,off:{sh:[(dir===s?.95:-.6)*a,0]},tilt:.1},e:eIn},{t:2.0,v:()=>A.guardArm(),e:sstep}]};
+  S.hooks.sound('swoosh',.8);const events=[{t:.44,fn:()=>{if(slip){ex.res.out='miss';S.callouts.push({i:D.idx,text:'Slips it',age:0,life:1.1,dx:0,big:false});D.station=clampSt(D,D.station+s*46);return;}D.action=null;D.guarding=D.counter=false;D.motor=Math.min(D.motor,.25);S.hooks.sound('thud',200);}},
+    {t:1.0,fn:()=>{if(slip)return;S.hooks.sound('swoosh',2.4);const dmg=Math.min(11+Math.floor(S.rng()*8),Math.max(0,Math.round(D.hp-D.maxHp*.12)));S.callouts.push({i:D.idx,text:'Thrown',age:0,life:1.2,dx:0,big:true});throwInto(D,st,A,{T:.46,dmg,spin:2.5,high:112});S.hooks.log({type:'ball',A,D,st});}}];
+  ex.res={out:'hit',dmg:0,tech:{name:'Hurl'},kind:'hurl',thrownDone:true};ex.plan={att:A.action,events,Tend:2.6,Cfn:()=>({x:D.p[CHE].x,y:D.p[CHE].y}),strikeX:xa,dash:0};ex.dur=slip?1.7:2.6;S.hooks.status();return true;};}
+{const ac=aiChoice;aiChoice=function(i){const A=S.F[i];if(A&&hurlInfo(A)&&S.rng()<(S.story.hurls?.6:.95))return'hurl';return ac(i);};}
+// (nobody has to help her up, and it is not offered: she is up again by herself)
+{const hi=helpInfo;helpInfo=function(A){const sv=S.story;return sv&&sv.key==='duet'?null:hi(A);};}
 // ---------- one of them, by the two of you ----------
 // The team throw: offered when she is on the same man, near him, and one of the statues is standing behind him or beside him. She takes his legs, he takes the rest.
 ACTIONS.teamthrow={name:'Throw him, together',cost:105};
