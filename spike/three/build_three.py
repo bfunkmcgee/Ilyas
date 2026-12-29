@@ -12,8 +12,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 END = '<script>SKB.end()</script>'
-ABOUT = ('A test page for the Ilyas RPG: its hero as a 3D model inked to look drawn, beside the painted 2D one, in the Kitchen. Both make the '
-         'same moves (stand, walk, full turn, two cuts), and the Kitchen fight can be played with either.')
+ABOUT = ('A test page for the Ilyas RPG: its people as 3D models inked to look drawn, each beside the painted one, making the same moves '
+         '(stand, walk, full turn). Any scene of Act I, the Pit, and any fight of the prologue can be played with either.')
 
 
 def main():
@@ -29,7 +29,7 @@ def main():
     page = page.replace(END, '<script type="%s" data-sk-part="show">\n%s\n</script>\n<script>SKB.part()</script>\n%s' % (kind, part, END))
     title = '<title>Ragdoll Skirmish Lab</title>'
     if page.count(title) == 1:
-        page = page.replace(title, '<title>Ilyas in 3D: test</title>\n<meta name="claude:search" content="' + ABOUT + '">')
+        page = page.replace(title, '<title>Ilyas: the Pit in 3D</title>\n<meta name="claude:search" content="' + ABOUT + '">')
     p = os.path.join(HERE, 'out', 'three-test.html')
     open(p, 'w', encoding='utf-8').write(page)
     print('built %s (%d KB)' % (os.path.relpath(p, ROOT), len(page.encode('utf-8')) // 1024))

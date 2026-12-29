@@ -9,7 +9,7 @@
   what blocks him. The page: the goal box (place, goal, hint), the action button, Jog, the hand chip with Set down, the note. A scene
   that starts while he walks about (cutStart, wrapped in sk_explore.js since V60) stops his feet where he is (`cutWalk`, `walkV`
   cleared) but keeps where he was going: exStep does not run under a scene, so a walk left on stepped in place (Dob's line in the yard).
-- The people: ACT1_CAST (height, build, posture) and `act1Npc(name)`, drawn by their CastLook.CAST entries (sk_pitcastui.js, which
+- The people (in 3D since V146, from the same entries: spike/three/folk.js, figures-3d.md): ACT1_CAST (height, build, posture) and `act1Npc(name)`, painted by their CastLook.CAST entries (sk_pitcastui.js, which
   adds heads, hair and hats; sk_castui.js gained races, skirts, aprons, braids and the rest). A fighting collector needs
   `f.pitCast='Collector'` or `'Big collector'`. `node uiwork/act1/castview.js <out.png> "Tamm,Dob,Nim" [w h dpr] [arena] [view] [frames] [js]`
   lines them up; `node uiwork/act1/art_c/portrait.js` draws one close; `node uiwork/act1/art_c/castcmp.js check` proves the prologue's

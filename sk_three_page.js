@@ -2,10 +2,12 @@
 // what happens when they cannot be had.
 //   1. The prologue's fights, the Field to the office, played on auto: nobody on the stage is painted, nothing fails, and the figures of
 //      those who have gone are let go.
+//   1a. Act I, the Pit (V146): every scene of it the same way; each of its people seen, and Ilyas in everything the gear has; the arm he has is
+//      his left whichever way he faces; those who only sit or stand about are set down again, not drawn again; the crate in Tamm's arms.
 //   1b. The ride from the Avenue to the Tower Road (since V129, sk_ride.js), played through and skipped: the pack leader cannot be killed on
 //      the one and leads the riders on the other; Ilyas goes under the lorry with room over him, leans over the bars through the bend, and
 //      nothing of the ride is left when the fight starts. And the helicopter goes with the man in white.
-//   2. Three fights from the same seeds, 3D and painted: the same, to the joint.
+//   2. Four fights from the same seeds, 3D and painted: the same, to the joint.
 //   2b. The fall (V130), the train and the checkpoint's machines (V131), in 3D and painted: every picture filmed is drawn, what happens is the same;
 //      he walks on his soles where he is filmed walking; the carrier and the police cars are solid.
 //   2c. The opening's ride (V132) and the lobby (V133), the same way, and skipped: his wheels turn; he draws the coat across him as a cape; the
@@ -56,6 +58,25 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
     expect('those who have gone are let go: never more than two figures beyond the men there are, at most six kept, and the card holds under 420 shapes',R.every(r=>r.over<=2&&r.spare<=6&&r.shapes<420),J(R.map(r=>[r.key,r.over,r.spare,r.shapes])));
     await c.close();});
 
+  await part('the Pit',async()=>{const{p,c,pe}=await open();const R=[];
+    for(const [key,n] of [['roof1',500],['kitchen1',900],['backroom',900],['lostprop',900],['yard1',1100],['list',900],['yardroam',500],['lane1',700],['stairsup',900],['shelfstair',500],['shelf',900],['stairsdown',400],['toll',1900],['tamm',1700],['night',900],['sh1',1100],['sh6',800]]){
+      R.push(await p.evaluate(([key,n])=>{THREED.fell={};const n0=THREED.n;scene(key,41);let over=0,crate=0;const who=new Set();
+        for(let i=0;i<n/25&&S.story&&S.story.key===key;i++){step(25,25);const m=THREED.count();over=Math.max(over,m.live-S.F.length);for(const f of S.F)if(THREED.figOf(f))who.add(f.pitCast||f.name);if(S.act1&&S.act1.crate&&S.act1.crate.held)crate++;}
+        const m=THREED.count();return{key,drawn:THREED.n-n0,fell:Object.keys(THREED.fell),who:[...who],err:THREED.err,over,crate,spare:m.spare,shapes:m.memory?m.memory.geometries:0};},[key,n]));}
+    expect('in every scene of Act I everyone is drawn in 3D, and nobody on the stage is painted',R.every(r=>r.drawn>8&&!r.fell.length),R.map(r=>r.key+' '+r.drawn+(r.fell.length?' painted: '+r.fell:'')).join(', '));
+    const seen=new Set(R.flatMap(r=>r.who)),miss=await p.evaluate(()=>Object.keys(ACT1_CAST));
+    expect('each of the Pit\'s people has been seen, and Tamm with the crate in her arms',miss.every(w=>seen.has(w))&&R.some(r=>r.crate),J(miss.filter(w=>!seen.has(w))));
+    expect('nothing failed in the drawing there, and the figures of those who have gone are let go',R.every(r=>!r.err&&r.over<=2&&r.spare<=6&&r.shapes<420)&&!pe.length,J([R.filter(r=>r.err||r.over>2||r.spare>6||r.shapes>=420).map(r=>[r.key,r.err,r.over,r.spare,r.shapes]),pe.slice(0,3)]));
+    // (his things one at a time, on the canvas the gear screen draws him on; and which side of him the arm is, both ways round)
+    const g=await p.evaluate(()=>{scene('lostprop',41);step(900,0);THREED.fell={};const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:0;top:0;width:300px;height:260px';document.body.appendChild(cv);const px=()=>{const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let h=0;for(let i=0;i<d.length;i+=16)h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)|0;return h;};
+      const base=gearDefault();a1FigDraw(cv,kitWear(base));const h0=px(),same=[];for(const id in GEAR){const s=GEAR[id].slot;if(base[s]===id)continue;const n0=THREED.n;a1FigDraw(cv,kitWear({...base,coat:s==='body'||s==='belt'?'nocoat':base.coat,[s]:id}));if(px()===h0||THREED.n===n0)same.push(id);}
+      cv.remove();const fell=Object.keys(THREED.fell),side=[];scene('list',41);step(420,0);const K=hero();for(const fa of [1,-1]){K.facing=fa;K.build();render();const f=THREED.figOf(K);side.push(Math.sign(f.W(f.j3.S[0])[2]-f.W(f.j3.S[1])[2])*Math.sign(Math.cos(f.a)));}return{same,fell,side,err:THREED.err};});
+    expect('everything the gear has is on him in 3D, and is seen',!g.same.length&&!g.fell.length&&!g.err,J(g));
+    expect('the arm he has is his left: away from the viewer as he faces right, toward him as he faces left',g.side.every(v=>v===-1),J(g.side));
+    const q=await p.evaluate(()=>{scene('stairsdown',41);step(150,30);step(30,1);const n0=THREED.n,F=S.F.filter(f=>f.npc&&f.pitCast);step(40,1);return{people:F.length,drawn:THREED.n-n0,all:40*(F.length+1)};});
+    expect('the beggars, who only sit there, are drawn again no more than one time in three',q.people>=6&&q.drawn<40+(q.all-40)*.34,J(q));
+    await c.close();});
+
   await part('the ride between',async()=>{const{p,c,pe}=await open();
     const r=await p.evaluate(()=>{scene('chase',41);let g=0;const L0=()=>S.F.find(f=>f.leads);while(S.story.key==='chase'&&S.story.step!=='outro'&&g++<9000)step(1,0);
       const L=L0(),o={outro:S.story.step==='outro',alive:!!L&&!L.dead&&L.hp>=1,broke:!!(L&&L.broke),under:0,top:0,lean:0,tuck:0,cuts:0,drawn:0};g=0;const n0=THREED.n;
@@ -83,10 +104,10 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
       await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
       const out=await p.evaluate(three=>{S.soundOn=false;let now=performance.now()+1000,n=0;const R=render,step=k=>{for(let i=0;i<k;i++){now+=16.7;render=++n%13===0?R:()=>{};const f=window.__raf;window.__raf=null;try{if(f)f(now);}finally{render=R;}}};
         const mark=()=>S.F.map(f=>f.name+(f.dead?'+':'')+(f.severed?'!':'')+':'+f.hp+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|');
-        const out=[];for(const [key,sd] of [['kitchen',7],['deep',11],['lobby',5]]){let a=sd;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;S.storyAuto=true;S.auto=true;storyBegin(key,{auto:true});
+        const out=[];for(const [key,sd] of [['kitchen',7],['deep',11],['lobby',5],['toll',3]]){let a=sd;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;S.storyAuto=true;S.auto=true;storyBegin(key,{auto:true});
           for(let i=0;i<6;i++){step(260);out.push(key+' '+S.t.toFixed(3)+' '+mark());}}return{out,n:three?THREED.n:0,err:three?THREED.err:null};},three);await p.context().close();return out;};
     const A=await run(true),B=await run(false);let k=A.out.findIndex((r,i)=>r!==B.out[i]);
-    expect('the Kitchen, the Deep Station and the lobby from the same seeds go the same way in 3D and painted, to a hundredth of a unit at every joint',k<0&&A.out.length===18&&A.n>100&&!A.err,k<0?A.n+' figures drawn':J([k,A.out[k].slice(0,160),B.out[k].slice(0,160)]));});
+    expect('the Kitchen, the Deep Station, the lobby and the toll from the same seeds go the same way in 3D and painted, to a hundredth of a unit at every joint',k<0&&A.out.length===24&&A.n>100&&!A.err,k<0?A.n+' figures drawn':J([k,A.out[k].slice(0,160),B.out[k].slice(0,160)]));});
 
   // (the fall filmed in the round, spike/three/film.js and blows.js: every picture the cut asks for is there and is drawn, in its order;
   // and what is filmed is what happens. The painted run has the Pit's slow motion taken off it: the cut paces the blows and changes none)
