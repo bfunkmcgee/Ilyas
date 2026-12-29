@@ -13,10 +13,20 @@ const conv = (d, n = false) => { const o = new Float32Array(d.length); for (let 
 const pts = d => { if (d.p) return un(d.p, Int16Array); const b = un(HD.FACE_PLAIN.p, Int16Array), q = un(d.d, Int8Array), o = new Float32Array(b.length); for (let i = 0; i < o.length; i++) o[i] = b[i] + q[i] * d.k; return o; };
 export const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
+// an ear as its wearer has it, in the head's own places (s: 1 his right, -1 his left): its points, which way each faces, its triangles, how far along it each is
+export const EARAT = [-1.2, -.3, -5.6], EARUP = nrm([-.62, .66, -.42]);
+export function earShape(s, ear, man, drop = 0) { const Er = man ? HD.EAR_MAN : EAR, eP = conv(un(Er.p, Int16Array)), eN = conv(un(Er.n, Int8Array), true), J = Array.from(un(Er.i, Uint16Array)), Q = new Float32Array(eP.length), N = new Float32Array(eN.length), T = [], m = s > 0 ? -1 : 1;
+  for (let i = 0; i < eP.length; i += 3) { let v = sub([eP[i], eP[i + 1], eP[i + 2]], EARAT); const t = dot(v, EARUP); v = madd(v, EARUP, Math.max(0, t) * ear[0], [-1, .15, -.62], Math.max(0, t) * ear[1]); T.push(t); const p = add(EARAT, v); Q[i] = p[0]; Q[i + 1] = p[1] - drop; Q[i + 2] = p[2] * m; N[i] = eN[i]; N[i + 1] = eN[i + 1]; N[i + 2] = eN[i + 2] * m; }
+  if (s > 0) for (let i = 0; i < J.length; i += 3) [J[i], J[i + 1]] = [J[i + 1], J[i]]; return { Q, N, J, T }; }
+// the part of it to one side of t: the rest drawn in to the middle of it there (keep: 1 what is past t, -1 what is before)
+export function earPart(E, t, keep) { const c = [0, 0, 0]; let n = 0; E.T.forEach((q, i) => { if (Math.abs(q - t) < .35) { n++; for (let j = 0; j < 3; j++) c[j] += E.Q[i * 3 + j]; } }); const P = E.Q.slice(), out = q => (q - t) * keep < 0; E.T.forEach((q, i) => { if (out(q)) for (let j = 0; j < 3; j++) P[i * 3 + j] = c[j] / n; }); const J = []; for (let i = 0; i < E.J.length; i += 3) if (![0, 1, 2].every(k => out(E.T[E.J[i + k]]))) J.push(E.J[i], E.J[i + 1], E.J[i + 2]); return { Q: P, N: E.N, J, T: E.T, c: c.map(v => v / n) }; }
+
 // ---------- the head ----------
 // (o: whose face, his skin, his eyes' light, the shade of his cropped hair, how far his ears are drawn out, gold bands and a stone in them)
 // how far forward a face stands at a height and a distance from its middle line: for what is laid on it (brows, lashes, a fringe)
 const SURF = new Map(); export function surf(face) { if (!SURF.has(face)) { const P = conv(pts(face ? HD['FACE_' + face.toUpperCase()] : FACE)); SURF.set(face, (y, z) => { z = Math.abs(z); let w = 0, x = 0; for (let i = 0; i < P.length; i += 3) { if (P[i] < 1.5 || P[i + 2] < -.4) continue; const d = (P[i + 1] - y) ** 2 + (P[i + 2] - z) ** 2; if (d > .5) continue; const k = Math.exp(-d * 9); w += k; x += P[i] * k; } return w > 1e-6 ? x / w : 2; }); } return SURF.get(face); }
+// the points of a head as they are, for what is laid close to it
+export const headPts = face => conv(pts(face ? HD['FACE_' + face.toUpperCase()] : FACE));
 export const FACEW = 12.4, FACEH = 15.5, FACET = 6.5;
 export function head(o) {
   const S = new Solid(), Fc = o.face ? HD['FACE_' + o.face.toUpperCase()] : FACE, P = conv(pts(Fc)), N = conv(un(Fc.n, Int8Array), true), I = un(FACE.i, Uint16Array); if (o.sculpt) for (let i = 0; i < P.length; i += 3) { const q = o.sculpt(P[i], P[i + 1], P[i + 2]); P[i] = q[0]; P[i + 1] = q[1]; P[i + 2] = q[2]; }
@@ -38,12 +48,10 @@ export function head(o) {
   const hairy = o.hairline || ((x, y, z) => Math.min(y - (6.6 + .7 * Math.exp(-z * z / 5) - Math.max(0, 5.4 - x) * 1.5), y + 4.6 - Math.max(0, x + 2) * 1.5));
   { const Q = P.slice(), J = []; for (let i = 0; i < Q.length; i++) Q[i] = P[i] + N[i] * .5; for (let t = 0; t < I.length; t += 3) if ([0, 1, 2].some(k => hairy(P[I[t + k] * 3], P[I[t + k] * 3 + 1], P[I[t + k] * 3 + 2]) > 0)) J.push(I[t], I[t + 1], I[t + 2]); const c0 = S.c.length / 3; S.add(Q, N, J, o.scalp, ids.scalp); for (let i = 0; i < P.length / 3; i++) S.u[(c0 + i) * 2 + 1] = hairy(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); }
   // the ears: the elf's own, drawn out long and laid back, two gold bands round each
-  const Er = o.man ? HD.EAR_MAN : EAR, eP = conv(un(Er.p, Int16Array)), eN = conv(un(Er.n, Int8Array), true), eI = un(Er.i, Uint16Array);
-  for (const s of [1, -1]) { const root = [-1.2, -.3, -5.6], Q = new Float32Array(eP.length), M = new Float32Array(eN.length), J = Array.from(eI), T = [];
-    for (let i = 0; i < eP.length; i += 3) { let v = sub([eP[i], eP[i + 1], eP[i + 2]], root), n = [eN[i], eN[i + 1], eN[i + 2]]; const ax = nrm([-.62, .66, -.42]), t = dot(v, ax); v = madd(v, ax, Math.max(0, t) * o.ear[0], [-1, .15, -.62], Math.max(0, t) * o.ear[1]); T.push(t);
-      const p = add(root, v); Q[i] = p[0]; Q[i + 1] = p[1]; Q[i + 2] = p[2] * (s > 0 ? -1 : 1); M[i] = n[0]; M[i + 1] = n[1]; M[i + 2] = n[2] * (s > 0 ? -1 : 1); }
-    if (s > 0) for (let i = 0; i < J.length; i += 3) [J[i], J[i + 1]] = [J[i + 1], J[i]];
-    const id = s > 0 ? ids.earR : ids.earL, c0 = S.c.length / 3; S.add(Q, M, J, o.skin, id); if (o.bands) T.forEach((t, i) => { S.u[(c0 + i) * 2] = t; });
+  // (o.short: { s, t }: one of them ends at t; o.scar: what the skin is like toward that end)
+  for (const s of [1, -1]) { let E = earShape(s, o.ear, o.man, o.earDrop); const sh = o.short && o.short.s === s ? o.short : null; if (sh) E = earPart(E, sh.t, -1);
+    const id = s > 0 ? ids.earR : ids.earL, c0 = S.c.length / 3; S.add(E.Q, E.N, E.J, o.skin, id); if (o.bands) E.T.forEach((t, i) => { S.u[(c0 + i) * 2] = t; });
+    if (sh && sh.tint) E.T.forEach((t, i) => { const q = sh.tint(t, i); if (q) { const e = lin(q[0]); for (let j = 0; j < 3; j++) S.c[(c0 + i) * 3 + j] += (e[j] - S.c[(c0 + i) * 3 + j]) * q[1]; } });
     if (o.bands) S.egg([-.6, -3.6, 6.35 * s], [.75, 0, 0], [0, .75, 0], [0, 0, .5], COL.cyan, ids.gem, 1); }
   // his eyes, lit from inside, and the brows over them
   if (!o.drawn) for (const s of [1, -1]) { const c = [5.62, 1.05, 2.68 * s], out = nrm([.93, .02, .36 * s]), up = nrm([-.05, 1, .20 * s]), al = nrm(cross(up, out));

@@ -423,6 +423,13 @@ Object.assign(CastLook.CAST,{'The woman in violet':{race:'elf',room:null,role:'I
   outfit:{top:'coat',sleeves:'jacket',neck:'turtle',coat:{len:34},piping:1},trail:null,build:{cm:186,bulk:.94},
   shape:CastLook.shapeOf({chest:.96,waist:.82,hips:1.04,neck:.86,shoulder:.94,arms:.86,legs:.98}),heft:CastLook.HEFT}});
 if(typeof ELVES!=='undefined')ELVES['The woman in violet']={cm:186,bulk:.94,min:1};
+// the woman with the silver ear: from his picture of her (29 December 2026). In no scene yet; the painting only stands in where the 3D cannot be had
+Object.assign(CastLook.CAST,{'The woman with the silver ear':{race:'elf',room:null,role:'In no scene yet',temper:null,
+  col:CastLook.elfCol('#c3ccd8',{hair:'#dcd6c4',hairShade:'#8b8472',hairHi:'#ffffff',dark:'#1d1917',eye:'#9fd0ff',button:'#c3ccd8'}),
+  head:{skull:'soft',ear:'swept',hair:'longfall',scale:.96},
+  outfit:{top:'coat',sleeves:'jacket',neck:'turtle',coat:{len:62},piping:1},trail:null,build:{cm:188,bulk:.95},
+  shape:CastLook.shapeOf({chest:.98,waist:.82,hips:1.06,neck:.86,shoulder:.98,arms:.88,legs:1.0}),heft:CastLook.HEFT}});
+if(typeof ELVES!=='undefined')ELVES['The woman with the silver ear']={cm:188,bulk:.95,min:1};
 // the police at the checkpoint: navy tunics, peaked caps with the city's gold badge, boots
 Object.assign(CastLook.CREWS,{
   police:{name:'City police',note:'The tower district’s police: navy tunics and trousers, peaked caps with a gold badge, black boots',

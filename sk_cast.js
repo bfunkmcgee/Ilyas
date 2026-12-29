@@ -81,6 +81,8 @@ const STANDS={
   'The man in white':{...STAND_ELF,lean:.01,feet:[.03,-.03],settle:.05,chin:.08,hand:[.2,.88],off:[.17,.9]},
   // the woman in violet: her weight on the back leg and one knee let go, a hand on her hip, looking out from under her brow
   'The woman in violet':{...STAND_ELF,lean:-.05,feet:[.10,-.05],chin:.05,hand:[.05,.94],off:ON_HIP,sway:.35},
+  // the woman with the silver ear: straight and square, her weight even, both arms down, looking right at whoever it is
+  'The woman with the silver ear':{...STAND_ELF,lean:0,feet:[.08,-.06],settle:.05,chin:0,hand:[.03,.955],off:[-.02,.955]},
   // Kael's partner: easy, her weight back, one foot forward
   Amri:{...STAND_ELF,lean:-.04,feet:[.14,-.08],chin:-.01,off:[.06,.92],sway:.3}};
 // the crews, by the wardrobe they wear (f.ward in the story; the restaurant's rooms in the lab)
