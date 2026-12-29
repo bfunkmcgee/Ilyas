@@ -25,8 +25,9 @@ const pit = () => { const E = EnvLook.S.station; return E.round && E.round() ? -
 export const PLACES = {
   office: { blur: 1.9, up: 50, walls: r => room(236, r), top: [271, 10, -90, 180], night: () => { const N = EnvLook.S.office.win(); return { x0: N.x0 - N.m.l, y0: N.y0 - N.m.t, w: N.x1 - N.x0 + N.m.l, h: N.y1 - N.y0 + N.m.t + N.m.b, at: [520, N.y1 - 30], d: 306 }; }, hold: [up(236, 0, 26, -900, 1600), up(236, 253, 900, -900, 1600), up(236, 0, 900, -900, 604), flat(0, -600, 236, -900, 1600)] },
   lobby: { blur: 1.1, up: 66, walls: r => room(236, r), top: [251, 42, -90, 264], night: () => { const { a: A, m: M } = EnvLook.S.lobby.wins(); return { x0: A.x0 - M.x, y0: A.y0 - M.t, w: A.x1 - A.x0 + 2 * M.x, h: A.y1 - A.y0 + M.t + M.b, at: [500, A.y0 + (A.y1 - A.y0) * .6], d: 306 }; } },
-  // the ballroom, for now as its grey walls are: the long wall and the floor (envx/env_ballroom.js)
-  ballroom: { walls: r => room(400, r) },
+  // the ballroom, for now as its grey walls are: the long wall and the floor (envx/env_ballroom.js). solid: the room itself stands behind its picture till the lens is the page's (ball.js, behind). over: how much
+  // more of it to paint over the top of the page's view (who stands at the head of the stair)
+  ballroom: { solid: 1, over: 180, walls: r => room(400, r) },
   // the car on the line: the wall going by, the bed under it all, the deck, and the car's near side
   tunnel: { moves: 1, walls: r => [up(250, -40, high(r, 250), ...wide(r, 250), { soft: 1 }), flat(-40, -260, 250, r.x0 - 60, r.x1 + 60), flat(0, 0, 186, LINE_REAR, 1160), ...stacks(), up(0, -40, 0, LINE_REAR, 1160)] },
   // the deep station: its wall, the pit the engine is in, the platform, the lower floor before it
@@ -56,7 +57,7 @@ export class Page {
   // the night in the glass: the page's own far band of it, a way out past the wall
   dark() { const N = this.N = this.o.night(), k = 1.5, w = Math.min(N.w, 640), c = canvas(w * k, N.h * k); N.w = w; c.g.setTransform(k, 0, 0, k, -N.x0 * k, -N.y0 * k); EnvLook.S[this.key].paint(c.g, 'far'); const o = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]; this.sky = this.sheet([[o, [[-.5, -.8], [1.5, -.8], [1.5, 1.8], [-.5, 1.8]]]], picture(c, true), 0, { soft: .2 }); }
   // the place as it is now, for the view the page has of it (v: more of it to each side). skip: who is drawn otherwise
-  dress(skip = [], more = 170) { if (this.dressed === (S.cut || S.story)) return false; this.strip(); while (this.left.length) this.left.shift()(); this.dressed = S.cut || S.story; const vh = cam.viewW * cv.height / cv.width, T = camTarget(), r = this.r = { x0: Math.floor(cam.x - cam.viewW / 2 - more), x1: Math.ceil(cam.x + cam.viewW / 2 + more), y0: Math.floor(this.o.up ? RC.y0 : Math.max(-420, Math.min(0, T + vh * .09))), y1: Math.ceil(Math.min(700, Math.max(600, T + vh * .92))) };
+  dress(skip = [], more = 170) { if (this.dressed === (S.cut || S.story)) return false; this.strip(); while (this.left.length) this.left.shift()(); this.dressed = S.cut || S.story; const vh = cam.viewW * cv.height / cv.width, T = camTarget(), r = this.r = { x0: Math.floor(cam.x - cam.viewW / 2 - more), x1: Math.ceil(cam.x + cam.viewW / 2 + more), y0: Math.floor(this.o.up ? RC.y0 : Math.max(-420, Math.min(0, T + vh * .09) - (this.o.over || 0))), y1: Math.ceil(Math.min(700, Math.max(600, T + vh * .92))) };
     r.w = r.x1 - r.x0; r.h = r.y1 - r.y0; this.sc = Math.min(2.2, Math.sqrt((this.o.moves ? 1.1e6 : 3.4e6) / (r.w * r.h))); this.cv = canvas(r.w * this.sc, r.h * this.sc); this.paint(); this.map = picture(this.cv, !this.o.moves);
     const pic = ([x, h, d]) => [x + d * PSX, GB - h - d * PSY], uv = ([px, py]) => [(px - r.x0) / r.w, 1 - (py - r.y0) / r.h]; this.soft = [];
     this.o.walls(r).forEach((w, i) => { const m = this.sheet([[w.q.map(p => this.at(...p)), w.q.map(p => uv(pic(p)))]], this.map, 1 + i); this.parts.push(m); if (w.soft) this.soft.push(m); });
@@ -84,7 +85,7 @@ export class Page {
   view(B) { const s = cv.width / cam.viewW; return { s, x: px => (px - (cam.x - cam.viewW / 2)) * s, y: py => (py - cam.T) * s - B.y0 }; }
   // each picture: its own moving parts; where the night is (the page slides it a little behind the glass: bandsT, spike/layers/layers.js); and how soft what is
   // far off is, which is as much as the page is laying on at this width of view. e: how near the lens is to seeing as the page does
-  set(e) { const LY = window.LayerTest, live = LY && LY.live, on = live && LY.parallax && !still(); this.show.value = this.round() ? cl((e - .60) / .37, 0, 1) : 1; if (this.o.moves) { this.paint(); this.map.needsUpdate = true; }
+  set(e) { const LY = window.LayerTest, live = LY && LY.live, on = live && LY.parallax && !still(); this.show.value = this.round() || this.o.solid ? cl((e - .60) / .37, 0, 1) : 1; if (this.o.moves) { this.paint(); this.map.needsUpdate = true; }
     const far = live && LY.focus && e > 0 && LY.info ? LY.info().softCopies : null, f = far ? (far[1] ? 1 : far[0] ? .15 : 0) * cl(+LY.focusK || 0, 0, 1) : 0; for (const m of this.soft) m.material.uniforms.soft.value = (this.o.blur || .8) * f * e;
     if (this.sky) { const N = this.N, sl = on ? cl(+LY.slide || 0, 0, 1) : 0, pu = on ? cl(+LY.push || 0, 0, 1) : 0, k = 1 - .6 * sl, r = cl(Math.pow(cam.viewW / 700, .28 * pu), .4, 1.6), tx = cam.x - r * (N.at[0] + k * (cam.x - N.at[0])), ty = N.at[1] * (1 - r), a = this.sky.geometry.attributes.position; [[-.5, 1.8], [1.5, 1.8], [1.5, -.8], [-.5, -.8]].forEach(([u, v], i) => a.setXYZ(i, ...this.onto(r * (N.x0 + N.w * u) + tx, r * (N.y0 + N.h * v) + ty, N.d))); a.needsUpdate = true; this.sky.material.uniforms.soft.value = .2 + 1.9 * f * e; } }
   // what of it stands before the people, and before what is past its walls

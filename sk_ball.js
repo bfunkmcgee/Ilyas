@@ -38,7 +38,7 @@ const BALLSAYS={
   stairLook:'Two guards and four admirers. Not tonight.',godLook:'Somebody paid to have that carved.',
   // 4: the dance
   call:[LEADER,'Honored guests, take your lines. The courting waltz, as our grandmothers danced it.'],
-  odd:[[LADY,'You have never danced this.'],[HERO_NAME,'Is it that obvious?'],[LADY,'You bowed to the wrong woman.']],
+  odd:[[LADY,'You have never danced this.'],[HERO_NAME,'Is it that obvious?'],[LADY,'You are watching your feet. We have not begun.']],
   foot:[LADY,'Your other left.'],
   turn:[LEADER,'And now a warmer climate. A groove, from the Desert Elf Confederacy.'],
   know:[HERO_NAME,'This one I know.'],
@@ -222,10 +222,10 @@ function* danceScene(st){const K=hero(),B=S.ball,L=B.lady,T=BALLSAYS,Dn=crowdDan
   ballCam(650,420,1.8,{xn:680,wn:270,band:[60,420]});ufilm('d_says',4.4);yield* says(T.call);
   // she was only standing there
   ballCam(L.station,360,2,{xn:L.station,wn:240,band:[110,440]});yield* ballShot('d_caught',CALL.caught,(function*(){yield* wait(CALL.caught-.7);yield* goTo(L,L.station-20,L.lane-6,80,{direct:true});})());
-  ballCam(480,520,1.6,{xn:490,wn:300,band:[90,470]});yield* ballShot('d_opp',CALL.opp,goTo(L,hers[0],hers[1],112,{direct:true}));L.facing=-1;K.facing=1;
+  ballCam(480,520,1.6,{xn:490,wn:300,band:[90,470]});yield* ballShot('d_opp',CALL.opp,goTo(L,hers[0],hers[1],112,{direct:true}));L.facing=-1;K.facing=1;K.action=chinDown(K,12);
   ufilm('d_odd1',2.6);yield* says(T.odd[0]);ufilm('d_odd2',2.2);yield* says(T.odd[1]);ufilm('d_odd1',2.6);yield* says(T.odd[2]);
   // the waltz: a shot to two bars
-  duetDance('waltz');B.people='dance';dancePin(K,'m');dancePin(L,'w');S.hooks.ball('music','waltz');
+  K.action=null;duetDance('waltz');B.people='dance';dancePin(K,'m');dancePin(L,'w');S.hooks.ball('music','waltz');
   ballCam(480,620,1.2,{xn:480,wn:380,band:[-40,470]});
   yield* all(cutOnBeats([[0,'w_bow'],[6,'w_hold'],[9,'w_feet'],[12,'w_grin'],[18,'w_high'],[24,'w_line'],[30,'w_eyes'],[36,'w_sway'],[42,'w_under'],[48,null]],BEATS.waltz),saysAt(13,T.foot,1.7));
   // what is next, and who plays it: they come up out of the pit
@@ -250,10 +250,9 @@ function settleDance(...fs){for(const f of fs){f.action=null;f.velX=f.vdep=0;for
 function* redTo(v,dur){const B=S.ball,k0=B.lookK,t0=S.t;yield* until(()=>{B.lookK=lerp(k0,v,sstep((S.t-t0)/dur));return S.t-t0>=dur;},dur+.2);B.lookK=v;}
 // the shots of a dance, each cut to on its beat: [[beat, shot], ..., [the last beat, null]]
 function* cutOnBeats(L,map){for(let i=0;i<L.length-1;i++){yield* untilBeat(L[i][0]);ufilm(L[i][1],DANCE.timeOf(map,L[i+1][0])-DANCE.timeOf(map,L[i][0]));}yield* untilBeat(L[L.length-1][0]);}
-// knocked a step on by a shoulder; and a bow, one hand behind him, his eyes staying up
+// his eyes on the floor in front of him, for so long; and knocked a step on by a shoulder
+function chinDown(f,s){return{t0:S.t,end:s,body:[{t:0,v:()=>easyBody(f)},{t:s,v:()=>easyBody(f)}],arm:[{t:0,v:()=>easyArm(f)},{t:.5,v:()=>({...easyArm(f),tilt:.5}),e:sstep},{t:s,v:()=>({...easyArm(f),tilt:.5})}]};}
 function shovedAction(f){const b=()=>easyBody(f);return{t0:S.t,end:.8,body:[{t:0,v:b},{t:.12,v:()=>({...b(),lean:.36,crouch:.86}),e:eOut},{t:.4,v:()=>({...b(),lean:-.12}),e:sstep},{t:.8,v:b,e:sstep}],arm:[{t:0,v:()=>easyArm(f)},{t:.14,v:{hand:{sh:[.5*f.arm,.2*f.arm]},wAng:.4,off:{sh:[.6*f.arm,.1*f.arm]},tilt:.2},e:eOut},{t:.8,v:()=>easyArm(f),e:sstep}]};}
-function bowAction(f){const a=f.arm,b=()=>easyBody(f),low=()=>({...b(),lean:.62,crouch:.95}),hand={hand:{sh:[.30*a,.36*a]},wAng:.6,off:{sh:[-.20*a,.52*a]},tilt:-.34};
-  return{t0:S.t,end:2.2,body:[{t:0,v:b},{t:.75,v:low,e:sstep},{t:1.35,v:low},{t:2.0,v:b,e:sstep},{t:2.2,v:b}],arm:[{t:0,v:()=>easyArm(f)},{t:.7,v:hand,e:sstep},{t:1.4,v:hand},{t:2.1,v:()=>easyArm(f),e:sstep},{t:2.2,v:()=>easyArm(f)}]};}
 
 // ===== SCENE 6: THE SECURITY OFFICE =====
 // S.wing: the mask where he let it fall, how far open the case is, what is still on the desk, how far the cover is out of the walls, and whether the ballroom's door stands open

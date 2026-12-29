@@ -1,0 +1,145 @@
+# The masked ball: the contract
+
+What the five passes build on. The brief (`docs/briefs/ballroom.md`) says what is wanted and wins over this. This says how it is laid out, so six agents can work without asking each other. Change it in the same commit as the thing it describes.
+
+Written with pass 1 (29 December 2026): everything named here exists and runs, rough. Deleted with the brief at the finish; what is worth keeping goes to `docs/how/scene-ballroom.md`.
+
+## 1. Stages, flags, order
+
+`lobby` (IX) → `ball` (X, The Masked Ball) → `wing` → `order` → `duet` → `lobbyback` → `office` (XI) → `gondola` → `officeback` → `roof` (XII) → `fall`.
+
+| Stage | Scenes | Kind | Place (`S.arenaKey`) |
+|---|---|---|---|
+| `lobby` | 1: its `outro`, `walk`, `leave` | fight, then walk | `restaurant`, room `lobby` |
+| `ball` | 2 `intro`, 3 `explore`, 4 exit `center`, 5 the rest of `explore` | walk | `ballroom` |
+| `wing` | 6 | walk | `service` |
+| `order` | 7 `intro`, 8 the fight; set piece `order:empty` | fight | `service` |
+| `duet` | 9 `intro`, 10 the fight; set piece `duet:same` is 11; `walk`, `leave` | fight, then walk | `ballroom` |
+| `lobbyback` | 12 | walk | `restaurant`, room `lobby` |
+| `officeback` | 13 (`beginFinale`, sk_finale.js) | the last scene | `restaurant`, room `office` |
+
+The new stages are `part:'ball'`, give no XP (`noXP`), and only `ball` has a number. Its card is put up in the intro, after the reveal. A stage that fights and then walks has `walk(st)` (what `explore` gives), `leave(st)` and `leaveSkip(st)` (`storyCleared`, sk_story.js).
+
+**Flags** (`S.story.flags`; each stage's `flagsOut` is what a chapter begun after it starts with):
+
+| Flag | True from | False again |
+|---|---|---|
+| `coatOff` | the lobby's intro | |
+| `masked` | the reveal | he drops it in the hallway (`wing` intro) |
+| `danced` | the end of scene 4 | |
+| `pistols` | the case is open | both are empty (`order:empty`) |
+| `rune` | the desk | |
+| `met` | Tuiolet's order | |
+| `charged` | the charge is on Hallowell's door | |
+
+What he has on him follows from these and is never set alone: `K.charge` is `'belt'` while `rune && !charged`; `K.holsters` while `pistols`; the mask while `masked`.
+
+**Skipping.** Every scene ends in its own done function (`lockedDone`, `revealDone`, `danceDone`, `wingDone`, `caseDone`, `deskDone`, `orderDone`, `emptyDone`, `duetReady`, `sameDone`, `duetOver`), called at the end of the scene watched and as its skip. Whatever a scene leaves behind is set there. `putAt(f,x,z,fa)` moves somebody only if he is not there already.
+
+**The lobby kept.** `lobbyKeep` (as he leaves) holds the room's own lists while the page is open, and plain data for the save (`savePart('lobby')`). `lobbyBack` puts back the one or the other, or makes a lost fight for a chapter begun late.
+
+## 2. The ballroom
+
+All of it is `BALL` in sk_ballroom.js, and nowhere else. x runs along the back wall, d is depth (0 on our side), heights are up from the floor. 86 units are a metre; a man is about 145. In 3D: the same x, y up, z = -d.
+
+- The room: x -650 to 1550 (2,200), the back wall at d 400, the ceiling at 620. At both ends the wall steps forward to d 206 and the ceiling comes down to 300 (x under -430 and over 1330). The filmed room has a fourth wall at z 210, behind the page's camera.
+- Doors: the lobby's at x 1440 (88 by 170), the service door at x -540 (70 by 154), both in the walls at d 206.
+- The stair: middle x 450, 300 wide and a little wider at its foot, from d 164 to d 404, twelve steps of 15. The landing is 180 up, 430 wide, back to d 528 under an arch 300 high. The grand door at its back, 132 by 226. `ballH(x,d)` is the floor's height anywhere.
+- The band pit: x 690 to 1130, d 300 to 394, a rail 34 high. Its lift: x 880 to 1120, from 190 down to 16 up.
+- The statues, `BALL.statues` in this order: `moon` Asha-Thir x 60, `judge` Ith-Serak x 220, `hand` Meireth x 680, `lamp` Naruq x 840. All at d 186, a foot 50 wide and 44 high, 214 of figure on it. In the fight each is a prop, type `statue`, `ix` 0 to 3.
+- The fight: x 60 to 840, no deeper than d 138.
+- The places (`BALL.at`): enter, masked, center (scene 4 starts), dance (450, 96), her (Steeliea at the stair's foot), part, service.
+
+**Its states** (`S.ball`). Pictures and the solid room show these and nothing else:
+
+| Field | What |
+|---|---|
+| `look` | `'full'` the ball, `'dim'` everyone gone |
+| `lookK` | 0 to 1: how far the red has come in, over either |
+| `people` | `'mingle'`, `'lines'`, `'dance'`, `'after'`, `'gone'` (since `t0`) |
+| `lift` | 0 to 1: the band's lift |
+| `door` `{v,t}` | 1 the service door opens at t, 2 the lobby's |
+| `grand` | when the grand door opened |
+| `cracks` | `[{i,x,d,t}]`: where the warriors landed |
+| `down` | `{ix: when}`: statues that are broken |
+| `dance` | `{id, D, map, t0}`: what is being danced |
+
+So the pictures needed are: full, red over full, dim, red over dim; the floor whole and cracked at (620, 96) and (700, 44); each statue whole and broken.
+
+**The service wing** is `WING`: the hallway x -14 to 900, the office x -480 to -20, d 206, ceiling 252. The door to the ballroom x 826. The desk x -318, d 112. The case on the back wall x -128. Four slabs of cover come out of the walls (`WING.cover`: x, from d, to d). Its state is `S.wing`: mask, case, guns, charge, cover, door.
+
+**The lobby's new doorway** is `LOBBY_WAY`: x -60, 78 by 158, left of the lift. `S.lobbyWay` is how far it stands open.
+
+## 3. The people
+
+| Who | In the code | Now |
+|---|---|---|
+| Steeliea Razorgrove | `Steeliea` (`LADY_KEY`), `S.ball.lady`. An npc at the ball, an ally in `duet` | final |
+| Tuiolet Hallowell | `Tuiolet` (`STAR_KEY`), `S.ball.star`, `S.wing.star` | final |
+| The dancers | `m0`..`m7`, `w0`..`w7`; couples 4 to 7 already dance when he comes in | crowd stand-ins |
+| Other guests | `g0`..`g10`, in the groups of `GROUPS` | crowd stand-ins |
+| The guest who loses a mask | `mark` | crowd stand-in |
+| The band leader | `leader`, part `flute` | crowd stand-in |
+| The ensemble | `viol1`, `viol2`, `cello`, `harp` | crowd stand-ins |
+| The modern band | `drums`, `bass`, `gtr1`, `gtr2`, `decks` | crowd stand-ins |
+| The executives | `exec1`..`exec4` | crowd stand-ins |
+| Tuiolet's bodyguards | `watch1`, `watch2` | crowd stand-ins |
+| The sleeping guard | `Guard`, `S.wing.sleeper` | lobby crew |
+| The five elite guards | `Elite guard A`..`E` | lobby crew |
+| The two warriors | `Chaperone A`, `Chaperone B`: 212 cm, broad | lobby crew |
+
+The crowd is `GUESTS` and `STAFF` (sk_ballroom.js): `{id, r: 'm' or 'w', h, col, hair, mask 0 to 5, late, part}`. `crowdScene(t)` gives `{rows, list}`: `rows` are the bodies that differ (six for sixteen dancers), `list` is who is where in which row. `spike/three/crowd.js` draws them all, one call for the men and one for the women. A guest who has to act (an eye roll, a line, a mask pulled off) needs a figure of his own.
+
+Nobody wears all white. The gods' "-Vel" names and their true sigils appear nowhere, in text or in the pictures. The statues are not named on screen.
+
+## 4. The dances
+
+`sk_dance.js`. Where anybody is at a beat follows from the beat alone: `DANCE.danceAt(D, b)`. A foot rests on its beat because the beat is where its step ends. It is on the game's clock, so sound off, a pause or a skipped frame changes nothing.
+
+**A beat map**, one for each track:
+
+    {id, meter, bpm, src, beats: [seconds from the track's start, one for each beat], down: [which of them begin a bar], marks: {name: beat}}
+
+`BEATS.waltz` (3/4, 16 bars), `BEATS.groove` (4/4, 16 bars) and `SAME_BEATS` (4/4, 8 bars) are click maps at 96 a minute (`DANCE.clickMap`). A song's map takes the same place and the same form: `src` is its file, `beats` its analysis. Tempo may wander; nothing assumes it is steady. `DANCE.timeOf(map, b)` and `DANCE.beatOf(map, t)` turn one into the other.
+
+**The named moves** (`DANCE_STEPS`), in the order they are danced:
+
+- `WALTZ`, 48 beats: `honours` 6, `box` 6, `natural` 6, `box`, `natural`, `promenade` 6, `sway` 6, `under` 6.
+- `GROOVE`, 64 beats, 8 each: `bounce`, `rock`, `prowl`, `glance`, `roll`, `hits`, `twirl`, `dip`.
+- `CODA`: `rise` 4 (he brings her up), `bow` 4.
+- Scene 11, `SAME`: `prowl`, `roll`, `twirl`, `dip`, then `rise`. The same moves, not copies.
+
+A move is `{beats, go, m, w, join, bounce}`, explained at the top of the file. `danceNew(seq, {m, w, own, x, z, turn, travel})` makes a dance; `own` is what one of the two does otherwise, by `'move#index'` (`LOST`, sk_ball.js: how he struggles). `danceAt` gives for each of the two `{P, C, u, f, r, head, H, A, toe, K, look, th, ts, weight}`: hips, top of chest, the ways they go, hands, ankles, feet, where they look.
+
+Everything in time reads the beat: the steps, the crowd, the musicians' hands (`crowdPose`), the click (`CLICK`, sk_ballui.js) and the cuts (`cutOnBeats([[beat, shot], ..., [end, null]], map)`). Lights in pass 3 do too.
+
+Sound events: `S.hooks.ball(k, v)` with `music` (`waltz`, `groove`, null), `flute`, `lift`, `fade`, `hear`, `statue`. The songs' loops step out by themselves for `ball`, `duet` and the walk out of the lobby (`MUSIC.out`).
+
+## 5. The shots
+
+`SHOTS` in `spike/three/ball.js`, by name: `b_` the reveal, `d_` the call and the change, `w_` the waltz, `g_` the groove, `p_` the parting, `e_` the empty ballroom, `f_` the same steps, `t_` after them. sk_ball.js says when each is up (`ufilm`, `ballShot`, `cutOnBeats`) and gives the side-on camera that stands in where there is no 3D.
+
+A shot is given `(t, d, R)` and says `{p, t, fov, who, roll, ...}`. `R` has the three (`k`, `l`, `t`), the men (`w`), the pair's middle and turn (`mid`, `turn`). Whoever of the crowd would be in the way at any time in a shot is left out of the whole of it (`inWay`). The `f_` shots stand where the `g_` shots of the same moves stood.
+
+## 6. The fights, for now
+
+On the old rules (sk_ballfight.js). To stay, whatever the rules: the last guard and the last warrior cannot die before their scenes (`ballFloor`); Steeliea goes down and never dies, gets up by herself, and is nobody's to command; the fight is lost only if Ilyas falls; `throwInto(D, P, by, o)` sends a body through a statue. Commands of its own: `teamthrow` (the player's, in the team slot, when she is well placed) and `hurl` (a warrior's, his plan says so). To be replaced by pass 4 and 5: everything else.
+
+## 7. Whose file is whose
+
+| Agent | Files |
+|---|---|
+| Story | sk_story.js, sk_ball.js (stages, walking, lines, skips, the lobby kept), sk_finale.js, sk_finaleui.js |
+| Places | envx/env_ballroom.js, envx/env_service.js, the lobby's new end, `docs/art` |
+| Sets and camera | spike/three/ballroom.js, spike/three/ball.js, what the filmed lobby needs |
+| People | spike/three/crowd.js, mask.js, duo.js, the new models, faces; `GUESTS` and `STAFF` in sk_ballroom.js |
+| Music and dance | sk_dance.js, the beat maps, the sound half of sk_ballui.js |
+| Fights | sk_ballfight.js, spike/duel, the commands' numbers |
+| The lead | sk_ballroom.js but for the people, sk_ballui.js but for the sound, spike/three/game.js and figure.js, the test page (spike/three/show_ball.js), this file, build.py |
+
+A change to somebody else's file is asked for, not made. Pushes go through the lead.
+
+## 8. Looking at it
+
+- The test page: `python3 build.py && python3 spike/three/build_three.py --ball`, then publish `spike/three/out` (index.html and `pics/`) to the private artifact named in `docs/open-sketches.md`. A button for each scene, one couple on the beat, the crowd with the frame time. Never to the game's own page.
+- A film of a scene: `node uiwork/film.js <out> ball --scene center --fps 12` (`intro`, `center`; `duet` has `intro` and `same`; `order` has `intro` and `empty`).

@@ -12,7 +12,7 @@ import { hold } from './hold.js';
 import { Ballroom } from './ballroom.js';
 import { crowd, release as letCrowd } from './crowd.js';
 import * as FX from './smoke.js';
-/* global S, hero, reduceMotion, acc, DT, BALL, DANCE, GROUPS, STAFF, GUESTS, TUI_AT, crowdScene */
+/* global S, hero, reduceMotion, acc, DT, BALL, ballH, DANCE, GROUPS, STAFF, GUESTS, TUI_AT, crowdScene */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v3 = q => [q.x, q.y, q.z], rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 export const film = { shots: null, hid: null, shot: null, n: 0, ms: 0, fine: 1, auto: true, slow: 0, was: 0, cam: null, at: null, crowd: 0 };
 let room = null; const place = () => room || (room = new Ballroom(inkOf()));
@@ -23,7 +23,7 @@ export function release() { if (room) { room.free(); room = null; } letCrowd(); 
 // narrow side of the picture (fov), how far it leans (roll), who of the three is in it (who: K, L, T), and whether the crowd is (no: false). b is the beat of the dance.
 const rel = (o, x, y, z) => [o.x + x, o.y + y, o.z + z], K_ = R => R.k, sm = (a, b, v) => ease((v - a) / (b - a));
 // round the two of them: a, which way from their middle (0 along the line from him to her, a quarter of the way round to his right), r how far, h how high; and what is looked at
-const round = (R, a, r, h, ty, fov, o = {}) => { const [x, , z] = R.mid, w = (o.fixed ? 0 : R.turn) + a; return Object.assign({ p: [x + Math.cos(w) * r, h, z + Math.sin(w) * r], t: [x, ty, z], fov, who: 'KL' }, o); };
+const round = (R, a, r, h, ty, fov, o = {}) => { const [x, , z] = R.mid, w = (o.fixed ? 0 : R.turn) + a; return Object.assign({ p: [x + Math.cos(w) * r, h, z + Math.sin(w) * r], t: [x, ty, z], fov, who: 'KL', round: true }, o); };
 // the same, but from our side of the room, however the two of them have turned: off, how far round to the left of straight on
 const side = (R, off, r, h, ty, fov, o = {}) => round(R, Math.PI / 2 + off, r, h, ty, fov, Object.assign({ fixed: true }, o));
 const face = (e, x, y, z, fov, o = {}) => { const f = e.front || [1, 0, 0], n = nrm([f[0], 0, f[2]]), r = [-n[2], 0, n[0]], h = v3(e.head); return Object.assign({ p: madd(h, n, x, [0, 1, 0], y, r, z), t: madd(h, [0, 1, 0], o.ty ?? -2), fov }, o); };
@@ -127,7 +127,7 @@ const SHOTS = {
   t_go(t, d, R) { const h = R.k.head; return { p: [h.x - 64, h.y + 2, h.z + 58], t: [h.x + 190, 92, h.z - 26], fov: 52, who: 'KL' }; },
   t_grin(t, d, R) { return face(R.k, lerp(64, 48, ease(t / d)), -6, 13, 38, { who: 'K', ty: -5 }); }
 };
-film.shots = SHOTS; export const names = Object.keys(SHOTS); void K_; void STAIR; void cross; void add;
+film.shots = SHOTS; film.blind = q => blind(q); export const names = Object.keys(SHOTS); void K_; void STAIR; void cross; void add;
 const CAM = new THREE.PerspectiveCamera(50, 1, 3, 9000);
 function lens(q, asp, t) { const c = CAM, P = V3(...q.p), T = V3(...q.t), k = reduceMotion ? 0 : (q.shake ?? .12) * .004 * Math.min(320, P.distanceTo(T)), n = (f, a) => (Math.sin(t * f + a) + .6 * Math.sin(t * f * 1.73 + a * 2.1)) * k; T.x += n(q.shake > 1 ? 23 : 1.3, 1); T.y += n(q.shake > 1 ? 27 : 1.7, 2); T.z += n(q.shake > 1 ? 25 : 1.1, 3);
   // (never outside the room's own walls)
@@ -145,6 +145,15 @@ function headOf(e) { const h = e.f.j3 && e.f.j3.head; if (!h) return null; const
 // that he is not there, and nobody sees him go)
 function inWay(q, s, e) { const ax = q.t[0] - q.p[0], az = q.t[2] - q.p[2], l = Math.hypot(ax, az) || 1, x = s[0] - q.p[0], z = s[2] - q.p[2], f = (x * ax + z * az) / l, r = Math.abs(x * az - z * ax) / l, top = s[1] + (e.who.r === 'w' ? 168 : 180) * e.h; if (Math.hypot(x, z) < (q.close || 46) && q.p[1] < top + 20) return true; if (!q.who && !q.clear || q.all || f < 0 || f > l * .82) return false; const k = f / l, y = q.p[1] + (q.t[1] - q.p[1]) * k; return r < 40 * k + 26 && y < top + 26 * k; }
 const LIT = { u: 0 };
+// the solid room behind the last of a scene, as it settles onto the page's own view (home.js: its lens is the page's by then, so far off that the haze goes by a nearer one).
+// e: how far it has settled. (rough: till the room has its pictures, and the page's and this one are the same room)
+export function behind(cam, at, e, w, h, now) { const pl = place(); if (!S.ball || !pl.warm()) return false; const eye = cam.position.clone(), F = V3(...at), out = cam.position.z > 196 || cam.position.y > BALL.tall - 30; try { for (const m of pl.outer) m.visible = !out; cam.position.lerp(V3(at[0], 170, 420), Math.min(1, e * 3)); pl.lamps(pl.light(F, [])); pl.noShadow(); pl.now(now, []); pl.draw(cam, { amb: pl.amb, sky: pl.sky, fogC: pl.fogC, fogK: .00030, grade: [1.12, 1.10, 1.08], edge: .5 }, w, h, now); } finally { cam.position.copy(eye); for (const m of pl.outer) m.visible = true; } return true; }
+// is something of the room between the lens and what it looks at: a statue, the stair, the walls. (a shot that goes round the two of them as they turn would else pass
+// behind a statue; when any of it would, the whole of the shot is taken from as little further round as clears it, or from the other side of them: `hid.turn`)
+export function blind(q) { const p = q.p, t = q.t, ax = t[0] - p[0], az = t[2] - p[2], l = Math.hypot(ax, az) || 1, s = BALL.statue; if (p[2] < -BALL.far + 10 && p[1] < BALL.land.h) return 'wall';
+  for (let i = 0; i < 4; i++) { if (S.ball && S.ball.down && S.ball.down[i]) continue; const x = BALL.statues[i].x - p[0], z = -s.d - p[2], f = cl((x * ax + z * az) / l, 0, l * .9), r = Math.hypot(x - ax / l * f, z - az / l * f), y = p[1] + (t[1] - p[1]) * f / l; if (r < (y < s.foot + 4 ? s.r + 13 : s.r) && y < s.foot + s.h) return BALL.statues[i].id; }
+  for (let i = 0; i <= 12; i++) { const k = i / 12 * .88, x = p[0] + ax * k, z = p[2] + az * k, y = p[1] + (t[1] - p[1]) * k; if (y < ballH(x, -z) + 3) return 'stair'; if (-z > BALL.end.d && (x < BALL.end.l || x > BALL.end.r)) return 'end'; } return null; }
+const swing = (q, w) => { if (!w) return q; const x = q.p[0] - q.t[0], z = q.p[2] - q.t[2], c = Math.cos(w), s = Math.sin(w); q.p = [q.t[0] + x * c - z * s, q.p[1], q.t[2] + x * s + z * c]; return q; }, SWING = [0, .2, -.2, .4, -.4, .6, -.6, Math.PI, Math.PI - .25, Math.PI + .25, Math.PI - .5, Math.PI + .5, .85, -.85, 1.1, -1.1, 1.35, -1.35];
 // ---------- the picture ----------
 export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS[view.name] || film.cam && SHOTS.free; if (!fn) return null; const Q = S.ball; if (!Q) return null; const now = Math.max(view.t0, S.t - DT + (typeof acc === 'number' ? acc : DT)), t = now - view.t0, d = view.dur || 1, ink = inkOf(), pl = place(); while (!pl.warm()) ; const W = crowd(), K = hero(), Ly = Q.lady, Tu = Q.star;
   // who is there, and how: at the beat they are at if they dance; and the frame the shots are given
@@ -152,11 +161,13 @@ export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS
   const put = (F, o, id) => { if (!seen(F)) return null; let e = null; if (pair && (F === K || F === Ly)) { const q = pair[F === K ? 'm' : 'w'], j = fight ? nrm(sub(q.H[0], DANCE.joints(q).E[0])) : null; e = dancer(T3, F, q, fight && !F.stow ? nrm(madd(j, q.f, .35)) : null); } else if (o) e = hold(T3, F, o, id); else { e = cast(T3, [F])[0] || null; } if (e) { R.all.push(e); const h = headOf(e); if (h) e.front = h.x; } return e; };
   const still = Ly && !D && !Ly.cutWalk && S.story.key === 'ball' && Math.abs(Ly.station - BALL.at.her[0]) < 5 && Math.abs(Ly.lane - BALL.at.her[1]) < 5 || Ly && S.story.key === 'duet' && !Q.ready && !Ly.cutWalk && Math.abs(Ly.station - BALL.at.her[0]) < 40, up = view.name === 'd_caught' ? cl((t - .5) / 1.3, 0, 1) : null;
   R.k = put(K); R.l = put(Ly, still ? leaning(Ly, up != null && up < 1 ? up : null) : null, 'lean'); R.t = put(Tu); R.w = men.map(f => put(f)).filter(Boolean); if (!R.k) return null; R.l = R.l || R.k; R.t = R.t || R.l; if (pair) { R.mid = pair.mid.slice(); R.turn = pair.turn; R.kq = pair.m; R.lq = pair.w; R.kf = pair.m.f; R.lf = pair.w.f; } else { const m = [(R.k.pel.x + R.l.pel.x) / 2, 0, (R.k.pel.z + R.l.pel.z) / 2]; if (Math.hypot(R.k.pel.x - R.l.pel.x, R.k.pel.z - R.l.pel.z) < 160) R.mid = m; const fr = e => { const f = e.front || [1, 0, 0]; return nrm([f[0], 0, f[2]]); }; R.kf = fr(R.k); R.lf = fr(R.l); R.kq = { P: v3(R.k.pel), r: [-R.kf[2], 0, R.kf[0]], f: R.kf }; R.lq = { P: v3(R.l.pel), r: [-R.lf[2], 0, R.lf[0]], f: R.lf }; }
-  const q = Object.assign({}, fn(t, d, R), film.cam || {}); q.name = view.name; const who = q.who || '', them = R.all.filter(e => e === R.k && e.F === K ? who.includes('K') : e.F === Ly ? who.includes('L') : e.F === Tu ? who.includes('T') : who.includes('W'));
+  const key = view.name + view.t0, at = u => { const R2 = Object.assign({}, R, { now: view.t0 + u }); if (D) { const p = DANCE.danceAt(D.D, cl(DANCE.beatOf(D.map, view.t0 + u - D.t0), 0, D.D.beats)); R2.mid = p.mid.slice(); R2.turn = p.turn; } return fn(u, d, R2); }, look = !film.hid || film.hid.key !== key;
+  if (look) { film.hid = { key, ids: new Set(), turn: 0 }; if (at(0).round) { let best = 99; for (const w of SWING) { let n = 0; for (let i = 0; i <= 12; i++) if (blind(swing(at(i / 12 * d), w))) n++; if (n < best) { best = n; film.hid.turn = w; } if (!n) break; } } }
+  const q = Object.assign({}, swing(fn(t, d, R), film.hid.turn), film.cam || {}); q.name = view.name; film.q = q; const who = q.who || '', them = R.all.filter(e => e === R.k && e.F === K ? who.includes('K') : e.F === Ly ? who.includes('L') : e.F === Tu ? who.includes('T') : who.includes('W'));
   const w0 = B.w, h0 = B.vh, asp = w0 / h0, k = Math.min(1, MAXW / w0, MAXH / h0), pw = Math.round(w0 * k), ph = Math.round(h0 * k), cam = lens(q, asp, now), P = cam.position, focus = q.focus ? V3(...q.focus) : V3(...q.t);
   // the crowd: but for whoever would stand in the lens
-  const tc = performance.now(), sc = Q.people === 'gone' ? { rows: [], list: [] } : crowdScene(now), spots = sc.list.length ? W.spots(sc) : [], fw = V3().subVectors(V3(...q.t), P).normalize(), key = view.name + view.t0; if (sc.rows.length) W.bones(sc.rows);
-  if (!film.hid || film.hid.key !== key) { const no = film.hid = { key, ids: new Set() }; if (sc.list.length) for (let i = 0; i <= 8; i++) { const u = i / 8 * d, R2 = Object.assign({}, R, { t: u, now: view.t0 + u }); if (D) { const p = DANCE.danceAt(D.D, cl(DANCE.beatOf(D.map, view.t0 + u - D.t0), 0, D.D.beats)); R2.mid = p.mid.slice(); R2.turn = p.turn; } const q2 = fn(u, d, R2), s2 = crowdScene(view.t0 + u), at = W.spots(s2); s2.list.forEach((e, k) => { if (inWay(q2, at[k], e)) no.ids.add(e.who.id); }); } }
+  const tc = performance.now(), sc = Q.people === 'gone' ? { rows: [], list: [] } : crowdScene(now), spots = sc.list.length ? W.spots(sc) : [], fw = V3().subVectors(V3(...q.t), P).normalize(); if (sc.rows.length) W.bones(sc.rows);
+  if (look && sc.list.length) for (let i = 0; i <= 8; i++) { const u = i / 8 * d, q2 = swing(at(u), film.hid.turn), s2 = crowdScene(view.t0 + u), spot = W.spots(s2); s2.list.forEach((e, k) => { if (inWay(q2, spot[k], e)) film.hid.ids.add(e.who.id); }); }
   const list = sc.list.filter((e, i) => { const s = spots[i], x = s[0] - P.x, z = s[2] - P.z, y = s[1] + 80 - P.y; return !film.hid.ids.has(e.who.id) && x * fw.x + y * fw.y + z * fw.z > -40; });
   // the light: the room's, by its state, and the dark under everybody's feet
   const L = pl.light(focus, q.lamps || []); pl.lamps(L); { const s = pl.L[0], roots = them.filter(e => Math.hypot(e.pel.x - focus.x, e.pel.z - focus.z) < 220); if (s && roots.length) pl.shadow(roots.map(e => e.f.scene), s, V3(focus.x, focus.y > 150 ? BALL.land.h : 0, focus.z), 190); else pl.noShadow(); }
