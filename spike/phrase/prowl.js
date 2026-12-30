@@ -27,12 +27,15 @@ const TAU2=Math.PI*2;
 // (hips low, the back level, her head up and still; the knife back along her forearm; the other hand by the floor)
 const LOW={hx:.20,hy:-.10,w:2.76,gw:-.1,off:[.36,.93],crouch:.42,lean:1.20,sf:.44,sb:-.78,tilt:-1.06};
 HU.LOW=LOW;
-{const sg=styleGuard;styleGuard=function(f){return hunts(f)&&!f.downed?LOW:sg(f);};}
+// (whoever has hold of a man with her legs, and the man: f.hung is set for both, so that they are drawn from their poses together, motion.js. Taken hold of herself, she stands as anybody would)
+const holds=f=>{const q=f&&f.clinch;return!!q&&q.a===f&&hunts(f)&&!f.downed&&!!q.b&&!q.b.beast&&!q.b.downed&&!q.b.dead;},heldIn=f=>{const q=f&&f.clinch;return!!q&&q.b===f&&holds(q.a);};HU.holds=holds;
+{const sg=styleGuard;styleGuard=function(f){return hunts(f)&&!f.downed&&!f.clinch?LOW:sg(f);};}
 {const gb=Fighter.prototype.guardBody,ga=Fighter.prototype.guardArm;
   // (she is never quite still: her weight goes from one hand to the other, slowly, and her head does not move with it)
-  Fighter.prototype.guardBody=function(){const r=gb.call(this);if(!hunts(this)||this.downed)return r;const s=Math.sin(S.t*1.35+this.idx);r.crouch+=.022*Math.sin(S.t*2.7+this.idx);r.px+=this.facing*s*3.2;r.lean+=.035*s;r.stF=LOW.sf*this.leg;r.stB=LOW.sb*this.leg;return r;};
-  Fighter.prototype.guardArm=function(){const r=ga.call(this);if(!hunts(this)||this.downed)return r;const s=Math.sin(S.t*1.35+this.idx);r.tilt=LOW.tilt-.035*s;if(r.off&&r.off.sh)r.off={sh:[r.off.sh[0]+s*4,r.off.sh[1]-Math.max(0,s)*5]};r.ow=-.06+.10*Math.max(0,s);r.owk=1;return r;};}   // (the second knife lies along the floor in front of her, its point at him)
-V11.step.push(()=>{for(const f of S.F)if(f)f.prowl=hunts(f)&&!f.downed&&!Object.prototype.hasOwnProperty.call(f,'guardBody');});
+  Fighter.prototype.guardBody=function(){const r=gb.call(this);if(this.clinch&&!this.downed)return holds(this)?{...r,...hangB(this,this.clinch.b)}:heldIn(this)?{...r,...underB(this,this.clinch)}:r;if(!hunts(this)||this.downed)return r;const s=Math.sin(S.t*1.35+this.idx);r.crouch+=.022*Math.sin(S.t*2.7+this.idx);r.px+=this.facing*s*3.2;r.lean+=.035*s;r.stF=LOW.sf*this.leg;r.stB=LOW.sb*this.leg;return r;};
+  Fighter.prototype.guardArm=function(){const r=ga.call(this);if(this.clinch&&!this.downed)return holds(this)?{...r,...hangA(this,this.clinch.b)}:heldIn(this)?{...r,...underA(this,this.clinch)}:r;if(!hunts(this)||this.downed)return r;const s=Math.sin(S.t*1.35+this.idx);r.tilt=LOW.tilt-.035*s;if(r.off&&r.off.sh)r.off={sh:[r.off.sh[0]+s*4,r.off.sh[1]-Math.max(0,s)*5]};r.ow=-.06+.10*Math.max(0,s);r.owk=1;return r;};}   // (the second knife lies along the floor in front of her, its point at him)
+// (tossed: a man she has in her legs goes over with her, and is drawn from his pose as she is until he is on the floor)
+V11.step.push(()=>{for(const f of S.F)if(f){f.hung=holds(f)||heldIn(f);f.prowl=!f.downed&&(hunts(f)&&!Object.prototype.hasOwnProperty.call(f,'guardBody')||f.hung||f.tossed>S.t&&!f.dead);}});V11.duelStart.push(()=>{for(const f of S.F)if(f)f.tossed=0;});
 // (her body keeps up with what it is asked for: turning over, a body that follows a tenth of a second late is upside down in the wrong place)
 V11.step.push(()=>{for(const f of S.F)if(f&&f.prowl&&f.action)f.agile=1.75;});
 
@@ -63,7 +66,8 @@ const cutAt=(c,t,pt,n)=>c.at(t,()=>{const q=pt();spray(c.D,q,c.fa,n||9,.7);spark
 // ---------- her heels ----------
 // a pose off her feet: her hips at x, h over the floor, l how far over; F, B her front and back foot, each [forward, down] in legs from the hips as the room has it, or a place it is sent to
 const dirL=(l,x,y)=>[x*Math.cos(l)+y*Math.sin(l),y*Math.cos(l)-x*Math.sin(l)];
-const pose=(c,x,h,l,F,B,o)=>({x,z:c.z,...high(c,h),l,rot:1,lg:[F,B].flatMap(q=>dirL(l,...(typeof q==='function'?q.d||[.05,.8]:q))),aim:[F,B].map(q=>typeof q==='function'?q:null),...o});
+const hiOf=(f,h)=>{const L=f.leg,k=clamp((h-8)/L,.05,.5);return{c:k,up:Math.max(3,h-k*L)};};
+const poseOf=(f,z,x,h,l,F,B,o)=>({x,z,...hiOf(f,h),l,rot:1,lg:[F,B].flatMap(q=>dirL(l,...(typeof q==='function'?q.d||[.05,.8]:q))),aim:[F,B].map(q=>typeof q==='function'?q:null),...o}),pose=(c,x,h,l,F,B,o)=>poseOf(c.A,c.z,x,h,l,F,B,o);
 // (the way the leg points before it is there)
 const to=(fn,x,y)=>{fn.d=[x,y];return fn;};
 const palm=(A,x)=>()=>({x,y:A.gr(x)-1}),sole=(A,x)=>()=>({x,y:A.gr(x)-4});
@@ -83,6 +87,40 @@ const drag=(c,t0,t1)=>{for(let t=t0;t<=t1+1e-6;t+=.04)c.at(t,()=>{const A=c.A,q=
 const scrape=(c,t,k,back)=>c.at(t,()=>{const A=c.A,f=A.p[k?FTB:FTF].x,x=back?A.p[PEL].x+A.p[CHE].x-f:f;sparks({x,y:A.gr(x)-2},5,'#ffe3b0',A.dep);});
 // round on her hands: half a turn from a to b, her back to him till e, and the rest of it by g
 const turnOn=(c,a,b,e,g,his)=>{const A=c.A,T=g-a,yaw=u=>{const t=u*T+a;return t<b?Math.PI*sstep((t-a)/(b-a)):t<e?Math.PI:Math.PI*(1+sstep(Math.min(1,(t-e)/(g-e))));};c.at(a,()=>{const x=his&&S.game.ex,q=x&&x.rate||1;A.spin={t0:S.t,t1:S.t+T/q,_r:1,yaw};});};   // (his: in his exchange, which goes at his pace)
+
+// ---------- her legs round a man ----------
+// (asked for, 29 December 2026: "moves where she uses her legs to wrap around grapple and take down enemies")
+// a place in the room, h over the floor: where a foot of hers is hooked
+const hk=(A,x,h)=>()=>({x,y:A.gr(x)-h});
+// a man held by the neck: where his neck is, h over the floor, and how far over he is, in his own frame; his legs, [forward, down] as he faces
+const NECK=8,byNeck=(c,nx,nh,l,F,B)=>{const D=c.D,T=D.body.torso+NECK;return poseOf(D,c.dz,nx-(c.hf||D.facing)*Math.sin(l)*T,Math.max(13,nh-Math.cos(l)*T),l,F,B);};
+// the middle of his back then, for her feet to be crossed behind
+const backOf=(c,nx,nh,l,d)=>{const f=c.hf||c.D.facing,k=d==null?26:d;return hk(c.A,nx-f*Math.sin(l)*k-f*Math.cos(l)*13,Math.max(4,nh-Math.cos(l)*k+Math.sin(l)*13));};
+const toss=(c,t0,t1)=>c.at(t0,()=>{c.D.tossed=S.t+t1-t0;}),lie={h:[.1,-.8],w:-2.2,o:[.3,-.8],t:.2,rot:1},fling={h:[.35,-.85],w:-1.6,o:[.5,-.75],t:.1,rot:1};
+// the same place in the room for one who faces the other way
+const mirB=b=>b&&typeof b==='object'?{...b,...(b.l!=null?{l:-b.l}:{}),...(b.lg?{lg:[-b.lg[0],b.lg[1],-b.lg[2],b.lg[3]]}:{}),...(b.b!=null?{f:-b.b}:{}),...(b.f!=null?{b:-b.f}:{})}:b,mirH=h=>Array.isArray(h)?[-h[0],h[1]]:h;
+const mirA=a=>a&&typeof a==='object'?{...a,...(a.h?{h:mirH(a.h)}:{}),...(a.o?{o:mirH(a.o)}:{}),...(a.w!=null?{w:Math.PI-a.w}:{}),...(a.ow!=null?{ow:Math.PI-a.ow}:{}),...(a.t!=null?{t:-a.t}:{})}:a;
+// half way over she is as much one way round as the other: from there on she faces the way she is going, and comes up looking at him
+const about=(c,t,T)=>{const A=c.A;c.at(t,()=>{const x=S.game.ex,q=c.his&&x&&x.rate||1;A.facing=-A.facing;A.spin={t0:S.t,t1:S.t+(T||.13)/q,_r:1,yaw:u=>Math.PI*(1-sstep(u))};});};
+// on his shoulders, her legs round his neck, facing him: dx, where he stands
+const upOn=(c,t,dx)=>{const{A,fa}=c;c.me(t,pose(c,dx-fa*13,131,.10,to(hk(A,dx+fa*19,104),.5,.4),to(hk(A,dx+fa*21,100),.5,.45)),{h:[.24,-.62],w:-1.0,o:[.46,-.40],ow:-.8,t:.25,rot:1},eOut);};
+// And over backward with him (rev: he is behind her, and she goes over forward): her hands to the floor, and he comes up off his feet and over the top of her, and down on his back past her. n: how far from where he stood his neck comes down. .41 s of it
+function swing(c,t,dx,n,rev){const{A,fa}=c,me=rev?(at,b,a,e)=>c.me(at,mirB(b),mirA(a),e):c.me,X=u=>dx-fa*u,N=[[26,110,.64],[43,85,1.62],[lerp(56,58,n/104),64,2.72],[lerp(62,82,n/104),46,3.86],[n,15,4.70]],hook=i=>{const q=N[i];return[to(backOf(c,X(q[0]),q[1],q[2],24),.3,-.6),to(backOf(c,X(q[0]),q[1],q[2],30),.3,-.6)];};toss(c,t,t+.46);
+  if(!rev)c.me(t+.10,pose(c,X(26),117,-1.0,...hook(0)),{h:own(-1.0,.10,-1),w:-1.9,o:own(-1.0,.24,-.95),ow:-1.6,t:-.4,rot:1},eIn);c.him(t+.10,{x:X(-7),z:c.dz,c:.74,l:.64,f:.34,b:-.52,rot:1},{h:[.45,-.2],w:-.6,o:[.42,-.35],t:.3,rot:1},eIn);
+  me(t+.18,pose(c,X(41),88,-1.98,...hook(1)),{h:palm(A,X(97)),w:3.2,ow:-.05,o:palm(A,X(84)),t:-.5,rot:1},null);c.him(t+.18,byNeck(c,X(N[1][0]),N[1][1],N[1][2],[-.38,.80],[-.72,.55]),fling,null);
+  me(t+.26,pose(c,X(52),70,-2.86,...hook(2)),{h:palm(A,X(84)),w:3.2,ow:-.05,o:palm(A,X(70)),t:-.3,rot:1},null);c.him(t+.26,byNeck(c,X(N[2][0]),N[2][1],N[2][2],[-.10,-.85],[.25,-.72]),fling,null);
+  me(t+.29,pose(c,X(54),66,-Math.PI,...hook(2)),{h:palm(A,X(80)),w:3.2,ow:-.05,o:palm(A,X(68)),t:0,rot:1},null);if(!rev)about(c,t+.29);
+  c.me(t+.293,pose(c,X(54),66,Math.PI,[.20,-.80],[.34,-.72]),{h:palm(A,X(80)),w:.1,ow:.05,o:palm(A,X(68)),t:0,rot:1},null);c.him(t+.34,byNeck(c,X(N[3][0]),N[3][1],N[3][2],[.62,-.50],[.36,-.72]),fling,null);
+  c.me(t+.35,pose(c,X(56),55,3.86,[.72,-.30],[.60,-.50]),{h:own(3.86,.2,-.9),w:.6,o:own(3.86,.35,-.85),t:.5,rot:1},null);c.him(t+.41,byNeck(c,X(n),15,4.70,[.88,.10],[.80,.16]),lie,null);
+  c.at(t+.41,()=>{const q=c.D.p[CHE];dust(q.x,c.D.gr(q.x),1.5,c.D.dep);dust(c.D.p[PEL].x,c.D.gr(q.x),1.2,c.D.dep);S.hooks.sound('thud',520);S.shake=Math.max(S.shake,10);});rush(c,t+.14,1.6);rush(c,t+.26,1.4);
+  // and up on her feet at his head
+  c.me(t+.43,pose(c,X(Math.min(60,n-34)),32,4.85,[.55,.10],[.40,.30]),{h:[-.25,.35],w:2.6,o:[-.40,.40],t:.4,rot:1},null);c.me(t+.51,pose(c,X(n-46),29,5.85,sole(A,X(n-26)),sole(A,X(n-50))),{h:[.30,.10],w:2.4,o:[.55,.35],ow:.2,t:0,rot:1},null);c.me(t+.60,{x:X(n-50),z:c.z,...COIL,f:.36,rot:1},{h:[-.20,-.10],w:2.5,o:[.44,.72],ow:.1,t:-1.0,rot:1},eOut);return X(n+c.D.body.torso+NECK);}
+// off the floor, on to her feet, over her shoulder, away from him: from flat on her back at x. .34 s of it
+function kipBack(c,t,x){const{A,fa}=c;c.me(t+.09,pose(c,x-fa*14,46,-2.55,[.10,-.85],[.24,-.74]),{h:palm(A,x-fa*70),w:3.2,ow:-.05,o:palm(A,x-fa*58),t:-.2,rot:1},null);c.me(t+.18,pose(c,x-fa*44,52,-3.75,[-.62,-.45],[-.44,-.62]),{h:palm(A,x-fa*66),w:3.2,ow:-.05,o:palm(A,x-fa*54),t:0,rot:1},null);
+  c.me(t+.26,pose(c,x-fa*68,38,-4.75,[-.30,.40],[-.55,.38]),{h:[.2,.5],w:2.8,o:[.35,.55],ow:.1,t:-.7,rot:1},null);c.me(t+.34,{x:x-fa*74,z:c.z,...COIL,rot:1},{...DRAWN,rot:1},eOut);puff(c,t+.30,1.1);}
+// on his back with nothing broken: he sits up, gets a knee under him, and is up (facing: which way he looks once he is)
+const getsUp=(c,X,face)=>{const D=c.D,f=D.facing;D.tossed=S.t+.62;act(D,[[.18,poseOf(D,c.dz,X,14,-1.50,[.78,.20],[.55,.34]),lie],[.40,poseOf(D,c.dz,X+f*4,20,-.72,[.62,.22],[.30,.26]),{h:[.2,.5],w:.6,o:[-.55,.62],t:.35,rot:1},eOut],[.64,{x:X+f*10,c:.42,l:.46,f:.40,b:-.46,th:.3,rot:1},{h:[.40,.45],w:.8,o:[.24,.60],t:.2,rot:1},sstep],[.90,{x:X+f*8,c:.66,l:.24,f:.38,b:-.44,rot:1},{h:[.40,.30],w:.5,o:[.2,.3],t:.1,rot:1},sstep],[1.22,'guard','guard']],1.24);if(face)after(.80,()=>{if(!D.dead&&!D.downed)D.facing=face;});};
+const stays=(c,X)=>{const D=c.D;act(D,[[.10,poseOf(D,c.dz,X,13,-1.52,[.84,.14],[.76,.18]),lie]],.18,true);};
 
 // ---------- how she holds herself between one thing and the next ----------
 const CROUCH={c:.38,l:1.16,f:.42,b:-.70,th:.25},KNIFE={h:[.20,-.08],w:2.76,o:[.38,.90],ow:-.06,t:-1.02};
@@ -112,6 +150,9 @@ function scorpion(c,t0,pt,o){const{A,fa}=c,dx=c.dx,H=(w,t)=>({h:palm(A,dx-fa*60)
   c.me(t0+.18,pose(c,dx-fa*92,89,2.20,[-.42,-.88],[-.90,.12]),H(3.3,-.7),null);c.me(Tk,pose(c,dx-fa*83,93,2.36,to(heel(A,pt,o.deep||3),.60,-.76),[-.80,-.46]),H(3.35,-.8),eIn);
   c.me(Tk+.12,pose(c,dx-fa*81,84,2.40,to(heel(A,pt,o.deep||3),.60,-.70),[-.70,-.60]),H(3.35,-.8),eOut);
   c.me(Tk+.23,pose(c,dx-fa*96,66,1.92,[-.62,-.55],[-.80,.25]),H(3.2,-.7),null);c.me(Tk+.35,at(c,98,{...COIL,c:.35,rot:1}),{...DRAWN,rot:1},eOut);puff(c,Tk+.34,1);return Tk;}
+
+// is there floor behind her for a man to be thrown on to, d from where he stands
+function roomFor(c,d){const x=c.dx-c.fa*d;return x>40&&x<W-40&&!(S.divs.length&&divOnSeg(c.dx,c.dz,x,c.dz))&&!S.F.some(o=>o!==c.A&&o!==c.D&&!o.dead&&!o.gone&&Math.abs(o.lane-c.dz)<38&&(o.station-c.dx)*-c.fa>10&&(o.station-c.dx)*-c.fa<d+30);}
 
 // slot: where it stands in a sequence. can, want: as phrase.js has them. for: by command
 const B={
@@ -163,6 +204,14 @@ const B={
     c.me(.245,pose(c,dx-fa*70,50,.86,heel(A,k,6),sole(A,dx-fa*108)),{h:[-.40,.05],w:2.2,...claw(A,()=>D.p[HAF],14,-.35),t:-.75,rot:1},eIn);bite(c,.245,k,10,520);c.at(.25,()=>{S.shake=Math.max(S.shake,8);dust(k().x,D.gr(k().x),1.1,D.dep);});
     c.him(.25,{x:dx,c:.80,l:.06,f:.38,b:-.38},DOWNB);c.him(.35,{x:dx-fa*4,c:.70,l:.50,f:.38,b:-.42},{h:[.46,.42],w:.7,o:[.40,.55],t:.55},eOut);c.me(.36,pose(c,dx-fa*70,44,1.0,heel(A,k,6),sole(A,dx-fa*108)),{h:[-.44,.20],w:1.9,...claw(A,()=>D.p[HAF],14,-.05),t:-.9,rot:1},eOut);c.go(.37);c.off=c.near=c.pin=true;}},
 
+  // (in under him feet first, both legs round the one he is standing on, and she turns over)
+  snare:{slot:'mid',n:'Both her legs round one of his',for:{sweep:1.6,overhead:.9,thrust:.3},can:c=>!c.low&&!c.D.beast,want:()=>[.6,'he has two, and he is standing on one'],do(c){const{A,D,fa}=c,dx=c.dx;
+    lo(c,.07,c.near?104:120,COIL,DRAWN);puff(c,.08,1.1);ghost(c,.08,.3);rush(c,.10,1.3);c.me(.16,pose(c,dx-fa*82,34,-.72,[.84,.10],[.80,.36]),{h:[.30,-.35],w:-.9,ow:-.05,o:palm(A,dx-fa*136),t:.35,rot:1},null);scrape(c,.15,1);
+    c.me(.23,pose(c,dx-fa*60,28,-1.12,to(hk(A,dx-fa*4,40),.8,-.1),to(hk(A,dx-fa*16,17),.7,.3)),{h:[.32,-.40],w:-1.0,ow:-.05,o:palm(A,dx-fa*122),t:.5,rot:1},eOut);c.him(.22,{x:dx,...GUARDS},DOWNB);c.at(.235,()=>{S.hooks.sound('thud',220);S.shake=Math.max(S.shake,4);});
+    // she turns, and his leg goes with her
+    c.me(.35,pose(c,dx-fa*68,25,-1.20,to(hk(A,dx-fa*34,22),.7,.2),to(hk(A,dx-fa*46,9),.6,.4)),{h:[.10,-.60],w:-1.4,ow:-.05,o:palm(A,dx-fa*130),t:.45,rot:1},eIn);c.him(.32,{x:dx-fa*3,c:.66,l:.30,f:.66,b:-.36},{h:[.50,-.15],w:-.2,o:[.50,-.30],t:.1},eIn);
+    c.him(.44,{x:dx-fa*6,c:.42,l:.74,f:.42,b:-.62,th:.2},{h:[.55,.45],w:.5,o:()=>({x:D.p[CHE].x+D.facing*26,y:D.gr(D.p[CHE].x)-4}),t:-.15},eIn);c.at(.44,()=>{for(const i of[KNB,HAB])dust(D.p[i].x,D.gr(D.p[i].x),1.1,D.dep);S.hooks.sound('thud',320);S.shake=Math.max(S.shake,7);});
+    c.me(.46,pose(c,dx-fa*78,28,-.45,[.50,.20],[.20,.34]),{h:[-.1,.1],w:1.8,o:[-.40,.70],t:.1,rot:1},null);c.me(.57,at(c,96,{...COIL,x:dx-fa*96,c:.35,rot:1}),{...DRAWN,rot:1},eOut);c.stay(.57);c.go(.57);c.dx=dx-fa*2;c.low=c.near=c.off=true;}},
   // (what two of them are for: the left takes his blade and keeps it, and the right goes in where it was)
   trap:{slot:'mid',n:'One keeps his blade, one opens his arm',for:{thrust:1.1,slash:.9,overhead:.5},can:c=>!c.low&&!c.off&&c.D.wp.len>24,want:m=>[.6,'he has one, and she has two'],do(c){const{A,D,fa}=c,dx=c.dx,bl=blade(D,.46),arm=()=>mix(D.p[ELF],D.p[HAF],.25);
     lo(c,.07,c.near?96:110,COIL,DRAWN);rush(c,.10,1.2);puff(c,.09,.8);c.him(.12,{x:dx,...GUARDS},{h:[.52,-.05],w:-.35,o:[.28,.04],t:0});
@@ -245,6 +294,53 @@ const B={
     c.me(e+.20,{x:dx+fa*128,z:c.dz,c:.34,l:1.16,f:.44,b:-.84,rot:1},{h:[-.24,-.05],w:2.5,o:[.46,.84],ow:-.02,t:-1.02,rot:1},eOut);c.go(e+.20);c.fa=-fa;c.behind=c.far=c.gone=true;c.cross=true;
     c.Dend=dx+fa*2;c.live=()=>act(D,[[.10,{x:dx+fa*3,c:.80,l:-.30,f:.44,b:-.30,th:.3},{h:[.34,-.5],w:-1.4,o:[.34,-.6],t:-.6},eOut],[.24,{x:dx-fa*4,c:.74,l:.34,f:.46,b:-.36,th:.3},{h:[.42,.36],w:.7,o:[.24,-.2],t:.35},eOut],[.52,{x:dx,c:.70,l:.40,f:.38,b:-.42},{h:[.36,.44],w:.9,o:[.10,-.1],t:.4}],[.98,'guard','guard']],c.kd?.40:1,c.kd);
     c.dead=()=>{const q=face();spray(D,q,-fa,24,1.2);if(gore())D.fountain={t0:S.t+.22,until:S.t+.8,from:'neck',ang:-1.5,spread:.7};dying(D,.80,[[.10,{x:dx+fa*3,c:.82,l:-.28,f:.44,b:-.32},{h:[.30,-.4],w:-1.4,o:[.30,-.6],t:-.6},eOut],[.24,{x:dx-fa*2,c:.78,l:.20,f:.44,b:-.36},{h:[.28,.45],w:1,o:[.16,.2],t:.3},eOut],[.60,{x:dx-fa*2,c:.76,l:.14,f:.42,b:-.36},{h:[.20,.58],w:1.2,o:[.12,.4],t:.2}],[.80,{x:dx,c:.44,l:.20,f:.36,b:-.48,th:.3},{h:[.16,.62],w:1.3,o:[.12,.5],t:.4},eIn]],()=>push(D,-fa*60,-10,TOP));};}},
+  // ---------- the strikes that are her legs ----------
+  // an Overhead or a Thrust: on to his shoulders, her legs round his neck, and over backward: he goes over the top of her
+  rana:{slot:'cut',n:'Her legs round his neck, and over',as:'overhead',for:{overhead:1.9,thrust:1.3,slash:.3},can:c=>!c.behind&&!c.low&&!c.D.beast&&roomFor(c,230),want:(m,c)=>[.8+(c.kd||c.kill?1.3:0),'his balance is up where his head is'],do(c){const{A,D,fa}=c,dx=c.dx,g=Math.max(c.near?104:120,Math.min(152,(dx-c.ax)*fa));
+    lo(c,.08,g,{...COIL,c:.29},DRAWN);puff(c,.09,1.3);ghost(c,.09,.4);rush(c,.11,1.1);c.at(.08,()=>S.hooks.sound('vault',1));c.me(.17,pose(c,dx-fa*56,100,.46,[.70,-.05],[.42,.46]),{h:[.30,-.70],w:-1.1,o:[.56,-.50],ow:-.6,t:-.35,rot:1},null);upOn(c,.25,dx);
+    c.him(.14,{x:dx,...GUARDS},DOWNB);c.him(.24,{x:dx,c:.84,l:-.04,f:.38,b:-.38},{h:[.40,-.30],w:-.8,o:[.36,-.40],t:-.25},eOut);c.him(.31,{x:dx+fa*4,c:.70,l:-.12,f:.48,b:-.40},{h:[.36,-.42],w:-1.1,o:[.24,-.62],t:.1},eOut);c.at(.255,()=>{S.hooks.sound('thud',260);S.shake=Math.max(S.shake,5);if(!reduceMotion)S.slowT=Math.max(S.slowT,.13);});
+    const X=swing(c,.31,dx,104),L=.72;c.fa=-fa;c.dx=X;c.cross=true;c.near=true;c.Dend=X;
+    if(!c.kill){c.Tk=c.t+L;c.C=()=>({x:D.p[CHE].x,y:D.p[CHE].y-4});c.go(.31+.60);c.me(.20,{x:c.ax+c.fa*-46,z:c.z,...COIL,f:.52,rot:1},{...DRAWN,o:[.62,.74],rot:1},eOut);for(const t of[.08,.15])scrape(c,t,1);c.go(.20);c.far=c.laid=true;c.live=()=>c.kd?stays(c,X):getsUp(c,X,fa);return;}
+    // she is at his head when he has stopped moving, and there are the two of them
+    const nk=()=>({x:D.p[HEAD].x-fa*9,y:D.p[HEAD].y+1}),h=dx-fa*52;c.stay(L);c.stay(1.13);c.me(1.00,{x:h,z:c.z,c:.40,l:.94,f:.40,b:-.58,rot:1},{h:[.30,-.72],w:.9,o:[.46,-.62],ow:1.0,t:-.6,rot:1},eOut);
+    c.me(1.10,{x:h,z:c.z,c:.34,l:1.26,f:.42,b:-.60,rot:1},{...through(A,nk,18,1.20),...claw(A,()=>({x:nk().x-fa*7,y:nk().y}),15,1.30),t:-.8,rot:1},eIn);c.Tk=c.t+1.10;c.C=nk;c.at(1.10,()=>{S.shake=Math.max(S.shake,8);S.freeze=Math.max(S.freeze,.08);wet(A,D,16);});c.at(.31,()=>{D.tossed=S.t+.86;});
+    c.me(1.32,{x:h,z:c.z,c:.34,l:1.26,f:.42,b:-.60,rot:1},{...through(A,nk,18,1.22),...claw(A,()=>({x:nk().x-fa*7,y:nk().y}),15,1.32),t:-.85,rot:1});c.go(1.32);
+    c.dead=()=>{const q=nk();spray(D,q,-fa,20,1);D.action=null;D.motor=.2;after(.12,()=>{D.motor=0;});};}},
+  // a Slash or a Thrust: up on him the same way, and she stays there; both points go down behind his collar bones
+  python:{slot:'cut',n:'Her legs round his neck, and both points down',as:'overhead',for:{overhead:1.2,slash:1,thrust:.8},can:c=>!c.behind&&!c.low&&!c.D.beast,want:(m,c)=>[.8+(c.kill?.5:0),'he can not reach her there, and he can not see'],do(c){const{A,D,fa}=c,dx=c.dx,pt=()=>{const q=mix(D.p[CHE],D.p[HEAD],.06);return{x:q.x-fa*5,y:q.y};},p2=()=>{const q=mix(D.p[CHE],D.p[HEAD],.06);return{x:q.x+fa*6,y:q.y};},g=Math.max(c.near?104:120,Math.min(152,(dx-c.ax)*fa)),ft=[to(hk(A,dx+fa*19,102),.5,.4),to(hk(A,dx+fa*22,97),.5,.45)];
+    lo(c,.08,g,{...COIL,c:.29},DRAWN);puff(c,.09,1.3);ghost(c,.09,.34);rush(c,.11,1.1);c.at(.08,()=>S.hooks.sound('vault',1));c.me(.17,pose(c,dx-fa*56,100,.46,[.70,-.05],[.42,.46]),{h:[.30,-.70],w:-1.1,o:[.56,-.50],ow:-.6,t:-.35,rot:1},null);upOn(c,.25,dx);
+    c.him(.14,{x:dx,...GUARDS},DOWNB);c.him(.24,{x:dx,c:.84,l:-.04,f:.38,b:-.38},{h:[.40,-.30],w:-.8,o:[.36,-.40],t:-.25},eOut);c.him(.34,{x:dx+fa*5,c:.70,l:-.06,f:.50,b:-.44},{h:[.36,-.30],w:-1.3,o:[.20,-.66],t:.1},eOut);c.at(.255,()=>{S.hooks.sound('thud',260);S.shake=Math.max(S.shake,5);});
+    c.me(.36,pose(c,dx-fa*11,130,.02,...ft),{h:[.16,-.98],w:1.2,o:[.34,-.92],ow:1.2,t:.1,rot:1},eOut);const Tk=.45;c.me(Tk,pose(c,dx-fa*11,127,.40,...ft),{...through(A,pt,21,1.42),...claw(A,p2,17,1.50),t:-.35,rot:1},eIn);c.Tk=c.t+Tk;c.C=pt;c.at(Tk+.005,()=>{S.shake=Math.max(S.shake,9);S.freeze=Math.max(S.freeze,.08);S.hooks.sound('thud',470);});c.at(Tk+.01,()=>spray(D,p2(),fa,9,.8));
+    c.him(Tk,{x:dx+fa*5,c:.68,l:-.02,f:.50,b:-.46},{h:[.34,-.1],w:-1,o:[.20,-.66],t:.2});
+    if(!c.kill){c.me(Tk+.12,pose(c,dx-fa*12,126,.36,...ft),{...through(A,pt,18,1.45),...claw(A,p2,15,1.52),t:-.35,rot:1},eOut);c.go(Tk+.12);c.ax=dx-fa*26;c.on=c.up=true;const X=clampSt(D,dx+fa*(c.kd?18:30));c.Dend=X;
+      c.live=()=>act(D,[[.12,{x:dx+fa*6,c:.64,l:.06,f:.50,b:-.48},{h:[.34,.3],w:.6,o:[.20,-.60],t:.3}],[.28,{x:X-fa*6,c:.60,l:-.30,f:.52,b:-.30,th:.3},{h:[.40,-.1],w:-.6,o:[.36,-.45],t:-.3},eOut],[.54,{x:X,c:.62,l:.34,f:.40,b:-.46},{h:[.38,.42],w:.8,o:[.06,.10],t:.35},eOut],[1.04,'guard','guard']],c.kd?.3:1.06,c.kd);return;}
+    // he goes to his knees under her, and she steps off him
+    const K=(x,h)=>[to(hk(A,x+fa*19,h),.5,.45),to(hk(A,x+fa*22,h-5),.5,.5)];c.me(Tk+.14,pose(c,dx-fa*10,121,.42,...ft),{...through(A,pt,18,1.45),...claw(A,p2,15,1.52),t:-.4,rot:1},eOut);c.me(Tk+.34,pose(c,dx-fa*8,97,.46,...K(dx,72)),{...through(A,pt,18,1.45),...claw(A,p2,15,1.52),t:-.45,rot:1},eIn);
+    c.me(Tk+.50,pose(c,dx-fa*30,84,.30,[.50,.30],[.10,.62]),{h:[.30,-.40],w:.2,o:[.42,-.2],ow:-.3,t:-.2,rot:1},eOut);c.me(Tk+.64,{x:dx-fa*70,z:c.z,...COIL,c:.30,rot:1},{h:[-.20,-.05],w:2.5,o:[.46,.82],ow:-.02,t:-1.0,rot:1},eIn);puff(c,Tk+.63,1.2);c.go(Tk+.66);c.near=true;
+    c.dead=()=>{const q=pt();spray(D,q,fa,16,1);if(gore())D.fountain={t0:S.t+.44,until:S.t+1,from:'neck',ang:-1.5,spread:.5};dying(D,.80,[[.14,{x:dx+fa*4,c:.60,l:0,f:.46,b:-.46},{h:[.26,.4],w:1,o:[.16,-.4],t:.2}],[.34,{x:dx,c:.43,l:.02,f:.36,b:-.48,th:.3},{h:[.18,.60],w:1.3,o:[.12,.1],t:.1},eIn],[.56,{x:dx,c:.42,l:-.04,f:.36,b:-.48,th:.3},{h:[.14,.64],w:1.35,o:[.10,.46],t:-.2}],[.80,{x:dx,c:.42,l:.10,f:.36,b:-.48,th:.3},{h:[.12,.66],w:1.35,o:[.10,.52],t:.4}]],()=>push(D,-fa*70,0,TOP));};}},
+  // a Sweep: in feet first, one leg across the front of him and one behind his knees, and they close
+  scissor:{slot:'cut',n:'Scissored, and down',as:'sweep',for:{sweep:2.6,slash:.5,thrust:.4},can:c=>!c.behind&&!c.low&&!c.D.beast,want:(m,c)=>[.9+(c.kd||c.kill?1.1:0),'one goes one way and one goes the other'],do(c){const{A,D,fa}=c,dx=c.dx;
+    lo(c,.08,c.near?104:122,COIL,DRAWN);puff(c,.09,1.2);ghost(c,.09,.32);rush(c,.11,1.4);c.at(.08,()=>S.hooks.sound('vault',.7));c.me(.17,pose(c,dx-fa*74,40,-.70,[.86,-.12],[.80,.30]),{h:[.34,-.30],w:-.8,ow:-.05,o:palm(A,dx-fa*128),t:.3,rot:1},null);
+    c.me(.24,pose(c,dx-fa*46,37,-1.14,to(hk(A,dx+fa*15,78),.72,-.48),to(hk(A,dx+fa*14,27),.8,.1)),{h:[.34,-.36],w:-.9,ow:-.05,o:palm(A,dx-fa*110),t:.5,rot:1},eOut);c.him(.14,{x:dx,...GUARDS},DOWNB);c.him(.24,{x:dx,c:.80,l:.12,f:.38,b:-.38},{h:[.46,.05],w:.1,o:[.36,-.1],t:.1},eOut);c.at(.245,()=>{S.hooks.sound('thud',260);S.shake=Math.max(S.shake,5);});
+    c.me(.31,pose(c,dx-fa*46,36,-1.16,to(hk(A,dx+fa*18,76),.72,-.48),to(hk(A,dx+fa*9,26),.8,.1)),{h:[.30,-.45],w:-1.0,ow:-.05,o:palm(A,dx-fa*110),t:.5,rot:1});
+    // closed
+    const X=dx+fa*24,Ld=.48;toss(c,.31,.31+.24);c.me(.40,pose(c,dx-fa*42,33,-1.20,to(hk(A,dx+fa*38,60),.8,-.3),to(hk(A,dx-fa*10,24),.5,.1)),{h:[.20,-.60],w:-1.2,ow:-.05,o:palm(A,dx-fa*108),t:.45,rot:1},eIn);c.him(.39,poseOf(D,c.dz,dx+fa*8,50,-.66,[.62,.55],[.34,.70]),fling,eIn);
+    c.me(Ld,pose(c,dx-fa*36,24,-1.24,to(hk(A,dx+fa*42,24),.95,.0),to(hk(A,dx-fa*2,12),.6,.2)),{h:[.05,-.75],w:-1.4,ow:-.05,o:palm(A,dx-fa*100),t:.4,rot:1},eIn);c.him(Ld,poseOf(D,c.dz,X,14,-1.50,[.80,.16],[.62,.26]),lie,eIn);c.at(Ld,()=>{const q=D.p[CHE];dust(q.x,D.gr(q.x),1.5,D.dep);dust(D.p[PEL].x,D.gr(q.x),1.1,D.dep);S.hooks.sound('thud',520);S.shake=Math.max(S.shake,10);S.freeze=Math.max(S.freeze,.05);});
+    c.dx=X;c.Dend=X;if(!c.kill){c.Tk=c.t+Ld;c.C=()=>({x:D.p[CHE].x,y:D.p[CHE].y-4});c.me(Ld+.12,pose(c,dx-fa*38,20,-1.26,[.80,.05],[.55,.22]),{h:[.05,-.70],w:-1.3,ow:-.05,o:palm(A,dx-fa*100),t:.4,rot:1},eOut);kipBack(c,Ld+.12,dx-fa*38);c.go(Ld+.46);c.far=c.laid=true;c.live=()=>c.kd?stays(c,X):getsUp(c,X,0);return;}
+    // and she comes up along him, on her knees either side of him
+    c.stay(Ld);c.stay(Ld+.36);c.at(Ld-.01,()=>{D.tossed=S.t+.5;});const ht=()=>({x:D.p[CHE].x-fa*8,y:D.p[CHE].y-3}),h2=()=>({x:D.p[CHE].x+fa*7,y:D.p[CHE].y-3}),on={x:dx+fa*28,z:c.z,...high(c,40),lg:[.46,.24,-.34,.36],rot:1};
+    c.me(Ld+.14,pose(c,dx-fa*2,40,-.20,[.50,.20],[.20,.40]),{h:[.05,-.80],w:-.6,o:[.20,-.60],ow:-.4,t:.1,rot:1},null);c.me(Ld+.25,{...on,l:.62},{h:[.10,-.98],w:1.2,o:[.30,-.92],ow:1.2,t:-.3,rot:1},eOut);c.me(Ld+.34,{...on,l:1.10},{...through(A,ht,21,1.42),...claw(A,h2,16,1.42),t:-.7,rot:1},eIn);c.Tk=c.t+Ld+.34;c.C=ht;c.at(Ld+.34,()=>{S.shake=Math.max(S.shake,8);S.freeze=Math.max(S.freeze,.08);wet(A,D,16);});
+    c.me(Ld+.54,{...on,l:1.14},{...through(A,ht,21,1.44),...claw(A,h2,16,1.44),t:-.75,rot:1});c.go(Ld+.54);c.on=c.laid=true;c.near=true;c.dead=()=>{const q=ht();spray(D,q,fa,20,1);D.action=null;D.motor=.2;after(.12,()=>{D.motor=0;});};}},
+  // from behind a man on one knee: her legs round his waist, down on her back with him, and both of them across his throat
+  boa:{slot:'cut',n:'Down on her back with him',as:'slash',can:c=>!!c.behind&&!c.far&&!!c.low&&!!c.kill&&!c.D.beast,want:()=>[6.3,'there is nothing he can do about what is behind him'],do(c){const{A,D}=c,fa=c.fa,dx=c.dx,th=()=>{const q=neck(D)();return{x:q.x+fa*3,y:q.y};};
+    c.me(.12,pose(c,dx-fa*38,66,.40,[.62,.10],[.30,.52]),{h:[.20,-.60],w:-.4,o:[.45,-.55],ow:.2,t:-.3,rot:1},eOut);puff(c,.03,1);rush(c,.06,1);c.him(.10,{x:dx,c:.43,l:.04,f:.34,b:-.50,th:.2},{h:[.40,.40],w:.8,o:[.2,.4],t:.1});
+    c.me(.20,pose(c,dx-fa*17,60,.20,to(hk(A,dx+fa*24,44),.8,.2),to(hk(A,dx+fa*22,37),.8,.3)),{...through(A,th,14,.36),...claw(A,th,13,-.30),t:-.15,rot:1},eOut);c.at(.205,()=>{S.hooks.sound('thud',260);S.shake=Math.max(S.shake,5);});c.him(.22,{x:dx,c:.42,l:-.10,f:.36,b:-.50,th:.2},{h:[.34,.1],w:.2,o:[.10,-.30],t:-.25},eOut);
+    c.me(.28,pose(c,dx-fa*18,58,.12,to(hk(A,dx+fa*24,43),.8,.2),to(hk(A,dx+fa*22,36),.8,.3)),{...through(A,th,13,.38),...claw(A,th,12,-.32),t:-.1,rot:1});toss(c,.28,.62);
+    c.me(.38,pose(c,dx-fa*34,38,-.68,to(hk(A,dx+fa*10,52),.8,-.1),to(hk(A,dx+fa*8,44),.8,.0)),{...through(A,th,13,.05),...claw(A,th,12,-.65),t:.1,rot:1},eIn);c.him(.38,poseOf(D,c.dz,dx-fa*12,32,-.72,[.55,.42],[.30,.46]),{h:[.34,-.1],w:-.4,o:[.10,-.34],t:-.2,rot:1},eIn);
+    c.me(.46,pose(c,dx-fa*44,13,-1.36,to(hk(A,dx+fa*0,40),.6,-.4),to(hk(A,dx-fa*2,32),.6,-.3)),{...through(A,th,13,-.45),...claw(A,th,12,-1.15),t:.35,rot:1},eIn);c.him(.46,poseOf(D,c.dz,dx-fa*20,24,-1.28,[.50,.24],[.28,.30]),{h:[.34,-.3],w:-.9,o:[.12,-.34],t:-.1,rot:1},eIn);c.at(.46,()=>{for(const x of[dx-fa*50,dx-fa*90])dust(x,A.gr(x),1.4,A.dep);S.hooks.sound('thud',440);S.shake=Math.max(S.shake,8);});
+    const Tk=.62;c.me(Tk-.03,pose(c,dx-fa*44,13,-1.38,to(hk(A,dx+fa*0,42),.6,-.4),to(hk(A,dx-fa*2,34),.6,-.3)),{...through(A,th,12,-.45),...claw(A,th,11,-1.15),t:.35,rot:1});c.stay(Tk);c.Tk=c.t+Tk;c.C=th;rush(c,Tk-.02,1.6);c.me(Tk+.06,pose(c,dx-fa*44,13,-1.40,to(hk(A,dx+fa*0,42),.6,-.4),to(hk(A,dx-fa*2,34),.6,-.3)),{h:[.10,-.75],w:-2.0,o:[-.30,.45],ow:-2.6,t:.3,rot:1},eIn);c.at(Tk+.01,()=>{S.shake=Math.max(S.shake,7);S.freeze=Math.max(S.freeze,.08);});
+    c.me(Tk+.40,pose(c,dx-fa*44,13,-1.40,to(hk(A,dx+fa*2,40),.6,-.4),to(hk(A,dx-fa*2,32),.6,-.3)),{h:[.05,-.70],w:-2.1,o:[-.30,.45],ow:-2.6,t:.25,rot:1});kipBack(c,Tk+.40,dx-fa*46);c.go(Tk+.76);c.far=true;c.dz=c.z;
+    c.dead=()=>{const q=neck(D)();spray(D,q,-fa,18,1);spray(D,q,fa,14,.9);D.tossed=S.t+.5;if(gore())D.fountain={t0:S.t,until:S.t+.6,from:'neck',ang:-1.5,spread:.7};dying(D,.38,[[.14,poseOf(D,c.dz,dx-fa*20,24,-1.30,[.66,.20],[.30,.34]),{h:[.30,-.2],w:-.6,o:[.14,-.3],t:-.4,rot:1}],[.36,poseOf(D,c.dz,dx-fa*18,23,-1.34,[.72,.22],[.52,.30]),{h:[.2,.3],w:.4,o:[.2,.3],t:-.45,rot:1}]],()=>push(D,fa*120,-30));};}},
   // he is on one knee: a blade laid to either side of his neck, crossed; and then they are not
   cross:{slot:'cut',n:'Both, across his neck',as:'slash',for:{slash:1.4,overhead:.7,sweep:.4},can:c=>!!c.low&&!c.behind,want:()=>[5.9,'he is as low as she is, and she has a hand for either side of him'],do(c){const{A,D,fa}=c,dx=c.dx,nk=()=>{const q=neck(D)();return{x:q.x+D.facing*4,y:q.y+(c.kill?0:6)};};
     lo(c,.09,86,{c:.32,l:.96,f:.42,b:-.60},{h:[.10,.30],w:.6,o:[.30,.50],ow:-.2,t:-.8});rush(c,.12,1);
@@ -301,6 +397,13 @@ const B={
     c.him(t0+.16,{x:dx,c:.78,l:.02,f:.42,b:-.42},{h:[.42,-.48],w:-.35,o:()=>mix(D.p[HAF],D.p[TIP],.75),t:-.1},eOut);const Tk=t0+T+.02;c.Tk=c.t+Tk;c.C=bl;c.him(Tk,{x:dx,c:.76,l:.06,f:.42,b:-.44},{h:[.42,-.48],w:-.32,o:()=>mix(D.p[HAF],D.p[TIP],.75),t:-.1});c.me(Tk,{x:dx-fa*60,z:c.z,...high(c,78),l:.36,lg:[.74,.26,.62,.32],rot:1},{...through(A,bl,20,1.0),o:[.35,-.2],t:-.1,rot:1},eIn);
     c.at(Tk,()=>{clash(bl(),D,1);S.shake=Math.max(S.shake,6);});c.me(Tk+.08,{x:dx-fa*62,z:c.z,...high(c,74),l:.10,lg:[.76,.16,.66,.22],rot:1},{h:[.2,-.2],w:1.6,o:[.3,-.1],t:.1,rot:1},eOut);c.at(Tk+.09,()=>{const q=chest(D)();flash(q,18,'#fff1c9',D.dep);S.hooks.sound('thud',420);S.shake=Math.max(S.shake,7);});c.go(Tk+.09);c.up=true;over(c,.42,130);c.Dend=X;
     c.live=()=>act(D,[[.08,{x:dx+fa*2,c:.76,l:.04,f:.42,b:-.44},{h:[.42,-.42],w:-.4,o:[.42,-.5],t:-.1}],[.22,{x:lerp(dx,X,.7),c:.80,l:-.38,f:.48,b:-.14,th:.4},{h:[.34,-.5],w:-1.4,o:[.5,-.5],t:-.3},eOut],[.46,{x:X,c:.74,l:-.10,f:.46,b:-.40},{h:[.42,-.2],w:-.8,o:[.42,-.3],t:-.1},eOut],[.9,'guard','guard']],.92);}},
+  armlock:{slot:'ans',n:'Her legs round his sword arm',can:c=>c.out==='block'&&!c.D.beast&&c.D.wp.len>24,want:()=>[1.1,'he has put it out in front of him for her'],do(c){const{A,D,fa}=c,dx=c.dx,bl=blade(D,.38),wr=()=>({x:D.p[HAF].x,y:D.p[HAF].y}),t0=.10,g=Math.max(118,Math.min(156,(dx-c.ax)*fa));
+    lo(c,t0,g,{...COIL,c:.29},DRAWN);puff(c,t0+.01,1.2);ghost(c,t0+.01,.3);rush(c,t0+.02,1.2);c.at(t0,()=>S.hooks.sound('vault',.8));c.me(t0+.12,pose(c,dx-fa*76,92,.40,[.66,.02],[.36,.44]),{h:[.40,-.70],w:-.2,o:[.60,-.40],ow:-.2,t:-.3,rot:1},null);
+    c.him(t0+.14,{x:dx,c:.80,l:.02,f:.42,b:-.40},{h:[.60,-.46],w:-.45,o:[.24,.02],t:-.1},eOut);const Tk=t0+.23;c.me(Tk,pose(c,dx-fa*44,116,-.36,to(hk(A,dx+fa*10,124),.9,-.1),to(hk(A,dx+fa*12,96),.9,.25)),{...through(A,bl,18,.4),o:wr,ow:-.4,t:.2,rot:1},eIn);c.Tk=c.t+Tk;c.C=bl;c.at(Tk,()=>{clash(bl(),D,1);S.hooks.sound('thud',300);S.shake=Math.max(S.shake,6);if(!reduceMotion)S.slowT=Math.max(S.slowT,.12);});c.him(Tk,{x:dx,c:.76,l:.10,f:.44,b:-.42},{h:[.66,-.40],w:-.4,o:[.24,.02],t:-.1});
+    // all of her weight on the end of his arm
+    const grip={h:()=>({x:D.p[HAF].x-fa*5,y:D.p[HAF].y+3}),w:-2.6,o:wr,ow:-2.4,rot:1};c.me(Tk+.10,pose(c,dx-fa*44,102,-1.20,to(hk(A,dx+fa*8,110),.9,-.1),to(hk(A,dx+fa*8,84),.9,.25)),{...grip,t:.4},eOut);c.me(Tk+.26,pose(c,dx-fa*46,54,-1.42,to(hk(A,dx+fa*0,76),.8,-.4),to(hk(A,dx-fa*2,52),.9,.0)),{...grip,t:.45},eIn);c.me(Tk+.34,pose(c,dx-fa*52,18,-1.40,to(hk(A,dx-fa*2,58),.7,-.6),to(hk(A,dx-fa*4,34),.8,-.2)),{...grip,t:.4},eIn);c.at(Tk+.34,()=>{for(const x of[dx-fa*60,dx-fa*100])dust(x,A.gr(x),1.3,A.dep);S.hooks.sound('thud',420);S.shake=Math.max(S.shake,8);});
+    c.me(Tk+.48,pose(c,dx-fa*54,17,-1.42,to(hk(A,dx-fa*2,58),.7,-.6),to(hk(A,dx-fa*4,34),.8,-.2)),{...grip,t:.4});kipBack(c,Tk+.48,dx-fa*56);c.go(Tk+.84);c.far=c.laid=true;c.dz=c.z;c.Dend=dx-fa*4;
+    c.live=()=>act(D,[[.10,{x:dx-fa*2,c:.72,l:.44,f:.48,b:-.44},{h:[.80,-.10],w:.0,o:[.10,.30],t:-.1},eOut],[.26,{x:dx-fa*5,c:.50,l:.94,f:.46,b:-.52,th:.2},{h:[.86,.36],w:.6,o:[.20,.60],t:-.4},eIn],[.34,{x:dx-fa*6,c:.42,l:1.06,f:.40,b:-.60,th:.2},{h:[.80,.52],w:.7,o:()=>({x:D.p[CHE].x+D.facing*14,y:D.gr(D.p[CHE].x)-4}),t:-.5},eIn],[.56,{x:dx-fa*6,c:.42,l:1.02,f:.40,b:-.60,th:.2},{h:[.80,.52],w:.7,o:()=>({x:D.p[CHE].x+D.facing*14,y:D.gr(D.p[CHE].x)-4}),t:-.45}],[.90,{x:dx-fa*4,c:.60,l:.40,f:.40,b:-.46},{h:[.44,.40],w:.7,o:[.20,.30],t:.05},sstep],[1.24,'guard','guard']],1.26);}},
   past:{slot:'ans',n:'Past him, and round',want:()=>[.5,'he is not there, and she does not stop to look'],do(c){const{A,D,fa}=c,dx=c.dx,t0=.10,g=Math.max(120,Math.min(160,(dx-c.ax)*fa)),to=aside(c,38),room=CH.kit.beyond(c,150)?132:96,x2=clamp(dx+fa*room,60,W-60);
     lo(c,t0,g+6,{...COIL,c:.29},DRAWN);puff(c,t0+.01,1.2);ghost(c,t0+.01,.5);rush(c,t0+.04,1.8);c.him(t0+.03,{x:dx,...GUARDS},DOWNB);
     fly(c,t0,.22,{x0:dx-fa*(g-40),h0:52,x1:dx-fa*10,h1:76,top:92,l0:1.18,l1:1.5,legs:[[0,LEG.off],[1,LEG.long]],knife:[[0,[-.2,-.6,1.9]],[1,[.55,-.7,.4]]],free:[[0,[.4,-.8]],[1,[.5,-.8]]],nod:[[0,[-.8]],[1,[-.9]]]});c.Tk=c.t+t0+.17;c.C=chest(D);
@@ -337,7 +440,7 @@ function compose(A,D,res,cmd,how){const m=read(A,D,res),c=sheet(A,D,m,cmd),rnd=m
 HU.compose=compose;
 
 // ---------- handing it to the game (as phrase.js does for Ilyas) ----------
-const HEELS=['sting','hook','nail','scorp','both','wheel'];HU.HEELS=HEELS;HU.TWO=['trap','climb','saw','cross'];
+const HEELS=['sting','hook','nail','scorp','both','wheel'];HU.HEELS=HEELS;HU.TWO=['trap','climb','saw','cross'];HU.LEGS=['snare','rana','python','scissor','boa','armlock'];
 const KINDS=['slash','thrust','overhead','sweep'],OUTS=['hit','crit','block','dodge','fumble'];
 const able=(A,D,kind,res,opts)=>HU.on&&CH.on&&hunts(A)&&!S.warming&&!!D&&!D.dead&&!D.downed&&!A.downed&&KINDS.includes(kind)&&OUTS.includes(res.out)&&!A.clinch&&!D.clinch&&!A.mount&&!D.mount&&!A.oneArm&&!(opts&&opts.res2)&&!res.weaponHit&&!res.drive&&!res.wallRes&&!res.divRes&&!res.table&&D.beast!=='lizard'&&!tableBetween(A,D)&&!(S.divs.length&&divBetween(A,D));
 // A man already on the floor: the blow is the game's own (he lies as the game has him, and it lands when the game says), and how she gets there is hers. She comes
@@ -426,6 +529,95 @@ function caught(D,Ti){const f=D.facing,x=D.station,c=sheetOf(D,f);c.me(Math.max(
   else{const head=zone==='head';c.me(.07,{x:st-f*b*8,z:c.z,c:.40,l:head?.62:.94,f:.50,b:-.62,th:.25,rot:1},{h:[.0,-.2],w:2.2,o:[.52,.30],t:head?.75:.35,rot:1},eOut);c.me(.24,{x:st-f*b*20,z:c.z,c:.33,l:1.16,f:.62,b:-.60,th:.25,rot:1},{h:[-.05,.1],w:2.6,o:[.56,.80],t:-.2,rot:1},eOut);
     for(const t of[.12,.18,.24])c.at(t,()=>dust(D.p[HAB].x,D.gr(D.p[HAB].x),.8,D.dep));c.a.push([.72,'guard','guard',sstep]);}
   const k=track(D,c.a,st),t0=S.t;D.action={t0,end:c.a[c.a.length-1][0],body:k.body,arm:k.arm,quiet:true};for(const q of c.ev)after(q.t,()=>{if(!D.dead&&!D.downed)q.fn();});};}
+
+// ---------- her Grab ----------
+// (asked for with her legs, 29 December 2026.) She does not take hold of a man's collar: she is up on him with her legs round his waist, or on his back with both blades at
+// his throat. The roll, what a grab, a dirty blow or a throw costs and does, and where he comes down are the game's; how it is done is hers. A goblin or a lizard is grabbed
+// the game's way, and so is a man thrown at a wall, a table or the furniture.
+const nape=D=>()=>{const q=mix(D.p[CHE],D.p[HEAD],.30);return{x:q.x-D.facing*7,y:q.y};},gullet=D=>()=>{const q=neck(D)();return{x:q.x+D.facing*4,y:q.y};};
+const waist=(D,fa,a,d)=>()=>({x:D.p[PEL].x+fa*a,y:D.p[PEL].y+d});
+// how she hangs on him, wherever he is: o.x nearer or farther, o.h higher, o.l how far over, o.F and o.B her feet if they are not crossed behind him
+function hang(A,D,o){o=o||{};const fa=A.facing,q=D.p[PEL],s=Math.sin(S.t*1.7+A.idx);return{...poseOf(A,D.lane-4,q.x-fa*(23+(o.x||0)),A.gr(q.x)-q.y+15+(o.h||0)+1.2*s,(o.l==null?D.facing===fa?-.08:-.19:o.l)+.03*s,o.F||to(waist(D,fa,19,-3),.6,.1),o.B||to(waist(D,fa,22,5),.6,.2)),f:.4,b:-.4};}
+const hangB=(A,D,o)=>({top:.96,...FEEL.kit.bod(A,hang(A,D,o))});
+// (the point under his chin; and however near he comes, her hand stays in front of her)
+const hangA=(A,D,o)=>{const back=D.facing===A.facing,th=gullet(D);return{owk:1,...FEEL.kit.arm(A,{...(back?{...through(A,th,15,.38),...claw(A,th,13,-.32),t:.05}:{h:()=>{const q=th(),x=A.p[CHE].x,d=(q.x-x)*A.facing-17;return{x:x+A.facing*Math.max(12,d),y:q.y+12};},w:-.62,o:nape(D),ow:1.9,t:.20}),rot:1,...o})};};
+// and how he stands under her: leaning away from the weight of her, a foot back, and a hand to whatever of her he can get at
+const underB=(f,q)=>{const s=Math.sin(S.t*1.7+q.a.idx),k=q.behind;return{crouch:.73+.012*s,lean:(k?.20:-.15)+.03*s,stF:(k?.54:.38)*f.leg,stB:(k?-.36:-.54)*f.leg,th:.3};};
+const underA=(f,q)=>({off:{fn:()=>q.behind?mix(q.a.p[ELF],q.a.p[HAF],.55):mix(q.a.p[PEL],q.a.p[KNF],.55)},tilt:q.behind?-.2:-.05});
+// (the game's note of the pose she is in says nothing of her being off the floor: what she does next starts from where she is)
+const asIs=A=>{const a=A.action,t=a?S.t-a.t0:0;return{...(a&&t<=a.end?sample(a.body,t,(p,q,u)=>blendBody(A,p,q,u)):A.guardBody())};};
+{const ba=beginAction;beginAction=function(A){const q=holds(A)&&!S.warming?asIs(A):null,r=ba.apply(this,arguments);if(q)A.curBody=q;return r;};}
+{const cs=clinchSolve;clinchSolve=function(){const L=S.clinches;if(!L.some(q=>q.a.hung))return cs();S.clinches=L.filter(q=>!q.a.hung);try{cs();}finally{S.clinches=L;}};}
+const page=(A,D,fa,w)=>sheet(A,D,{fa,hurt:0,E:null},w),timed=(L,r)=>L.map(q=>({...q,t:q.t*r}));
+// the keys of a page, made into what the game plays (r: an elf's plan is pressed into less time after it is made, sk_elf.js; these are written as they are seen)
+const played=(f,L,endX,r,o)=>{const k=track(f,L,endX);return{t0:S.t,end:L[L.length-1][0]*r,body:timed(k.body,r),arm:timed(k.arm,r),...o};};
+const tell=e=>{HU.err=String(e&&e.stack||e);};
+
+function leapOn(A,D,gr,P){const r=elfRate(A),ok=!!gr.ok,fa=Math.sign(D.station-A.station)||A.facing,x0=A.station,gap=(D.station-x0)*fa,c=page(A,D,fa,'grab'),Tc=.29+Math.max(0,gap-120)/520,dx=c.dx,hx=dx-fa*23,grab=P.events[0].fn,back=!!gr.behind;A.facing=fa;
+  c.me(.09,{x:x0,z:c.z,...COIL,c:.28,rot:1},{...DRAWN,rot:1},eOut);puff(c,.10,1.2);ghost(c,.10,.26);rush(c,.12,1.1);c.at(.10,()=>S.hooks.sound('vault',.9));
+  c.me(lerp(.09,Tc,.58),pose(c,lerp(x0,hx,.60),90,.34,[.66,-.04],[.44,.40]),{h:[.05,-.80],w:-.2,o:[.62,-.45],ow:-.5,t:-.3,rot:1},null);let end;
+  if(ok){end=Tc+.44;c.him(Tc-.03,{x:dx,...GUARDS,...(back?{}:{l:-.04})},back?DOWNB:HISB,eOut);c.him(Tc+.09,{x:dx+fa*5,c:.64,l:back?.36:-.32,f:back?.62:.36,b:back?-.34:-.62,th:.3},{h:back?[.46,-.1]:[.30,-.35],w:back?-.2:-1.1,o:back?[.4,-.4]:[.42,-.35],t:back?-.3:.2},eOut);c.d.push([end,'guard','guard',sstep]);
+    c.at(Tc-.004,()=>{A.station=clampSt(A,D.station-fa*clinchGap(A,D));});c.at(Tc,()=>{S.shake=Math.max(S.shake,6);dust(D.p[FTB].x,D.gr(D.p[FTB].x),1,D.dep);S.hooks.sound('thud',260);});}
+  else{end=Tc+.66;c.me(Tc,pose(c,hx-fa*16,80,-.10,[.62,.06],[.48,.26]),{h:[.30,-.70],w:-.8,o:[.62,-.30],ow:-.4,t:.1,rot:1},null);c.me(Tc+.11,pose(c,hx-fa*40,50,-.62,[.72,.20],[.52,.44]),{h:[.30,-.60],w:-1,o:[-.40,.40],ow:2.6,t:.3,rot:1},null);
+    c.me(Tc+.22,{x:x0,z:c.z,c:.32,l:.70,f:.46,b:-.56,rot:1},{h:[-.2,-.1],w:2.4,o:[.30,.86],t:-.4,rot:1},eIn);puff(c,Tc+.21,1.2);c.a.push([end,'guard','guard',sstep]);
+    c.him(Tc-.05,{x:dx,c:.78,l:-.12,f:.40,b:-.46},{h:[.26,-.2],w:-1,o:[.30,-.25],t:-.1},eOut);c.him(Tc+.07,{x:dx,c:.76,l:.26,f:.50,b:-.44},{h:[.64,-.18],w:-1.2,o:[.78,-.10],t:.1},eIn);c.d.push([Tc+.50,'guard','guard',sstep]);}
+  const att=ok?{body:null}:played(A,c.a,null,r);
+  if(ok){const k=track(A,c.a,null),w=(t,o,e)=>{k.body.push({t,v:()=>hangB(A,D,o),e});k.arm.push({t,v:()=>hangA(A,D),e});};w(Tc,{h:6,l:.16},eIn);w(Tc+.12,{h:-3,l:-.20},eOut);w(end,null,sstep);Object.assign(att,{t0:S.t,end:end*r,body:timed(k.body,r),arm:timed(k.arm,r)});}
+  return{...P,att,react:played(D,c.d,null,r),Tend:(end+.06)*r,strikeX:hx,events:[{t:Tc*r,fn:grab},...c.ev.map(q=>({t:q[0]*r,fn:q[1]}))].sort((x,y)=>x.t-y.t)};}
+{const pg=planGrab;planGrab=function(A,D,gr){const P=pg.apply(this,arguments);if(S.warming||!hunts(A)||!D||D.beast||D.mount||!P||!P.att||!P.events||!P.events.length||gr&&gr.toll)return P;try{return leapOn(A,D,gr,P);}catch(e){tell(e);return P;}};}
+
+// Let go of (he has twisted out of it, or somebody has pulled her off him), or he has died under her: over backward off him
+{const ec=endClinch;endClinch=function(f){const q=f&&f.clinch,A=q&&q.a,on=!!q&&!!A.hung&&hunts(A)&&!S.warming&&!A.downed&&!(A.action&&S.t-A.action.t0<=A.action.end),b=on?asIs(A):null,r=ec.apply(this,arguments);if(on)try{A.curBody=b;const D=q.b,fa=A.facing,c=page(A,D,fa,'off');c.ax=D.p[PEL].x-fa*23;c.up=true;c.z=A.lane;over(c,.34,clamp((c.ax-A.station)*fa+16,40,110));
+  c.a.push([c.t+.20,'guard','guard',sstep]);A.action=played(A,c.a,null,1,{quiet:true});for(const e of c.ev)after(e[0],()=>{if(!A.dead&&!A.downed)e[1]();});}catch(e){tell(e);}return r;};}
+
+// The throws. Held by the waist or from behind, he goes over the top of her with her legs round his neck; or she rides him down where he stands. Held from behind herself, she
+// goes down on her hands and has him by the neck with her heels
+const CALLED={hip:'By the neck',slam:'Ridden down',shoulder:'Heels round his neck'};
+function legThrow(A,D,tr,info,P,back){const r=elfRate(A),fa=Math.sign(D.station-A.station)||A.facing,dx=D.p[PEL].x,X=info.x,c=page(A,D,fa,'throw');let T0,Tl,endX;c.dx=dx;if(!back&&D.facing===fa){const him=c.him;c.hf=-fa;c.him=(t,b,a,e)=>him(t,mirB(b),mirA(a),e);}
+  if(!tr.ok){const ax=A.station;c.me(.13,pose(c,dx-fa*21,96,-.10,to(waist(D,fa,18,-18),.6,.2),to(waist(D,fa,21,-10),.6,.3)),{h:[.10,-.80],w:-.6,o:nape(D),ow:1.6,t:0,rot:1},eOut);c.me(.27,pose(c,dx-fa*32,86,-.95,to(waist(D,fa,18,-14),.8,-.3),to(waist(D,fa,20,-6),.8,-.2)),{h:own(-.95,.1,-1),w:-1.8,o:own(-.95,.25,-.95),ow:-1.6,t:-.3,rot:1},eIn);
+    c.him(.13,{x:dx,c:.70,l:-.16,f:.42,b:-.54},{h:[.3,.1],w:.6,o:[.34,-.1],t:-.1},eOut);c.him(.27,{x:dx+fa*4,c:.62,l:-.30,f:.52,b:-.60},{h:[.44,-.1],w:-.6,o:[.46,-.1],t:.1},eOut);c.him(.40,{x:dx,c:.74,l:.24,f:.50,b:-.44},{h:[.66,.02],w:-.6,o:[.80,.05],t:.1},eOut);c.d.push([.80,'guard','guard',sstep]);
+    c.me(.43,pose(c,ax-fa*2,20,-1.18,[.74,.10],[.50,.34]),{h:[.10,-.60],w:-1.2,ow:-.05,o:palm(A,ax-fa*66),t:.4,rot:1},eIn);c.at(.43,()=>{dust(A.p[CHE].x,A.gr(A.p[CHE].x),1.3,A.dep);S.hooks.sound('thud',300);S.shake=Math.max(S.shake,5);});c.me(.62,{x:ax-fa*2,z:c.z,c:.30,l:.10,f:.46,b:-.30,rot:1},{h:[.10,-.10],w:2.2,o:[-.30,.70],t:-.1,rot:1},eOut);c.me(.80,{x:ax,z:c.z,...COIL,rot:1},{...DRAWN,rot:1},sstep);c.a.push([1.02,'guard','guard',sstep]);
+    D.action=played(D,c.d,null,r,{quiet:true});return{...P,att:played(A,c.a,null,r),Tend:1.08*r,events:[{t:.30*r,fn:P.events[0].fn},...c.ev.map(q=>({t:q[0]*r,fn:q[1]}))].sort((x,y)=>x.t-y.t)};}
+  const n=(dx-X)*fa-D.body.torso-NECK;
+  if(back){const ax=A.station,H=t=>({h:palm(A,dx-fa*97),w:-.05,ow:-.05,o:palm(A,dx-fa*83),t,rot:1}),nk=(u,h)=>[to(hk(A,dx+fa*u,h),-.6,-.5),to(hk(A,dx+fa*(u+3),h-6),-.6,-.4)];T0=.20;Tl=T0+.41;puff(c,.02,.8);rush(c,.10,1.2);ghost(c,.08,.5);spur(c,0,.06,.60);spur(c,1,.06,.60);
+    c.me(.10,pose(c,ax,64,1.46,sole(A,ax+fa*14),sole(A,ax+fa*2)),H(-.4),eIn);c.at(.10,()=>{const q=A.p[HAB];dust(q.x,A.gr(q.x),.8,A.dep);});c.me(.20,pose(c,dx-fa*48,90,2.02,...nk(9,116)),H(-.3),eOut);c.me(.28,pose(c,dx-fa*46,90,2.02,...nk(-10,112)),H(-.3),null);
+    c.him(.10,{x:dx,c:.76,l:.16,f:.42,b:-.42},{h:[.42,.12],w:.6,o:[.46,.10],t:.1},eOut);c.him(.20,{x:dx,c:.74,l:.10,f:.44,b:-.44},{h:[.36,-.30],w:-.8,o:[.34,-.40],t:.1},eOut);c.at(.20,()=>{S.hooks.sound('thud',260);S.shake=Math.max(S.shake,5);});swing(c,T0,dx,n,true);}
+  else if(info.how!=='slam'){T0=.23;Tl=T0+.41;puff(c,.01,.1);rush(c,.04,1);ghost(c,.02,.6);c.me(.10,pose(c,dx-fa*21,104,.18,to(hk(A,dx+fa*18,88),.6,.2),to(hk(A,dx+fa*20,82),.6,.3)),{h:[.10,-.85],w:-.9,o:()=>({x:D.p[HEAD].x,y:D.p[HEAD].y-8}),ow:.4,t:.1,rot:1},null);upOn(c,.18,dx);
+    c.him(.10,{x:dx,c:.72,l:-.12,f:.42,b:-.50},{h:[.34,-.1],w:-.6,o:[.34,-.30],t:-.2},eOut);c.him(.23,{x:dx+fa*4,c:.70,l:-.12,f:.48,b:-.40},{h:[.36,-.42],w:-1.1,o:[.24,-.62],t:.1},eOut);swing(c,T0,dx,n);}
+  else{T0=.13;Tl=.36;const m=lerp(dx,X,.5),gl=k=>()=>({x:X+fa*(D.body.torso+NECK+4+k),y:A.gr(X)-3}),on=(h,l)=>({x:X+fa*15,z:c.z,...high(c,h),l,lg:[.50,.22,-.26,.34],f:.4,b:-.4,rot:1});rush(c,.10,1.4);ghost(c,.10,.3);toss(c,T0,.40);
+    c.me(.12,pose(c,dx-fa*17,88,.24,to(waist(D,fa,18,-8),.6,.2),to(waist(D,fa,21,0),.6,.3)),{h:[.0,-.98],w:.5,o:[.30,-.90],ow:.7,t:-.2,rot:1},eOut);c.him(.12,{x:dx+fa*3,c:.68,l:-.26,f:.46,b:-.50},{h:[.38,-.3],w:-.9,o:[.40,-.4],t:.1},eOut);
+    c.me(.25,pose(c,m+fa*2,70,.34,[.48,.34],[.02,.50]),{h:[.05,-1],w:.8,o:[.30,-.95],ow:.9,t:-.3,rot:1},null);c.him(.25,poseOf(D,c.dz,m,42,-.84,[.72,.40],[.46,.62]),fling,null);c.me(Tl,on(44,.62),{h:[.10,-.98],w:1.1,o:[.34,-.90],ow:1.2,t:-.4,rot:1},eIn);c.him(Tl,poseOf(D,c.dz,X,14,-1.50,[.80,.16],[.62,.26]),lie,eIn);
+    // (on him, and a blade into the floor to either side of his neck)
+    c.me(Tl+.10,on(37,1.10),{...through(A,gl(-10),19,1.40),...claw(A,gl(11),15,1.50),t:-.75,rot:1},eIn);c.at(Tl+.10,()=>{for(const k of[-10,11]){const q=gl(k)();sparks(q,7,'#ffe3b0',D.dep-3);}S.hooks.sound('clang',.6);S.shake=Math.max(S.shake,5);});c.me(Tl+.34,on(37,1.12),{...through(A,gl(-10),19,1.42),...claw(A,gl(11),15,1.52),t:-.85,rot:1});
+    c.go(Tl+.36);c.ax=X+fa*15;c.dx=X;c.up=false;over(c,.42,158);c.go(.02);endX=clampSt(A,c.ax,D.lane);}
+  if(info.how!=='slam'){endX=clampSt(A,X+fa*142,D.lane);c.me(Tl+.36,{x:endX,z:c.z,...COIL,f:.52,rot:1},{...DRAWN,o:[.62,.74],rot:1},eOut);for(const t of[.24,.30])scrape(c,Tl+t,1);c.go(Tl+.38);}
+  const end=c.t+.24;c.a.push([end,'guard','guard',sstep]);c.stay(Tl+.08-c.t);const land=P.events[1].fn,call=S.callouts[S.callouts.length-1];if(call&&call.i===A.idx&&CALLED[info.how])call.text=CALLED[info.how];let up=false;
+  const ev=[{t:T0,fn:()=>{if(D.dead||D.downed)return;up=true;endClinch(A);D.guarding=D.counter=false;D.tossed=S.t+Tl-T0+.12;}},
+    {t:Tl,fn:()=>{if(!up||D.dead||D.downed)return;D.tossed=0;D._act=0;D.action=null;D.downed=true;D.knockUntil=Infinity;D.motor=.02;D.wasDown=true;D.posture='off';D.station=X;D.lane=A.lane;D.carry=null;land();}},
+    {t:end-.04,fn:()=>{A.station=endX;resyncSides();}},...c.ev.map(q=>({t:q[0],fn:q[1]}))];
+  D.action=played(D,c.d.filter(q=>q[0]<=Tl+.081),null,r,{quiet:true});return{...P,att:played(A,c.a,endX,r),Tend:(end+.04)*r,events:timed(ev,r).sort((x,y)=>x.t-y.t)};}
+{const pt=planThrow;planThrow=function(A,D,tr,info){const P=pt.apply(this,arguments);if(S.warming||!hunts(A)||!D||D.beast||!A.clinch||!P||!P.att||!info)return P;const back=!holds(A);
+  if(back&&!(tr.ok&&info.how==='shoulder'&&heldBy(A)===D)||tr.ok&&info.hazard&&info.hazard.kind!=='body'&&info.hazard.kind!=='curb')return P;try{return legThrow(A,D,tr,info,P,back);}catch(e){tell(e);return P;}};}
+
+// What she does to him while she has him: her forehead, a heel brought round into the back of him (or, from behind him, the front), the butt of the knife. The dice are the game's
+{const dt=dirtyTech;dirtyTech=function(A,D,kind){const T=dt.apply(this,arguments);if(!T||!holds(A))return T;const b=A.clinch.behind;
+  if(kind==='knee')Object.assign(T,b?{name:'Heel to the gut',why:'She is on his back. One heel comes away from the other and goes in at the front of him.'}:{name:'Heel to the kidneys',why:'Her legs are round him. One heel comes away from the other and goes in at the small of his back.'});
+  else if(kind==='elbow')Object.assign(T,{name:'Pommel',why:'The butt of the knife comes down on the side of his head.'});else if(kind==='headbutt')T.why='She has him by the waist and the back of the neck, and her forehead does the work.';return T;};}
+{const pd=planDirty;planDirty=function(A,D,kind,res){const P=pd.apply(this,arguments);if(S.warming||!holds(A)||!P||!P.att||P.Timp==null)return P;const fa=A.facing,Tw=P.tWind,Ti=P.Timp,Td=P.Td,b=[{t:0,v:A.curBody}],a=[{t:0,v:A.curArm||A.guardArm()}],k=(t,o,h,e)=>{b.push({t,v:()=>hangB(A,D,o),e});a.push({t,v:()=>hangA(A,D,h),e});},C=P.Cfn,ev=[...P.events],hitAt=(i,j)=>{P.contactSeg=()=>[A.p[i],A.p[j]];const q=A.p[j];P.contactVel=()=>({x:(q.x-q.px)/DT,y:(q.y-q.py)/DT});};
+  if(kind==='headbutt'){const low={h:[.30,.30],w:.9};k(Tw,{l:-.46,x:3,h:3},{...low,t:-.25},eOut);k(Ti,{l:.66,x:-7,h:1},{...low,t:.42},eIn);k(Td,{l:.62,x:-6,h:1},{...low,t:.40});}
+  else if(kind==='knee'){const pt=()=>{const q=mix(D.p[PEL],D.p[CHE],.22);return{x:q.x+fa*9,y:q.y};};P.Cfn=pt;hitAt(KNF,FTF);const miss=res.out!=='hit'&&res.out!=='crit',go=heel(A,miss?()=>{const q=pt();return{x:q.x+fa*9,y:q.y+8};}:pt,4);k(Tw,{l:-.16,F:to(waist(D,fa,52,-30),.9,-.3)},null,eOut);k(Ti,{l:.02,F:to(go,.7,-.1)},null,eIn);k(Td,{l:.02,F:to(go,.7,-.1)},null);ev.push({t:Tw*.4,fn:()=>heelOut(A,0)},{t:Td+.22,fn:()=>heelIn(A,0)});}
+  else{const at=()=>{const q=C();return{x:q.x-fa*4,y:q.y-5};};hitAt(HAF,HAF);k(Tw,{l:-.18,h:3},{h:[-.05,-1.0],w:-1.9,t:.0},eOut);k(Ti,{l:.36,x:-3},{h:at,w:-2.3,t:.3},eIn);k(Td,{l:.36,x:-3},{h:at,w:-2.2,t:.3});}
+  const Tr=Td+.30;for(const L of[b,a])L.push({t:Tr,v:L===b?()=>A.guardBody():()=>A.guardArm(),e:sstep});ev.sort((x,y)=>x.t-y.t);P.events=ev;P.att={t0:S.t,end:Tr+.02,body:b,arm:a};P.Tend=Math.max(P.Tend,Tr+.06);return P;};}
+
+// Hit while she has him, he goes away from her and not through her: his head back or his back arched; held from behind, forward over her hands
+{const hr=hitReaction;hitReaction=function(D,zone,fa,res){if(!heldIn(D)||!D.hung||D.dead||D.downed||!res||res.kd||S.warming)return hr.apply(this,arguments);const x=D.station,k=D.clinch.behind,b=k?1:-1,head=zone==='head',S0={x,f:k?.54:.38,b:k?-.36:-.54,th:.3},L=[[0,'now','now'],
+  [.07,{...S0,c:.74,l:b*(head?.34:.44)},{h:head?[.30,-.05]:[.05,-.35],w:head?-.4:-1.9,o:head?()=>({x:D.p[HEAD].x+D.facing*4,y:D.p[HEAD].y+4}):[-.25,.20],t:b*(head?.70:.35)},eOut],[.24,{...S0,c:.66,l:b*(head?.30:.38)},{h:[.20,.10],w:.2,o:head?()=>({x:D.p[HEAD].x+D.facing*4,y:D.p[HEAD].y+4}):[-.20,.30],t:b*.45},eOut],[.66,'guard','guard',sstep]];
+  D.action=played(D,L,null,1,{quiet:true});};}
+
+// A Push, from there: both feet flat on his chest, and off him over backward
+{const pp=planPush;planPush=function(A,D){const on=!S.warming&&holds(A),R=pp.apply(this,arguments),P=on&&R&&R.plan;if(!P||!P.att||!P.events||P.events.length<2)return R;try{const r=elfRate(A),Tk=Math.max(.16,P.events[1].t/r),fa=A.facing,c=page(A,D,fa,'push'),dx=D.p[PEL].x,ch=(k,d)=>()=>{const q=mix(D.p[PEL],D.p[CHE],k);return{x:q.x-fa*d,y:q.y};};
+  c.me(Tk*.55,pose(c,dx-fa*32,88,-.30,to(ch(.75,8),.5,.0),to(ch(.55,8),.5,.1)),{h:[.10,-.60],w:-.8,o:[.50,-.30],ow:-.5,t:.1,rot:1},eOut);c.me(Tk,pose(c,dx-fa*66,96,-.60,to(ch(.75,6),.9,-.1),to(ch(.55,6),.9,.0)),{h:own(-.6,.2,-.9),w:-1.4,o:own(-.6,.4,-.8),ow:-1.2,t:-.2,rot:1},eIn);spur(c,0,Tk*.4,Tk+.12);spur(c,1,Tk*.4,Tk+.12);
+  c.go(Tk+.02);c.ax=dx-fa*68;c.up=true;over(c,.40,54);c.a.push([c.t+.24,'guard','guard',sstep]);P.att=played(A,c.a,null,r);P.Tend=Math.max(P.Tend,(c.t+.28)*r);P.events=[...P.events,...c.ev.map(q=>({t:q[0]*r,fn:q[1]}))].sort((x,y)=>x.t-y.t);}catch(e){tell(e);}return R;};}
 
 // ---------- a step of hers ----------
 // in on hands and feet, a bound to every sixty or so; out over backward if there is far to go, or low and backward with her eyes on him

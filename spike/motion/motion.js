@@ -59,7 +59,7 @@ function stOf(f){let s=ST.get(f);
     ft:[{t0:-1,pre:0,dx:0,pv:0,pre0:0,dx0:0,v0:0,seen:false,lx:0,ly:0,vx:0,vy:0,ox:0,oy:0,ovx:0,ovy:0,ot:0,at:null,go:null,in:false,wait:0,spx:0,sact:false},{t0:-1,pre:0,dx:0,pv:0,pre0:0,dx0:0,v0:0,seen:false,lx:0,ly:0,vx:0,vy:0,ox:0,oy:0,ovx:0,ovy:0,ot:0,at:null,go:null,in:false,wait:0,spx:0,sact:false}],dip:0,sink:0,v1:0,a2:0,flipT:-9,fa0:0,still:0,wantK:-1,wantX:0,swapped:false,gOn:false,sc:new Float64Array(64),scN:0,trail:[],tl:{ok:false,hx:0,hy:0,tx:0,ty:0,px:0,py:0}};ST.set(f,s);}
   return s;}
 // figures the game does not pose on their own two feet are left as the game draws them
-function special(f){return!!(f.mount||f.perch||f.beast||(f.puppet&&f.pup)||f.hidden||f.clinch||f.carry||f.bed||f.impaled);}
+function special(f){return!!(f.mount||f.perch||f.beast||(f.puppet&&f.pup)||f.hidden||f.clinch&&!f.hung||f.carry||f.bed||f.impaled);}
 function upright(P){const dx=P[CHE].x-P[PEL].x,dy=P[CHE].y-P[PEL].y;return dy<-.6*Math.hypot(dx,dy);}
 // the ankle's height through a walking swing, u from 0 to 1: up from where the heel had risen to (pre, still rising at v0 a unit
 // of u), highest a quarter of the way through with the knee folded behind him, then down quickly and along the floor to the heel's
