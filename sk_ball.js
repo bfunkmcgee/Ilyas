@@ -56,7 +56,7 @@ const BALLSAYS={
   // 8: the empty guns
   empty:[['Elite guard','Blades, then.'],[HERO_NAME,'Blades.']],
   // 9: the empty ballroom
-  challenge:[[LADY,'Where have your guests gone, Tuiolet? What is this?'],[LADY,'Elves have been taken before tonight. The trail always ends at your door.'],[STAR,'What a thing to say at a party.']],
+  challenge:[[LADY,'Where have your guests gone, Tuiolet? What is this?'],[LADY,'Someone knew I was coming, that night. I have wondered who.'],[STAR,'What a thing to say at a party.']],
   gift:[[STAR,'And you. Still alive. How disappointing.'],[STAR,'But two problems in one room is a gift, and I have new toys to test.']],
   drop2:[STAR,'Please see our guests out.\nPlease and thank you! \u2665\uFE0E'],
   manners:[['Dozo','Please expose your neck and arteries for a painless demise.'],['Domo','Thank you for your cooperation in your annihilation.'],[LADY,'If manners could kill.']],mock:[STAR,'A disgraced lady and a stray. You do make a handsome pair.'],
