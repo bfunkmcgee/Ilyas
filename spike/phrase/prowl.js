@@ -509,12 +509,15 @@ HU.kit={own,keys,high,LEG,fly,roll,over,lo,at,floorAt,puff,rush,ghost,cutAt,slow
 // (Her openings, her strikes and her answers: whatever suits the moment nearly as well as the best of them is in it, and of those she takes what she has shown least. So in
 // time all of her comes out, and not the few that suit most moments best: "all her created moves, weapons and attack styles brought together", 30 December 2026.)
 const styleOf=k=>HU.HEELS.includes(k)?'heels':HU.LEGS.includes(k)?'legs':HU.WIRE.includes(k)?'wire':'knives';HU.styleOf=styleOf;
-const NEAR=2.6,FAIR={mid:1,cut:1,ans:1};HU.used={};
+// (counted within a fight and forgotten at the next, so that a fight is its seed's and nothing that went before it; and each fight has favourites of its own, from the first dice
+// thrown in it, or every one would begin with the same: as Ilyas's do, phrase.js)
+const NEAR=2.6,FAIR={mid:1,cut:1,ans:1};HU.used=null;V11.duelStart.push(()=>{HU.used=null;HU.last.length=0;});
+const tastes=seed=>{const r=mulberry32((seed^0x5bd1e995)>>>0),q={};for(const k in B)q[k]=r()*3;return q;};
 function fair(c,slot,rnd,min){const L=[];let best=-1e9;for(const k in B){const Q=B[k];if(Q.slot!==slot||Q.can&&!Q.can(c)||slot==='mid'&&c.beats.some(b=>B[b].slot==='mid'&&styleOf(b)===styleOf(k)))continue;const w=Q.want(c.m,c)[0]+((Q.for||{})[c.cmd]||0);if(w<(min==null?-1e9:min))continue;L.push([Q,w,HU.used[k]||0]);best=Math.max(best,w);}
   let q=null,top=-1e9;const M=L.filter(e=>e[1]>=best-NEAR),least=Math.min(...M.map(e=>e[2]));for(const[Q,w,n]of M){const i=HU.last.lastIndexOf(Q.k),s=(w-best)*.45-Math.min(2.4,(n-least)*.5)-(i<0?0:HU.last.length-i<=5?1.1:.3)+rnd()*.6;if(s>top){top=s;q=Q;}}return q;}
 function choose(c,slot,rnd,min,as){const F=as!==undefined?as:HU.force&&HU.force[slot];if(F==='')return null;if(F&&B[F])return B[F];if(FAIR[slot])return fair(c,slot,rnd,min);let q=null,top=min==null?-1e9:min;
   for(const k in B){const Q=B[k];if(Q.slot!==slot||Q.can&&!Q.can(c))continue;const w=(Q.want(c.m,c)[0])+((Q.for||{})[c.cmd]||0),i=HU.last.lastIndexOf(k),s=w-(i<0?0:HU.last.length-i<=5?1.1:.45)+rnd()*.9;if(w<(min==null?-1e9:min))continue;if(s>top||!q){top=s;q=Q;}}return q;}
-function compose(A,D,res,cmd,how){const m=read(A,D,res),c=sheet(A,D,m,cmd),rnd=mulberry32((res.seed^0x7a11e5)>>>0);Object.assign(c,{beats:[],log:[],pace:1,wound:how==='wound',miss:how==='miss',kill:how==='kill',out:res.out,ans:D.react||null,kd:!!(how==='wound'&&res.kd),K:clamp(res.knock||0,0,60),slip:null,fum:res.out==='fumble',z:clamp(D.lane-4,DEP_MIN,DEP_MAX)});c.ax=A.p[PEL].x;
+function compose(A,D,res,cmd,how){if(!HU.used)HU.used=tastes(res.seed);const m=read(A,D,res),c=sheet(A,D,m,cmd),rnd=mulberry32((res.seed^0x7a11e5)>>>0);Object.assign(c,{beats:[],log:[],pace:1,wound:how==='wound',miss:how==='miss',kill:how==='kill',out:res.out,ans:D.react||null,kd:!!(how==='wound'&&res.kd),K:clamp(res.knock||0,0,60),slip:null,fum:res.out==='fumble',z:clamp(D.lane-4,DEP_MIN,DEP_MAX)});c.ax=A.p[PEL].x;
   const put=(slot,min,as)=>{const Q=choose(c,slot,rnd,min,as);if(!Q)return null;c.beats.push(Q.k);c.log.push([Q.n,Q.want(m,c)[1],+c.t.toFixed(2)]);Q.do(c);return Q;};
   // (near him already, there is no way in to be shown: she only gathers herself)
   put('in',.5);

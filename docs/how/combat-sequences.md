@@ -11,6 +11,7 @@ switches in Options, both on: *Fight sequences* (`CHOREO.on`, `?phrase=`) and *N
 | `spike/phrase/phrase.js` | `CHOREO`: his blows as sequences, in every fight |
 | `spike/phrase/whip.js` | the arc-blade let out and locked again inside a sequence |
 | `spike/phrase/kills.js` | the special kills of V124 as endings, and two more ways to take a head |
+| `spike/phrase/prowl.js` | `HUNT`: Steeliea's own sequences, against anyone ([steeliea.md](steeliea.md)) |
 | `spike/duel/duel.js` | `DUEL`: the rules, in the dining room only (`DUEL.stages`) |
 | `spike/duel/duelui.js` | their panel, the labels over the men, the answers' window |
 | `spike/duel/crash.js` | what Ilyas is driven into (`CRASH`) |

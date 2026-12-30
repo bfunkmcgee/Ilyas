@@ -58,8 +58,9 @@ const TOP={[CHE]:1.25,[HEAD]:1.35,[KNF]:.5,[KNB]:.5,[FTF]:.25,[FTB]:.25};
 // the dead man goes on acting for up seconds (his keys from the moment he dies), then lets go
 function dying(D,up,L,end){D._up=S.t+up;D.motor=1;const k=track(D,[[0,'now','now'],...L]);D.action={t0:S.t,end:up+.1,body:k.body,arm:k.arm};
   after(up,()=>{D.action=null;D.motor=0;D._fold=0;if(end)end();});}
-const spray=(D,pt,dir,n,k)=>{if(gore())bleed(pt,dir,n,D.dep,k||1);};
-const wet=(A,D,n)=>S.hooks.sound('hit',n||12,{A,D});
+// (bloodless: a fighter who is a machine. Whoever makes one says so on it, and sparks come out of it for blood)
+const spray=(D,pt,dir,n,k)=>{if(D.bloodless)sparks(pt,Math.min(9,Math.ceil(n*.5)),'#fff1c9',D.dep);else if(gore())bleed(pt,dir,n,D.dep,k||1);};
+const wet=(A,D,n)=>D.bloodless?S.hooks.sound('clang',.8,{A,D}):S.hooks.sound('hit',n||12,{A,D});
 
 // ---------- what is around them ----------
 // the wall behind the man within d of him (the stage's own, or a divider that holds: a paper screen does not), as {x: its face, w}
