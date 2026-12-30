@@ -39,6 +39,10 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
   side, bends for the reach (`hilt`); her hand comes away on a line that bows a little to the front (`bow`); the blade turns up to 6 degrees along the
   sheath's curve (`turn`). Without the first of them the point came out through the side of the sheath. Nobody else's picture changed: 31 moments
   of the prologue, Act I and the lab beside V150's, the same to the byte. How thick the knife is and how deep it sits are guesses: his photographs do not show them.
+- **Her second knife** (V153: "I added a second dagger for her", from his photograph): sk_leafui.js its measures and painting, leafblade.js in the round. It is worn
+  on the same thigh before Non Cado, which moved 7 degrees further round her leg to make room, and held in her left hand. She draws and puts away both at once
+  (`THIGH.Steeliea.second`, sk_arms.js; `second` in thighrig.js; `left`, `across` and `along2` in figure.js). It adds no damage and no blow. How she fights with the
+  two, her heels, her legs and the wire on her wrist: [steeliea.md](steeliea.md).
 - **Tuiolet Hallowell** (violet.js, V152, from his picture of 29 December 2026; Auden Hallowell's granddaughter, Veil_lore LN16 and LN17). **A main
   character and an antagonist** (his word), in no scene yet. Her picture is where she began; three things since are his word over it: her face made to
   hold from every side and to be nobody's but hers beside Steeliea, her hair violet where the picture has it platinum, and her face round.

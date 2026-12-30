@@ -33,6 +33,7 @@ __pycache__/
 *.png
 *.jpg
 !/docs/art/*.jpg
+!/spike/three/pics/*.jpg
 *.gif
 /docs/art/*/*.exr
 /docs/art/*/*.npy

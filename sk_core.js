@@ -657,8 +657,17 @@ function sample(kfs,t,blend){
   return val(kfs[kfs.length-1]);
 }
 function kickPoint(f,s){if(s.pl){const p=f.p[PEL];return{x:p.x+f.facing*s.pl[0],y:p.y+s.pl[1]};}if(s.w)return s.w;return s.fn();}
+// lg: where his feet are held while he is off the floor, in the body's own frame, so that they go over with him when he turns over
+// ([front foot forward, down, back foot forward, down], in leg lengths from the hips; without it they hang under him, as they always did)
+// aim: a foot of his sent to a point, [front, back], each {p: where, w: how much of the way there}; it goes no farther than his leg is long
+function airFoot(f,P,lean,lg,k,aim){const a=lg[k*2]*f.leg,d=lg[k*2+1]*f.leg,s=Math.sin(lean),c=Math.cos(lean),q={x:P.x+f.facing*(a*c-d*s),y:P.y+a*s+d*c},e=aim&&aim[k];
+  if(e&&e.w>0){const t=e.p();q.x=lerp(q.x,t.x,e.w);q.y=lerp(q.y,t.y,e.w);const dx=q.x-P.x,dy=q.y-P.y,m=Math.hypot(dx,dy),L=f.leg*.995;if(m>L){q.x=P.x+dx*L/m;q.y=P.y+dy*L/m;}}return q;}
+const aimOf=(a,b,u)=>[0,1].map(k=>{const p=a&&a[k],q=b&&b[k];return p&&q?{w:lerp(p.w,q.w,u),p:()=>{const s=p.p(),t=q.p();return{x:lerp(s.x,t.x,u),y:lerp(s.y,t.y,u)};}}:p?{w:p.w*(1-u),p:p.p}:q?{w:q.w*u,p:q.p}:null;});
+// (rot, on a pose of someone who turns right over: his lean, and his blade's angle, go the short way round from the pose before)
+const turnNear=(v,r)=>v-Math.PI*2*Math.round((v-r)/(Math.PI*2));
 function blendBody(f,a,b,u){
-  const o={px:lerp(a.px,b.px,u),pz:lerp(a.pz??f.lane,b.pz??f.lane,u),crouch:lerp(a.crouch,b.crouch,u),lean:lerp(a.lean,b.lean,u),stF:lerp(a.stF,b.stF,u),stB:lerp(a.stB,b.stB,u),th:lerp(a.th??.2,b.th??.2,u),top:lerp(a.top??.96,b.top??.96,u),lift:lerp(a.lift||0,b.lift||0,u),kw:lerp(a.kw||0,b.kw||0,u)};
+  const o={px:lerp(a.px,b.px,u),pz:lerp(a.pz??f.lane,b.pz??f.lane,u),crouch:lerp(a.crouch,b.crouch,u),lean:lerp(a.lean,a.rot||b.rot?turnNear(b.lean,a.lean):b.lean,u),stF:lerp(a.stF,b.stF,u),stB:lerp(a.stB,b.stB,u),th:lerp(a.th??.2,b.th??.2,u),top:lerp(a.top??.96,b.top??.96,u),lift:lerp(a.lift||0,b.lift||0,u),kw:lerp(a.kw||0,b.kw||0,u)};
+  if(a.rot||b.rot)o.rot=1;if(a.lg||b.lg)o.lg=a.lg&&b.lg?a.lg.map((v,i)=>lerp(v,b.lg[i],u)):a.lg||b.lg;if(a.aim||b.aim)o.aim=aimOf(a.aim,b.aim,u);
   if(a.kick&&b.kick){const ka=kickPoint(f,a.kick),kb=kickPoint(f,b.kick);o.kick={w:{x:lerp(ka.x,kb.x,u),y:lerp(ka.y,kb.y,u)}};}else o.kick=b.kick||a.kick||null;
   return o;
 }
@@ -666,7 +675,10 @@ function blendArm(f,a,b,u){
   const ha=f.resolve(a.hand),hb=f.resolve(b.hand);let off;
   if(a.off==='grip'||b.off==='grip')off='grip';
   else{const oa=f.resolve(a.off),ob=f.resolve(b.off);off={w:{x:lerp(oa.x,ob.x,u),y:lerp(oa.y,ob.y,u)}};}
-  return{hand:{w:{x:lerp(ha.x,hb.x,u),y:lerp(ha.y,hb.y,u)}},wAng:lerp(a.wAng,b.wAng,u),off,tilt:lerp(a.tilt||0,b.tilt||0,u)};
+  const o={hand:{w:{x:lerp(ha.x,hb.x,u),y:lerp(ha.y,hb.y,u)}},wAng:lerp(a.wAng,a.rot||b.rot?turnNear(b.wAng,a.wAng):b.wAng,u),off,tilt:lerp(a.tilt||0,b.tilt||0,u),rot:a.rot||b.rot};
+  // (ow: the angle of a second blade in her other hand, as wAng is the first's; owk: how much of the say it has over where that hand would hold it by itself)
+  if(a.ow!=null||b.ow!=null){o.ow=a.ow==null?b.ow:b.ow==null?a.ow:lerp(a.ow,turnNear(b.ow,a.ow),u);o.owk=lerp(a.ow==null?0:a.owk??1,b.ow==null?0:b.owk??1,u);}
+  return o;
 }
 
 function updateSteps(f,pelTX,bp){
@@ -703,7 +715,7 @@ function controlAndForces(f){
   let bp,ap;
   if(f.action){const lt=S.t-f.action.t0;
     if(lt>f.action.end)f.action=null;
-    else{const leadA=clamp(2*z/w,.035,.07)+(wp.mass>2?.025:0),leadB=clamp(2*zB/wB,.07,.13);
+    else{const leadA=f.prowl?.04:clamp(2*z/w,.035,.07)+(wp.mass>2?.025:0),leadB=f.prowl?.05:clamp(2*zB/wB,.07,.13);
       bp=sample(f.action.body,lt+leadB,(a,c,u)=>blendBody(f,a,c,u));ap=sample(f.action.arm,lt+leadA,(a,c,u)=>blendArm(f,a,c,u));}}
   if(!f.action){bp=f.guardBody();ap=f.guardArm();}
   // a fighter in a scene may walk in from beyond the edge of the stage, or off it (f.offstage)
@@ -750,7 +762,7 @@ function controlAndForces(f){
   spring(p[HAB],off,.6*b.mass,w,z,m,p[CHE],.4);
   for(let k=0;k<2;k++){
     const kn=k?KNB:KNF,ft=k?FTB:FTF,st=f.steps[k];let fT;
-    if(vaulting)fT={x:p[PEL].x-fa*(k?10:2),y:p[PEL].y+f.leg*.45};
+    if(vaulting)fT=bp.lg?airFoot(f,p[PEL],bp.lean,bp.lg,k,bp.aim):{x:p[PEL].x-fa*(k?10:2),y:p[PEL].y+f.leg*.45};
     else{
       if(st.active){const u=clamp((S.t-st.t0)/st.dur,0,1),e=sstep(u),ty=f.gr(st.to.x)-3;fT={x:lerp(st.from.x,st.to.x,e),y:lerp(st.from.y,ty,e)-Math.sin(Math.PI*u)*st.lift};}
       else fT={x:st.plant.x,y:st.plant.y};
@@ -763,7 +775,7 @@ function controlAndForces(f){
     if(k){d.ftB=fT;d.knB=knT;}else{d.ftF=fT;d.knF=knT;}
   }
   f.curBody={px:pelTX,pz:tz,crouch:bp.crouch,lean:bp.lean,stF:bp.stF,stB:bp.stB,th:bp.th??.2,top:bp.top??.96,lift:0,kw:0};
-  f.curArm={hand:{w:{x:hand.x,y:hand.y}},wAng:ap.wAng,off:ap.off==='grip'?'grip':{w:{x:off.x,y:off.y}},tilt:ap.tilt||0};
+  f.curArm={hand:{w:{x:hand.x,y:hand.y}},wAng:ap.wAng,off:ap.off==='grip'?'grip':{w:{x:off.x,y:off.y}},tilt:ap.tilt||0};if(ap.ow!=null){f.curArm.ow=ap.ow;f.curArm.owk=ap.owk??1;}
 }
 function integrate(f){
   for(const q of f.p){

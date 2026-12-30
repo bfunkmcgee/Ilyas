@@ -825,6 +825,8 @@ function arcPal(){const L=typeof KaelLook!=='undefined'&&KaelLook.LOOKS?KaelLook
 // the scabbard on the hip goes with the fighter's own weapon, whatever is in his hand now
 {const _ds=drawScabbard;drawScabbard=function(f){const id=S.hooks.arms(f,f.scab);if(!armsOn(id))return _ds(f);
   const q=scabFrame(f);
+  // (a second one worn before it: Steeliea's)
+  if(secondOf(f)){const q2=secondFrame(f),d2=secondOf(f).id;if(!secondHeld(f))ArmsLook.draw(ctx,d2,{x:q2.mouth.x-q2.sx*q2.grip,y:q2.mouth.y-q2.sy*q2.grip},q2.mouth,-f.facing,{light:kaelLight(f).light,dir:kaelLight(f).dir,now:S.t,cut:q2.grip+.4});ArmsLook.scabbard(ctx,d2,q2.mouth,{x:q2.sx,y:q2.sy},q2.len,f.facing,{});}
   // (worn on the thigh, the knife is in it until it is drawn)
   if(f.stow&&f.wdes===id&&THIGH[f.name])ArmsLook.draw(ctx,id,{x:q.mouth.x-q.sx*q.grip,y:q.mouth.y-q.sy*q.grip},q.mouth,-f.facing,{light:kaelLight(f).light,dir:kaelLight(f).dir,now:S.t,cut:q.grip+1});
   if(!ArmsLook.scabbard(ctx,id,q.mouth,{x:q.sx,y:q.sy},q.len,f.facing,{}))_ds(f);};}
@@ -841,5 +843,5 @@ function armsBench(){
     upd();d.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',upd));}}
 {const _bb=buildBench;buildBench=function(){_bb();armsBench();};}
 // Kael's hip dagger in his off hand, in the clinch
-{const _od=drawOffDagger;drawOffDagger=function(f){const id=S.hooks.arms(f,'dagger');if(!armsOn(id))return _od(f);const q=offDaggerPts(f);ArmsLook.draw(ctx,id,q.h,q.t,f.facing,{dir:{x:.2,y:-1},now:S.t});};}
+{const _od=drawOffDagger;drawOffDagger=function(f){const id=f.sidearm!=='offhand'&&secondHeld(f)?secondOf(f).id:S.hooks.arms(f,'dagger');if(!armsOn(id))return _od(f);const q=offDaggerPts(f);ArmsLook.draw(ctx,id,q.h,q.t,f.facing,{dir:{x:.2,y:-1},now:S.t});};}
 // ===== ARMS UI END =====

@@ -34,9 +34,9 @@ const gore=()=>S.gore!=='off'&&!S.warming;
 // (off the floor), kick (a point) with kw. An arm: h the weapon hand [forward, down] in arms from the shoulder or a point, w the
 // blade's angle, o the other hand the same way, t the head's tilt
 const bod=(f,o)=>{const L=f.leg,r={};if(o.x!=null)r.px=o.x;if(o.z!=null)r.pz=o.z;if(o.c!=null)r.crouch=o.c;if(o.l!=null)r.lean=o.l;if(o.f!=null)r.stF=o.f*L;if(o.b!=null)r.stB=o.b*L;
-  r.th=o.th!=null?o.th:.3;r.lift=o.up||0;if(o.kick)r.kick=typeof o.kick==='function'?{fn:o.kick}:{pl:[o.kick[0]*L,o.kick[1]*L]};r.kw=o.kick?(o.kw!=null?o.kw:1):0;return r;};
+  r.th=o.th!=null?o.th:.3;r.lift=o.up||0;if(o.kick)r.kick=typeof o.kick==='function'?{fn:o.kick}:{pl:[o.kick[0]*L,o.kick[1]*L]};r.kw=o.kick?(o.kw!=null?o.kw:1):0;if(o.lg)r.lg=o.lg;if(o.aim)r.aim=o.aim.map(e=>typeof e==='function'?{p:e,w:1}:e||null);if(o.rot)r.rot=1;return r;};
 const hnd=(f,h)=>typeof h==='function'?{fn:h}:{sh:[h[0]*f.arm,h[1]*f.arm]};
-const arm=(f,o)=>{const r={};if(o.h)r.hand=hnd(f,o.h);if(o.w!=null)r.wAng=o.w;if(o.o)r.off=hnd(f,o.o);if(o.t!=null)r.tilt=o.t;return r;};
+const arm=(f,o)=>{const r={};if(o.h)r.hand=hnd(f,o.h);if(o.w!=null)r.wAng=o.w;if(o.o)r.off=hnd(f,o.o);if(o.t!=null)r.tilt=o.t;if(o.ow!=null)r.ow=o.ow;if(o.rot)r.rot=1;return r;};
 // (endX: where he stands when it is over; his guard is asked for there, and not where he started from)
 const track=(f,L,endX)=>({body:bodyKeys(f,L.filter(k=>k[1]).map(k=>[k[0],k[1]==='now'?'now':'guard',k[1]==='guard'&&endX!=null?{px:endX}:typeof k[1]==='string'?null:bod(f,k[1]),k[3]])),
   arm:armKeys(f,L.filter(k=>k[2]).map(k=>typeof k[2].w==='function'?[k[0],()=>({...f.guardArm(),...arm(f,{...k[2],w:k[2].w()})}),null,k[3]]:[k[0],k[2]==='now'||k[2]==='guard'?k[2]:'guard',typeof k[2]==='string'?null:arm(f,k[2]),k[3]]))});
@@ -58,8 +58,9 @@ const TOP={[CHE]:1.25,[HEAD]:1.35,[KNF]:.5,[KNB]:.5,[FTF]:.25,[FTB]:.25};
 // the dead man goes on acting for up seconds (his keys from the moment he dies), then lets go
 function dying(D,up,L,end){D._up=S.t+up;D.motor=1;const k=track(D,[[0,'now','now'],...L]);D.action={t0:S.t,end:up+.1,body:k.body,arm:k.arm};
   after(up,()=>{D.action=null;D.motor=0;D._fold=0;if(end)end();});}
-const spray=(D,pt,dir,n,k)=>{if(gore())bleed(pt,dir,n,D.dep,k||1);};
-const wet=(A,D,n)=>S.hooks.sound('hit',n||12,{A,D});
+// (bloodless: a fighter who is a machine. Whoever makes one says so on it, and sparks come out of it for blood)
+const spray=(D,pt,dir,n,k)=>{if(D.bloodless)sparks(pt,Math.min(9,Math.ceil(n*.5)),'#fff1c9',D.dep);else if(gore())bleed(pt,dir,n,D.dep,k||1);};
+const wet=(A,D,n)=>D.bloodless?S.hooks.sound('clang',.8,{A,D}):S.hooks.sound('hit',n||12,{A,D});
 
 // ---------- what is around them ----------
 // the wall behind the man within d of him (the stage's own, or a divider that holds: a paper screen does not), as {x: its face, w}
