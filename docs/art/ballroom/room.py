@@ -2,7 +2,7 @@
 import bpy, math, sys, os, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
-import kit
+import kit, extras
 MID = 450; FAR = 400; NEAR = -1000; TALL = 780; X0, X1 = -1250, 2150; EL, ER = -1030, 1930; ED = 206; EH = 300
 ST = dict(w=400, flare=26, foot=164, top=404, n=12, rise=15); LAND = dict(w=560, d1=528, h=180, arch=300)
 STATUES = [('moon', -50), ('judge', 170), ('hand', 730), ('lamp', 950)]; SD = 186; SF = 44; SH = 214
@@ -63,7 +63,7 @@ def strip(b, x, w, h0, h1, d, seed=2):
 def column(b, x, d, h0, h1, r=27, seed=5, vines=True):
     n = 20; fl = lambda t: 2.3 * abs(math.sin(t * n / 2)) ** .7
     b.turn('mahog', x, d, [(r, h0 + 44), (r, h1 - 34)], n * 8, fl, True)
-    b.box('verde', x - r - 9, x + r + 9, h0, h0 + 16, d - r - 9, d + r + 9); b.turn('brass', x, d, [(r + 7, 16), (r + 8, 20), (r + 7, 24), (r + 2, 27), (r + 1, 30), (r + 5, 34), (r + 5, 38), (r + 1, 42), (r, 45)], 40, h=h0)
+    b.box('verdem', x - r - 9, x + r + 9, h0, h0 + 16, d - r - 9, d + r + 9); b.turn('brass', x, d, [(r + 7, 16), (r + 8, 20), (r + 7, 24), (r + 2, 27), (r + 1, 30), (r + 5, 34), (r + 5, 38), (r + 1, 42), (r, 45)], 40, h=h0)
     b.turn('brass', x, d, [(r, 0), (r + 3, 3), (r + 1, 7), (r + 3, 12), (r + 9, 24), (r + 13, 30), (r + 13, 34)], 40, h=h1 - 34); b.box('walnut', x - r - 14, x + r + 14, h1 - 1, h1 + 9, d - r - 14, d + r + 14)
     for k in range(16): a = k / 16 * TAU; b.leaf('brass', (x + math.cos(a) * (r + 3), h1 - 28, d + math.sin(a) * (r + 3)), math.pi / 2, 20, 9, 2.)
     if vines:
@@ -100,15 +100,16 @@ def chandelier():
     for k in range(6): a = k / 6 * TAU; b.tube('brass', [(0, -8, 0), (math.cos(a) * 28, -9, math.sin(a) * 28), (math.cos(a) * 58, -2, math.sin(a) * 58)], .9, 5)
     b.tube('brass', [(0, 108, 0), (0, 214, 0)], 1.1, 6); b.turn('brass', 0, 0, [(12, 202), (10, 206), (4, 210)], 16); return b, c
 def build(only=None, ceil=True, near=True, statues='whole', chairs=True):
-    bpy.ops.wm.read_factory_settings(use_empty=True); kit.ROOT = None; M = materials(); L = []; O = {}
+    bpy.ops.wm.read_factory_settings(use_empty=True); kit.ROOT = None; M = materials(); extras.stuffs(M); L = []; O = {}
     BIG = O['big'] = []
     def done(name, b, layer, **k):
         o = O[name] = put(name, b.mesh(name, M), layer=layer, **k); BIG.append((layer, name, (k.get('x', 0), k.get('h', 0), k.get('d', 0)), b.big)); return o
     F = Bag()   # ---- the floor: tiles two metres wide, brass let in between them, a sun in the middle where they dance
-    F.add([(X0, 0, NEAR), (X1 + 90, 0, NEAR), (X1 + 90, 0, FAR + 130), (X0, 0, FAR + 130)], [(0, 1, 2, 3)], 'floor'); T = 172; ln = Bag(); bd = 17
+    for a, c, p, q in ((X0, HOLE[0], NEAR, FAR + 130), (HOLE[1], X1 + 90, NEAR, FAR + 130), (HOLE[0], HOLE[1], NEAR, HOLE[2]), (HOLE[0], HOLE[1], HOLE[3], FAR + 130)): F.add([(a, 0, p), (c, 0, p), (c, 0, q), (a, 0, q)], [(0, 1, 2, 3)], 'floor')
+    T = 172; ln = Bag(); bd = 17
     xs = [MID + T * (k + .5) for k in range(-11, 11)]; ds = [70 + T * k for k in range(-7, 3)]
-    for x in xs: F.box('floor2', x - bd, x + bd, -.5, .06, NEAR, FAR + 2); ln.box('brass', x - bd - 1.1, x - bd + 1.1, -.5, .14, NEAR, FAR + 2); ln.box('brass', x + bd - 1.1, x + bd + 1.1, -.5, .14, NEAR, FAR + 2)
-    for d in ds: F.box('floor2', X0, X1, -.5, .05, d - bd, d + bd); ln.box('brass', X0, X1, -.5, .13, d - bd - 1.1, d - bd + 1.1); ln.box('brass', X0, X1, -.5, .13, d + bd - 1.1, d + bd + 1.1)
+    for x in xs: z = 300 if 980 < x < 1262 else FAR + 2; F.box('floor2', x - bd, x + bd, -.5, .06, NEAR, z); ln.box('brass', x - bd - 1.1, x - bd + 1.1, -.5, .14, NEAR, z); ln.box('brass', x + bd - 1.1, x + bd + 1.1, -.5, .14, NEAR, z)
+    for d in ds: F.box('floor2', X0, X1 + 88, -.5, .05, d - bd, d + bd); ln.box('brass', X0, X1 + 88, -.5, .13, d - bd - 1.1, d - bd + 1.1); ln.box('brass', X0, X1 + 88, -.5, .13, d + bd - 1.1, d + bd + 1.1)
     for x in xs:
         for d in ds: ln.add([(x - 11, .2, d), (x, .2, d - 11), (x + 11, .2, d), (x, .2, d + 11)], [(0, 1, 2, 3)], 'brass')
     cx, cd, R = MID, -16, 150
@@ -166,12 +167,12 @@ def build(only=None, ceil=True, near=True, statues='whole', chairs=True):
         AL = dict(a=552, b=838, h=286, d=486); W.box('walnut', *X(545, 552), 0, 311, FR - 2, 490); W.box('walnut', *X(838, 860), 0, 311, FR - 2, 490); W.box('walnut', *X(545, 860), 286, 311, FR - 2, FR + 10); W.box('lacquer', *X(552, 838), 286, 290, FR + 10, 490)
         W.box('mahog', *X(552, 838), 0, 290, 486, 490); W.box('verde', *X(552, 838), 0, 12, 482, 487)
         for e in ((550, 552.8, 0, 288), (837.4, 840, 0, 288), (550, 840, 286, 289)): W.box('brass', *X(e[0], e[1]), e[2], e[3], FR - 5, FR - 1)
-        for e in ((566, 640), (652, 738), (750, 824)):
+        for e in ((566, 640), (652, 738), (750, 824)) if sd < 0 else ():
             W.box('onyx' if e[0] == 652 else 'walnut', *X(e[0], e[1]), 40, 262, 484, 487)
             for q in ((e[0], e[0] + 2, 40, 262), (e[1] - 2, e[1], 40, 262), (e[0], e[1], 40, 42), (e[0], e[1], 260, 262)): W.box('brass', *X(q[0], q[1]), q[2], q[3], 481.5, 484.4)
             if e[0] != 652: W.vine('brass', mir((e[0] + e[1]) / 2, sd), 50, 484, 50, 200, 41 + e[0], 1.1, waves=3)
-        for q in (674, 695, 716): W.box('brass', *X(q - .6, q + .6), 42, 260, 482.6, 484)
-        W.vine('brass', mir(849, sd), 20, FR - 2, 16, 270, 61, .9, roses=False); L.append(('area', (mir(695, sd), 278, 440), (200, 40), (1., .66, .34), 5.)); 
+        for q in (674, 695, 716) if sd < 0 else (): W.box('brass', *X(q - .6, q + .6), 42, 260, 482.6, 484)
+        W.vine('brass', mir(849, sd), 20, FR - 2, 16, 270, 61, .9, roses=False); L.append(('area', (mir(695, sd), 278, 440), (200, 40), (1., .66, .34), 5. if sd < 0 else 1.8)); 
         if sd < 0:   # on the left a sideboard with a great candlestick on it; on the right the band sits before it
             W.box('mahog', *X(600, 790), 6, 78, 446, 482); W.box('nero', *X(594, 796), 78, 84, 440, 484); W.box('brass', *X(594, 796), 76, 78, 439, 440)
             for q in (600, 647, 695, 742, 790): W.box('brass', *X(q - 1.2, q + 1.2), 6, 78, 444, 446.5)
@@ -198,16 +199,12 @@ def build(only=None, ceil=True, near=True, statues='whole', chairs=True):
         W.box('strip', *X(302, 876), FRZ - 3, FRZ - .6, 514, 524)
         # the ends: a lower house front that steps out, a door in it, a terrace over it
         e0, e1 = (EL - 240, EL) if sd < 0 else (ER, ER + 240); D = dict(x=-1140, w=70, h=154) if sd < 0 else dict(x=2040, w=88, h=170); u, v = D['x'] - D['w'] / 2, D['x'] + D['w'] / 2
-        for (a, c) in ((e0, u - 9), (v + 9, e1)): wainscot(W, a, c, ED); W.box('walnut', a, c, 90, EH, ED, ED + 6)
+        for (a, c) in ((e0, u - 9), (v + 9, e1)): W.box('walnut', a, c, 0, EH, ED, ED + 6)
         W.box('walnut', u - 9, v + 9, D['h'] + 9, EH, ED, ED + 6); W.box('black', u - 9, v + 9, 0, D['h'] + 9, ED + 34, ED + 36); W.box('walnut', e0, e1, EH - 30, EH, ED - 7, ED + 8); W.box('nero', e0, e1, EH - 6, EH, ED - 4, FAR + 2)
         for y, t in ((EH, 3), (EH - 30, 2.2)): W.box('brass', e0, e1, y - t, y, ED - 9, ED - 6)
         ex = EL if sd < 0 else ER; W.box('walnut', *sorted((ex, ex - sd * -7 if 0 else ex + sd * 8)), 0, EH, ED, FAR); W.box('silk', e0, e1, EH, FRZ, FAR, FAR + 6); panel(W, *(sorted((ex + sd * 24, ex + sd * 200))), EH + 20, FRZ - 14, FAR, seed=500 + sd, r=1.5); W.box('walnut', e0, e1, EH, EH + 12, FAR - 5, FAR)
-        t = 'brass' if sd > 0 else 'walnut'; W.box(t, u - 9, u, 0, D['h'] + 9, ED - 8, ED + 34); W.box(t, v, v + 9, 0, D['h'] + 9, ED - 8, ED + 34); W.box(t, u - 9, v + 9, D['h'], D['h'] + 9, ED - 8, ED + 34)
-        if sd > 0:
-            W.box('brass', u - 16, u - 11, 0, D['h'] + 22, ED - 6, ED); W.box('brass', v + 11, v + 16, 0, D['h'] + 22, ED - 6, ED); W.box('brass', u - 16, v + 16, D['h'] + 17, D['h'] + 22, ED - 6, ED); [done('doorL%d' % (q > 0), sunburst(88, 170, 'mahog', 'brass', .5, 30, half=q), 'doorL', x=D['x'], d=ED + 6) for q in (-1, 1)]
-            sconce(W, C, L, u - 44, 150, ED - 2, .7); sconce(W, C, L, v + 44, 150, ED - 2, .7)
-        else:       # the service door: plain, of the wall's own wood
-            q = Bag(); q.box('walnut', -35, 35, 0, 154, -3, 0); q.box('mahog', -26, 26, 14, 66, -4.4, -3); q.box('mahog', -26, 26, 78, 142, -4.4, -3); q.turn('brass', 26, -6, [(.2, 0), (2.6, 1), (2.6, 4), (.2, 5)], 10, h=70); done('doorS', q, 'doorS', x=D['x'], d=ED + 4); sconce(W, C, L, v + 40, 150, ED - 2, .8)
+        if sd > 0: portal(W, C, L, D['x'], u, v, D['h'], e0, e1); [done('doorL%d' % (q > 0), leafs(q), 'doorL', x=D['x'], d=ED + 2) for q in (-1, 1)]
+        else: security(W, C, L, D['x'], u, v, D['h'], e0, e1); done('doorS', steel_leaf(), 'doorS', x=D['x'], d=ED + 2)
     # over the opening: the upper balcony's face, its floor, its door under a round head
     W.box('walnut', MID - 302, MID + 302, 480, G['up'], FR - 8, FR + 6); W.box('nero', MID - 300, MID + 300, 512, G['up'], FR, 528); W.box('walnut', MID - 280, MID + 280, 476, 480, FR + 6, 528)   # (over the landing: lit onyx let into the walnut; the films look up at it)
     for k in range(-2, 3):
@@ -236,7 +233,7 @@ def build(only=None, ceil=True, near=True, statues='whole', chairs=True):
         if abs(x - MID) > 74 and abs(abs(x - MID) - 880) > 40: C.box('dot', x - 3.4, x + 3.4, 657, 661, d - 12.6, d - 9.6)
     done('wall', W, 'wall'); done('wallb', W.b, 'wallb'); done('fire', C, 'fire'); done('fireb', C.b, 'fireb')
     # ---- the rails along the galleries, one piece over and over; round newels where they turn
-    R1 = rail_module().mesh('rail', M); NW = Bag(); k0 = 0
+    R1 = rail_module().mesh('rail', M); NW = Bag(); k0 = 0; STG = Split()
     RUN = O['run'] = []
     def run(x0, x1, h0, d, slope=0.):
         RUN.append((x0, x1, h0, d, slope))
@@ -247,9 +244,7 @@ def build(only=None, ceil=True, near=True, statues='whole', chairs=True):
         a, c = sorted((mir(530, sd), mir(G['out'], sd))); run(a, c, 345, FR); [newel(NW, mir(q, sd), FR + 1, 345, 50, 13) for q in (524, G['out'] - 2)]; newel(NW, mir(292, sd), FR + 1, 180, 54, 14)
         s = (345 - 180) / 220 * sd; a, c = sorted((mir(300, sd), mir(518, sd))); run(a, c, 180 if sd > 0 else 345 - 1, FR + 1, s); s2 = -(G['up'] - 345) / 220 * sd; run(a, c, G['up'] if sd > 0 else 345, G['mid'] + 2, s2)
         a, c = sorted((mir(204, sd), mir(286, sd))); run(a, c, 180, FR + 1); e0, e1 = (EL - 220, EL) if sd < 0 else (ER, ER + 220); run(e0, e1, EH, ED)
-    done('newels', NW, 'rail'); K = Bag(); K.box('verde', 756, 1304, 0, 12, 294, 306); K.box('brass', 756, 1304, 11, 13.4, 292, 308); K.box('black', 1000, 1240, .1, .5, 306, 388); K.box('floor2', 762, 1298, .05, .3, 306, 398)
-    for x in (760, 1030, 1300): newel(K, x, 300, 0, 40, 14)
-    done('kerb', K, 'pit'); [put('pr%d' % k, R1, x=767 + k * 43.8, h=7, d=300, sc=(43.8 / 44, .74, 1), layer='pit') for k in range(6)]; [put('pq%d' % k, R1, x=1037 + k * 42.7, h=7, d=300, sc=(42.7 / 44, .74, 1), layer='pit') for k in range(6)]
+    done('newels', NW, 'rail'); O['arc'], O['props'] = bandstand(M, L, STG, done, R1); done('stagefire', STG, 'fire'); done('stagefireb', STG.b, 'fireb')
     # ---- the four gods, each on a drum of green marble
     for i, (nm, x) in enumerate(STATUES):
         b = Bag(); oc = [(1.082, 0), (1.082, 8), (1., 9), (1., 34), (1.06, 35), (1.06, 38), (.96, 39), (.96, 44)]
@@ -290,7 +285,7 @@ def build(only=None, ceil=True, near=True, statues='whole', chairs=True):
             for k in range(m):
                 a, c = NEAR + k * wz + 34, NEAR + (k + 1) * wz - 34; E.box('silk', *u(-2, 0), 112, FRZ - 14, a, c); [E.box('gilt', *u(-4, 0), h0, h1, a, c) for h0, h1 in ((110, 113), (FRZ - 17, FRZ - 14))]; [E.box('gilt', *u(-4, 0), 110, FRZ - 14, q - 1.4, q + 1.4) for q in (a, c)]
                 L.append(('area', (x - sd * 16, FRZ - 8, (a + c) / 2), (10, 120), (1., .70, .38), 1.2))
-            for k in range(m + 1): column(E, x - sd * 4, NEAR + k * wz + (8 if k == 0 else -8 if k == m else 0), 0, FRZ, 24, 700 + k, vines=False)
+            for k in range(m): column(E, x - sd * 4, NEAR + k * wz + (8 if k == 0 else -8 if k == m else 0), 0, FRZ, 24, 700 + k, vines=False)
             done('end%d' % sd, E, 'endL' if sd < 0 else 'near'); E = Bag(); pn = Bag(); panel(pn, -(wz - 70) / 2, (wz - 70) / 2, 112, FRZ - 14, 0, seed=800, r=1.5); pm = pn.mesh('endpanel', M)
             for k in range(m): O['ep%d%d' % (sd, k)] = put('ep', pm, x=x - sd * 3, d=NEAR + (k + .5) * wz, rot=-sd * math.pi / 2, layer='endL' if sd < 0 else 'near')
     if ceil:
@@ -316,12 +311,152 @@ def build(only=None, ceil=True, near=True, statues='whole', chairs=True):
     for k in range(-6, 8):
         x = MID + (k - .5) * 252; d = (DM if abs(x - MID) < 880 else FAR) - 60; U.box('plaster', x - 13, x + 13, 794, 1700, d - 6, d + 2); [U.box('gilt', x + q - 1.4, x + q + 1.4, 794, 1700, d - 9, d - 5) for q in (-13, 13)]
     done('upper', U, 'upper'); return M, L, O
+# ---------- the band's stage ----------
+# as in his fourth picture: low, bowed out toward the floor, green marble under walnut under a brass rail (BALL.pit: its height, its bow). Part of its floor is the lift's hatch
+BH, BX, BW, BD, BOW = 24, 1030, 278, 312, 60; HOLE = (1000, 1240, 306, 390)
+def bow(t, off=0.): return BX - math.cos(t) * (BW + off), BD - math.sin(t) * (BOW + off)
+def edge(x): return BD - BOW * math.sqrt(max(0., 1 - ((x - BX) / BW) ** 2))
+def skirt(b, mat, off, h0, h1, n=44, lip=None):   # a wall that follows the bow; lip: how far its top goes back
+    A = [bow(math.pi * i / n, off) for i in range(n + 1)]; V = [(x, h, d) for x, d in A for h in (h0, h1)]; F = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n)]; b.add(V, F, mat, True); b.big += [(mat, [V[k] for k in f]) for f in F]
+    if lip: C = [bow(math.pi * i / n, off - lip) for i in range(n + 1)]; V = [(x, h1, d) for P in (A, C) for x, d in P]; b.add(V, [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], mat)
+def lyre(b, x, h, d, k=1., mat='gilt'):
+    for q in (-1, 1): b.tube(mat, [(x + q * u * k, h + v * k, d) for u, v in ((3, 0), (15, 5), (25, 20), (26, 38), (19, 56), (17, 70), (22, 82), (31, 86), (36, 80), (33, 74), (29, 77))], np.array([3.4, 3.6, 3.4, 3., 2.6, 2.4, 2.4, 2.2, 1.9, 1.4, .8]) * k, 8); b.leaf(mat, (x + q * 20 * k, h + 8 * k, d - 2 * k), math.pi / 2 - q * .9, 22 * k, 10 * k, 3 * k)
+    b.tube(mat, [(x - 19 * k, h + 66 * k, d), (x + 19 * k, h + 66 * k, d)], 2. * k, 7); b.turn(mat, x, d, [(12 * k, -8 * k), (13 * k, -5 * k), (6 * k, -2 * k), (5 * k, 2 * k), (8 * k, 6 * k), (3 * k, 9 * k)], 16, h=h); [b.tube('brass', [(x + q * k, h + 7 * k, d), (x + q * k, h + 66 * k, d)], .55 * k, 4) for q in (-9, -5.4, -1.8, 1.8, 5.4, 9)]; b.rose(mat, (x, h + 66 * k, d - 3 * k), 7 * k, 2.4)
+def desk(b, x, d, h=BH, w=30):   # a music stand, its back to us
+    for a in (.5, 2.6, 4.7): b.tube('brass', [(x, h + 10, d), (x + math.cos(a) * 12, h + .6, d + math.sin(a) * 10)], .8, 5)
+    b.tube('brass', [(x, h + 6, d), (x, h + 74, d)], 1., 6); q = w / 2; P = [(x - q, h + 68, d + 1), (x + q, h + 68, d + 1), (x + q, h + 91, d - 5), (x - q, h + 91, d - 5)]; b.add(P + [(a, c, e + 1.4) for a, c, e in P], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7)], 'walnut'); b.tube('brass', P, .8, 5, close=True)
+    b.add([(x - q + 2, h + 71, d + 3), (x + q - 2, h + 71, d + 3), (x + q - 3, h + 98, d - 5), (x - q + 3, h + 97, d - 5)], [(0, 1, 2, 3)], 'paper'); [b.curl('brass', (x, h + 70, d - .9), math.pi / 2 - s * .4, 5, 1., .7, -s) for s in (-1, 1)]
+def harp(b, x, d, h=BH):
+    b.turn('gilt', x - 16, d - 6, [(6, 0), (6.4, 3), (4, 6), (3.2, 10), (3., 60), (3.4, 112), (5.4, 116), (3.6, 120), (6.4, 126), (4, 131), (1, 137)], 14, h=h); b.box('gilt', x - 20, x + 24, h, h + 5, d - 11, d + 12); B0, B1 = np.array([x + 20., h + 6, d + 6]), np.array([x + 12., h + 104, d + 12]); b.tube('walnut', [B0, (B0 + B1) / 2 + (2, 0, 1), B1], [8, 6.4, 3.4], 10)
+    Nk = [np.array(v, float) for v in ((x - 16, h + 127, d - 6), (x - 9, h + 122, d - 3), (x - 1, h + 113, d + 2), (x + 6, h + 109, d + 7), (x + 12, h + 107, d + 12))]; b.tube('gilt', Nk, [4, 3.4, 3., 3., 4], 9)
+    for i in range(15): u = (i + .6) / 15; k = u * 4; j = min(3, int(k)); p = Nk[j] + (Nk[j + 1] - Nk[j]) * (k - j); q = B0 + (B1 - B0) * (.06 + .86 * u); b.tube('brass', [p, q], .34, 4)
+def bandstand(M, L, C, put_, R1):
+    W, T, G0 = Split(), Bag(), Bag(); x0, x1 = BX - BW, BX + BW; hx0, hx1, hd0, hd1 = HOLE
+    skirt(W, 'verde', 6, 0, 8, lip=6); skirt(W, 'walnut', 0, 8, BH - 1); [W.tube('brass', [(x, h, d) for x, d in (bow(math.pi * i / 44, o) for i in range(45))], r, 6) for h, o, r in ((8.6, 5, 1.1), (12.4, .4, .7), (16, .4, .7), (19.6, .4, .7), (BH - .8, 1.2, 1.7))]
+    # its boards, left open over the lift
+    X = sorted({round(bow(math.pi * i / 44)[0], 2) for i in range(45)} | {float(hx0), float(hx1)}); Q = lambda a, c, p, q, r, s: (W.add([(a, BH, p), (c, BH, q), (c, BH, s), (a, BH, r)], [(0, 1, 2, 3)], 'maple'), W.big.append(('maple', [(a, BH, p), (c, BH, q), (c, BH, s), (a, BH, r)])))
+    for a, c in zip(X, X[1:]):
+        p, q = edge(a), edge(c)
+        if min(p, q) < 300: Q(a, c, min(p, 300), min(q, 300), 300, 300)
+        if hx0 <= a and c <= hx1: Q(a, c, 300, 300, hd0, hd0); Q(a, c, hd1, hd1, FR, FR)
+        else: Q(a, c, max(p, 300), max(q, 300), FR, FR)
+    W.box('maple', MID + 552, MID + 838, BH - 2, BH, FR, 486); W.box('verde', x0 - 2, x0, 0, BH, BD, FR); W.box('walnut', x1, x1 + 2, 0, BH, BD, FR); [W.tube('brass', [(x, h, d) for x, d in (bow(math.pi * i / 44, -9) for i in range(45))], .5, 4) for h in (BH + .1,)]
+    # the shaft of it, and the red lamps down there
+    W.box('gun', hx0, hx1, -150, BH - 1, hd1, hd1 + 2); W.box('gun', hx0 - 2, hx0, -150, BH - 1, hd0, hd1); W.box('gun', hx1, hx1 + 2, -150, BH - 1, hd0, hd1); W.box('gun', hx0, hx1, -150, BH - 1, hd0 - 2, hd0); W.box('black', hx0, hx1, -152, -150, hd0, hd1)
+    for e in ((hx0 - 2, hx1 + 2, hd0 - 2, hd0), (hx0 - 2, hx1 + 2, hd1, hd1 + 2), (hx0 - 2, hx0, hd0, hd1), (hx1, hx1 + 2, hd0, hd1)): W.box('brass', e[0], e[1], BH - 1, BH + .4, e[2], e[3])
+    for h in (-6, -34): C.box('red', hx0 + 14, hx1 - 14, h, h + 2.4, hd1 - 1, hd1)
+    L.append(('pointn', ((hx0 + hx1) / 2, -30, 350), 14, (1., .16, .10), 2.2)); [W.box('steel', x, x + 5, -150, BH - 2, hd1 - 4, hd1) for x in (hx0 + 5, hx1 - 10)]
+    # two steps up to it at its far end
+    for h, w in ((8, 30), (16, 16)): W.box('verde', x1, x1 + w, h - 8, h, 326, 372); W.box('brass', x1 + w - 1.6, x1 + w + .6, h - 1.8, h + .2, 326, 372)
+    # the lit wall behind it: a gold lyre before a sun of onyx, and lines running out from it
+    m = MID + 695; W.box('walnut', m - 129, m + 129, 40, 262, 484, 487); c = 168; W.prism('verde', [(m + math.cos(k / 40 * TAU) * 54, c + math.sin(k / 40 * TAU) * 54) for k in range(40)], 479, 481); W.prism('onyx', [(m + math.cos(k / 40 * TAU) * 65, c + math.sin(k / 40 * TAU) * 65) for k in range(40)], 483, 484.2); [W.tube(q, [(m + math.cos(k / 40 * TAU) * r, c + math.sin(k / 40 * TAU) * r, z) for k in range(40)], t, 6, close=True) for q, r, t, z in (('gilt', 55, 2.4, 479), ('brass', 66, 1.2, 482.6))]
+    for k in range(-7, 8):
+        if k == 0: continue
+        a = math.pi / 2 - k * .205; u, v = math.cos(a), math.sin(a); r1 = min(120 / max(abs(u), 1e-6), (88 if v > 0 else 120) / max(abs(v), 1e-6)) * (1. if k % 2 else .84); W.tube('brass', [(m + u * 70, c + v * 70, 483), (m + u * r1, c + v * r1, 483)], [.8, 1.5], 5)
+    for s in (-1, 1):
+        for q, r in ((0, 1.1), (9, .8), (18, .6)): W.tube('brass', [(m + s * (118 - q), 52 + q, 483), (m + s * (118 - q), 118 - q, 483), (m + s * (92 - q * .6), 96 - q * .4, 483), (m + s * (66 + q * .3), 116 - q, 483)], r, 5)
+    for e in ((m - 126, m + 126, 42, 44), (m - 126, m + 126, 257, 259), (m - 126, m - 124, 42, 259), (m + 124, m + 126, 42, 259)): W.box('brass', *e, 482.6, 484)
+    lyre(W, m, 124, 474, 1.02); W.box('nero', m - 30, m + 30, BH, 110, 462, 483); W.box('brass', m - 32, m + 32, 108, 112, 460, 484); W.box('brass', m - 31, m + 31, BH, BH + 5, 461, 484); W.rose('brass', (m, 72, 461), 12, 3); [W.curl('brass', (m + s * 11, 72, 461.4), 0 if s > 0 else math.pi, 8, 1.1, 1.2, s) for s in (-1, 1)]
+    for s in (-1, 1): [candle(W, C, m + s * q, 112, 470, H, 2.) for q, H in ((24, 17), (19, 11))]; L.append(('pointn', (m + s * 24, 146, 462), 5, (1., .62, .30), .5))
+    # its ceiling, with three lamps let in
+    for k in range(-2, 3): W.box('brass', m + k * 56 - 1, m + k * 56 + 1, 284, 286, FR + 12, 484)
+    for k in (-1, 0, 1): C.box('dot', m + k * 84 - 4, m + k * 84 + 4, 284.4, 285.6, 442, 450); L.append(('spot', (m + k * 84, 280, 446), (0, -1, -.28 if k else .16), 1.0, (1., .76, .48), 1.3 if k else 2.6))
+    # ---- what stands on it before the players (stuff), and the rail (pit)
+    n = 13; A = [0.]; P = [bow(math.pi * i / 400, -3.4) for i in range(401)]
+    for a, c in zip(P, P[1:]): A.append(A[-1] + math.dist(a, c))
+    at = lambda u: P[min(400, int(np.searchsorted(A, u * A[-1])))]; ARC = []
+    for k in range(n):
+        a, c = at(k / n), at((k + 1) / n); w = math.dist(a, c); put('sr%d' % k, R1, x=a[0], h=BH, d=a[1], rot=math.atan2(c[1] - a[1], c[0] - a[0]), sc=(w / 44, .86, 1), layer='pit'); ARC.append((a[0], a[1], c[0], c[1]))
+    for k in range(2): put('sl%d' % k, R1, x=x0 + 3, h=BH, d=BD + k * 44, rot=math.pi / 2, sc=(1, .86, 1), layer='pit')
+    ARC += [(x0 + 3, BD, x0 + 3, BD + 88)]
+    [newel(T, x, BD, BH, 40, 13) for x in (x0 + 3, x1 - 3)]
+    for x, d in ((800, 316), (850, 326), (894, 312)): desk(T, x, d)
+    harp(T, 936, 326); T.turn('brass', 828, 273, [(8, 0), (8, 1.4), (1.6, 3), (.9, 8), (.9, 96), (1.6, 98)], 14, h=BH); [T.tube('brass', [(828 + math.cos(k / 20 * TAU) * r, BH + 106 + math.sin(k / 20 * TAU) * r, 273) for k in range(20)], t, 6, close=True) for r, t in ((7.4, 1.3), (4.6, .5))]; T.turn('steel', 828, 273, [(0.2, -3.4), (3.2, -2), (3.2, 2), (.2, 3.4)], 12, h=BH + 106)
+    for k in range(9):   # shells along its edge, each with its back to us and a lamp behind it
+        x, d = at((k + .5) / 9); d += 7; R = 9.5; F = [(x + math.cos(a) * R * (.62 + .38 * math.sin(a) ** .5 if math.sin(a) > 0 else .62), BH + 1.5 + max(0, math.sin(a)) * R * 1.5, d - 1.2 * math.sin(a)) for a in np.linspace(0, math.pi, 15)]; o = (x, BH + 1.5, d - 2.6); T.add([o] + F, [(0, q + 1, q) for q in range(1, 15)], 'gilt', True); [T.tube('gilt', [(x, BH + 2, d - 3), F[q]], [1.1, .7], 5) for q in range(0, 15, 2)]; T.tube('gilt', F, .8, 5); T.turn('gilt', x, d, [(5, 0), (5, 1.4), (2, 2.4)], 10, h=BH); G0.turn('sign', x, d + 3, [(.2, 2), (3, 3), (3, 6), (.2, 7)], 8, h=BH); L.append(('pointn', (x, BH + 9, d + 7), 3, (1., .68, .36), .20))
+    # ---- the hatch, shut
+    H = Bag(); s0, s1 = hx0 + .6, hx1 - .6; mm = (s0 + s1) / 2; dd = (hd0 + hd1) / 2
+    for a, c in ((s0, mm - .4), (mm + .4, s1)):
+        H.box('maple', a, c, BH - 3, BH - .6, hd0 + .6, hd1 - .6)
+        for e in ((a, c, hd0 + .6, hd0 + 2.4), (a, c, hd1 - 2.4, hd1 - .6), (a, a + 1.8, hd0, hd1), (c - 1.8, c, hd0, hd1)): H.box('brass', e[0], e[1], BH - .8, BH - .3, e[2] + (.6 if e[2] == hd0 else 0), e[3] - (.6 if e[3] == hd1 else 0))
+    for k in range(16): a = (k + .5) / 16 * TAU; u, v = math.cos(a), math.sin(a); r1 = 34 if k % 2 else 26; H.add([(mm + u * 9 - v, BH - .25, dd + v * 9 + u), (mm + u * r1 - v * 1.8, BH - .25, dd + v * r1 + u * 1.8), (mm + u * r1 + v * 1.8, BH - .25, dd + v * r1 - u * 1.8), (mm + u * 9 + v, BH - .25, dd + v * 9 - u)], [(0, 1, 2, 3)], 'brass')
+    put_('stage', W, 'wall'); put_('stageb', W.b, 'wallb'); put_('stuff', T, 'stuff'); put_('stufflit', G0, 'stuff'); put_('hatch', H, 'hatch'); return ARC, {'stuff': (T, G0)}
+# ---------- the two ways in ----------
+def letters(b, s, x, h, d, H=9., W=6.2, gap=3.4, mat='sign', r=.62):   # the house's lettering, bent out of tube
+    A = lambda a0, a1, cx, cy, rx, ry, n=9: [(cx + math.cos(a) * rx, cy + math.sin(a) * ry) for a in np.linspace(a0, a1, n)]; P = math.pi
+    K = dict(S=[A(.25, 1.5 * P, .5, .74, .5, .26) + A(.5 * P, -.75 * P, .5, .26, .5, .26)[1:]], E=[[(1, 1), (0, 1), (0, 0), (1, 0)], [(0, .5), (.8, .5)]], R=[[(0, 0), (0, 1), (.55, 1)] + A(.5 * P, -.5 * P, .55, .75, .45, .25)[1:] + [(0, .5)], [(.45, .5), (1, 0)]], V=[[(0, 1), (.5, 0), (1, 1)]], I=[[(.5, 0), (.5, 1)]], C=[A(.28 * P, 1.72 * P, .52, .5, .52, .5, 13)])
+    w = [W * (.35 if c == 'I' else 1) for c in s]; o = x - (sum(w) + gap * (len(s) - 1)) / 2
+    for c, q in zip(s, w):
+        for L in K[c]: b.tube(mat, [(o + (u if c != 'I' else .5) * q, h + v * H, d) for u, v in L], r, 6)
+        o += q + gap
+def portal(W, C, L, x, u, v, h, e0, e1):
+    # where he comes in: green marble and brass round the sunburst doors, half a sun of lit onyx over them, a runner out onto the floor
+    for a, c in ((e0, u - 33), (v + 33, e1)): W.box('verde', a, c, 0, 13, ED - 5, ED + 6); W.box('walnut', a, c, 13, 96, ED - 2, ED + 6); W.box('mahog', a, c, 90, 96, ED - 6, ED + 4); W.box('brass', a, c, 88.6, 90, ED - 5, ED); W.box('brass', a, c, 13, 15, ED - 5.6, ED)
+    for q in (u - 9, v): W.box('plaster', q, q + 9, 0, h + 9, ED - 12, ED + 34); [W.tube('gilt', [(q + o, 2, ED - 12.6), (q + o, h + 7, ED - 12.6)], .8, 5) for o in (2, 7)]
+    W.box('plaster', u, v, h, h + 9, ED - 12, ED + 34); [W.tube('gilt', [(u - 7, h + o, ED - 12.6), (v + 7, h + o, ED - 12.6)], .8, 5) for o in (2, 7)]; W.box('brass', u, v, 0, 1.2, ED - 12, ED + 20)
+    for s, a in ((-1, u - 33), (1, v + 9)):
+        W.box('verde', a, a + 24, 0, 190, ED - 10, ED); W.box('nero', a - 2, a + 26, 0, 17, ED - 14, ED); W.box('brass', a - 2, a + 26, 17, 19, ED - 14, ED); W.box('gilt', a - 2, a + 26, 174, 178, ED - 13, ED); W.box('gilt', a - 3, a + 27, 186, 190, ED - 14, ED); W.rose('gilt', (a + 12, 182, ED - 12), 7, 2.4); [W.box('brass', q, q + 1.6, 19, 174, ED - 11.4, ED - 9.6) for q in (a + 3, a + 19.4)]; W.vine('brass', a + 12, 26, ED - 10.6, 13, 142, 61 + s, .95, roses=False)
+    W.box('verde', u - 36, v + 36, 190, 206, ED - 14, ED); [W.box('brass', u - 38, v + 38, y, y + t, ED - 16, ED) for y, t in ((190, 2), (204, 3))]; W.rose('gilt', (x, 198, ED - 15), 8, 3); [(W.curl('gilt', (x + s * 9, 198, ED - 15), 0 if s > 0 else math.pi, 7, 1.1, 1.3, s), W.leaf('gilt', (x + s * 20, 198, ED - 15), 0 if s > 0 else math.pi, 20, 6, 2)) for s in (-1, 1)]
+    c, r = 208, 54; arc = lambda r, n=24: [(x + math.cos(math.pi * i / n) * r, c + math.sin(math.pi * i / n) * r) for i in range(n + 1)]; W.prism('onyx', arc(r), ED - 3, ED - 1); W.tube('gilt', [(a, b, ED - 4) for a, b in arc(r)], 3.6, 8); [W.tube('brass', [(a, b, ED - 4) for a, b in arc(q)], t, 6) for q, t in ((r - 7, .8), (15, 1.8))]
+    for k in range(11): a = math.pi * (k + .5) / 11; W.prism('brass', [(x + math.cos(a + e) * q, c + math.sin(a + e) * q) for q, e in ((16, -.05), (r - 5, -.026), (r - 5, .026), (16, .05))], ED - 5, ED - 3)
+    W.leaf('gilt', (x, c + r - 6, ED - 5), math.pi / 2, 16, 11, 4); L.append(('pointn', (x, c + 22, ED - 40), 16, (1., .66, .34), 1.5)); [sconce(W, C, L, q, 150, ED - 2, .8) for q in (u - 51, v + 51)]
+    W.box('carpet', x - 41, x + 41, .1, .9, 22, ED - 12); [W.box('gilt', x + s * 37 - 1.2, x + s * 37 + 1.2, .5, 1.05, 26, ED - 12) for s in (-1, 1)]; W.box('gilt', x - 38, x + 38, .5, 1.05, 25, 27.4); [W.add([(x - 7, 1.05, 46 + 34 * k), (x, 1.05, 36 + 34 * k), (x + 7, 1.05, 46 + 34 * k), (x, 1.05, 56 + 34 * k)], [(0, 1, 2, 3)], 'gilt') for k in range(5)]; [W.box('gilt', x - 40 + 4 * k, x - 38.6 + 4 * k, .1, .6, 16, 22) for k in range(21)]
+    for s in (-1, 1): q = x + s * 58; W.turn('brass', q, 184, [(9, 0), (9, 1.6), (5, 3), (1.8, 5), (1.5, 52), (3, 54), (2, 57), (4.4, 62), (3.4, 66), (.3, 68)], 16); W.tube('carpet', [(q, 55, 184), (q + s * 3, 44, 190), (q + s * 5, 40, 194), (q + s * 6, 44, 198), (q + s * 6, 54, 203)], 1.7, 7)
+def leafs(s):   # one leaf of his doors: the rays, a long pull, a plate to kick
+    b = sunburst(88, 170, 'mahog', 'gilt', .5, 30, half=s); b.box('brass', *(sorted((s * 3, s * 41))), 6, 19, -5.6, -4); b.tube('gilt', [(s * 7.5, y, z) for y, z in ((50, -5), (50, -11), (54, -13), (116, -13), (120, -11), (120, -5))], 1.7, 8); [b.turn('gilt', s * 7.5, -13, [(1.6, -3), (3, 0), (1.6, 3)], 10, h=y) for y in (62, 85, 108)]; return b
+def security(W, C, L, x, u, v, h, e0, e1):
+    # the service door: steel, let into the walnut. The house has not troubled to hide it
+    for a, c in ((e0, u - 17), (v + 17, e1)): wainscot(W, a, c, ED)
+    for a in (u - 16, v): W.box('gun', a, a + 16, 0, h + 16, ED - 9, ED + 34); [W.turn('steel', a + q, ED - 9.6, [(.1, -1.6), (1.5, -.8), (1.5, .8), (.1, 1.6)], 8, h=y) for q in (4, 12) for y in range(12, int(h), 20)]
+    W.box('gun', u - 16, v + 16, h, h + 16, ED - 9, ED + 34); [W.turn('steel', q, ED - 9.6, [(.1, -1.6), (1.5, -.8), (1.5, .8), (.1, 1.6)], 8, h=h + 11) for q in range(int(u) - 10, int(v) + 12, 15)]
+    for e in ((u - 18, u - 16, 0, h + 18), (v + 16, v + 18, 0, h + 18), (u - 18, v + 18, h + 16, h + 18)): W.box('brass', *e, ED - 10, ED)
+    W.box('steel', u, v, 0, 1., ED - 9, ED + 20); W.box('cold', u + 6, v - 6, h - 1.6, h, ED - 6, ED - 1); L.append(('spot', (x, h + 6, ED - 26), (0, -1, .22), 1.0, (.74, .90, 1.), 1.3)); L.append(('pointn', (x, 60, ED - 46), 12, (.74, .90, 1.), .5))
+    W.box('black', x - 42, x + 42, h + 24, h + 44, ED - 10, ED); [W.box('brass', *e, ED - 11.4, ED - 9.4) for e in ((x - 44, x + 44, h + 43, h + 45.4), (x - 44, x + 44, h + 22.6, h + 25), (x - 44, x - 41.6, h + 23, h + 45), (x + 41.6, x + 44, h + 23, h + 45))]; letters(C, 'SERVICE', x, h + 29.4, ED - 11.4); L.append(('pointn', (x, h + 34, ED - 30), 10, (1., .78, .5), .7))
+    # beside it: a reader for a card or a rune, its wires, an eye over it, and the one lamp of the house's own
+    p = v + 38; W.box('gun', p - 11, p + 11, 104, 138, ED - 8, ED); [W.box('brass', *e, ED - 9, ED - 7) for e in ((p - 12.4, p + 12.4, 137, 139), (p - 12.4, p + 12.4, 103, 105), (p - 12.4, p - 10.4, 104, 138), (p + 10.4, p + 12.4, 104, 138))]; C.box('red', p - 7, p + 7, 130, 132, ED - 9, ED - 8); [W.tube(m, [(p + math.cos(k / 24 * TAU) * r, 117 + math.sin(k / 24 * TAU) * r, ED - 8.6) for k in range(24)], t, 6, close=True) for m, r, t in (('brass', 7.4, .9), ('steel', 4.4, .6))]; C.turn('red', p, ED - 8.8, [(.1, -1.2), (1.5, 0), (.1, 1.2)], 10, h=117)
+    [W.tube('brass', [(p + q, 139, ED - 4), (p + q, 268, ED - 4)], 1.1, 6) for q in (-4, 4)]; [W.box('brass', p - 8, p + 8, y, y + 2.4, ED - 6, ED) for y in (170, 222)]
+    k = v + 6; W.box('brass', k - 6, k + 6, 226, 232, ED - 14, ED); W.turn('gun', k, ED - 15, [(7.4, 0), (7.4, 3), (6.8, -3), (4.6, -6.6), (.3, -8)], 16, h=226); C.turn('red', k + 3, ED - 22, [(.1, -1.), (1.1, 0), (.1, 1.)], 8, h=222); sconce(W, C, L, u - 52, 150, ED - 2, .8)
+def steel_leaf():
+    b = Bag(); b.box('gun', -35, 35, 0, 154, -4, 0); b.box('steel', -31, 31, 16, 66, -5.4, -4); [b.box('gun', -26, 26, y, y + 4, -6.4, -5) for y in (24, 34, 44, 54)]; b.box('steel', -31, 31, 72, 148, -5.4, -4); b.box('brass', -33, 33, 2, 12, -5.6, -4)
+    b.box('gun', -24, -7, 84, 142, -7, -5); b.box('cold', -21, -10, 87, 139, -7.4, -6.8); [b.box('gun', q - .4, q + .4, 87, 139, -7.8, -7.2) for q in (-18, -15.5, -13)]; [b.box('gun', -21, -10, y, y + .8, -7.8, -7.2) for y in range(92, 138, 9)]
+    # the house's mark, small
+    b.turn('brass', 13, -5.6, [(.1, 0), (0.1, 0)], 3) if 0 else None; b.prism('black', [(13 + math.cos(k / 24 * TAU) * 11, 118 + math.sin(k / 24 * TAU) * 11) for k in range(24)], -6.4, -5.2); b.tube('gilt', [(13 + math.cos(k / 24 * TAU) * 11, 118 + math.sin(k / 24 * TAU) * 11, -6.2) for k in range(24)], .9, 6, close=True); [b.box('gilt', 13 + q - 1.7, 13 + q + 1.7, 111, 125, -7.4, -6.2) for q in (-4.2, 4.2)]; b.box('gilt', 9, 17, 116.4, 119.6, -7.4, -6.2)
+    b.turn('steel', 26, -7, [(.1, -4.4), (4.4, -4), (4.4, 4), (.1, 4.4)], 14, h=76); b.tube('steel', [(26, 76, -7), (26, 76, -12), (22, 76, -13), (11, 75, -13)], [1.8, 1.8, 1.7, 1.3], 8); [b.tube('steel', [(-34.6, y, -6), (-34.6, y + 15, -6)], 2.6, 8) for y in (16, 72, 128)]; return b
+# ---------- what is seen through the two doors as they stand open ----------
+WAYS = {'R': (2040, 66, 196, 150), 'L': (-1140, 52, 178, 140)}   # x, half its width, how high, how deep
+def ways():
+    # a scene of its own (they are lit by themselves): the last few steps from the lobby, walnut and warm, with its lit doors behind; and the house's back way, plain and cold
+    bpy.ops.wm.read_factory_settings(use_empty=True); kit.ROOT = None; M = materials(); L = []; O = {'big': []}; D0 = ED + 6
+    for k, (x, w, H, D) in WAYS.items():
+        b, D1 = Bag(), D0 + D; l, r = x - w, x + w
+        if k == 'R':
+            b.box('nero', l, r, -2, 0, D0, D1); b.box('walnut', l, r, H, H + 4, D0, D1); b.box('walnut', l, r, 0, H, D1, D1 + 6); b.box('carpet', x - 36, x + 36, 0, .8, D0, D1 - 4); [b.box('gilt', x + s * 33 - 1, x + s * 33 + 1, .5, .95, D0, D1 - 4) for s in (-1, 1)]
+            for s in (-1, 1):
+                e = x + s * w; q = lambda t: tuple(sorted((e, e - s * t))); b.box('walnut', *sorted((e, e + s * 6)), 0, H, D0, D1); b.box('verde', *q(4), 0, 13, D0, D1); b.box('brass', *q(4.6), 13, 15, D0, D1); b.box('mahog', *q(5), 90, 96, D0, D1); b.box('brass', *q(4), 88.6, 90, D0, D1); b.box('gilt', *q(4), H - 14, H - 11, D0, D1)
+                for d in (D0 + 20, D0 + 74, D0 + 128): b.box('plaster', *q(5), 0, H, d - 7, d + 7); [b.box('gilt', *q(6), 0, H, d + t - 1, d + t + 1) for t in (-6, 6)]
+                for d in (D0 + 47, D0 + 101): b.box('brass', *q(9), 122, 126, d - 6, d + 6); b.box('lamp', *q(8), 126, 146, d - 4, d + 4); b.box('brass', *q(9), 146, 149, d - 6, d + 6); L.append(('pointn', (e - s * 16, 136, d), 7, (1., .66, .34), .34))
+            b.box('plaster', x - 45, x + 45, 0, 172, D1 - 4, D1); [b.tube('gilt', [(x + s * 43, 0, D1 - 5), (x + s * 43, 172, D1 - 5)], 1.4, 6) for s in (-1, 1)]; b.tube('gilt', [(x - 44, 171, D1 - 5), (x + 44, 171, D1 - 5)], 1.6, 6)
+            for s in (-1, 1):   # the lobby's doors, lit from behind
+                a, c = sorted((x + s * 1, x + s * 40)); b.box('mahog', a, c, 0, 167, D1 - 7, D1 - 3); m = (a + c) / 2; b.box('onyx', a + 7, c - 7, 34, 156, D1 - 8, D1 - 6.6); [b.box('gilt', *z, D1 - 9, D1 - 7) for z in ((a + 5.6, a + 7.4, 32, 158), (c - 7.4, c - 5.6, 32, 158), (a + 5.6, c - 5.6, 32, 34), (a + 5.6, c - 5.6, 156, 158), (m - .7, m + .7, 34, 156))]
+                [b.box('gilt', a + 7, c - 7, y, y + 1.2, D1 - 9, D1 - 7.4) for y in (62, 95, 128)]; b.box('brass', a + 3, c - 3, 5, 18, D1 - 8.4, D1 - 7); b.tube('gilt', [(x + s * 4.4, 74, D1 - 8), (x + s * 4.4, 74, D1 - 12), (x + s * 4.4, 112, D1 - 12), (x + s * 4.4, 112, D1 - 8)], 1.2, 6)
+            L.append(('pointn', (x, 150, D0 + 60), 14, (1., .70, .40), .5))
+        else:
+            b.box('gun', l, r, -2, 0, D0, D1); b.box('gun', l, r, H, H + 4, D0, D1); b.box('steel', l, r, 0, H, D1, D1 + 6); [b.box('paper', x + s * 34 - 1.2, x + s * 34 + 1.2, 0, .3, D0, D1) for s in (-1, 1)]
+            for s in (-1, 1):
+                e = x + s * w; q = lambda t: tuple(sorted((e, e - s * t))); b.box('black', *sorted((e, e + s * 6)), 0, H, D0, D1); b.box('steel', *q(2), 0, 84, D0, D1); b.box('gun', *q(1.4), 88, H, D0, D1); b.box('gun', *q(4), 82, 88, D0, D1); b.box('gun', *q(4), 0, 9, D0, D1)
+                for d in (D0 + 24, D0 + 70, D0 + 116): b.box('gun', *q(6), 0, H, d - 3, d + 3)
+                for h, t in ((150, 2.6), (142, 1.7), (136, 1.7)) if s < 0 else ((156, 3.4),): b.tube('steel', [(e - s * 7, h, D0), (e - s * 7, h, D1)], t, 8)
+            b.box('cold', x - 5, x + 5, H - 5, H - 3, D0 + 10, D1 - 12); [b.box('steel', x + s * 7 - 1.6, x + s * 7 + 1.6, H - 6, H, D0 + 6, D1 - 8) for s in (-1, 1)]; [L.append(('pointn', (x, H - 14, D0 + d), 10, (.78, .90, 1.), .30)) for d in (30, 76, 118)]
+            b.box('gun', x - 39, x + 39, 0, 158, D1 - 5, D1); b.box('steel', x - 34, x + 34, 0, 153, D1 - 7, D1 - 4); [b.box('gun', x - 28, x + 28, y, y + 4, D1 - 8, D1 - 6) for y in (24, 34, 44, 54)]; b.box('gun', x - 14, x + 14, 104, 138, D1 - 8.4, D1 - 6); b.box('cold', x - 11, x + 11, 107, 135, D1 - 9, D1 - 8); b.tube('steel', [(x + 24, 76, D1 - 8), (x + 24, 76, D1 - 13), (x + 10, 75, D1 - 13)], 1.7, 8)
+            b.box('gun', x - 9, x + 9, 161, 169, D1 - 7, D1); b.box('red', x - 6, x + 6, 163, 167, D1 - 8, D1 - 6); L.append(('pointn', (x, 160, D1 - 18), 5, (1., .12, .08), .25))
+        n = 'way' + k; O[n] = put(n, b.mesh(n, M), layer=n); O['big'].append((n, n, (0, 0, 0), b.big))
+    return M, L, O
 def lights(L, gain=1.):
     for i, l in enumerate(L):
-        k = l[0]; D = bpy.data.lights.new('l%d' % i, {'point': 'POINT', 'spot': 'SPOT', 'area': 'AREA', 'area2': 'AREA'}[k]); o = bpy.data.objects.new('l%d' % i, D); bpy.context.scene.collection.objects.link(o); x, h, d = l[1]; o.location = ((x + .2 * d) * S, d * S, h * S)
-        if k == 'point': D.shadow_soft_size = l[2] * S; D.color = l[3]; D.energy = l[4] * 14 * gain
+        k = l[0]; D = bpy.data.lights.new('l%d' % i, {'point': 'POINT', 'pointn': 'POINT', 'spot': 'SPOT', 'area': 'AREA', 'area2': 'AREA'}[k]); o = bpy.data.objects.new('l%d' % i, D); bpy.context.scene.collection.objects.link(o); x, h, d = l[1]; o.location = ((x + .2 * d) * S, d * S, h * S)
+        if k[:5] == 'point': D.shadow_soft_size = l[2] * S; D.color = l[3]; D.energy = l[4] * 14 * gain
         elif k == 'spot':
             from mathutils import Vector; v = Vector((l[2][0] + .2 * l[2][2], l[2][2], l[2][1])).normalized(); o.rotation_euler = v.to_track_quat('-Z', 'Y').to_euler(); D.spot_size = l[3] * 1.6; D.spot_blend = .8; D.color = l[4]; D.energy = l[5] * 14 * gain; D.shadow_soft_size = .06
         elif k == 'area2': D.shape = 'RECTANGLE'; D.size, D.size_y = l[2][0] * S, l[2][1] * S; D.color = l[3]; D.energy = l[4] * 14 * gain; o.rotation_euler = (math.radians(118), 0, 0)
         else: D.shape = 'RECTANGLE'; D.size, D.size_y = l[2][0] * S, l[2][1] * S; D.color = l[3]; D.energy = l[4] * 14 * gain
-        o.visible_camera = False; o.visible_glossy = k[:4] != 'area'
+        o.visible_camera = False; o.visible_glossy = k[:4] != 'area' and k != 'pointn'   # (pointn: a light that does not hang in the floor as a white ball)

@@ -39,10 +39,17 @@ def change(n, box, q=80, edge=14, gain=9., least=.012):   # only what this one d
 for i, x in enumerate((-50, 170, 730, 950)):   # (the gods a third darker than they came out: the game's glow makes pale clay pink)
     for t in ('god', 'gone'): im = rd('%s%d' % (t, i)); add(P, '%s%d' % (t, i), None if im is None else bleed(cut(im * np.array([.66, .66, .66, 1.], 'f4'))), (x - 96, x + 170, 90, 440), 86); change('%ssh%d' % (t, i), (x - 96, x + 170, -150, 290), 76, least=.030)
 for i, x in enumerate((200, 700)): change('crack%d' % i, (x - 104, x + 136, -30, 160), 84, gain=16.)
-for n, b in (('pit', (740, 1400, 200, 300)), ('chand', (380, 580, 622, 872)), ('lift', (1040, 1340, 225, 420)), ('litter', (374, 854, -90, -30))): x = rd(n); add(P, n, None if x is None else bleed(cut(x)), b, 86)
-for n, q, k in (('back', 82, 1.), ('near', 78, .85), ('end', 80, .9), ('ceil', 78, 1.)):
+for n, b in (('pit', (800, 1400, 205, 415)), ('srail', (800, 1400, 205, 330)), ('hatch', (1058, 1320, 249, 318)), ('chand', (380, 580, 622, 872)), ('lift', (1040, 1340, 247, 447)), ('liftk', (1040, 1340, 247, 447)), ('litter', (374, 854, -90, -30))): x = rd(n); add(P, n, None if x is None else bleed(cut(x)), b, 86)
+for n, q, k in (('back', 82, 1.), ('near', 78, .85), ('end', 80, .9), ('ceil', 78, 1.), ('inL', 86, 1.), ('inR', 86, 1.)):
     x = rd(n)
     if x is not None: x = x[:, ::-1] if n in ('near', 'end') else x[::-1] if n == 'ceil' else x; im = sharp(tone(x)); im = im if k == 1 else np.clip(cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA), 0, 1); im = im if n != 'end' else im; add(S, n, im, None, q)
+# the passages: the films', and what the page sees of them through its open door
+for n in ('wayL', 'wayR'):
+    x = rd(n)
+    if x is not None: add(S, n, sharp(tone(x * (1.7 if n == 'wayL' else 1.))), None, 80)
+for n, x0, w, h in (('pwayL', -1175, 70, 154), ('pwayR', 1996, 88, 170)):
+    x = rd(n)
+    if x is not None: add(P, n, sharp(tone(x * (1.7 if n == 'pwayL' else 1.))), (x0 + 42, x0 + w + 42, 157.5, 157.5 + h), 82)
 x = rd('stone')
 if x is not None: im = cv2.resize(np.sqrt(np.clip(x[..., :3], 0, 1)), (1024, 1024), interpolation=cv2.INTER_AREA); add(S, 'stone', im, None, 82)
 x = rd('floorlight')

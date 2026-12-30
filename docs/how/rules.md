@@ -24,6 +24,10 @@
 6. **A change to the rules is an entry in the rules list.** A feature that changes a roll, a cost, the balance a move takes, the most
    balance a man has, a blow's damage or whether a command is allowed adds an entry to `RULES` (sk_rules.js, "The rules"); it does not
    wrap computeMods, the other rolls' modifiers, actionCost, approachCost, footDelta, footMaxOf, resolveAttack's damage or cmdValid.
+7. **Every character and every weapon is 3D.** His ruling, 30 December 2026: "all weapons and characters must be 3D, no more 2D for them at all". A new
+   one is made as a solid from the first sketch on (`spike/three/`, figures-3d.md), and so is what it throws, drops, straps on or leaves in somebody. As it has
+   been read so far, until he says otherwise: places, vehicles in the distance, effects (sparks, blood, light, a blade's blur, a spell) and the pictures on cards
+   and menus are not meant; and the painted people stay in the code for one thing only, a browser that cannot do 3D at all, which would show nobody otherwise.
 
 ## Reporting to the user
 They read on a phone. Reports are declarative and matter-of-fact, short, with few em dashes. Say what changed for the player, what

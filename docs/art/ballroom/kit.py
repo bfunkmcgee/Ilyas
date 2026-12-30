@@ -12,6 +12,8 @@ class Bag:
         for q in F: s.f.append([i + o for i in q]); s.m.append(mat); s.sm.append(smooth)
         return s
     def box(s, mat, x0, x1, h0, h1, d0, d1):
+        # (no two boxes' sides ever in one plane: where they were, both came out black)
+        s.k = getattr(s, 'k', 0) + 1; e = .006 + .011 * (s.k * 7 % 11); x0, x1, h0, h1, d0, d1 = min(x0, x1) - e, max(x0, x1) + e, min(h0, h1) - e * .3, max(h0, h1) + e, min(d0, d1) - e, max(d0, d1) + e
         V = [(x, h, d) for h in (h0, h1) for d in (d0, d1) for x in (x0, x1)]; z = sorted((abs(x1 - x0), abs(h1 - h0), abs(d1 - d0)))
         if z[1] >= 7 and z[2] >= 11: s.big += [(mat, [V[i] for i in q]) for q in ((0, 1, 5, 4), (1, 3, 7, 5), (3, 2, 6, 7), (2, 0, 4, 6), (4, 5, 7, 6), (2, 3, 1, 0))]
         return s.add(V, [(0, 1, 5, 4), (1, 3, 7, 5), (3, 2, 6, 7), (2, 0, 4, 6), (4, 5, 7, 6), (2, 3, 1, 0)], mat)
@@ -135,6 +137,7 @@ def materials():
     marble('floor2', (.024, .017, .012), (.046, .031, .021), (.20, .14, .08), .7, .009, .07, 1., 2.1)
     marble('steps', (.050, .038, .030), (.088, .068, .052), (.46, .37, .25), .75, .014, .09, .9, 1.8)
     marble('verde', (.010, .040, .026), (.030, .105, .066), (.34, .50, .38), 1.6, .022)
+    marble('verdem', (.010, .040, .026), (.030, .105, .066), (.34, .50, .38), 1.6, .022, .5, 0.)   # (honed: a polished block showed the pale silk across the room as a white patch)
     marble('honey', (.20, .125, .045), (.42, .29, .12), (.80, .62, .32), 1.1, .03, .18)
     def wood(name, lo, hi, rough=.26, coat=.5):
         m, t, b = nodes(name); n = N(t); q = n.scale(n.P, 9, 9, .55); g = n.noise(q, 2.2, 7, .62, 1.2); f = n.noise(n.scale(n.P, 40, 40, 1.6), 3, 4); h = n.math('ADD', n.math('MULTIPLY', g, .75), n.math('MULTIPLY', f, .25)); sett(b, n, col=n.ramp(h, [(.36, lo), (.50, tuple((a + c) / 2 for a, c in zip(lo, hi))), (.64, hi)]), rough=rough, coat=coat, coatr=.10, normal=n.bump(h, .12, .004)); M[name] = m
@@ -148,10 +151,16 @@ def materials():
     m, t, b = nodes('lacquer'); n = N(t); sett(b, n, col=(.010, .022, .017), rough=.16, coat=.7, coatr=.05); M['lacquer'] = m
     m, t, b = nodes('black'); n = N(t); sett(b, n, col=(.012, .010, .010), rough=.3); M['black'] = m
     m, t, b = nodes('clay'); n = N(t); q = n.noise(n.P, 5.5, 7, .66, .6); g = n.noise(n.P, 34, 4); h = n.math('ADD', q, n.math('MULTIPLY', g, .22)); ao = n.n('AmbientOcclusion', {'Distance': .10}, samples=6).outputs['AO'] if 'AO' in [o.name for o in n.t.nodes.new('ShaderNodeAmbientOcclusion').outputs] else 1.; sett(b, n, col=n.mix(ao, (.060, .028, .013), n.ramp(h, [(.42, (.150, .078, .038)), (.56, (.285, .165, .088)), (.66, (.33, .20, .112)), (.80, (.46, .315, .195))])), rough=.58, coat=.10, coatr=.35, normal=n.bump(h, .22, .004)); M['clay'] = m
+    # the band's floor: pale boards running back, each its own shade, with a dark line between
+    m, t, b = nodes('maple'); n = N(t); x = n.n('SeparateXYZ', {'Vector': n.P}).outputs[0]; q = n.math('DIVIDE', x, .118); i = n.math('FLOOR', q); f = n.math('FRACT', q); w = n.n('TexWhiteNoise', {'W': i}, noise_dimensions='1D').outputs[0]; g = n.noise(n.scale(n.P, 9, .5, 9), 2.2, 6, .6, 1.1); h = n.math('ADD', n.math('MULTIPLY', g, .6), n.math('MULTIPLY', w, .4)); line = n.n('MapRange', {'Value': n.math('ABSOLUTE', n.math('SUBTRACT', f, .5)), 'From Min': .465, 'From Max': .49}).outputs[0]
+    sett(b, n, col=n.mix(line, n.ramp(h, [(.30, (.075, .032, .013)), (.50, (.130, .060, .025)), (.70, (.195, .098, .042))]), (.030, .014, .006)), rough=.24, coat=.6, coatr=.08); M['maple'] = m
+    metal('gun', (.115, .125, .14), .36, .4); metal('steel', (.42, .44, .47), .30, .3)
+    m, t, b = nodes('carpet'); n = N(t); sett(b, n, col=n.ramp(n.noise(n.P, 40, 3), [(.3, (.022, .0008, .0012)), (.7, (.044, .0018, .0026))]), rough=.9, sheen=.12, normal=n.bump(n.noise(n.P, 90, 2), .3, .003)); M['carpet'] = m
+    m, t, b = nodes('paper'); n = N(t); sett(b, n, col=(.70, .62, .46), rough=.7); M['paper'] = m
     m, t, b = nodes('wax'); n = N(t); sett(b, n, col=(.80, .66, .45), rough=.5, emit=(1., .62, .28), es=.35); M['wax'] = m
     def glow(name, c, st):
         m, t, b = nodes(name); n = N(t); sett(b, n, col=(0, 0, 0), emit=c, es=st, spec=0); M[name] = m
-    glow('flame', (1., .60, .27), 7); glow('strip', (1., .70, .38), 9); glow('lamp', (1., .74, .46), 4.5); glow('dot', (1., .84, .62), 16)
+    glow('flame', (1., .60, .27), 7); glow('strip', (1., .70, .38), 9); glow('lamp', (1., .74, .46), 4.5); glow('dot', (1., .84, .62), 16); glow('cold', (.70, .88, 1.), 3.2); glow('sign', (1., .80, .52), 2.1); glow('red', (1., .10, .06), 6.)
     m, t, b = nodes('onyx'); n = N(t); q = n.noise(n.scale(n.P, .8, .8, 2.2), 1.5, 6, .6, 2.); sett(b, n, col=(.3, .19, .07), rough=.2, emit=n.ramp(q, [(.30, (.10, .040, .012)), (.46, (.42, .22, .075)), (.54, (.70, .43, .18)), (.60, (.46, .25, .09)), (.74, (.95, .70, .40))]), es=.24); M['onyx'] = m
     # what is outside our windows: the Sprawl by night, the lobby's own picture of it (envx/art_hall.js, `town`), over and over and turned about
     m, t, b = nodes('night'); n = N(t); f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'town.png'); x = n.n('SeparateXYZ', {'Vector': n.P}); uv = n.n('CombineXYZ', {'X': n.math('DIVIDE', x.outputs[0], 10.2), 'Y': n.math('DIVIDE', n.math('SUBTRACT', x.outputs[2], .30), 5.9)}); g = t.nodes.new('ShaderNodeTexImage'); g.extension = 'MIRROR'
