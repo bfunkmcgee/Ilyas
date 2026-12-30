@@ -10,6 +10,7 @@ def lift(M):
             for r, t in ((12.4, 1.2), (9.4, .7)): b.tube('bronze' if r > 11 else 'black', [(cx + math.cos(k / 24 * TAU) * r, cy + math.sin(k / 24 * TAU) * r, d1 - 27.2) for k in range(24)], t, 6, close=True)
             b.turn('black', 0, 0, [(0, 0)], 3) if 0 else None; n = 20; b.add([(cx, cy, d1 - 26.9)] + [(cx + math.cos(k / n * TAU) * 9, cy + math.sin(k / n * TAU) * 9, d1 - 27.6) for k in range(n)], [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)], 'black', True); b.tube('iron', [(cx + math.cos(k / 12 * TAU) * 3, cy + math.sin(k / 12 * TAU) * 3, d1 - 27.8) for k in range(12)], 1.2, 6, close=True)
         b.tube('brass', [(x, 91.5, d1 - 26), (x + 30, 91.5, d1 - 26)], .7, 5)
+    b0, c0 = b, c; b, c = Bag(), Bag()   # (from here: what is played, before those who stand behind it)
     def drum(x, y, d, r, h):
         x += o; b.turn('redshell', x, d, [(r, 0), (r, h)], 24, h=y); b.turn('skin', x, d, [(r * .97, h), (r * .2, h + .3)], 24, h=y); [b.turn('brass', x, d, [(r, q), (r + .9, q + .3), (r + .9, q + 1.5), (r, q + 1.8)], 24, h=y) for q in (0, h - 1.6)]; [b.tube('brass', [(x + math.cos(a) * (r + .7), y + 1, d + math.sin(a) * (r + .7)), (x + math.cos(a) * (r + .7), y + h - 1, d + math.sin(a) * (r + .7))], .35, 4) for a in np.linspace(0, TAU, 9)[:-1]]
     kx = 1000 + o; n = 28   # the big one, on its side, its skin to us
@@ -20,7 +21,7 @@ def lift(M):
     a = 1062 + o; b.box('black', a, a + 50, 0, 46, 322, 340); b.box('brass', a, a + 50, 44, 46, 321, 322); b.box('iron', a - 2, a + 52, 46, 50, 319, 342)
     for x in (a + 12, a + 38): b.turn('black', x, 330, [(9, 0), (9, 1.4), (.6, 1.5)], 28, h=50); b.turn('gilt', x, 330, [(3, 1.5), (.4, 1.8)], 16, h=50); b.tube('brass', [(x + 8, 54, 337), (x + 5, 53, 332)], .6, 5)
     for k in range(5): c.box('redlamp' if k % 2 else 'lamp', a + 8 + k * 8, a + 11 + k * 8, 28, 30, 321.2, 322)
-    return b, c
+    return (b0, c0), (b, c)
 def crack(b, x, d, seed):
     g = np.random.default_rng(seed); n = 17; A = np.sort((np.arange(n) + g.uniform(-.3, .3, n)) / n * TAU); b.add([(x + math.cos(a) * r, .34, d + math.sin(a) * r) for a, r in zip(np.linspace(0, TAU, 21)[:-1], g.uniform(13, 19, 20))], [tuple(range(20))], 'black')
     for ring, (r0, r1) in enumerate(((9, 26), (25, 45), (44, 66))):   # slabs lifted out of the floor, steepest near the middle

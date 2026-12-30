@@ -56,10 +56,10 @@ const SHOTS = {
   b_grab(t, d) { const u = ease(t / d); return { p: [XR + 1290, 134, -94], t: [XR + lerp(1358, 1364, u), 136, -130], fov: 42, who: 'K' }; },
   b_mask(t, d, R) { return face(R.k, lerp(62, 48, ease(t / d)), -6, 14, 38, { who: 'K', ty: -4 }); },
   // ----- the call -----
-  d_flute(t, d) { const u = ease(t / d), [x, z] = STAFF[0].at; return { p: [x + lerp(52, 34, u), lerp(112, 124, u), -z + lerp(116, 76, u)], t: [x - 9, lerp(104, 126, u), -z], fov: lerp(48, 42, u), who: '', clear: true }; },
+  d_flute(t, d) { const u = ease(t / d), [x, z] = STAFF[0].at, h = BALL.pit.h; return { p: [x + lerp(52, 34, u), h + lerp(112, 124, u), -z + lerp(116, 76, u)], t: [x - 9, h + lerp(104, 126, u), -z], fov: lerp(48, 42, u), who: '', clear: true }; },
   d_lines(t, d) { const u = ease(t / d); return { p: [lerp(1390, 1250, u), lerp(330, 210, u), lerp(420, 330, u)], t: [lerp(520, 460, u), lerp(30, 56, u), lerp(20, -30, u)], fov: 60, who: 'KL' }; },
   d_push(t, d, R) { const c = R.k.chest, u = ease(t / d); return { p: rel(c, lerp(118, 96, u), lerp(2, 10, u), lerp(56, 40, u)), t: rel(c, 0, 4, -16), fov: 50, who: 'K', shake: t < .3 ? 1.2 : .2 }; },
-  d_says(t, d) { const u = ease(t / d), [x, z] = STAFF[0].at; return { p: [x + lerp(18, 10, u), lerp(98, 106, u), -z + lerp(124, 104, u)], t: [x, 114, -z], fov: 46, who: '', clear: true }; },
+  d_says(t, d) { const u = ease(t / d), [x, z] = STAFF[0].at, h = BALL.pit.h; return { p: [x + lerp(18, 10, u), h + lerp(98, 106, u), -z + lerp(124, 104, u)], t: [x, h + 114, -z], fov: 46, who: '', clear: true }; },
   d_caught(t, d, R) { const h = R.l.head, u = ease(t / d); return { p: rel(h, lerp(-54, -46, u), -6, lerp(76, 64, u)), t: rel(h, 0, -10, 0), fov: lerp(48, 42, u), who: 'L' }; },
   // the space between the two lines: he is on our side of it, and she steps in across from him
   d_opp(t, d) { const u = ease(t / d); return { p: [lerp(742, 690, u), lerp(96, 104, u), -98], t: [485, 92, -97], fov: 46, who: 'KL' }; },
@@ -76,8 +76,8 @@ const SHOTS = {
   w_sway(t, d, R) { return round(R, 1.2 + .28 * (t / d), 190, 96, 92, 48, {}); },
   w_under(t, d, R) { return round(R, 1.7, lerp(214, 196, ease(t / d)), 74, 100, 50, {}); },
   // ----- what comes up out of the pit -----
-  d_turn(t, d) { const u = ease(t / d), [x, z] = STAFF[0].at; return { p: [x + lerp(-6, 6, u), lerp(88, 100, u), -z + lerp(116, 98, u)], t: [x, 114, -z], fov: 46, who: '', clear: true }; },
-  d_lift(t, d) { const u = ease(cl(t / d, 0, 1)); return { p: [PX + lerp(1060, 1026, u), lerp(128, 92, u), lerp(-118, -132, u)], t: [PX + 1002, lerp(22, 84, ease(t / d * 1.2)), -346], fov: 62, who: '', clear: true, broad: 120 }; },
+  d_turn(t, d) { const u = ease(t / d), [x, z] = STAFF[0].at, h = BALL.pit.h; return { p: [x + lerp(-6, 6, u), h + lerp(88, 100, u), -z + lerp(116, 98, u)], t: [x, h + 114, -z], fov: 46, who: '', clear: true }; },
+  d_lift(t, d) { const u = ease(cl(t / d, 0, 1)); return { p: [PX + lerp(1060, 1026, u), lerp(158, 124, u), lerp(-112, -126, u)], t: [PX + 1008, lerp(44, 132, ease(t / d * 1.2)), -346], fov: 60, who: '', clear: true, broad: 120 }; },
   // from where Tuiolet stands: the whole floor, and the red coming over it
   d_red(t, d) { const u = ease(t / d); return { p: [lerp(470, 456, u), lerp(336, 352, u), lerp(-392, -380, u)], t: [450, 10, 90], fov: 76, who: 'KL' }; },
   // ----- the groove -----

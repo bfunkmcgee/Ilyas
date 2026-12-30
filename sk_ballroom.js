@@ -14,8 +14,10 @@ const BALL={x0:-1250,x1:2150,mid:450,far:400,near:1000,tall:780,
   // the grand staircase: its foot, its top at the back wall, twelve steps; the landing goes on past the wall under an arch to the grand door
   stair:{x:450,w:400,flare:26,foot:164,top:404,n:12,rise:15},
   land:{w:560,d0:404,d1:528,h:180,arch:300},grand:{w:132,h:226},
-  // the band pit at the right of the stair, and the part of its floor that is a lift
-  pit:{x0:760,x1:1300,d0:300,d1:394,rail:34},lift:{x0:1000,x1:1240,deep:190,up:16},
+  // the band's stage at the right of the stair: h high, bowed out toward the floor (cx, w: the middle of the bow and half its width; d: how far back its ends are, bow: how far it
+  // comes forward from there: pitEdge), a rail along it. The part of its floor that is a lift has a hatch over it, which slides away under the boards first (hatchAt).
+  // front: nothing of it is nearer us than this; kit: how deep the drums stand on the lift
+  pit:{x0:752,x1:1308,d0:300,d1:394,rail:34,h:24,cx:1030,w:278,d:312,bow:60,front:251,kit:341},lift:{x0:1000,x1:1240,d0:306,d1:390,deep:190,up:38},
   // where the fight is to be, and how far back a man of it goes: the statues stand behind that
   fight:{x0:-60,x1:960,zMax:138},
   statues:[{id:'moon',name:'Asha-Thir',x:-50},{id:'judge',name:'Ith-Serak',x:170},{id:'hand',name:'Meireth',x:730},{id:'lamp',name:'Naruq',x:950}],
@@ -30,8 +32,11 @@ const BALL={x0:-1250,x1:2150,mid:450,far:400,near:1000,tall:780,
 // the two chandeliers becoming what they are, the first and the second, in seconds from when the first is woken: wake, when each is; open, how long it then takes till it lets go;
 // fall, how long it falls; head, when the first one's collar opens for the head to come up out of it; up, when each gets up from where it landed
 const TOY={wake:[0,5.25],open:[2.55,3.15],fall:[.62,.66],head:3.74,up:[9.75,10.90]};
-// how high the floor is at a place: the steps, the landing
-function ballH(x,d){const S0=BALL.stair,L=BALL.land,a=Math.abs(x-S0.x);if(d>=L.d0-2)return a<=L.w/2?L.h:0;if(d<S0.foot)return 0;
+// where the edge of the band's stage is, at x; how far its hatch has slid open, with the lift u of the way up
+function pitEdge(x){const P=BALL.pit,k=(x-P.cx)/P.w;return P.d-P.bow*Math.sqrt(Math.max(0,1-k*k));}
+function hatchAt(u){const k=clamp(u/.14,0,1);return k*k*(3-2*k);}
+// how high the floor is at a place: the steps, the landing, the band's stage
+function ballH(x,d){const S0=BALL.stair,L=BALL.land,P=BALL.pit,a=Math.abs(x-S0.x);if(x>P.x0&&x<P.x1&&d<L.d0-2&&d>=pitEdge(x))return P.h;if(d>=L.d0-2)return a<=L.w/2?L.h:0;if(d<S0.foot)return 0;
   const k=Math.min(S0.n,Math.floor((d-S0.foot)/((S0.top-S0.foot)/S0.n))+1),w=S0.w/2+S0.flare*Math.pow(1-(k-1)/S0.n,2);return a<=w?k*S0.rise:0;}
 storyArena('ballroom',{label:'Ballroom',name:'The ballroom',ground:(x,d)=>GB-ballH(x,d==null?100:d),wall:null,far:400,minX:BALL.x0+40,maxX:BALL.x1-40,wide:[BALL.x0+4,BALL.x1-4]});
 // the service wing: the hallway from the ballroom's service door at its right end, and the security office at its left, through a doorway

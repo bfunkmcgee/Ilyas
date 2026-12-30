@@ -226,6 +226,8 @@ For the masked ball. They came back from the prompt written from the game's own 
 **The fourth is the room.** It is the one with the game's own layout: the stair in the middle, the band under the right gallery, two gods either side.
 
 - **Take** the stair that divides at a landing, the sunburst over and on the doors, the galleries on brackets with their brass rails, the lit alcove for the band, oxblood silk framed in walnut, the coffered ceiling, black marble with brass lines, and all four gods as they stand: the moon, the judge, the open hand, the one with the lantern and the wolf's hood.
+- **The band's stage** is his: low, bowed out, green marble under walnut under brass, a harp at one end, the lyre behind. The game adds the hatch in its floor, since the second band comes up through it.
+- **The two doors** are in none of the four. His way in is dressed from the second (brass vines on green marble) and the fourth (the sunburst). The service door is plain steel, so that the way out does not look like the way in.
 - **Their clay** is darker and rougher than his, or on a phone they come out pink.
 - **Changed for the game:** the floor lighter than black, since he is in black and has to read on it; the light a little cooler and the shadows opened; the gods on drums, since they are thrown into and broken; the room much longer than the picture.
 

@@ -45,7 +45,7 @@ All of it is `BALL` in sk_ballroom.js, and nowhere else. x runs along the back w
 - The room (his word, 29 December: wider than the 2,200 it began at): 3,400 long, x -1250 to 2150, and 1,400 across. The back wall is at d 400, our side's at d -1000 (`BALL.near`), the ceiling at 780. The page looks in from about d 0, so only the films see our half of it. At both ends the back wall steps forward to d 206 and the ceiling comes down to 300 (x under -1030 and over 1930).
 - Doors: the lobby's at x 2040 (88 by 170), the service door at x -1140 (70 by 154), both in the walls at d 206.
 - The stair: middle x 450, 400 wide and a little wider at its foot, from d 164 to d 404, twelve steps of 15. The landing is 180 up, 560 wide, back to d 528 under an arch 300 high. The grand door at its back, 132 by 226. `ballH(x,d)` is the floor's height anywhere.
-- The band pit: x 760 to 1300, d 300 to 394, a rail 34 high. Its lift: x 1000 to 1240, from 190 down to 16 up.
+- The band's stage (`BALL.pit`; it was a pit till 30 December): x 752 to 1308, d 300 to 394, 24 off the floor, its front bowed out to d 252 (`pitEdge`), a rail 34 high along the bow. Its lift: x 1000 to 1240, d 306 to 390, from 190 down to 38 up. Over it a hatch in two halves that slides away under the boards as the lift starts (`hatchAt`). `ballH` puts whoever stands on the stage at its height.
 - The ordinary chandeliers: two rows of seven, 430 apart, at d 150 and d -470, less the one before the great stair (it hung before Tuiolet's face).
 - **The two that are not** (his idea, 29 December: "make two large metallic suspicious looking chandeliers in the ballroom. Have them transform into the robotic cybernetic Samurai and drop from the ceiling for the fight"): `BALL.toys`, x 200 and x 700, both at d 80, their middles 400 up (`BALL.toy`), so they hang lower than the others, either side of the stair and before the statues. They are there from scene 2 on, in the films and over the walk.
 - The statues, `BALL.statues` in this order: `moon` Asha-Thir x -50, `judge` Ith-Serak x 170, `hand` Meireth x 730, `lamp` Naruq x 950. All at d 186, a foot 50 wide and 44 high, 214 of figure on it. In the fight each is a prop, type `statue`, `ix` 0 to 3.
@@ -55,12 +55,14 @@ All of it is `BALL` in sk_ballroom.js, and nowhere else. x runs along the back w
 
 **How it looks** (30 December, a sketch: he has not passed it). Made of pictures, from the four he sent ([docs/art/README.md](../art/README.md), "The ballroom"). One model at these measures, in `docs/art/ballroom/` (its README says how), gives:
 
-- the page's pictures, `envx/art_ballroom.js`, drawn by `pictured` in `envx/env_ballroom.js`: the room in eight pieces, the rails, each god whole and broken and what each does to the floor, the broken floor, the lift, the pit's rail, the chandelier, what was left lying;
+- the page's pictures, `envx/art_ballroom.js`, drawn by `pictured` in `envx/env_ballroom.js`: the room in eight pieces, the rails, each god whole and broken and what each does to the floor, the broken floor, the band's stage (what stands before the players: `pit`), its hatch and its lift (what is behind the modern band: `lift`, before them: `liftk`), what shows through each open door (`pwayL`, `pwayR`), the chandelier, what was left lying;
 - the films' room, `envx/art_ballset.js`, drawn by `Hall` in `spike/three/hall.js`: the same faces, each showing what the page's pictures saw of it, our half of the room from its own pictures, a floor that mirrors, and the gods with the light painted on them.
 
 Until the pictures are in, and where they cannot be had, both fall back to the grey room. The two are loaded for `ball`, `duet` and the stages beside them (`WAY`, `envx/env_pics.js`).
 
 What was added to the layout, for the look alone (nobody walks there): the stair divides at the landing and goes up both ways to a gallery along the back wall, 345 up at the sides and over the band, 520 over the grand door, where a second door stands. Nothing on the floor moved.
+
+The band is drawn among the people by depth: `envItems` (sk_ballui.js) gives `kit` and `pit` a depth each, and `band()` in `envx/env_ballroom.js` draws them. The two ways in are different on purpose: his, on the right, is the house's front (green marble, sunburst doors, half a sun lit over them, a runner); the service door, on the left, is steel, with a reader and an eye. Behind each is a short passage of its own, seen when it opens. They are not the service hallway or the lobby themselves.
 
 A change to `BALL` changes the model too: run its scripts again.
 

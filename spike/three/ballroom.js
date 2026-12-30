@@ -21,7 +21,7 @@ export class Ballroom extends Place {
   warm() { const P = [() => this.shell(), () => this.rise(), () => this.band(), () => this.gods(), () => this.lamps3()]; if (this.step < P.length) P[this.step++](); if (this.step >= P.length && here()) { if (!this.hall) this.hall = new Hall(this); if (!this.hall.done) { this.hall.warm(); return false; } } return this.step >= P.length; }
   // the room of the pictures, once it is up; till then, and where they cannot be had, the grey one
   get pics() { return this.hall && this.hall.done ? this.hall : null; }
-  draw(cam, Q, w, h, now) { const H = this.pics; if (!H) return super.draw(cam, Q, w, h, now); const g = this.scene, keep = H.cracks && H.cracks.length ? [this.parts.lift, this.spots] : [this.parts.lift, this.crack, this.spots]; H.lend(keep); H.now(now); H.ready(cam, Q, w, h); this.scene = H.scene; try { super.draw(cam, Object.assign({}, Q, { grade: [1.04, 1.03, 1.02], fogC: Q.fogC.map(v => v * .6) }), w, h, now); } finally { this.scene = g; } }
+  draw(cam, Q, w, h, now) { const H = this.pics; if (!H) return super.draw(cam, Q, w, h, now); const g = this.scene, keep = [...H.lift ? [] : [this.parts.lift], ...H.cracks && H.cracks.length ? [] : [this.crack], this.spots]; H.lend(keep); H.now(now); H.ready(cam, Q, w, h); this.scene = H.scene; try { super.draw(cam, Object.assign({}, Q, { grade: [1.04, 1.03, 1.02], fogC: Q.fogC.map(v => v * .6) }), w, h, now); } finally { this.scene = g; } }
   depth(r, cam) { const H = this.pics; if (H) H.depth(r, cam, this.zMat); else super.depth(r, cam); }
   get outer() { return this.pics ? this.pics.outer : this.outers || []; }
   dress() { return true; }
@@ -56,8 +56,8 @@ export class Ballroom extends Place {
     this.add(Q); }
   band() { const P = BALL.pit, L = BALL.lift, Q = new Mesh3(); Q.bar([P.x0, P.rail, -P.d0], [P.x1, P.rail, -P.d0], 5, M, C.trim); for (let x = P.x0; x <= P.x1; x += 22) Q.pipe([[x, 0, -P.d0], [x, P.rail - 2, -P.d0]], 1.3, M, C.trim, 5);
     // the way down: its lip and its walls
-    Q.quad([[L.x0, .5, -P.d0 - 6], [L.x1, .5, -P.d0 - 6], [L.x1, .5, -P.d1 + 6], [L.x0, .5, -P.d1 + 6]], M, C.black); this.add(Q);
-    const F = new Mesh3(), z0 = -P.d0 - 8, z1 = -P.d1 + 8, X = [L.x0 + 3, L.x1 - 3]; F.box([X[0], -8, z1], [X[1], 0, z0], M, C.steel); F.box([X[0], -9, z0], [X[1], -2, z0 + 1], G, [.9, .16, .12]);
+    for (const [x0, x1] of [[P.x0, L.x0], [L.x1, P.x1]]) Q.box([x0, 0, -P.d1 - 8], [x1, P.h, -P.d0], M, C.stone); Q.box([L.x0, 0, -L.d0], [L.x1, P.h, -P.d0], M, C.stone); Q.quad([[L.x0, .5, -L.d0], [L.x1, .5, -L.d0], [L.x1, .5, -L.d1], [L.x0, .5, -L.d1]], M, C.black); this.add(Q);
+    const F = new Mesh3(), z0 = -L.d0 - 2, z1 = -L.d1 + 2, X = [L.x0 + 3, L.x1 - 3]; F.box([X[0], -8, z1], [X[1], 0, z0], M, C.steel); F.box([X[0], -9, z0], [X[1], -2, z0 + 1], G, [.9, .16, .12]);
     // on it: two stacks, the drums, the decks on their table
     for (const x of [X[0] + 4, X[1] - 32]) { F.box([x, 0, z1 + 4], [x + 28, 88, z1 + 28], M, C.black); for (const y of [24, 62]) { F.pipe([...Array(13)].map((_, k) => [x + 14 + Math.cos(k / 12 * TAU) * 10, y + Math.sin(k / 12 * TAU) * 10, z1 + 28.6]), 1.2, M, C.steel, 5); } }
     const o = L.x0 - 880, drum = (x, y, z, r, h, c) => { x += o; F.pipe([[x, y, z], [x, y + h, z]], r, M, c, 14); F.quad([[x - r * .7, y + h + .2, z + r * .7], [x + r * .7, y + h + .2, z + r * .7], [x + r * .7, y + h + .2, z - r * .7], [x - r * .7, y + h + .2, z - r * .7]], M, [.6, .58, .52]); };

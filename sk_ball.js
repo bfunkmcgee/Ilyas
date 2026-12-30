@@ -193,7 +193,7 @@ function revealDone(st){const K=hero(),B=S.ball;ufilm(null);S.fade=0;S.slowT=0;B
 // what he cannot walk through: the groups who stand and talk, the statues, the stair, the pit
 function ballBlocks(){const L=[];for(const k in GROUPS){const[x,d]=GROUPS[k];L.push({x0:x-44,x1:x+44,z0:d-16,z1:d+40});}for(const s of BALL.statues)L.push({x0:s.x-36,x1:s.x+36,z0:BALL.statue.d-32,z1:BALL.statue.d+30});
   L.push({x0:BALL.stair.x-BALL.stair.w/2-44,x1:BALL.stair.x+BALL.stair.w/2+44,z0:BALL.stair.foot-22,z1:400});return L;}
-function ballWalkCam(C,K){C.x0=BALL.x0-60;C.x1=BALL.x1+70;C.bandN={top:-214,foot:496};C.band={top:36,foot:474};}   // (an upright phone sees up to the chandeliers; a wide screen has not the height for them, and keeps to the floor he walks on)
+function ballWalkCam(C,K){C.x0=BALL.x0-8;C.x1=BALL.x1+10;C.bandN={top:-214,foot:496};C.band={top:36,foot:474};}   // (an upright phone sees up to the chandeliers; a wide screen has not the height for them, and keeps to the floor he walks on)
 // (on auto he goes to what he can use first, and then to the way out that is open: an exit may say where to stand for it, auto)
 V11.step.push(()=>{const E=S.ex;if(!exOn()||S.cut||S.warming||!(S.storyAuto||S.auto)||E.to||E.keys.x||E.keys.z||S.say||S.t-E.t0<.7||hero().action)return;if(E.spots.some(s=>exShown(s)&&!s.used&&!exWhyNot(s)))return;
   const X=E.exits.find(x=>x.auto&&(!x.when||x.when()));if(X&&Math.hypot(X.auto[0]-hero().station,X.auto[1]-hero().lane)>4)exGo(X.auto[0],X.auto[1],{run:true});});

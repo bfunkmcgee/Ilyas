@@ -23,10 +23,13 @@ function ballBody(c,q,e){const J=DANCE.joints(q),h=e.h,cy=Math.cos(e.yaw),sy=Mat
     if(w0.mask&&!(w0.id==='mark'&&S.ball&&S.ball.taken)){c.fillStyle=red(['#c9a24a','#b9c0cc','#3b2f5a','#7a2f3a','#2f6a5a'][w0.mask-1]);const mx=H[0]+(D[0]-H[0])*.52,my=H[1]+(D[1]-H[1])*.3-1;c.beginPath();c.ellipse(mx,my,r*.66,r*.34,0,0,TAU);c.fill();}}]);
   L.sort((a,b)=>a[0]-b[0]);c.save();c.lineCap='round';for(const l of L)l[1]();c.restore();}
 // they stand among the others by depth: a run of them with nobody of the game's own between is one item
-{const ei=envItems;envItems=function(items){ei(items);if(S.arenaKey!=='ballroom'||!S.ball||S.ball.people==='gone'&&!S.ball.dance)return;if(S.ball.people==='gone')return;const Sc=ballCrowd(),cut=[...S.F.filter(f=>!f.gone&&!f.hidden).map(f=>f.dep),...S.props.map(p=>p.dep)].sort((a,b)=>b-a),L=Sc.list.filter(e=>e.z<0).sort((a,b)=>a.z-b.z);   // (not those on our side of him: the page would have them before him)
+{const ei=envItems;envItems=function(items){ei(items);if(S.arenaKey!=='ballroom'||!S.ball)return;
+  // (the band's own: its drums before the drummer, its rail before all of them)
+  const Q=BALL.pit,own=typeof EnvLook!=='undefined'&&EnvLook.picsReady&&EnvLook.picsReady('ballroom');if(own){if(S.ball.lift>.01)items.push({d:Q.kit,band:'kit'});items.push({d:Q.front,band:'pit'});}
+  if(S.ball.people==='gone')return;const Sc=ballCrowd(),cut=[...own?[Q.kit,Q.front]:[],...S.F.filter(f=>!f.gone&&!f.hidden).map(f=>f.dep),...S.props.map(p=>p.dep)].sort((a,b)=>b-a),L=Sc.list.filter(e=>e.z<0&&!(e.who.lift&&S.ball.lift<.97)).sort((a,b)=>a.z-b.z);   // (not those on our side of him: the page would have them before him)
   const half=cam.viewW/2+60;let i=0,run=[],D=1e9;const put=()=>{if(run.length)items.push({d:-(run[0].z+run[run.length-1].z)/2,crowd:run,Sc});run=[];};
   for(const e of L){const sx=prjX(e.x,-e.z);if(Math.abs(sx-cam.x)>half)continue;const d=-e.z;while(i<cut.length&&cut[i]>d){if(run.length)put();i++;}D=d;run.push(e);}put();void D;};}
-{const de=drawEnvItem;drawEnvItem=function(it){if(it.crowd){const t0=performance.now();if(!(typeof THREED!=='undefined'&&THREED.crowd&&THREED.crowd(ctx,it.crowd,it.Sc)))for(const e of it.crowd)ballBody(ctx,it.Sc.rows[e.row],e);BALL_UI.ms+=(performance.now()-t0-BALL_UI.ms)*.05;BALL_UI.n=it.crowd.length;return true;}return de(it);};}
+{const de=drawEnvItem;drawEnvItem=function(it){if(it.band){EnvLook.S.ballroom.band(it.band);return true;}if(it.crowd){const t0=performance.now();if(!(typeof THREED!=='undefined'&&THREED.crowd&&THREED.crowd(ctx,it.crowd,it.Sc)))for(const e of it.crowd)ballBody(ctx,it.Sc.rows[e.row],e);BALL_UI.ms+=(performance.now()-t0-BALL_UI.ms)*.05;BALL_UI.n=it.crowd.length;return true;}return de(it);};}
 
 // the service wing's own pieces among the people: the desk he sleeps at, the mask on the floor (envx/env_service.js)
 {const ei=envItems;envItems=function(items){ei(items);if(S.arenaKey!=='service'||!S.wing)return;const X=EnvLook.S.service;items.push({d:WING.desk.d,wing:()=>X.desk(ctx)});if(S.wing.mask)items.push({d:S.wing.mask[1]+.5,wing:()=>X.mask(ctx,S.wing.mask)});};
