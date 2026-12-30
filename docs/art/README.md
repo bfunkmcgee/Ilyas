@@ -204,7 +204,10 @@ well under elven cyan, so Ilyas's tattoos and blade are the brightest cold thing
 
 For the masked ball (sent 29 December). His word: "I like the first one for the sword, give the second one a glaive. Make their weapons be
 metal but have plasma edges. Make them based on these two, and create a way for each of them to uniquely transform from a chandelier."
-They are built in `spike/three/chaperone_a.js` and `chaperone_b.js`. He has not passed them yet.
+They are built in `spike/three/chaperone_a.js` and `chaperone_b.js`. After the first build he said (30 December): "Make them look more robotic and
+make sure the swordsman head is not visible in chandelier form." So they go further toward machines than the pictures do: polished steel, lens
+eyes and jaws on pins, geared joints with light in them, rams, lit slots, and the plates kept to their sides and backs so that the works
+show. He has not passed them yet.
 
 - **Take, from the first:** the breadth of him; pipe ribs under a heart-shaped plate; laced plates in rows on the shoulders and down the
   legs, with brass between; the drum guards beside the mask; tusks; flat horns, burning at the tips; curled branches; violet cables;

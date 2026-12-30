@@ -111,12 +111,16 @@ const SHOTS = {
   b_lamp(t, d) { const T = BALL.toys[1], u = ease(t / d); return { p: [T.x + lerp(150, 132, u), lerp(168, 178, u), -T.d + lerp(72, 60, u)], t: [T.x + 2, BALL.toy.y - lerp(30, 40, u), -T.d], fov: lerp(58, 48, u), who: '', shake: .2, dim: .42 }; },
   // the two of them on the floor, small, and over them what has hung there all night: the near one, and the far one past it
   e_lamps(t, d) { const u = ease(t / d); return { p: [lerp(30, 44, u), lerp(38, 34, u), lerp(96, 84, u)], t: [lerp(420, 400, u), lerp(250, 300, u), -90], fov: 68, who: 'KLT' }; },
-  // the bottom of the near one, from in front of the face nobody has seen in it
-  e_wake(t, d) { const T = BALL.toys[0], u = ease(t / d), y = BALL.toy.y - 62; return { p: [T.x - lerp(112, 96, u), y - lerp(12, 6, u), -T.d - lerp(12, 8, u)], t: [T.x + 6, y + 1, -T.d], fov: 42, who: '', shake: .3 }; },
+  // the foot of the near one, from under it, as a fire catches where a chandelier has none
+  e_wake(t, d) { const T = BALL.toys[0], u = ease(t / d), y = BALL.toy.y; return { p: [T.x - lerp(90, 76, u), y - lerp(136, 124, u), -T.d + lerp(88, 74, u)], t: [T.x, y - lerp(66, 60, u), -T.d], fov: 48, who: '', shake: .3 }; },
   // and the whole of it as it shuts
   e_fold(t, d) { const T = BALL.toys[0], u = ease(t / d), a = lerp(2.30, 2.02, u), r = lerp(222, 178, u); return { p: [T.x + Math.cos(a) * r, lerp(332, 292, u), -T.d + Math.sin(a) * r], t: [T.x + lerp(4, 0, u), BALL.toy.y - lerp(2, 16, u), -T.d], fov: 58, who: '', shake: .3 }; },
+  // the drop at the foot of it is the grip of a sword: from under it, as a hand comes round for it
+  e_draw(t, d) { const T = BALL.toys[0], u = ease(t / d), y = BALL.toy.y; return { p: [T.x - lerp(122, 134, u), y - lerp(140, 126, u), -T.d + lerp(96, 112, u)], t: [T.x - lerp(4, 16, u), y - lerp(76, 64, u), -T.d + lerp(6, 18, u)], fov: 54, who: '', shake: .2 }; },
   // down, on this side of the two of them
   e_drop(t, d) { const T = BALL.toys[0], u = ease((t + .1) / (TOY.fall[0] * .9)); return { p: [T.x - 146, lerp(30, 25, u), -T.d + 112], t: [T.x + lerp(40, 62, u), lerp(262, 88, u), -T.d - 12], fov: 66, who: 'KLW', shake: S.shake > 6 ? 2.8 : .2 }; },
+  // where his head should be: low down before him, till it comes up out of him
+  e_head(t, d) { const T = BALL.toys[0], u = ease(t / d); return { p: [T.x + lerp(140, 126, u), lerp(46, 54, u), -T.d + lerp(16, 7, u)], t: [T.x + lerp(45, 50, u), lerp(74, 87, u), -T.d], fov: 48, who: '', shake: .2 }; },
   // the other: right in front of it, as it looks out
   e_bud(t, d) { const T = BALL.toys[1], u = ease(t / d), y = BALL.toy.y + 28; return { p: [T.x - lerp(96, 76, u), y - lerp(14, 6, u), -T.d + lerp(58, 46, u)], t: [T.x + 3, y - lerp(4, 0, u), -T.d], fov: 46, who: '', shake: .3 }; },
   // and from under it as he comes down out of it

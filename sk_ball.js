@@ -348,9 +348,9 @@ BALL_STAGES.push({key:'duet',num:'',title:'',sub:'',part:'ball',arena:'ballroom'
     K.facing=1;Tu.facing=-1;ufilm('e_star2',6);yield* says(T.gift[0]);yield* says(T.gift[1]);
     // the toys: the two big chandeliers that have hung over them all night
     ballCam(330,900,2,{xn:400,wn:430,band:[-300,480]});yield* ballShot('e_lamps',1.7,(function*(){yield* wait(.9);S.hooks.ball('toy','creak');})());
-    // the first of them: his face, upside down; he shuts; he lets go
-    B.wake=S.t+.25;const W=[W1,W2],at=u=>until(()=>S.t>=B.wake+u-1e-6,12),off=[0,1].map(i=>TOY.wake[i]+TOY.open[i]);yield* all(...W.map((f,i)=>warriorDrop(f,i)),toySounds(B.wake),(function*(){ufilm('e_wake',.85);yield* at(.60);ufilm('e_fold',off[0]-.52);yield* at(off[0]+.08);
-      K.facing=-1;L.facing=1;ballCam(450,900,2,{xn:450,wn:480,band:[-160,480]});ufilm('e_drop',TOY.wake[1]-off[0]);
+    // the first of them: a fire catches in it; it shuts; he draws his sword out of the foot of it, and lets go; and when he is down the head comes up out of him
+    B.wake=S.t+.25;const W=[W1,W2],at=u=>until(()=>S.t>=B.wake+u-1e-6,12),off=[0,1].map(i=>TOY.wake[i]+TOY.open[i]);yield* all(...W.map((f,i)=>warriorDrop(f,i)),toySounds(B.wake),(function*(){ufilm('e_wake',.82);yield* at(.56);ufilm('e_fold',.80);yield* at(1.35);ufilm('e_draw',off[0]-1.29);yield* at(off[0]+.06);
+      K.facing=-1;L.facing=1;ballCam(450,900,2,{xn:450,wn:480,band:[-160,480]});ufilm('e_drop',TOY.head-off[0]-.24);yield* at(TOY.head-.18);ufilm('e_head',TOY.wake[1]-TOY.head+.26);
       // the second: he looks out of it; it bursts, and he lets himself down out of it; the edge of his glaive goes through what holds him
       yield* at(TOY.wake[1]+.08);ufilm('e_bud',.86);yield* at(TOY.wake[1]+.94);ufilm('e_bloom',1.52);yield* at(TOY.wake[1]+2.46);ufilm('e_burn',TOY.open[1]-2.44);yield* at(off[1]+.04);ufilm('e_drop2',TOY.up[0]-off[1]);yield* at(TOY.up[0]-.10);ufilm('e_rise',1.4);yield* at(TOY.up[1]-.05);ufilm('e_rise2',1.6);yield* at(TOY.up[1]+1.5);})(),
       (function*(){yield* wait(.9);yield* all(goTo(K,TOGETHER[0][0],TOGETHER[0][1],110,{direct:true}),goTo(L,TOGETHER[1][0],TOGETHER[1][1],110,{direct:true}));K.facing=-1;L.facing=1;})(),(function*(){yield* at(TOY.up[0]);yield* says(T.drop2,{timed:true,dur:2.6});})());
@@ -377,7 +377,7 @@ const TOGETHER=[[408,84],[492,104]];
 // one of the warriors on his feet: from here he is the game's own, and no part of the ceiling's
 function toyUp(f,i){const B=S.ball;(B.up||(B.up={}))[i]=true;f.hidden=false;f.offstage=false;f.lift3=0;}
 // what is heard of the two of them changing (when each thing of it is done: `first` and `second`, spike/three/toys.js). t0: when the first of them is woken
-const TOYSOUNDS=[[[.02,'wake'],[.60,'branch'],[.70,'branch'],[.80,'branch'],[.98,'fan'],[1.08,'slats'],[1.18,'slats'],[1.42,'hoop'],[1.56,'plates'],[1.68,'plates'],[1.76,'catch'],[2.2,'drop']],
+const TOYSOUNDS=[[[.02,'wake'],[.14,'stoke'],[.60,'branch'],[.70,'branch'],[.80,'branch'],[.98,'fan'],[1.02,'servo'],[1.08,'slats'],[1.18,'slats'],[1.42,'grip'],[1.52,'servo'],[1.62,'plates'],[1.70,'catch'],[1.86,'plates'],[2.55,'drop'],[TOY.head,'lid'],[TOY.head+.12,'rise'],[TOY.head+.54,'horns'],[TOY.head+.68,'eyes'],[TOY.head+.92,'roar']],
   [[.02,'wake'],[.36,'peep'],[.82,'burst'],[1.16,'climb'],[1.40,'climb'],[1.62,'climb'],[1.84,'climb'],[2.06,'climb'],[2.30,'plates'],[2.36,'catch'],[2.64,'burn'],[3.15,'snap']]];
 function* toySounds(t0){yield* all(...TOYSOUNDS.flatMap((L,i)=>L.map(([u,v])=>(function*(){yield* until(()=>S.t>=t0+TOY.wake[i]+u,14);S.hooks.ball('toy',v);})())));}
 // one of them down off his chain: the floor gives where he lands. (filmed, he is where spike/three/toys.js has him all the way: the fall here is for the picture under it)
