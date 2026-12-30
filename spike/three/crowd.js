@@ -50,7 +50,10 @@ void main(){int r=int(iA.y+.5);float mt=look.w,pr=floor(mt/8.+.001);mt-=pr*8.;fl
  vec4 v=viewMatrix*vec4(w,1.);vZ=v.z;vN=mat3(viewMatrix)*n;int tl=int(look.x+.5),k=tl&31;
  vC=(k==0?iC:k==1?iS*.86:k==2?iH:k==3?iM:k==4?vec3(.150,.148,.170):k==5?iW:k==6?iT:k==7?vec3(.80,.77,.71):k==8?vec3(.56,.58,.56):k==9?vec3(.085,.082,.100):k==10?vec3(.34,.17,.08):k==11?vec3(.13,.09,.07):k==12?vec3(.62,.58,.54):k==13?vec3(.66,.53,.30):k==14?vec3(.21,.20,.10):XC[k-15])*look.z;if(tl/32==4||(tl/32>5&&tl/32!=11))vC=vec3(look.z);
  float id=look.y;bool sk=id>13.5&&id<19.5;id=id>199.5?24.+mod((id-200.)*5.+of*11.,39.):id>99.5?CL[int(mod(id-100.+of*5.,17.))]:id;
- vT=k==1?iS*vec3(.70,.41,.38):iT;vS=iS*.86;vU=uv;vI=vec4(id,sk?.872:1.,mt,float(tl/32));vL=iL;gl_Position=projectionMatrix*v;}`;
+ vT=k==1?iS*vec3(.70,.41,.38):iT;vS=iS*.86;vU=uv;vI=vec4(id,sk?.872:1.,mt,float(tl/32));vL=iL;
+ // (what is painted on a surface, an eye on its ball, lies on it, and is drawn before it by this much: guests.js, gaze)
+ if(mt>.005&&mt<.495){float e=mt*iA.x;if(projectionMatrix[2][3]<-.5)v.xyz*=1.-e/max(1.,-v.z);else v.z+=e;}
+ gl_Position=projectionMatrix*v;}`;
 const FS = `precision highp float;in vec3 vN,vC,vT,vS;in float vZ;in vec2 vU;flat in vec4 vI;flat in vec4 vL;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform sampler2D map;uniform float zAt,zR;uniform vec4 haze;
 #ifdef ONE
 uniform sampler2D scale,weave,piece,paint,bead,wild,net,lace,vein,pleat,skins;
