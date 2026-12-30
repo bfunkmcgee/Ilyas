@@ -28,8 +28,8 @@ const BALL={x0:-1250,x1:2150,mid:450,far:400,near:1000,tall:780,
   // how much of the way a step goes is gone in the waltz, and how far along the room it has carried everyone by its end: they begin it that far back
   travel:.72,drift:35};
 // the two chandeliers becoming what they are, the first and the second, in seconds from when the first is woken: wake, when each is; open, how long it then takes till it lets go;
-// fall, how long it falls; up, when it gets up from where it landed
-const TOY={wake:[0,3.2],open:[2.2,3.15],fall:[.62,.66],up:[7.70,8.85]};
+// fall, how long it falls; head, when the first one's collar opens for the head to come up out of it; up, when each gets up from where it landed
+const TOY={wake:[0,5.25],open:[2.55,3.15],fall:[.62,.66],head:3.74,up:[9.75,10.90]};
 // how high the floor is at a place: the steps, the landing
 function ballH(x,d){const S0=BALL.stair,L=BALL.land,a=Math.abs(x-S0.x);if(d>=L.d0-2)return a<=L.w/2?L.h:0;if(d<S0.foot)return 0;
   const k=Math.min(S0.n,Math.floor((d-S0.foot)/((S0.top-S0.foot)/S0.n))+1),w=S0.w/2+S0.flare*Math.pow(1-(k-1)/S0.n,2);return a<=w?k*S0.rise:0;}

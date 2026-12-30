@@ -1,2 +1,4 @@
 /* The masked ball (sk_ballui.js): on an upright phone the goal of a walk stands under the two buttons at the top of the page */
 @media (max-width:560px){body.ball-walk .ex-goal{top:calc(env(safe-area-inset-top,0px) + 54px)}}
+/* (Tuiolet's line as the two warriors rise: a line of its own for please and thank you, and the heart after it) */
+.st-line{white-space:pre-line}.st-heart{color:#e8405a}

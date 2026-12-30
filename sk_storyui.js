@@ -188,7 +188,7 @@ function drawStoryScreen(){
   if(!(typeof UnderFilm!=='undefined'&&UnderFilm.up()))for(const b of S.booms){const u=S.t-b.t0;if(u>=0&&u<.35){ctx.fillStyle=`rgba(255,236,200,${((reduceMotion?.18:.55)*(1-u/.35)*Math.min(1,b.size)*(b.white==null?1:b.white)).toFixed(3)})`;ctx.fillRect(0,0,w,h);}}
   // the dialogue box and skip button follow the sim's state
   const sy=S.say,el=ST_UI.say;
-  if(el){if(sy){el.hidden=false;$('stWho').textContent=sy.who;$('stWho').style.color=sy.col||storyCol(sy.who);$('stLine').textContent=sy.text.slice(0,storyShown(sy));el.classList.toggle('done',storyShown(sy)>=sy.text.length);}else el.hidden=true;}
+  if(el){if(sy){el.hidden=false;$('stWho').textContent=sy.who;$('stWho').style.color=sy.col||storyCol(sy.who);{const T=sy.text.slice(0,storyShown(sy)),L=$('stLine'),h=T.indexOf('\u2665');if(h<0)L.textContent=T;else if(L.textContent!==T){L.textContent=T.slice(0,h);const b=stEl('span','st-heart');b.textContent=T.slice(h);L.append(b);}}el.classList.toggle('done',storyShown(sy)>=sy.text.length);}else el.hidden=true;}
   if(ST_UI.skip)ST_UI.skip.hidden=!(S.cut&&S.cut.skip&&!S.card);
 }
 function storyCol(who){const f=S.F.find(x=>x.name===who);return f?(f.idx===0?'#7ff3e3':f.color):'#e2b65a';}

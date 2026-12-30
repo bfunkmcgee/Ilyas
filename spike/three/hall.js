@@ -17,7 +17,7 @@ export const here = () => { const E = EnvLook, A = E.pic && E.ART && E.ART.ballr
 const BOX = { A: [-1260, 2160, -150, 1250], C: [-430, 1330, 120, 1190], B: [-440, 1460, 470, 1190], N: [-1250, 2150, 0, 790], E: [-1000, 206, 0, 790], K: [-1250, 2150, -1000, 400], R: [-430, 1330, 440, 1010] };
 const v4 = b => new THREE.Vector4(...b);
 // the light that is up, over a picture made in full light: the red (red), the room emptied (dim); what burns goes on burning
-const ST = `uniform float red,dim,down;vec3 st(vec3 c){float l=dot(c,vec3(.30,.58,.12)),h=smoothstep(.80,1.,max(c.r,c.g));vec3 d=mix(c*vec3(.40,.43,.56)+l*vec3(.010,.014,.030),c*vec3(.92,.86,.80),h*.8);c=mix(c,d,dim);l=mix(l,dot(d,vec3(.30,.58,.12)),dim);vec3 r=vec3(l*1.22+.030,l*l*.42+l*.05,l*l*.30+l*.10);r=mix(r,vec3(1.,.42,.36)*l,h*.6);return mix(c,r,red)*down;}`;
+const ST = `uniform float red,dim,down;vec3 st(vec3 c){float l=dot(c,vec3(.30,.58,.12)),h=smoothstep(.80,1.,max(c.r,c.g));vec3 d=mix(c*vec3(.57,.60,.73)+l*vec3(.010,.014,.030),c*vec3(.92,.86,.80),h*.8);c=mix(c,d,dim);l=mix(l,dot(d,vec3(.30,.58,.12)),dim);vec3 r=vec3(l*1.22+.030,l*l*.42+l*.05,l*l*.30+l*.10);r=mix(r,vec3(1.,.42,.36)*l,h*.6);return mix(c,r,red)*down;}`;
 const FOG = `uniform vec3 fogC;uniform float fogK;uniform float low;`;
 const VS = `precision highp float;in vec3 position;in vec2 uv;in vec4 tint;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;out vec3 vP,vC;out vec2 u;flat out float k;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;u=uv;vC=tint.rgb;k=tint.a;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const AT = `vec2 inb(vec2 p,vec4 b){return vec2((p.x-b.x)/(b.y-b.x),1.-(p.y-b.z)/(b.w-b.z));}`;

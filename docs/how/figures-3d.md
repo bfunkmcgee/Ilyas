@@ -53,6 +53,12 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
     for by her kit alone. Nobody else's picture changed by a pixel (Steeliea and ten of the cast beside V151).
   - The dagger is a stand-in. Her page to turn her on is "Tuiolet in 3D: test" (artifact 2af9cf95-7255-495c-bb54-0931842a3ff9):
     `WHO=Tuiolet python3 spike/three/build_three.py`.
+- **Dozo and Domo** (`claude/ballroom`, from his two pictures of 29 December 2026: docs/art/README.md, "The two warriors"; "I think that's awesome!"). Tuiolet's bodyguards and
+  enforcers, recurring characters. Who they are, the running joke and its rules: docs/briefs/ballroom-contract.md, "Who they are".
+  - **What makes them:** chaperone.js (what they share: kit, weapons, `toyKit(0)` Dozo, `toyKit(1)` Domo, `toyOf(F)` by name), chaperone_a.js (Dozo), chaperone_b.js (Domo),
+    clockwork.js (plates, rams, wheels, the machine's face, cables, the burning edge). Polished steel is ink.js's `polish`, which nobody else wears.
+  - **Their chandeliers and the change:** toys.js, timed by `TOY` (sk_ballroom.js). No head is to be seen on Dozo while he hangs (`T.out` 0).
+  - **Another disguise** is a pose, where the parts lie, and what is hung on them: disguise.js is the example.
 - **Ilyas with one arm** (gear.js, V146) is a kit for whatever `F.wear` holds, kept by what is in it; a new thing in the gear (sk_gear.js) wants its look
   there, and the check below fails until it is seen. The arm he has is his left, and it is the one the game fights with: he is made right-handed and
   mirrored (`q.mirror`, `zs` in figure.js), so in there index 0 is his left. Mind it in anything that goes from his frame to the room's by hand. While he
