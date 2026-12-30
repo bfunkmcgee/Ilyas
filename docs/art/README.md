@@ -283,6 +283,15 @@ His, 30 December 2026, from Midjourney ("Now make these two with the same level 
 
 Not taken: the leaves are not thin enough to see light through, and their edges are smoother than the picture's; the silk's shine is painted on it and does not move with the light; the tail feathers lie closer together than his.
 
+## The viper and the koi: `guest-viper.jpg`, `guest-koi.jpg`
+
+His, 30 December 2026, from Midjourney ("Now do these two"). There is one of each at the ball, the first women there is only one of. Made in `spike/three/scaled.js`, each standing as she stands in her picture.
+
+- **The viper:** a close gown of dark green scales from her left shoulder to the floor, rows of slots cut through it like the rungs of a ladder, a sprig of lace every so often along its upper edge; from behind her right knee a train of lace up in the air, with slots and flowers cut right through it; three gold snakes on her bare right arm, mouths open, one of them round the arm to the elbow; a green mask of scales that comes to a point on her nose; dark lips; a long brown braid before her left shoulder. Both hands on her hips.
+- **The koi:** a high-necked dress of overlapping scales, blood red at the throat, vermilion and orange to the hips, cream at the knee, where they run out in tongues over a skirt of organza with a wire in its edges; more of it, red, hanging at her elbows; a train of it blown up behind her; in her right hand a red lacquer mask with a crest of spines, so her face is bare; black hair parted and swept across, in a knot with red and black beads; a red tassel at each ear. She stands side on, one hand on her hip, and looks round smiling.
+
+Not taken: the slots in the viper's gown are painted with what is under them, and only those in her train are open; the beads on her gown do not glitter as she moves; the koi's organza has fewer and broader ruffles than the picture's, and does not stir.
+
 ## Making another picture that belongs with these
 
 These came out of Midjourney. Give a new one `sprawl-skyline.jpg` as its style reference so that it lands in the same city, and

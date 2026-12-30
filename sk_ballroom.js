@@ -88,7 +88,9 @@ const DRESS={m:[
  w:[
   [['#475c70','#475c70','#a8714a','#475c70','#5a3b26','#d29a6c'],['#3d6153','#3d6153','#b59a5c','#3d6153','#1e1714'],['#7a4650','#7a4650','#c2a27a','#7a4650','#a8926c'],['#8a6a3c','#8a6a3c','#6a3a22','#8a6a3c','#3a2620']],
   [['#85856c','#85856c','#c0a05c','#a08a50','#3a2a22','#d3a283'],['#5f7a80','#5f7a80','#b8bcc0','#9aa0a6','#6a4a30'],['#8e5f4e','#8e5f4e','#c0a05c','#a88848','#1f1815'],['#6d7a56','#6d7a56','#b08a56','#8c6c3c','#9a8258']],
-  [['#3f1811','#3f1811','#6e2219','#743026','#aca496','#e2c8b4'],['#17343a','#17343a','#2f6a6c','#23585c','#4a3324'],['#4a3216','#4a3216','#8a5a24','#8a6230','#231a16'],['#24382a','#24382a','#4a7a52','#3a6248','#8a5a36']]]};
+  [['#3f1811','#3f1811','#6e2219','#743026','#aca496','#e2c8b4'],['#17343a','#17343a','#2f6a6c','#23585c','#4a3324'],['#4a3216','#4a3216','#8a5a24','#8a6230','#231a16'],['#24382a','#24382a','#4a7a52','#3a6248','#8a5a36']],
+  // (one of each: the viper: her scales, the lace behind them, gold, the mask; the koi: the red of her sleeves' organza, the pale of her skirt's, the wire in its edges, the mask)
+  [['#0a2a25','#071f1b','#b98a3c','#143c22','#4e3b29','#d0b09a']],[['#b04234','#b98e74','#c47e4c','#8a1512','#1c1714','#d8a888']]]};
 // (DRESS ends)
 // one of them put into his clothes: fit, and which of its colours
 const dressed=(G,fit,way)=>{const[col,vest,trim,mask,hair,skin]=DRESS[G.r][fit][way%DRESS[G.r][fit].length];return Object.assign(G,{fit,look:{col,vest,trim,mask,hair,skin},col,hair});};
@@ -104,11 +106,12 @@ const GUESTS=(()=>{const L=[],C=['#3a2036','#1f3a44','#4a2a1c','#22324a','#3e3a2
   L.push({id:'mark',r:'m',pair:null,h:1.0,col:'#2a2f3e',hair:'#2a2228',mask:2,late:0,at:[1952,132],turn:2.75});
   // (nobody beside anybody in the same clothes: the fits go round, and the colours a step slower; out where he walks every other one is in the pictures' own)
   L.forEach((G,i)=>{const n=G.pair??i,w=G.r==='w',fit=(n+(w?1:0))%3,k=Math.floor(n/3)+(w?2:0)+fit*2,near=G.pair==null?!G.at:n<12;dressed(G,G.id==='mark'?2:fit,G.id==='mark'?0:near?[0,1,0,2,0,3][k%6]:[1,2,0,3][(k+(w?1:0))%4]);});
-  // the six everyone looks at, each standing by himself where Ilyas goes by (pose: how he stands; he is made standing so, spike/three/standouts.js, princes.js and wilds.js; train: how far
-  // what he trails lies out to his left)
+  // the eight everyone looks at, each standing alone where Ilyas goes by (pose: how he stands; he is made standing so, spike/three/standouts.js, princes.js, wilds.js and scaled.js; train: how
+  // far what is trailed lies out to the left of whoever wears it, trail: to the right)
   L.push(dressed({id:'cobra',r:'m',pair:null,h:1.04,mask:1,late:0,at:[1726,166],turn:Math.PI/2-.42,pose:'cobra'},3,0),dressed({id:'peony',r:'m',pair:null,h:1.02,mask:0,late:0,at:[1206,166],turn:Math.PI/2-.05,pose:'peony'},4,0),
     dressed({id:'magpie',r:'m',pair:null,h:1.03,mask:0,late:0,at:[-148,164],turn:Math.PI/2+.30,pose:'magpie'},6,0),dressed({id:'prince',r:'m',pair:null,h:1.03,mask:1,late:0,at:[-412,166],turn:Math.PI/2-.05,pose:'prince'},5,0),
-    dressed({id:'stag',r:'m',pair:null,h:1.03,mask:1,late:0,at:[1450,168],turn:Math.PI/2+.04,pose:'stag',train:68},7,0),dressed({id:'pheasant',r:'m',pair:null,h:1.03,mask:1,late:0,at:[-788,166],turn:Math.PI/2+.36,pose:'pheasant',train:74},8,0));
+    dressed({id:'stag',r:'m',pair:null,h:1.03,mask:1,late:0,at:[1450,168],turn:Math.PI/2+.04,pose:'stag',train:68},7,0),dressed({id:'pheasant',r:'m',pair:null,h:1.03,mask:1,late:0,at:[-788,166],turn:Math.PI/2+.36,pose:'pheasant',train:74},8,0),
+    dressed({id:'koi',r:'w',pair:null,h:1.02,mask:0,late:0,at:[806,168],turn:Math.PI/2+1.02,pose:'koi',train:62},4,0),dressed({id:'viper',r:'w',pair:null,h:1.03,mask:1,late:0,at:[-1010,166],turn:Math.PI/2+.10,pose:'viper',trail:88},3,0));
   return L;})();
 // the ones with work to do: the band leader and his flute, the four who play for the waltz, the five on the lift; the executives round Tuiolet and the two who guard her
 const STAFF=[{id:'leader',r:'m',h:1.03,col:'#5a4320',hair:'#c9c2b2',mask:3,at:[840,284],turn:1.9,part:'flute'},
@@ -170,6 +173,8 @@ function crowdPose(kind,B,t,s,b){const br=Math.sin(t*1.5+s*1.7),sw=Math.sin(t*.5
   case'magpie':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,e=Math.sin(t*.8+1)*q,P=standPose(B,{drop:1.0+.35*br*q,pz:-.5*sw*q,side:(-.02+.006*sw)*q,ts:(-.05+.02*sw)*q,A:[[2,h0,17],[0,h0,-9]],toe:[[.42,0,.91],[.97,0,-.22]],R:[12,17,-47],L:[11,37+.4*e,-8+.5*e]});return Object.assign(P,{one:'magpie',tilt:.05*q,look:DANCE.madd(P.head,[1,.14*q,-.26*q],60),K:[[.9,0,.42],[1,0,-.1]]});}
   case'stag':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:.9+.35*br*q,pz:.5*sw*q,side:(.02+.006*sw)*q,ts:(.05+.02*sw)*q,A:[[6,h0,3],[-6,h0,-4.5]],toe:[[.97,0,.18],[.50,0,-.86]],R:[10,20,-37],L:[2,17,-54.5]});return Object.assign(P,{one:'stag',tilt:.03*q,look:DANCE.madd(P.head,[1,.06*q,.62*q],60)});}
   case'pheasant':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:2.0+.35*br*q,pz:-.4*sw*q,side:(-.045+.006*sw)*q,lean:-.05*q,ts:(-.05+.02*sw)*q,A:[[-11,h0+2.2,2],[12,h0,-1]],toe:[[.93,-.28,.10],[.92,0,.40]],R:[2,15.4,-41],L:[15.5,9,-23]});return Object.assign(P,{one:'pheasant',neck:2.4,tilt:-.05*q,look:DANCE.madd(P.head,[.20,.15*q,-1.0*q],60),K:[[1,0,.1],[1,0,.12]]});}
+  case'viper':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:.6+.35*br*q,pz:-3.2+.4*sw*q,side:.10+.005*sw*q,ts:(-.05+.02*sw)*q,A:[[4,h0,2.0],[-5,h0,-6.5]],toe:[[.96,0,.26],[.90,0,-.42]],R:[5.5,13.2,-35.8],L:[5,17.8,-32]});return Object.assign(P,{one:'viper',tilt:-.02*q,look:DANCE.madd(P.head,[1,-.10*q,.02*q],60)});}
+  case'koi':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{px:2.5,drop:1.2+.35*br*q,pz:.4*sw*q,lean:-.17,side:.01*sw*q,ts:(.10+.02*sw)*q,A:[[5,h0,4.5],[-4,h0,-4.5]],toe:[[.98,0,.10],[.94,0,-.30]],R:[17,6,-17.5+.5*br*q],L:[7.5,14,-34.5]});return Object.assign(P,{one:'koi',neck:1.8,tilt:.16*q,look:DANCE.madd(P.head,[1,-.06*q,-.80*q],60)});}
   case'peony':{const h0=3.06*B.sz+B.heel,q=b<0?0:1;return Object.assign(standPose(B,{drop:2.2+.35*br*q,pz:.6*sw*q,side:(-.03+.008*sw)*q,ts:(-.08+.03*sw)*q,A:[[1,h0,17],[2,h0,-16]],toe:[[.76,0,.65],[.76,0,-.65]],R:[1,16.5,-41],L:[5,23,-52.5]}),{one:'peony',tilt:-.20*q});}
   default:return standPose(B,{pz:sw*1.3,drop:1+.4*br,R:[8,1,-39],L:[9,1,-38]});}}
 // The whole of them for one picture: rows, each a body in its own terms, and list, who is where in which of them: {who, x, y, z, yaw, h, row}. Those who dance the same dance no
