@@ -241,6 +241,19 @@ For the masked ball. They came back from the prompt written from the game's own 
 
 **The third.** Take the rails and the depth of the galleries. Leave the serpents' tails.
 
+## The six guests: `guest-brown-coat.jpg`, `guest-plum-coat.jpg`, `guest-navy-coat.jpg`, `guest-slate-gown.jpg`, `guest-olive-gown.jpg`, `guest-red-gown.jpg`
+
+His, 30 December 2026, from Midjourney ("Make these 6 guests first"): the filler crowd of the ball, each from before and from behind. Made in `spike/three/guests.js`. What was taken from each:
+
+- **Brown coat:** satin shawl collar and turned-back satin cuffs, rust brocade waistcoat with tufts of grass, black neckcloth, bronze half mask up to the hair, one long wave over his brow.
+- **Plum coat:** two rows of brass buttons to a stand collar, silk braid at collar and cuffs, long full skirts cut away from the waist, wide grey trousers, mask edged in brass, white at the brow and tied back.
+- **Navy coat:** lapels and cuffs worked with a vine in grey silk, square at the waist and in tails behind, tall neckcloth with a jewel in it, long ears, steel mask on a cord. He is the guest who loses his mask to Ilyas.
+- **Slate gown:** square neck, low back, bronze vine at the neck and round the hem, bronze cord, full skirt, low knot of curls, mask bound in bronze.
+- **Olive gown:** pleated from a wide neck to the floor, bloused over a belt of gilt leaves, plaits round her head, gilt mask cut with scrolls, long fine chains at her ears.
+- **Red gown:** velvet, plain before, leaf lace behind, a small turned collar, a short train, pale hair rolled low, tooled mask on long ribbons, a garnet at the point of each ear.
+
+Not taken: the slate gown's train of wind (hers hangs), the bare feet. The colours of the first of each are the pictures'; three more sets of each are mine (`DRESS`, sk_ballroom.js), without violet, black with gold leaf, or all white.
+
 ## Making another picture that belongs with these
 
 These came out of Midjourney. Give a new one `sprawl-skyline.jpg` as its style reference so that it lands in the same city, and

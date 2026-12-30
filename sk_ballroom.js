@@ -66,6 +66,21 @@ const COUPLES=[[150,96],[300,96],[600,96],[750,96],[-150,96],[0,96],[900,96],[10
 for(const[d,x0,n]of[[-112,-390,11],[-322,-306,10],[-540,-390,11]])for(let i=0;i<n;i++){const c=[x0+i*168,d];COUPLES.push(c);ROUND.push(c);}
 // the groups that stand and talk, by where each is and who is in it: what he overhears as he goes by (TALK, sk_ball.js) is theirs
 const GROUPS={door:[1860,158],arms:[1590,166],lantern:[1330,160],guns:[1080,158],gods:[60,158],sareth:[-250,166],ear:[-570,160],lab:[-880,236]};
+// What they wear: six guests from his pictures of 30 December (spike/three/guests.js), three men and three women, by fit: 0 the brown coat with a satin collar, 1 the plum one
+// buttoned to the neck, 2 the navy one with worked lapels; 0 the slate gown with a vine at the hem, 1 the olive one in pleats, 2 the red velvet with a lace back. The first of each is
+// the picture's own colours, and the rest are the same clothes in others: cloth, second (waistcoat, braid), trim (embroidery, buttons, gilding), mask and hair. No violet (Tuiolet's),
+// no black with gold leaf (Ilyas's), nobody in all white.
+const DRESS={m:[
+  [['#33211f','#74402f','#8d857b','#7d5b3c','#6f5a42','#dcae90'],['#2b2f22','#5d5a34','#9a9272','#6a6238','#3a2a1c'],['#23292f','#4a5a62','#9aa0a0','#7b8288','#8b7a5c'],['#3b1f22','#6b4a3a','#a08a6c','#8a6a3e','#1f1815']],
+  [['#4a2038','#6b1c3e','#b39a62','#421b31','#8e8f96','#d8b49a'],['#1c3432','#2c5a54','#b39a62','#1a3330','#c4c0b6'],['#2c2f36','#5a2630','#a9a9ad','#2a2c33','#4a3a2e'],['#43311f','#7a4a22','#c0a05c','#3c2a1a','#a49a88']],
+  [['#1a1d3a','#74757a','#7f869c','#666b76','#38281f','#c98f66'],['#3a1c22','#8a7f70','#a07c6c','#8a6a44','#241b18'],['#1f3227','#7c7a68','#8a9a80','#6c7468','#7a5a3a'],['#33291f','#8a8272','#a8946c','#8c7a50','#1c1714']]],
+ w:[
+  [['#475c70','#475c70','#a8714a','#475c70','#5a3b26','#d29a6c'],['#3d6153','#3d6153','#b59a5c','#3d6153','#1e1714'],['#7a4650','#7a4650','#c2a27a','#7a4650','#a8926c'],['#8a6a3c','#8a6a3c','#6a3a22','#8a6a3c','#3a2620']],
+  [['#85856c','#85856c','#c0a05c','#a08a50','#3a2a22','#d3a283'],['#5f7a80','#5f7a80','#b8bcc0','#9aa0a6','#6a4a30'],['#8e5f4e','#8e5f4e','#c0a05c','#a88848','#1f1815'],['#6d7a56','#6d7a56','#b08a56','#8c6c3c','#9a8258']],
+  [['#3f1811','#3f1811','#6e2219','#743026','#aca496','#e2c8b4'],['#17343a','#17343a','#2f6a6c','#23585c','#4a3324'],['#4a3216','#4a3216','#8a5a24','#8a6230','#231a16'],['#24382a','#24382a','#4a7a52','#3a6248','#8a5a36']]]};
+// (DRESS ends)
+// one of them put into his clothes: fit, and which of its colours
+const dressed=(G,fit,way)=>{const[col,vest,trim,mask,hair,skin]=DRESS[G.r][fit][way%4];return Object.assign(G,{fit,look:{col,vest,trim,mask,hair,skin},col,hair});};
 const GUESTS=(()=>{const L=[],C=['#3a2036','#1f3a44','#4a2a1c','#22324a','#3e3a22','#44202a','#2c2a44','#1f3b30'],D=['#7a2f4a','#2f6a72','#8a5a2a','#4a5a92','#7a7036','#8e3a3a','#5a4a8c','#3a7a5c'],H=['#1c1714','#3a2a1c','#6a5a48','#a89a84','#2a2228','#5a3a22'];
   // (the first eight stand about in the nearer groups till the flute is played)
   const wait=[['lantern',-1],['lantern',1],['guns',-1],['guns',1],['gods',-1],['gods',1],['sareth',-1],['sareth',1]];let w=0;
@@ -76,6 +91,8 @@ const GUESTS=(()=>{const L=[],C=['#3a2036','#1f3a44','#4a2a1c','#22324a','#3e3a2
   [-760,-330,130,620,1090,1560].forEach((x,k)=>[[-26,0,.3],[26,4,Math.PI-.3],[2,30,-Math.PI/2]].forEach(([u,v,turn],i)=>{const r=(k+i)%2?'w':'m';L.push({id:'f'+(k*3+i),r,pair:null,h:.97+.015*((k*2+i)%5),col:(r==='m'?C:D)[(k*3+i*5)%8],hair:H[(k+i*2)%6],mask:1+(k+i*2)%5,late:0,at:[x+u,-880-v],turn:-turn,talks:1});}));
   // the one who is not looking: his mask is the one Ilyas takes
   L.push({id:'mark',r:'m',pair:null,h:1.0,col:'#2a2f3e',hair:'#2a2228',mask:2,late:0,at:[1952,132],turn:2.75});
+  // (nobody beside anybody in the same clothes: the fits go round, and the colours a step slower; out where he walks every other one is in the pictures' own)
+  L.forEach((G,i)=>{const n=G.pair??i,w=G.r==='w',fit=(n+(w?1:0))%3,k=Math.floor(n/3)+(w?2:0)+fit*2,near=G.pair==null?!G.at:n<12;dressed(G,G.id==='mark'?2:fit,G.id==='mark'?0:near?[0,1,0,2,0,3][k%6]:[1,2,0,3][(k+(w?1:0))%4]);});
   return L;})();
 // the ones with work to do: the band leader and his flute, the four who play for the waltz, the five on the lift; the executives round Tuiolet and the two who guard her
 const STAFF=[{id:'leader',r:'m',h:1.03,col:'#5a4320',hair:'#c9c2b2',mask:3,at:[840,284],turn:1.9,part:'flute'},
@@ -130,6 +147,7 @@ function crowdPose(kind,B,t,s,b){const br=Math.sin(t*1.5+s*1.7),sw=Math.sin(t*.5
   case'drum':{const a=Math.floor(b*2)%2,q=b*2-Math.floor(b*2),up=Math.max(0,1-q*2.4),dn=q>.55?(q-.55)/.45:0;return standPose(B,{drop:26,lean:.16+.05*hit,R:[23,8,-24+(a?16*dn:0)-4*up],L:[23,8,-24+(a?0:16*dn)-4*up],A:[[16,3*B.sz+B.heel,9],[16,3*B.sz+B.heel,-9]]});}
   case'decks':return standPose(B,{drop:4+2.5*hit,lean:.12+.07*hit,R:[23,8+2*Math.sin(b*TAU),-29],L:s%2&&b%8>4?[2,9,13]:[23,9,-29]});
   case'walk':{const ph=b/21,c=Math.cos(ph),n=Math.sin(ph),h0=3.06*B.sz+B.heel;return standPose(B,{drop:2+1.5*Math.cos(ph*2),lean:.05,R:[-13*c,9,-46],L:[13*c,9,-46],A:[[19*c,h0+Math.max(0,8*n),5.4],[-19*c,h0+Math.max(0,-8*n),-5.4]]});}
+  case'rest':return standPose(B,{drop:.6+.3*br});
   default:return standPose(B,{pz:sw*1.3,drop:1+.4*br,R:[8,1,-39],L:[9,1,-38]});}}
 // The whole of them for one picture: rows, each a body in its own terms, and list, who is where in which of them: {who, x, y, z, yaw, h, row}. Those who dance the same dance no
 // further apart than a few hundredths of a beat share a row: three of them do for sixteen dancers.

@@ -92,14 +92,14 @@ So the pictures needed are: full, red over full, dim, red over dim; the floor wh
 |---|---|---|
 | Steeliea Razorgrove | `Steeliea` (`LADY_KEY`), `S.ball.lady`. An npc at the ball, an ally in `duet` | final |
 | Tuiolet Hallowell | `Tuiolet` (`STAR_KEY`), `S.ball.star`, `S.wing.star` | final |
-| The dancers | `m0`..`m43`, `w0`..`w43`: twelve couples along the front with Ilyas and Steeliea in the middle, 32 more in three rows on our side of them. Couples 0 to 3 talk till the flute, the rest already dance | crowd stand-ins |
-| Other guests | `g0`..`g10`, in the groups of `GROUPS`; `f0`..`f17`, in threes by our windows, seen in the films only | crowd stand-ins |
-| The guest who loses a mask | `mark` | crowd stand-in |
-| The band leader | `leader`, part `flute` | crowd stand-in |
-| The ensemble | `viol1`, `viol2`, `cello`, `harp` | crowd stand-ins |
-| The modern band | `drums`, `bass`, `gtr1`, `gtr2`, `decks` | crowd stand-ins |
-| The executives | `exec1`..`exec4` | crowd stand-ins |
-| Tuiolet's bodyguards | `watch1`, `watch2` | crowd stand-ins |
+| The dancers | `m0`..`m43`, `w0`..`w43`: twelve couples along the front with Ilyas and Steeliea in the middle, 32 more in three rows on our side of them. Couples 0 to 3 talk till the flute, the rest already dance | the six guests |
+| Other guests | `g0`..`g10`, in the groups of `GROUPS`; `f0`..`f17`, in threes by our windows, seen in the films only | the six guests |
+| The guest who loses a mask | `mark` | the navy coat |
+| The band leader | `leader`, part `flute` | in one of the six guests' clothes till he has his own |
+| The ensemble | `viol1`, `viol2`, `cello`, `harp` | the same |
+| The modern band | `drums`, `bass`, `gtr1`, `gtr2`, `decks` | the same |
+| The executives | `exec1`..`exec4` | the same |
+| Tuiolet's bodyguards | `watch1`, `watch2` | the same |
 | The sleeping guard | `Guard`, `S.wing.sleeper` | lobby crew |
 | The five elite guards | `Elite guard A`..`E` | lobby crew |
 | The two warriors | `Dozo` (the long blade): 212 cm, broad; `Domo` (the glaive): 224 cm, thin | their own figures, from his two pictures (below) |
@@ -125,7 +125,9 @@ How it is laid out: `clockwork.js` has the shared parts (the atlas picture they 
 
 Their blades are steel with an edge of violet plasma, which leaves a violet trail (`swept` in the kit). To the rules they are still `crew:toyblade` and `crew:toyglaive`, a longsword and a greataxe, with those reaches. Their flames are violet where every other candle is yellow. They are inked, in a room that is not. Their steel is the ink's own `polish` (`ink.js`), which nothing else wears: hard bands, light or dark, that run down what stands upright. They do not bleed: sparks (sk_ballfight.js). No moon, no sun and no writing on them: those are too near the lore's own signs.
 
-The crowd is `GUESTS` and `STAFF` (sk_ballroom.js): `{id, r: 'm' or 'w', h, col, hair, mask 0 to 5, late, part}`. `crowdScene(t)` gives `{rows, list}`: `rows` are the bodies that differ (six for all the dancers), `list` is who is where in which row. `spike/three/crowd.js` draws them all, one call for the men and one for the women. A guest who has to act (an eye roll, a line, a mask pulled off) needs a figure of his own. There are two bodies of each, a full one and a light one for whoever stands more than 330 off in a filmed shot (`FAR`): real clothes need both.
+The crowd is `GUESTS` and `STAFF` (sk_ballroom.js): `{id, r: 'm' or 'w', h, col, hair, mask 0 to 5, late, part, fit, look}`. `crowdScene(t)` gives `{rows, list}`: `rows` are the bodies that differ (six for all the dancers), `list` is who is where in which row. `spike/three/crowd.js` draws them all, one call for each of the six guests there are (`spike/three/guests.js`: `fit` 0 to 2, three men and three women). A guest who has to act (an eye roll, a line) needs a figure of his own. There are two bodies of each, a full one (9 to 12 thousand triangles) and a light one (about 2) for whoever stands more than 300 off in a filmed shot (`FAR`), and for everybody on the page while they are small there (`SMALL`).
+
+**Another guest** is one more function in `FITS` (guests.js), made of the same parts (`Man`, `Woman`, `Head`, `lock`, `tied`), a line of colours in `DRESS` (sk_ballroom.js) and his patterns in `atlas`. `SETS` and the threes in crowd.js count them. Coats' skirts and gowns are not tied to the legs: crowd.js hangs them from the hips over wherever the legs are, so they drape over a raised knee and hang straight from it.
 
 Nobody wears all white. The gods' "-Vel" names and their true sigils appear nowhere, in text or in the pictures. The statues are not named on screen.
 
@@ -173,7 +175,7 @@ On the old rules (sk_ballfight.js). To stay, whatever the rules: the last guard 
 | Story | sk_story.js, sk_ball.js (stages, walking, lines, skips, the lobby kept), sk_finale.js, sk_finaleui.js |
 | Places | envx/env_ballroom.js, envx/env_service.js, the lobby's new end, `docs/art` |
 | Sets and camera | spike/three/ballroom.js, spike/three/ball.js, spike/three/toys.js, what the filmed lobby needs |
-| People | spike/three/crowd.js, mask.js, duo.js, clockwork.js, chaperone.js, chaperone_a.js, chaperone_b.js, the new models, faces; `GUESTS` and `STAFF` in sk_ballroom.js |
+| People | spike/three/crowd.js, guests.js, mask.js, duo.js, clockwork.js, chaperone.js, chaperone_a.js, chaperone_b.js, the new models, faces; `GUESTS` and `STAFF` in sk_ballroom.js |
 | Music and dance | sk_dance.js, the beat maps, the sound half of sk_ballui.js |
 | Fights | sk_ballfight.js, spike/duel, the commands' numbers |
 | The lead | sk_ballroom.js but for the people, sk_ballui.js but for the sound, spike/three/game.js and figure.js, the test page (spike/three/show_ball.js), this file, build.py |
