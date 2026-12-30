@@ -55,8 +55,9 @@ function emptyDone(sv){const K=hero(),G=sv.emptyG||foes()[0],[k0,g0]=WING.at.las
 
 // ===== SCENE 10: TWO AGAINST TWO =====
 // ---------- the warriors ----------
-// 2.1 metres of them, and as broad again as a man: the body the game gives anyone by that name
-{const hb=S.hooks.body;S.hooks.body=(f,b)=>{if(f&&/^Chaperone/.test(f.name||'')){rebuild(b,212,1.34);return b;}return hb?hb(f,b):b;};}
+// The one with the long blade is 2.1 metres and as broad again as a man, the one with the glaive taller and lean: the body the game gives anyone by those names (over, aside: how far
+// past his joints his drawing goes, his horns and his candles)
+{const hb=S.hooks.body;S.hooks.body=(f,b)=>{if(f&&/^Chaperone/.test(f.name||'')){const tall=f.name.endsWith('B');rebuild(b,tall?224:212,tall?1.2:1.34);f.over=88;f.aside=88;return b;}return hb?hb(f,b):b;};}
 // (what they carry is theirs alone, and made with them: spike/three/chaperone.js)
 const isToy=f=>!!f&&/^Chaperone/.test(f.name||'');
 Object.assign(ARMS_NAME,{'crew:toyblade':'Long blade','crew:toyglaive':'Glaive'});

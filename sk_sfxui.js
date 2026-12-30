@@ -67,7 +67,7 @@ const SFX_STAGE={
   // (the masked ball's: the room itself has none of its own yet)
   ball:['step_marble','lift_doors'],wing:['amb_office_loop','step_tile','charge_beep'],
   order:['amb_office_loop','step_tile','shot_pistol','shot_rifle','hit_bullet','gun_dryfire','bullet_metal','bullet_ground','bullet_whiz','casing','drop_gun','wall_slide'],
-  duet:['step_marble','boom_breach','debris_rattle','gravel','eye_light','arc_lock','cage_gate','casing','thud_metal','clang','clang_light'],lobbyback:['amb_lobby_loop','step_marble','charge_plant','charge_beep','boom_breach','debris_rattle'],
+  duet:['step_marble','boom_breach','debris_rattle','gravel','eye_light','arc_lock','arc_unroll','hex_charge','sizzle','cage_gate','casing','thud_metal','clang','clang_light'],lobbyback:['amb_lobby_loop','step_marble','charge_plant','charge_beep','boom_breach','debris_rattle'],
   office:['amb_office_loop','chair_topple','desk_slam','over_desk','window_crash','wind_in','swing_heavy','crit_blunt',...SFX_ROOMKIT,'step_wood'],
   gondola:['amb_roof_loop','wind_in','thud_metal','swing_heavy','crit_blunt','step_iron','over_edge'],
   officeback:['amb_office_loop','chair_topple','desk_slam','over_desk','window_crash','wind_in',...SFX_ROOMKIT,'step_wood'],

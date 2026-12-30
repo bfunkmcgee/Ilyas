@@ -112,14 +112,22 @@ const SHOTS = {
   // the two of them on the floor, small, and over them what has hung there all night: the near one, and the far one past it
   e_lamps(t, d) { const u = ease(t / d); return { p: [lerp(30, 44, u), lerp(38, 34, u), lerp(96, 84, u)], t: [lerp(420, 400, u), lerp(250, 300, u), -90], fov: 68, who: 'KLT' }; },
   // the bottom of the near one, from in front of the face nobody has seen in it
-  e_wake(t, d) { const T = BALL.toys[0], u = ease(t / d), y = BALL.toy.y - 70; return { p: [T.x - lerp(88, 74, u), y + lerp(40, 34, u), -T.d + lerp(16, 10, u)], t: [T.x + 6, y - 5, -T.d - 1], fov: 46, who: '', shake: .3 }; },
+  e_wake(t, d) { const T = BALL.toys[0], u = ease(t / d), y = BALL.toy.y - 62; return { p: [T.x - lerp(112, 96, u), y - lerp(12, 6, u), -T.d - lerp(12, 8, u)], t: [T.x + 6, y + 1, -T.d], fov: 42, who: '', shake: .3 }; },
   // and the whole of it as it shuts
-  e_fold(t, d) { const T = BALL.toys[0], u = ease(t / d); return { p: [T.x - lerp(190, 128, u), lerp(292, 268, u), -T.d + lerp(232, 158, u)], t: [T.x + lerp(20, 2, u), BALL.toy.y - lerp(2, 22, u), -T.d], fov: 60, who: '', shake: .3 }; },
-  // down: the near one on this side of the two of them, the other beyond
-  e_drop(t, d) { const T = BALL.toys[0], u = ease((t + .1) / (TOY.fall * .9)); return { p: [T.x - 150, lerp(30, 25, u), -T.d + 112], t: [T.x + lerp(96, 118, u), lerp(262, 92, u), -T.d - 16], fov: 66, who: 'KLW', shake: S.shake > 6 ? 2.8 : .2 }; },
+  e_fold(t, d) { const T = BALL.toys[0], u = ease(t / d), a = lerp(2.30, 2.02, u), r = lerp(222, 178, u); return { p: [T.x + Math.cos(a) * r, lerp(332, 292, u), -T.d + Math.sin(a) * r], t: [T.x + lerp(4, 0, u), BALL.toy.y - lerp(2, 16, u), -T.d], fov: 58, who: '', shake: .3 }; },
+  // down, on this side of the two of them
+  e_drop(t, d) { const T = BALL.toys[0], u = ease((t + .1) / (TOY.fall[0] * .9)); return { p: [T.x - 146, lerp(30, 25, u), -T.d + 112], t: [T.x + lerp(40, 62, u), lerp(262, 88, u), -T.d - 12], fov: 66, who: 'KLW', shake: S.shake > 6 ? 2.8 : .2 }; },
+  // the other: right in front of it, as it looks out
+  e_bud(t, d) { const T = BALL.toys[1], u = ease(t / d), y = BALL.toy.y + 28; return { p: [T.x - lerp(96, 76, u), y - lerp(14, 6, u), -T.d + lerp(58, 46, u)], t: [T.x + 3, y - lerp(4, 0, u), -T.d], fov: 46, who: '', shake: .3 }; },
+  // and from under it as he comes down out of it
+  e_bloom(t, d) { const T = BALL.toys[1], u = ease(t / d); return { p: [T.x - lerp(138, 128, u), lerp(312, 240, u), -T.d + lerp(130, 138, u)], t: [T.x, BALL.toy.y - lerp(0, 74, u), -T.d], fov: 62, who: '', shake: .3 }; },
+  // what he hangs by, over his own face, as the edge goes through it
+  e_burn(t, d) { const T = BALL.toys[1], u = ease(t / d), y = BALL.toy.y; return { p: [T.x - lerp(62, 54, u), y + lerp(112, 104, u), -T.d + lerp(48, 42, u)], t: [T.x, y + lerp(34, 38, u), -T.d], fov: 58, who: '', shake: .5 }; },
+  // down, on the far side of them
+  e_drop2(t, d) { const T = BALL.toys[1], k = cl((t + .04) / TOY.fall[1], 0, 1), v = k ** 1.9, u = ease(k); return { p: [T.x - lerp(278, 270, u), lerp(120, 147, u), -T.d + 18], t: [T.x, lerp(296, 98, v), -T.d - 42], fov: 54, who: 'KLW', shake: S.shake > 6 ? 2.8 : .2 }; },
   // each on his feet, from between the two of them
-  e_rise(t, d) { const T = BALL.toys[0], u = ease(t / d); return { p: [T.x + lerp(150, 164, u), lerp(34, 42, u), -T.d + lerp(74, 60, u)], t: [T.x, lerp(66, 108, ease(t / d * 1.2)), -T.d], fov: 58, who: 'W' }; },
-  e_rise2(t, d) { const T = BALL.toys[1], u = ease(t / d); return { p: [T.x - lerp(158, 146, u), lerp(48, 40, u), -T.d + lerp(70, 62, u)], t: [T.x, lerp(104, 110, u), -T.d], fov: 58, who: 'W' }; },
+  e_rise(t, d) { const T = BALL.toys[0], u = ease(t / d); return { p: [T.x + lerp(150, 164, u), lerp(34, 42, u), -T.d + lerp(74, 60, u)], t: [T.x, lerp(66, 112, ease(t / d * 1.2)), -T.d], fov: 60, who: 'W' }; },
+  e_rise2(t, d) { const T = BALL.toys[1], u = ease(t / d); return { p: [T.x - lerp(168, 158, u), lerp(36, 40, u), -T.d + lerp(74, 64, u)], t: [T.x, lerp(80, 122, ease(t / d * 1.2)), -T.d], fov: 62, who: 'W' }; },
   e_mock(t, d, R) { const h = R.t.head, u = ease(t / d); return { p: rel(h, lerp(-46, -36, u), -10, lerp(80, 70, u)), t: rel(h, 0, -8, 0), fov: 40, who: 'T' }; },
   e_flee(t, d) { const u = ease(t / d); return { p: [lerp(548, 536, u), lerp(258, 262, u), -372], t: [450, 276, lerp(-450, -500, u)], fov: 56, who: 'T' }; },
   e_pact(t, d, R) { return face(R.l, lerp(76, 62, ease(t / d)), -4, 18, 42, { who: 'KL', ty: -7 }); },

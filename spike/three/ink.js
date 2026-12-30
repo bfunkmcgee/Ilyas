@@ -24,7 +24,7 @@ float crack(vec2 p){vec2 i=floor(p),f=p-i;float a=9.,b=9.;for(int y=-1;y<2;y++)f
 void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y,clo=1.;
  if(card.x>0.){vec4 t=texture(map,vU*card.xz+card.yw);if(t.a<.5)discard;c=t.rgb;}   // (a weapon wearing its own picture)
  else if(card.x<0.)c=texture(map,vC.xy).rgb;   // (one made by hand: where on its picture each point of it is, is in the point's colour)
- else if(useMap>.5&&(face<.5||id==14.)){vec4 t=texture(map,vU);c=t.rgb;clo=t.a;if(face>.5&&clo<.8)em=1.;}   // (face: only her face wears it, and what is let through a little is lit from inside: her eyes)
+ else if(useMap>.5&&(face<.5||id==14.)&&(useMap<1.5||vU.x>-.5)){vec4 t=texture(map,vU);c=t.rgb;clo=t.a;if(face>.5&&clo<.8)em=1.;}   // (face: only her face wears it, and what is let through a little is lit from inside: her eyes. useMap 2: only what has a place on it wears it, the rest is in its own colour: clockwork.js)
  if(tintK>.5)c=tint;if(soot>.01)c=mix(c,vec3(.030,.026,.026)+c*.10,soot*.86);
  if(bare>.01&&vU.y>bare){c=bareCol;id=19.;}
  if(vJ>.35){c=face>1.5?vec3(.13,.030,.036):vec3(.020,.008,.012);em=0.;}
