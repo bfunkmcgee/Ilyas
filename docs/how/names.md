@@ -19,6 +19,9 @@ on a plate, in the turn order or over a line is in the colour its owner wears; a
 
 **Steeliea (since V150)** is Steeliea Razorgrove: `Steeliea` in the code and wherever her name is shown. **Tuiolet (since V152)** is Tuiolet Hallowell, Mr. Hallowell's granddaughter, a main character and an antagonist (he named her on 29 December 2026; until then the woman in violet): `Tuiolet` in the code.
 
+**Dozo and Domo** (`claude/ballroom`, no version yet) are Tuiolet's two machines, her bodyguards and enforcers: Dozo has the long blade, Domo the glaive. `Dozo` and `Domo` in the code and on
+screen; the files that make them are still `chaperone*.js`. The names are Japanese for please and thank you, and the game never says so (his word, 30 December 2026).
+
 **Non Cado (since V151)** is Steeliea's knife, the author's own (figures-3d.md). Cut into one face of it is Non Cado (I do not fall), into the
 other Gratiam Teneo (I hold grace). `crew:noncado` in the code, Non Cado on her card.
 
