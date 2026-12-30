@@ -292,6 +292,15 @@ His, 30 December 2026, from Midjourney ("Now do these two"). There is one of eac
 
 Not taken: the slots in the viper's gown are painted with what is under them, and only those in her train are open; the beads on her gown do not glitter as she moves; the koi's organza has fewer and broader ruffles than the picture's, and does not stir.
 
+## The orchid and the desert princess: `guest-orchid.jpg`, `guest-princess.jpg`
+
+His, 30 December 2026, from Midjourney ("Now do these two"). There is one of each at the ball. Made in `spike/three/sheer.js`, each standing as she stands in her picture.
+
+- **The orchid:** a gown that is a flower. Two petals before her hips roll over into rings, with pearls along their edges and down the middle; more petals behind them, and long ones to the floor so sheer that what is behind her shows; red veins in all of them, branching out to the edges. One petal comes up behind her from her waist and bends over her head. A coral mask edged with pearls, pearls up both edges of her ears, freckles, copper hair in loose curls. An orchid held up at her cheek in her left hand; her right hand holds that elbow.
+- **The desert princess:** a dress of fine pleats the colour of sand, drawn across her from her left shoulder and round her hips; a belt of amber and dark stones in two bands that cross at her left; a fringe of beads from the hem to the floor, an amber drop at the ends; gold sandals up the shin; rods of amber glass on a gold band before her eyes, which show through; long straight hair, parted in the middle, with strings of beads over it; a scarf of rust net with gold in it, from one wrist down behind her and up to the other. She stands beside the desert prince.
+
+Not taken: the orchid's arms are folded a little further before her than in the picture (ours are longer), and her own feet are shod; the ruffles of the flower are fewer; nothing on either of them swings or stirs.
+
 ## Making another picture that belongs with these
 
 These came out of Midjourney. Give a new one `sprawl-skyline.jpg` as its style reference so that it lands in the same city, and

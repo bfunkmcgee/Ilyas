@@ -134,7 +134,7 @@ const DANCE=(()=>{
       out[r]={P:Me.P,C:Me.C,u:Me.u,f:Me.f,r:Me.r,head:Me.head,yaw:Me.yaw,H,A:Me.feet.map(e=>[e.x,e.y,e.z]),toe:Me.feet.map(e=>[Math.cos(e.a)*Math.cos(e.f),-Math.sin(e.f),Math.sin(e.a)*Math.cos(e.f)]),K:Me.feet.map((e,i)=>nrm(madd([Math.cos(e.a),0,Math.sin(e.a)],Me.r,(i?-1:1)*.10))),look:lk,th:Me.th,ts:Me.ts,held,sh:Me.sh,weight:Me.feet.map(e=>e.w),B:Me.B};}
     return out;}
   // the rest of a body's joints (for the side-on picture and for the crowd): his hips' and shoulders' ends, his elbows and knees
-  function joints(q){const B=q.B,k=B.sz,hip=[1,-1].map(s=>madd(q.P,q.u,-1.2,q.r,s*5.4*k)),K=[0,1].map(i=>bend(hip[i],q.A[i],B.th,B.sh,q.K[i])[0]),E=[0,1].map(i=>{const s=i?-1:1,d=nrm(sub(q.H[i],q.sh[i])),hi=Math.max(0,d[1]),fw=dot(d,q.f),pole=nrm(madd([0,0,0],UP,-.9+.5*hi,q.r,s*(.55+.5*hi),q.f,-.25-.35*Math.max(0,fw)*0));return bend(q.sh[i],q.H[i],B.ua,B.fa,pole)[0];});return{hip,K,E};}
+  function joints(q){const B=q.B,k=B.sz,hip=[1,-1].map(s=>madd(q.P,q.u,-1.2,q.r,s*5.4*k)),K=[0,1].map(i=>bend(hip[i],q.A[i],B.th,B.sh,q.K[i])[0]),E=[0,1].map(i=>{const s=i?-1:1,d=nrm(sub(q.H[i],q.sh[i])),hi=Math.max(0,d[1]),fw=dot(d,q.f),pole=q.pole&&q.pole[i]||nrm(madd([0,0,0],UP,-.9+.5*hi,q.r,s*(.55+.5*hi),q.f,-.25-.35*Math.max(0,fw)*0));return bend(q.sh[i],q.H[i],B.ua,B.fa,pole)[0];});return{hip,K,E};}
 
   return{UP,add,sub,dot,cross,len,nrm,mix,madd,bend,clickMap,timeOf,beatOf,bodyOf,HOUSE,danceNew,danceAt,joints,home,middle,at,pair,HOLD,LOOK};})();
 

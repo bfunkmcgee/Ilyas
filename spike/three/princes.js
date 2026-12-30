@@ -14,7 +14,7 @@ export const out0 = (_r, _c, p) => [p[0], 0, p[2]];
 // how far along a line each of its points is
 export const lengths = Q => { const L = [0]; for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + len(sub(Q[i], Q[i - 1]))); return L; };
 // beads or links on a string, along a line of points
-function string(kit, Q, r, o, seg = 5) { const L = lengths(Q), n = kit.seg(seg, 4), d = o.each || BD; kit.tube(Q, () => r, Object.assign({ tile: 5, least: 4, uv: (rr, c) => [c / n * 2, L[Math.min(L.length - 1, rr)] / d] }, o), seg, 0, o.side || [1, 0, 0]); }
+export function string(kit, Q, r, o, seg = 5) { const L = lengths(Q), n = kit.seg(seg, 4), d = o.each || BD; kit.tube(Q, () => r, Object.assign({ tile: 5, least: 4, uv: (rr, c) => [c / n * 2, L[Math.min(L.length - 1, rr)] / d] }, o), seg, 0, o.side || [1, 0, 0]); }
 // a string hanging between two places: sag how far
 const hung = (a, b, sag, n) => steps(n, t => madd(mix(a, b, t), [0, -1, 0], sag * 4 * t * (1 - t)));
 // a head's falling hair and what is on it: with his head at the top, and with his chest further down
