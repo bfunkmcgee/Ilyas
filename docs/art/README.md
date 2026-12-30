@@ -272,7 +272,7 @@ His, 30 December 2026, from Midjourney ("Now build these two with the same care"
 - **The desert prince:** a robe of crinkled gauze to the floor, dyed ochre and sage, open down the front, with a scarf of rust and gold along its edges; a cream wrap crossed low over a bare chest; strings of amber beads for a sash and a curtain of them hanging nearly to the floor; wide velvet trousers, one leg crossed behind the other; leather bracers under great gathered sleeves; long straight black hair with plaits and gold beads in it; long level ears hung with gold chains; a sheet of amber glass over his eyes, and a grin. One hand held out.
 - **The magpie:** a navy tailcoat sewn with nearly nine hundred cut stones, thickest on his left shoulder and thinning toward the hem; a steel satin waistcoat, lace at throat and wrists, three strings of diamonds, a ring on every finger, diamonds down the edges of his ears; close curls, a thin moustache, his lids half down; and in his raised left hand the mask he should be wearing, a magpie with a silver crest and a long tail. He is the second guest with a bare face.
 
-Not taken: the glass and the beads are not clear, so what is seen through the glass (his brows and eyes) is painted on it; the stones are sapphire, sky, steel and ruby for the most part, and brighter than the picture's.
+His glass is seen through: the brows and eyes behind it are his own. Not taken: the beads are not clear; the stones are sapphire, sky, steel and ruby for the most part, and brighter than the picture's.
 
 ## The stag and the pheasant: `guest-stag.jpg`, `guest-pheasant.jpg`
 
@@ -300,6 +300,19 @@ His, 30 December 2026, from Midjourney ("Now do these two"). There is one of eac
 - **The desert princess:** a dress of fine pleats the colour of sand, drawn across her from her left shoulder and round her hips; a belt of amber and dark stones in two bands that cross at her left; a fringe of beads from the hem to the floor, an amber drop at the ends; gold sandals up the shin; rods of amber glass on a gold band before her eyes, which show through; long straight hair, parted in the middle, with strings of beads over it; a scarf of rust net with gold in it, from one wrist down behind her and up to the other. She stands beside the desert prince.
 
 Not taken: the orchid's arms are folded a little further before her than in the picture (ours are longer), and her own feet are shod; the ruffles of the flower are fewer; nothing on either of them swings or stirs.
+
+## Their faces
+
+His, 30 December 2026: "go back and give all the elves faces that better match their reference photos". All sixteen, the crowd's six and the ten there is only one of. The data is `spike/three/faces_data.js`, made and not written; `guests.js` reads it (`Head`, `skinHead`, `gaze`).
+
+- **The shape** is measured from the photo: 471 points of each face, turned to look straight ahead, both halves made alike, and what sets it apart from the average face made a fifth stronger so that it reads across the room. The head, the lids and the mouth are built on those points.
+- **The skin** is the photo's own, with its light taken out and brought down to a few flat tones, so that it takes the ink and the lamps as everything else does. For the crowd's six it is kept as lighter and darker than the skin, since each comes in several skins; for the ten it is their own colour.
+- **Behind a mask** there is nothing to measure. The brows, the sockets and most of the eyes of the masked ones are painted to go with the rest of the face, the eyes by what shows in the holes.
+- **The slate gown** is seen only from the side in her picture. Her front is her profile with the average of the other women's.
+- The eyes are modelled, each with its own lids, colour and look; the magpie's lids stay half down, the koi and the peony look at you.
+- The masks were moved out to clear the new noses.
+
+Not taken: wet or shining skin, single hairs, and the soft edges of the photos' shadows. The hair is as it was but for the brown and navy coats' (higher on the crown) and the koi's fringe (over her brow). The scripts that measured the photos are not in the repo: a new face needs them made again.
 
 ## Making another picture that belongs with these
 

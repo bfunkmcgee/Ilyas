@@ -13,7 +13,7 @@ import { MAXW, MAXH } from './ink.js';
 import { raw } from './set.js';
 import { add, sub, mul, nrm, cross, dot, len, madd, cl, lerp, TAU, lin } from './shape.js';
 import { TILT } from './figure.js';
-import { N, B, PLAYS, HELD, build, played, rest, atlas, drop } from './guests.js';
+import { N, B, PLAYS, HELD, build, played, rest, atlas, faces, there, drop } from './guests.js';
 import { ONES as TWO, cloths, dropCloths } from './standouts.js';
 import { PRINCES, cloths as cloths2, dropCloths as dropCloths2 } from './princes.js';
 import { WILDS, cloths as cloths3, dropCloths as dropCloths3 } from './wilds.js';
@@ -48,12 +48,12 @@ void main(){int r=int(iA.y+.5);float mt=look.w,pr=floor(mt/8.+.001);mt-=pr*8.;fl
  // (page: seen as the page sees: each set down by its slant, and himself as straight on as its people are)
  if(page.w>.5){w=vec3(w.x-page.x*iPos.z,w.y-page.y*iPos.z-page.z*p.z,w.z);}
  vec4 v=viewMatrix*vec4(w,1.);vZ=v.z;vN=mat3(viewMatrix)*n;int tl=int(look.x+.5),k=tl&31;
- vC=(k==0?iC:k==1?iS*.86:k==2?iH:k==3?iM:k==4?vec3(.150,.148,.170):k==5?iW:k==6?iT:k==7?vec3(.80,.77,.71):k==8?vec3(.56,.58,.56):k==9?vec3(.085,.082,.100):k==10?vec3(.34,.17,.08):k==11?vec3(.13,.09,.07):k==12?vec3(.62,.58,.54):k==13?vec3(.66,.53,.30):k==14?vec3(.21,.20,.10):XC[k-15])*look.z;if(tl/32==4||(tl/32>5&&tl/32<11))vC=vec3(look.z);
+ vC=(k==0?iC:k==1?iS*.86:k==2?iH:k==3?iM:k==4?vec3(.150,.148,.170):k==5?iW:k==6?iT:k==7?vec3(.80,.77,.71):k==8?vec3(.56,.58,.56):k==9?vec3(.085,.082,.100):k==10?vec3(.34,.17,.08):k==11?vec3(.13,.09,.07):k==12?vec3(.62,.58,.54):k==13?vec3(.66,.53,.30):k==14?vec3(.21,.20,.10):XC[k-15])*look.z;if(tl/32==4||(tl/32>5&&tl/32!=11))vC=vec3(look.z);
  float id=look.y;bool sk=id>13.5&&id<19.5;id=id>199.5?24.+mod((id-200.)*5.+of*11.,39.):id>99.5?CL[int(mod(id-100.+of*5.,17.))]:id;
  vT=k==1?iS*vec3(.70,.41,.38):iT;vS=iS*.86;vU=uv;vI=vec4(id,sk?.872:1.,mt,float(tl/32));vL=iL;gl_Position=projectionMatrix*v;}`;
 const FS = `precision highp float;in vec3 vN,vC,vT,vS;in float vZ;in vec2 vU;flat in vec4 vI;flat in vec4 vL;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform sampler2D map;uniform float zAt,zR;uniform vec4 haze;
 #ifdef ONE
-uniform sampler2D scale,weave,piece,paint,bead,wild,net,lace,vein,pleat;
+uniform sampler2D scale,weave,piece,paint,bead,wild,net,lace,vein,pleat,skins;
 #endif
 void main(){vec3 n=normalize(vN),c=vC;bool in_=!gl_FrontFacing;if(in_)n=-n;float al=vI.y,id=vI.x,mt=vI.z,d=dot(n,vec3(.40,.52,.755)),glint=0.;
  // his pattern: the trimming's colour, how light, and the skin through it
@@ -66,6 +66,8 @@ void main(){vec3 n=normalize(vN),c=vC;bool in_=!gl_FrontFacing;if(in_)n=-n;float
  else if(tl==4||tl==6){c*=(tl==4?texture(paint,vU):texture(wild,vU)).rgb*.88;if(mt<4.5)c*=d>.66?1.10:d>.14?1.:.76;}
  // (a net of scales that goes on and on; lace, with holes right through it; petals with veins in them; and fine pleats)
  else if(tl>6&&tl<11){vec4 t=tl==7?texture(net,vU):tl==8?texture(lace,vU):tl==9?texture(vein,vU,-.6):texture(pleat,vU);if(t.a<.5)discard;c*=t.rgb*.88;if(tl>8)c*=mix(.74,1.20,smoothstep(-.35,.95,d));else if(mt<4.5)c*=d>.72?1.22:d>.40?1.06:d>.06?.92:.70;if((tl==8||tl==9)&&mt<.5)n=vec3(-.10,-.16,.98);}   // (no light along the edges of its holes: they are too many)
+ // (skin, as it is on whoever it is)
+ else if(tl==12)c*=texture(skins,vU,-.4).rgb*.86;
  else if(tl==5){vec4 t=texture(bead,vU);c*=t.g*2.;c+=(c*1.1+vec3(.20,.10,.03))*t.b*smoothstep(.0,.5,d);}
  if(mt>4.5&&mt<5.5){float y=n.y*.72+n.x*.42;c*=d>.55?1.22:d>.05?1.:.62;c*=y<-.45?.7:1.;glint=max(smoothstep(.955,.972,d),smoothstep(.70,.73,-n.x*.55+n.y*.42+n.z*.60)*(1.-smoothstep(.78,.80,-n.x*.55+n.y*.42+n.z*.60))*.35);}
  else if(mt>5.5&&mt<6.5){float e=d>.80?1.20:d>.40?1.06:d>.0?.90:d>-.4?.76:.64;c*=e<1.?mix(vec3(1.10,.72,.78),vec3(1.),e)*e:vec3(e);if(in_)c*=2.1;}
@@ -84,7 +86,7 @@ c=mix(mix(c,vT,t.r),vS,t.b)*t.g*2.;if(t.b>.86){al=.872;mt=0.;id=19.;}}
  if(in_&&tl!=9)c*=.42;
  c*=vL.rgb*vL.a;
  // (close to a flame nothing they wear and nobody's skin goes near white: the light's planes, ink.js, and the finish's glow go over this, and take what is brighter to yellow)
- float most=al<.9?.60:id>23.5?.68:.62;
+ float most=al<.9?.57:id>23.5?.68:.62;
 #ifdef ONE
  if((tl==3||tl==11)&&al>.9&&id<23.5)most=.60;if(tl==4||(tl>5&&tl<11))most=tl==9?.74:tl==10?.60:.68;
 #endif
@@ -92,7 +94,8 @@ c=mix(mix(c,vT,t.r),vS,t.b)*t.g*2.;if(t.b>.86){al=.872;mt=0.;id=19.;}}
  // sheer: thin where it is seen straight on and thick where it turns away, its folds lighter on the side of the light; over whatever is behind it, and no part of the ink's pictures
  {float e=1.-abs(n.z),w=dot(normalize(n.xy+1e-4),vec2(.6,.8))*e,a0=0.;c=vC;if(tl==9){vec4 t=texture(vein,vU,-.9);if(t.a<.42)discard;c*=t.rgb*.96;a0=t.a*2.-1.;}c*=(1.+.55*smoothstep(.15,.7,w)-.30*smoothstep(.2,.8,-w));al=mt>2.5?1.:mt>1.5?mix(.55,.92,pow(e,1.4)):mt>.5?.80:mix(.33,.86,pow(e,1.5));al=max(al,a0);c*=vL.rgb*vL.a;c*=min(1.,.66/max(c.r,max(c.g,c.b)));if(haze.w>0.)c=mix(haze.rgb,c,exp(vZ*haze.w));o0=vec4(c,al);o1=vec4(0.);return;}
 #endif
- c*=min(1.,most/max(c.r,max(c.g,c.b)));c=mix(c,vec3(.93,.80,.76)*min(1.,vL.a),glint);
+ // (skin keeps the light and dark that are painted on it: it is his skin itself that is held down, and all of it with that)
+ if(al<.9){vec3 b=vS*vL.rgb*vL.a;c*=min(1.,most/max(b.r,max(b.g,b.b)));c*=min(1.,.58/max(c.r,max(c.g,c.b)));}else c*=min(1.,most/max(c.r,max(c.g,c.b)));c=mix(c,vec3(.93,.80,.76)*min(1.,vL.a),glint);
  if(haze.w>0.)c=mix(haze.rgb,c,exp(vZ*haze.w));o0=vec4(c,al);o1=vec4(n.xy*.5+.5,id/127.,clamp((vZ-zAt)/zR+.5,0.,1.));}`;
 const MASKS = ['#c9a24a', '#b9c0cc', '#5a3a24', '#8a2f3e', '#2f7a68'], SKIN = ['#c99a78', '#e0b896', '#8a5a3e', '#b07c5a', '#d8c2b0', '#6e4630'], L3 = new Map(), L = h => { let v = L3.get(h); if (!v) L3.set(h, v = lin(h)); return v; };
 // what somebody wears: his place in DRESS (sk_ballroom.js), or for one who has none yet his own colours on one of the six
@@ -112,12 +115,12 @@ function frames(q) { const F = [], J = DANCE.joints(q), u = q.u, c0 = Math.cos(q
   for (const i of [0, 1]) { const X = nrm(q.toe[i]), Z = nrm(cross(X, [0, 1, 0])); F[i ? B.ftL : B.ftR] = [X, cross(Z, X), Z, q.A[i]]; } F[B.skirt] = F[B.hip]; F.J = J; return F; }
 export class Crowd {
   constructor() { this.data = new Float32Array(WIDE * ROWS * 4); this.tex = new THREE.DataTexture(this.data, WIDE, ROWS, THREE.RGBAFormat, THREE.FloatType); this.tex.minFilter = this.tex.magFilter = THREE.NearestFilter; this.u = { bones: { value: this.tex }, map: { value: null }, page: { value: new THREE.Vector4() }, zAt: { value: 0 }, zR: { value: 300 }, haze: { value: new THREE.Vector4() } }; const back = q => frames(q).map(inv); this.back = { m: back(rest(false)), w: back(rest(true)) }; for (const o of ONES) this.back[o.id] = back(o.stance());
-    this.m = raw(VS, FS, this.u, { side: THREE.DoubleSide }); this.one = raw(VS, '#define ONE\n' + FS, Object.assign(this.uo = { scale: { value: null }, weave: { value: null }, piece: { value: null }, paint: { value: null }, bead: { value: null }, wild: { value: null }, net: { value: null }, lace: { value: null }, vein: { value: null }, pleat: { value: null } }, this.u), { side: THREE.DoubleSide }); this.veil = raw(VS, '#define ONE\n#define VEIL\n' + FS, Object.assign({}, this.uo, this.u), { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor }); this.scene = new THREE.Scene(); this.sets = Array(SETS).fill(null); }
+    this.m = raw(VS, FS, this.u, { side: THREE.DoubleSide }); this.one = raw(VS, '#define ONE\n' + FS, Object.assign(this.uo = { scale: { value: null }, weave: { value: null }, piece: { value: null }, paint: { value: null }, bead: { value: null }, wild: { value: null }, net: { value: null }, lace: { value: null }, vein: { value: null }, pleat: { value: null }, skins: { value: null } }, this.u), { side: THREE.DoubleSide }); this.veil = raw(VS, '#define ONE\n#define VEIL\n' + FS, Object.assign({}, this.uo, this.u), { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor }); this.scene = new THREE.Scene(); this.sets = Array(SETS).fill(null); }
   // one of the bodies: the six whole (0 to 5), the six for far off (6 to 11), what those who play have in their hands (12 for a man, 13 for a woman), and from 14 the ones there is
   // one of each of, whole and for far off
-  set(k) { if (this.sets[k]) return this.sets[k]; if (!this.u.map.value) this.u.map.value = atlas(); const O = k > 13 ? ONES[k - 14 >> 1] : null, w = k > 11 ? k - 12 : Math.floor(k % 6 / 3), g = O ? (this.half && this.half.k === k ? this.half.kit : O.make(k % 2 > 0)).geo() : k > 11 ? played(w) : build(w ? 'w' : 'm', k % 3, k > 5), A = {}, MOST = O ? 4 : MANY; this.half = null; for (const [n, z] of [['iPos', 4], ['iA', 4], ['iL', 4], ['iC', 3], ['iH', 3], ['iM', 3], ['iS', 3], ['iW', 3], ['iT', 3]]) { A[n] = new THREE.InstancedBufferAttribute(new Float32Array(MOST * z), z); A[n].setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, A[n]); } g.instanceCount = 0; if (O && !this.uo.scale.value) { const c = Object.assign({}, cloths(), cloths2(), cloths3(), cloths4(), cloths5()); for (const n in c) this.uo[n].value = c[n]; } const q = new THREE.Mesh(g, O ? g.groups.length ? [this.one, this.veil] : this.one : this.m); q.frustumCulled = false; this.scene.add(q); return this.sets[k] = { g, A, q, most: MOST, veil: g.groups.length > 0 }; }
+  set(k) { if (this.sets[k]) return this.sets[k]; if (!this.u.map.value) this.u.map.value = atlas(); const O = k > 13 ? ONES[k - 14 >> 1] : null, w = k > 11 ? k - 12 : Math.floor(k % 6 / 3), g = O ? (this.half && this.half.k === k ? this.half.kit : O.make(k % 2 > 0)).geo() : k > 11 ? played(w) : build(w ? 'w' : 'm', k % 3, k > 5), A = {}, MOST = O ? 4 : MANY; this.half = null; for (const [n, z] of [['iPos', 4], ['iA', 4], ['iL', 4], ['iC', 3], ['iH', 3], ['iM', 3], ['iS', 3], ['iW', 3], ['iT', 3]]) { A[n] = new THREE.InstancedBufferAttribute(new Float32Array(MOST * z), z); A[n].setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, A[n]); } g.instanceCount = 0; if (O && !this.uo.scale.value) { const c = Object.assign({}, cloths(), cloths2(), cloths3(), cloths4(), cloths5(), { skins: faces() }); for (const n in c) this.uo[n].value = c[n]; } const q = new THREE.Mesh(g, O ? g.groups.length ? [this.one, this.veil] : this.one : this.m); q.frustumCulled = false; this.scene.add(q); return this.sets[k] = { g, A, q, most: MOST, veil: g.groups.length > 0 }; }
   // made one at a time, a picture apart, while nothing of them is seen yet: true when they all are
-  ready() { if (!this.u.map.value) { this.u.map.value = atlas(); return false; } if (!cloths(true) || !cloths2(true) || !cloths3(true) || !cloths4(true) || !cloths5(true)) return false; const k = this.sets.indexOf(null); if (k > 13 && !this.half) { this.half = { k, kit: ONES[k - 14 >> 1].make(k % 2 > 0) }; return false; } if (k >= 0) this.set(k); return k < 0; }
+  ready() { if (!this.u.map.value) { this.u.map.value = atlas(); return false; } if (!cloths(true) || !cloths2(true) || !cloths3(true) || !cloths4(true) || !cloths5(true)) return false; if (!this.uo.skins.value) { this.uo.skins.value = faces(); return false; } if (!there()) return false; const k = this.sets.indexOf(null); if (k > 13 && !this.half) { this.half = { k, kit: ONES[k - 14 >> 1].make(k % 2 > 0) }; return false; } if (k >= 0) this.set(k); return k < 0; }
   // the bodies' bones, a row each, as how far each has come from where it was when the body was made; and what hangs from the hips
   bones(rows) { const D = this.data; rows.slice(0, ROWS).forEach((q, r) => { const F = frames(q), fem = q.B.heel > 0, bk = this.back[q.one || (fem ? 'w' : 'm')], o0 = r * WIDE * 4; for (let b = 0; b < N; b++) { const [X, Y, Z, O] = F[b], [a, e, g, t] = bk[b], o = o0 + b * 12; for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) D[o + i * 4 + j] = X[i] * a[j] + Y[i] * e[j] + Z[i] * g[j]; D[o + i * 4 + 3] = X[i] * t[0] + Y[i] * t[1] + Z[i] * t[2] + O[i]; } } this.hang(q, F, o0 + N * 12, fem); }); this.tex.needsUpdate = true; }
   // Down the line from his hips to the floor between his feet, how far out his legs are each way round: whatever of a leg is above a level holds the cloth out there too, since it

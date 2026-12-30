@@ -76,23 +76,23 @@ const GROUPS={door:[1860,158],arms:[1590,166],lantern:[1330,160],guns:[1080,158]
 // the picture's own colours, and the rest are the same clothes in others: cloth, second (waistcoat, braid), trim (embroidery, buttons, gilding), mask and hair. No violet (Tuiolet's),
 // no black with gold leaf (Ilyas's), nobody in all white.
 const DRESS={m:[
-  [['#33211f','#74402f','#8d857b','#7d5b3c','#6f5a42','#dcae90'],['#2b2f22','#5d5a34','#9a9272','#6a6238','#3a2a1c'],['#23292f','#4a5a62','#9aa0a0','#7b8288','#8b7a5c'],['#3b1f22','#6b4a3a','#a08a6c','#8a6a3e','#1f1815']],
-  [['#4a2038','#6b1c3e','#b39a62','#421b31','#8e8f96','#d8b49a'],['#1c3432','#2c5a54','#b39a62','#1a3330','#c4c0b6'],['#2c2f36','#5a2630','#a9a9ad','#2a2c33','#4a3a2e'],['#43311f','#7a4a22','#c0a05c','#3c2a1a','#a49a88']],
-  [['#1a1d3a','#74757a','#7f869c','#666b76','#38281f','#c98f66'],['#3a1c22','#8a7f70','#a07c6c','#8a6a44','#241b18'],['#1f3227','#7c7a68','#8a9a80','#6c7468','#7a5a3a'],['#33291f','#8a8272','#a8946c','#8c7a50','#1c1714']],
+  [['#33211f','#74402f','#8d857b','#7d5b3c','#6f5a42','#dcae92'],['#2b2f22','#5d5a34','#9a9272','#6a6238','#3a2a1c'],['#23292f','#4a5a62','#9aa0a0','#7b8288','#8b7a5c'],['#3b1f22','#6b4a3a','#a08a6c','#8a6a3e','#1f1815']],
+  [['#4a2038','#6b1c3e','#b39a62','#421b31','#8e8f96','#dcc4b4'],['#1c3432','#2c5a54','#b39a62','#1a3330','#c4c0b6'],['#2c2f36','#5a2630','#a9a9ad','#2a2c33','#4a3a2e'],['#43311f','#7a4a22','#c0a05c','#3c2a1a','#a49a88']],
+  [['#1a1d3a','#74757a','#7f869c','#666b76','#38281f','#d99a66'],['#3a1c22','#8a7f70','#a07c6c','#8a6a44','#241b18'],['#1f3227','#7c7a68','#8a9a80','#6c7468','#7a5a3a'],['#33291f','#8a8272','#a8946c','#8c7a50','#1c1714']],
   // (the cobra: snakeskin, the hood's lining, the gold in his scales, the mask; the peony: the damask's ground, its pale petals, the damask's figure, its red ones. One of each)
-  [['#1a3528','#b3a280','#9a8a3a','#1a3a2d','#8a745c','#e2b295']],[['#b47b79','#c2737a','#874549','#6c1020','#1e1715','#dfa984']],
+  [['#1a3528','#b3a280','#9a8a3a','#1a3a2d','#8a745c','#e2bda4']],[['#b47b79','#c2737a','#874549','#6c1020','#1e1715','#e0ac88']],
   // (the desert prince: the wrap, his scarf, gold, the visor; the magpie: his coat, the waistcoat, the lace over it)
-  [['#b89c70','#7a2818','#b98a3c','#8a4412','#1f1a17','#bd8558']],[['#101a31','#4b627e','#2a3e61','#101a31','#121014','#74431f']],
+  [['#b89c70','#7a2818','#b98a3c','#8a4412','#1f1a17','#cf935c']],[['#101a31','#4b627e','#2a3e61','#101a31','#121014','#6c3a22']],
   // (the stag: his velvet, the waistcoat, the twigs, the mask; the pheasant: his silk, brown cloth, the brocade's figure, the mask)
-  [['#263e1c','#66402d','#7c4b34','#4a2c1c','#3a2115','#dcbaa2']],[['#7a2e13','#2a1913','#8a4c22','#8a4520','#20140f','#84502f']]],
+  [['#263e1c','#66402d','#7c4b34','#4a2c1c','#3a2115','#e6cdb8']],[['#7a2e13','#2a1913','#8a4c22','#8a4520','#20140f','#8a4f2e']]],
  w:[
-  [['#475c70','#475c70','#a8714a','#475c70','#5a3b26','#d29a6c'],['#3d6153','#3d6153','#b59a5c','#3d6153','#1e1714'],['#7a4650','#7a4650','#c2a27a','#7a4650','#a8926c'],['#8a6a3c','#8a6a3c','#6a3a22','#8a6a3c','#3a2620']],
-  [['#85856c','#85856c','#c0a05c','#a08a50','#3a2a22','#d3a283'],['#5f7a80','#5f7a80','#b8bcc0','#9aa0a6','#6a4a30'],['#8e5f4e','#8e5f4e','#c0a05c','#a88848','#1f1815'],['#6d7a56','#6d7a56','#b08a56','#8c6c3c','#9a8258']],
-  [['#3f1811','#3f1811','#6e2219','#743026','#aca496','#e2c8b4'],['#17343a','#17343a','#2f6a6c','#23585c','#4a3324'],['#4a3216','#4a3216','#8a5a24','#8a6230','#231a16'],['#24382a','#24382a','#4a7a52','#3a6248','#8a5a36']],
+  [['#475c70','#475c70','#a8714a','#475c70','#5a3b26','#dc9a63'],['#3d6153','#3d6153','#b59a5c','#3d6153','#1e1714'],['#7a4650','#7a4650','#c2a27a','#7a4650','#a8926c'],['#8a6a3c','#8a6a3c','#6a3a22','#8a6a3c','#3a2620']],
+  [['#85856c','#85856c','#c0a05c','#a08a50','#3a2a22','#d6a583'],['#5f7a80','#5f7a80','#b8bcc0','#9aa0a6','#6a4a30'],['#8e5f4e','#8e5f4e','#c0a05c','#a88848','#1f1815'],['#6d7a56','#6d7a56','#b08a56','#8c6c3c','#9a8258']],
+  [['#3f1811','#3f1811','#6e2219','#743026','#aca496','#e4ccb6'],['#17343a','#17343a','#2f6a6c','#23585c','#4a3324'],['#4a3216','#4a3216','#8a5a24','#8a6230','#231a16'],['#24382a','#24382a','#4a7a52','#3a6248','#8a5a36']],
   // (one of each: the viper: her scales, the lace behind them, gold, the mask; the koi: the red of her sleeves' organza, the pale of her skirt's, the wire in its edges, the mask)
-  [['#0a2a25','#071f1b','#b98a3c','#143c22','#4e3b29','#d0b09a']],[['#b04234','#b98e74','#c47e4c','#8a1512','#1c1714','#d8a888']],
+  [['#0a2a25','#071f1b','#b98a3c','#143c22','#4e3b29','#e4cbb4']],[['#b04234','#b98e74','#c47e4c','#8a1512','#1c1714','#e0ac8c']],
   // (the orchid: her petals where they have no veins, the coral of their folds, the wire in their edges, the mask; the desert princess: her pleats, the rust of her scarf, gold, amber)
-  [['#b0604a','#a03a28','#8a4426','#b23c26','#96602f','#e2ac8c']],[['#b3986e','#8a3a1a','#c9924a','#b85c16','#7a5c3a','#bd875c']]]};
+  [['#b0604a','#a03a28','#8a4426','#b23c26','#96602f','#e2a886']],[['#b3986e','#8a3a1a','#c9924a','#b85c16','#7a5c3a','#c98f5e']]]};
 // (DRESS ends)
 // one of them put into his clothes: fit, and which of its colours
 const dressed=(G,fit,way)=>{const[col,vest,trim,mask,hair,skin]=DRESS[G.r][fit][way%DRESS[G.r][fit].length];return Object.assign(G,{fit,look:{col,vest,trim,mask,hair,skin},col,hair});};
