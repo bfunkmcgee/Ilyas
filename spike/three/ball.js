@@ -133,6 +133,10 @@ const SHOTS = {
   // each on his feet, from between the two of them
   e_rise(t, d) { const T = BALL.toys[0], u = ease(t / d); return { p: [T.x + lerp(150, 164, u), lerp(34, 42, u), -T.d + lerp(74, 60, u)], t: [T.x, lerp(66, 112, ease(t / d * 1.2)), -T.d], fov: 60, who: 'W' }; },
   e_rise2(t, d) { const T = BALL.toys[1], u = ease(t / d); return { p: [T.x - lerp(168, 158, u), lerp(36, 40, u), -T.d + lerp(74, 64, u)], t: [T.x, lerp(80, 122, ease(t / d * 1.2)), -T.d], fov: 62, who: 'W' }; },
+  // each of them says his piece, from low before him; and her, hearing it
+  e_please(t, d) { const T = BALL.toys[0], u = ease(t / d); return { p: [T.x + lerp(104, 92, u), lerp(136, 142, u), -T.d + lerp(34, 28, u)], t: [T.x + 4, 156, -T.d], fov: 44, who: 'W', shake: .1 }; },
+  e_thanks(t, d) { const T = BALL.toys[1], u = ease(t / d); return { p: [T.x - lerp(104, 92, u), lerp(140, 146, u), -T.d + lerp(34, 28, u)], t: [T.x - 4, 164, -T.d], fov: 44, who: 'W', shake: .1 }; },
+  e_manners(t, d, R) { return face(R.l, lerp(70, 60, ease(t / d)), -3, 17, 40, { who: 'KL', ty: -6 }); },
   e_mock(t, d, R) { const h = R.t.head, u = ease(t / d); return { p: rel(h, lerp(-46, -36, u), -10, lerp(80, 70, u)), t: rel(h, 0, -8, 0), fov: 40, who: 'T' }; },
   e_flee(t, d) { const u = ease(t / d); return { p: [lerp(548, 536, u), lerp(258, 262, u), -372], t: [450, 276, lerp(-450, -500, u)], fov: 56, who: 'T' }; },
   e_pact(t, d, R) { return face(R.l, lerp(76, 62, ease(t / d)), -4, 18, 42, { who: 'KL', ty: -7 }); },

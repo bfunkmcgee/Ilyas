@@ -13,6 +13,7 @@ import { I, FIRE, Sol, skin, rod, block, along, facing, frame, inside, between, 
 import { singleEdge } from './wardrobe.js';
 import * as A from './chaperone_a.js';
 import * as B from './chaperone_b.js';
+/* global S */
 const PI = Math.PI, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), KIND = [A.WARRIOR, B.WARRIOR];
 export const C = { gilt: '#c3954e', gilt2: '#8a6733', steel2: '#5d6470', dark: '#33353c', wax: '#d3c19b', glow: FIRE.core };
 
@@ -37,6 +38,9 @@ function bones(Q, q, f, T) { const { P, up, T: Tk, F, Zz, sz, hp, hx, hy, hz, HK
 function neck(f, T, b) { const on = T.out > .02; if (T.out < 1) { b.head = between(frame(madd(b.C.o, b.C.y, -13 * b.sz), b.C.x, b.C.y, b.C.z, b.head.k * .60), b.head, Math.max(.001, T.out)); for (const m of [f.head, f.hair]) { const h = b.head; f.put(m, h.x, h.y, h.z, h.o, h.k); m.visible = on; } T.in = true; } else if (T.in) { f.head.visible = f.hair.visible = true; T.in = false; } }
 const jawAt = (h, p, a) => { const c = Math.cos(a), s = Math.sin(a); return frame(madd(h.o, h.x, p[0] * h.k, h.y, p[1] * h.k), madd(mul(h.x, c), h.y, -s), madd(mul(h.y, c), h.x, s), h.z, h.k); };
 
+// his jaw, while a line of his is being typed out: it goes by the clock, a clack to a syllable
+const saying = k => { const s = typeof S !== 'undefined' && S.say; if (!s || s.who !== NAMES[k]) return 0; const t = S.t - s.t0; return t < 0 || t > s.text.length / 46 + .15 ? 0 : .05 + .24 * Math.abs(Math.sin(t * 13)) * (.6 + .4 * Math.sin(t * 5.1)); };
+
 // ---------- him ----------
 const BUILT = {}, once = (k, f) => BUILT[k] || (BUILT[k] = f());
 // kind 0: the one with the long blade; 1: the one with the glaive
@@ -45,7 +49,7 @@ function extras(kind) { const W = KIND[kind]; return ({ stiff, fig }) => { const
     const soft = new Set([fig.torso.geo, fig.neck.geo, ...fig.arm.flatMap(a => [a.g.geo, a.c.geo]), ...fig.leg.map(g => g.geo)]); for (const m of fig.body.children) if (soft.has(m.geometry)) m.visible = false; for (const m of [fig.head, fig.hair, ...fig.fist, ...fig.open, ...fig.shoe]) m.material = m2;
     const bone = (k, s) => own(once(kind + k + (s || ''), () => W.bones[k](s))), R = { chest: bone('chest'), pelvis: bone('pelvis'), up: [bone('upper', 1), bone('upper', -1)], fore: [bone('fore', 1), bone('fore', -1)], thigh: [bone('thigh', 1), bone('thigh', -1)], shin: [bone('shin', 1), bone('shin', -1)] }; T.eyes = own(once('eyes' + kind, W.eyes)); T.jaw = own(once('jaw' + kind, W.jaw)); W.many(T, many);
     const E = EDGE[kind]; T.edge = new Plasma(E.x0 + 2, E.x1, t => E.edge(lerp(2 / (E.x1 - E.x0), 1, t)), 34, kind ? 1.25 : .88); T.edgeM = own(T.edge.geo);
-    return [(Q, q, f) => { const b = bones(Q, q, f, T), set = (m, g) => { f.put(m, g.x, g.y, g.z, g.o, g.k); m.visible = true; }; T.b = b; T.q = q; neck(f, T, b); for (const k of ['up', 'fore', 'thigh', 'shin']) for (const i of [0, 1]) set(R[k][i], b[k][i]); set(R.chest, b.C); set(R.pelvis, b.H); set(T.eyes, b.head); set(T.jaw, jawAt(b.head, W.pin, T.gape + (b.dead ? .22 : 0))); T.jaw.visible = T.out > .02; T.eyes.visible = T.out > .02 && !b.dead && !q.severed && T.wake > .02 && !(T.wake < 1 && Math.sin(b.now * 61) < -.2);
+    return [(Q, q, f) => { const b = bones(Q, q, f, T), set = (m, g) => { f.put(m, g.x, g.y, g.z, g.o, g.k); m.visible = true; }; T.b = b; T.q = q; neck(f, T, b); for (const k of ['up', 'fore', 'thigh', 'shin']) for (const i of [0, 1]) set(R[k][i], b[k][i]); set(R.chest, b.C); set(R.pelvis, b.H); set(T.eyes, b.head); set(T.jaw, jawAt(b.head, W.pin, T.gape + (b.dead ? .22 : saying(kind)))); T.jaw.visible = T.out > .02; T.eyes.visible = T.out > .02 && !b.dead && !q.severed && T.wake > .02 && !(T.wake < 1 && Math.sin(b.now * 61) < -.2);
       // his weapon's edge goes where the weapon is
       const w = q.other && f.lent.get(q.other), hot = w && w.visible && !b.dead && T.lit > .01; T.edgeM.visible = !!hot; T.held = hot ? w.matrix : null; T.weapon = w && w.visible ? w : null; if (hot) { T.edge.set(b.now, T.lit); T.edgeM.matrix.copy(w.matrix); T.edgeM.matrixWorldNeedsUpdate = true; } T.on = W.on(T, b); if (!T.hung) dress(T, null); }]; }; }
 

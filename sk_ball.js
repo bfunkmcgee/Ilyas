@@ -58,13 +58,14 @@ const BALLSAYS={
   // 9: the empty ballroom
   challenge:[[LADY,'Where have your guests gone, Tuiolet? What is this?'],[LADY,'Elves have been taken before tonight. The trail always ends at your door.'],[STAR,'What a thing to say at a party.']],
   gift:[[STAR,'And you. Still alive. How disappointing.'],[STAR,'But two problems in one room is a gift, and I have new toys to test.']],
-  drop2:[STAR,'Please see our guests out.\nPlease and thank you! \u2665\uFE0E'],mock:[STAR,'A disgraced lady and a stray. You do make a handsome pair.'],
+  drop2:[STAR,'Please see our guests out.\nPlease and thank you! \u2665\uFE0E'],
+  manners:[['Dozo','Please expose your neck and arteries for a painless demise.'],['Domo','Thank you for your cooperation in your annihilation.'],[LADY,'If manners could kill.']],mock:[STAR,'A disgraced lady and a stray. You do make a handsome pair.'],
   pact:[[LADY,'Shall we?'],[HERO_NAME,'I will lead.']],
   // 11: the same steps
   thanks:[[LADY,'Much better than your waltz. Thank you for the help.'],[LADY,'I do hope I shall see you around.']],
   // 12: back at the door
   knock:'Knock, knock.'};
-const PLATE={[LADY]:'#c3ccd8',[STAR]:'#c79be8',[LEADER]:'#d8c79a','Elite guard':'#aab4c8'};
+const PLATE={[LADY]:'#c3ccd8',[STAR]:'#c79be8',[LEADER]:'#d8c79a','Elite guard':'#aab4c8',Dozo:'#d9a441',Domo:'#c9563f'};
 function* says(L,o={}){yield* speak(L[0],L[1],Object.assign({col:PLATE[L[0]]||null},o));}
 // a line spoken over a film that is keeping time: said at its beat, gone in its own time
 function* saysAt(b,L,dur){yield* untilBeat(b);yield* says(L,{timed:true,dur:dur||Math.max(1.5,.8+L[1].length*.05)});}
@@ -355,7 +356,10 @@ BALL_STAGES.push({key:'duet',num:'',title:'',sub:'',part:'ball',arena:'ballroom'
       yield* at(TOY.wake[1]+.08);ufilm('e_bud',.86);yield* at(TOY.wake[1]+.94);ufilm('e_bloom',1.52);yield* at(TOY.wake[1]+2.46);ufilm('e_burn',TOY.open[1]-2.44);yield* at(off[1]+.04);ufilm('e_drop2',TOY.up[0]-off[1]);yield* at(TOY.up[0]-.10);ufilm('e_rise',1.4);yield* at(TOY.up[1]-.05);ufilm('e_rise2',2.1);yield* at(TOY.up[1]+2.0);})(),
       (function*(){yield* wait(.9);yield* all(goTo(K,TOGETHER[0][0],TOGETHER[0][1],110,{direct:true}),goTo(L,TOGETHER[1][0],TOGETHER[1][1],110,{direct:true}));K.facing=-1;L.facing=1;})(),(function*(){yield* at(TOY.up[0]);yield* says(T.drop2,{timed:true,dur:3.1});})());
     // on their feet, and the game's own from here
-    for(const[i,f]of W.entries())toyUp(f,i);ballCam(530,420,1.4,{xn:534,wn:300,band:[-230,60]});ufilm('e_mock',4);yield* all(says(T.mock),...W.map((f,i)=>goTo(f,st.spawn[i+1][0],st.spawn[i+1][1],46,{direct:true})));
+    for(const[i,f]of W.entries())toyUp(f,i);
+    // the two of them have their own manners; and what she makes of them
+    ufilm('e_please',5);yield* says(T.manners[0]);ufilm('e_thanks',5);yield* says(T.manners[1]);ufilm('e_manners',3);yield* says(T.manners[2]);
+    ballCam(530,420,1.4,{xn:534,wn:300,band:[-230,60]});ufilm('e_mock',4);yield* all(says(T.mock),...W.map((f,i)=>goTo(f,st.spawn[i+1][0],st.spawn[i+1][1],46,{direct:true})));
     B.grand=S.t;S.hooks.sound('gate',.8,{take:1});yield* ballShot('e_flee',2.4,(function*(){yield* wait(.3);yield* goTo(Tu,BALL.stair.x,BALL.land.d1-4,74,{direct:true});Tu.gone=true;})());
     // and the two of them look at each other
     ballCam(450,420,1.8,{xn:450,wn:290,band:[90,470]});K.facing=1;L.facing=-1;ufilm('e_pact',2.2);yield* says(T.pact[0]);ufilm('e_pact2',2.0);yield* says(T.pact[1]);
