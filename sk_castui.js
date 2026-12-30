@@ -913,9 +913,11 @@ function isAlly(f){return!!f&&!!f.ally&&f.team===0;}
 function castOn(f){return CastLook.ok&&!S.classicLook&&(isElf(f)||isHuman(f)||isAlly(f));}
 // a crew member dresses for the room he comes into: the dining room, the kitchen, the lobby, or the street outside the restaurant
 function castRoom(f){return f.p2?'kitchen':f.p3?'lobby':S.arenaKey==='restaurant'?'dining':'street';}
+const OWN_LOOK={Steeliea:1};
 function castSpec(f){
   if(isHuman(f)){const room=castRoom(f),seed=f.seed||f.idx,c=f._cspec;if(c&&c.seed===seed&&c.room===room)return c.spec;f._cspec={seed,room,spec:CastLook.crewSpec(room,seed,f.body&&f.body.bulk)};return f._cspec.spec;}
-  if(isAlly(f))return CastLook.CAST.Amri;
+  // (one of the cast who fights beside him is herself: Steeliea, V153)
+  if(isAlly(f))return OWN_LOOK[f.name]&&CastLook.CAST[f.name]||CastLook.CAST.Amri;
   return CastLook.CAST[f.name==='Mr. Hallowell'?'Hallowell':f.name];}
 function drawCast(f){
   const L=kaelLight(f),sp=castSpec(f);

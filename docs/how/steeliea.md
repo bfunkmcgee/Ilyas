@@ -15,7 +15,10 @@ Sweep or Grab as for anyone, and she picks the move (his word, 30 December 2026:
 A fighter named `Steeliea` with a dagger (`weapon: 'dagger'`; seed 7391, skill 5 is how she was made and tried) fights this way by herself, for or
 against Ilyas. Nothing else has to be asked for. The knives, the thigh rig, the reel on her wrist and her heels are parts of her (silver.js).
 
-- With `K.stow` true, or with her weapon knocked out of her hand, she stands and fights like anyone. `yield* thighAct(K, true)` draws both knives.
+- With `K.stow` true, or with her weapon knocked out of her hand, she stands and fights like anyone. `yield* thighAct(K, true)` draws both knives,
+  `false` puts them back. She draws and sheathes them standing, where her hands are at her thigh, and goes down into her stance as the blades come away
+  (`up`, prowl.js): low, her leg was not where her hand went.
+- Beside Ilyas she is drawn as herself (`OWN_LOOK`, sk_castui.js); anyone else who fights beside him is drawn as Amri.
 - **Against a machine** put `bloodless = true` on it: her sequences and Ilyas's then throw sparks and ring where they would bleed (`spray`, `wet`,
   sk_feel.js). The game's own wound and death are the scene's to keep dry (the ballroom does it in sk_ballfight.js). A machine must not be a `beast` if
   her legs and the wire are to be used on it.
