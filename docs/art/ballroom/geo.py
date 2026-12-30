@@ -56,6 +56,7 @@ def kind(q, n, mat, layer, name):   # which picture a piece of a face is in
     if layer == 'ceil': return (4, 0) if n[1] < -.5 else (5, .4)
     if abs(c[0] - MID) > 1475 and c[2] < 262 and layer in ('wall', 'fire') and n[2] > -.5 and mat in ('plaster', 'walnut', 'mahog', 'verde'): return (8, dict(plaster=(.36, .215, .125), verde=(.10, .24, .165)).get(mat, (.25, .115, .062)))   # (the depth of the ways in: gilt wood)
     if abs(c[0] - MID) > 1475 and c[2] < 262 and layer in ('wall', 'fire') and abs(n[0]) > .5: return (5, .55)
+    if 996 < c[0] < 1292 and c[2] > 410 and abs(n[0]) > .75 and mat == 'walnut' and layer == 'wall': return (8, (.44, .215, .115))   # (the two sides of the band's alcove: one colour from top to bottom)
     best = (0, None)
     for t, m in ((0, 0), (0, 1), (1, 0), (1, 1)):
         if m and (name[:5] in ('doorL', 'doorS') or abs(c[0] - MID) > 1475 or c[1] < 312 and c[2] > 300 and 300 < abs(c[0] - MID) < 900): continue   # (the ways in, and what is under the two galleries, are not the same on both sides)
@@ -117,6 +118,7 @@ for layer, name, off, big in O['big']:
         l = np.linalg.norm(n)
         if l < 40: continue
         n /= -l   # (x, h, d is the other way about from x, d, h)
+        if mat == 'verde' and n[1] < -.5 and abs(np.mean(q[:, 0]) - MID) > 1475: continue   # (the brass under the lintel lies in the same plane)
         # which way out: away from the piece's own middle is not known here, so both faces are drawn; the one that looks at the room counts
         if name.startswith('nearside'):
             if n[2] < -.15 or np.mean(q[:, 2]) < -1006: continue
