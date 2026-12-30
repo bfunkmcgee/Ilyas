@@ -287,17 +287,18 @@ function dSprite(spec,pose,o){const B=DS_BOX,cn=document.createElement('canvas')
   const F={p:DPOSE[pose].map(q=>({x:q.x,y:q.y})),facing:1,body:{h:1,bulk:o.bulk||1,headR:10.5},scarf:[],ground:60,t:0,weaponKey:o.other?'glass':'unarmed',wp:{unarmed:!o.other},dead:false};
   // (at the kit's least detail: the sprite is drawn at 2.5 pixels a unit of the figure but shows at under one, so a face's fine
   // lines would land under a unit of the world, the drawing guide's rule 2, and read as nothing; since V88)
-  CastLook.draw(c,F,spec,{dir:{x:.5,y:.85},key:'#ffb070',rimK:1.3,now:0,yaw:o.yaw||0,lod:0,drawOther:o.other?o.other(c):null});
+  CastLook.draw(c,F,spec,{dir:{x:.5,y:.85},key:'#ffb070',rimK:1.3,now:0,yaw:o.yaw||0,lod:0,still:true,drawOther:o.other?o.other(c):null});   // (still: a picture taken once; in the round since 30 Dec 2026, spike/three/guests.js)
   const H=DPOSE[pose][2];return{cn,hx:(H.x-B.x0)*DS_R,hy:(H.y-B.y0)*DS_R};}
 // the room's people as sprites, made the first time they are wanted (null: the old silhouettes)
-let DSPR;
-function dinerSprites(){if(DSPR!==undefined)return DSPR;DSPR=null;
+// (from figures they take a while, so they are made one person to a frame, and whoever is not made yet is not at his table yet: DTODO)
+let DSPR,DTODO=[];
+function dinerSprites(){if(DTODO.length){const fr=typeof S!=='undefined'?S._rf:0;if(DTODO.fr===fr)return DSPR;DTODO.fr=fr;try{DTODO.shift()();}catch(e){DTODO=[];DSPR=null;}return DSPR;}if(DSPR!==undefined)return DSPR;DSPR=null;const round=typeof THREED!=='undefined'&&THREED.on&&!THREED.err&&!THREED.lost;
   if(typeof CastLook==='undefined'||!CastLook.ok||typeof document==='undefined')return null;
   try{const out={diners:new Map(),waiter:null};
     DIN.forEach((W,wi)=>W.ds.forEach((d,i)=>{const r=rng(5101+wi*97+i*31),woman=d.hat==='bun'||r()<.3,sp=dinerSpec(7001+wi*131+i*17,woman),bulk=.92+r()*.24;
-      out.diners.set(d,{sit:dSprite(sp,'sit',{bulk}),lift:dSprite(sp,'lift',{bulk,other:dGlass}),drink:dSprite(sp,'drink',{bulk,other:dGlass}),
-        turn:dSprite(sp,'sit',{bulk,yaw:-.6}),watch:dSprite(sp,'stand',{bulk,yaw:-1.15})});}));
-    const wt=CastLook.crewSpec('dining',7),ws={...wt,head:{...wt.head,hat:null}};out.waiter={tray:dSprite(ws,'tray',{other:dTray}),watch:dSprite(ws,'stand',{yaw:-1.15})};
+      DTODO.push(()=>out.diners.set(d,{sit:dSprite(sp,'sit',{bulk}),lift:dSprite(sp,'lift',{bulk,other:dGlass}),drink:dSprite(sp,'drink',{bulk,other:dGlass}),
+        turn:dSprite(sp,'sit',{bulk,yaw:-.6}),watch:dSprite(sp,'stand',{bulk,yaw:-1.15})}));}));
+    const wt=CastLook.crewSpec('dining',7),ws={...wt,head:{...wt.head,hat:null}};DTODO.push(()=>{out.waiter={tray:dSprite(ws,'tray',{other:dTray}),watch:dSprite(ws,'stand',{yaw:-1.15})};});if(!round)while(DTODO.length)DTODO.shift()();
     DSPR=out;}catch(e){DSPR=null;}
   return DSPR;}
 // a sprite set down with its head at (hx, hy), s the diner's size, facing sd (+1 right), at the current alpha
@@ -337,6 +338,7 @@ function liveDiner(W,d,A,t,P,calm){
     hx=d.x+d.dir*gone*W.w*.55,hy=W.rod-4.2*s-1-d.rise*up+bob+fl,face=look>.5,sd=calm?d.sd:(Math.sin(t*.23+d.ph)>=0?1:-1)*d.sd;
   ctx.globalAlpha=1-gone*gone;
   const SP=dinerSprites(),DV=SP&&SP.diners.get(d.src||d);
+  if(SP&&!DV)return ctx.globalAlpha=1,undefined;
   if(DV){// at supper: a glass up to his lips now and then; with the fight on, turning to the window and up on his feet to see it
     let v=DV.sit;if(look>=.55)v=DV.watch;else if(look>=.2)v=DV.turn;else if(d.glass&&look<.3){const q=Math.sin(t*.55+d.ph);if(q>.62)v=DV.drink;else if(q>.5)v=DV.lift;}
     dPut(v,hx,hy-1.6*s,s,look>=.2?d.sd:sd);

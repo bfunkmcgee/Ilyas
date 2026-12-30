@@ -4,6 +4,7 @@ What is made and not finished. Several sessions work on the repo at once, so thi
 
 One line each: the date, the branch, what it is, what is still open.
 
+- 30 Dec, `claude/all-3d`: nothing of a person or a weapon is painted any more (his rule 7, `docs/how/rules.md`). What still was, found by playing 21 scenes and 14 lab fights with every painter counted: the hip dagger in Ilyas's other hand, a plain scabbard (Amri's), a blade left in somebody, the arc-blade on the floor, Mr. Hallowell's sword-cane, the grenade and its pin (`spike/three/nothingflat.js`), and the people at supper in the bistro's windows (`spike/three/guests.js`: made one to a frame as the street opens). `THREED.flat` counts what a painter puts into the picture all the same: none in any of them. Sketch: `check.py` only. Open: his word on the diners; a check in `threepage` that `THREED.flat` stays empty; the look review (the street's windows and the office's desk have changed) and `perf`; somebody going by behind a lit window on the street is still a soft shadow; `figures-3d.md` to be brought up to date.
 - Since V136, the city's skyline and the new Hallowell Tower (`docs/how/city.md`): the sand in the windows of the desert dream (the fall) has not been looked at against the new tower; Act I is as it was. No phone has been timed.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.

@@ -1,17 +1,20 @@
 // Any weapon the game has, in the round: its own painted picture, taken once, blown up from its outline (thin at the edge, thick at the
 // middle) with the picture for its skin. So whatever a man picks up is a solid thing in the 3D figure's hand, and looks as it did.
 import * as THREE from 'three';
-import { cl } from './shape.js';
+import { cl, Solid } from './shape.js';
 import { mat, ids } from './ink.js';
 import { mk } from './model.js';
 import { gunOf } from './guns.js';
 import { nonCado, nonCadoSheath } from './noncado.js';
+import { scabbard } from './wardrobe.js';
 /* global BeastLook, ArmsLook, GunLook, drawWeaponAt, WEAPONS, ctx */
 const PX = 6, STEP = 3;     // pixels to a unit of the picture; pixels to a square of the sheet
 // paint(c): draws it on c with its grip at the origin, pointing along x, its edge toward +y (down the picture). box: x0, x1, y0, y1.
 // form(x): how round it is at x: how far in from its outline it goes on swelling, and how thick it is there
+// (baking: while one is being painted for its picture, the painters are only painters: nothingflat.js)
+export const baking = { on: false };
 function solid(paint, [x0, x1, y0, y1], reach, form) {
-  const W = Math.ceil((x1 - x0) * PX), H = Math.ceil((y1 - y0) * PX), [cv, c] = mk(W, H); c.setTransform(PX, 0, 0, PX, -x0 * PX, -y0 * PX); paint(c);
+  const W = Math.ceil((x1 - x0) * PX), H = Math.ceil((y1 - y0) * PX), [cv, c] = mk(W, H); c.setTransform(PX, 0, 0, PX, -x0 * PX, -y0 * PX); { const was = baking.on; baking.on = true; try { paint(c); } finally { baking.on = was; } }
   const D = c.getImageData(0, 0, W, H).data, d = new Float32Array(W * H), R2 = Math.SQRT2; let any = 0; for (let i = 0; i < W * H; i++) { d[i] = D[i * 4 + 3] > 127 ? 1e4 : 0; any += d[i] > 0; } if (any < 30) return null;
   // how far in from the outline each point is
   const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? 0 : d[y * W + x];
@@ -33,7 +36,10 @@ const lend = (c, fn) => { const o = ctx; ctx = c; try { fn(); } finally { ctx = 
 const FORM = { sword: x => x < 4.5 ? [1.5, 1.35] : [2.3, .85], dagger: x => x < 3.2 ? [1.4, 1.3] : [1.9, .75], axe: x => x < 6 ? [1.3, 1.3] : [2.2, 1.25], spear: () => [1.3, 1.25], club: () => [2.2, 2.1] };
 // the designs made by hand in the round, not blown up from their picture, by their names (sk_arms.js): in a man's hand and in the hand of one made as
 // his own mirror (Ilyas in the Pit: gear.js), and the scabbard
-const MADE = { 'crew:noncado': { hand: () => nonCado(), left: () => nonCado({ flip: true }), scab: () => nonCadoSheath() } };
+// Mr. Hallowell's sword-cane: black lacquer from an ivory foot to a brass band, and an ivory crook that is as far past its point as the picture of a sword goes
+function cane() { const S = new Solid(), B = '#17131c', I = '#d6cb9c', G = '#b99a52'; S.path([[3.4, 0, 0], [53, 0, 0]], 1.35, 1.6, B, ids.hilt, 0, 12); S.path([[0, 0, 0], [3.6, 0, 0]], 1.35, 1.5, I, ids.brow, 0, 12); S.path([[53, 0, 0], [54.4, 0, 0]], 1.95, 1.95, G, ids.brow, 0, 12); S.path([[54.4, 0, 0], [61.6, 0, 0]], 1.6, 1.65, B, ids.hilt, 0, 12); S.path([[61.2, 0, 0], [63, 0, 0]], 2.0, 2.0, G, ids.brow, 0, 12);
+  S.path([[62.6, 0, 0], [65.4, .1, 0], [67.9, 1.2, 0], [69.4, 3.4, 0], [69.5, 6.0, 0], [68.2, 8.3, 0], [65.9, 9.4, 0], [63.7, 8.9, 0], [62.5, 7.2, 0], [63, 5.7, 0]], 1.65, 1.15, I, ids.brow, 0, 12); S.egg([63.1, 5.6, 0], [1.25, 0, 0], [0, 1.25, 0], [0, 0, 1.25], I, ids.brow); const geo = S.geo(); geo.scale(1.074, 1.074, 1.074); geo.userData.keep = true; return { geo, plain: true, reach: [4.5, 58] }; }
+const MADE = { 'sig:Mr. Hallowell': { hand: cane, left: cane, scab: () => null }, 'crew:noncado': { hand: () => nonCado(), left: () => nonCado({ flip: true }), scab: () => nonCadoSheath() } };
 // the weapon a man has in his hand, or null where there is no picture to be had
 export function weaponOf(F) { const key = F.weaponKey, wp = F.wp, id = F.wdes; if (!wp || wp.unarmed) return null; const D = { x: 1, y: 0 }, T = { x: wp.len, y: 0 }, O = { x: 0, y: 0 }, butt = wp.butt || 10;
   // (a goblin's: which of a kind it is goes by who has it)
@@ -45,7 +51,9 @@ export function weaponOf(F) { const key = F.weaponKey, wp = F.wp, id = F.wdes; i
   if (W) return keep(id + '|' + wp.len, () => solid(c => ArmsLook.draw(c, id, O, T, 1, { dir: D, glint: false }), box, r, form));
   if (typeof drawWeaponAt !== 'function') return null; return keep(key + '|' + wp.len, () => solid(c => lend(c, () => drawWeaponAt(key, O, T, 1)), box, r, form)); }
 // the scabbard on his hip, from its mouth along x
-export function scabOf(F) { const id = F.scabDes || F.wdes; if (!F.scab || !id || typeof ArmsLook === 'undefined' || !ArmsLook.ok) return null; const W = ArmsLook.get(id); if (!W || !W.scab || W.scab.kind === 'none') return null; const L = WEAPONS[F.scab] ? WEAPONS[F.scab].len + 1 : 46;
+export function scabOf(F) { const id = F.scabDes || F.wdes; if (!F.scab || typeof ArmsLook === 'undefined' || !ArmsLook.ok) return null; if (!id) return keep('scab|plain|' + F.scab, () => plainScab(F.scab)); const W = ArmsLook.get(id); if (!W || !W.scab || W.scab.kind === 'none') return null; const L = WEAPONS[F.scab] ? WEAPONS[F.scab].len + 1 : 46;
   if (MADE[id]) { const m = keep('made|' + id + 'scab', MADE[id].scab); if (m) return m; }
   return keep('scab|' + id, () => solid(c => ArmsLook.scabbard(c, id, { x: 0, y: 0 }, { x: 1, y: 0 }, L, 1, {}), [-4, L + 6, -10, 12], [-3, L], () => [1.6, 1.35])); }
-export function arm(it) { if (it.gun) return mat(); const m = mat({ map: it.tex }); m.uniforms.card.value.set(...it.card); return m; }
+// (for a blade of no design: plain dark leather, a brass mouth, and a brass end where it is a sword's)
+function plainScab(kind) { const L = WEAPONS[kind] ? WEAPONS[kind].len + 1 : 46, dg = kind === 'dagger'; const geo = scabbard({ L, w: dg ? 2.6 : 3.0, t: dg ? 1.5 : 1.6, body: '#1b1620', metal: '#8a6a32', line: '#3a3038' }); geo.userData.keep = true; return { geo, plain: true, reach: [-3, L] }; }
+export function arm(it) { if (it.gun || it.plain) return mat(); const m = mat({ map: it.tex }); m.uniforms.card.value.set(...it.card); return m; }
