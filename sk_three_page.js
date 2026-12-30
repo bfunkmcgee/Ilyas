@@ -7,6 +7,7 @@
 //   1c. Steeliea (V150), who is in no scene yet: drawn in 3D, the silver half of her left ear where it should be.
 //   1e. Tuiolet (V152), in no scene yet either: drawn in 3D, her face round, her hair violet, one eye green and the other red.
 //   1d. Her knife (V151, spike/three/thighrig.js): on her right thigh, drawn from it and put back, her hand on it and the blade inside its sheath all the way.
+//   1f. How she fights (V153, docs/how/steeliea.md): a knife in either hand, and the thorn wire drawn in 3D from her to him while it is out, and only then.
 //   1b. The ride from the Avenue to the Tower Road (since V129, sk_ride.js), played through and skipped: the pack leader cannot be killed on
 //      the one and leads the riders on the other; Ilyas goes under the lorry with room over him, leans over the bars through the bend, and
 //      nothing of the ride is left when the fight starts. And the helicopter goes with the man in white.
@@ -107,6 +108,13 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
     expect('Steeliea carries Non Cado in its sheath on the outside of her right thigh, the words Non Cado outward',r.des==='crew:noncado'&&r.name==='Non Cado'&&r.waits&&[r.fight,r.back,r.drawn].every(w=>w&&w.leg<9&&w.other>w.leg+3&&w.words>0),J(r));
     expect('she draws it as a fight begins, and in a scene puts it back and draws it again: her fist on the handle all the way, and no part of the blade through the side of its sheath',ok(r.fight)&&r.fight.hand&&ok(r.back)&&r.back.in&&ok(r.drawn)&&r.drawn.hand&&!r.err&&!pe.length,J([r,pe.slice(0,3)]));
     await c.close();});
+
+  await part('the wire and both knives',async()=>{const{p,c,pe}=await open();
+    const r=await p.evaluate(()=>{if(S.story)storyQuit();document.body.classList.remove('story');Object.assign(S.cfg.foes[0],{seed:7201,weapon:'sword',skill:3,temper:'plain'});Object.assign(S.cfg.ally,{seed:7391,weapon:'dagger',skill:5});S.cfg.n=1;S.cfg.crew=false;S.cfg.ally.on=true;S.backroom=S.deep=false;S.introOn=false;S.auto=S.storyAuto=false;S.tableOn=S.divOn=false;S.arenaKey='street';S.F=[];rosterBuild();S.F.find(f=>f.ally).name='Steeliea';restart();
+      const I=hero(),A=S.F.find(f=>f.ally),D=S.F.find(f=>f.team===1),at=(f,x,z,fa)=>{f.station=x;f.lane=f.dep=f.stepDep=z;f.vdep=0;f.facing=fa;f.build();};for(const f of[A,D]){f.maxHp=f.hp=999;f.foot=footMaxOf(f);}I.ready=1e6;at(I,40,20,1);at(A,200,100,1);at(D,350,100,-1);A.tgt=D.idx;D.tgt=A.idx;step(30,1);
+      THREED.fell={};const W=THREED.wires,n0=W.n||0,out={left:!!THREED.figOf(A).leftIn,before:n0,on:0,with:0,without:0};HUNT.force={in:'',mid:'',cut:'windup',ans:'snag',out:'slink'};const g=S.game;g.phase='input';g.active=A.idx;g.aiAt=null;A.ready=0;command(A.idx,'slash');
+      for(let i=0;i<260&&(i<4||g.phase==='exchange');i++){const n=W.n||0;step(1,1);const d=(W.n||0)-n;if(A.thorn&&A.thorn.D){out.on++;out.with+=d?1:0;}else out.without+=d;}HUNT.force=null;return{...out,parts:HUNT.log&&HUNT.log.beats,err:THREED.err||HUNT.err||null,fell:Object.keys(THREED.fell)};});
+    expect('Steeliea has a knife in either hand, and the thorn wire is drawn in 3D while it is out and at no other time',r.left&&!r.before&&r.on>15&&r.with>=r.on*.8&&!r.without&&!r.err&&!r.fell.length&&!pe.length,J([r,pe.slice(0,3)]));await c.close();});
 
   await part('the Pit',async()=>{const{p,c,pe}=await open();const R=[];
     for(const [key,n] of [['roof1',500],['kitchen1',900],['backroom',900],['lostprop',900],['yard1',1100],['list',900],['yardroam',500],['lane1',700],['stairsup',900],['shelfstair',500],['shelf',900],['stairsdown',400],['toll',1900],['tamm',1700],['night',900],['sh1',1100],['sh6',800]]){

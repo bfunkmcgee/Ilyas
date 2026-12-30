@@ -59,7 +59,7 @@ function stOf(f){let s=ST.get(f);
     ft:[{t0:-1,pre:0,dx:0,pv:0,pre0:0,dx0:0,v0:0,seen:false,lx:0,ly:0,vx:0,vy:0,ox:0,oy:0,ovx:0,ovy:0,ot:0,at:null,go:null,in:false,wait:0,spx:0,sact:false},{t0:-1,pre:0,dx:0,pv:0,pre0:0,dx0:0,v0:0,seen:false,lx:0,ly:0,vx:0,vy:0,ox:0,oy:0,ovx:0,ovy:0,ot:0,at:null,go:null,in:false,wait:0,spx:0,sact:false}],dip:0,sink:0,v1:0,a2:0,flipT:-9,fa0:0,still:0,wantK:-1,wantX:0,swapped:false,gOn:false,sc:new Float64Array(64),scN:0,trail:[],tl:{ok:false,hx:0,hy:0,tx:0,ty:0,px:0,py:0}};ST.set(f,s);}
   return s;}
 // figures the game does not pose on their own two feet are left as the game draws them
-function special(f){return!!(f.mount||f.perch||f.beast||(f.puppet&&f.pup)||f.hidden||f.clinch||f.carry||f.bed||f.impaled);}
+function special(f){return!!(f.mount||f.perch||f.beast||(f.puppet&&f.pup)||f.hidden||f.clinch&&!f.hung||f.carry||f.bed||f.impaled);}
 function upright(P){const dx=P[CHE].x-P[PEL].x,dy=P[CHE].y-P[PEL].y;return dy<-.6*Math.hypot(dx,dy);}
 // the ankle's height through a walking swing, u from 0 to 1: up from where the heel had risen to (pre, still rising at v0 a unit
 // of u), highest a quarter of the way through with the knee folded behind him, then down quickly and along the floor to the heel's
@@ -173,13 +173,13 @@ const TAPS=[[-2,.0625],[-1,.25],[0,.375],[1,.25],[2,.0625]];
 function actBody(f,A,lt){const h=MO.smoothBody,bl=(a,c,u)=>blendBody(f,a,c,u),mid=sample(A.body,lt,bl);
   if(!(h>0))return mid;
   let crouch=0,lean=0,top=0,lift=0,kw=0;
-  for(const [k,w] of TAPS){const b=k?sample(A.body,lt+k*h,bl):mid;crouch+=w*b.crouch;lean+=w*b.lean;top+=w*(b.top??.96);lift+=w*(b.lift||0);kw+=w*(b.kw||0);}
-  return{px:mid.px,pz:mid.pz,crouch,lean,top,lift,kw,kick:mid.kick,stF:mid.stF,stB:mid.stB,th:mid.th};}
+  for(const [k,w] of TAPS){const b=k?sample(A.body,lt+k*h,bl):mid;crouch+=w*b.crouch;lean+=w*(mid.rot?turnNear(b.lean,mid.lean):b.lean);top+=w*(b.top??.96);lift+=w*(b.lift||0);kw+=w*(b.kw||0);}
+  return{px:mid.px,pz:mid.pz,crouch,lean,top,lift,kw,kick:mid.kick,lg:mid.lg,aim:mid.aim,rot:mid.rot,stF:mid.stF,stB:mid.stB,th:mid.th};}
 // (called with the figure's joints changed for the drawn ones, so that a hand measured from his chest is measured from the drawn chest)
 function actArm(f,A,lt){const h=MO.smoothArm,bl=(a,c,u)=>blendArm(f,a,c,u),mid=sample(A.arm,lt,bl),grip=mid.off==='grip';
   if(!(h>0)){const q=f.resolve(mid.hand);return{hand:{x:q.x,y:q.y},off:grip?null:f.resolve(mid.off),wAng:mid.wAng,tilt:mid.tilt||0};}
   let hx=0,hy=0,ox=0,oy=0,ow=0,wAng=0,tilt=0;
-  for(const [k,w] of TAPS){const a=k?sample(A.arm,lt+k*h,bl):mid,q=f.resolve(a.hand);hx+=w*q.x;hy+=w*q.y;wAng+=w*a.wAng;tilt+=w*(a.tilt||0);
+  for(const [k,w] of TAPS){const a=k?sample(A.arm,lt+k*h,bl):mid,q=f.resolve(a.hand);hx+=w*q.x;hy+=w*q.y;wAng+=w*(mid.rot?turnNear(a.wAng,mid.wAng):a.wAng);tilt+=w*(a.tilt||0);
     if(!grip&&a.off!=='grip'){const o=f.resolve(a.off);ox+=w*o.x;oy+=w*o.y;ow+=w;}}
   return{hand:{x:hx,y:hy},off:grip||!ow?null:{x:ox/ow,y:oy/ow},wAng,tilt};}
 // ---------- the pose he is meant to be in, joint for joint ----------
@@ -243,7 +243,7 @@ function kin(f,s,dt){
       if(Math.abs(g0-a1)+Math.abs(g1-a0)+12<Math.abs(g0-a0)+Math.abs(g1-a1))relabel(s);}}
   s.gOn=!!G;
   for(let k=0;k<2;k++){
-    if(vault){ft[k]={x:px-fa*(k?10:2),y:py+leg*.45,air:true};s.ft[k].at=null;s.ft[k].seen=false;continue;}
+    if(vault){ft[k]=bp.lg?{...airFoot(f,{x:px,y:py},lean,bp.lg,k,bp.aim),air:true}:{x:px-fa*(k?10:2),y:py+leg*.45,air:true};s.ft[k].at=null;s.ft[k].seen=false;continue;}
     const q=ft[k]=footAt(f,s,k,G,run,dt,dir,calm,easy,px);
     // (the foot coming down counts more and more as it nears the floor, by where it will land and where his hips will be by then)
     const wt=!G||k===G.k?0:!q.air?1:q.u!=null?sm(.45,1,q.u):0;
@@ -284,12 +284,13 @@ function kin(f,s,dt){
   // the ragdoll's own, carried on the chest he is drawn with. 'upper': all of him above the hips is the ragdoll's, carried on the
   // hips he is drawn with, so the swing and the follow-through are the game's and his legs and feet are the drawn ones)
   const fight=inAct&&!!(S.game&&S.game.ex);
-  if(fight&&MO.blows==='arms'){const c=P[CHE];for(const i of [ELF,HAF,ELB,HAB,TIP]){K[i].x=cx+P[i].x-c.x;K[i].y=cy+P[i].y-c.y;}}
+  // (f.prowl: someone who turns right over is drawn in her pose all the way, spike/phrase/prowl.js)
+  if(f.prowl);else if(fight&&MO.blows==='arms'){const c=P[CHE];for(const i of [ELF,HAF,ELB,HAB,TIP]){K[i].x=cx+P[i].x-c.x;K[i].y=cy+P[i].y-c.y;}}
   else if(fight&&MO.blows==='upper'){const c=P[PEL];for(const i of [CHE,HEAD,ELF,HAF,ELB,HAB,TIP]){K[i].x=px+P[i].x-c.x;K[i].y=py+P[i].y-c.y;}}
   if(kp&&ft[0]){ft[0]={x:lerp(ft[0].x,kp.x,bp.kw),y:lerp(ft[0].y,kp.y,bp.kw),air:true};}
   K[FTF].x=ft[0].x;K[FTF].y=ft[0].y;K[FTB].x=ft[1].x;K[FTB].y=ft[1].y;
   legs(f,K);
-  return{inAct,fight,G,want,vault,sig:{act:inAct?A:null,G:!!G,vault,up:fight?MO.blows:'',wk:f.weaponKey,gb:f.guardBody,ga:f.guardArm}};}
+  return{inAct,fight,G,want,vault,sig:{act:inAct?A:null,G:!!G,vault,up:fight&&!f.prowl?MO.blows:'',wk:f.weaponKey,gb:f.guardBody,ga:f.guardArm}};}
 // his legs under a pose: a foot his hips have left out of reach comes up off the floor toward them, the knees are found from hip and foot
 function legs(f,J){const b=f.body,fa=f.facing,L=f.leg*.995;
   for(let k=0;k<2;k++){const ft=J[k?FTB:FTF],kn=J[k?KNB:KNF],hx=J[PEL].x+fa*(k?-2:2),hy=J[PEL].y,dx=ft.x-hx,dy=ft.y-hy,d=Math.hypot(dx,dy);
@@ -357,14 +358,14 @@ function figure(f,rf){
   // (the game's own posing ran for him this step: it leaves a new record of the pose each time it does)
   const cb=f.curBody,stepped=!!cb&&(cb!==s.cb||fresh);s.cb=cb;
   if(f.facing!==s.fa0){if(s.fa0)s.flipT=S.t;s.fa0=f.facing;}
-  const can=stepped&&!f.dead&&!f.downed&&S.t>=(f.knockUntil||0)&&upright(P);
+  const can=stepped&&!f.dead&&!f.downed&&S.t>=(f.knockUntil||0)&&(upright(P)||!!f.prowl);
   let wT=1,info=null;
   if(can){info=kin(f,s,dt);wT=info.fight&&MO.blows==='ragdoll'?1:1-sm(MO.phys0,MO.phys1,f.motor==null?1:f.motor);
     // where the ragdoll is against where its own pose would have it: far off, the game has him somewhere this reading does not know of
     let m=0;const mh=Math.abs(P[PEL].y-info.want);
     for(let k=0;k<2;k++){const st=f.steps[k];if(!st.active&&!f.vaulting){const q=P[k?FTB:FTF];m=Math.max(m,Math.hypot(q.x-st.plant.x,q.y-st.plant.y));}}
     if(m>MO.far)MO.far=m;if(mh>MO.farHip)MO.farHip=mh;
-    wT=Math.max(wT,sm(MO.far0,MO.far1,m),sm(MO.farHip0,MO.farHip1,mh));}
+    if(!f.prowl)wT=Math.max(wT,sm(MO.far0,MO.far1,m),sm(MO.farHip0,MO.farHip1,mh));}
   s.w=fresh?wT:wT>s.w?Math.min(wT,s.w+dt*MO.physIn):Math.max(wT,s.w-dt*MO.physOut);
   const D=s.D,Dp=s.Dp,C=s.C,R=s.R,w=s.w;copy(D,Dp);
   // (R: how far each drawn joint stands from the ragdoll's. When the game lets go of him outright, a blow that puts him down, there

@@ -33,8 +33,8 @@ function expect(label,cond,info){rep.push((cond?'ok   ':'FAIL ')+label+(process.
   const t0=await ev(()=>{const bad=[];for(const r in ARMS.crew)for(const k in ARMS.crew[r])for(const [d,n] of ARMS.crew[r][k]){const D=ArmsLook.D[d];if(!D||D.name!==n||D.kind!==k)bad.push(r+':'+d);}
     for(const n in ARMS.sig){const s=ArmsLook.spec('sig:'+n);if(!s||s.name!==ARMS.sig[n].name||(ARMS.sig[n].key&&s.kind!==ARMS.sig[n].key))bad.push('sig:'+n);}
     const sigOf=k=>Object.keys(ARMS.sig).find(n=>ArmsLook.SIGKEY[n]===k),built=Object.keys(ArmsLook.D).map(k=>!!ArmsLook.get(sigOf(k)?'sig:'+sigOf(k):'crew:'+k));
-    return{ok:ArmsLook.ok,bad,built:built.every(Boolean),n:Object.keys(ArmsLook.D).length,kael:!!ArmsLook.D.kaeldagger,dull:!!ArmsLook.D.kaeldull,broom:!!ArmsLook.D.broom,nonCado:!!ArmsLook.D.noncado&&ArmsLook.D.noncado.name==='Non Cado'};});
-  expect('every design in the game has its drawing, under the same name and kind: the restaurant\'s 36, Kael\'s hip dagger, its dull Act I fittings, Tamm\'s broom and Steeliea\'s Non Cado',t0.ok&&!t0.bad.length&&t0.built&&t0.n===40&&t0.kael&&t0.dull&&t0.broom&&t0.nonCado,JSON.stringify(t0));
+    return{ok:ArmsLook.ok,bad,built:built.every(Boolean),n:Object.keys(ArmsLook.D).length,kael:!!ArmsLook.D.kaeldagger,dull:!!ArmsLook.D.kaeldull,broom:!!ArmsLook.D.broom,nonCado:!!ArmsLook.D.noncado&&ArmsLook.D.noncado.name==='Non Cado',second:!!ArmsLook.D.leafblade};});
+  expect('every design in the game has its drawing, under the same name and kind: the restaurant\'s 36, Kael\'s hip dagger, its dull Act I fittings, Tamm\'s broom, Steeliea\'s Non Cado and her second knife',t0.ok&&!t0.bad.length&&t0.built&&t0.n===41&&t0.second&&t0.kael&&t0.dull&&t0.broom&&t0.nonCado,JSON.stringify(t0));
 
   // ---- who is drawn how ----
   const who=await ev(()=>drawAll(()=>{fight({crew:true,ally:true});reset();step(40);const H=S.F.filter(f=>f.hench);

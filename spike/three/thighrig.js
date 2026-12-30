@@ -2,10 +2,11 @@
 // knee, Non Cado to the front and its edge behind her, as it is drawn. One strap goes through the sheath's own loop, another round leg and sheath together,
 // a brass buckle on each, and a hanger goes up from the first over her bare hip and in under the cloth, so that it cannot slide down. All of it is laid on the
 // leg as that has been posed (figure.js, `more`), and the knife is in it until it is drawn.
-import { Grid, Solid, TAU, cl, lerp, ease, add, sub, mul, nrm, cross, dot, len, mix, madd } from './shape.js';
+import { Grid, Solid, TAU, cl, lerp, ease, add, sub, mul, nrm, cross, dot, len, mix, madd, tab } from './shape.js';
 import { ids } from './ink.js';
 import { arm } from './armoury.js';
 import { nonCado, nonCadoSheath } from './noncado.js';
+import { leafblade, leafbladeSheath, leafAcross } from './leafblade.js';
 /* global ArmsLook */
 const D = Math.PI / 180, COLS = 45, C = { strap: '#1d191e', edge: '#453e48', line: '#070608', brass: '#c2933f', brassDk: '#7a5722' };
 // across a strap: how far out from its middle each row of it is, how high it stands there, its colour, and how much further out again. It lies too close on the
@@ -22,19 +23,25 @@ function buckle(w) { const S = new Solid(), h = w + .42, l = 1.05, z = .12, c = 
 // how far the knife is turned in its sheath with e of it drawn (tried against the two outlines: no part of it comes through)
 const turn = e => 6.2 * D * (1 - Math.exp(-e / 4.5));
 const clip = () => { const S = new Solid(); S.path([[-.62, -.5, .1], [.62, -.5, .1], [.62, .5, .1], [-.62, .5, .1], [-.62, -.5, .1]], .15, .15, C.brass, ids.gem, 0, 6); return S.geo(); };
-let PAIR = null;   // (the sheath and the knife in it, made once and never let go: every figure that wears them has the same two)
+let PAIR = null, TWO = null;   // (the sheath and the knife in it, made once and never let go: every figure that wears them has the same two; and the second one's)
 // o: at: how far down the thigh the sheath's mouth is (of its length); round: how far round from her front to her side it lies, in degrees; lean: how much nearer her front
 // its point is; off, tip: how far the middle of it stands off the skin at its mouth and by its point; straps: [{ x: where along the sheath, w: half its width, over: it goes
-// over the sheath too, buckle: how far round from her front }]; hang: where round her the hanger is, w: half its width, top: how far up her trunk it goes in under the cloth
+// over the sheath too, buckle: how far round from her front }]; second: the other knife, before it: at, round, lean, off, tip as the first's; hang: where round her the hanger is, w: half its width, top: how far up her trunk it goes in under the cloth
 export const thighRig = (o = {}) => ({ mesh, stiff, fig }) => { const NC = typeof ArmsLook !== 'undefined' && ArmsLook.ok && ArmsLook.NONCADO; if (NC && !PAIR) PAIR = [nonCadoSheath({ side: 1 }), nonCado({ hold: 0 })]; if (!NC || !PAIR[0] || !PAIR[1]) return () => {}; const [sc, kn] = PAIR;
   const O = { at: .275, round: 67, lean: 9, off: 1.74, tip: .84, straps: [{ x: 1.55, w: 1.12, buckle: 32 }, { x: 10.1, w: .92, over: true, buckle: 28 }], hang: { at: 47, w: .60, top: .040 }, ...o };
-  const piece = it => { const k = arm(it); fig.mats.push(k); return stiff(it.geo, k); }, sheath = piece(sc), knife = piece(kn), seat = NC.seat, NH = 13; fig.thigh = { sheath, knife };   // (thigh: for the check, sk_three_page.js)
+  const X2 = O.second, LF = X2 && ArmsLook.LEAFBLADE; if (LF && !TWO) TWO = [leafbladeSheath(), leafblade({ hold: 0 })];
+  const piece = it => { const k = arm(it); fig.mats.push(k); return stiff(it.geo, k); }, sheath = piece(sc), knife = piece(kn), seat = NC.seat, NH = 13; const sh2 = LF && piece(TWO[0]), kn2 = LF && piece(TWO[1]); fig.thigh = { sheath, knife, sh2, kn2 };   // (thigh: for the check, sk_three_page.js)
   const straps = O.straps.map(s => { const g = belt(COLS, true); mesh(g.geo); return { ...s, g, b: stiff(buckle(s.w)) }; }), hang = belt(NH, false), hook = stiff(clip()); mesh(hang.geo); for (let r = 0; r < ROWS.length; r++) for (let k = 0; k < 6; k++) hang.D[(r * NH + k) * 2] = ids.torso;
+  // where her left hand takes the second one's handle, `kept` of it drawn, on a leg that is not laid out yet: the hip, the knee, which way is out to her side
+  if (LF) fig.lead = (A, K, z0, B, sz, kept) => { const v = sub(K, A), L1 = len(v), d = nrm(v), w = nrm(madd(z0, d, -dot(z0, d))), b = cross(d, w), at = (s, deg, off) => { const h = (deg - 90) * D, m = tab(B.leg, cl(s / L1, 0, 1)), c = Math.cos(h), n = -Math.sin(h), r = Math.hypot(m[0] * c, (n > 0 ? m[2] : m[1]) * n) * B.legs * sz + off; return madd(madd(A, d, s), w, c * r, b, -n * r); }, a = at(X2.at * L1, X2.round, X2.off - 1.5), x = nrm(sub(at(X2.at * L1 + 19, X2.round - X2.lean, X2.tip - 1.0), a)); return { p: madd(a, x, -(LF.seat[0] + (kept ?? 21))), x }; };
   return (Q, q, f) => { const G = f.leg[0], A = f.j3.hip[0], K = f.j3.K[0], L1 = len(sub(K, A)), L = L1 + len(sub(f.j3.A[0], K)), d = nrm(sub(K, A)), z0 = Q.Zz(Q.th), w = nrm(madd(z0, d, -dot(z0, d))), b = cross(d, w), m = G.C - 1, far = a => (a - 90) * D;
     // a place on the leg: s down it from the hip, h round it (0 her side, a quarter turn her back); and which way is out from it there
     const at = s => { const y = cl(rowAt(s / L, G.R), 0, G.R - 1.001), r = Math.floor(y), v = y - r; return k => mix(G.get(r, k), G.get(r + 1, k), v); }, mid = P => mul(add(add(P(0), P(m / 2)), add(P(m / 4), P(3 * m / 4))), .25), skin = (s, h) => { const P = at(s), c = mid(P), x = ((h / TAU) % 1 + 1) % 1 * m, k = Math.floor(x), p = mix(P(k), P((k + 1) % m), x - k), v = sub(p, c); return [p, nrm(madd(v, d, -dot(v, d))), c]; };
     // the sheath: its mouth and a place by its point each stood off the skin, the flat of it to the leg between them
-    const s0 = O.at * L1, [p0, n0] = skin(s0, far(O.round)), [p1, n1] = skin(s0 + 19, far(O.round - O.lean)), a = madd(p0, n0, O.off), x = nrm(sub(madd(p1, n1, O.tip), a)), n = nrm(add(n0, n1)), z = nrm(madd(mul(n, -1), x, dot(n, x))), y = cross(z, x); f.put(sheath, x, y, z, a);
+    const lie = o => { const s0 = o.at * L1, [p0, n0] = skin(s0, far(o.round)), [p1, n1] = skin(s0 + 19, far(o.round - o.lean)), a = madd(p0, n0, o.off), x = nrm(sub(madd(p1, n1, o.tip), a)), n = nrm(add(n0, n1)), z = nrm(madd(mul(n, -1), x, dot(n, x))); return { s0, a, x, y: cross(z, x), z }; };
+    const { s0, a, x, y, z } = lie(O); f.put(sheath, x, y, z, a);
+    // the second one, before it: in its sheath, or coming out of it after her left hand
+    const N2 = LF && lie(X2), L2 = q.left; if (N2) { f.put(sh2, N2.x, N2.y, N2.z, N2.a); if ((kn2.visible = !!L2 && L2.kept != null)) { let X = N2.x, Y = N2.y, o0 = madd(N2.a, X, -LF.seat[0], Y, -LF.seat[1]); if (L2.kept > 0 && f.leftIn) { X = nrm(mix(N2.x, nrm(sub(N2.a, f.leftIn)), .5 * ease(L2.kept / 7))); Y = nrm(madd(N2.y, X, -dot(N2.y, X))); o0 = f.leftIn; } f.put(kn2, X, Y, cross(X, Y), o0); } }
     // the knife: down in it; or on its way out (q.kept, how far), when it lies as the sheath has it, turning a little as the curve of the one goes along the curve
     // of the other, so that what is still in there is nowhere through the side of it; and as the last of it leaves, as her fist has it
     if ((knife.visible = q.kept != null)) { let X = x, Y = y, o0 = madd(a, x, -seat[0], y, -seat[1]);
@@ -44,6 +51,7 @@ export const thighRig = (o = {}) => ({ mesh, stiff, fig }) => { const NC = typeo
     // the straps, each drawn tight round what it goes round
     for (const S of straps) { const sS = s0 + S.x * dot(x, d), P0 = at(sS), c0 = mid(P0), flat = p => { const v = sub(p, c0); return [dot(v, w), dot(v, b)]; }, P = []; for (let k = 0; k < m; k++) P.push(flat(P0(k)));
       if (S.over) { const r = NC.row(NC.sheath, S.x), c = madd(a, x, S.x, y, (r[1] + r[2]) / 2); for (let k = 0; k < 14; k++) { const h = k / 14 * TAU; P.push(flat(madd(c, y, Math.cos(h) * ((r[2] - r[1]) / 2 + .06), z, Math.sin(h) * (r[3] + .08)))); } }
+      if (S.over && N2) { const x2 = dot(sub(madd(A, d, sS), N2.a), d) / dot(N2.x, d), [r0, r1, th] = leafAcross(LF, x2), c = madd(N2.a, N2.x, x2, N2.y, (r0 + r1) / 2); for (let k = 0; k < 14; k++) { const h = k / 14 * TAU; P.push(flat(madd(c, N2.y, Math.cos(h) * ((r1 - r0) / 2 + .06), N2.z, Math.sin(h) * (th + .08)))); } }
       const R = taut(P, COLS), rim = (v, k) => { const h = k / (COLS - 1) * TAU, u = v * S.w, c1 = mid(at(sS + u)), o1 = madd([0, 0, 0], w, Math.cos(h), b, Math.sin(h)), [p] = skin(sS + u, h), l = Math.hypot(...[w, b].map(e => dot(sub(p, c1), e))), [q0] = skin(sS, h), l0 = Math.hypot(...[w, b].map(e => dot(sub(q0, c0), e))); return [c1, o1, R[k] + l - l0]; };
       ROWS.forEach(([v, up, , far1], r) => { for (let k = 0; k < COLS; k++) { const [c1, o1, l] = rim(v + Math.sign(v) * far1 / S.w, k); S.g.set(r, k, madd(c1, o1, l + .03 + HIGH * up)); } }); S.g.done();
       const kb = (((far(S.buckle) / TAU) % 1 + 1) % 1) * (COLS - 1), k0 = Math.floor(kb), M = r => mix(S.g.get(r, k0), S.g.get(r, k0 + 1), kb - k0), tx = nrm(sub(S.g.get(5, k0 + 1), S.g.get(5, k0))), up = nrm(sub(M(4), M(6))), ty = nrm(madd(up, tx, -dot(up, tx))), tz = cross(tx, ty), s = dot(tz, sub(M(5), c0)) < 0 ? -1 : 1; f.put(S.b, mul(tx, s), ty, mul(tz, s), M(5)); }

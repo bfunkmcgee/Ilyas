@@ -43,7 +43,7 @@ function paint(NC, q) { const bold = q < 60;   // (bold: for the size it is in a
 const dab = k => { const i = DABS.indexOf(k), p = [(AT.dab[0] + (i % 6) * 1.2 + .55) / W, (AT.dab[1] + Math.floor(i / 6) * 1.2 + .55) / H]; return () => p; };
 const on = (k, x, y) => [(AT[k][0] + x) / W, (AT[k][1] + y) / H];
 // ---------- the pieces ----------
-class Make {
+export class Make {
   constructor(reach) { this.P = []; this.N = []; this.T = []; this.U = []; this.I = []; this.D = []; this.reach = reach; }
   point(p, n, t, id) { const [a, b] = this.reach || [0, 1]; this.P.push(...p); this.N.push(...n); this.T.push(t[0], t[1], 0); this.D.push(id, 0); id === ids.blade ? this.U.push(cl((p[0] - a) / (b - a), .004, 1), p[1] / 5) : this.U.push(0, 0); return this.P.length / 3 - 1; }
   // a sheet of points, rows R[i][k]: smooth in itself, with a hard edge to whatever it meets. tex(i, k): where on the picture; out: a way it faces, or
@@ -58,9 +58,9 @@ class Make {
     g.setAttribute('position', f(P, 3)); g.setAttribute('normal', f(N, 3)); g.setAttribute('color', f(this.T, 3)); g.setAttribute('uv', f(this.U, 2)); g.setAttribute('idem', f(this.D, 2)); g.setIndex(I); g.userData.keep = true; return g; }
 }
 // a smooth run through the rows of a table, n steps to each
-const run = (T, n) => { const o = [], at = i => T[cl(i, 0, T.length - 1)]; for (let i = 0; i < T.length - 1; i++) for (let k = 0; k < n; k++) { const t = k / n, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; o.push(b.map((v, j) => { const s = c[j] - a[j], e = d[j] - v, lo = Math.min(v, c[j]), hi = Math.max(v, c[j]); return cl(v + t * (s * .5 + t * ((c[j] - v) * 3 - s - e * .5 + t * ((v - c[j]) * 2 + s * .5 + e * .5))), lo - .02, hi + .02); })); } o.push(T[T.length - 1]); return o; };
+export const run = (T, n) => { const o = [], at = i => T[cl(i, 0, T.length - 1)]; for (let i = 0; i < T.length - 1; i++) for (let k = 0; k < n; k++) { const t = k / n, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; o.push(b.map((v, j) => { const s = c[j] - a[j], e = d[j] - v, lo = Math.min(v, c[j]), hi = Math.max(v, c[j]); return cl(v + t * (s * .5 + t * ((c[j] - v) * 3 - s - e * .5 + t * ((v - c[j]) * 2 + s * .5 + e * .5))), lo - .02, hi + .02); })); } o.push(T[T.length - 1]); return o; };
 // a ring of the handle or the sheath: 0 at its back, a half turn at its belly. sq: under 1, squarer
-const ring = (x, y, lean, h, w, n, sq = 1, cut = null) => { const s = Math.sin(lean * D), c = Math.cos(lean * D), pw = v => Math.sign(v) * Math.abs(v) ** sq; return Array.from({ length: n + 1 }, (_, k) => { const a = (k % n) / n * TAU, q = cut ? cut(k % n) : 1, u = -pw(Math.cos(a)) * h * q, z = pw(Math.sin(a)) * w * q; return [x + s * u, y + c * u, z]; }); };
+export const ring = (x, y, lean, h, w, n, sq = 1, cut = null) => { const s = Math.sin(lean * D), c = Math.cos(lean * D), pw = v => Math.sign(v) * Math.abs(v) ** sq; return Array.from({ length: n + 1 }, (_, k) => { const a = (k % n) / n * TAU, q = cut ? cut(k % n) : 1, u = -pw(Math.cos(a)) * h * q, z = pw(Math.sin(a)) * w * q; return [x + s * u, y + c * u, z]; }); };
 // ---------- the knife ----------
 function knife(NC, fine, flip, hold) { const M = new Make([5, 27.84]), T = NC.blade, n = NC.flutes * (fine > 1 ? 6 : 4), th = .40;
   // --- the handle: rings along it, the flutes and the three rings cut into it, the domed end
