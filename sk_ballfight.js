@@ -26,7 +26,7 @@ function ballFloor(D){const sv=S.story;if(!D||!sv||sv.step!=='fight'||S.cut||D.n
   // (nor is the other of the two put down for good in one blow while he has any strength to speak of, nor before anybody has gone through a statue)
   if(sv.key==='duet'&&!ballDone('same'))return last?Math.ceil(D.maxHp*.2):D.hp>D.maxHp*.3||!(S.ball&&S.ball.down)?Math.ceil(D.maxHp*.12):0;return 0;}
 // (a warrior is too big to be all but finished by one blow, a man on his back included)
-RULES.add({id:'ball.big',src:'Chaperone',on:'dmg',when:x=>!!(x.D&&/^Chaperone/.test(x.D.name||'')&&x.r&&x.r.dmg>x.D.maxHp*.28),edit:x=>{const m=Math.round(x.D.maxHp*.28),v=m-x.r.dmg;x.r.dmg=m;return['too big to fell at a blow',v];}});
+RULES.add({id:'ball.big',src:'Dozo and Domo',on:'dmg',when:x=>!!(x.D&&/^(Dozo|Domo)$/.test(x.D.name||'')&&x.r&&x.r.dmg>x.D.maxHp*.28),edit:x=>{const m=Math.round(x.D.maxHp*.28),v=m-x.r.dmg;x.r.dmg=m;return['too big to fell at a blow',v];}});
 {const hold=(D,r)=>{const fl=ballFloor(D);if(r&&fl&&(r.out==='hit'||r.out==='crit')){if(D.hp-r.dmg<fl){if(r.dmg>=D.hp)r.kd=true;r.dmg=Math.max(0,D.hp-fl);}if(r.tech&&r.tech.fin)r.tech={...r.tech,fin:null};}return r;};
   const ra=resolveAttack;resolveAttack=function(A,D){return hold(D,ra.apply(this,arguments));};const rs=resolveShot;resolveShot=function(A,D){return hold(D,rs.apply(this,arguments));};
   const k=kill;kill=function(D,dir){const fl=ballFloor(D);if(fl&&!D.dead){D.hp=D.team===1?Math.max(fl,Math.min(D.hp,Math.round(D.hp-D.maxHp*.4))):Math.max(fl,D.hp);if(!D.downed)knockDown(D);return;}return k.apply(this,arguments);};}
@@ -57,9 +57,9 @@ function emptyDone(sv){const K=hero(),G=sv.emptyG||foes()[0],[k0,g0]=WING.at.las
 // ---------- the warriors ----------
 // The one with the long blade is 2.1 metres and as broad again as a man, the one with the glaive taller and lean: the body the game gives anyone by those names (over, aside: how far
 // past his joints his drawing goes, his horns and his candles)
-{const hb=S.hooks.body;S.hooks.body=(f,b)=>{if(f&&/^Chaperone/.test(f.name||'')){const tall=f.name.endsWith('B');rebuild(b,tall?224:212,tall?1.2:1.34);f.over=88;f.aside=88;return b;}return hb?hb(f,b):b;};}
+{const hb=S.hooks.body;S.hooks.body=(f,b)=>{if(f&&/^(Dozo|Domo)$/.test(f.name||'')){const tall=f.name==='Domo';rebuild(b,tall?224:212,tall?1.2:1.34);f.over=88;f.aside=88;return b;}return hb?hb(f,b):b;};}
 // (what they carry is theirs alone, and made with them: spike/three/chaperone.js)
-const isToy=f=>!!f&&/^Chaperone/.test(f.name||'');
+const isToy=f=>!!f&&/^(Dozo|Domo)$/.test(f.name||'');
 Object.assign(ARMS_NAME,{'crew:toyblade':'Long blade','crew:toyglaive':'Glaive'});
 {const af=S.hooks.arms;S.hooks.arms=(f,k)=>isToy(f)&&(k==='sword'||k==='axe')?k==='sword'?'crew:toyblade':'crew:toyglaive':af(f,k);}
 // They are machines: nothing of what a cut does to a man happens to them. Sparks come out of them, more as they go, and what they lie in is nothing.

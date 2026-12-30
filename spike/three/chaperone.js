@@ -74,9 +74,9 @@ export function dress(T, S) { const { on, b, W } = T, { sz, now, dead } = b, A0 
 const blank = () => { const [cv, c] = M.mk(4, 4); c.fillStyle = '#17151b'; c.fillRect(0, 0, 4, 4); return M.tex(cv); };
 function kit(kind) { const W = KIND[kind], P = W.P; return { name: 'Chaperone', sig: 'chaperone' + kind, toy: kind, half: 190, col: { cloth: P.black, cuff: P.black, trim: P.gilt, trouser: P.black, neck: P.pit, glove: P.gun, toe: P.gilt }, glow: [185, 140, 255], ownGlow: true, eyeGlow: .9, build: W.build, headK: W.headK, sink: W.sink, heel: W.heel, hem: -.12, collar: false, noCuff: true, weapon: null, reach: [EDGE[kind].x0, EDGE[kind].x1], armsDown: true, slim: false,
   head: W.head, hair: W.hair, bodyTex: blank, sleeveTex: blank, legTex: blank, fist: (id, g, s) => W.fist(s === 'R' ? I.handR : I.handL), openHand: (id, g, s) => W.open(s === 'R' ? I.handR : I.handL), shoeOf: id => W.foot(id === ids.shoeR ? I.footR : I.footL, 2.4 + W.heel), extras: extras(kind), shine, swept: '#b98cff' }; }
-const KIT = [null, null], NAMES = ['Chaperone A', 'Chaperone B'];
+const KIT = [null, null], NAMES = ['Dozo', 'Domo'];
 export const toyKit = k => KIT[k] || (KIT[k] = kit(k));
-export const toyOf = F => F && /^Chaperone/.test(F.name || '') ? toyKit(F.name.endsWith('B') ? 1 : 0) : null;
+export const toyOf = F => F && /^(Dozo|Domo)$/.test(F.name || '') ? toyKit(F.name === 'Domo' ? 1 : 0) : null;
 
 // ---------- between the two ----------
 // what is in his hand, while he is a chandelier or on his way out of one: hung where the chandelier has it (S.hilt), and as much of its blade as has come out of the guard (T.blade)

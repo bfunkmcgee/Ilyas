@@ -58,7 +58,7 @@ const BALLSAYS={
   // 9: the empty ballroom
   challenge:[[LADY,'Where have your guests gone, Tuiolet? What is this?'],[LADY,'Elves have been taken before tonight. The trail always ends at your door.'],[STAR,'What a thing to say at a party.']],
   gift:[[STAR,'And you. Still alive. How disappointing.'],[STAR,'But two problems in one room is a gift, and I have new toys to test.']],
-  drop2:[STAR,'Every ball needs its chaperones.'],mock:[STAR,'A disgraced lady and a stray. You do make a handsome pair.'],
+  drop2:[STAR,'Please see our guests out. Please and thank you!'],mock:[STAR,'A disgraced lady and a stray. You do make a handsome pair.'],
   pact:[[LADY,'Shall we?'],[HERO_NAME,'I will lead.']],
   // 11: the same steps
   thanks:[[LADY,'Much better than your waltz. Thank you for the help.'],[LADY,'I do hope I shall see you around.']],
@@ -78,7 +78,7 @@ function ballNpc(name,seed,x,z,fa,weapon='fists'){const f=new Fighter(S.F.length
   f.zMax=BALL.land.d1;f.setup(seed,weapon,5,x,z);f.maxHp=f.hp=100;f.facing=fa;f.lane=f.dep=f.stepDep=z;f.build();f.side=1;f.reads={};f.wounds={head:0,arm:0,leg:0,body:0};f.marks=[];S.F.push(f);S.trails.push([]);standEasy(f);if(weapon!=='fists')f.stow=true;return f;}
 const LADY_KEY='Steeliea',STAR_KEY='Tuiolet',LADY_SEED=7391,STAR_SEED=7417;
 // the two big chandeliers of the ball: each is one of the warriors of scene 10, hung up. Till then they are nobody's enemies and in no list of the game's
-const TOYNAME=['Chaperone A','Chaperone B'];
+const TOYNAME=['Dozo','Domo'];
 function toysHung(){const R=STAGES[stageIx('duet')].foes;return BALL.toys.map((T,i)=>{const e=R[i],f=storyRosterMan(Object.assign({},e,{name:TOYNAME[i]}),1+i);f.setup(e.seed,e.weapon,e.skill,T.x,T.d);f.facing=i?-1:1;f.build();return f;});}
 // the shot that is up, for so long, with what goes on in it
 function* ballShot(name,dur,...G){const t=S.t+dur;ufilm(name,dur);yield* all(until(()=>S.t>=t),...G);}
@@ -336,7 +336,7 @@ function orderDone(){const K=hero(),W0=S.wing;S.story.flags.met=true;if(W0.star)
 
 // ===== SCENES 9 TO 11: THE EMPTY BALLROOM =====
 BALL_STAGES.push({key:'duet',num:'',title:'',sub:'',part:'ball',arena:'ballroom',next:'lobbyback',noXP:true,cardDur:0,
-  foes:[{name:'Chaperone',seed:9311,weapon:'sword',skill:4,temper:'plain',hp:380,color:'#d9a441',human:true,ward:'lobby',arms:'lobby'},{name:'Chaperone',seed:9353,weapon:'axe',skill:4,temper:'rusher',hp:380,color:'#c9563f',human:true,ward:'lobby',arms:'lobby'}],
+  foes:[{name:'Dozo',seed:9311,weapon:'sword',skill:4,temper:'plain',hp:380,color:'#d9a441',human:true,ward:'lobby',arms:'lobby'},{name:'Domo',seed:9353,weapon:'axe',skill:4,temper:'rusher',hp:380,color:'#c9563f',human:true,ward:'lobby',arms:'lobby'}],
   spawn:[[408,84],[238,92,1],[662,76,1]],
   setup(st){const K=hero(),B=ballNew({look:'dim',people:'gone',lift:1,danced:true,taken:true});S.fade=1;K.zMax=BALL.far-8;standEasy(K);stowBlade(K);putAt(K,BALL.doors.service.x,BALL.end.d+10,1);K.build();statuesUp();
     B.star=ballNpc(STAR_KEY,STAR_SEED,TUI_AT[0],TUI_AT[1],1);const L=B.lady=ladyJoins(BALL.at.her[0]-30,BALL.at.her[1]-6);L.facing=-1;S.F.forEach((f,i)=>{if(f.team===1&&!f.npc){f.name=TOYNAME[i-1];f.hidden=true;f.offstage=true;}});B.toys=[S.F[1],S.F[2]];},
@@ -352,8 +352,8 @@ BALL_STAGES.push({key:'duet',num:'',title:'',sub:'',part:'ball',arena:'ballroom'
     B.wake=S.t+.25;const W=[W1,W2],at=u=>until(()=>S.t>=B.wake+u-1e-6,12),off=[0,1].map(i=>TOY.wake[i]+TOY.open[i]);yield* all(...W.map((f,i)=>warriorDrop(f,i)),toySounds(B.wake),(function*(){ufilm('e_wake',.82);yield* at(.56);ufilm('e_fold',.80);yield* at(1.35);ufilm('e_draw',off[0]-1.29);yield* at(off[0]+.06);
       K.facing=-1;L.facing=1;ballCam(450,900,2,{xn:450,wn:480,band:[-160,480]});ufilm('e_drop',TOY.head-off[0]-.24);yield* at(TOY.head-.18);ufilm('e_head',TOY.wake[1]-TOY.head+.26);
       // the second: he looks out of it; it bursts, and he lets himself down out of it; the edge of his glaive goes through what holds him
-      yield* at(TOY.wake[1]+.08);ufilm('e_bud',.86);yield* at(TOY.wake[1]+.94);ufilm('e_bloom',1.52);yield* at(TOY.wake[1]+2.46);ufilm('e_burn',TOY.open[1]-2.44);yield* at(off[1]+.04);ufilm('e_drop2',TOY.up[0]-off[1]);yield* at(TOY.up[0]-.10);ufilm('e_rise',1.4);yield* at(TOY.up[1]-.05);ufilm('e_rise2',1.6);yield* at(TOY.up[1]+1.5);})(),
-      (function*(){yield* wait(.9);yield* all(goTo(K,TOGETHER[0][0],TOGETHER[0][1],110,{direct:true}),goTo(L,TOGETHER[1][0],TOGETHER[1][1],110,{direct:true}));K.facing=-1;L.facing=1;})(),(function*(){yield* at(TOY.up[0]);yield* says(T.drop2,{timed:true,dur:2.6});})());
+      yield* at(TOY.wake[1]+.08);ufilm('e_bud',.86);yield* at(TOY.wake[1]+.94);ufilm('e_bloom',1.52);yield* at(TOY.wake[1]+2.46);ufilm('e_burn',TOY.open[1]-2.44);yield* at(off[1]+.04);ufilm('e_drop2',TOY.up[0]-off[1]);yield* at(TOY.up[0]-.10);ufilm('e_rise',1.4);yield* at(TOY.up[1]-.05);ufilm('e_rise2',2.1);yield* at(TOY.up[1]+2.0);})(),
+      (function*(){yield* wait(.9);yield* all(goTo(K,TOGETHER[0][0],TOGETHER[0][1],110,{direct:true}),goTo(L,TOGETHER[1][0],TOGETHER[1][1],110,{direct:true}));K.facing=-1;L.facing=1;})(),(function*(){yield* at(TOY.up[0]);yield* says(T.drop2,{timed:true,dur:3.1});})());
     // on their feet, and the game's own from here
     for(const[i,f]of W.entries())toyUp(f,i);ballCam(530,420,1.4,{xn:534,wn:300,band:[-230,60]});ufilm('e_mock',4);yield* all(says(T.mock),...W.map((f,i)=>goTo(f,st.spawn[i+1][0],st.spawn[i+1][1],46,{direct:true})));
     B.grand=S.t;S.hooks.sound('gate',.8,{take:1});yield* ballShot('e_flee',2.4,(function*(){yield* wait(.3);yield* goTo(Tu,BALL.stair.x,BALL.land.d1-4,74,{direct:true});Tu.gone=true;})());
