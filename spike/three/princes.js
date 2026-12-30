@@ -1,6 +1,6 @@
 // Two more guests there is one of each of, from his pictures of 30 December 2026 (docs/art/README.md, "The desert prince and the magpie"): made as the cobra and the peony are
 // (standouts.js), each standing as he stands at the ball. What is painted in its own colours (a robe, a visor, a bird) is one picture for the two of them (tile 4); beads on a string
-// are another that goes on and on (tile 5).
+// are another that goes on and on (tile 5). Two more are in wilds.js.
 import * as THREE from 'three';
 import { rng } from './model.js';
 import { add, sub, mul, nrm, cross, dot, len, madd, mix, cl, lerp, ease, TAU } from './shape.js';
@@ -9,16 +9,16 @@ import { stance, smooth, through, lined, hand, shoe, legBones, face } from './st
 const PI = Math.PI, D2 = PI / 180, PW = 1024, DM = 20, BD = 1.25;   // (BD: a bead, along its string)
 const PAINT = { robeR: [0, 0, 512, 512], robeL: [512, 0, 512, 512], sleeve: [0, 512, 256, 256], wrap: [256, 512, 256, 256], visor: [512, 512, 512, 200], bird: [512, 712, 512, 312], tail: [0, 768, 128, 256], crest: [128, 768, 128, 256], scarf: [256, 768, 256, 256] };
 const at4 = (n, u, v) => { const [x, y, w, h] = PAINT[n]; return [(x + 3 + (w - 6) * cl(u, 0, 1)) / PW, (y + 3 + (h - 6) * cl(v, 0, 1)) / PW]; };
-const SLIM = [[.18, 11.2, 12.9], [.31, 10.5, 12.0], [.45, 10.4, 11.8], [.60, 11.8, 13.5], [.74, 12.6, 15.0], [.86, 11.5, 15.8], [.94, 9.6, 15.7], [.99, 8.2, 13.0], [1.035, 7.2, 9.2], [1.07, 6.6, 7.3], [1.14, 6.0, 6.5]];
-const out0 = (_r, _c, p) => [p[0], 0, p[2]];
+export const SLIM = [[.18, 11.2, 12.9], [.31, 10.5, 12.0], [.45, 10.4, 11.8], [.60, 11.8, 13.5], [.74, 12.6, 15.0], [.86, 11.5, 15.8], [.94, 9.6, 15.7], [.99, 8.2, 13.0], [1.035, 7.2, 9.2], [1.07, 6.6, 7.3], [1.14, 6.0, 6.5]];
+export const out0 = (_r, _c, p) => [p[0], 0, p[2]];
 // how far along a line each of its points is
-const lengths = Q => { const L = [0]; for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + len(sub(Q[i], Q[i - 1]))); return L; };
+export const lengths = Q => { const L = [0]; for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + len(sub(Q[i], Q[i - 1]))); return L; };
 // beads or links on a string, along a line of points
 function string(kit, Q, r, o, seg = 5) { const L = lengths(Q), n = kit.seg(seg, 4), d = o.each || BD; kit.tube(Q, () => r, Object.assign({ tile: 5, least: 4, uv: (rr, c) => [c / n * 2, L[Math.min(L.length - 1, rr)] / d] }, o), seg, 0, o.side || [1, 0, 0]); }
 // a string hanging between two places: sag how far
 const hung = (a, b, sag, n) => steps(n, t => madd(mix(a, b, t), [0, -1, 0], sag * 4 * t * (1 - t)));
 // a head's falling hair and what is on it: with his head at the top, and with his chest further down
-const fall = C => (_r, _c, p) => { const v = cl((p[1] - C + 2) / 12, 0, 1); return [[B.chest, 1 - v], [B.head, v]]; };
+export const fall = C => (_r, _c, p) => { const v = cl((p[1] - C + 2) / 12, 0, 1); return [[B.chest, 1 - v], [B.head, v]]; };
 
 // ---------- the desert prince ----------
 // A long robe of crinkled gauze, dyed ochre and sage, open from the neck to the floor, with a scarf of rust and gold down its edges; a cream wrap crossed low over a bare chest;
@@ -89,10 +89,10 @@ export function prince(lite) { const kit = new Kit(lite), M = new Man(kit, stanc
 
 // ---------- the magpie ----------
 // A cut stone, its flat faces each their own: at p, standing off along n, r how big, long: how much longer than broad
-function gem(kit, p, n, r, slot, b, id = 0, long = 1, turn = 0) { const N = kit.lite ? 4 : r > 1.2 ? 8 : 6, x0 = nrm(cross(n, Math.abs(n[1]) > .8 ? [1, 0, 0] : [0, 1, 0])), y0 = cross(n, x0), x = madd(mul(x0, Math.cos(turn)), y0, Math.sin(turn)), y = cross(n, x), ring = (k, h) => Array.from({ length: N }, (_, i) => { const a = i / N * TAU; return madd(p, x, Math.cos(a) * r * k * long, y, Math.sin(a) * r * k, n, h * r); }), A = ring(1, -.08), Z = ring(.56, .62), l = [slot, 100 + id, 1, 7], face_ = (P, m) => { const at = kit.p.length / 3; for (const q of P) kit.vert(q, m, b, l); const out = dot(cross(sub(P[1], P[0]), sub(P[2], P[0])), m) > 0; for (let i = 1; i < P.length - 1; i++) out ? kit.i.push(at, at + i, at + i + 1) : kit.i.push(at, at + i + 1, at + i); };
+export function gem(kit, p, n, r, slot, b, id = 0, long = 1, turn = 0) { const N = kit.lite ? 4 : r > 1.2 ? 8 : 6, x0 = nrm(cross(n, Math.abs(n[1]) > .8 ? [1, 0, 0] : [0, 1, 0])), y0 = cross(n, x0), x = madd(mul(x0, Math.cos(turn)), y0, Math.sin(turn)), y = cross(n, x), ring = (k, h) => Array.from({ length: N }, (_, i) => { const a = i / N * TAU; return madd(p, x, Math.cos(a) * r * k * long, y, Math.sin(a) * r * k, n, h * r); }), A = ring(1, -.08), Z = ring(.56, .62), l = [slot, 100 + id, 1, 7], face_ = (P, m) => { const at = kit.p.length / 3; for (const q of P) kit.vert(q, m, b, l); const out = dot(cross(sub(P[1], P[0]), sub(P[2], P[0])), m) > 0; for (let i = 1; i < P.length - 1; i++) out ? kit.i.push(at, at + i, at + i + 1) : kit.i.push(at, at + i + 1, at + i); };
   for (let i = 0; i < N; i++) { const j = (i + 1) % N, P = [A[i], A[j], Z[j], Z[i]], m = nrm(sub(mix(P[0], P[1], .5), p)); face_(P, nrm(madd(m, n, .72))); } face_(Z, nrm(madd(n, x, .12 * Math.sin(turn * 7), y, .12 * Math.cos(turn * 5)))); }
 // lace gathered round a ring: c its middle, d the way it falls, from r0 to r1 across and L long, in k waves
-function frill(kit, c, d, side, r0, r1, L, k, amp, o, ph = 0) { const x = nrm(madd(side, d, -dot(side, d))), y = cross(d, x), cn = kit.lite ? 14 : k * 7, rn = kit.lite ? 1 : 4; kit.sheet(steps(rn, v => steps(cn, u => { const a = u * TAU, w = Math.sin(a * k + ph + 1.1 * Math.sin(a * 3 + ph)), q = lerp(r0, r1, v ** .8) + amp * v * w; return madd(c, x, Math.cos(a) * q, y, Math.sin(a) * q, d, L * v + amp * .7 * v * Math.cos(a * k + ph + 1.4)); })), Object.assign({ wrap: true, uv: (rr, cc) => [cc / cn * Math.round(r1 * 9 / DM), rr / rn * L * 1.2 / DM + ph], sh: (rr, cc) => .80 + .34 * (rr / rn) * (.5 + .5 * Math.sin(cc / cn * TAU * k + ph + 1.1 * Math.sin(cc / cn * TAU * 3 + ph))), out: (_r, _c, p) => madd(sub(p, c), d, -dot(sub(p, c), d) * .5) }, o)); }
+export function frill(kit, c, d, side, r0, r1, L, k, amp, o, ph = 0) { const x = nrm(madd(side, d, -dot(side, d))), y = cross(d, x), cn = kit.lite ? 14 : k * 7, rn = kit.lite ? 1 : 4; kit.sheet(steps(rn, v => steps(cn, u => { const a = u * TAU, w = Math.sin(a * k + ph + 1.1 * Math.sin(a * 3 + ph)), q = lerp(r0, r1, v ** .8) + amp * v * w; return madd(c, x, Math.cos(a) * q, y, Math.sin(a) * q, d, L * v + amp * .7 * v * Math.cos(a * k + ph + 1.4)); })), Object.assign({ wrap: true, uv: (rr, cc) => [cc / cn * Math.round(r1 * 9 / DM), rr / rn * L * 1.2 / DM + ph], sh: (rr, cc) => .80 + .34 * (rr / rn) * (.5 + .5 * Math.sin(cc / cn * TAU * k + ph + 1.1 * Math.sin(cc / cn * TAU * 3 + ph))), out: (_r, _c, p) => madd(sub(p, c), d, -dot(sub(p, c), d) * .5) }, o)); }
 // a feather along a line: w how broad, up: the way its face is
 function plume(kit, Q, w, up, pic, o) { const P = through(Q, kit.lite ? 3 : 10), m = P.length - 1; kit.sheet(P.map((p, i) => { const t = i / m, d = nrm(sub(P[Math.min(m, i + 1)], P[Math.max(0, i - 1)])), s = nrm(cross(d, up)), k = w * Math.min(1, .45 + t * 2.2) * Math.sqrt(Math.max(.02, 1 - Math.max(0, (t - .72) / .285) ** 2)); return [-1, -.35, .35, 1].map(q => madd(p, s, q * k, up, .28 * (1 - q * q))); }), Object.assign({ tile: 4, uv: (r, c) => at4(pic, c / 3, r / m), out: () => up }, o)); }
 // A navy tailcoat with a hoard of cut stones sewn on it, thickest on his left shoulder and running out toward the hem; a steel satin waistcoat, lace at his throat and wrists, three

@@ -191,7 +191,7 @@ function B_door(v){if(S.ball)S.ball.door={v,t:S.t};}
 // after the reveal, watched or skipped: he is on the floor in his mask, and the guest he had it from has not noticed yet
 function revealDone(st){const K=hero(),B=S.ball;ufilm(null);S.fade=0;S.slowT=0;B.taken=true;S.story.flags.masked=true;stowBlade(K);standEasy(K);putAt(K,BALL.at.masked[0],BALL.at.masked[1],-1);}
 // what he cannot walk through: the groups who stand and talk, the statues, the stair, the pit
-function ballBlocks(){const L=[];for(const k in GROUPS){const[x,d]=GROUPS[k];L.push({x0:x-44,x1:x+44,z0:d-16,z1:d+40});}for(const g of GUESTS)if(g.pose)L.push({x0:g.at[0]-42,x1:g.at[0]+42,z0:g.at[1]-20,z1:g.at[1]+34});for(const s of BALL.statues)L.push({x0:s.x-36,x1:s.x+36,z0:BALL.statue.d-32,z1:BALL.statue.d+30});
+function ballBlocks(){const L=[];for(const k in GROUPS){const[x,d]=GROUPS[k];L.push({x0:x-44,x1:x+44,z0:d-16,z1:d+40});}for(const g of GUESTS)if(g.pose)L.push({x0:g.at[0]-42,x1:g.at[0]+(g.train||42),z0:g.at[1]-20,z1:g.at[1]+34});for(const s of BALL.statues)L.push({x0:s.x-36,x1:s.x+36,z0:BALL.statue.d-32,z1:BALL.statue.d+30});
   L.push({x0:BALL.stair.x-BALL.stair.w/2-44,x1:BALL.stair.x+BALL.stair.w/2+44,z0:BALL.stair.foot-22,z1:400});return L;}
 function ballWalkCam(C,K){C.x0=BALL.x0-8;C.x1=BALL.x1+10;C.bandN={top:-214,foot:496};C.band={top:36,foot:474};}   // (an upright phone sees up to the chandeliers; a wide screen has not the height for them, and keeps to the floor he walks on)
 // (on auto he goes to what he can use first, and then to the way out that is open: an exit may say where to stand for it, auto)

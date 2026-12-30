@@ -274,6 +274,15 @@ His, 30 December 2026, from Midjourney ("Now build these two with the same care"
 
 Not taken: the glass and the beads are not clear, so what is seen through the glass (his brows and eyes) is painted on it; the stones are sapphire, sky, steel and ruby for the most part, and brighter than the picture's.
 
+## The stag and the pheasant: `guest-stag.jpg`, `guest-pheasant.jpg`
+
+His, 30 December 2026, from Midjourney ("Now make these two with the same level of care"). There is one of each at the ball. Made in `spike/three/wilds.js`, each standing as he stands in his picture.
+
+- **The stag:** a tailcoat of mottled forest-green velvet, copper twigs sewn on its fronts, its waist and his forearm; a copper satin waistcoat with one row of buttons and two points; a frilled cream shirt open on a freckled throat; velvet breeches buttoned at the knee, tall brown boots; from his left shoulder a cape of about a hundred leaves, dark green at the top, paler as it falls, tan and torn where it lies on the floor behind him, a few ends curled loose; long auburn hair in waves; a mask of brown bark that sweeps up over his left brow into two antlers. His hand on his hip, looking off to his right.
+- **The pheasant:** a frock coat of burnt copper silk blown back as he walks, lined in brown and orange brocade; its collar and lapels thick with brown, rust and spotted gold feathers; a brocade waistcoat crossed to a deep V over a white shirt, a gold pin with a black stone at the throat; copper bangles and feathers at both wrists; brown trousers and shoes; behind him eleven long barred tail feathers under a mass of dark plumes; a polished copper mask with a curved beak; dark wet curls. One hand in his pocket, the other at his chest, looking back over his left shoulder.
+
+Not taken: the leaves are not thin enough to see light through, and their edges are smoother than the picture's; the silk's shine is painted on it and does not move with the light; the tail feathers lie closer together than his.
+
 ## Making another picture that belongs with these
 
 These came out of Midjourney. Give a new one `sprawl-skyline.jpg` as its style reference so that it lands in the same city, and

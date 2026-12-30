@@ -1,4 +1,4 @@
-// Two guests there is one of each of, from his pictures of 30 December 2026 (docs/art/README.md, "The cobra and the peony"; two more are in princes.js). They are made with the same tools as the other six
+// Two guests there is one of each of, from his pictures of 30 December 2026 (docs/art/README.md, "The cobra and the peony"; four more are in princes.js and wilds.js). They are made with the same tools as the other six
 // (guests.js), and with far more to them: each is made standing as he stands at the ball (crowdPose, sk_ballroom.js), so that nothing of him has to bend to get there, and wears cloth
 // with a picture of its own that goes on and on over him (scales, damask: tile 1 and 2) or lies on him once (their faces, the lining of a collar, a petal: tile 3).
 import * as THREE from 'three';
@@ -7,8 +7,8 @@ import { add, sub, mul, nrm, cross, dot, len, madd, mix, cl, lerp, ease, TAU } f
 import { B, SLOT as K, Kit, Man, Head, along, steps, skinHead, ears, maskOn, eyes, ribbon, lock, drawn, cap, stud, clip, curve, paintFace, G } from './guests.js';
 /* global DANCE, crowdPose */
 const PI = Math.PI, D2 = PI / 180, PW = 1024, SC = 15, DM = 20;   // (a length of the scales and of the damask, in the units he is made in)
-export const PIECE = { cobra: [0, 0, 384, 384], maskC: [0, 392, 512, 246], lining: [0, 646, 1024, 378], peony: [392, 0, 384, 384], petal: [784, 0, 240, 384], prince: [520, 392, 250, 250], magpie: [774, 392, 250, 250] }, face = n => ({ at: PIECE[n], tile: 3, of: PW });
-const at3 = (n, u, v) => { const [x, y, w, h] = PIECE[n]; return [(x + 3 + (w - 6) * u) / PW, (y + 3 + (h - 6) * v) / PW]; };
+export const PIECE = { cobra: [0, 0, 384, 384], maskC: [0, 392, 512, 246], lining: [0, 646, 508, 378], stag: [516, 646, 250, 250], pheasant: [770, 646, 250, 250], freckles: [516, 900, 504, 120], peony: [392, 0, 384, 384], petal: [784, 0, 240, 384], prince: [520, 392, 250, 250], magpie: [774, 392, 250, 250] }, face = n => ({ at: PIECE[n], tile: 3, of: PW });
+export const at3 = (n, u, v) => { const [x, y, w, h] = PIECE[n]; return [(x + 3 + (w - 6) * u) / PW, (y + 3 + (h - 6) * v) / PW]; };
 export const stance = id => () => crowdPose(id, DANCE.HOUSE.m, 0, 0, -1);
 // a line of points with its corners rounded: n places along it, evenly
 export function smooth(P, n, soft = .34) { const Q = []; P.forEach((p, i) => { if (!i || i === P.length - 1) return Q.push(p); const a = mix(p, P[i - 1], soft), b = mix(p, P[i + 1], soft); for (let k = 0; k <= 6; k++) { const t = k / 6; Q.push(mix(mix(a, p, t), mix(p, b, t), t)); } }); const L = [0]; for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + len(sub(Q[i], Q[i - 1]))); const all = L[L.length - 1]; let j = 1; return steps(n, t => { const s = t * all; while (j < Q.length - 1 && L[j] < s) j++; return mix(Q[j - 1], Q[j], cl((s - L[j - 1]) / (L[j] - L[j - 1] || 1), 0, 1)); }); }
@@ -201,6 +201,9 @@ function pieces() { const cv = cvs(PW, PW), c = cv.getContext('2d'), r = rng(7);
   on('peony', 256, 256, c => paintFace(c, [0, 0], { lip: .62, full: 1.16, brow: 9, browAt: [[.85, 2.2], [2.3, 2.95], [3.7, 3.1], [4.9, 2.3]], nose: .80, flush: .14 }));
   on('prince', 256, 256, c => paintFace(c, [0, 0], { lip: .60, smile: 1, brow: 8, browAt: [[.9, 2.4], [2.3, 3.2], [3.7, 3.3], [4.8, 2.5]], nose: .80 }));
   on('magpie', 256, 256, c => paintFace(c, [0, 0], { lip: .30, lipSh: .52, full: 1.45, brow: 7.5, browAt: [[1.0, 2.9], [2.4, 3.5], [3.8, 3.35], [4.9, 2.6]], nose: .74, beard: .34 }));
+  on('stag', 256, 256, c => paintFace(c, [0, 0], { lip: .40, full: 1.05, brow: 5.4, browAt: [[1.0, 2.7], [2.4, 3.4], [3.8, 3.3], [4.8, 2.6]], nose: .84, freckles: 260 }));
+  on('pheasant', 256, 256, c => paintFace(c, [0, 0], { lip: .46, lipSh: .84, full: 1.30, brow: 8, nose: .76 }));
+  on('freckles', 512, 122, (c, w, h) => { for (let i = 0; i < 330; i++) { c.fillStyle = `rgba(${Math.round(160)},${Math.round(104 + 14 * r())},0,${.4 + .5 * r()})`; c.beginPath(); c.ellipse(r() * w, r() * h, 1.2 + 2.2 * r(), 1.0 + 1.6 * r(), 0, 0, TAU); c.fill(); } });
   // a petal: deep where it is held, pale at its edge, its veins running out
   on('petal', 100, 160, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, G(.56)); g.addColorStop(.35, G(.84)); g.addColorStop(.75, G(1.04)); g.addColorStop(1, G(1.20)); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 46; i++) { const q = (r() - .5) * 2, y1 = h * (.5 + .48 * r()), v = r() < .6 ? .70 : 1.22; c.strokeStyle = `rgba(0,${Math.round(127.5 * v)},0,${.16 + .22 * r()})`; c.lineWidth = .5 + 1.3 * r(); c.beginPath(); c.moveTo(w / 2 + q * w * .16, 0); c.quadraticCurveTo(w / 2 + q * w * .40, y1 * .5, w / 2 + q * w * .52, y1); c.stroke(); } c.fillStyle = 'rgba(0,160,0,.5)'; c.fillRect(0, h - 5, w, 5); });
   return tex(cv); }
