@@ -152,7 +152,7 @@ def build(only=None, ceil=True, near=True, statues='whole', chairs=True):
         for (u0, u1, y0) in ((316, 398, 26), (410, 531, 26)):
             top = lambda u: h0 - bnd - 14 + (min(u, 520) - a0) * (h1 - h0) / (a1 - a0); PP = [(u0, y0), (u1, y0), (u1, top(u1)), (u0, top(u0))]; W.prism('honey' if u0 < 400 else 'mahog', [(mir(u, sd), y) for u, y in PP], FR - 3, FR + 2)
             E = [(mir(u, sd), y, FR - 3.4) for u, y in PP]; W.tube('brass', E, 1.5, 5, close=True); m = (u0 + u1) / 2; I = [(mir(m + (u - m) * .84, sd), y + (5 if y < 40 else -7), FR - 3.2) for u, y in PP]; W.tube('brass', I, .7, 5, close=True); W.vine('brass', mir(m, sd), y0 + 8, FR - 3, 46, top(u0) - y0 - 14, 31 + u0, 1.05, waves=2)
-        W.box('mahog', *X(196, 302), 0, 170, FR - 1, FR + 6); W.box('verde', *X(196, 302), 0, 12, FR - 6, FR); W.box('honey', *X(236, 288), 24, 134, FR - 3, FR); W.tube('brass', [(mir(u, sd), y, FR - 3.4) for u, y in ((236, 24), (288, 24), (288, 134), (236, 134))], 1.5, 5, close=True); W.vine('brass', mir(262, sd), 30, FR - 3, 40, 96, 55, 1., waves=2); W.box('walnut', *X(200, 302), 150, 180, FR - 5, FR + 2); [W.box('brass', *X(200, 302), y - t, y, FR - 7, FR - 4) for y, t in ((180, 3), (152, 2.2))]
+        W.box('mahog', *X(196, 302), 0, 170, FR - 1, FR + 6); W.box('verdem', *X(196, 302), 0, 12, FR - 6, FR); W.box('honey', *X(236, 288), 24, 134, FR - 3, FR); W.tube('brass', [(mir(u, sd), y, FR - 3.4) for u, y in ((236, 24), (288, 24), (288, 134), (236, 134))], 1.5, 5, close=True); W.vine('brass', mir(262, sd), 30, FR - 3, 40, 96, 55, 1., waves=2); W.box('walnut', *X(200, 302), 150, 180, FR - 5, FR + 2); [W.box('brass', *X(200, 302), y - t, y, FR - 7, FR - 4) for y, t in ((180, 3), (152, 2.2))]
         # its steps, and what is under the upper flight
         for k in range(11): W.box('nero', *X(300 + k * 20, 300 + (k + 1) * 20 + 2), 180 + k * 15, 195 + k * 15, FR + 6, G['mid'])
         W.box('nero', *X(300, 880), 0, 6, 528, 530) if 0 else None
@@ -241,7 +241,7 @@ def build(only=None, ceil=True, near=True, statues='whole', chairs=True):
         for k in range(n): O['r%d_%d_%d' % (x0, h0, k)] = put('r', R1, x=x0 + k * w, h=h0 + slope * k * w, d=d, sc=(w / 44, 1, 1), slope=slope, layer='rail')
     run(MID - 300, MID + 300, G['up'], FR); [newel(NW, MID + q, FR + 1, G['up'], 50, 13) for q in (-300, 300)]
     for sd in (-1, 1):
-        a, c = sorted((mir(530, sd), mir(G['out'], sd))); run(a, c, 345, FR); [newel(NW, mir(q, sd), FR + 1, 345, 50, 13) for q in (524, G['out'] - 2)]; newel(NW, mir(292, sd), FR + 1, 180, 54, 14)
+        a, c = sorted((mir(530, sd), mir(G['out'], sd))); run(a, c, 345, FR); [newel(NW, mir(q, sd), FR + 1, 345, 50, 13) for q in (524, G['out'] - 2)]; newel(NW, mir(292, sd), FR - 11, 180, 54, 14)   # (clear of the marble strip behind it: standing in it, its panels came out black)
         s = (345 - 180) / 220 * sd; a, c = sorted((mir(300, sd), mir(518, sd))); run(a, c, 180 if sd > 0 else 345 - 1, FR + 1, s); s2 = -(G['up'] - 345) / 220 * sd; run(a, c, G['up'] if sd > 0 else 345, G['mid'] + 2, s2)
         a, c = sorted((mir(204, sd), mir(286, sd))); run(a, c, 180, FR + 1); e0, e1 = (EL - 220, EL) if sd < 0 else (ER, ER + 220); run(e0, e1, EH, ED)
     done('newels', NW, 'rail'); O['arc'], O['props'] = bandstand(M, L, STG, done, R1); done('stagefire', STG, 'fire'); done('stagefireb', STG.b, 'fireb')
