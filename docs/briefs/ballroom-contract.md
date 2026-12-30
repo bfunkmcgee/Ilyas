@@ -72,6 +72,7 @@ A change to `BALL` changes the model too: run its scripts again.
 |---|---|
 | `look` | `'full'` the ball, `'dim'` everyone gone |
 | `lookK` | 0 to 1: how far the red has come in, over either |
+| `lookG` | 0 to 1: the same in green, in the dance battle. The two add up to 1 at most. In the emptied room either one brings the lamps most of the way up again (`now`, hall.js) |
 | `people` | `'mingle'`, `'lines'`, `'dance'`, `'after'`, `'gone'` (since `t0`) |
 | `lift` | 0 to 1: the band's lift |
 | `door` `{v,t}` | 1 the service door opens at t, 2 the lobby's |
@@ -113,7 +114,7 @@ So the pictures needed are: full, red over full, dim, red over dim; the floor wh
 
 **Who they are** (settled, his word of 30 December). **Dozo** has the long blade and **Domo** the glaive: Japanese for please and thank you, which nobody explains on screen. The names, and nothing else, are his exception to the brief's "Samurai ... never appear on screen". They are machines, Tuiolet Hallowell's bodyguards and enforcers, and they are recurring characters.
 
-- **They come back.** Tuiolet rebuilds them after each defeat, off screen and between chapters, and the repairs show. So scene 11 stands as he wrote it.
+- **They come back.** Tuiolet rebuilds them after each defeat, off screen and between chapters, and the repairs show. So both can be destroyed in scene 11, which is the dance battle now (`sk_battle.js`, `sk_battleui.js`; `docs/open-sketches.md`). While somebody else has hold of them they speak as "Dozo and Domo", in green, and both jaws move.
 - **The running joke:** they are always in a scene beforehand, disguised as ridiculous objects. The chandeliers are the first time.
 - **The disguise comes before a fight, never after one.** Once beaten they stay down for the rest of that scene. (He turned down two coat stands by the door after the ballroom fight: they had just been defeated, and could not have got there without running past the pair who beat them.)
 - **Her line as they rise** (scene 9): "Please see our guests out. / Please and thank you! ♥". The heart is his. "Please" falls on Dozo getting up, "thank you!" on Domo. It replaces "Every ball needs its chaperones." In code `BALLSAYS.drop2`; a line break in a spoken line shows, and a heart in one is red (`.st-heart`).
@@ -156,7 +157,7 @@ Sound events: `S.hooks.ball(k, v)` with `music` (`waltz`, `groove`, null), `flut
 
 ## 5. The shots
 
-`SHOTS` in `spike/three/ball.js`, by name: `b_` the reveal, `d_` the call and the change, `w_` the waltz, `g_` the groove, `p_` the parting, `e_` the empty ballroom, `f_` the same steps, `t_` after them. sk_ball.js says when each is up (`ufilm`, `ballShot`, `cutOnBeats`) and gives the side-on camera that stands in where there is no 3D.
+`SHOTS` in `spike/three/ball.js`, by name: `b_` the reveal, `d_` the call and the change, `w_` the waltz, `g_` the groove, `p_` the parting, `e_` the empty ballroom, `h_` somebody else in the two machines, `v_` their half of the dance battle, `s_` ours, `t_` after it (`f_`, the same steps, are not used since). sk_ball.js says when each is up (`ufilm`, `ballShot`, `cutOnBeats`) and gives the side-on camera that stands in where there is no 3D.
 
 A shot is given `(t, d, R)` and says `{p, t, fov, who, roll, ...}`. `R` has the three (`k`, `l`, `t`), the men (`w`), the pair's middle and turn (`mid`, `turn`). Whoever of the crowd would be in the way at any time in a shot is left out of the whole of it (`inWay`). The `f_` shots stand where the `g_` shots of the same moves stood.
 
