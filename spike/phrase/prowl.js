@@ -566,6 +566,15 @@ function leapOn(A,D,gr,P){const r=elfRate(A),ok=!!gr.ok,fa=Math.sign(D.station-A
   return{...P,att,react:played(D,c.d,null,r),Tend:(end+.06)*r,strikeX:hx,events:[{t:Tc*r,fn:grab},...c.ev.map(q=>({t:q[0]*r,fn:q[1]}))].sort((x,y)=>x.t-y.t)};}
 {const pg=planGrab;planGrab=function(A,D,gr){const P=pg.apply(this,arguments);if(S.warming||!hunts(A)||!D||D.beast||D.mount||!P||!P.att||!P.events||!P.events.length||gr&&gr.toll)return P;try{return leapOn(A,D,gr,P);}catch(e){tell(e);return P;}};}
 
+// How often: one turn in five that she could (his ruling, 29 December 2026; anybody else, 7 in 100). Only what she picks: her chance of it, and what it costs her, are the game's.
+// The turn's choice is made first, since it is what settles which man she is at. Where the game's own seven would have her grab and hers does not, she is asked again
+HU.grabs=.20;
+{const ac=aiChoice;aiChoice=function(i){const A=S.F[i];let c=ac.apply(this,arguments);if(!HU.grabs||!hunts(A)||A.downed||A.clinch)return c;const D=targetOf(A);if(!D||D.beast||!cmdValid(A,D,'grab'))return c;
+  if(S.rng()<HU.grabs)return'grab';for(let n=0;c==='grab'&&n<8;n++)c=ac.apply(this,arguments);return c==='grab'?'slash':c;};}
+// (against him, what she means to do is settled ahead and shown, and kept: a man who comes within her reach after that is a chance she has not weighed. She weighs it then, once, and what is shown changes with it)
+{const ei=ensureIntents;ensureIntents=function(){const r=ei.apply(this,arguments);if(HU.grabs)for(const A of foes()){const it=A.intent;if(!it||!hunts(A)||A.downed||A.clinch)continue;const D=targetOf(A),can=!!D&&!D.beast&&cmdValid(A,D,'grab');
+  if(can&&it.near===false&&it.cmd!=='grab'&&S.rng()<HU.grabs)Object.assign(it,{cmd:'grab',changed:true,gap:Math.abs(A.station-D.station),dz:A.lane-D.lane});it.near=can;}return r;};}
+
 // Let go of (he has twisted out of it, or somebody has pulled her off him), or he has died under her: over backward off him
 {const ec=endClinch;endClinch=function(f){const q=f&&f.clinch,A=q&&q.a,on=!!q&&!!A.hung&&hunts(A)&&!S.warming&&!A.downed&&!(A.action&&S.t-A.action.t0<=A.action.end),b=on?asIs(A):null,r=ec.apply(this,arguments);if(on)try{A.curBody=b;const D=q.b,fa=A.facing,c=page(A,D,fa,'off');c.ax=D.p[PEL].x-fa*23;c.up=true;c.z=A.lane;over(c,.34,clamp((c.ax-A.station)*fa+16,40,110));
   c.a.push([c.t+.20,'guard','guard',sstep]);A.action=played(A,c.a,null,1,{quiet:true});for(const e of c.ev)after(e[0],()=>{if(!A.dead&&!A.downed)e[1]();});}catch(e){tell(e);}return r;};}
