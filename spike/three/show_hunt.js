@@ -9,6 +9,12 @@ if (typeof saveWrite === 'function') saveWrite = function () { return false; }; 
 // [what it is called, what it is, the blow the rules have for it, how it comes out, the parts of the sequence, how far off he is, where she starts, his answer; his: the blow is his, how: what she does about it]
 const M = [
   ['Waiting', 'Her weight shifts from side to side, and her head does not move', null, null, {}, 150],
+  ['The wire: off his feet', 'Both ankles, and along the stone to her', 'sweep', 'kill', { in: '', mid: '', cut: 'haul', after: 'perch' }, 170, 330],
+  ['The wire: down it to him', 'It takes his sword arm, and it takes her there', 'thrust', 'hit', { in: '', mid: '', cut: 'reelin', out: 'spring' }, 200, 220],
+  ['The wire: over him', 'Round his neck on the way, and she does not stop', 'overhead', 'hit', { in: '', mid: '', cut: 'gallow', out: 'slink' }, 150, 200],
+  ['The wire: round and round him', 'Then she stops, and he does not', 'slash', 'kill', { in: '', mid: '', cut: 'windup', after: 'turnback' }, 150, 200],
+  ['The wire, and the heel', 'His foot comes out from under him', 'slash', 'kill', { in: '', mid: 'lasso', cut: 'wheel', after: 'perch' }, 165, 250],
+  ['He blocks: the wire has his blade', 'She has the end of it for as long as she likes', 'thrust', 'block', { in: '', ans: 'snag', out: 'slink' }, 165, 250, 'parry'],
   ['Her legs round his neck, and over', 'He goes over the top of her, and down on his back', 'overhead', 'hit', { in: '', mid: '', cut: 'rana', out: 'slink' }, 150, 330],
   ['Up on his shoulders', 'Both points go down behind his collar bones', 'overhead', 'kill', { in: '', mid: '', cut: 'python', after: 'perch' }, 150],
   ['Scissored', 'One leg across him, one behind his knees, and they close', 'sweep', 'kill', { in: '', mid: '', cut: 'scissor', after: 'perch' }, 155],

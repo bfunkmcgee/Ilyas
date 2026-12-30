@@ -9,6 +9,7 @@ import { FacePaint } from './drawnface.js';
 import { pump } from './violet.js';
 import { silverFace } from './silverface.js';
 import { thighRig } from './thighrig.js';
+import { reel } from './thornwire.js';
 const D = Math.PI / 180, HEEL = 7.2;
 const C = { skin: '#9a6040', skinDk: '#673b28', skinLt: '#c78a61', cloth: '#211c1b', clothLt: '#2d2725', clothDk: '#171313', seam: '#0b0909', edge: '#4a413c', lining: '#120e10', glove: '#131012', shoe: '#0c0a0c', pin: '#aeb8c6', pinLt: '#e8eef6', hair: '#9d9582', hair2: '#8e8672', hair3: '#aaa28e', scalp: '#979076', plate: '#c4ccd8', plateLt: '#eef3f9', plateDk: '#5b6478' };
 
@@ -144,7 +145,7 @@ export const SILVER = { name: 'Steeliea', slim: true, half: 150, heel: HEEL, spi
   build: { fem: true, wide: .95, span: .93, stance: 1.02, chest: 1.02, waist: 1.05, hips: 1.18, belly: 1, back: 1, bust: .42, full: 5.8, part: 6.4, perk: .8, neck: .78, shoulder: 1.0, arms: .86, legs: 1.12, square: 1.9,
     // her hips where the cloth leaves them bare: the front of her brought out to meet the thigh, her shoulders carried level to the arm; a thigh that starts inside her
     mould: b => { b[0][2] = 7.0; b[0][3] = 11.9; b[1][2] = 7.4; b[2][2] = 7.0; b[9][3] = 11.5; b[10][3] = 11.3; b[11][3] = 8.3; }, leg: [[0, 5.6, 4.6, 6.0], [.12, 7.3, 7.1, 7.6], [.24, 8.1, 7.8, 8.0], [.45, 7.4, 7.3, 6.9], [.75, 5.0, 5.4, 4.8], [.90, 4.15, 4.6, 4.1], [1.0, 4.05, 4.75, 3.7], [1.10, 3.6, 4.2, 3.7], [1.22, 3.85, 3.5, 4.7], [1.38, 4.0, 3.2, 5.2], [1.55, 3.45, 2.9, 4.5], [1.75, 2.45, 2.3, 3.0], [1.92, 1.95, 2.0, 2.3], [2, 1.95, 2.0, 2.3]],
-    hands: 1.0, feet: .92 }, headK: 1.0, hem: HEM, cuffEdge: false, collar: true, collarTall: .95, collarSlit: .46, weapon: null, reach: [4.5, 60], bareFrom: .966, rig: 'crew:noncado', rig2: true, extras: o => [thighRig({ round: 74, second: { at: .22, round: 33, lean: 6, off: 1.62, tip: .92 }, straps: [{ x: 1.55, w: 1.12, buckle: 116 }, { x: 10.1, w: .92, over: true, buckle: 112 }], hang: { at: 54, w: .60, top: .040 } })(o)],
+    hands: 1.0, feet: .92 }, headK: 1.0, hem: HEM, cuffEdge: false, collar: true, collarTall: .95, collarSlit: .46, weapon: null, reach: [4.5, 60], bareFrom: .966, rig: 'crew:noncado', rig2: true, extras: o => [thighRig({ round: 74, second: { at: .22, round: 33, lean: 6, off: 1.62, tip: .92 }, straps: [{ x: 1.55, w: 1.12, buckle: 116 }, { x: 10.1, w: .92, over: true, buckle: 112 }], hang: { at: 54, w: .60, top: .040 } })(o), reel()(o)],
   head, faceTex, eyeY: .6, hair, tip, tresses, tressRows: 30, bodyTex, sleeveTex, legTex, shoe: id => pump(id, C), fist, openHand,
   skirt: { ...HANG, from: -.44, to: .44, len: 70, flare: -.30, at: ph => -.055 - .03 * Math.cos(ph * 2), out: 1.01 },
   train: { ...HANG, from: Math.PI - .74, to: Math.PI + .74, len: 71, at: -.07, out: 1.01 } };
