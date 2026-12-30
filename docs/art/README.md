@@ -310,9 +310,19 @@ His, 30 December 2026, from Midjourney ("Now do these two with the same fidelity
 
 Not taken: the picture's peacock has far longer legs than anyone in the game; hers are the house's. The wing cases shift colour in steps, not smoothly, and what is behind both women is ours. The wall has no more room: both stand a row further back, each in a gap, and a speech bubble of the group beside them covers their faces while it is up.
 
+## The envoy, the fox and the moth: `guest-envoy.jpg`, `guest-fox.jpg`, `guest-moth.jpg`
+
+His, 30 December 2026, from Midjourney ("Now make these three"). There is one of each at the ball. His pictures show all three from behind as well, so their backs are his and not ours. The two men are made in `spike/three/lords.js`, the woman in `spike/three/moth.js`, which also holds the one picture all three wear (`court`, tile 15).
+
+- **The envoy:** a short double-breasted coat of green wool, cut away to a point at his belt and arched behind, brown piping on the lapels, its shoulders drawn out into two wings, satin above and wool below; green satin sleeves creased at the elbow, a brown sash from his left shoulder with a silver star and three drops on it, gray gloves with a ring over one; two long pointed tails from the back of his waist; charcoal trousers and patent shoes. Ash hair combed straight back, ears out to both sides with gold rings halfway along them, and a stiff navy blindfold with a gold sun of nine rays, tied behind with a green ribbon.
+- **The fox:** a tailcoat of crushed velvet, square at the waist before, its tails out to a corner at each side and in to two points behind, a half belt with two buttons; gathered shoulders, great turned-back cuffs with black lace, a black collar; a rust and black brocade waistcoat, a silk neckcloth with a clasp; leather breeches and the same leather to the ankle, tan shoes. His left hand is gloved; his right one and its forearm are jointed porcelain with gilt openwork. Red hair waved back into a tail with an olive bow; a gilt fox mask with ears, looking off to his left.
+- **The moth:** rose satin cut on the bias, gold in its light, close to the knee and then out over the floor; two wings of veined gauze from her throat, open before her to her elbows and to the floor behind, bronze leaves worked along every hem; a garnet moth's body down her breast; long wrinkled gloves; black hair parted, in a loop at her nape; a red lacquer mask with two combed feelers, its cords hanging down her bare back; ruby drops. She smiles a little.
+
+Not taken: the length of leg in the pictures; the house's bodies are shorter and their heads larger. The gauze is seen through but does not stir. All three stand a row back, where there was still a gap.
+
 ## Their faces
 
-His, 30 December 2026: "go back and give all the elves faces that better match their reference photos". All eighteen, the crowd's six and the twelve there is only one of (the beetle and the peacock were made with theirs). The data is `spike/three/faces_data.js`, made and not written; `guests.js` reads it (`Head`, `skinHead`, `gaze`).
+His, 30 December 2026: "go back and give all the elves faces that better match their reference photos". All twenty-one, the crowd's six and the fifteen there is only one of (the last five were made with theirs). The envoy's eyes are nowhere in his picture: they are set by the proportions of what shows. The data is `spike/three/faces_data.js`, made and not written; `guests.js` reads it (`Head`, `skinHead`, `gaze`).
 
 - **The shape** is measured from the photo: 471 points of each face, turned to look straight ahead, both halves made alike, and what sets it apart from the average face made a fifth stronger so that it reads across the room. The head, the lids and the mouth are built on those points.
 - **The skin** is the photo's own, with its light taken out and brought down to a few flat tones, so that it takes the ink and the lamps as everything else does. For the crowd's six it is kept as lighter and darker than the skin, since each comes in several skins; for the ten it is their own colour.
