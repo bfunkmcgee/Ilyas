@@ -104,7 +104,7 @@ const GUESTS=(()=>{const L=[],C=['#3a2036','#1f3a44','#4a2a1c','#22324a','#3e3a2
   L.forEach((G,i)=>{const n=G.pair??i,w=G.r==='w',fit=(n+(w?1:0))%3,k=Math.floor(n/3)+(w?2:0)+fit*2,near=G.pair==null?!G.at:n<12;dressed(G,G.id==='mark'?2:fit,G.id==='mark'?0:near?[0,1,0,2,0,3][k%6]:[1,2,0,3][(k+(w?1:0))%4]);});
   // the four everyone looks at, each standing by himself where Ilyas goes by (pose: how he stands; he is made standing so, spike/three/standouts.js and princes.js)
   L.push(dressed({id:'cobra',r:'m',pair:null,h:1.04,mask:1,late:0,at:[1726,166],turn:Math.PI/2-.42,pose:'cobra'},3,0),dressed({id:'peony',r:'m',pair:null,h:1.02,mask:0,late:0,at:[1206,166],turn:Math.PI/2-.05,pose:'peony'},4,0),
-    dressed({id:'magpie',r:'m',pair:null,h:1.03,mask:0,late:0,at:[-112,164],turn:Math.PI/2+.30,pose:'magpie'},6,0),dressed({id:'prince',r:'m',pair:null,h:1.03,mask:1,late:0,at:[-412,166],turn:Math.PI/2-.05,pose:'prince'},5,0));
+    dressed({id:'magpie',r:'m',pair:null,h:1.03,mask:0,late:0,at:[-148,164],turn:Math.PI/2+.30,pose:'magpie'},6,0),dressed({id:'prince',r:'m',pair:null,h:1.03,mask:1,late:0,at:[-412,166],turn:Math.PI/2-.05,pose:'prince'},5,0));
   return L;})();
 // the ones with work to do: the band leader and his flute, the four who play for the waltz, the five on the lift; the executives round Tuiolet and the two who guard her
 const STAFF=[{id:'leader',r:'m',h:1.03,col:'#5a4320',hair:'#c9c2b2',mask:3,at:[840,284],turn:1.9,part:'flute'},
