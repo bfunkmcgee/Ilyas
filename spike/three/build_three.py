@@ -27,7 +27,7 @@ if KNIFE:
              'sheathe it, see her stand, walk, draw it, cut with it and put it back, and fight her or beside her.')
 if '--ball' in sys.argv[1:]:
     NAME, ENTRY = 'Ilyas: the masked ball, test', 'show_ball_main.js'
-    ABOUT = ('A private test page for the Ilyas RPG: the new stretch of the prologue, the masked ball, rough. A button for each scene, the six guests of the crowd to look at close, '
+    ABOUT = ('A private test page for the Ilyas RPG: the new stretch of the prologue, the masked ball, rough. A button for each scene, the guests from the pictures to look at close, '
              'one couple dancing on the beat map, and the crowd with the frame time on the screen.')
 
 

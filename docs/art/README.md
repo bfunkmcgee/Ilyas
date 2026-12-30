@@ -254,6 +254,15 @@ His, 30 December 2026, from Midjourney ("Make these 6 guests first"): the filler
 
 Not taken: the slate gown's train of wind (hers hangs), the bare feet. The colours of the first of each are the pictures'; three more sets of each are mine (`DRESS`, sk_ballroom.js), without violet, black with gold leaf, or all white.
 
+## The cobra and the peony: `guest-cobra.jpg`, `guest-peony.jpg`
+
+His, 30 December 2026, from Midjourney ("spend more time and make these two guests since they are more elaborate"). There is one of each at the ball. Made in `spike/three/standouts.js`, each standing as he stands in his picture.
+
+- **The cobra:** a belted tailcoat of green snakeskin, bands of broad belly plates going over into small scales, a few of them gold; a hood of a collar lined in cream satin, its rim edged with scales; a second collar close about his neck, open in a slit; the coat cut away into two long points lined in olive; a scaled half mask with a brow, and two gold snakes that rise off it into thin rods; his hand on his hip. In the picture the coat is nearly black. Here it is greener, so that he reads across the room.
+- **The peony:** a peony as big as a shield on his right shoulder, rose and crimson, gold at its heart; a cropped jacket, a shirt open at the neck and very wide pleated trousers, all of one rose damask; a sash of wine satin with a bow; wet black curls into his eyes, long ears with garnets on gold rings; a full mask of red lacquer with roses along its top and ribbons, hanging from his left hand; loose petals on his clothes and about his feet. He is the one guest with a bare face.
+
+Not taken: the ink lines keep the petals fewer and larger than the picture's; the gold stains in the hood's lining are faint.
+
 ## Making another picture that belongs with these
 
 These came out of Midjourney. Give a new one `sprawl-skyline.jpg` as its style reference so that it lands in the same city, and
