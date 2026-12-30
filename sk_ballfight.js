@@ -57,6 +57,18 @@ function emptyDone(sv){const K=hero(),G=sv.emptyG||foes()[0],[k0,g0]=WING.at.las
 // ---------- the warriors ----------
 // 2.1 metres of them, and as broad again as a man: the body the game gives anyone by that name
 {const hb=S.hooks.body;S.hooks.body=(f,b)=>{if(f&&/^Chaperone/.test(f.name||'')){rebuild(b,212,1.34);return b;}return hb?hb(f,b):b;};}
+// (what they carry is theirs alone, and made with them: spike/three/chaperone.js)
+const isToy=f=>!!f&&/^Chaperone/.test(f.name||'');
+Object.assign(ARMS_NAME,{'crew:toyblade':'Long blade','crew:toyglaive':'Glaive'});
+{const af=S.hooks.arms;S.hooks.arms=(f,k)=>isToy(f)&&(k==='sword'||k==='axe')?k==='sword'?'crew:toyblade':'crew:toyglaive':af(f,k);}
+// They are machines: nothing of what a cut does to a man happens to them. Sparks come out of them, more as they go, and what they lie in is nothing.
+// (near: whose body a place is on)
+function toyAt(C){let best=null,bd=60;for(const f of S.F){if(f.gone||f.hidden)continue;for(const i of[CHE,PEL,HEAD]){const d=Math.hypot(f.p[i].x-C.x,f.p[i].y-C.y);if(d<bd){bd=d;best=f;}}}return isToy(best)?best:null;}
+const dry=(D,fn)=>{if(!isToy(D))return fn();const g=S.gore;S.gore='off';try{return fn();}finally{S.gore=g;}};
+{const bl=bleed;bleed=function(C,dir,n,dep,force){const f=S.gore==='off'||S.warming?null:toyAt(C);if(!f)return bl.apply(this,arguments);sparks({x:C.x,y:C.y},Math.min(12,3+Math.round(n*.4)),'#cfa8ff',dep);};
+  const wf=woundFx;woundFx=function(A,D,res,C,fa,zone){if(isToy(D)&&!S.warming){sparks({x:C.x,y:C.y},Math.round(clamp(res.dmg*.45,5,16)),'#cfa8ff',D.dep);sparks({x:C.x,y:C.y},5,'#fff1c9',D.dep);}return dry(D,()=>wf.call(this,A,D,res,C,fa,zone));};
+  const k=kill;kill=function(D,dir){return dry(D,()=>k.call(this,D,dir));};
+  const ds=dripStep;dripStep=function(f){if(!isToy(f))return ds(f);if(f.dead||S.warming||f.hidden||f.offstage||f.hp>f.maxHp*.5)return;f.dripT-=DT;if(f.dripT>0)return;f.dripT=.5+simRand()*1.4*(f.hp/f.maxHp*2);const i=[CHE,PEL,HAF,KNF][Math.floor(simRand()*4)];sparks({x:f.p[i].x,y:f.p[i].y},3+Math.floor(simRand()*4),'#cfa8ff',f.dep);};}
 // ---------- Steeliea ----------
 // She is on his side and nobody's to command (isAI). She has more behind her than he has, and gets some of it back each time she is put down.
 const LADY_HP=220;

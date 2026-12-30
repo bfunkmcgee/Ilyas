@@ -46,7 +46,8 @@ All of it is `BALL` in sk_ballroom.js, and nowhere else. x runs along the back w
 - Doors: the lobby's at x 2040 (88 by 170), the service door at x -1140 (70 by 154), both in the walls at d 206.
 - The stair: middle x 450, 400 wide and a little wider at its foot, from d 164 to d 404, twelve steps of 15. The landing is 180 up, 560 wide, back to d 528 under an arch 300 high. The grand door at its back, 132 by 226. `ballH(x,d)` is the floor's height anywhere.
 - The band pit: x 760 to 1300, d 300 to 394, a rail 34 high. Its lift: x 1000 to 1240, from 190 down to 16 up.
-- The chandeliers: two rows of seven, 430 apart, at d 150 and d -470.
+- The ordinary chandeliers: two rows of seven, 430 apart, at d 150 and d -470.
+- **The two that are not** (his idea, 29 December: "make two large metallic suspicious looking chandeliers in the ballroom. Have them transform into the robotic cybernetic Samurai and drop from the ceiling for the fight"): `BALL.toys`, x 200 and x 700, both at d 80, their middles 400 up (`BALL.toy`), so they hang lower than the others, either side of the stair and before the statues. They are there from scene 2 on, in the films and over the walk.
 - The statues, `BALL.statues` in this order: `moon` Asha-Thir x -50, `judge` Ith-Serak x 170, `hand` Meireth x 730, `lamp` Naruq x 950. All at d 186, a foot 50 wide and 44 high, 214 of figure on it. In the fight each is a prop, type `statue`, `ix` 0 to 3.
 - The fight: x -60 to 960, no deeper than d 138.
 - The places (`BALL.at`): enter, masked, center (scene 4 starts), dance (450, 96), her (Steeliea at the stair's foot), part, service.
@@ -63,10 +64,12 @@ All of it is `BALL` in sk_ballroom.js, and nowhere else. x runs along the back w
 | `door` `{v,t}` | 1 the service door opens at t, 2 the lobby's |
 | `grand` | when the grand door opened |
 | `cracks` | `[{i,x,d,t}]`: where the warriors landed |
+| `toys` | the two warriors themselves: in `ball` two fighters in no list of the game's, in `duet` the stage's own two foes |
+| `wake`, `up` | when the chandeliers were woken (null: they hang); which warrior is on his feet and the game's own |
 | `down` | `{ix: when}`: statues that are broken |
 | `dance` | `{id, D, map, t0}`: what is being danced |
 
-So the pictures needed are: full, red over full, dim, red over dim; the floor whole and cracked at (620, 96) and (700, 44); each statue whole and broken.
+So the pictures needed are: full, red over full, dim, red over dim; the floor whole and cracked at (200, 80) and (700, 80); each statue whole and broken.
 
 **The service wing** is `WING`: the hallway x -14 to 900, the office x -480 to -20, d 206, ceiling 252. The door to the ballroom x 826. The desk x -318, d 112. The case on the back wall x -128. Four slabs of cover come out of the walls (`WING.cover`: x, from d, to d). Its state is `S.wing`: mask, case, guns, charge, cover, door.
 
@@ -88,7 +91,9 @@ So the pictures needed are: full, red over full, dim, red over dim; the floor wh
 | Tuiolet's bodyguards | `watch1`, `watch2` | crowd stand-ins |
 | The sleeping guard | `Guard`, `S.wing.sleeper` | lobby crew |
 | The five elite guards | `Elite guard A`..`E` | lobby crew |
-| The two warriors | `Chaperone A`, `Chaperone B`: 212 cm, broad | lobby crew |
+| The two warriors | `Chaperone A` (the long blade, tall horns), `Chaperone B` (the glaive, broad horns): 212 cm, broad | their own figure (`chaperone.js`), first look, his verdict open |
+
+**The warriors and their chandeliers** are one thing (`spike/three/chaperone.js`). A chandelier is a warrior hanging head down by his feet: his helmet is the bowl at the bottom, his shoulder and skirt plates are the petals, his legs are the column, and the eight branches with their candles go on his back. Every part has a place on the chandelier (`lamp`) and one on him (`extras`); `asLamp` has each anywhere between. `spike/three/toys.js` is the hanging, the waking, the fall and the landing, all worked out from `S.ball.wake` and `TOY` (`open` 2.0 s, `gap` .30 between the two, `fall` .62), and the picture of them over the walk (`onPage`). Their flames are violet where every other candle is yellow. They are inked, in a room that is not. They do not bleed: sparks (sk_ballfight.js). Their weapons are `crew:toyblade` and `crew:toyglaive` (a longsword and a greataxe to the rules).
 
 The crowd is `GUESTS` and `STAFF` (sk_ballroom.js): `{id, r: 'm' or 'w', h, col, hair, mask 0 to 5, late, part}`. `crowdScene(t)` gives `{rows, list}`: `rows` are the bodies that differ (six for all the dancers), `list` is who is where in which row. `spike/three/crowd.js` draws them all, one call for the men and one for the women. A guest who has to act (an eye roll, a line, a mask pulled off) needs a figure of his own. There are two bodies of each, a full one and a light one for whoever stands more than 330 off in a filmed shot (`FAR`): real clothes need both.
 
@@ -115,7 +120,7 @@ A move is `{beats, go, m, w, join, bounce}`, explained at the top of the file. `
 
 Everything in time reads the beat: the steps, the crowd, the musicians' hands (`crowdPose`), the click (`CLICK`, sk_ballui.js) and the cuts (`cutOnBeats([[beat, shot], ..., [end, null]], map)`). Lights in pass 3 do too.
 
-Sound events: `S.hooks.ball(k, v)` with `music` (`waltz`, `groove`, null), `flute`, `lift`, `fade`, `hear`, `statue`. The songs' loops step out by themselves for `ball`, `duet` and the walk out of the lobby (`MUSIC.out`).
+Sound events: `S.hooks.ball(k, v)` with `music` (`waltz`, `groove`, null), `flute`, `lift`, `fade`, `hear`, `statue`, `toy` (`creak`, `wake`, `branch`, `hoop`, `plates`, `drop`). The songs' loops step out by themselves for `ball`, `duet` and the walk out of the lobby (`MUSIC.out`).
 
 ## 5. The shots
 
@@ -129,7 +134,7 @@ A scene's last shot, `home`, settles onto the page's own view (`filmHome`). In t
 
 ## 6. The fights, for now
 
-On the old rules (sk_ballfight.js). To stay, whatever the rules: the last guard and the last warrior cannot die before their scenes (`ballFloor`); Steeliea goes down and never dies, gets up by herself, and is nobody's to command; the fight is lost only if Ilyas falls; `throwInto(D, P, by, o)` sends a body through a statue. The first warrior is not put down before somebody has gone through a statue, and no one blow takes more than 28 in 100 of a warrior (`ball.big` in `RULES`). In the fight the ground ends at `BALL.fight` (`duetReady` sets it, `sameSteps` and `duetOver` give the room back). Commands of its own: `teamthrow` (the player's, in the team slot, when she is well placed) and `hurl` (a warrior's, his plan says so). To be replaced by pass 4 and 5: everything else.
+On the old rules (sk_ballfight.js). To stay, whatever the rules: the last guard and the last warrior cannot die before their scenes (`ballFloor`); Steeliea goes down and never dies, gets up by herself, and is nobody's to command; the fight is lost only if Ilyas falls; `throwInto(D, P, by, o)` sends a body through a statue. The first warrior is not put down before somebody has gone through a statue, and no one blow takes more than 28 in 100 of a warrior (`ball.big` in `RULES`). The two of them start back to back in the middle (`TOGETHER`) with a warrior on either side. In the fight the ground ends at `BALL.fight` (`duetReady` sets it, `sameSteps` and `duetOver` give the room back). Commands of its own: `teamthrow` (the player's, in the team slot, when she is well placed) and `hurl` (a warrior's, his plan says so). To be replaced by pass 4 and 5: everything else.
 
 ## 7. Whose file is whose
 
@@ -137,8 +142,8 @@ On the old rules (sk_ballfight.js). To stay, whatever the rules: the last guard 
 |---|---|
 | Story | sk_story.js, sk_ball.js (stages, walking, lines, skips, the lobby kept), sk_finale.js, sk_finaleui.js |
 | Places | envx/env_ballroom.js, envx/env_service.js, the lobby's new end, `docs/art` |
-| Sets and camera | spike/three/ballroom.js, spike/three/ball.js, what the filmed lobby needs |
-| People | spike/three/crowd.js, mask.js, duo.js, the new models, faces; `GUESTS` and `STAFF` in sk_ballroom.js |
+| Sets and camera | spike/three/ballroom.js, spike/three/ball.js, spike/three/toys.js, what the filmed lobby needs |
+| People | spike/three/crowd.js, mask.js, duo.js, chaperone.js, the new models, faces; `GUESTS` and `STAFF` in sk_ballroom.js |
 | Music and dance | sk_dance.js, the beat maps, the sound half of sk_ballui.js |
 | Fights | sk_ballfight.js, spike/duel, the commands' numbers |
 | The lead | sk_ballroom.js but for the people, sk_ballui.js but for the sound, spike/three/game.js and figure.js, the test page (spike/three/show_ball.js), this file, build.py |

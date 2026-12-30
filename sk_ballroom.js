@@ -20,10 +20,15 @@ const BALL={x0:-1250,x1:2150,mid:450,far:400,near:1000,tall:780,
   fight:{x0:-60,x1:960,zMax:138},
   statues:[{id:'moon',name:'Asha-Thir',x:-50},{id:'judge',name:'Ith-Serak',x:170},{id:'hand',name:'Meireth',x:730},{id:'lamp',name:'Naruq',x:950}],
   statue:{d:186,r:25,foot:44,h:214},
+  // the two big chandeliers, one either side of the stair: each is one of the warriors, hung up by his feet. x, d: where it hangs, and where he comes down; yaw: which way his
+  // front is as he hangs (he lands with his back to that). y: how high the middle of it is, r: how far out its branches go
+  toys:[{x:200,d:80,yaw:Math.PI},{x:700,d:80,yaw:0}],toy:{y:400,r:112},
   // where he stands at the end of each scene, and where the two of them dance
   at:{enter:[2040,168],masked:[1984,112],center:[486,72],dance:[450,96],her:[674,154],part:[424,84],service:[-1140,176]},
   // how much of the way a step goes is gone in the waltz, and how far along the room it has carried everyone by its end: they begin it that far back
   travel:.72,drift:35};
+// how long the chandeliers take to open once they are woken, how much later the second lets go than the first, and how long each falls
+const TOY={open:2.0,gap:.30,fall:.62};
 // how high the floor is at a place: the steps, the landing
 function ballH(x,d){const S0=BALL.stair,L=BALL.land,a=Math.abs(x-S0.x);if(d>=L.d0-2)return a<=L.w/2?L.h:0;if(d<S0.foot)return 0;
   const k=Math.min(S0.n,Math.floor((d-S0.foot)/((S0.top-S0.foot)/S0.n))+1),w=S0.w/2+S0.flare*Math.pow(1-(k-1)/S0.n,2);return a<=w?k*S0.rise:0;}
@@ -40,6 +45,7 @@ storyArena('service',{label:'Service wing',name:'The service wing',ground:()=>GB
 // ---------- the state of the ballroom ----------
 // look: 'full' (the ball) or 'dim' (everyone gone); lookK: how far the red has come in over it, 0 to 1. people: where they are: 'mingle', 'lines' (forming
 // since t0), 'dance', 'after', 'gone'. dance: what is being danced: {id, D, map, t0}. call: when the flute was played. lift: how far up the pit's lift is.
+// toys: the two warriors, hanging or down; wake: when they were woken; up: which of them is on his feet and the game's own (spike/three/toys.js has them till then).
 // cracks: where the floor has given, [{x,d,t}]. heard: which talk he has overheard. mask: who has his mask off (the guest he took it from).
 S.ball=null;
 function ballNew(o={}){return S.ball=Object.assign({look:'full',lookK:0,people:'mingle',t0:S.t,from:null,dance:null,call:null,lift:0,cracks:[],heard:{},talk:null,taken:false,tui:true},o);}
