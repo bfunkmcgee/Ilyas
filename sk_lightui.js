@@ -47,7 +47,7 @@ const SC={
   roadblock:{wet:.45,blur:1,rip:1,rain:1,mist:'#7c88a4'},
   chase:{get wet(){const A=globalThis.AVENUE;return A&&A.on&&A.ready?A.wet:.2;},blur:1,rip:1},
   dining:{wet:.1,motes:'#ffdcaa'},kitchen:{wet:.07,motes:'#ffe6c4',steam:1},
-  lobby:{wet:.2,motes:'#ffe8bc'},office:{wet:.08,motes:'#ffdcaa'},
+  lobby:{wet:.2,motes:'#ffe8bc'},ballroom:{get wet(){return EnvLook.picsReady&&EnvLook.picsReady('ballroom')?.26:0;},motes:'#ffe0b0'},office:{wet:.08,motes:'#ffdcaa'},
   field:{flies:1,mist:'#8a98bc'},hill:{flies:1,mist:'#8a98bc'},crops:{flies:1},outskirts:{motes:'#ffd8a0'},
   ledge:{flies:1,embers:1},wall:{embers:1},
   roof:{wet:.12,blur:1},station:{wet:.08,motes:'#ffdcaa'},tunnel:{motes:'#cbb99a'},fall:{}};

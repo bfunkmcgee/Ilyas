@@ -8,6 +8,7 @@ import { Place, Mesh3, MT } from './place.js';
 import { raw } from './set.js';
 import { cl, lerp, ease, TAU } from './shape.js';
 /* global S, BALL, ballH, mulberry32 */
+import { Hall, here } from './hall.js';
 export const NEAR = BALL.near;
 const M = MT.plain, G = MT.glow, C = { wall: [.40, .385, .36], trim: [.52, .49, .43], dark: [.20, .19, .18], floor: [.30, .285, .265], line: [.20, .19, .18], stair: [.44, .42, .38], stone: [.54, .52, .46], door: [.26, .19, .13], black: [.05, .05, .06], steel: [.13, .13, .15] };
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -17,7 +18,12 @@ export const CHAND = [-150, 470].flatMap(z => [-3, -2, -1, 0, 1, 2, 3].map(k => 
 export class Ballroom extends Place {
   constructor(ink) { super(ink, null); this.own = true; this.step = 0; this.parts = {}; }
   // a piece a call
-  warm() { const P = [() => this.shell(), () => this.rise(), () => this.band(), () => this.gods(), () => this.lamps3()]; if (this.step < P.length) P[this.step++](); return this.step >= P.length; }
+  warm() { const P = [() => this.shell(), () => this.rise(), () => this.band(), () => this.gods(), () => this.lamps3()]; if (this.step < P.length) P[this.step++](); if (this.step >= P.length && here()) { if (!this.hall) this.hall = new Hall(this); if (!this.hall.done) { this.hall.warm(); return false; } } return this.step >= P.length; }
+  // the room of the pictures, once it is up; till then, and where they cannot be had, the grey one
+  get pics() { return this.hall && this.hall.done ? this.hall : null; }
+  draw(cam, Q, w, h, now) { const H = this.pics; if (!H) return super.draw(cam, Q, w, h, now); const g = this.scene, keep = H.cracks && H.cracks.length ? [this.parts.lift, this.spots] : [this.parts.lift, this.crack, this.spots]; H.lend(keep); H.now(now); H.ready(cam, Q, w, h); this.scene = H.scene; try { super.draw(cam, Object.assign({}, Q, { grade: [1.04, 1.03, 1.02], fogC: Q.fogC.map(v => v * .6) }), w, h, now); } finally { this.scene = g; } }
+  depth(r, cam) { const H = this.pics; if (H) H.depth(r, cam, this.zMat); else super.depth(r, cam); }
+  get outer() { return this.pics ? this.pics.outer : this.outers || []; }
   dress() { return true; }
   shell() { const R = BALL, H = R.tall, Z = -R.far, E = R.end, L = R.land, F = new Mesh3(), W = new Mesh3(), lw = R.stair.x - L.w / 2, rw = R.stair.x + L.w / 2;
     // the floor, and a line on it every metre
@@ -37,7 +43,7 @@ export class Ballroom extends Place {
     const O = new Mesh3(), T = new Mesh3();
     for (let x = R.x0; x < R.x1; x += 200) { O.box([x - 16, 0, NEAR - 14], [x + 16, H, NEAR + 4], M, C.trim); O.quad([[x + 200, 40, NEAR], [x, 40, NEAR], [x, 600, NEAR], [x + 200, 600, NEAR]], M, [.10, .12, .17]); } O.quad([[R.x1, 600, NEAR - 2], [R.x0, 600, NEAR - 2], [R.x0, H, NEAR - 2], [R.x1, H, NEAR - 2]], M, C.wall); O.quad([[R.x1, 0, NEAR - 2], [R.x0, 0, NEAR - 2], [R.x0, 40, NEAR - 2], [R.x1, 40, NEAR - 2]], M, C.wall);
     // the ceiling and its beams
-    T.quad([[R.x0, H, Z], [R.x1, H, Z], [R.x1, H, NEAR], [R.x0, H, NEAR]], M, C.dark); for (let x = R.mid - 126 * 13; x < R.x1; x += 252) if (x > R.x0) T.box([x - 14, H - 22, Z], [x + 14, H, NEAR], M, C.trim); this.add(W); this.outer = [this.add(O), this.add(T)];
+    T.quad([[R.x0, H, Z], [R.x1, H, Z], [R.x1, H, NEAR], [R.x0, H, NEAR]], M, C.dark); for (let x = R.mid - 126 * 13; x < R.x1; x += 252) if (x > R.x0) T.box([x - 14, H - 22, Z], [x + 14, H, NEAR], M, C.trim); this.add(W); this.outers = [this.add(O), this.add(T)];
     // the doors, each a leaf that turns: the lobby's, the service door, the grand door's two
     const leaf = (w, h, c) => { const Q = new Mesh3(); Q.box([0, 0, -3], [w, h, 0], M, c); Q.box([w * .14, h * .08, 0], [w * .86, h * .44, 1.4], M, c.map(v => v * 1.25)); Q.box([w * .14, h * .52, 0], [w * .86, h * .93, 1.4], M, c.map(v => v * 1.25)); const g = this.add(Q); g.matrixAutoUpdate = false; return g; };
     const D0 = R.doors.lobby, D1 = R.doors.service; this.leafs = { lobby: [[leaf(D0.w / 2, D0.h, C.door), D0.x - D0.w / 2, 1], [leaf(D0.w / 2, D0.h, C.door), D0.x + D0.w / 2, -1]], service: [[leaf(D1.w, D1.h, C.dark), D1.x - D1.w / 2, 1]], grand: [[leaf(R.grand.w / 2, R.grand.h, C.door), R.stair.x - R.grand.w / 2, 1], [leaf(R.grand.w / 2, R.grand.h, C.door), R.stair.x + R.grand.w / 2, -1]] }; }
@@ -86,6 +92,6 @@ export class Ballroom extends Place {
     // the landing's own, over whoever stands on it; the band's when it is up
     L.push([BALL.stair.x, BALL.land.h + 270, -(BALL.land.d0 - 60), 520, m(dim ? [4.6, 4.7, 5.6] : [5.4, 4.7, 3.6], [8.6, 1.5, 1.6], r)]); if (B && B.lift > .3 && !dim) L.push([(BALL.lift.x0 + BALL.lift.x1) / 2, 170, -230, 420, m([1.6, 1.4, 1.1], [11, 2.4, 1.2], r)]); if (r > .02) L.push([at.x - 260, 240, at.z + 170, 620, [5.4 * r, .8 * r, 3.0 * r]]);
     L.push(...extra.filter(l => !l[5])); const rank = l => (l[4][0] + l[4][1] + l[4][2]) * l[3] / (160 + Math.hypot(l[0] - at.x, l[1] - at.y, l[2] - at.z)), keep = extra.filter(l => l[5]); L.sort((a, b) => rank(b) - rank(a)); this.amb = m(dim ? [.60, .63, .78] : [1.02, .94, .83], [1.18, .21, .25], r); this.sky = m(dim ? [.46, .49, .62] : [.66, .61, .54], [.74, .11, .17], r); this.fogC = m(dim ? [.115, .122, .165] : [.33, .295, .245], [.25, .035, .05], r); return L.slice(0, 8 - keep.length).concat(keep); }
-  free() { super.free(); }
+  free() { if (this.hall) { this.hall.free(); this.hall = null; } super.free(); }
 }
 void V3;

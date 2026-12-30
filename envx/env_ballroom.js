@@ -1,5 +1,6 @@
 // ===== ENV BALLROOM =====
-// The Hallowell ballroom (docs/briefs/ballroom.md), side-on. GREY FOR NOW: every wall, step, door, pit and statue at its true size and in its true place, from BALL
+// The Hallowell ballroom (docs/briefs/ballroom.md), side-on, made of pictures (envx/art_ballroom.js; docs/art/ballroom has the model they are of): `pictured`, below. Until they are
+// in, and where they cannot be had, it is the grey room this began as: every wall, step, door, pit and statue at its true size and in its true place, from BALL
 // (sk_ballroom.js), and nothing of how it is to look. It is 3,400 units long, so none of it is in the still layer: what the camera sees of it is drawn each frame. The
 // pictures that replace this keep these measures. Its states: the ball in full light, the red light (S.ball.lookK), the room emptied (look 'dim'), the floor broken where the
 // warriors land (cracks), each statue whole or down to its foot (the props of type 'statue').
@@ -42,18 +43,66 @@ function pit(c){const Q=R.pit,L=R.lift,B=S.ball,u=B?B.lift:0,h=lerp(-L.deep,L.up
 function cracks(c){const B=S.ball;if(!B)return;for(const k of B.cracks){const r=mulberry32(k.i*77+5),u=clamp((S.t-k.t)/.12,0,1),o=q(k.x,GB,k.d);c.strokeStyle='#0f0d10';c.lineWidth=2;for(let i=0;i<11;i++){let a=i/11*Math.PI*2+r()*.4,x=k.x,d=k.d;c.beginPath();c.moveTo(o.x,o.y);for(let j=0;j<4;j++){a+=(r()-.5)*.8;const l=(16+r()*20)*u;x+=Math.cos(a)*l;d+=Math.sin(a)*l;const p=q(x,GB,d);c.lineTo(p.x,p.y);}c.stroke();}flat(c,k.x-26*u,k.x+26*u,k.d-20*u,k.d+20*u,0,'rgba(15,13,16,.55)');}}
 // what everyone left behind: masks, glasses, a fan (drawn when the room has been emptied)
 function litter(c){const B=S.ball;if(!B||B.people!=='gone')return;const r=mulberry32(991);for(let i=0;i<54;i++){const x=lerp(R.end.l+50,R.end.r-40,r()),d=lerp(20,280,r()),p=q(x,GB,d),k=r();if(Math.abs(x-R.stair.x)<R.stair.w/2+40&&d>150)continue;c.fillStyle=k<.4?'#c9a24a':k<.7?'#b9c0cc':'#7a2f3a';c.beginPath();c.ellipse(p.x,p.y-1,k<.7?7:4,k<.7?3:2.4,r()*2,0,Math.PI*2);c.fill();}}
-function live(){const T=ctx.getTransform(),x0=-T.e/T.a-90,x1=(ctx.canvas.width-T.e)/T.a+30;ctx.save();try{floor(ctx,x0,x1);wall(ctx,x0,x1);if(x1>R.pit.x0-20&&x0<R.pit.x1+60)pit(ctx);if(x1>R.stair.x-R.land.w/2-30&&x0<R.stair.x+R.land.w/2+60)stair(ctx);cracks(ctx);litter(ctx);
+// ---------- the pictures ----------
+// The room in full light is one picture in eight pieces (low: the floor and the walls to over a man's head; hi: from there up), without what moves: the rails, the pit's rail before the lift,
+// each god whole (god) and broken (gone) with what each does to the floor under it (sh), the chandeliers, the lift, the broken floor, what was left lying. The red light and the emptied
+// room are that same picture with a colour laid over it, and what burns lit again over that.
+const FLAME=[];{const M=R.mid;for(let k=-3;k<=3;k++)if(k)FLAME.push([M+k*430,R.tall-196,150,120,.5]);for(const s of[-1,1]){FLAME.push([M+s*236,328,500,46,.42],[M+s*146,630,505,38,.34],[M+s*1158,150,366,48,.42],[M+s*1238,150,366,48,.42],[M+s*645,470,512,34,.24]);}FLAME.push([M-695,186,462,46,.4],[M-640,154,462,30,.3],[M-750,154,462,30,.3]);}
+let dot=null,cut=new Map();
+function soft(){if(dot)return dot;dot=document.createElement('canvas');dot.width=dot.height=64;const g=dot.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,196,112,1)');r.addColorStop(.18,'rgba(255,160,78,.55)');r.addColorStop(.5,'rgba(255,128,56,.16)');r.addColorStop(1,'rgba(255,110,40,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return dot;}
+// the colour the light of the moment lays over the full one, as three parts of 255
+function wash(){const B=S.ball,r=B?B.lookK:0,d=B&&B.look==='dim'?1:0,D=[lerp(255,150,d),lerp(255,156,d),lerp(255,186,d)];return[D[0],D[1]*lerp(1,.34,r),D[2]*lerp(1,.34,r)].map(v=>Math.round(v/6)*6);}
+const PLAIN=w=>w[0]>248&&w[1]>248&&w[2]>248;
+// a piece that is drawn by itself, in that light (kept: a moment has one)
+function tint(A,n,w){const im=A.im[n];if(!im||PLAIN(w))return im;const k=n+w.join();let q=cut.get(k);if(!q){if(cut.size>40)cut.clear();q=document.createElement('canvas');q.width=im.width;q.height=im.height;const g=q.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${w})`;g.fillRect(0,0,q.width,q.height);g.globalCompositeOperation='destination-in';g.drawImage(im,0,0);cut.set(k,q);}return q;}
+const seen=(q,x0,x1)=>q&&q[0]<x1&&q[0]+q[2]>x0;
+function lay(c,A,n,x0,x1,dx=0,dy=0){const q=A.D.at[n],im=A.im[n];if(!im||!seen(q,x0-dx,x1-dx))return;c.drawImage(im,q[0]+dx,q[1]+dy,q[2],q[3]);}
+// a leaf of a door, from the picture it is shut in, swung on its edge
+function leaf(c,A,x,h,w,H,d,op,side,x0,x1){const X=x+.2*d,Y=GB-h-H-.75*d;if(X>x1||X+w<x0)return;for(const n of['low0','low1','low2','low3','hi0','hi1','hi2','hi3']){const q=A.D.at[n],im=A.im[n],a=Math.max(X,q[0]),b=Math.min(X+w,q[0]+q[2]),e=Math.max(Y,q[1]),f=Math.min(Y+H,q[1]+q[3]);if(b-a<.5||f-e<.5)continue;const k=im.width/q[2],m=im.height/q[3],s=1-.86*op,ax=side>0?X+(a-X)*s:X+w-(X+w-a)*s;c.drawImage(im,(a-q[0])*k,(e-q[1])*m,(b-a)*k,(f-e)*m,ax,e,(b-a)*s,f-e);}}
+function pictured(A,x0,x1){const c=ctx,B=S.ball||{},w=wash(),t=S.t,top=GB-1250,T=c.getTransform(),y0=-T.f/T.d-20,y1=(c.canvas.height-T.f)/T.d+20;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';
+  // (past the room's two ends there is nothing: a wide screen sees a little of it)
+  if(x0<-1260||x1>2160){c.fillStyle='#0a0706';c.fillRect(x0-10,y0-10,x1-x0+20,y1-y0+20);}
+  for(let i=0;i<4;i++){lay(c,A,'low'+i,x0,x1);lay(c,A,'hi'+i,x0,x1);}
+  // over the picture's top the coffers go on up into the dark; under its foot the floor goes on toward us
+  if(y0<top+1){for(let i=0;i<4;i++){const q=A.D.at['hi'+i],im=A.im['hi'+i];if(seen(q,x0,x1)){const h=150,k=im.height/q[3];for(let n=0,y=top;y>y0&&n<6;n++,y-=h)c.drawImage(im,0,0,im.width,h*k,q[0],y-h+.6,q[2],h+.6);}}const g=c.createLinearGradient(0,top,0,top-420);g.addColorStop(0,'rgba(8,7,9,0)');g.addColorStop(1,'rgba(8,7,9,1)');c.fillStyle=g;c.fillRect(x0,Math.min(y0,top-900),x1-x0,top-Math.min(y0,top-900));}
+  const foot=GB+150;if(y1>foot-1)for(let i=0;i<4;i++){const q=A.D.at['low'+i],im=A.im['low'+i];if(!seen(q,x0,x1))continue;const h=140,k=im.height/q[3];c.save();c.translate(0,foot-.6);c.scale(1,-1);c.drawImage(im,0,im.height-h*k,im.width,h*k,q[0],-h,q[2],h);c.restore();}
+  // what is broken and what stands: each does something to the floor
+  for(const k of B.cracks||[]){const n='crack'+(k.x>R.mid?1:0),u=clamp((t-k.t)/.10,0,1);if(u>0){c.globalAlpha*=u;lay(c,A,n,x0,x1);c.globalAlpha=1;}}
+  for(const P of S.props)if(P.type==='statue')lay(c,A,(P.broken?'gonesh':'godsh')+P.ix,x0,x1);
+  // the doors
+  const D=R.grand,go=B.grand!=null?clamp((t-B.grand)/.5,0,1):0;if(go>0){beyond(c,R.stair.x-D.w/2,R.stair.x+D.w/2,R.land.h,R.land.h+D.h,R.land.d1);for(const s of[1,-1])leaf(c,A,s>0?R.stair.x-D.w/2:R.stair.x,R.land.h,D.w/2,D.h,R.land.d1,go,s,x0,x1);}
+  for(const[k,v,n]of[['service',1,1],['lobby',2,2]]){const Q=R.doors[k],o=B.door&&B.door.v===v?clamp((t-B.door.t)/.4,0,1):0;if(o>0){beyond(c,Q.x-Q.w/2,Q.x+Q.w/2,0,Q.h,Q.d+4);for(let i=0;i<n;i++)leaf(c,A,Q.x-Q.w/2+i*Q.w/n,0,Q.w/n,Q.h,Q.d+4,o,i?-1:1,x0,x1);}}
+  // the band's lift, up out of the pit, and the rail before it; then the rails of the stairs and the galleries
+  const u=B.lift||0,L=R.lift,q=A.D.at.lift;if(u>.01&&seen(q,x0,x1)){const h=lerp(-L.deep,L.up,u*u*(3-2*u)),a=GB-.75*(R.pit.d0+7);c.save();c.beginPath();c.rect(q[0]-20,a-900,q[2]+40,900);c.clip();lay(c,A,'lift',x0,x1,0,L.up-h);c.restore();}
+  lay(c,A,'pit',x0,x1);for(let i=0;i<4;i++)lay(c,A,'rail'+i,x0,x1);
+  {const Q=A.D.at.chand;for(let k=-3;k<=3;k++)if(k&&seen(Q,x0-k*430,x1-k*430))lay(c,A,'chand',x0,x1,k*430);}
+  // the light that is up; and what burns, over it, each at its own flicker
+  if(!PLAIN(w)){c.save();c.globalCompositeOperation='multiply';c.fillStyle=`rgb(${w})`;c.fillRect(x0-10,y0-10,x1-x0+20,y1-y0+20);c.restore();}
+  const r=B.lookK||0,dim=B.look==='dim';c.save();c.globalCompositeOperation='lighter';const G=soft();FLAME.forEach(([x,h,d,z,k],i)=>{const X=x+.2*d,Y=GB-h-.75*d;if(X+z<x0||X-z>x1)return;const f=reduceMotion?1:.86+.09*Math.sin(t*6.1+i*2.3)+.05*Math.sin(t*11.3+i*5.1);c.globalAlpha=k*f*(dim?1.15:.22+.5*r)*(1-.35*r);c.drawImage(G,X-z,Y-z,z*2,z*2);});c.restore();
+  // what everyone left behind, on the floor
+  if(B.people==='gone'){const Q=A.D.at.litter,im=A.im.litter;if(im){const r=mulberry32(991),n=8,s=im.width/n;for(let i=0;i<46;i++){const x=lerp(R.end.l+50,R.end.r-40,r()),d=lerp(16,290,r()),k=Math.floor(r()*n),f=r()<.5?-1:1;if(Math.abs(x-R.stair.x)<R.stair.w/2+40&&d>150)continue;const p=q0(x,d);if(p.x<x0-40||p.x>x1+40)continue;c.save();c.translate(p.x,p.y);c.scale(f*.86,.86);c.drawImage(PLAIN(w)?im:tint(A,'litter',w),k*s,0,s,im.height,-Q[2]/n/2,-Q[3]/2,Q[2]/n,Q[3]);c.restore();}}}
+}
+const q0=(x,d)=>q(x,GB,d);
+// what is seen through an open door: a dim passage, and a lamp at the end of it
+function beyond(c,l,r,h0,h1,d){const A=q(l,GB-h0,d),B=q(r,GB-h1,d),w=B.x-A.x,h=A.y-B.y,k=.40,x=A.x+w*.5-w*k*.5,y=B.y+h*.26,a=w*k,b=h*.44;c.fillStyle='#0f0906';c.fillRect(A.x,B.y,w,h);
+  for(const[P,f]of[[[[A.x,B.y],[x,y],[x,y+b],[A.x,A.y]],'#160d08'],[[[B.x,B.y],[x+a,y],[x+a,y+b],[B.x,A.y]],'#1b110a'],[[[A.x,A.y],[B.x,A.y],[x+a,y+b],[x,y+b]],'#23160d']]){c.fillStyle=f;c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.fill();}
+  c.fillStyle='#3b2413';c.fillRect(x,y,a,b);c.fillStyle='#1a0f08';c.fillRect(x+a*.3,y+b*.24,a*.4,b*.76);c.save();c.beginPath();c.rect(A.x,B.y,w,h);c.clip();c.globalCompositeOperation='lighter';c.globalAlpha=.34;const z=w*.75;c.drawImage(soft(),x+a*.5-z,y+b*.1-z,z*2,z*2);c.restore();}
+function live(){const T=ctx.getTransform(),x0=-T.e/T.a-90,x1=(ctx.canvas.width-T.e)/T.a+30;ctx.save();try{const A=E.pic&&E.pic('ballroom');if(A){pictured(A,x0,x1);if(S.ball&&S.ball.toys&&!(typeof THREED!=='undefined'&&THREED.toys&&THREED.toys(ctx)))toysRough(ctx);for(const P of S.props)if(P.type==='statue'&&P.broken)god(A,P);return;}floor(ctx,x0,x1);wall(ctx,x0,x1);if(x1>R.pit.x0-20&&x0<R.pit.x1+60)pit(ctx);if(x1>R.stair.x-R.land.w/2-30&&x0<R.stair.x+R.land.w/2+60)stair(ctx);cracks(ctx);litter(ctx);
     if(S.ball&&S.ball.toys&&!(typeof THREED!=='undefined'&&THREED.toys&&THREED.toys(ctx)))toysRough(ctx);
     for(const P of S.props)if(P.type==='statue'&&P.broken)foot(ctx,P.box.cx,BALL.statue.d,true);}finally{ctx.restore();}}
 // the two big chandeliers, where they cannot be had in the round: the chain, a hoop with its candles, the dark thing in the middle of it
 function toysRough(c){const B=S.ball;for(const T of R.toys){const y=R.toy.y,a=q(T.x,GB-R.tall,T.d),b=q(T.x,GB-y,T.d);line(c,[a,{x:b.x,y:b.y-96}],'#77705f',2.5);c.strokeStyle='#c39a45';c.lineWidth=3;c.beginPath();c.ellipse(b.x,b.y-90,30,6,0,0,Math.PI*2);c.stroke();if(B.wake!=null)continue;c.fillStyle='#1d212b';c.beginPath();c.moveTo(b.x-9,b.y-90);c.lineTo(b.x+9,b.y-90);c.lineTo(b.x+22,b.y-6);c.lineTo(b.x+30,b.y+34);c.lineTo(b.x+13,b.y+74);c.lineTo(b.x,b.y+98);c.lineTo(b.x-13,b.y+74);c.lineTo(b.x-30,b.y+34);c.lineTo(b.x-22,b.y-6);c.fill();c.beginPath();c.ellipse(b.x,b.y+14,R.toy.r-8,20,0,0,Math.PI*2);c.stroke();for(let k=0;k<8;k++){const t=(k+.5)/8*Math.PI*2,x=b.x+Math.cos(t)*(R.toy.r-8),h=b.y+14-Math.sin(t)*20;c.fillStyle='#c9c1d6';c.fillRect(x-1.5,h-16,3,14);c.fillStyle='#c79bff';c.beginPath();c.ellipse(x,h-22,2.6,6,0,0,Math.PI*2);c.fill();}}}
 // a statue: its foot, and a figure on it that is only its height and its outline. Broken, the foot and the ankles
 function foot(c,x,d,down){const s=R.statue;box(c,x-s.r,x+s.r,0,s.foot,d-s.r*.6,g(.95));flat(c,x-s.r,x+s.r,d-s.r*.6,d+s.r*.6,s.foot,g(1.15));if(down){const a=q(x-7,GB-s.foot,d),b=q(x+8,GB-s.foot,d);c.fillStyle=g(1.2);for(const[p,h]of[[a,22],[b,34]]){c.beginPath();c.moveTo(p.x-6,p.y);c.lineTo(p.x+6,p.y);c.lineTo(p.x+4,p.y-h);c.lineTo(p.x-3,p.y-h+7);c.fill();}}}
-function prop(P){if(P.type!=='statue')return false;const c=ctx,x=P.box.cx,d=BALL.statue.d,s=R.statue;foot(c,x,d,false);const o=q(x,GB-s.foot,d),H=s.h,i=P.ix;c.save();c.translate(o.x,o.y);c.fillStyle=g(1.22);c.beginPath();c.moveTo(-17,0);c.bezierCurveTo(-24,-H*.3,-13,-H*.45,-17,-H*.72);c.quadraticCurveTo(-13,-H*.82,-5,-H*.83);c.lineTo(5,-H*.83);c.quadraticCurveTo(13,-H*.82,17,-H*.72);c.bezierCurveTo(13,-H*.45,24,-H*.3,17,0);c.fill();c.beginPath();c.ellipse(0,-H*.91,9,12,0,0,Math.PI*2);c.fill();
+// one of the four, on his drum: whole, or what is left of him
+function god(A,P){const n=(P.broken?'gone':'god')+P.ix,q=A.D.at[n],im=tint(A,n,wash());if(!im||!q)return false;ctx.save();ctx.imageSmoothingQuality='medium';ctx.drawImage(im,q[0],q[1],q[2],q[3]);ctx.restore();return true;}
+function prop(P){if(P.type!=='statue')return false;{const A=E.pic&&E.pic('ballroom');if(A)return god(A,P);}const c=ctx,x=P.box.cx,d=BALL.statue.d,s=R.statue;foot(c,x,d,false);const o=q(x,GB-s.foot,d),H=s.h,i=P.ix;c.save();c.translate(o.x,o.y);c.fillStyle=g(1.22);c.beginPath();c.moveTo(-17,0);c.bezierCurveTo(-24,-H*.3,-13,-H*.45,-17,-H*.72);c.quadraticCurveTo(-13,-H*.82,-5,-H*.83);c.lineTo(5,-H*.83);c.quadraticCurveTo(13,-H*.82,17,-H*.72);c.bezierCurveTo(13,-H*.45,24,-H*.3,17,0);c.fill();c.beginPath();c.ellipse(0,-H*.91,9,12,0,0,Math.PI*2);c.fill();
   // (what each has that the others have not: a finger to the lips, coils, an open hand, a lamp)
   c.strokeStyle=g(1.05);c.lineWidth=7;c.lineCap='round';c.beginPath();if(i===0){c.moveTo(15,-H*.70);c.lineTo(20,-H*.58);c.lineTo(5,-H*.88);}else if(i===1){for(let k=0;k<4;k++){c.moveTo(-20,-20-k*30);c.quadraticCurveTo(0,-6-k*30,20,-26-k*30);}}else if(i===2){c.moveTo(-15,-H*.70);c.lineTo(-34,-H*.62);c.moveTo(15,-H*.70);c.lineTo(34,-H*.62);}else{c.moveTo(15,-H*.70);c.lineTo(28,-H*.80);c.lineTo(27,-H*.98);}c.stroke();if(i===3){c.fillStyle='#e8c47a';c.beginPath();c.arc(27,-H*1.02,8,0,Math.PI*2);c.fill();}c.restore();return true;}
 function light(f){const B=S.ball,r=B&&B.lookK>.5;return{light:{x:f.p[0].x+90,y:GB-420},col:r?'#ff6a5a':B&&B.look==='dim'?'#b8c4e0':'#ffe2b0'};}
-E.S.ballroom={paint,live,light,prop,ground:.36,set:null};
+// (the pictures have their light in them already: hardly any bloom over it, and the dark of the edges kept off the picture's own)
+const FIN={glow:.10,edges:.34,edgeCol:'#080504'};
+E.S.ballroom={paint,live,light,prop,ground:.36,set:null,noLift:()=>!!(E.pic&&E.pic('ballroom')),finish:()=>E.pic&&E.pic('ballroom')?FIN:null};
 if(E.dress)E.dress('ballroom',{none:true,keepSet:true});
 })();
 // ===== ENV BALLROOM END =====

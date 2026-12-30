@@ -1,7 +1,7 @@
 # Art direction: his pictures, and what to take from them
 
 Burt's reference pictures: the Arclight Sprawl and Hallowell Tower, sent 27 December 2026, and the Lantern's dining room and its front on
-Lamplight Street, sent 28 December; and the two warriors of the masked ball, sent 29 December. What each is for is below. Open them before drawing or changing the dining room, the street, or any place the city or the tower can be
+Lamplight Street, sent 28 December; the two warriors of the masked ball, sent 29 December; and its ballroom, sent 30 December. What each is for is below. Open them before drawing or changing the dining room, the street, or any place the city or the tower can be
 seen from. How the game draws the city is in
 [docs/how/city.md](../how/city.md); how anything in the game looks is in [look-rules.md](../how/look-rules.md) and
 [drawing-rules.md](../how/drawing-rules.md). **Where a picture and those rules disagree, the rules win**; the known cases are under
@@ -213,6 +213,30 @@ They are built in `spike/three/chaperone_a.js` and `chaperone_b.js`. He has not 
   hips and shins; jointed arms for the candles; long fingers and split feet.
 - **Leave:** the writing on the wall behind the first, and the two glowing shapes behind his legs (*proposed*: they look like the picture's
   own slip); the second one's sword, which is a glaive here by his word.
+
+## The ballroom: `ballroom-4.jpg`
+
+![A long hall of black marble and walnut, a double stair to a landing under sunburst doors, a band under the right gallery, four gods of weathered clay](ballroom-4.jpg)
+
+For the masked ball. They came back from the prompt written from the game's own empty room; his word with them: "Use these photos to design and finish the ballroom." How the room is made from them is in [ballroom/README.md](ballroom/README.md). He has not passed it yet.
+
+**The fourth is the room.** It is the one with the game's own layout: the stair in the middle, the band under the right gallery, two gods either side.
+
+- **Take** the stair that divides at a landing, the sunburst over and on the doors, the galleries on brackets with their brass rails, the lit alcove for the band, oxblood silk framed in walnut, the coffered ceiling, black marble with brass lines, and all four gods as they stand: the moon, the judge, the open hand, the one with the lantern and the wolf's hood.
+- **Their clay** is darker and rougher than his, or on a phone they come out pink.
+- **Changed for the game:** the floor lighter than black, since he is in black and has to read on it; the light a little cooler and the shadows opened; the gods on drums, since they are thrown into and broken; the room much longer than the picture.
+
+![First picture: colossal gods in a dark hall, iron candle stands along a wet black floor](ballroom-1.jpg)
+
+**The first.** Take how the floor holds the room upside down, and the candlelight. Leave the size of the gods, who would dwarf the fight, and the candle stands, which stand where it is fought.
+
+![Second picture: columns wound with brass vines, horned helmets hung as chandeliers, a black floor in a brass grid](ballroom-2.jpg)
+
+**The second.** Take the columns wound with vines and the brass grid in the floor. Its chandeliers are helmets with horns, which is what the two warriors hang as; the others in the room stay plain, or nobody would look twice at the two.
+
+![Third picture: gods with serpents' tails along a wide stair, galleries above](ballroom-3.jpg)
+
+**The third.** Take the rails and the depth of the galleries. Leave the serpents' tails.
 
 ## Making another picture that belongs with these
 

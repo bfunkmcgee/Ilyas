@@ -83,7 +83,7 @@ V11.turnStart.push(i=>{const sv=S.story;if(!sv||sv.key!=='duet'||sv.step!=='figh
 Object.assign(PROP,{statue:{name:'statue',brk:1e9,dz:BALL.statue.r-1,fr:.95,land:6}});
 Object.assign(PRICE,{statue:9000});Object.assign(PRICE_NAME,{statue:'statue'});BILL_ORDER.push('statue');
 Object.assign(PROP_SHAPE,{statue(P,x,g){P.fixed=true;const r=BALL.statue.r,h=BALL.statue.foot+BALL.statue.h,m=Infinity;P.pts=[mkPt(x-r*.7,g-h,m,4),mkPt(x+r*.7,g-h,m,4),mkPt(x-r,g-2,m,3),mkPt(x+r,g-2,m,3)];P.segs=[[0,1,4],[0,2,4],[1,3,4],[2,3,4]];}});
-Object.assign(PROP_BREAK,{statue(P,piece,dir,c,cy,D){const g=P.box.b,f=BALL.statue.foot,at=(x,y)=>({x:c+x,y:g-y,px:c+x,py:g-y}),A='#c9c2b0',B='#a79f8c';
+Object.assign(PROP_BREAK,{statue(P,piece,dir,c,cy,D){const g=P.box.b,f=BALL.statue.foot,at=(x,y)=>({x:c+x,y:g-y,px:c+x,py:g-y}),A='#b98455',B='#8f5f38';
   piece(at(-9,f+150),at(11,f+206),17,A);piece(at(-12,f+92),at(10,f+146),20,B);piece(at(-26,f+124),at(-10,f+172),9,A);piece(at(12,f+116),at(28,f+170),9,B);piece(at(-13,f+30),at(-6,f+90),14,A);piece(at(6,f+26),at(12,f+88),14,B);piece(at(-6,f+208),at(8,f+226),13,A);
   for(let i=0;i<34;i++)shard('stone',c+(simRand()-.5)*30,g-f-20-simRand()*180,D,dir,1.5);for(let i=0;i<7;i++)dust(c+(simRand()-.5)*40,g-20-i*26,1.9,D,'#d8d2c4');}});
 // the four of them set up in the room: the ones already down stay down
