@@ -71,6 +71,7 @@ Give it the mode, the stage, the shots or the scene, and in one line what the sc
 4. **Phones first.** Paint still things once; no gradients made in a loop each frame, no shadowBlur, no big particle counts. `perf` holds the costs.
 5. What the player reads is declarative, matter-of-fact and short, with no em dashes. Names: `docs/how/names.md`.
 6. **A change to a roll, a cost, balance, damage or what is allowed is an entry in `RULES`** (sk_rules.js), never a wrapper.
+7. **Every character and every weapon is 3D, none of them painted**, in a sketch too (his ruling, 30 December 2026). How: `docs/how/figures-3d.md`.
 
 ## Telling him
 
