@@ -58,7 +58,7 @@ const BALLSAYS={
   // 9: the empty ballroom
   challenge:[[LADY,'Where have your guests gone, Tuiolet? What is this?'],[LADY,'Elves have been taken before tonight. The trail always ends at your door.'],[STAR,'What a thing to say at a party.']],
   gift:[[STAR,'And you. Still alive. How disappointing.'],[STAR,'But two problems in one room is a gift, and I have new toys to test.']],
-  drop2:[STAR,'Please see our guests out. Please and thank you!'],mock:[STAR,'A disgraced lady and a stray. You do make a handsome pair.'],
+  drop2:[STAR,'Please see our guests out.\nPlease and thank you! \u2665\uFE0E'],mock:[STAR,'A disgraced lady and a stray. You do make a handsome pair.'],
   pact:[[LADY,'Shall we?'],[HERO_NAME,'I will lead.']],
   // 11: the same steps
   thanks:[[LADY,'Much better than your waltz. Thank you for the help.'],[LADY,'I do hope I shall see you around.']],
