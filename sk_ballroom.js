@@ -92,7 +92,9 @@ const DRESS={m:[
   // (one of each: the viper: her scales, the lace behind them, gold, the mask; the koi: the red of her sleeves' organza, the pale of her skirt's, the wire in its edges, the mask)
   [['#0a2a25','#071f1b','#b98a3c','#143c22','#4e3b29','#e4cbb4']],[['#b04234','#b98e74','#c47e4c','#8a1512','#1c1714','#e0ac8c']],
   // (the orchid: her petals where they have no veins, the coral of their folds, the wire in their edges, the mask; the desert princess: her pleats, the rust of her scarf, gold, amber)
-  [['#b0604a','#a03a28','#8a4426','#b23c26','#96602f','#e2a886']],[['#b3986e','#8a3a1a','#c9924a','#b85c16','#7a5c3a','#c98f5e']]]};
+  [['#b0604a','#a03a28','#8a4426','#b23c26','#96602f','#e2a886']],[['#b3986e','#8a3a1a','#c9924a','#b85c16','#7a5c3a','#c98f5e']],
+  // (the beetle: the green of her wing cases, the copper of the gauze, bronze, brass; the peacock: her satin, what is under the feathers, copper, enamel)
+  [['#234a22','#8a3a1a','#8a6a48','#5c4a32','#14100f','#c98a60']],[['#15494e','#0f3238','#b8683a','#1c6a66','#7e3414','#935738']]]};
 // (DRESS ends)
 // one of them put into his clothes: fit, and which of its colours
 const dressed=(G,fit,way)=>{const[col,vest,trim,mask,hair,skin]=DRESS[G.r][fit][way%DRESS[G.r][fit].length];return Object.assign(G,{fit,look:{col,vest,trim,mask,hair,skin},col,hair});};
@@ -114,7 +116,9 @@ const GUESTS=(()=>{const L=[],C=['#3a2036','#1f3a44','#4a2a1c','#22324a','#3e3a2
     dressed({id:'magpie',r:'m',pair:null,h:1.03,mask:0,late:0,at:[-148,164],turn:Math.PI/2+.30,pose:'magpie'},6,0),dressed({id:'prince',r:'m',pair:null,h:1.03,mask:1,late:0,at:[-412,166],turn:Math.PI/2-.05,pose:'prince'},5,0),
     dressed({id:'stag',r:'m',pair:null,h:1.03,mask:1,late:0,at:[1450,168],turn:Math.PI/2+.04,pose:'stag',train:68},7,0),dressed({id:'pheasant',r:'m',pair:null,h:1.03,mask:1,late:0,at:[-788,166],turn:Math.PI/2+.36,pose:'pheasant',train:74},8,0),
     dressed({id:'koi',r:'w',pair:null,h:1.02,mask:0,late:0,at:[806,168],turn:Math.PI/2+1.02,pose:'koi',train:62},4,0),dressed({id:'viper',r:'w',pair:null,h:1.03,mask:1,late:0,at:[-1010,166],turn:Math.PI/2+.10,pose:'viper',trail:88},3,0),
-    dressed({id:'princess',r:'w',pair:null,h:1.03,mask:0,late:0,at:[-332,166],turn:Math.PI/2,pose:'princess',train:40},6,0),dressed({id:'orchid',r:'w',pair:null,h:1.02,mask:1,late:0,at:[-662,170],turn:Math.PI/2-.90,pose:'orchid',train:48,trail:50},5,0));
+    dressed({id:'princess',r:'w',pair:null,h:1.03,mask:0,late:0,at:[-332,166],turn:Math.PI/2,pose:'princess',train:40},6,0),dressed({id:'orchid',r:'w',pair:null,h:1.02,mask:1,late:0,at:[-662,170],turn:Math.PI/2-.90,pose:'orchid',train:48,trail:50},5,0),
+    // (and two that stand further back, each in a gap between those before: the wall has no more room)
+    dressed({id:'beetle',r:'w',pair:null,h:1.04,mask:1,late:0,at:[1792,246],turn:Math.PI/2,pose:'beetle',train:54,trail:54},7,0),dressed({id:'peacock',r:'w',pair:null,h:1.05,mask:0,late:0,at:[-490,244],turn:Math.PI/2,pose:'peacock',train:60,trail:60},8,0));
   return L;})();
 // the ones with work to do: the band leader and his flute, the four who play for the waltz, the five on the lift; the executives round Tuiolet and the two who guard her
 const STAFF=[{id:'leader',r:'m',h:1.03,col:'#5a4320',hair:'#c9c2b2',mask:3,at:[840,284],turn:1.9,part:'flute'},
@@ -179,6 +183,8 @@ function crowdPose(kind,B,t,s,b){const br=Math.sin(t*1.5+s*1.7),sw=Math.sin(t*.5
   case'viper':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:.6+.35*br*q,pz:-3.2+.4*sw*q,side:.10+.005*sw*q,ts:(-.05+.02*sw)*q,A:[[4,h0,2.0],[-5,h0,-6.5]],toe:[[.96,0,.26],[.90,0,-.42]],R:[5.5,13.2,-35.8],L:[5,17.8,-32]});return Object.assign(P,{one:'viper',tilt:-.02*q,look:DANCE.madd(P.head,[1,-.10*q,.02*q],60)});}
   case'koi':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{px:2.5,drop:1.2+.35*br*q,pz:.4*sw*q,lean:-.17,side:.01*sw*q,ts:(.10+.02*sw)*q,A:[[5,h0,4.5],[-4,h0,-4.5]],toe:[[.98,0,.10],[.94,0,-.30]],R:[17,6,-17.5+.5*br*q],L:[7.5,14,-34.5]});return Object.assign(P,{one:'koi',neck:1.8,tilt:.16*q,look:DANCE.madd(P.head,[1,-.06*q,-.80*q],60)});}
   case'orchid':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(Object.assign({},B,{ua:25.5,fa:22.5}),{px:2,drop:1.0+.35*br*q,pz:.4*sw*q,lean:-.10,side:.01*sw*q,ts:(.02*sw)*q,A:[[4.5,h0,4.2],[-4,h0,-4.4]],toe:[[.98,0,.10],[.94,0,-.30]],R:[17.2,.5,-21.5+.4*br*q],L:[12.9,8,-2.2]});return Object.assign(P,{one:'orchid',pole:[[.35,-1,-.1],[-.1,-1,-.1]],neck:1.6,tilt:-.10*q,look:DANCE.madd(P.head,[1,-.12*q,.62*q],60)});}
+  case'beetle':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:.8+.35*br*q,pz:.6+.3*sw*q,ts:(.012*sw)*q,A:[[2,h0,5.6],[-2,h0,-5.6]],R:[4.6,16.6,-39.4],L:[23.4,14.2,-48.6]});return Object.assign(P,{one:'beetle',tilt:0,look:DANCE.madd(P.head,[1,-.02*q,.03*sw*q],60)});}
+  case'peacock':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:.8+.35*br*q,pz:3.2+.4*sw*q,side:-.055+.005*sw*q,ts:(.05+.02*sw)*q,A:[[5,h0,-1.6],[-4,h0,3.4]],toe:[[1,0,-.04],[.98,0,.12]],R:[3.5,21.5,-56],L:[2.5,20.5,-56]});return Object.assign(P,{one:'peacock',tilt:.02*q,look:DANCE.madd(P.head,[1,-.03*q,.04*sw*q],60)});}
   case'princess':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:1.2+.35*br*q,pz:2.6+.3*sw*q,side:-.065+.004*sw*q,ts:(.015*sw)*q,A:[[10,h0,-2.6],[-6,h0,2.6]],toe:[[1,0,.02],[.99,0,.10]],R:[4,38,-43.5],L:[4,38.5,-46]});return Object.assign(P,{one:'princess',tilt:0,look:DANCE.madd(P.head,[1,-.04*q,.03*sw*q],60)});}
   case'peony':{const h0=3.06*B.sz+B.heel,q=b<0?0:1;return Object.assign(standPose(B,{drop:2.2+.35*br*q,pz:.6*sw*q,side:(-.03+.008*sw)*q,ts:(-.08+.03*sw)*q,A:[[1,h0,17],[2,h0,-16]],toe:[[.76,0,.65],[.76,0,-.65]],R:[1,16.5,-41],L:[5,23,-52.5]}),{one:'peony',tilt:-.20*q});}
   default:return standPose(B,{pz:sw*1.3,drop:1+.4*br,R:[8,1,-39],L:[9,1,-38]});}}

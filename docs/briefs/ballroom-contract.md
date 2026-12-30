@@ -98,7 +98,7 @@ So the pictures needed are: full, red over full, dim, red over dim; the floor wh
 | The dancers | `m0`..`m43`, `w0`..`w43`: twelve couples along the front with Ilyas and Steeliea in the middle, 32 more in three rows on our side of them. Couples 0 to 3 talk till the flute, the rest already dance | the six guests |
 | Other guests | `g0`..`g10`, in the groups of `GROUPS`; `f0`..`f17`, in threes by our windows, seen in the films only | the six guests |
 | The guest who loses a mask | `mark` | the navy coat |
-| The ten everyone looks at | `cobra` at 1726, `stag` at 1450, `peony` at 1206 and `koi` at 806, on his way to the stair; `magpie` at -148, `princess` at -332 beside `prince` at -412, `orchid` at -662, `pheasant` at -788 and `viper` at -1010, on his way to the service door. Each alone, all through the ball | made for them (`spike/three/standouts.js`, `princes.js`, `wilds.js`, `scaled.js`, `sheer.js`) |
+| The twelve everyone looks at | `cobra` at 1726, `stag` at 1450, `peony` at 1206 and `koi` at 806, on his way to the stair; `magpie` at -148, `princess` at -332 beside `prince` at -412, `orchid` at -662, `pheasant` at -788 and `viper` at -1010, on his way to the service door; a row further back `beetle` at 1792 (d 246) and `peacock` at -490 (d 244). Each alone, all through the ball | made for them (`spike/three/standouts.js`, `princes.js`, `wilds.js`, `scaled.js`, `sheer.js`, `wings.js`) |
 | The band leader | `leader`, part `flute` | in one of the six guests' clothes till he has his own |
 | The ensemble | `viol1`, `viol2`, `cello`, `harp` | the same |
 | The modern band | `drums`, `bass`, `gtr1`, `gtr2`, `decks` | the same |

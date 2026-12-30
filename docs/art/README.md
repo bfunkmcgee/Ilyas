@@ -301,9 +301,18 @@ His, 30 December 2026, from Midjourney ("Now do these two"). There is one of eac
 
 Not taken: the orchid's arms are folded a little further before her than in the picture (ours are longer), and her own feet are shod; the ruffles of the flower are fewer; nothing on either of them swings or stirs.
 
+## The beetle and the peacock: `guest-beetle.jpg`, `guest-peacock.jpg`
+
+His, 30 December 2026, from Midjourney ("Now do these two with the same fidelity and attention to their faces"). There is one of each at the ball. Made in `spike/three/wings.js`, each standing as she stands in her picture.
+
+- **The beetle:** two wing cases, hard and domed, open from her waist to just off the floor, with three rows of plates lying on them like slates; green, gold where the light falls and blue where they turn away; bronze and a fringe of hairs down their edges, old gold inside; between them copper gauze in fine pleats, solid above, sheer at the floor. Her breastplate is a beetle's back with a seam down it, her belt and her broad collar cast bronze, the collar set with emeralds. A brass visor with a brow that stands off it and two long feelers; black hair parted in the middle, in two short plaits through bronze cuffs. Her right hand on her hip, her left on the edge of a wing case.
+- **The peacock:** a close teal satin gown to the knee, creased from the hip, copper drops on threads above the hem; from there feathers in seven rows, each with a copper eye, over the floor and far out to both sides; more of them up from her breast in a V and round behind her head; copper hair knotted high in loops, a wave of it over the left of her brow; long earrings of green crystal; winged liner and dark lids. She is bare-faced: her mask, teal enamel on a copper stick, hangs from the fingers of her right hand.
+
+Not taken: the picture's peacock has far longer legs than anyone in the game; hers are the house's. The wing cases shift colour in steps, not smoothly, and what is behind both women is ours. The wall has no more room: both stand a row further back, each in a gap, and a speech bubble of the group beside them covers their faces while it is up.
+
 ## Their faces
 
-His, 30 December 2026: "go back and give all the elves faces that better match their reference photos". All sixteen, the crowd's six and the ten there is only one of. The data is `spike/three/faces_data.js`, made and not written; `guests.js` reads it (`Head`, `skinHead`, `gaze`).
+His, 30 December 2026: "go back and give all the elves faces that better match their reference photos". All eighteen, the crowd's six and the twelve there is only one of (the beetle and the peacock were made with theirs). The data is `spike/three/faces_data.js`, made and not written; `guests.js` reads it (`Head`, `skinHead`, `gaze`).
 
 - **The shape** is measured from the photo: 471 points of each face, turned to look straight ahead, both halves made alike, and what sets it apart from the average face made a fifth stronger so that it reads across the room. The head, the lids and the mouth are built on those points.
 - **The skin** is the photo's own, with its light taken out and brought down to a few flat tones, so that it takes the ink and the lamps as everything else does. For the crowd's six it is kept as lighter and darker than the skin, since each comes in several skins; for the ten it is their own colour.
