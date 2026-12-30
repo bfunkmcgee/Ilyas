@@ -265,6 +265,15 @@ His, 30 December 2026, from Midjourney ("spend more time and make these two gues
 
 Not taken: the ink lines keep the petals fewer and larger than the picture's; the gold stains in the hood's lining are faint.
 
+## The desert prince and the magpie: `guest-prince.jpg`, `guest-magpie.jpg`
+
+His, 30 December 2026, from Midjourney ("Now build these two with the same care"). There is one of each at the ball. Made in `spike/three/princes.js`, each standing as he stands in his picture.
+
+- **The desert prince:** a robe of crinkled gauze to the floor, dyed ochre and sage, open down the front, with a scarf of rust and gold along its edges; a cream wrap crossed low over a bare chest; strings of amber beads for a sash and a curtain of them hanging nearly to the floor; wide velvet trousers, one leg crossed behind the other; leather bracers under great gathered sleeves; long straight black hair with plaits and gold beads in it; long level ears hung with gold chains; a sheet of amber glass over his eyes, and a grin. One hand held out.
+- **The magpie:** a navy tailcoat sewn with some six hundred cut stones, thickest on his left shoulder and thinning toward the hem; a steel satin waistcoat, lace at throat and wrists, three strings of diamonds, a ring on every finger, diamonds down the edges of his ears; close curls, a thin moustache, his lids half down; and in his raised left hand the mask he should be wearing, a magpie with a silver crest and a long tail. He is the second guest with a bare face.
+
+Not taken: the glass and the beads are not clear, so what is seen through the glass (his brows and eyes) is painted on it; the stones are sapphire, sky, steel and ruby for the most part, and brighter than the picture's.
+
 ## Making another picture that belongs with these
 
 These came out of Midjourney. Give a new one `sprawl-skyline.jpg` as its style reference so that it lands in the same city, and

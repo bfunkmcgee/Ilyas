@@ -98,7 +98,7 @@ So the pictures needed are: full, red over full, dim, red over dim; the floor wh
 | The dancers | `m0`..`m43`, `w0`..`w43`: twelve couples along the front with Ilyas and Steeliea in the middle, 32 more in three rows on our side of them. Couples 0 to 3 talk till the flute, the rest already dance | the six guests |
 | Other guests | `g0`..`g10`, in the groups of `GROUPS`; `f0`..`f17`, in threes by our windows, seen in the films only | the six guests |
 | The guest who loses a mask | `mark` | the navy coat |
-| The two everyone looks at | `cobra` at 1726, `peony` at 1206, each by himself where Ilyas goes by, all through the ball | made for them (`spike/three/standouts.js`) |
+| The four everyone looks at | `cobra` at 1726 and `peony` at 1206, on his way to the stair; `magpie` at -112 and `prince` at -412, on his way to the service door. Each by himself, all through the ball | made for them (`spike/three/standouts.js`, `princes.js`) |
 | The band leader | `leader`, part `flute` | in one of the six guests' clothes till he has his own |
 | The ensemble | `viol1`, `viol2`, `cello`, `harp` | the same |
 | The modern band | `drums`, `bass`, `gtr1`, `gtr2`, `decks` | the same |
@@ -133,7 +133,7 @@ The crowd is `GUESTS` and `STAFF` (sk_ballroom.js): `{id, r: 'm' or 'w', h, col,
 
 **Another guest** is one more function in `FITS` (guests.js), made of the same parts (`Man`, `Woman`, `Head`, `lock`, `tied`), a line of colours in `DRESS` (sk_ballroom.js) and his patterns in `atlas`. `SETS` and the threes in crowd.js count them. Coats' skirts and gowns are not tied to the legs: crowd.js hangs them from the hips over wherever the legs are, so they drape over a raised knee and hang straight from it.
 
-**A guest there is only one of** is a line in `ONES` (standouts.js): his stance, a case of his own in `crowdPose` that he is made standing in (`b` below nought) and breathes about, a line in `DRESS.m` (fit 3 and up) and a `pose` on his place in `GUESTS`, which also keeps Ilyas from walking through him. His cloth can go on and on over him (`tile` 1 the scales, 2 the damask) or lie on him once (3). Whole they are 34 and 52 thousand triangles, far off 3 and 4.
+**A guest there is only one of** is a line in `ONES` (standouts.js) or `PRINCES` (princes.js): his stance, a case of his own in `crowdPose` that he is made standing in (`b` below nought) and breathes about, a line in `DRESS.m` (fit 3 and up) and a `pose` on his place in `GUESTS`, which also keeps Ilyas from walking through him. His cloth can go on and on over him (`tile` 1 the scales, 2 the damask, 5 beads on a string) or lie on him once (3 in his own colours, 4 painted). Whole they are 34 to 56 thousand triangles, far off 3 to 5.
 
 Nobody wears all white. The gods' "-Vel" names and their true sigils appear nowhere, in text or in the pictures. The statues are not named on screen.
 

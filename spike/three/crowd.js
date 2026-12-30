@@ -1,5 +1,5 @@
 // The people at the ball, all of them at once: six guests (guests.js: three men and three women, from his pictures), each drawn as many times as there are of them in a single call,
-// and two more there is one of each of (standouts.js: the cobra and the peony),
+// and two more there is one of each of (standouts.js: the cobra and the peony; princes.js: the desert prince and the magpie),
 // inked with everyone else in the picture (they write the same two pictures ink.js does, so its lines and planes fall on them too). Those with work to do (the band, the
 // executives, the bodyguards) wear the same clothes in colours of their own till they have pictures of theirs.
 //
@@ -13,7 +13,8 @@ import { raw } from './set.js';
 import { add, sub, mul, nrm, cross, dot, len, madd, cl, lerp, TAU, lin } from './shape.js';
 import { TILT } from './figure.js';
 import { N, B, PLAYS, HELD, build, played, rest, atlas, drop } from './guests.js';
-import { ONES, cloths, dropCloths } from './standouts.js';
+import { ONES as TWO, cloths, dropCloths } from './standouts.js';
+import { PRINCES, cloths as cloths2, dropCloths as dropCloths2 } from './princes.js';
 /* global DANCE, S, PSX, PSY, GB, kaelLight, cam, DRESS */
 // a row of the picture: the bones (three to a bone), then what hangs from the hips, level by level from there to the floor: its middle, which way is forward and to his right there
 // (three), and how far the legs reach each of twelve ways round (three)
@@ -22,6 +23,8 @@ const VS = `precision highp float;precision highp int;in vec3 position,normal;in
 out vec3 vN,vC,vT,vS;out float vZ;out vec2 vU;flat out vec4 vI;flat out vec4 vL;
 // (which numbers a cloth's parts may have: not the skin's, the hair's or a machine's, ink.js. Each of them is dealt them from another place on, so that one is lined off from the next)
 const float CL[17]=float[17](1.,2.,3.,4.,5.,6.,7.,8.,9.,12.,13.,17.,18.,20.,21.,22.,23.);
+// (colours that are everyone's, from 15 on: SLOT, guests.js)
+const vec3 XC[17]=vec3[17](vec3(0.561,0.212,0.133),vec3(0.749,0.533,0.212),vec3(0.482,0.545,0.486),vec3(0.769,0.651,0.478),vec3(0.278,0.282,0.235),vec3(0.337,0.122,0.035),vec3(0.208,0.129,0.102),vec3(0.663,0.678,0.702),vec3(0.455,0.075,0.047),vec3(0.102,0.227,0.573),vec3(0.259,0.439,0.706),vec3(0.639,0.694,0.761),vec3(0.082,0.082,0.114),vec3(0.059,0.376,0.282),vec3(0.612,0.439,0.122),vec3(0.235,0.318,0.412),vec3(0.11,0.353,0.431));
 vec4 tx(int r,int k){return texelFetch(bones,ivec2(k,r),0);}
 struct Lev{vec3 c,f,r;vec4 a,b,d;};
 Lev lev(int r,int i){int k=${N * 3}+i*6;return Lev(tx(r,k).xyz,tx(r,k+1).xyz,tx(r,k+2).xyz,tx(r,k+3),tx(r,k+4),tx(r,k+5));}
@@ -41,12 +44,12 @@ void main(){int r=int(iA.y+.5);float mt=look.w,pr=floor(mt/8.+.001);mt-=pr*8.;fl
  // (page: seen as the page sees: each set down by its slant, and himself as straight on as its people are)
  if(page.w>.5){w=vec3(w.x-page.x*iPos.z,w.y-page.y*iPos.z-page.z*p.z,w.z);}
  vec4 v=viewMatrix*vec4(w,1.);vZ=v.z;vN=mat3(viewMatrix)*n;int tl=int(look.x+.5),k=tl&31;
- vC=(k==0?iC:k==1?iS*.86:k==2?iH:k==3?iM:k==4?vec3(.150,.148,.170):k==5?iW:k==6?iT:k==7?vec3(.80,.77,.71):k==8?vec3(.56,.58,.56):k==9?vec3(.085,.082,.100):k==10?vec3(.34,.17,.08):k==11?vec3(.13,.09,.07):k==12?vec3(.62,.58,.54):k==13?vec3(.66,.53,.30):vec3(.21,.20,.10))*look.z;
+ vC=(k==0?iC:k==1?iS*.86:k==2?iH:k==3?iM:k==4?vec3(.150,.148,.170):k==5?iW:k==6?iT:k==7?vec3(.80,.77,.71):k==8?vec3(.56,.58,.56):k==9?vec3(.085,.082,.100):k==10?vec3(.34,.17,.08):k==11?vec3(.13,.09,.07):k==12?vec3(.62,.58,.54):k==13?vec3(.66,.53,.30):k==14?vec3(.21,.20,.10):XC[k-15])*look.z;if(tl/32==4)vC=vec3(look.z);
  float id=look.y;bool sk=id>13.5&&id<19.5;id=id>199.5?24.+mod((id-200.)*5.+of*11.,39.):id>99.5?CL[int(mod(id-100.+of*5.,17.))]:id;
  vT=k==1?iS*vec3(.70,.41,.38):iT;vS=iS*.86;vU=uv;vI=vec4(id,sk?.872:1.,mt,float(tl/32));vL=iL;gl_Position=projectionMatrix*v;}`;
 const FS = `precision highp float;in vec3 vN,vC,vT,vS;in float vZ;in vec2 vU;flat in vec4 vI;flat in vec4 vL;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform sampler2D map;uniform float zAt,zR;uniform vec4 haze;
 #ifdef ONE
-uniform sampler2D scale,weave,piece;
+uniform sampler2D scale,weave,piece,paint,bead;
 #endif
 void main(){vec3 n=normalize(vN),c=vC;bool in_=!gl_FrontFacing;if(in_)n=-n;float al=vI.y,id=vI.x,mt=vI.z,d=dot(n,vec3(.40,.52,.755)),glint=0.;
  // his pattern: the trimming's colour, how light, and the skin through it
@@ -55,8 +58,13 @@ void main(){vec3 n=normalize(vN),c=vC;bool in_=!gl_FrontFacing;if(in_)n=-n;float
  // (snakeskin: each scale has a crown, blue, that shines where the light falls. Damask: its figure is dull where its ground shines, and the other way about)
  if(tl==1){vec4 t=texture(scale,vU);float f=1.;if(mt>1.5){f=.30;}t=mix(vec4(0.,.5,0.,1.),t,f);c=mix(c,vT,t.r)*t.g*2.;c*=d>.86?1.22:d>.52?1.08:d>.08?.94:.68;c+=(c*.62+vec3(.010,.022,.016))*t.b*smoothstep(.55,.72,d);}
  else if(tl==2){vec4 t=texture(weave,vU);c=mix(c,vT,t.r)*t.g*2.;c*=mix(d>.62?1.12:d>.16?1.:.80,d>.62?.98:d>.16?1.:.90,t.r);}
+ // (a picture in its own colours; and beads on a string, each with a light in it)
+ else if(tl==4){c*=texture(paint,vU).rgb*.88;if(mt<4.5)c*=d>.66?1.10:d>.14?1.:.76;}
+ else if(tl==5){vec4 t=texture(bead,vU);c*=t.g*2.;c+=(c*1.1+vec3(.20,.10,.03))*t.b*smoothstep(.0,.5,d);}
  if(mt>4.5&&mt<5.5){float y=n.y*.72+n.x*.42;c*=d>.55?1.22:d>.05?1.:.62;c*=y<-.45?.7:1.;glint=max(smoothstep(.955,.972,d),smoothstep(.70,.73,-n.x*.55+n.y*.42+n.z*.60)*(1.-smoothstep(.78,.80,-n.x*.55+n.y*.42+n.z*.60))*.35);}
  else if(mt>5.5&&mt<6.5){float e=d>.80?1.20:d>.40?1.06:d>.0?.90:d>-.4?.76:.64;c*=e<1.?mix(vec3(1.10,.72,.78),vec3(1.),e)*e:vec3(e);if(in_)c*=2.1;}
+ // (a cut stone: every face of it as light or dark as it happens to lie, and one of them white)
+ else if(mt>6.5){float e=fract(dot(n,vec3(2.3,3.7,1.9))*1.7);c*=mix(.42,1.60,e);c+=step(.84,e)*(c*.5+.10);glint=smoothstep(.935,.955,d)*.75;}
 #endif
  if(vU.x>=0.&&(tl==0||tl==3)){vec4 t=tl==0?texture(map,vU):
 #ifdef ONE
@@ -72,7 +80,7 @@ c=mix(mix(c,vT,t.r),vS,t.b)*t.g*2.;if(t.b>.86){al=.872;mt=0.;id=19.;}}
  // (close to a flame nothing they wear and nobody's skin goes near white: the light's planes, ink.js, and the finish's glow go over this, and take what is brighter to yellow)
  float most=al<.9?.60:id>23.5?.68:.62;
 #ifdef ONE
- if(tl==3&&al>.9&&id<23.5)most=.60;
+ if(tl==3&&al>.9&&id<23.5)most=.60;if(tl==4)most=.68;
 #endif
  c*=min(1.,most/max(c.r,max(c.g,c.b)));c=mix(c,vec3(.93,.80,.76)*min(1.,vL.a),glint);
  if(haze.w>0.)c=mix(haze.rgb,c,exp(vZ*haze.w));o0=vec4(c,al);o1=vec4(n.xy*.5+.5,id/127.,clamp((vZ-zAt)/zR+.5,0.,1.));}`;
@@ -80,7 +88,7 @@ const MASKS = ['#c9a24a', '#b9c0cc', '#5a3a24', '#8a2f3e', '#2f7a68'], SKIN = ['
 // what somebody wears: his place in DRESS (sk_ballroom.js), or for one who has none yet his own colours on one of the six
 const wears = o => o.wear || (o.wear = (() => { let h = 0; for (const c of o.id) h = h * 31 + c.charCodeAt(0) >>> 0; const f = o.fit ?? h % 3, D = o.look || {}; return { f, of: h % 17, col: D.col || o.col, vest: D.vest || D.col || o.col, trim: D.trim || '#b8935a', mask: D.mask || MASKS[(o.mask || 1) - 1], hair: D.hair || o.hair, skin: D.skin || SKIN[h % 6] }; })());
 // (as many of each as there is room for: the ball has some hundred and thirty people, the crowd test on the test page twice that)
-const MANY = 110, SETS = 14 + ONES.length * 2, FAR = 300, SMALL = 1.9, FARONE = 700, SMALLONE = 1.15, LEGS = { w: [7.2, 6.6, 5.6, 5.0, 4.9, 4.2, 3.6], m: [8.4, 7.9, 7.0, 6.4, 6.2, 5.8, 5.6] };
+const ONES = [...TWO, ...PRINCES], MANY = 110, SETS = 14 + ONES.length * 2, FAR = 300, SMALL = 1.9, FARONE = 700, SMALLONE = 1.15, LEGS = { w: [7.2, 6.6, 5.6, 5.0, 4.9, 4.2, 3.6], m: [8.4, 7.9, 7.0, 6.4, 6.2, 5.8, 5.6] };
 const inv = ([X, Y, Z, O]) => { const d = dot(X, cross(Y, Z)), a = mul(cross(Y, Z), 1 / d), b = mul(cross(Z, X), 1 / d), c = mul(cross(X, Y), 1 / d); return [a, b, c, [-dot(a, O), -dot(b, O), -dot(c, O)]]; };
 // a body's bones: which way each one's own x, y and z go, and where it starts
 function frames(q) { const F = [], J = DANCE.joints(q), u = q.u, c0 = Math.cos(q.th || 0), s0 = Math.sin(q.th || 0), fh = madd(mul(q.f, c0), q.r, -s0), fo = v => nrm(madd(v, u, -dot(v, u))), Xh = fo(fh), Zh = cross(Xh, u), Xs = fo(madd(mul(q.f, Math.cos(q.ts || 0)), q.r, -Math.sin(q.ts || 0))), Zs = cross(Xs, u);
@@ -94,12 +102,12 @@ function frames(q) { const F = [], J = DANCE.joints(q), u = q.u, c0 = Math.cos(q
   for (const i of [0, 1]) { const X = nrm(q.toe[i]), Z = nrm(cross(X, [0, 1, 0])); F[i ? B.ftL : B.ftR] = [X, cross(Z, X), Z, q.A[i]]; } F[B.skirt] = F[B.hip]; F.J = J; return F; }
 export class Crowd {
   constructor() { this.data = new Float32Array(WIDE * ROWS * 4); this.tex = new THREE.DataTexture(this.data, WIDE, ROWS, THREE.RGBAFormat, THREE.FloatType); this.tex.minFilter = this.tex.magFilter = THREE.NearestFilter; this.u = { bones: { value: this.tex }, map: { value: null }, page: { value: new THREE.Vector4() }, zAt: { value: 0 }, zR: { value: 300 }, haze: { value: new THREE.Vector4() } }; const back = q => frames(q).map(inv); this.back = { m: back(rest(false)), w: back(rest(true)) }; for (const o of ONES) this.back[o.id] = back(o.stance());
-    this.m = raw(VS, FS, this.u, { side: THREE.DoubleSide }); this.one = raw(VS, '#define ONE\n' + FS, Object.assign(this.uo = { scale: { value: null }, weave: { value: null }, piece: { value: null } }, this.u), { side: THREE.DoubleSide }); this.scene = new THREE.Scene(); this.sets = Array(SETS).fill(null); }
+    this.m = raw(VS, FS, this.u, { side: THREE.DoubleSide }); this.one = raw(VS, '#define ONE\n' + FS, Object.assign(this.uo = { scale: { value: null }, weave: { value: null }, piece: { value: null }, paint: { value: null }, bead: { value: null } }, this.u), { side: THREE.DoubleSide }); this.scene = new THREE.Scene(); this.sets = Array(SETS).fill(null); }
   // one of the bodies: the six whole (0 to 5), the six for far off (6 to 11), what those who play have in their hands (12 for a man, 13 for a woman), and from 14 the ones there is
   // one of each of, whole and for far off
-  set(k) { if (this.sets[k]) return this.sets[k]; if (!this.u.map.value) this.u.map.value = atlas(); const O = k > 13 ? ONES[k - 14 >> 1] : null, w = k > 11 ? k - 12 : Math.floor(k % 6 / 3), g = O ? (this.half && this.half.k === k ? this.half.kit : O.make(k % 2 > 0)).geo() : k > 11 ? played(w) : build(w ? 'w' : 'm', k % 3, k > 5), A = {}, MOST = O ? 4 : MANY; this.half = null; for (const [n, z] of [['iPos', 4], ['iA', 4], ['iL', 4], ['iC', 3], ['iH', 3], ['iM', 3], ['iS', 3], ['iW', 3], ['iT', 3]]) { A[n] = new THREE.InstancedBufferAttribute(new Float32Array(MOST * z), z); A[n].setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, A[n]); } g.instanceCount = 0; if (O && !this.uo.scale.value) { const c = cloths(); for (const n in c) this.uo[n].value = c[n]; } const q = new THREE.Mesh(g, O ? this.one : this.m); q.frustumCulled = false; this.scene.add(q); return this.sets[k] = { g, A, q, most: MOST }; }
+  set(k) { if (this.sets[k]) return this.sets[k]; if (!this.u.map.value) this.u.map.value = atlas(); const O = k > 13 ? ONES[k - 14 >> 1] : null, w = k > 11 ? k - 12 : Math.floor(k % 6 / 3), g = O ? (this.half && this.half.k === k ? this.half.kit : O.make(k % 2 > 0)).geo() : k > 11 ? played(w) : build(w ? 'w' : 'm', k % 3, k > 5), A = {}, MOST = O ? 4 : MANY; this.half = null; for (const [n, z] of [['iPos', 4], ['iA', 4], ['iL', 4], ['iC', 3], ['iH', 3], ['iM', 3], ['iS', 3], ['iW', 3], ['iT', 3]]) { A[n] = new THREE.InstancedBufferAttribute(new Float32Array(MOST * z), z); A[n].setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, A[n]); } g.instanceCount = 0; if (O && !this.uo.scale.value) { const c = Object.assign({}, cloths(), cloths2()); for (const n in c) this.uo[n].value = c[n]; } const q = new THREE.Mesh(g, O ? this.one : this.m); q.frustumCulled = false; this.scene.add(q); return this.sets[k] = { g, A, q, most: MOST }; }
   // made one at a time, a picture apart, while nothing of them is seen yet: true when they all are
-  ready() { if (!this.u.map.value) { this.u.map.value = atlas(); return false; } if (!cloths(true)) return false; const k = this.sets.indexOf(null); if (k > 13 && !this.half) { this.half = { k, kit: ONES[k - 14 >> 1].make(k % 2 > 0) }; return false; } if (k >= 0) this.set(k); return k < 0; }
+  ready() { if (!this.u.map.value) { this.u.map.value = atlas(); return false; } if (!cloths(true) || !cloths2(true)) return false; const k = this.sets.indexOf(null); if (k > 13 && !this.half) { this.half = { k, kit: ONES[k - 14 >> 1].make(k % 2 > 0) }; return false; } if (k >= 0) this.set(k); return k < 0; }
   // the bodies' bones, a row each, as how far each has come from where it was when the body was made; and what hangs from the hips
   bones(rows) { const D = this.data; rows.slice(0, ROWS).forEach((q, r) => { const F = frames(q), fem = q.B.heel > 0, bk = this.back[q.one || (fem ? 'w' : 'm')], o0 = r * WIDE * 4; for (let b = 0; b < N; b++) { const [X, Y, Z, O] = F[b], [a, e, g, t] = bk[b], o = o0 + b * 12; for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) D[o + i * 4 + j] = X[i] * a[j] + Y[i] * e[j] + Z[i] * g[j]; D[o + i * 4 + 3] = X[i] * t[0] + Y[i] * t[1] + Z[i] * t[2] + O[i]; } } this.hang(q, F, o0 + N * 12, fem); }); this.tex.needsUpdate = true; }
   // Down the line from his hips to the floor between his feet, how far out his legs are each way round: whatever of a leg is above a level holds the cloth out there too, since it
@@ -116,7 +124,7 @@ export class Crowd {
     let all = 0; this.sets.forEach((s, k) => { if (k < 12 || k > 13) all += n[k]; if (!s) return; s.g.instanceCount = n[k]; s.q.visible = n[k] > 0; if (n[k]) for (const a in s.A) s.A[a].needsUpdate = true; }); return all; }
   // where each of them stands, for the dark under him
   spots(sc) { return sc.list.map(e => { const q = sc.rows[e.row], c = Math.cos(e.yaw), s = Math.sin(e.yaw), x = q.P[0] * e.h, z = q.P[2] * e.h; return [e.x + x * c - z * s, e.y, e.z + x * s + z * c, e.who.r === 'w' ? 34 : 27]; }); }
-  free() { for (const s of this.sets) if (s) s.g.dispose(); this.tex.dispose(); this.m.dispose(); this.one.dispose(); drop(); dropCloths(); } }
+  free() { for (const s of this.sets) if (s) s.g.dispose(); this.tex.dispose(); this.m.dispose(); this.one.dispose(); drop(); dropCloths(); dropCloths2(); } }
 const COS = Array.from({ length: WAYS }, (_, i) => Math.cos(i / WAYS * TAU)), SIN = Array.from({ length: WAYS }, (_, i) => Math.sin(i / WAYS * TAU)); void add;
 let one = null; export const crowd = () => one || (one = new Crowd()); export const release = () => { if (one) { one.free(); one = null; } };
 // ---------- on the page ----------

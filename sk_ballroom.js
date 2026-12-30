@@ -80,7 +80,9 @@ const DRESS={m:[
   [['#4a2038','#6b1c3e','#b39a62','#421b31','#8e8f96','#d8b49a'],['#1c3432','#2c5a54','#b39a62','#1a3330','#c4c0b6'],['#2c2f36','#5a2630','#a9a9ad','#2a2c33','#4a3a2e'],['#43311f','#7a4a22','#c0a05c','#3c2a1a','#a49a88']],
   [['#1a1d3a','#74757a','#7f869c','#666b76','#38281f','#c98f66'],['#3a1c22','#8a7f70','#a07c6c','#8a6a44','#241b18'],['#1f3227','#7c7a68','#8a9a80','#6c7468','#7a5a3a'],['#33291f','#8a8272','#a8946c','#8c7a50','#1c1714']],
   // (the cobra: snakeskin, the hood's lining, the gold in his scales, the mask; the peony: the damask's ground, its pale petals, the damask's figure, its red ones. One of each)
-  [['#1a3528','#b3a280','#9a8a3a','#1a3a2d','#8a745c','#e2b295']],[['#b47b79','#c2737a','#874549','#6c1020','#1e1715','#dfa984']]],
+  [['#1a3528','#b3a280','#9a8a3a','#1a3a2d','#8a745c','#e2b295']],[['#b47b79','#c2737a','#874549','#6c1020','#1e1715','#dfa984']],
+  // (the desert prince: the wrap, his scarf, gold, the visor; the magpie: his coat, the waistcoat, the lace over it)
+  [['#b89c70','#7a2818','#b98a3c','#8a4412','#1f1a17','#bd8558']],[['#101a31','#4b627e','#2a3e61','#101a31','#121014','#74431f']]],
  w:[
   [['#475c70','#475c70','#a8714a','#475c70','#5a3b26','#d29a6c'],['#3d6153','#3d6153','#b59a5c','#3d6153','#1e1714'],['#7a4650','#7a4650','#c2a27a','#7a4650','#a8926c'],['#8a6a3c','#8a6a3c','#6a3a22','#8a6a3c','#3a2620']],
   [['#85856c','#85856c','#c0a05c','#a08a50','#3a2a22','#d3a283'],['#5f7a80','#5f7a80','#b8bcc0','#9aa0a6','#6a4a30'],['#8e5f4e','#8e5f4e','#c0a05c','#a88848','#1f1815'],['#6d7a56','#6d7a56','#b08a56','#8c6c3c','#9a8258']],
@@ -100,8 +102,9 @@ const GUESTS=(()=>{const L=[],C=['#3a2036','#1f3a44','#4a2a1c','#22324a','#3e3a2
   L.push({id:'mark',r:'m',pair:null,h:1.0,col:'#2a2f3e',hair:'#2a2228',mask:2,late:0,at:[1952,132],turn:2.75});
   // (nobody beside anybody in the same clothes: the fits go round, and the colours a step slower; out where he walks every other one is in the pictures' own)
   L.forEach((G,i)=>{const n=G.pair??i,w=G.r==='w',fit=(n+(w?1:0))%3,k=Math.floor(n/3)+(w?2:0)+fit*2,near=G.pair==null?!G.at:n<12;dressed(G,G.id==='mark'?2:fit,G.id==='mark'?0:near?[0,1,0,2,0,3][k%6]:[1,2,0,3][(k+(w?1:0))%4]);});
-  // the two everyone looks at, each standing by himself where Ilyas goes by (pose: how he stands; he is made standing so, spike/three/standouts.js)
-  L.push(dressed({id:'cobra',r:'m',pair:null,h:1.04,mask:1,late:0,at:[1726,166],turn:Math.PI/2-.42,pose:'cobra'},3,0),dressed({id:'peony',r:'m',pair:null,h:1.02,mask:0,late:0,at:[1206,166],turn:Math.PI/2-.05,pose:'peony'},4,0));
+  // the four everyone looks at, each standing by himself where Ilyas goes by (pose: how he stands; he is made standing so, spike/three/standouts.js and princes.js)
+  L.push(dressed({id:'cobra',r:'m',pair:null,h:1.04,mask:1,late:0,at:[1726,166],turn:Math.PI/2-.42,pose:'cobra'},3,0),dressed({id:'peony',r:'m',pair:null,h:1.02,mask:0,late:0,at:[1206,166],turn:Math.PI/2-.05,pose:'peony'},4,0),
+    dressed({id:'magpie',r:'m',pair:null,h:1.03,mask:0,late:0,at:[-112,164],turn:Math.PI/2+.30,pose:'magpie'},6,0),dressed({id:'prince',r:'m',pair:null,h:1.03,mask:1,late:0,at:[-412,166],turn:Math.PI/2-.05,pose:'prince'},5,0));
   return L;})();
 // the ones with work to do: the band leader and his flute, the four who play for the waltz, the five on the lift; the executives round Tuiolet and the two who guard her
 const STAFF=[{id:'leader',r:'m',h:1.03,col:'#5a4320',hair:'#c9c2b2',mask:3,at:[840,284],turn:1.9,part:'flute'},
@@ -157,8 +160,10 @@ function crowdPose(kind,B,t,s,b){const br=Math.sin(t*1.5+s*1.7),sw=Math.sin(t*.5
   case'decks':return standPose(B,{drop:4+2.5*hit,lean:.12+.07*hit,R:[23,8+2*Math.sin(b*TAU),-29],L:s%2&&b%8>4?[2,9,13]:[23,9,-29]});
   case'walk':{const ph=b/21,c=Math.cos(ph),n=Math.sin(ph),h0=3.06*B.sz+B.heel;return standPose(B,{drop:2+1.5*Math.cos(ph*2),lean:.05,R:[-13*c,9,-46],L:[13*c,9,-46],A:[[19*c,h0+Math.max(0,8*n),5.4],[-19*c,h0+Math.max(0,-8*n),-5.4]]});}
   case'rest':return standPose(B,{drop:.6+.3*br});
-  // (the two there is one of each of: they are made standing like this, b below nought, and at the ball they breathe and shift a little about it)
+  // (the four there is one of each of: they are made standing like this, b below nought, and at the ball they breathe and shift a little about it)
   case'cobra':{const h0=3.06*B.sz+B.heel,q=b<0?0:1;return Object.assign(standPose(B,{drop:.8+.35*br*q,pz:.5*sw*q,side:(.022+.006*sw)*q,ts:(.10+.03*sw)*q,A:[[4,h0,5],[-3,h0,-7.5]],toe:[[.98,0,.10],[.52,0,-.85]],R:[1,16,-37],L:[3,18,-54.5]}),{one:'cobra',tilt:.03*q});}
+  case'prince':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,e=Math.sin(t*1.1)*q;return Object.assign(standPose(B,{drop:1.4+.35*br*q,pz:.5*sw*q,side:(.05+.006*sw)*q,ts:(.06+.03*sw)*q,A:[[6,h0,-1],[-9,h0+2.4,4]],toe:[[.99,0,.06],[.80,-.30,.52]],R:[17,27+.5*e,-27+.6*e],L:[6.5,16,-38]}),{one:'prince',tilt:.24*q,K:[[1,0,.10],[.55,0,-.84]]});}
+  case'magpie':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,e=Math.sin(t*.8+1)*q,P=standPose(B,{drop:1.0+.35*br*q,pz:-.5*sw*q,side:(-.02+.006*sw)*q,ts:(-.05+.02*sw)*q,A:[[2,h0,17],[0,h0,-9]],toe:[[.42,0,.91],[.97,0,-.22]],R:[12,17,-47],L:[11,37+.4*e,-8+.5*e]});return Object.assign(P,{one:'magpie',tilt:.05*q,look:DANCE.madd(P.head,[1,.14*q,-.26*q],60),K:[[.9,0,.42],[1,0,-.1]]});}
   case'peony':{const h0=3.06*B.sz+B.heel,q=b<0?0:1;return Object.assign(standPose(B,{drop:2.2+.35*br*q,pz:.6*sw*q,side:(-.03+.008*sw)*q,ts:(-.08+.03*sw)*q,A:[[1,h0,17],[2,h0,-16]],toe:[[.76,0,.65],[.76,0,-.65]],R:[1,16.5,-41],L:[5,23,-52.5]}),{one:'peony',tilt:-.20*q});}
   default:return standPose(B,{pz:sw*1.3,drop:1+.4*br,R:[8,1,-39],L:[9,1,-38]});}}
 // The whole of them for one picture: rows, each a body in its own terms, and list, who is where in which of them: {who, x, y, z, yaw, h, row}. Those who dance the same dance no
