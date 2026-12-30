@@ -58,8 +58,8 @@ function clickAt(t,kind){const a=AC,o=(f0,f1,d,v,ty)=>{const s=a.createOscillato
   if(kind==='low')o(620,520,.09,.5,'triangle');else if(kind==='high')o(1180,1080,.05,.22,'triangle');else if(kind==='kick'){o(130,44,.16,.95);}else if(kind==='clap'){n('bandpass',1900,.13,.6);}else if(kind==='hat')n('highpass',7600,.035,.18);else if(kind==='bass')o(98,92,.24,.35,'triangle');}
 V11UI.tick.push(()=>{const B=S.ball,D=B&&B.dance;if(!CLICK.on||!D||!S.soundOn||!AC||AC.state!=='running'){CLICK.D=null;return;}
   if(CLICK.D!==D){CLICK.D=D;CLICK.next=Math.max(0,Math.ceil(DANCE.beatOf(D.map,S.t-D.t0)*2-.01));}
-  const slow=S.slowT>0||S.freeze>0;for(let k=0;k<8;k++){const half=CLICK.next,b=half/2;if(b>=D.D.beats)break;const dt=DANCE.timeOf(D.map,b)-(S.t-D.t0);if(dt>.16)break;CLICK.next++;if(dt<-.03||slow)continue;const t=AC.currentTime+Math.max(0,dt),on=half%2===0;
-    if(D.map.meter===3){if(on)clickAt(t,b%3===0?'low':'high');}else{if(on)clickAt(t,b%4===1||b%4===3?'clap':'kick');clickAt(t,'hat');if(on&&b%4===0||!on&&b%4===2.5)clickAt(t,'bass');}}});
+  const slow=S.slowT>0||S.freeze>0;for(let k=0;k<8;k++){const half=CLICK.next,b=half/2;if(b>=D.D.beats)break;const dt=DANCE.timeOf(D.map,b)-(S.t-D.t0);if(dt>.16)break;CLICK.next++;if(dt<-.03||slow)continue;const t=AC.currentTime+Math.max(0,dt),on=half%2===0,Pt=D.map.part?D.map.part(b):null,q=Pt?Pt.b:b;if(Pt)tuneAt(t,q,Pt.p);
+    if((Pt?Pt.m:D.map.meter)===3){if(on)clickAt(t,q%3===0?'low':'high');}else{if(on)clickAt(t,q%4===1||q%4===3?'clap':'kick');clickAt(t,'hat');if(on&&q%4===0||!on&&q%4===2.5)clickAt(t,'bass');}}});
 // the flute: a run of notes up, a turn at the top, and one held
 const CALL_NOTES=[[0,587],[.16,698],[.32,880],[.48,1175],[.70,1047],[.84,1175],[.98,1319],[1.14,1175],[1.42,880],[1.58,1047],[1.74,1175]];
 // (the Aria Duet is drawn as the pistol the game has, till the pair has its own)
