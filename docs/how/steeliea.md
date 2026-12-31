@@ -81,6 +81,7 @@ new picture on the sheet (`spike/three/pics/steeliea-moves.jpg`, nine across, in
 ## At the masked ball
 
 Her first scene (`duet`, on `claude/ballroom-guests`): beside Ilyas against Dozo and Domo, who are 2.1 and 2.2 metres tall. Tried on 31 December 2026:
-in three fights played by themselves every slash, thrust, overhead and sweep of hers was one of her moves, and each of her 45 striking moves comes as near
-the two of them as it does a man. She climbs them, rides them down and throws them by the neck. Both are `bloodless` (their body, sk_ballfight.js).
+in ten fights played by themselves 54 of her 56 blows were moves of hers. The rest are the game's own, as against anybody: a blow too quick to leap on
+one who is down (`prey`). Each of her 45 striking moves comes as near the two of them as it does a man. She climbs them, rides them down and throws them
+by the neck. Both are `bloodless` (their body, sk_ballfight.js).
 `duelpage` holds it.
