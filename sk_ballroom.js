@@ -92,7 +92,7 @@ const DRESS={m:[
   // (the band: its leader, his silk, the velvet, gold, the wire of his mask; the second violin, his wool, the waistcoat, gold, the mask)
   [['#b0a494','#4e3022','#785a2a','#70522a','#aaa49a','#c98a64']],[['#22381e','#5a3c28','#b4935a','#22382a','#7e5c3e','#f0c6a6']],
   // (the groove band, all of them with Ilyas's skin. The drummer: his hide, linen, the welts, his boots; the lead guitarist: his jacket, the net, the sash, his trousers; the DJ: ochre silk, rust linen, the scarf, his slippers)
-  [['#6c3024','#d8caac','#9c5230','#5e2c22','#8a2e28','#3b2d3d']],[['#6e4634','#c2b08e','#96432e','#b8986a','#3a2c26','#3b2d3d']],[['#d6944e','#963a28','#bcab84','#b9713a','#141014','#3b2d3d']]],
+  [['#5a2822','#f2e2c2','#9c5230','#5e2c22','#8a2e28','#3b2d3d']],[['#6e4634','#c2b08e','#96432e','#b8986a','#3a2c26','#3b2d3d']],[['#d6944e','#963a28','#bcab84','#b9713a','#141014','#3b2d3d']]],
  w:[
   [['#475c70','#475c70','#a8714a','#475c70','#5a3b26','#dc9a63'],['#3d6153','#3d6153','#b59a5c','#3d6153','#1e1714'],['#7a4650','#7a4650','#c2a27a','#7a4650','#a8926c'],['#8a6a3c','#8a6a3c','#6a3a22','#8a6a3c','#3a2620']],
   [['#85856c','#85856c','#c0a05c','#a08a50','#3a2a22','#d6a583'],['#5f7a80','#5f7a80','#b8bcc0','#9aa0a6','#6a4a30'],['#8e5f4e','#8e5f4e','#c0a05c','#a88848','#1f1815'],['#6d7a56','#6d7a56','#b08a56','#8c6c3c','#9a8258']],
@@ -112,7 +112,7 @@ const DRESS={m:[
   // (the first violin: her wool, the cords of the mask, gold, the mask)
   [['#263a22','#1a2c1a','#b4935a','#22382a','#33211a','#eec4aa']],
   // (the bassist: ochre, her leather, copper, her boots; the rhythm guitarist: linen, her sash, the thread of her border, her boots)
-  [['#b97d30','#d05a22','#a5663e','#ac3c1e','#601d15','#3b2d3d']],[['#bdb19c','#a84628','#6a5642','#6e5a46','#94491f','#3b2d3d']]]};
+  [['#b97d30','#d05a22','#a5663e','#ac3c1e','#601d15','#3b2d3d']],[['#d6c6ac','#a84628','#6a5642','#6e5a46','#94491f','#3b2d3d']]]};
 // The second twelve of the crowd, from his pictures of 30 December too (gents.js, ladies.js), by fit from 20 on: the gray frock coat, the teal jacket, the moss coat with cords, the brocade robe,
 // the slate cape, the brick waistcoat; the jade velvet, the damask lady, the copper jacket, the petrol gown, the rose cloak, the taupe satin. Colors as above, the picture's own first.
 Object.assign(DRESS,{m2:[
@@ -310,7 +310,7 @@ function standPose(B,o){const k=1.02*B.sz,h0=3*k+B.heel,L=B.th+B.sh,P=[o.px||0,h
 // (spike/three/groove.js.) How each holds what he plays, in his own chest's terms from his hips (forward, up, to his right): O its bridge, N up its neck, F the way its face is, top how far that is off its
 // back. The table on the lift is lower than his knee, so the DJ's decks stand on it in a case of their own: from f0 to f1 before him, r to each side, h0 to h1 up. Where the drums are:
 // docs/art/ballroom/extras.py, lift
-const HELDBY={bass:{O:[13,1,13],N:[.17,.60,-.78],F:[1,.02,.12],top:3.2},lead:{O:[13,4,11],N:[.22,.40,-.89],F:[1,.02,.16],top:2.6},rhy:{O:[13,1,10],N:[.18,.33,-.93],F:[1,.04,.12],top:2.8}},BANDSET={f0:15,f1:38,r:25,h0:50,h1:84};
+const HELDBY={bass:{O:[13,1,13],N:[.17,.60,-.78],F:[1,.02,.12],top:3.2},lead:{O:[14.5,4,11],N:[.22,.40,-.89],F:[1,.02,.16],top:2.6},rhy:{O:[17,3,10],N:[.18,.33,-.93],F:[1,.04,.12],top:2.8}},BANDSET={f0:15,f1:38,r:25,h0:50,h1:84};
 function heldPlace(k,s,w,d){const H=HELDBY[k],N=DANCE.nrm(H.N),F=DANCE.nrm(DANCE.madd(H.F,N,-DANCE.dot(H.F,N))),W=DANCE.cross(N,F);return DANCE.madd(H.O,N,s,W,w,F,H.top+d);}
 // his wrists to where they are on what he holds; at: or to a place on the floor's own terms before him (forward, up, right)
 function wrists(q,V,at){const u=q.u,f=[Math.cos(q.ts||0),0,-Math.sin(q.ts||0)],X=DANCE.nrm(DANCE.madd(f,u,-DANCE.dot(f,u))),Z=DANCE.cross(X,u),m=(q.B.ua+q.B.fa)*.985;q.H=V.map((v,i)=>{const p=at?v:DANCE.madd(q.P,X,v[0],u,v[1],Z,v[2]),d=DANCE.sub(p,q.sh[i]),l=DANCE.len(d);return l>m?DANCE.madd(q.sh[i],d,m/l):p;});return q;}
@@ -321,8 +321,8 @@ function bandPose(kind,B,t,s,b){const k=b>0?sstep(b/2):0,fr=b-Math.floor(b),hit=
   if(kind==='bdrum'){const h0=3.06*B.sz;if(b<0)return Object.assign(standPose(B,{drop:1.8,A:[[0,h0,13],[0,h0,-13]],toe:[[.93,0,.36],[.93,0,-.36]],R:[3,36,-49],L:[3,36,-49]}),one);
     // (eighths on the hat at his right; the drum at his left on two and four; at the end of every other bar both hands go round the ones before him)
     const q=b%8,fill=k*sstep((q-6.9)/.2)*(1-sstep((q-7.9)/.1)),e8=b*2-Math.floor(b*2),up8=Math.max(0,1-e8*2.4)*.35+Math.max(0,(e8-.45)/.55),bk=((b+3)%2),upb=bk<.16?0:bk<.5?(bk-.16)/.34*.35:bk<1.5?.35+.65*sstep((bk-.5)/1):sstep(1-(bk-1.5)/.5)**1.4,e16=b*4-Math.floor(b*4),alt=Math.floor(b*4)%2;
-    const P=standPose(B,{px:-1,drop:36,lean:.10+.05*hit+.05*fill,side:.03*sway,ts:.06*sway-.10*fill,A:[[24,h0,14],[23,h0+(b>0?1.6*Math.max(0,Math.sin(b*Math.PI*2)):0),-13]],toe:[[.95,0,.30],[.95,0,-.30]]});
-    const R=[12.4-3*up8*k,69+7*up8*k,24.2],L=[10.5-5*upb*k,54+19*upb*k,-16.6],fR=[19,62+(alt?9*e16:2),12-10*Math.sin(b*3)],fL=[19,62+(alt?2:9*e16),-9-7*Math.sin(b*3)];P.pole=[[-.35,-.75,.6],[-.35,-.75,-.6]];wrists(P,[DANCE.mix(R,fR,fill),DANCE.mix(L,fL,fill)],true);
+    const P=standPose(B,{px:-1,drop:36,lean:.10+.05*hit+.05*fill,side:.03*sway,ts:.06*sway-.10*fill,A:[[23,h0,9.5],[22,h0+(b>0?1.6*Math.max(0,Math.sin(b*Math.PI*2)):0),-8]],toe:[[.95,0,.30],[.95,0,-.30]]});
+    const R=[12.4-3*up8*k,69+7*up8*k,24.2],L=[5.5-3*upb*k,59+17*upb*k,-22.5],fR=[19,62+(alt?9*e16:2),12-10*Math.sin(b*3)],fL=[19,62+(alt?2:9*e16),-9-7*Math.sin(b*3)];P.pole=[[-.35,-.75,.6],[-.35,-.75,-.6]];wrists(P,[DANCE.mix(R,fR,fill),DANCE.mix(L,fL,fill)],true);
     return Object.assign(P,one,{tilt:.10*rock,look:look(P,-.04-.16*hit,.30*Math.sin(b*Math.PI/8)*k-.35*fill)});}
   if(kind==='bbass'){const h0=3.06*B.sz+B.heel;if(b<0)return Object.assign(standPose(B,{drop:1.6,pz:1.5,A:[[3,h0,12],[-1,h0,-7]],toe:[[.90,0,.42],[.97,0,-.22]],R:[3,25,-60],L:[3,24,-60]}),one);
     const P=standPose(B,{drop:4.5+2.2*hit,pz:2.4*sway,lean:-.04+.05*hit,side:.05*sway,ts:.10+.10*sway,A:[[7,h0,9.5],[-6,h0,-8.5]],toe:[[.93,0,.36],[.93,0,-.36]],K:[[1,0,.2],[1,0,-.25]]}),L=heldPlace('bass',stepping([66,58,71,62],b,2),6.2,2.2),R=heldPlace('bass',13+.8*Math.sin(b*Math.PI*4)*k,-6.4+1.2*Math.sin(b*Math.PI*2)*k,3.4);P.pole=[[-.6,-.35,.75],[.15,-1,-.45]];wrists(P,[R,L]);return Object.assign(P,one,{tilt:.10+.10*sway,look:look(P,-.10-.16*hit,.26+.22*sway)});}
