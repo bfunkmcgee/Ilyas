@@ -28,7 +28,7 @@
   way up and at his lips, half turned to the window, on his feet facing it; the waiter with his tray up, and facing the window),
   lit from the candle on the table, and `liveDiner` and `liveWaiter` set them down (`dPut`), mirrored for whoever faces left.
   Without CastLook the old silhouettes stand in.
-- **After Qadir, filmed in the round (since V154; spike/three/carry.js, lamplight.js, alive.js).** Asked for on 31 December 2026: Ilyas "moving his body across the
+- **After Qadir, filmed in the round (since V155; spike/three/carry.js, lamplight.js, alive.js).** Asked for on 31 December 2026: Ilyas "moving his body across the
   street then putting the flower in his mouth like the script describes" (Veil_lore LN34, LN35, LN63). Forty seconds between the fight and the dining room: he kneels,
   takes Qadir up, carries him over the road, lays him down, folds his hands, closes his eyes, takes the flower off the lining of his coat, opens Qadir's mouth and puts it in,
   "Go home, Qadir.", gets up, sends the grenade back over his shoulder without looking, and walks back over the road and in.

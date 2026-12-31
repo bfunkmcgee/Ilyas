@@ -210,29 +210,16 @@ STAGES.splice(stageIx('chase')+1,0,{key:'highway',num:'',title:'',part:'chase',s
     // in under the viaduct after the leader (sk_ride.js), from the Avenue's whip (S.whip, since V111) or from black when the chapter starts here
     {const w=S.whip;if(w)yield* all(dive(),(function*(){const t0=S.t,a0=w.amt,m0=w.mix;while(true){const t=S.t+DT-t0;w.amt=a0*Math.pow(1-clamp(t/.34,0,1),2);w.mix=m0*(1-clamp(t/.16,0,1));if(t>=.34){if(S.whip===w)S.whip=null;return;}yield;}})());
       else yield* all(dive(),(function*(){yield* until(()=>{S.fade=Math.max(0,S.fade-DT*2.6);return S.fade<=0;},.6);})());}
-    // and out from under it at the top of the ramp, the flare he threw up still over the garage
-    S.hwy.phase='ramp';{const F=hwyFloor(HWY_S0,-6);bikePlace(KB,F.x,F.dep);KB.vk=F.k;KB.vyaw=F.yaw;}
-    S.flare={held:null,x:676-440*PSX,y:GB-1000+440*PSY-30,dep:440,vx:-6,vy:20,fall:20,t0:S.t-3,sky:true};S.flare.y=440*PSY-52;
-    hwyShot('top',0);S.camCut.snap=true;
-    S.hooks.sound('rev',.8);
-    // down the ramp toward the camera, out from under the flyover, the lanes streaming under him; the picture comes down with him
-    const ride=hwyRide(KB,HWY_S0,1,4.4,u=>-6+4*u,u=>u*u*(1.55-.55*u));
-    const cam=(function*(){const T=HWY_SHOTS.top,M=HWY_SHOTS.mid;yield* wait(1.25);
-      yield* hwyGlide('mid',0,1.15,{x:e=>lerp(T.x,hwyRideX(M.x,0),e),xn:e=>lerp(T.n.x,hwyRideX(M.n.x,1),e)});
-      yield* hwyGlide('foot',0,2.0+DT,{x:()=>hwyRideX(M.x,0),xn:()=>hwyRideX(M.n.x,1)});})();
-    // his three come off the garage's top deck one after another, through its rail and across onto the ramp behind him, and ride on
-    // down it at an even pace (they slowed to a stop on it as he reached its foot until V110)
-    const jumps=men.map(f=>(function*(){const j=JUMP_OF[f.idx-1],J=GARAGE.jump[j];yield* wait(J[1]-GARAGE.run);
-      yield* hwyLeap(f.mount,J,4.4-J[1]-.95);
-      yield* hwyRide(f.mount,J[2],J[4],4.4-J[1]-.95,u=>lerp(J[3],[18,-14,22][j],u),lin);})());
-    // (and he goes down over the tank for the bend)
-    const duck=tuckDown(K,4.4);
-    yield* all(ride,cam,...jumps,...(L&&L.mount?[leadRamp(L.mount,.13,2.7,20,4.4)]:[]),...(X?[strayLeap(X)]:[]),duck);
-    // the ramp's foot: onto the highway's far lanes, the camera taking up the road's pace with them and gliding to the road's framing
-    // as it does (all of it one move since V110)
-    // ahead of them all, the truck: they close on it, and the leader is there first, beating on its side for the drums
-    yield* all((function*(){yield* hwyMerge(st,fs);S.flare=null;lookAt(K,-1,1.6);yield* leadCalls();})(),(function*(){yield* wait(HWY_MERGE*.5);yield* truckTo(S.story.truck,TRUCK.x,1.7,eOut);})(),tuckUp(K,.45,1.0));},
-  introSkip(st){S.dive=null;S.flare=null;if(S.hwy)S.hwy.flash=null;S.slowR=null;V11.rideCam=null;S.loose=null;S.fires=[];for(const f of S.F)if(f.mount){f.mount.level=false;tiltOff(f.mount);if(f.team===1){f.rideArm=null;f.offBar=undefined;f.rideLean=undefined;f.action=null;}}hero().rideLean=undefined;hero().rideArm=null;hwyRoad(st);S.scroll=Math.min(S.scroll,-3000);const T=S.story.truck;if(T){truckShift(T,TRUCK.x-T.x);T.vx=0;}S.fade=0;S.whip=null;},
+    // the bend and the leap off the garage, as the page can show them: filmed in the round (skyRide; spike/three/leap.js), or painted, down the ramp (paintRide). Either
+    // takes as long, on dice of its own, and hwyStand leaves everyone as the other would have: so it is one fight that follows, however it was seen
+    SimDice.sub=RIDE_DICE=mulberry32(5101);
+    yield* (skyFilms()?skyRide:paintRide)(st,fs,L,men,X);
+    hwyStand(st);rideDice();
+    // (the last of the film gives way to the page: the straight, and the road's own shot)
+    yield* all(filmHome({x:450,w:900,xn:450,wn:520},{sit:SKY.sit},SKY.home),(function*(){yield* wait(.10);S.hooks.sound('rev',1);})());S.story.sky=null;S.slowR=null;
+    // the truck ahead: they close on it, and the leader is there first, beating on its side for the drums
+    lookAt(K,-1,1.6);yield* all(leadCalls(),truckTo(S.story.truck,TRUCK.x,1.2,eOut),tuckUp(K,.1,.9));},
+  introSkip(st){ufilm(null);rideDice();if(S.story)S.story.sky=null;S.dive=null;S.flare=null;if(S.hwy)S.hwy.flash=null;S.slowR=null;V11.rideCam=null;S.loose=null;S.fires=[];for(const f of S.F)if(f.mount){f.mount.level=false;tiltOff(f.mount);if(f.team===1){f.rideArm=null;f.offBar=undefined;f.rideLean=undefined;f.action=null;}}hero().rideLean=undefined;hero().rideArm=null;hwyRoad(st);S.scroll=Math.min(S.scroll,-3000);const T=S.story.truck;if(T){truckShift(T,TRUCK.x-T.x);T.vx=0;}S.fade=0;S.whip=null;},
   *outro(st){const K=hero(),B=K.mount;
     // the helicopter has not come yet (the last of them went down together): it comes now, for the truck
     if(!S.story.heliDone)yield* hwyHeli(true);
@@ -246,6 +233,69 @@ STAGES.splice(stageIx('chase')+1,0,{key:'highway',num:'',title:'',part:'chase',s
     yield* wait(.25);},
   outroSkip(st){}});
 STAGES[stageIx('chase')].next='highway';
+// ---------- the bend and the leap, filmed in the round ----------
+// Asked for on 31 December 2026: "make the curved highway road 3d as well as the parking ramp the riders jump off from and use a cinematic camera to show Ilyas coming
+// around the curve and then follow the riders as they ramp from the parking garage onto the roadway". The shots (UFILM's, spike/three/leap.js), each with when it comes and
+// how long it is, in seconds of the game's from S.story.sky; over: when in `climb` the first of the three goes off the ramp's end; dodge: when in `stray` the last of
+// them is over Ilyas's head; home: the last shot, out onto the straight and back to the page's view, sit of it the page coming up through it.
+const SKY={shots:[['high',0,2.2],['sweep',2.2,2.65],['lean',4.85,1.55],['climb',6.4,4.40],['stray',10.8,1.117],['round',11.917,.06]],end:11.977,over:1.45,dodge:.70,home:1.24,sit:.45};
+// (round: he is into the wall, and time all but stops while the lens goes round them; swap: when, in seconds as they are lived, it is through the fire and on the straight. The
+// rest of it is S.slowR's (sk_ride.js): it takes over from the slow time he went over Ilyas's head in, so it starts part of the way down)
+const ROUND={k:.02,a:.30,h:1.95,b:2.4,t:.177,swap:2.05};
+const skyFilms=()=>typeof THREED!=='undefined'&&!!THREED.reel&&THREED.on&&!THREED.err&&!THREED.lost&&!S.classicLook;
+function* skyRide(st,fs,L,men,X){const K=hero();
+  // everyone is in his saddle where the fight will have him; the film works out where on the bend and the garage he is
+  hwyRoad(st);S.scroll=Math.min(S.scroll||0,-3000);for(const f of [K,...fs])if(f.mount){seated(f);f.mount.light=1;}
+  if(X&&X.mount){bikePlace(X.mount,W+500,120);X.mount.fa=-1;seated(X);X.mount.light=1;}
+  const F0=S.flare;S.flare={held:null,x:0,y:-400,dep:440,vx:0,vy:0,fall:0,t0:S.t,sky:true};void F0;
+  const t0=S.story.sky=S.t,at=a=>until(()=>S.t>=t0+a-1e-4,a+.5),shot=n=>SKY.shots.find(s=>s[0]===n)[1];
+  const reel=(function*(){for(const [n,a,d] of SKY.shots){yield* at(a);ufilm(n,d);}yield* at(SKY.end);})();
+  // how each of them sits: Ilyas down over the tank for the bend, the men low up the ramp, off their seats in the air and driven down into them as they land
+  const lean=(function*(){while(S.t<t0+SKY.end){const a=S.t-t0,c=a-shot('climb')-SKY.over;tuck(K,a<shot('stray')?.90:lerp(.90,.98,sstep(clamp((a-shot('stray')-SKY.dodge+.3)/.2,0,1))));if(L)L.rideLean=lerp(.18,.8,sstep(clamp((a-shot('lean')+.2)/.4,0,1)));
+      men.forEach((f,i)=>{const t=c-[0,.23,.50][i];f.rideLean=t<0?lerp(.62,.80,sstep(clamp(t+1,0,1))):lerp(lerp(.80,.30,sstep(clamp(t/.4,0,1))),lerp(.86,.60,sstep(clamp((t-1.95)/.5,0,1))),sstep(clamp((t-1.62)/.2,0,1)));});yield;}
+    for(const f of men)f.rideLean=undefined;if(L)L.rideLean=undefined;})();
+  const fly=(function*(){if(!X||!X.mount)return;const B=X.mount;yield* at(shot('stray'));let g=0;
+    X.rideArm=f=>{const a=f.arm,A=barGrip(B,0),C=barGrip(B,1),c=f.p[CHE],w=Math.sin(S.t*17)*.16,h={x:c.x-f.facing*.30*a,y:c.y-(.84+w*.4)*a},o={x:c.x+f.facing*(.46+w)*a,y:c.y-(.70-w*.5)*a};f.offBar=g>0?false:undefined;
+      return{hand:{w:{x:lerp(A.x,h.x,g),y:lerp(A.y,h.y,g)}},wAng:1.2,off:{w:{x:lerp(C.x,o.x,g),y:lerp(C.y,o.y,g)}},tilt:.05-.35*g};};
+    while(S.t<t0+SKY.end){g=sstep(clamp((S.t-t0-shot('stray')-SKY.dodge+.22)/.22,0,1));X.rideLean=lerp(.60,-.10,g);yield;}X.rideArm=null;X.hidden=true;B.hide=true;})();
+  // slow time over the gap, and again as the last of them goes over Ilyas's head
+  const slow=(function*(){yield* at(shot('climb')+SKY.over+.66);slowEase(.30,.20,1.15,.40);yield* at(shot('stray')+SKY.dodge-.20);slowEase(.38,.10,9,.30);yield* at(shot('round'));if(reduceMotion)S.slowR=null;else S.slowR={...ROUND,t0:ROUND.t,round:true};})();
+  const heard=(function*(){const H=S.hooks.sound;H('rev',.8);yield* at(shot('sweep')+PASSBY);H('rev',1);yield* at(shot('lean')+.75);H('rev',.7);yield* at(shot('climb')+.1);H('rev',1);
+    yield* at(shot('climb')+SKY.over);H('crash',.8,{s:'debris_rattle'});H('rev',.9);S.shake=Math.max(S.shake,4);for(const [i,d] of [0,.23,.50].entries()){yield* at(shot('climb')+SKY.over+d+1.70);H('thud',260,{s:'thud_metal'});if(i===2)S.shake=Math.max(S.shake,6);}
+    yield* at(shot('stray')+SKY.dodge-.3);H('rev',1);yield* at(shot('stray')+SKY.dodge+.36);H('crash',1,{s:'bike_into_apc'});S.shake=Math.max(S.shake,10);})();
+  yield* all(reel,lean,fly,slow,heard);}
+const PASSBY=1.9;
+// the same without the 3D: the painted ramp (since V101), out from under the flyover and down it with his three coming off the garage behind him, and onto the highway. It
+// is over in half the time the film takes, so the rest of it is road, gone by at three times the pace
+function* paintRide(st,fs,L,men,X){const K=hero(),KB=K.mount,t0=S.t;
+  // and out from under it at the top of the ramp, the flare he threw up still over the garage
+  S.hwy.phase='ramp';{const F=hwyFloor(HWY_S0,-6);bikePlace(KB,F.x,F.dep);KB.vk=F.k;KB.vyaw=F.yaw;}
+  S.flare={held:null,x:676-440*PSX,y:GB-1000+440*PSY-30,dep:440,vx:-6,vy:20,fall:20,t0:S.t-3,sky:true};S.flare.y=440*PSY-52;
+  hwyShot('top',0);S.camCut.snap=true;
+  S.hooks.sound('rev',.8);
+  // down the ramp toward the camera, out from under the flyover, the lanes streaming under him; the picture comes down with him
+  const ride=hwyRide(KB,HWY_S0,1,4.4,u=>-6+4*u,u=>u*u*(1.55-.55*u));
+  const cam=(function*(){const T=HWY_SHOTS.top,M=HWY_SHOTS.mid;yield* wait(1.25);
+    yield* hwyGlide('mid',0,1.15,{x:e=>lerp(T.x,hwyRideX(M.x,0),e),xn:e=>lerp(T.n.x,hwyRideX(M.n.x,1),e)});
+    yield* hwyGlide('foot',0,2.0+DT,{x:()=>hwyRideX(M.x,0),xn:()=>hwyRideX(M.n.x,1)});})();
+  // his three come off the garage's top deck one after another, through its rail and across onto the ramp behind him, and ride on
+  // down it at an even pace (they slowed to a stop on it as he reached its foot until V110)
+  const jumps=men.map(f=>(function*(){const j=JUMP_OF[f.idx-1],J=GARAGE.jump[j];yield* wait(J[1]-GARAGE.run);
+    yield* hwyLeap(f.mount,J,4.4-J[1]-.95);
+    yield* hwyRide(f.mount,J[2],J[4],4.4-J[1]-.95,u=>lerp(J[3],[18,-14,22][j],u),lin);})());
+  // (and he goes down over the tank for the bend)
+  const duck=tuckDown(K,4.4);
+  yield* all(ride,cam,...jumps,...(L&&L.mount?[leadRamp(L.mount,.13,2.7,20,4.4)]:[]),...(X?[strayLeap(X)]:[]),duck);
+  // the ramp's foot: onto the highway's far lanes, the camera taking up the road's pace with them and gliding to the road's framing as it does (all of it one move since V110)
+  yield* hwyMerge(st,fs);S.flare=null;
+  const left=t0+SKY.end-S.t,q={k:3.4,a:.5,b:.6,t:0};q.h=Math.max(0,(left-(q.a+q.b)*(1+(q.k-1)/2))/q.k);S.slowR=q;const l0=K.rideLean??.48,t1=S.t;
+  yield* until(()=>{tuck(K,lerp(l0,.98,sstep(clamp((S.t-t1)/1.2,0,1))));return S.t>=t0+SKY.end-1e-4;},left+.5);S.slowR=null;}
+// everyone where the fight will have him and as he sits there, whatever brought him: the road under them, the ramp, the flare and the last of them behind
+function hwyStand(st){const K=hero(),X=S.story.stray,all=[K,...S.F.filter(f=>f.team===1&&!f.npc)].filter(f=>f.mount);S.flare=null;S.loose=null;hwyRoad(st);S.scroll=-9000;
+  for(const f of all){const B=f.mount;tiltOff(B);B.pitchT=B.pitch=B.pv=0;B.light=1;f.rideArm=null;f.offBar=undefined;f.rideLean=undefined;f.action=null;}
+  tuck(K,.98);for(const f of all)seated(f);if(X){X.rideArm=null;X.offBar=undefined;X.rideLean=undefined;X.hidden=true;const B=X.mount;if(B){tiltOff(B);B.pitchT=B.pitch=B.pv=0;B.air=0;B.vk=1;B.vyaw=0;B.fa=-1;B.hide=true;bikePlace(B,W+500,120);seated(X);}}}
+// (the dice lent to the ride, SimDice.sub: given back as it ends, is skipped or is left)
+let RIDE_DICE=null;function rideDice(){if(RIDE_DICE&&SimDice.sub===RIDE_DICE)SimDice.sub=null;RIDE_DICE=null;}V11.duelStart.push(rideDice);
 // a new fight's ground: whatever the last stage left of the highway is not this one's
 V11.duelStart.push(()=>{S.hwy=null;});
 // the fight's start sets every fighter's own guard: the two who are not in it keep theirs (the man in the bed standing among his drums,
