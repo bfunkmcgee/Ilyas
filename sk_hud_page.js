@@ -182,6 +182,21 @@ for(const [sz,red] of [['port',false],['port',true],['land',false],['desk',false
   expect('its first fight brings the HUD back',m.hud==='play'&&m.step==='fight'&&m.ins[0]>0&&m.ins[1]>0&&m.plates>=2,JSON.stringify(m));
   await p.context().close();}
 
+// ---- the phone's screen kept on while he plays: the browser's lock, the clip where that is refused or never answered, both let go
+for(const way of ['given','refused','silent','none']){const p=await open('port');
+  const r=await ev(p,async way=>{const wait=ms=>new Promise(k=>setTimeout(k,ms)),tap=()=>document.getElementById('cv').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+    awakeDrop();if(AWAKE.clip){AWAKE.clip.remove();AWAKE.clip=null;}clearTimeout(AWAKE.ask);AWAKE.ask=0;let out=0,asked=0;
+    const lock=()=>{const l=new EventTarget();l.release=()=>{out--;l.dispatchEvent(new Event('release'));return Promise.resolve();};out++;return l;};
+    const fake=way==='none'?undefined:{request:async t=>{asked++;if(t!=='screen'||way==='refused')throw new DOMException('no','NotAllowedError');if(way==='silent')return new Promise(()=>{});return lock();}};
+    Object.defineProperty(navigator,'wakeLock',{configurable:true,value:fake});AWAKE.wait=60;AWAKE.idle=1200;
+    const st=()=>({way:AWAKE.way,out,clip:AWAKE.clip?!AWAKE.clip.paused:null});
+    tap();await wait(600);const on=st(),v=AWAKE.clip,b=v&&v.getBoundingClientRect(),clip=v&&{fills:b.width>=innerWidth&&b.height>=innerHeight,quiet:v.muted,tap:document.elementFromPoint(innerWidth/2,innerHeight/2)!==v,scroll:document.documentElement.scrollWidth<=innerWidth};
+    tap();tap();await wait(100);const again=st();await wait(1500);const idle=st();tap();await wait(600);const back=st();return{on,clip,again,idle,back,asked};},way);
+  const want=way==='given'?'lock':'clip',held=x=>x.way===want&&(want==='lock'?x.out===1&&!x.clip:x.clip===true);
+  expect(`the screen kept on, the browser's lock ${way}: by the ${want}, one at a time, let go when he is away and asked for again at his touch`,
+    held(r.on)&&held(r.again)&&r.idle.way===''&&!r.idle.out&&!r.idle.clip&&held(r.back)&&(want==='lock'||r.clip.fills&&r.clip.quiet&&r.clip.tap&&r.clip.scroll),JSON.stringify(r));
+  await p.context().close();}
+
 for(const l of rep)console.log(l);
 console.log('errors',errs.length,JSON.stringify(errs));
 await b.close();})();

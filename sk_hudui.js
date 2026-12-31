@@ -139,6 +139,40 @@ function hudFullscreen(){
   b.addEventListener('click',()=>{try{if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});}catch(e){}});
   d.addEventListener('fullscreenchange',lbl);const sc=hudEl('showcase');if(sc&&sc.parentNode)sc.parentNode.insertBefore(b,sc.nextSibling);}
 
+// ---------- the phone's screen stays on while he plays ----------
+// A fight is watched and read between taps, and a phone counts that as nobody there: it dims and locks. So the page asks for the
+// screen to be kept on (the browser's wake lock). The frame a published page opens in may refuse that, or never answer: then a blank
+// clip with no sound plays under the game, clear and as big as the page, since a phone does not sleep with a video on its screen (a small one
+// does not count). Both are let go after AWAKE.idle with no touch or key (a phone left on a table), and while the page is out of
+// sight; the next touch, or coming back, asks again. AWAKE.way says which one holds: 'lock', 'clip' or ''.
+const AWAKE={idle:10*60e3,wait:1500,way:'',lock:null,clip:null,ask:0,timer:0};
+const AWAKE_CLIP='data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAJqEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggJU7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAxV0GNTGF2ZjYwLjE2LjEwMUSJiEC3cAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYiR5KJ7uNTY+ZyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhDuaygDgibCBELqBEJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDFzc9ZjwItjxYiR5KJ7uNTY+WfIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDYuMDAwMDAwMDAwAB9DtnVAr+eBAKOjgQAAgBACAJ0BKhAAEAAARwiFhYiZhIgCAgAMDWAA/v+rUICjmYED6ACxAQABEBAAGAAwP/QMAAAA/v+rUICjmYEH0ACxAQABEBAAGAAwP/QMAAAA/v+rUICjmYELuACxAQABEBAAGAAwP/QMAAAA/v+rUICjmYEPoACxAQABEBAAGAAwP/QMAAAA/v+rUICjmYETiACxAQABEBAAGAAwP/QMAAAA/v+rUIAcU7trkbuPs4EAt4r3gQHxggGf8IED';
+function awakeOut(){return document.visibilityState==='hidden';}
+function awakeClip(){
+  if(AWAKE.lock||awakeOut())return;let v=AWAKE.clip;
+  if(!v){v=document.createElement('video');if(!v.play)return;v.id='awakeClip';v.muted=true;v.loop=true;v.playsInline=true;v.tabIndex=-1;
+    v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.disableRemotePlayback=true;
+    v.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;object-fit:fill;opacity:0;pointer-events:none;z-index:-1';
+    v.src=AWAKE_CLIP;document.body.appendChild(v);AWAKE.clip=v;}
+  if(!v.paused)return;
+  // (a browser that wants a touch before it plays anything refuses here: the next touch asks again)
+  const r=v.play();if(r&&r.then)r.then(()=>{if(AWAKE.lock||!AWAKE.timer)v.pause();else AWAKE.way='clip';},()=>{});}
+function awakeHold(){
+  if(awakeOut()||AWAKE.lock||AWAKE.ask||AWAKE.clip&&!AWAKE.clip.paused)return;
+  const w=typeof navigator!=='undefined'&&navigator.wakeLock;if(!w||!w.request){awakeClip();return;}
+  AWAKE.ask=setTimeout(()=>{AWAKE.ask=0;awakeClip();},AWAKE.wait);const told=()=>{clearTimeout(AWAKE.ask);AWAKE.ask=0;};
+  let r;try{r=w.request('screen');}catch(e){told();awakeClip();return;}
+  r.then(l=>{told();if(!AWAKE.timer||AWAKE.lock){l.release();return;}
+    AWAKE.lock=l;AWAKE.way='lock';if(AWAKE.clip)AWAKE.clip.pause();
+    l.addEventListener('release',()=>{if(AWAKE.lock===l){AWAKE.lock=null;AWAKE.way='';}});},()=>{told();awakeClip();});}
+function awakeDrop(){clearTimeout(AWAKE.timer);AWAKE.timer=0;AWAKE.way='';if(AWAKE.clip)AWAKE.clip.pause();const l=AWAKE.lock;AWAKE.lock=null;if(l)l.release();}
+function awakeTouch(){clearTimeout(AWAKE.timer);AWAKE.timer=setTimeout(awakeDrop,AWAKE.idle);awakeHold();}
+function hudAwake(){
+  if(typeof window==='undefined'||!window.addEventListener)return;
+  for(const t of ['pointerdown','pointerup','keydown'])window.addEventListener(t,awakeTouch,{capture:true,passive:true});
+  window.addEventListener('visibilitychange',()=>{if(awakeOut())awakeDrop();else awakeTouch();});
+  if(document.body&&document.visibilityState)awakeTouch();}
+
 // ---------- the plates on an upright phone ----------
 // An upright phone has room for the plates only two by two, so a crowd of enemies stacked them down the screen. There the top bar
 // keeps one plate a side: the hero whose commands are up, and his target (a tablet has room for them all in a row: the stylesheet). Everyone's hit points ride over his head in the picture (the
@@ -200,7 +234,7 @@ V11UI.init.push(()=>{
   for(const id of ['restart','showcase'])hudEl(id).addEventListener('click',()=>hudMenu(false));
   hudEl('titleBtn').addEventListener('click',()=>{hudMenu(false);if(typeof storyMenu!=='function')return;
     if(S.story&&typeof storyQuit==='function'){storyQuit();restart();}storyMenu(true);});
-  hudFullscreen();
+  hudFullscreen();hudAwake();
   // Escape closes a drawer, or opens the menu (a scene that can be skipped keeps Escape for that); while the menu is up the
   // fight's keys wait with it
   window.addEventListener('keydown',e=>{

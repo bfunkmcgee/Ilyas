@@ -254,10 +254,8 @@ function* skyRide(st,fs,L,men,X){const K=hero();
   const lean=(function*(){while(S.t<t0+SKY.end){const a=S.t-t0,c=a-shot('climb')-SKY.over;tuck(K,a<shot('stray')?.90:lerp(.90,.98,sstep(clamp((a-shot('stray')-SKY.dodge+.3)/.2,0,1))));if(L)L.rideLean=lerp(.18,.8,sstep(clamp((a-shot('lean')+.2)/.4,0,1)));
       men.forEach((f,i)=>{const t=c-[0,.23,.50][i];f.rideLean=t<0?lerp(.62,.80,sstep(clamp(t+1,0,1))):lerp(lerp(.80,.30,sstep(clamp(t/.4,0,1))),lerp(.86,.60,sstep(clamp((t-1.95)/.5,0,1))),sstep(clamp((t-1.62)/.2,0,1)));});yield;}
     for(const f of men)f.rideLean=undefined;if(L)L.rideLean=undefined;})();
-  const fly=(function*(){if(!X||!X.mount)return;const B=X.mount;yield* at(shot('stray'));let g=0;
-    X.rideArm=f=>{const a=f.arm,A=barGrip(B,0),C=barGrip(B,1),c=f.p[CHE],w=Math.sin(S.t*17)*.16,h={x:c.x-f.facing*.30*a,y:c.y-(.84+w*.4)*a},o={x:c.x+f.facing*(.46+w)*a,y:c.y-(.70-w*.5)*a};f.offBar=g>0?false:undefined;
-      return{hand:{w:{x:lerp(A.x,h.x,g),y:lerp(A.y,h.y,g)}},wAng:1.2,off:{w:{x:lerp(C.x,o.x,g),y:lerp(C.y,o.y,g)}},tilt:.05-.35*g};};
-    while(S.t<t0+SKY.end){g=sstep(clamp((S.t-t0-shot('stray')-SKY.dodge+.22)/.22,0,1));X.rideLean=lerp(.60,-.10,g);yield;}X.rideArm=null;X.hidden=true;B.hide=true;})();
+  // (the last of them comes off his bike in the air: the film has all of that, `thrown` in leap.js)
+  const fly=(function*(){if(!X||!X.mount)return;yield* at(SKY.end);X.hidden=true;X.mount.hide=true;})();
   // slow time over the gap, and again as the last of them goes over Ilyas's head
   const slow=(function*(){yield* at(shot('climb')+SKY.over+.66);slowEase(.30,.20,1.15,.40);yield* at(shot('stray')+SKY.dodge-.20);slowEase(.38,.10,9,.30);yield* at(shot('round'));if(reduceMotion)S.slowR=null;else S.slowR={...ROUND,t0:ROUND.t,round:true};})();
   const heard=(function*(){const H=S.hooks.sound;H('rev',.8);yield* at(shot('sweep')+PASSBY);H('rev',1);yield* at(shot('lean')+.75);H('rev',.7);yield* at(shot('climb')+.1);H('rev',1);
