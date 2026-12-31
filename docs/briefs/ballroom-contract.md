@@ -99,11 +99,11 @@ So the pictures needed are: full, red over full, dim, red over dim; the floor wh
 | Other guests | `g0`..`g10`, in the groups of `GROUPS`; `f0`..`f17`, in threes by our windows, seen in the films only | the six and the second twelve near Ilyas; the rest made up |
 | The guest who loses a mask | `mark` | the navy coat |
 | The fifteen everyone looks at | `cobra` at 1726, `stag` at 1450, `peony` at 1206 and `koi` at 806, on his way to the stair; `magpie` at -148, `princess` at -332 beside `prince` at -412, `orchid` at -662, `pheasant` at -788 and `viper` at -1010, on his way to the service door; a row further back `beetle` at 1792 (d 246), `moth` at 1664 (d 250), `peacock` at -490 (d 244), `fox` at -725 (d 244) and `envoy` at -945 (d 248), the last before the door. Each alone, all through the ball | made for them (`spike/three/standouts.js`, `princes.js`, `wilds.js`, `scaled.js`, `sheer.js`, `wings.js`, `lords.js`, `moth.js`) |
-| The band leader | `leader`, part `flute` | in one of the six guests' clothes till he has his own |
-| The ensemble | `viol1`, `viol2`, `cello`, `harp` | the same |
-| The modern band | `drums`, `bass`, `gtr1`, `gtr2`, `decks` | the same |
+| The band leader | `leader`, part `flute` | made for him from his picture (`spike/three/band.js`), with his flute |
+| The ensemble | `viol1`, `viol2`, `cello`, `harp` | all four made for them from his pictures: the two violins (`band_v.js`), the cello (`players.js`), the harp (`harpist.js`; the harp itself is in the picture of the stage). The cello and the harp sit |
+| The modern band | `drums`, `bass`, `gtr1`, `gtr2`, `decks` | in the six guests' clothes till they have their own |
 | The executives | `exec1`..`exec4`; `exec2` the saleswoman, `exec3` the land baron, `exec4` the climber | three made for them from his pictures (`spike/three/board.js`, `board_m.js`); `exec1`, the chairman, made up till he has his own |
-| Tuiolet's bodyguards | `watch1`, `watch2` | the same |
+| Tuiolet's bodyguards | `watch1` the broad one with the steel hand, `watch2` the lean one | made for them from his pictures (`spike/three/watch.js`) |
 | The sleeping guard | `Guard`, `S.wing.sleeper` | lobby crew |
 | The five elite guards | `Elite guard A`..`E` | lobby crew |
 | The two warriors | `Dozo` (the long blade): 212 cm, broad; `Domo` (the glaive): 224 cm, thin | their own figures, from his two pictures (below) |

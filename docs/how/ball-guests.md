@@ -11,7 +11,7 @@ On `claude/ballroom-guests`, with the masked ball itself not on main yet. Made f
 | Three of the executives, from his pictures of 31 December | 3 | `board.js`, `board_m.js` |
 | Made up from the parts of all of those | 101 | `made.js`, `made_w.js`, `made_m.js`, `made_h.js`, `made_pic.js` |
 
-The band and the two bodyguards are not guests: they wear the six's clothes in colours of their own.
+The band and the two bodyguards are not guests. The leader, the two violins, the cellist and the harpist are made for them (`band.js`, `band_v.js`, `players.js`, `harpist.js`), and so are the bodyguards (`watch.js`); the others wear the six's clothes in colours of their own.
 
 ## Who wears what
 
@@ -23,6 +23,8 @@ The band and the two bodyguards are not guests: they wear the six's clothes in c
 - **A made-up guest** is one more line in `DRESS.made`, with a place in `GUESTS`. Any part goes with any other of the same sex, but for two: a gown with a deep neck takes `f.low` for its buttons, not `f.buttons`, or they run up her skin; a dark face (m5, m7, m14, w7, w9) wants a dark skin, as it is painted for one.
 - **A part** is a function in made_w.js, made_m.js or made_h.js. It is made once, whole and light, and a change to it is a change to everyone who wears it. What lies under another skirt has the look 103, which keeps it under when a knee comes up.
 - **A guest from a picture** is made as the contract says ("Another guest", "A guest there is only one of").
+
+- **One of the band** plays what is made for him. His place in `STAFF` has `own`, his name in `PLAYERS` (sk_ballroom.js), which gives his body as made, playing and at rest, and where the thing he plays is: `tool` (the flute, a bow) and `hold` (the violin), each a place and three directions, which are bones like any other. The thing is made in its own terms, from its own foot along its own line. His hands are made three times (`hands`, band.js): empty, playing and at rest, and one that holds something goes with that thing's bone (`on`), not with his forearm, so that his wrist bends and his hand never leaves it. The green wool, the gold vines, a coat, a neckcloth and a head of long hair are there for the next of them (`PAINT.wool`, `vine`, `coat`, `cravat`, `falling`).
 
 ## What the checks hold
 
