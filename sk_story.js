@@ -941,9 +941,9 @@ function bistroCam(x,w,k,top,foot,wn,topN,footN){camTo(x,w,k);Object.assign(S.ca
 const flagsY=d=>prjY(GB-KERB_H,d);
 // What he does for Qadir after the fight, in seconds from the film's first: he takes his weight; walks with him, from and to; sets him down; draws his arms out;
 // closes his eyes; opens his coat; takes the flower off its lining; opens Qadir's mouth; puts the flower in it; says his line; gets up; the grenade comes out, its pin, and goes;
-// it lands, and goes off. shots: the film's, in order (spike/three/carry.js), and when each comes
-const CARRY={lift:2.5,walk:[4.0,11.0],lay:11.1,arms:13.2,eyes:14.9,coat:16.3,take:17.5,open:20.9,set:23.4,word:26.0,up:28.7,nade:30.4,pin:31.2,throw:32.2,land:33.5,boom:34.0,end:37.1,
-  shots:[['kneel',0],['lift',2.45],['cross',4.5],['faces',8.4],['lay',11],['straight',13.3],['coat',16.35],['mouth',19.35],['petals',20.75],['word',25.6],['away',28.5],['blast',33.2]]};
+// it lands, and goes off; he walks back over the road and in, his back to us. shots: the film's, in order (spike/three/carry.js), and when each comes
+const CARRY={lift:2.5,walk:[4.0,11.0],lay:11.1,arms:13.2,eyes:14.9,coat:16.3,take:17.5,open:20.9,set:23.4,word:26.0,up:28.7,nade:30.4,pin:31.2,throw:32.2,land:33.5,boom:34.0,in:36.3,end:40.1,
+  shots:[['kneel',0],['lift',2.45],['cross',4.5],['faces',8.4],['lay',11],['straight',13.3],['coat',16.35],['mouth',19.35],['petals',20.75],['word',25.6],['away',28.5],['blast',33.2],['in',36.3]]};
 STAGES.push({key:'vargo',num:'IV',title:'Lamplight Street',sub:'Outside the Lantern Bistro, five to midnight',arena:'street',next:'dining',flagsOut:{grenade:false,blown:true},
   foes:[{name:'Qadir',seed:7001,weapon:'axe',skill:3,temper:'brute',hp:96,color:'#ff6b5b'}],
   spawn:[[150,150],[380,160,1]],
@@ -992,12 +992,13 @@ STAGES.push({key:'vargo',num:'IV',title:'Lamplight Street',sub:'Outside the Lant
     const step=(k,v)=>S.hooks.sound(k,v,{s:'step_wet_stone',g:v}),heard=(function*(){yield* at(1.05);step('step',.7);yield* at(C.lift+.1);S.hooks.sound('coat_sweep',.7);
       for(let a=C.walk[0]+.3;a<C.walk[1]+.1;a+=.6){yield* at(a);step('step',1);}
       yield* at(C.lay+.9);step('step',.7);yield* at(C.lay+1.5);S.hooks.sound('coat_sweep',.7);yield* at(C.up+.6);S.hooks.sound('coat_sweep',.5);yield* at(C.up+1.1);step('step',.7);})();
-    yield* all(reel,coat,word,bang,heard);
-    // back over the road, and in through what is left
-    ufilm(null);S.story.carry=null;K.hidden=false;bistroCam(clamp(dX+20,300,600),760,0,D.fascia-16,flagsY(140)+30,440,-72,flagsY(140)+40);S.camCut.snap=true;
-    K.station=D.x+34;K.lane=K.dep=K.stepDep=52;K.facing=1;standEasy(K);K.build();
-    K.zMin=20;K.zMax=D.dep-4;yield* goTo(K,D.x+12,D.dep-24,78);yield* goTo(K,D.x+4,D.dep-6,48);yield* until(()=>K.dep>D.dep-12,1.5);K.offstage=true;K.zMax=K.zMin=null;
-    yield* wait(.3);},
+    // back over the road, and in through what is left: filmed from behind him, and played on the flags too, for a page without 3D
+    const back=(function*(){yield* at(C.in);K.hidden=false;bistroCam(clamp(dX+20,300,600),760,0,D.fascia-16,flagsY(140)+30,440,-72,flagsY(140)+40);S.camCut.snap=true;
+      K.station=D.x+34;K.lane=K.dep=K.stepDep=52;K.facing=1;standEasy(K);K.build();K.offstage=false;
+      K.zMin=20;K.zMax=D.dep-4;yield* goTo(K,D.x+12,D.dep-24,52);yield* goTo(K,D.x+4,D.dep-6,30);})(),
+      tread=(function*(){for(let a=C.in+.12;a<C.end;a+=.56){yield* at(a);step('step',.9);}})();
+    yield* all(reel,coat,word,bang,heard,back,tread);
+    ufilm(null);S.story.carry=null;K.offstage=true;K.zMax=K.zMin=null;},
   outroSkip(st){const K=hero();ufilm(null);S.story.carry=null;S.bistro='blown';S.story.flags.grenade=false;S.story.flags.blown=true;K.hidden=false;K.offstage=true;K.coatOpen=0;K.grenade=null;K.nadePin=false;K.action=null;K.zMin=K.zMax=null;}});
 
 // ===== STAGE V: THE DINING ROOM =====
