@@ -278,8 +278,8 @@ BALL_STAGES.push({key:'wing',num:'',title:'',sub:'',part:'ball',arena:'service',
   explore(st){wingDone(st);const W0=S.wing,D=WING.desk,C=WING.case,F=S.story.flags,both=()=>F.pistols&&F.rune;
     return{bounds:{x0:-446,x1:846,z0:18,z1:186},view:700,viewN:420,cam:wideCam(WING.x0-40,WING.x1+60),blocks:[{x0:D.x-D.w/2-16,x1:D.x+D.w/2+16,z0:D.d-20,z1:WING.chair.d+34},{x0:WING.part.x-10,x1:WING.part.x+10,z0:132,z1:400}],
       goal:{text:()=>both()?'Back to Hallowell\u2019s door':W0.inside?'Find something that opens Hallowell\u2019s door':'Down the hallway, to the security office',hint:null,done:()=>!!W0.out},
-      spots:[{id:'sleeper',label:'The guard',verb:'Look',when:()=>W0.inside,x:WING.chair.x+92,z:64,at:{x:WING.chair.x,y:GB-96,d:WING.chair.d},*run(){yield* wait(.15);yield* think(BALLSAYS.sleeper);}},
-        {id:'case',label:'The locked case',verb:'Open',key:true,once:true,when:()=>W0.inside,x:WING.at.case[0],z:WING.at.case[1],at:{x:C.x,y:GB-C.y-C.h/2,d:C.d},run:()=>caseScene(),skip:()=>{caseDone();letter(0);}},
+      spots:[{id:'sleeper',label:'The guard',verb:'Look',when:()=>W0.inside,x:WING.desk.x-88,z:96,at:{x:WING.chair.x,y:GB-96,d:WING.chair.d},*run(){yield* wait(.15);yield* think(BALLSAYS.sleeper);}},
+        {id:'case',label:'The locked case',verb:'Open',key:true,once:true,when:()=>W0.inside,x:WING.at.case[0],z:WING.at.case[1],at:{x:C.x,y:GB-C.y-C.h/2,d:C.d-18},run:()=>caseScene(),skip:()=>{caseDone();letter(0);}},
         {id:'desk',label:'The desk',verb:'Look over',key:true,once:true,when:()=>W0.inside,x:WING.at.desk[0],z:WING.at.desk[1],at:{x:D.x+34,y:GB-D.h-14,d:D.d},run:()=>deskScene(),skip:()=>{deskDone();letter(0);}}],
       exits:[{id:'in',x0:-440,x1:-60,z0:0,z1:400,when:()=>!W0.inside,auto:[-110,96],*run(){W0.inside=true;}},
         // out again only with both of them
@@ -288,19 +288,24 @@ BALL_STAGES.push({key:'wing',num:'',title:'',sub:'',part:'ball',arena:'service',
 function wingCam(x,w,k,xn,wn){camTo(x,w,k??1.6);Object.assign(S.camCut,{x0:WING.x0-40,x1:WING.x1+60,xn:xn??x,wn:wn??Math.min(420,w)});}
 function wingDone(st){const K=hero(),W0=S.wing,[dx,dz]=WING.at.drop;ufilm(null);S.fade=0;S.story.flags.masked=false;if(!W0.mask)W0.mask=[dx-16,dz,-1,S.t-9];stowBlade(K);standEasy(K);putAt(K,dx,dz,-1);}
 // asleep at the desk: sat, folded forward over it, his head on his arms, breathing
-function sleepAt(G){G.station=WING.chair.x;G.lane=G.dep=G.stepDep=WING.chair.d;const b=()=>({...sitBody(G,30),lean:.92+.018*Math.sin(S.t*1.15),px:WING.chair.x-14});G.guardBody=b;G.guardArm=()=>({hand:{sh:[.52*G.arm,.30*G.arm]},wAng:1.4,off:{sh:[.46*G.arm,.34*G.arm]},tilt:.55});G.build();}
+function sleepAt(G){G.station=WING.chair.x;G.lane=G.dep=G.stepDep=WING.chair.d;const b=()=>({...sitBody(G,30),lean:1.02+.018*Math.sin(S.t*1.15),px:WING.chair.x-14});G.guardBody=b;G.guardArm=()=>({hand:{sh:[.60*G.arm,.30*G.arm]},wAng:1.55,off:{sh:[.42*G.arm,.32*G.arm]},tilt:.75});G.build();}
 function dropAction(f,fn){const a=f.arm,b=()=>easyBody(f),up={hand:{sh:[.2*a,-.44*a]},wAng:0,off:{sh:[.05*a,.7*a]},tilt:.05},out={hand:{sh:[.42*a,.52*a]},wAng:.6,off:{sh:[.05*a,.7*a]},tilt:.12};let done=false;
   return{t0:S.t,end:1.5,body:[{t:0,v:b},{t:1.5,v:b}],arm:[{t:0,v:()=>easyArm(f)},{t:.4,v:up,e:sstep},{t:.6,v:up},{t:.95,v:()=>{if(!done){done=true;fn();}return out;},e:sstep},{t:1.2,v:out},{t:1.5,v:()=>easyArm(f),e:sstep}]};}
 // the case: he says what they are; a finger on the lock, and the gilt in his arm runs into it; the lid lifts without a sound, and they are on his hips
-function* caseScene(){const K=hero(),W0=S.wing,a=K.arm,T=BALLSAYS.pistols;letter(1);wingCam(WING.case.x,360,2,WING.case.x+30,250);K.facing=1;yield* wait(.3);yield* think(T[0],{dur:2.2,gap:.1});
-  const reach={hand:{sh:[.62*a,.06*a]},wAng:.1,off:{sh:[.05*a,.72*a]},tilt:.1},take={hand:{sh:[.66*a,.10*a]},wAng:.1,off:{sh:[.60*a,.14*a]},tilt:.12},hips={hand:{sh:[.02*a,.72*a]},wAng:1.4,off:{sh:[-.06*a,.74*a]},tilt:.06},b=()=>easyBody(K);
-  K.action={t0:S.t,end:4.6,body:[{t:0,v:b},{t:4.6,v:b}],arm:[{t:0,v:()=>easyArm(K)},{t:.4,v:reach,e:sstep},{t:1.7,v:reach},{t:2.1,v:take,e:sstep},{t:2.5,v:take},{t:3.1,v:hips,e:sstep},{t:3.7,v:hips},{t:4.4,v:()=>easyArm(K),e:sstep}]};
+function* caseScene(){const K=hero(),W0=S.wing,a=K.arm,T=BALLSAYS.pistols;letter(1);K.facing=1;
+  // (the pair of them, close, before he touches anything; then back, for his hand)
+  wingCam(WING.case.x+37,190,3.2,WING.case.x+37,122);{const y=GB-WING.case.y-WING.case.h/2-.75*(WING.far-20),B={top:y-44,foot:y+44};Object.assign(S.camCut,{near:110,band:B,bandN:B});}yield* wait(.5);yield* think(T[0],{dur:2.4,gap:.1});wingCam(WING.case.x+10,330,2.6,WING.case.x+14,230);Object.assign(S.camCut,{band:{top:150,foot:372},bandN:{top:150,foot:372}});
+  const reach={hand:{sh:[.80*a,.50*a]},wAng:.1,off:{sh:[.05*a,.72*a]},tilt:.18},take={hand:{sh:[.84*a,.20*a]},wAng:.1,off:{sh:[.52*a,.26*a]},tilt:.14},hips={hand:{sh:[.02*a,.72*a]},wAng:1.4,off:{sh:[-.06*a,.74*a]},tilt:.06},b=()=>easyBody(K),near=()=>({...b(),lean:.20});
+  K.action={t0:S.t,end:4.6,body:[{t:0,v:b},{t:.4,v:near,e:sstep},{t:2.5,v:near},{t:3.1,v:b,e:sstep},{t:4.6,v:b}],arm:[{t:0,v:()=>easyArm(K)},{t:.4,v:reach,e:sstep},{t:1.7,v:reach},{t:2.1,v:take,e:sstep},{t:2.5,v:take},{t:3.1,v:hips,e:sstep},{t:3.7,v:hips},{t:4.4,v:()=>easyArm(K),e:sstep}]};
   yield* wait(.5);W0.gilt=S.t;S.hooks.sound('click',.4);yield* wait(.9);S.hooks.sound('click',.6);const t0=S.t;yield* until(()=>{W0.case=clamp((S.t-t0)/.6,0,1);return W0.case>=1;},.8);
   yield* wait(.35);W0.guns=false;S.story.flags.pistols=true;K.holsters=true;yield* all(think(T[1],{dur:2.6,gap:.1}),(function*(){yield* wait(.55);S.hooks.sound('click',.5);yield* wait(.16);S.hooks.sound('click',.5);})());caseDone();letter(0);}
 function caseDone(){const K=hero(),W0=S.wing;W0.case=1;W0.guns=false;S.story.flags.pistols=true;K.holsters=true;K.action=null;standEasy(K);}
 // the desk: a key card, and beside it something better
-function* deskScene(){const K=hero(),W0=S.wing,a=K.arm,T=BALLSAYS.keys,D=WING.desk;letter(1);wingCam(D.x+30,360,2,D.x+40,250);K.facing=-1;yield* wait(.3);yield* think(T[0],{dur:1.7,gap:.15});
-  const b=()=>easyBody(K),low=()=>({...b(),lean:.42}),reach={hand:{sh:[.74*a,.36*a]},wAng:.6,off:{sh:[.05*a,.7*a]},tilt:.2},belt={hand:{sh:[-.02*a,.72*a]},wAng:1.4,off:{sh:[.05*a,.72*a]},tilt:.05};
+function* deskScene(){const K=hero(),W0=S.wing,a=K.arm,T=BALLSAYS.keys,D=WING.desk;letter(1);K.facing=-1;
+  // (the two things on it, close; then back, for what he does about them)
+  const cx=D.x+52,cy=GB-D.h-.75*(D.d-6),B={top:cy-48,foot:cy+40};wingCam(cx,200,3.2,cx,126);Object.assign(S.camCut,{near:116,band:B,bandN:B});yield* wait(.6);yield* think(T[0],{dur:2.1,gap:.15});
+  wingCam(D.x+50,340,2.6,D.x+70,236);Object.assign(S.camCut,{band:{top:150,foot:420},bandN:{top:150,foot:420}});yield* wait(.35);
+  const b=()=>easyBody(K),low=()=>({...b(),lean:.62,crouch:.94}),reach={hand:{sh:[.60*a,.78*a]},wAng:.9,off:{sh:[.05*a,.7*a]},tilt:.2},belt={hand:{sh:[-.02*a,.72*a]},wAng:1.4,off:{sh:[.05*a,.72*a]},tilt:.05};
   K.action={t0:S.t,end:2.6,body:[{t:0,v:b},{t:.6,v:low,e:sstep},{t:1.0,v:low},{t:1.6,v:b,e:sstep},{t:2.6,v:b}],arm:[{t:0,v:()=>easyArm(K)},{t:.6,v:reach,e:sstep},{t:1.0,v:reach},{t:1.7,v:belt,e:sstep},{t:2.1,v:belt},{t:2.6,v:()=>easyArm(K),e:sstep}]};
   yield* all(think(T[1],{dur:3.0,gap:.1}),(function*(){yield* wait(.85);W0.charge=false;K.charge='belt';S.story.flags.rune=true;S.hooks.sound('click',.7);})());deskDone();letter(0);}
 function deskDone(){const K=hero();S.wing.charge=false;S.story.flags.rune=true;K.charge='belt';K.action=null;standEasy(K);}

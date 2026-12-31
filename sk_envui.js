@@ -307,7 +307,7 @@ function drawEnvItem(it){
 function drawEnvShadows(){
   ctx.fillStyle='rgba(4,2,10,.26)';
   for(const Pp of S.props){if(Pp.broken)continue;const b=Pp.box,g=S.arena.ground(b.cx,Pp.dep),q=P(b.cx,g,Pp.dep);ctx.beginPath();ctx.ellipse(q.x,q.y+1,(b.r-b.l)/2+4,4,0,0,TAU);ctx.fill();}
-  for(const w of S.divs){if(!divSolid(w))continue;const g=S.arena.ground(w.x,w.d0);ctx.fillStyle='rgba(4,2,10,.3)';poly([P(divL(w)-2,g,w.d0),P(divR(w)+7,g,w.d0),P(divR(w)+7,g,w.d1),P(divL(w)-2,g,w.d1)]);}
+  for(const w of S.divs){if(!divSolid(w)||w.pop&&EnvLook.picsReady&&EnvLook.picsReady('service'))continue;const g=S.arena.ground(w.x,w.d0);ctx.fillStyle='rgba(4,2,10,.3)';poly([P(divL(w)-2,g,w.d0),P(divR(w)+7,g,w.d0),P(divR(w)+7,g,w.d1),P(divL(w)-2,g,w.d1)]);}
 }
 
 // ---------- words ----------
