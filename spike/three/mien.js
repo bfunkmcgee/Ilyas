@@ -80,7 +80,8 @@ function feels(F, f, H, now, X) {
 // f: his figure; px: how tall his head is on the canvas. A head too small to be read is let be; the smaller it is the more is made of what it does
 export const FACES = { on: true, least: 20, now: false };   // (now: a face is made ready in one go, for a tool)
 export function mien(f, F, K, now, px) {
-  look(now); if (!f.head || !FACES.on || S.classicLook) { if (f.face) { f.face.free(); f.face = null; } return; } if (px < FACES.least) return;
+  look(now); if (!f.head || !FACES.on || S.classicLook || S.story && S.story.carry != null) {   // (Qadir's flower, carry.js: its two men have eyelids and a mouth made for that scene)
+    if (f.face) { f.face.free(); f.face = null; } return; } if (px < FACES.least) return;
   if (f.face && f.face.K !== K) { f.face.free(); f.face = null; }
   if (!f.face) { const R = f.head.geometry.userData.face; if (!R || f.noFace === K) return; const kit = faceKit(f.head.geometry, K, FACES.now); if (kit === undefined) return; if (!kit) { f.noFace = K; return; } f.face = new Face(kit, f.head, f.headM, manner(K)); f.face.K = K; f.face.who = null; f.face.come = now - (f.at ?? -9) < .3; }
   const X = f.face, H = X.habit; if (X.who !== F) { X.who = F; X.seed = (F.seed || F.idx || 0) % 97 * .37; X.t = X.come ? now - .016 : null; X.come = false; X.said = null; X.talk = null; X.strove = null; }

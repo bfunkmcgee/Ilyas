@@ -97,6 +97,8 @@
 - `bootpage` on GitHub, red with no FAIL line in it (V150, twice): the page opened as a file took over 30 s beside the other suites, and the
   check stops there. Three of it at once do the same here; alone it passes, and the page opened as fast as V149's by turns.
 - The look review's timing step holds a page open for each frame it times: with 23 of them Chromium ran out of memory on a machine of 8 GB ("Target
-  crashed" in costs.log). Its frames timed six at a time with costs.js, and the review then read with `--analyse`, came through. (V153: with 21 and with 26 of them the same, and the same way round it.)
+  crashed" in costs.log). Its frames timed six at a time with costs.js, and the review then read with `--analyse`, came through. (V153: with 21 and with 26 of them the same, and the same way round it; V155 with 25. Join the runs' `frames` into one costs.json before `--analyse`.)
+- Every session's `python3 test.py github` goes to one branch, `try/candidate`, and a push there stops whoever's run is still going (31 December, twice). `gh run list` says whether one is; if so, send yours to a
+  branch of its own: `python3 -c "import sys,test;test.BRANCH='try/NAME';sys.argv=['test.py','github'];sys.exit(test.main())"`, and `full` the same way, so that it takes that run's passes.
 - Two reviews of one build differ in a few frames: a small mark at the top left of the Pit's frames (47 to 113 across, 15 to 81 down) and dining_f2 go by the real clock. V153 beside V152: 248 of
   272 frames the same to the byte, the other 24 no more unlike than V152's are to each other. And with all three shooting at once the line's stage can end before its moments; alone it did not, four times out of four.
