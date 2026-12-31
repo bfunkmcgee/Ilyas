@@ -39,13 +39,14 @@ export class Grid {
 export const lin = h => { const c = new THREE.Color(); c.set(h); return [c.r, c.g, c.b].map(v => v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055); };   // the colours stay as written: the shader works in them
 
 // A sleeve or a trouser leg: a tube along a bent line A-B-C (its joint rounded), rad(t) its half-widths across and through it at t (0 at A, 1 at C)
-export function tube(g, A, B, C, side, rad, soft = .2) {
+// (fold(t, ph, tj): how far its cloth stands off that there, where it creases)
+export function tube(g, A, B, C, side, rad, soft = .2, fold = null) {
   const R = g.R, n = g.C, L1 = len(sub(B, A)), L2 = len(sub(C, B)), L = L1 + L2, tj = L1 / L, d1 = nrm(sub(B, A)), d2 = nrm(sub(C, B)), h = soft * L;
   // (the bend is a quadratic curve between a point before the joint and one after it)
   const at = t => { const s = t * L, q = s - L1; if (q <= -h) return [madd(A, d1, s), d1]; if (q >= h) return [madd(B, d2, q), d2]; const u = (q + h) / (2 * h), a = madd(B, d1, -h), c = madd(B, d2, h); return [mix(mix(a, B, u), mix(B, c, u), u), nrm(mix(d1, d2, u))]; };
   let w = nrm(sub(side, mul(d1, dot(side, d1))));
   for (let r = 0; r < R; r++) { const v = r / (R - 1), t = lerp(v, v * v, .55), [p, d] = at(t); w = nrm(sub(w, mul(d, dot(w, d)))); const f = cross(d, w), [a, b, o] = rad(t, tj);
-    for (let k = 0; k < n; k++) { const ph = k / (n - 1) * TAU, c = Math.cos(ph), s = Math.sin(ph); g.set(r, k, madd(p, w, c * a, f, s * b + (o || 0))); } }
+    for (let k = 0; k < n; k++) { const ph = k / (n - 1) * TAU, c = Math.cos(ph), s = Math.sin(ph), z = fold ? fold(t, ph, tj) : 0; g.set(r, k, madd(p, w, c * (a + z), f, s * (b + z) + (o || 0))); } }
   g.done();
 }
 // two bones from S to H, lengths a and b, the joint toward pole; a reach too far is brought in
