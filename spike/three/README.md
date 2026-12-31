@@ -16,6 +16,7 @@ the camera are the game's own.
 | `figure.js` | the body everyone shares: the game's twelve joints set back in the round, a man's build, and his parts put on them |
 | `ilyas.js`, `orrin.js`, `hesk.js`, `odile.js` | who each is: his build, colours, head, clothes, what hangs from his waist, his weapon and its scabbard |
 | `wardrobe.js` | what more than one of them wears: hair in locks, a kerchief, an apron's cloth, a scabbard, a single-edged blade |
+| `ilyashead.js`, `ilyascoat.js` | Ilyas's own head, face, ears and hair; the pictures and the raised pieces of his clothes |
 | `arcblade.js` | Ilyas's blade: nine plates on a thread, put where each belongs as it is rolled up, unrolling, locking, locked, or let loose as a whip |
 | `ink.js` | how he is made to look drawn: flat planes of light, the gilt edge and the ink line, found on the picture |
 | `model.js` | the parts any of them can use (head, hands, shoes), and Ilyas's own hair, arc-blade and painted cloth |

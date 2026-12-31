@@ -16,6 +16,22 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
   hands, weapons on the floor, the cuts in what everyone wears, the family's helicopter, the dining room's tank. Since V131 the
   carrier and the police cars, and the train and its places while they are filmed. Since V146 everyone in Act I. **Painted still:** the diners in
   the windows, the trucks, and in the Pit what is handled (the crate, the bucket, the cot's blanket, the satchel).
+- **Ilyas gone over** (V157: "do a detail improvement pass on all his prologue models, he is the main character", 31 December 2026, then "Looks good"; the
+  size of his head and the trim of his hair are his picks). ilyas.js is his kit; what is his alone is in two files beside it.
+  - **His head** (ilyashead.js): sculpted (`ilyasFace`), his face a picture drawn on it (`faceTex`), long ears that lie back along the hair with gold bands,
+    and hair in clumps combed back off a line on his brow (`brow`, `line`). `headK` .99, 8% smaller than it was. **The hair sets how large his head reads:**
+    as first made it was too full and too low, and from the front his head read 24% larger than the size he had picked with the skull right to the
+    hair's breadth. `threepage` holds the skull, how broad and how high the hair stands and how much brow is under it ("Ilyas, gone over").
+  - **His clothes** (ilyascoat.js): the pictures for the coat, collar, sleeves, trousers, skirt, vest and bare arms, and what is laid on them in the round
+    (`Laid`, `Cord`, `stud`): lapels, piping, buttons, the vest's plates. The trunk's normals point inward, so what stands off it is set with a minus.
+  - What he needed of the shared body is asked for by a kit and nobody else's picture changed by a pixel (nine of the cast beside V153's): `legTex`,
+    `collarTex`, `vestTex`, `armTex`, `armGrid`, `legGrid`, `yoke`, `creases`, `lean`, `fineFace: 3` (a dark face that keeps its lit edge: the .8784 in ink.js).
+  - The Pit's Ilyas (gear.js) has the same head; his clothes there are as they were.
+- **The arc-blade** (arcblade.js; made again in V157: "needs to look sharp and deadly"). Nine plates still, and its length, curve and hold are the game's
+  (`LEN`, `G0`, `BOW`): change none of them. Dark steel hollow-ground to a white edge (`PRO`, `skin`; `toEdge` and `toSpine` how broad it is), seams on a slant
+  so that each plate's corner is a tooth (`RAKE`), a thorn on the spine at each seam, folded flat while it is rolled up (`fold`), a claw guard. **Ground steel**
+  is a finish of its own (the .96 in ink.js): hard bands by how each facet leans, and a thin cold light along its edge whatever the room's colour, because
+  the dining room's gold one turned the whole blade gold. As it locks a glint leaves the point (`threadLight`, game.js; none with `reduceMotion`).
 - **The people of the Pit** (folk.js, V146: "make all the characters in the next part after the prolog 3d", 29 December 2026, then "All looks good") are
   put together from the painter's own entry for each (`CastLook.CAST`, sk_pitcastui.js: its colours, hat, clothes), so a new person there, or a new
   roll of a beggar, a townsman or a child, has a figure without a line here, as long as what he wears is a kind folk.js knows. Three are not of a
@@ -71,7 +87,8 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **The guns** (guns.js, V129), each in the frame its painter drew it in, held where the game has the hands: the rifle, the police
   pistol, the lobby's submachine gun, the old pistol of the man in white, the carrier's machine gun, the Sunfall. The butt sits in the
   pocket of the shoulder and his cheek goes down to the sight (`grips`).
-- **What is dropped** (fallen.js, V129) is the same solid thing it was in the hand, turning as it falls and lying as the floor is seen.
+- **What is dropped** (fallen.js, V129) is the same solid thing it was in the hand, turning as it falls and lying as the floor is seen. The arc-blade
+  too since V157, locked, its stone trailing from the ring (`arcOf`). A weapon left in a body is still the painter's.
 - **Cuts** (cuts.js, V129): each of the game's marks is held to its bone and drawn by the shader into whatever is worn there.
 - **The helicopter** (heli.js, V129) is the Sareth family's own, from the author's lore (Veil_lore V.3.1, VII.0, VII.0.1): V-cells in
   a gold cage, gills that vent their heat, a live gold wire, a rune-rig round the mast in place of a tail rotor, no mark outside and
@@ -110,7 +127,7 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **To look at it**: `python3 spike/three/build_three.py` makes the test page (one of them at a time beside his painting, standing, walking,
   turning, cutting; any fight), with `--knife` the one of Non Cado (by itself, on Steeliea, in two fights). `INJ=spike/three/out/three.js node uiwork/look/audit.js ...` is the look audit with them in.
 - **Its checks** are `threepage`, `ridepage` and `filmpage` (sk_three_page.js, seven, five and five and a half minutes here): the prologue's fights and every scene of Act I with nobody painted, everything
-  the gear has on him, Steeliea and her ear, her knife drawn and put back, Tuiolet's face, hair and eyes, which arm he has, the beggars not drawn again for nothing, the ride between the
+  the gear has on him, his head, hair and arc-blade, Steeliea and her ear, her knife drawn and put back, Tuiolet's face, hair and eyes, which arm he has, the beggars not drawn again for nothing, the ride between the
   bike fights (scene-ride.md), four fights the same in 3D and painted, the filmed scenes (every picture drawn, what happens the same, his feet on the floor, the join where one hands over), the carrier and the cars, the row in Options, the card taken away and given back, no WebGL.
 - **The look audit with them in** (V128, an upright phone, the prologue's 47 frames): his outline reads as well as the painting's or better in
   most, and the ground round him is as it was. Two frames are under the rule's two thirds: dining f5 (.62; painted .59) and kitchen f2 (.64;

@@ -5,9 +5,9 @@ import { mat, ids } from './ink.js';
 import * as M from './model.js';
 import { armTex, MUS } from './wear.js';
 export class LooseArm {
-  constructor(K) { const C = K.col; this.scene = new THREE.Scene(); this.skin = mat({ map: armTex(7) }); this.skin.uniforms.skin.value = this.skin.uniforms.ink.value = 1; this.sleeve = mat({ map: K.sleeveTex() }); const plain = mat();
+  constructor(K) { const C = K.col; this.scene = new THREE.Scene(); this.skin = mat({ map: (K.armTex || armTex)(7) }); this.skin.uniforms.skin.value = this.skin.uniforms.ink.value = 1; this.sleeve = mat({ map: K.sleeveTex() }); const plain = mat();
     this.g = new Grid(15, 15, { id: ids.armR }); this.c = new Grid(5, 15, { id: ids.cuffR, color: '#1f1712' }); for (const r of [0, 4]) this.c.tint(r, r, 0, 14, C.trim);
-    const add = (g, m) => { const q = new THREE.Mesh(g, m); q.frustumCulled = false; this.scene.add(q); return q; }; this.arm = add(this.g.geo, this.skin); this.cuff = add(this.c.geo, plain); this.hand = add(M.openHand(ids.handR, C.glove), plain); this.end = add(M.stump(C, false), plain); for (const m of [this.hand, this.end]) m.matrixAutoUpdate = false; }
+    const add = (g, m) => { const q = new THREE.Mesh(g, m); q.frustumCulled = false; this.scene.add(q); return q; }; this.arm = add(this.g.geo, this.skin); this.cuff = add(this.c.geo, plain); this.hand = add(K.openOf ? K.openOf(ids.handR) : M.openHand(ids.handR, C.glove), plain); this.end = add(M.stump(C, false), plain); for (const m of [this.hand, this.end]) m.matrixAutoUpdate = false; }
   // S, E, H: shoulder, elbow and hand, y up; fa: the way he faced; q: { sz, bare, drain, gore }
   pose(S, E, H, fa, q) { const sz = q.sz, fd = nrm(sub(H, E)), ud = nrm(sub(S, E)), wr = madd(H, fd, -3.6 * sz), z = [0, 0, 1], side = [0, 0, fa]; this.arm.material = q.bare ? this.skin : this.sleeve; this.skin.uniforms.drain.value = q.drain;
     tube(this.g, S, E, wr, side, (t, tj) => { const up = t < tj, x = up ? t / tj : (t - tj) / (1 - tj), end = lerp(.86, 1, cl(t / .05, 0, 1)); if (!q.bare) { const r = (up ? lerp(4.9, 3.55, ease(x)) : lerp(3.55, 2.75, ease(x))) * sz * end; return [r, r]; } const [f, b] = tab(MUS[up ? 0 : 1], x), r = (up ? lerp(5.0, 3.55, x) : lerp(3.55, 2.65, x)) * sz * end; return [r * (f + b) / 2 * .93, r * (f + b) / 2, r * (b - f) / 2]; }, .13);
