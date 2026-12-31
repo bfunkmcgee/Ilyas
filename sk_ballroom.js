@@ -86,7 +86,9 @@ const DRESS={m:[
   // (the stag: his velvet, the waistcoat, the twigs, the mask; the pheasant: his silk, brown cloth, the brocade's figure, the mask)
   [['#263e1c','#66402d','#7c4b34','#4a2c1c','#3a2115','#e6cdb8']],[['#7a2e13','#2a1913','#8a4c22','#8a4520','#20140f','#8a4f2e']],
   // (the envoy: his wool, green satin, the sash, the blindfold; the fox: his velvet, the lining and the bow's olive, brass, the mask)
-  [['#29332e','#252f2a','#5a3a30','#0e111a','#827c70','#d8bfae']],[['#4e1613','#7c7044','#8e7038','#7c5c2a','#5e2817','#ecd2b8']]],
+  [['#29332e','#252f2a','#5a3a30','#0e111a','#827c70','#d8bfae']],[['#4e1613','#7c7044','#8e7038','#7c5c2a','#5e2817','#ecd2b8']],
+  // (the land baron: his brocade, the neckcloth, the wheat on his mask, the mask; the climber: his velvet, his boots, steel, the glass over his eyes)
+  [['#6a3428','#464f22','#8c6c38','#33351f','#6a4e34','#e0a48a']],[['#5c622c','#454b22','#b8bcc0','#265012','#866848','#e6c2a8']]],
  w:[
   [['#475c70','#475c70','#a8714a','#475c70','#5a3b26','#dc9a63'],['#3d6153','#3d6153','#b59a5c','#3d6153','#1e1714'],['#7a4650','#7a4650','#c2a27a','#7a4650','#a8926c'],['#8a6a3c','#8a6a3c','#6a3a22','#8a6a3c','#3a2620']],
   [['#85856c','#85856c','#c0a05c','#a08a50','#3a2a22','#d6a583'],['#5f7a80','#5f7a80','#b8bcc0','#9aa0a6','#6a4a30'],['#8e5f4e','#8e5f4e','#c0a05c','#a88848','#1f1815'],['#6d7a56','#6d7a56','#b08a56','#8c6c3c','#9a8258']],
@@ -100,7 +102,9 @@ const DRESS={m:[
   // (the moth: her satin, the gloves, the bronze thread, the lacquer)
   [['#cfa294','#c98672','#665440','#6a120e','#17100e','#e8bca0']],
   // (Sorrel, who is nobody's guest: the coat and the mantle, the satin under it, the thread it is worked in, the gauze)
-  [['#282425','#544a49','#453c3d','#6b6160','#b0adab','#3b2d3d']]]};
+  [['#282425','#544a49','#453c3d','#6b6160','#b0adab','#3b2d3d']],
+  // (the saleswoman of Hallowell Arms: her silk, the strap, the buttons, the brass over her eyes)
+  [['#93692a','#4a2616','#86683a','#927a3c','#5c3018','#e6c0a4']]]};
 // The second twelve of the crowd, from his pictures of 30 December too (gents.js, ladies.js), by fit from 20 on: the gray frock coat, the teal jacket, the moss coat with cords, the brocade robe,
 // the slate cape, the brick waistcoat; the jade velvet, the damask lady, the copper jacket, the petrol gown, the rose cloak, the taupe satin. Colors as above, the picture's own first.
 Object.assign(DRESS,{m2:[
@@ -221,10 +225,7 @@ DRESS.made=[
   ['f17','w','body s.gloves k.train b.cord j.choker h:waves e:b:studs x:plume','w1','beak+metal+gem 23','wool moire chevron','4 1 2','deep scallop 14','#182031 #662425 #716c5b #5e5342 #272322 #14100e #cfa485 #a8b0b8 #a6a297 #3a2a1c #574e46 #3a2418 #908d84','.053 -.063 .069 .448 .198 .005 -.048 -.093'],
   ['g3','m','t.boots c.sleeveless v.high s.full l.shawl n.torc o.feathers h:brush e:f','m2','crest+beads+edge 26','dots crush scroll','0 1 0','','#222d24 #593e28 #88603d #695d40 #3f5e50 #84532b #d6a985 #8a1c24 #b79969 #4c6a48 #474035 #2a1c14 #948f86','-.031 .034 .037 -.31 .107 -.402 -.043 .049'],
   ['g10','w','body s.bishop k.mermaid o.flower b.chains j.pearls h:waves e:e:hoops x:plume','w5','beak+edge+ties 27','pin plain lattice','2 1 2','laced lace 20','#1d484f #7b6c4f #7e754e #5d3922 #726249 #1d1711 #bb8764 #5a7a2a #81603d #38261a #242e28 #2a1c14 #3e302a','-.005 .042 -.013 -.227 .126 -.24 .004 .098'],
-  ['exec1','m','t.narrow c.tails v.shirt s.puffed l.hood n.torc h:bald e:b:cuffs','m6','half+leaves 29','wool bone trellis','2 0 2','','#546a59 #35483e #806b4c #5f4035 #4f392e #6e6b67 #b87d58 #a05020 #a5a196 #3a2a1c #414143 #2a1c14 #998667','.033 .008 .02 -.328 -.161 -.189 -.025 -.066'],
-  ['exec2','w','body s.flutter k.ball f.corset o.bolero j.ruff h:rolls e:c:studs','w8','half+crown 10','silk wool feathers','1 4 4','boat key 10','#6b4c32 #361b13 #8c6940 #1f3130 #381d16 #291b13 #cd9576 #c8b8a0 #a5a196 #6a7a80 #26302a #1a1412 #908c83','.029 .029 -.066 -.315 -.303 -.102 -.054 -.059'],
-  ['exec3','m','t.wide c.robe v.low s.plain l.notch n.tie o.cloak h:curls e:e:cuffs','m7','domino+edge+gem 1','eyes plain damask','0 1 0','','#7f5642 #523b2b #8b6841 #2f3d40 #8f8167 #2c1d14 #5d3726 #b8862a #9f6036 #6a7a80 #2d2b27 #3a2418 #5d3726','-.043 -.006 -.074 -.223 .241 -.361 -.024 -.03'],
-  ['exec4','m','t.straight c.short v.high s.puffed l.notch n.tie h:bald e:e:cuffs','m4','leaf+beads 25','bone wool eyes','2 1 2','','#2d372e #50584b #7b6e51 #563c2f #7a7259 #4e4843 #be8d6c #8a1c24 #c0a452 #4a6a7a #362721 #20242a #382b26','.018 -.03 .089 -.102 -.228 .238 -.044 -.05']];
+  ['exec1','m','t.narrow c.tails v.shirt s.puffed l.hood n.torc h:bald e:b:cuffs','m6','half+leaves 29','wool bone trellis','2 0 2','','#546a59 #35483e #806b4c #5f4035 #4f392e #6e6b67 #b87d58 #a05020 #a5a196 #3a2a1c #414143 #2a1c14 #998667','.033 .008 .02 -.328 -.161 -.189 -.025 -.066']];
 // (DRESS ends)
 // one of them put into his clothes: fit, and which of its colours
 const dressed=(G,fit,way)=>{const W=fit>19?DRESS[G.r+'2'][fit-20]:DRESS[G.r][fit],[col,vest,trim,mask,hair,skin]=W[way%W.length];return Object.assign(G,{fit,look:{col,vest,trim,mask,hair,skin},col,hair},G.r==='w'&&fit===24?{train:58,trail:58}:{});};
@@ -262,10 +263,10 @@ const STAFF=[{id:'leader',r:'m',h:1.03,col:'#5a4320',hair:'#c9c2b2',mask:3,at:[8
   {id:'drums',r:'m',h:1.0,col:'#3a1c1c',hair:'#1c1714',mask:0,at:[1120,372],turn:1.57,part:'drum',lift:1},{id:'bass',r:'w',h:1.0,col:'#2a1a22',hair:'#6a2a2a',mask:0,at:[1046,340],turn:1.4,part:'strum',lift:1},
   {id:'gtr1',r:'m',h:1.03,col:'#1e2024',hair:'#3a2a1c',mask:0,at:[1086,330],turn:1.5,part:'strum',lift:1},{id:'gtr2',r:'w',h:.98,col:'#3e2416',hair:'#2a2228',mask:0,at:[1160,332],turn:1.7,part:'strum',lift:1},
   {id:'decks',r:'m',h:1.01,col:'#20301e',hair:'#1c1714',mask:0,at:[1206,352],turn:1.8,part:'decks',lift:1},
-  {id:'exec1',r:'m',h:1.0,col:'#2c2c34',hair:'#a89a84',mask:4,at:[392,432],turn:.4,part:'fawn',top:1},{id:'exec2',r:'w',h:.98,col:'#6a5a2a',hair:'#3a2a1c',mask:1,at:[418,470],turn:.7,part:'fawn',top:1},
-  {id:'exec3',r:'m',h:1.02,col:'#3a2a22',hair:'#6a5a48',mask:5,at:[512,436],turn:2.7,part:'fawn',top:1},{id:'exec4',r:'m',h:.97,col:'#22343a',hair:'#c9c2b2',mask:3,at:[490,474],turn:2.4,part:'fawn',top:1},
+  {id:'exec1',r:'m',h:1.0,col:'#2c2c34',hair:'#a89a84',mask:4,at:[418,470],turn:.7,part:'fawn',top:1},dressed({id:'exec2',r:'w',h:1.0,mask:1,at:[392,432],turn:.4,part:'fawn',top:1,pose:'seller'},11,0),
+  dressed({id:'exec3',r:'m',h:1.08,mask:1,at:[512,436],turn:2.7,part:'fawn',top:1,pose:'baron'},11,0),dressed({id:'exec4',r:'m',h:.97,mask:1,at:[490,474],turn:2.4,part:'fawn',top:1,pose:'climber'},12,0),
   {id:'watch1',r:'m',h:1.16,col:'#16181c',hair:'#1c1714',mask:0,at:[326,450],turn:1.4,part:'guard',top:1},{id:'watch2',r:'m',h:1.14,col:'#16181c',hair:'#2a2228',mask:0,at:[574,450],turn:1.74,part:'guard',top:1}];
-for(const G of STAFF)made(G);   // (the executives are guests as much as anyone)
+for(const G of STAFF)if(G.fit==null)made(G);   // (the executives are guests as much as anyone)
 const TUI_AT=[450,424];
 // Where everyone is now: [{who, x, z (toward us: -depth), y (how high the floor is), yaw, pose, b}], pose one of m, w (dancing at beat b of dance D), stand, talk, walk, bow, flute, play...
 // (worked out from S.ball and the clock alone, so it is the same however often it is asked). The two dances have the crowd's own steps, on the house's bodies: DANCED below.
@@ -288,7 +289,7 @@ function crowdAt(t=S.t){const B=S.ball;if(!B||B.people==='gone')return[];const o
         put(G,px,pd,on?Math.atan2(-(ld-d0),lx-x0)+(B.people==='after'?Math.PI:0):u>=.5?h[2]:yaw??h[2],on?'walk':u>=.98||R===c?'stand':pose,{step:k*far,as:!on&&back?G.r+G.pair%3:null});continue;}}
     put(G,x,d,yaw,pose);}
   for(const G of STAFF){let[x,d]=G.at,y=null;if(G.lift){if(B.lift<=.01)continue;y=lerp(-BALL.lift.deep,BALL.lift.up,sstep(B.lift));}
-    put(G,x,d,G.turn,G.part==='flute'&&B.call!=null&&t-B.call<3.2?'flute':G.part==='fawn'||G.part==='guard'?G.part:D||B.people==='mingle'?G.part==='flute'?'stand':G.part:'stand',{b:D?bt:(t-B.t0)*1.6,y:y??ballH(x,d)});}
+    put(G,x,d,G.turn,G.part==='flute'&&B.call!=null&&t-B.call<3.2?'flute':G.part==='fawn'||G.part==='guard'?G.pose||G.part:D||B.people==='mingle'?G.part==='flute'?'stand':G.part:'stand',{b:D?bt:(t-B.t0)*1.6,y:y??ballH(x,d)});}
   return out;}
 // ---------- how they stand, talk and play ----------
 // A body for whoever is not dancing, in the terms a dance gives one in (danceAt): on his own spot, facing along x, his right toward z. s: whose (so that no two sway together);
@@ -326,6 +327,13 @@ function crowdPose(kind,B,t,s,b){const br=Math.sin(t*1.5+s*1.7),sw=Math.sin(t*.5
   case'envoy':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:-.6+.25*br*q,pz:.4*sw*q,side:.006*sw*q,ts:(.015*sw)*q,A:[[5,h0,5.6],[-3,h0,-5.0]],toe:[[.90,0,.44],[.97,0,-.22]],R:[2.5,17.6,-57.0],L:[2.5,16.8,-57.0]});return Object.assign(P,{one:'envoy',tilt:.06*q,look:DANCE.madd(P.head,[1,-.02*q,(-.16+.03*sw)*q],60)});}
   case'fox':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:-.6+.25*br*q,pz:-.4*sw*q,side:.006*sw*q,ts:(.012*sw)*q,A:[[2,h0,4.6],[1,h0,-4.8]],toe:[[.97,0,.22],[.98,0,-.16]],R:[1.5,24.0,-57],L:[3.5,19.4,-57]});return Object.assign(P,{one:'fox',neck:2.2,tilt:.02*q,look:DANCE.madd(P.head,[.60,.02*q,-.80*q],60)});}
   case'moth':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:.8+.35*br*q,pz:.3*sw*q,side:.004*sw*q,ts:(.012*sw)*q,A:[[3,h0,3.6],[-2,h0,-3.6]],toe:[[1,0,.06],[1,0,-.06]],R:[6.0,15.6,-54.6],L:[6.0,14.8,-54.6]});return Object.assign(P,{one:'moth',tilt:.015*q,look:DANCE.madd(P.head,[1,-.02*q,.03*sw*q],60)});}
+  // (three of the executives round Tuiolet: made standing straight, their arms a little away from them, and at the ball each paying court to her in a way of his own)
+  case'baron':{B=Object.assign({},B,{th:21.6,sh:22.6,torso:41.3,neck:16.2,ua:20.5,fa:18,sz:1.4,heel:0});const h0=3.06*B.sz;if(b<0)return Object.assign(standPose(B,{drop:.8,A:[[0,h0,8.4],[0,h0,-8.4]],toe:[[.94,0,.34],[.94,0,-.34]],R:[3,31.4,-34.6],L:[3,31.4,-34.6]}),{one:'baron'});
+    const P=standPose(B,{drop:.9+.2*br,pz:.5*sw,lean:.10+.012*br,ts:.03*sw,A:[[3,h0,9.0],[-2,h0,-8.4]],toe:[[.94,0,.34],[.94,0,-.34]],R:[25+1.2*e,13.5+.8*sw,-20+1.6*e],L:[24.5-1.0*e,14,-21+1.4*Math.max(0,-e)]});return Object.assign(P,{one:'baron',tilt:-.05+.03*sw,look:DANCE.madd(P.head,[1,.10,.04*sw],60)});}
+  case'climber':{const h0=3.06*B.sz+B.heel;if(b<0)return Object.assign(standPose(B,{drop:1.2,A:[[2,h0,5.6],[0,h0,-13.5]],toe:[[.86,0,.50],[.80,0,-.60]],R:[3,24.0,-55],L:[3,27,-54]}),{one:'climber'});
+    const P=standPose(B,{drop:1.8+.3*br,pz:.5*sw,lean:.27+.02*br,ts:.04*sw,A:[[4,h0,4.6],[-4,h0,-5.2]],toe:[[.95,0,.30],[.95,0,-.30]],R:[17.5,.8,-12.5+.4*br],L:[16.5,1.4,-13.6+.4*br]});return Object.assign(P,{one:'climber',tilt:.10+.03*sw,look:DANCE.madd(P.head,[1,.02,.03*sw],60)});}
+  case'seller':{B=Object.assign({},B,{neck:17.0});const h0=3.06*B.sz+B.heel;if(b<0)return Object.assign(standPose(B,{drop:.6,A:[[1,h0,4.4],[-1,h0,-4.4]],toe:[[1,0,.08],[1,0,-.08]],R:[3,35.5,-49],L:[3,35.5,-49]}),{one:'seller'});
+    const P=standPose(B,{drop:.8+.35*br,pz:1.2+.5*sw,side:-.03,lean:.10+.012*br,ts:.10+.03*sw,A:[[3,h0,3.6],[-3,h0,-4.2]],toe:[[1,0,.08],[.96,0,-.26]],R:[21+1.5*e,13+1.5*sw,-21+2.5*Math.max(0,e)],L:[11.5,3.5,-13.5+.5*e]});return Object.assign(P,{one:'seller',tilt:.12,look:DANCE.madd(P.head,[1,-.02,.03*sw],60)});}
   // (Sorrel: her hands out to both sides, open and low, as one who bids a room be easy; her left foot forward)
   case'sorrel':{const h0=3.06*B.sz+B.heel-2.6,q=b<0?0:1,e=Math.sin(t*.9)*q;B=Object.assign({},B,{heel:B.heel-2.6});const P=standPose(B,{drop:.6+.3*br*q,pz:.3*sw*q,side:.004*sw*q,ts:(.012*sw)*q,A:[[-2,h0,4.2],[6,h0,-3.8]],toe:[[1,0,.10],[1,0,-.06]],R:[12.5,34.5+.4*e,-41.5+.6*e],L:[12.0,35.5-.4*e,-41.5-.6*e]});return Object.assign(P,{one:'sorrel',tilt:.02*q,look:DANCE.madd(P.head,[1,-.02*q,.04*sw*q],60)});}
   case'princess':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:1.2+.35*br*q,pz:2.6+.3*sw*q,side:-.065+.004*sw*q,ts:(.015*sw)*q,A:[[10,h0,-2.6],[-6,h0,2.6]],toe:[[1,0,.02],[.99,0,.10]],R:[4,38,-43.5],L:[4,38.5,-46]});return Object.assign(P,{one:'princess',tilt:0,look:DANCE.madd(P.head,[1,-.04*q,.03*sw*q],60)});}
