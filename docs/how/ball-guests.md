@@ -11,7 +11,7 @@ On `claude/ballroom-guests`, with the masked ball itself not on main yet. Made f
 | Three of the executives, from his pictures of 31 December | 3 | `board.js`, `board_m.js` |
 | Made up from the parts of all of those | 101 | `made.js`, `made_w.js`, `made_m.js`, `made_h.js`, `made_pic.js` |
 
-The band and the two bodyguards are not guests. The leader and the two violins are made for them (`band.js`, `band_v.js`); the others wear the six's clothes in colours of their own.
+The band and the two bodyguards are not guests. The leader and the two violins are made for them (`band.js`, `band_v.js`), and so are the five of the groove band (`groove.js`); the others wear the six's clothes in colours of their own.
 
 ## Who wears what
 

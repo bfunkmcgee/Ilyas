@@ -268,9 +268,9 @@ const GUESTS=(()=>{const L=[],C=['#3a2036','#1f3a44','#4a2a1c','#22324a','#3e3a2
 const STAFF=[dressed({id:'leader',r:'m',h:1.03,mask:1,at:[840,284],turn:1.9,part:'flute',own:'maestro'},13,0),
   dressed({id:'viol1',r:'w',h:.98,mask:1,at:[786,344],turn:1.52,part:'bow',own:'violin'},12,0),dressed({id:'viol2',r:'m',h:1.0,mask:1,at:[845,353],turn:1.6,part:'bow',own:'fiddler'},14,0),
   {id:'cello',r:'m',h:1.02,col:'#26262e',hair:'#1c1714',mask:5,at:[886,346],turn:1.6,part:'low'},{id:'harp',r:'w',h:.99,col:'#38303e',hair:'#a89a84',mask:2,at:[930,354],turn:1.8,part:'pluck'},
-  // (the groove band, from his pictures: groove.js. Each has a pose of his own; band: drawn with what he plays in his hands. The front three stand turned, so that their necks go by one another)
-  dressed({id:'drums',r:'m',h:1.0,mask:0,at:[1120,383],turn:1.5708,part:'drum',pose:'bdrum',band:1,lift:1},15,0),dressed({id:'bass',r:'w',h:1.03,mask:0,at:[1024,322],turn:1.95,part:'strum',pose:'bbass',band:1,lift:1},13,0),
-  dressed({id:'gtr1',r:'m',h:1.02,mask:0,at:[1078,314],turn:2.0,part:'strum',pose:'blead',band:1,lift:1},16,0),dressed({id:'gtr2',r:'w',h:.96,mask:0,at:[1158,315],turn:1.85,part:'strum',pose:'brhy',band:1,lift:1},14,0),
+  // (the groove band, from his pictures: groove.js. Each has a pose of his own; band: drawn with what he plays in his hands. The front three stand so that their necks go by one another, the bass's behind the lead guitarist)
+  dressed({id:'drums',r:'m',h:1.0,mask:0,at:[1120,383],turn:1.5708,part:'drum',pose:'bdrum',band:1,lift:1},15,0),dressed({id:'bass',r:'w',h:1.03,mask:0,at:[1026,341],turn:1.30,part:'strum',pose:'bbass',band:1,lift:1},13,0),
+  dressed({id:'gtr1',r:'m',h:1.02,mask:0,at:[1080,312],turn:1.74,part:'strum',pose:'blead',band:1,lift:1},16,0),dressed({id:'gtr2',r:'w',h:.96,mask:0,at:[1160,315],turn:1.70,part:'strum',pose:'brhy',band:1,lift:1},14,0),
   dressed({id:'decks',r:'m',h:1.0,mask:0,at:[1207,357],turn:1.5708,part:'decks',pose:'bdj',band:1,lift:1},17,0),
   {id:'exec1',r:'m',h:1.0,col:'#2c2c34',hair:'#a89a84',mask:4,at:[418,470],turn:.7,part:'fawn',top:1},dressed({id:'exec2',r:'w',h:1.0,mask:1,at:[392,432],turn:.4,part:'fawn',top:1,pose:'seller'},11,0),
   dressed({id:'exec3',r:'m',h:1.08,mask:1,at:[512,436],turn:2.7,part:'fawn',top:1,pose:'baron'},11,0),dressed({id:'exec4',r:'m',h:.97,mask:1,at:[490,474],turn:2.4,part:'fawn',top:1,pose:'climber'},12,0),
@@ -310,7 +310,7 @@ function standPose(B,o){const k=1.02*B.sz,h0=3*k+B.heel,L=B.th+B.sh,P=[o.px||0,h
 // (spike/three/groove.js.) How each holds what he plays, in his own chest's terms from his hips (forward, up, to his right): O its bridge, N up its neck, F the way its face is, top how far that is off its
 // back. The table on the lift is lower than his knee, so the DJ's decks stand on it in a case of their own: from f0 to f1 before him, r to each side, h0 to h1 up. Where the drums are:
 // docs/art/ballroom/extras.py, lift
-const HELDBY={bass:{O:[13,1,13],N:[.17,.60,-.78],F:[1,.02,.12],top:3.2},lead:{O:[14.5,4,11],N:[.22,.40,-.89],F:[1,.02,.16],top:2.6},rhy:{O:[17,3,10],N:[.18,.33,-.93],F:[1,.04,.12],top:2.8}},BANDSET={f0:15,f1:38,r:25,h0:50,h1:84};
+const HELDBY={bass:{O:[13,1,13],N:[.10,.68,-.72],F:[1,.02,.12],top:3.2},lead:{O:[14.5,4,11],N:[.22,.40,-.89],F:[1,.02,.16],top:2.6},rhy:{O:[17,3,10],N:[.18,.33,-.93],F:[1,.04,.12],top:2.8}},BANDSET={f0:15,f1:38,r:25,h0:50,h1:84};
 function heldPlace(k,s,w,d){const H=HELDBY[k],N=DANCE.nrm(H.N),F=DANCE.nrm(DANCE.madd(H.F,N,-DANCE.dot(H.F,N))),W=DANCE.cross(N,F);return DANCE.madd(H.O,N,s,W,w,F,H.top+d);}
 // his wrists to where they are on what he holds; at: or to a place on the floor's own terms before him (forward, up, right)
 function wrists(q,V,at){const u=q.u,f=[Math.cos(q.ts||0),0,-Math.sin(q.ts||0)],X=DANCE.nrm(DANCE.madd(f,u,-DANCE.dot(f,u))),Z=DANCE.cross(X,u),m=(q.B.ua+q.B.fa)*.985;q.H=V.map((v,i)=>{const p=at?v:DANCE.madd(q.P,X,v[0],u,v[1],Z,v[2]),d=DANCE.sub(p,q.sh[i]),l=DANCE.len(d);return l>m?DANCE.madd(q.sh[i],d,m/l):p;});return q;}
