@@ -9,6 +9,7 @@
 //   1d. Her knife (V151, spike/three/thighrig.js): on her right thigh, drawn from it and put back, her hand on it and the blade inside its sheath all the way.
 //   1f. How she fights (V153, docs/how/steeliea.md): a knife in either hand, and the thorn wire drawn in 3D from her to him while it is out, and only then.
 //   1g. The guests at the ball: no two alike, and all of them drawn in one picture.
+//   1h. The groove band: the five on the lift once it is up, no joint of theirs jumping as they play, the drummer's stick down on the beat.
 //   1b. The ride from the Avenue to the Tower Road (since V129, sk_ride.js), played through and skipped: the pack leader cannot be killed on
 //      the one and leads the riders on the other; Ilyas goes under the lorry with room over him, leans over the bars through the bend, and
 //      nothing of the ride is left when the fight starts. And the helicopter goes with the man in white.
@@ -128,6 +129,23 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
     let ready=false;for(let i=0;i<150&&!ready;i++){ready=await p.evaluate(()=>{step(1,1);return THREED.reel.ball.dressed();});if(!ready)await p.waitForTimeout(200);}
     const q=await p.evaluate(()=>{const n0=THREED.reel.ball.n;step(3,1);const B=THREED.reel.ball;return{who:B.who,drawn:B.n-n0,shot:B.shot,err:THREED.err||null,fell:Object.keys(THREED.fell)};});
     expect('all of them are made and drawn in one filmed picture, and nothing fails in it',ready&&q.shot==='x_all'&&q.drawn>0&&q.who>=120&&!q.err&&!pe.length,J([ready,q,pe.slice(0,3)]));await c.close();});
+
+  await part('the groove band on the lift',async()=>{const{p,c,pe}=await open();
+    // (his word, 31 December 2026: "All looks great to me!") The five desert elves: where they stand once the lift is up, that each has clothes and a pose of his own, and how they play. A
+    // hit that is there from one frame to the next is seen as a jump (the first sketch's rhythm guitarist's head went down 14 cm in one), and a stick that is not down on the beat as a miss
+    const r=await p.evaluate(()=>{scene('ball',41);step(4,4);S.auto=S.storyAuto=false;S.cut=null;S.fade=0;const B=S.ball;B.people='mingle';B.lift=1;const five={drums:'bdrum',bass:'bbass',gtr1:'blead',gtr2:'brhy',decks:'bdj'},L=BALL.lift,sc=crowdScene(S.t),on=sc.list.filter(e=>five[e.who.id]);
+      B.lift=0;const none=crowdScene(S.t).list.filter(e=>five[e.who.id]).length;B.lift=1;
+      const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),jump={},bad=[],at={};for(const e of on){const k=five[e.who.id],H=DANCE.HOUSE[e.who.r];let was=null,most=[0,''];
+        for(let i=0;i<60*20;i++){const b=i/60*1.9,q=crowdPose(k,H,i/60,0,Math.max(.001,b)),J=DANCE.joints(q),v={rightHand:q.H[0],leftHand:q.H[1],rightElbow:J.E[0],leftElbow:J.E[1],rightKnee:J.K[0],leftKnee:J.K[1],head:q.head};for(const n in v){if(!v[n].every(Number.isFinite))bad.push(k+' '+n);if(was){const d=D(v[n],was[n]);if(d>most[0])most=[+d.toFixed(2),n+' at beat '+b.toFixed(2)];}}was=v;}jump[k]=most;}
+      const H=DANCE.HOUSE.m,y=(b,i)=>+crowdPose('bdrum',H,1,0,b).H[i][1].toFixed(2);at.hat=[8,8.5,9,9.5,10,10.5].map(b=>y(b,0));at.drum=[9,11,13].map(b=>y(b,1));at.ready=[y(0,0),y(0,1)];at.up=[y(8.3,0),y(10.4,1)];
+      return{n:on.length,none,worn:new Set(on.map(e=>e.who.r+e.who.fit)).size,pose:on.every(e=>e.who.pose===five[e.who.id]),in:on.every(e=>e.x>L.x0&&e.x<L.x1&&-e.z>L.d0&&-e.z<L.d1&&Math.abs(e.y-L.up)<.01),bare:on.every(e=>!e.who.mask),skin:on.every(e=>e.who.look.skin==='#3b2d3d'),bad,jump,at};});
+    expect('the five of the groove band are on the lift once it is up and not before, each with clothes and a pose of his own, no masks, and Ilyas\'s skin',r.n===5&&!r.none&&r.worn===5&&r.pose&&r.in&&r.bare&&r.skin,J(r));
+    expect('nothing of them jumps between two frames as they play: a hand, elbow, knee or head goes no more than six units',!r.bad.length&&Object.values(r.jump).every(m=>m[0]>0&&m[0]<6),J([r.bad.slice(0,4),r.jump]));
+    expect('the drummer\'s stick is on the hat at every eighth and on the drum on two and four, where they are when he is ready, and lifted between',r.at.hat.every(v=>Math.abs(v-r.at.ready[0])<.1)&&r.at.drum.every(v=>Math.abs(v-r.at.ready[1])<.1)&&r.at.up[0]>r.at.ready[0]+3&&r.at.up[1]>r.at.ready[1]+3,J(r.at));
+    await p.evaluate(()=>{const B=THREED.reel.ball;B.shots.x_five=()=>({p:[1120,154,-26],t:[1118,100,-345],fov:58,who:'',shake:0});cutStart('test:five',(function*(){letter(0);ufilm('x_five',600);for(;;)yield*wait(60);})(),{});step(2,2);});
+    let ready=false;for(let i=0;i<150&&!ready;i++){ready=await p.evaluate(()=>{step(1,1);return THREED.reel.ball.dressed();});if(!ready)await p.waitForTimeout(200);}
+    const q=await p.evaluate(()=>{const n0=THREED.reel.ball.n;step(3,1);const B=THREED.reel.ball;return{drawn:B.n-n0,shot:B.shot,err:THREED.err||null,fell:Object.keys(THREED.fell)};});
+    expect('they are made and drawn, playing, in a filmed picture, and nothing fails in it',ready&&q.shot==='x_five'&&q.drawn>0&&!q.err&&!pe.length,J([ready,q,pe.slice(0,3)]));await c.close();});
 
   await part('the security office and the Aria Duet',async()=>{const{p,c,pe}=await open();
     // (his word, 31 December 2026: "slide operated so the slides of the handguns should go back when fired"; and the rule that no weapon is painted: in the case too they are the 3D ones)
