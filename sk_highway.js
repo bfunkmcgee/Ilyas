@@ -253,32 +253,32 @@ STAGES[stageIx('chase')].next='highway';
 // around the curve and then follow the riders as they ramp from the parking garage onto the roadway". The shots (UFILM's, spike/three/leap.js), each with when it comes and
 // how long it is, in seconds of the game's from S.story.sky; over: when in `climb` the first of the three goes off the ramp's end; dodge: when in `stray` the last of
 // them is over Ilyas's head; home: the last shot, out onto the straight and back to the page's view, sit of it the page coming up through it.
-const SKY={shots:[['sweep',0,2.95],['lean',2.95,1.55],['climb',4.5,4.40],['stray',8.90,1.90]],end:10.80,over:1.45,dodge:.70,home:1.9,sit:.45};
+const SKY={shots:[['high',0,2.2],['sweep',2.2,2.65],['lean',4.85,1.55],['climb',6.4,4.40],['stray',10.8,1.90]],end:12.70,over:1.45,dodge:.70,home:1.9,sit:.45};
 const skyFilms=()=>typeof THREED!=='undefined'&&!!THREED.reel&&THREED.on&&!THREED.err&&!THREED.lost&&!S.classicLook;
 function* skyRide(st,fs,L,men,X){const K=hero();
   // everyone is in his saddle where the fight will have him; the film works out where on the bend and the garage he is
   hwyRoad(st);S.scroll=Math.min(S.scroll||0,-3000);for(const f of [K,...fs])if(f.mount){seated(f);f.mount.light=1;}
   if(X&&X.mount){bikePlace(X.mount,W+500,120);X.mount.fa=-1;seated(X);X.mount.light=1;}
   const F0=S.flare;S.flare={held:null,x:0,y:-400,dep:440,vx:0,vy:0,fall:0,t0:S.t,sky:true};void F0;
-  const t0=S.story.sky=S.t,at=a=>until(()=>S.t>=t0+a-1e-4,a+.5),shot=i=>SKY.shots[i][1];
+  const t0=S.story.sky=S.t,at=a=>until(()=>S.t>=t0+a-1e-4,a+.5),shot=n=>SKY.shots.find(s=>s[0]===n)[1];
   const reel=(function*(){for(const [n,a,d] of SKY.shots){yield* at(a);ufilm(n,d);}yield* at(SKY.end);S.flare=null;yield* filmHome({x:450,w:900,xn:450,wn:520},{sit:SKY.sit},SKY.home);})();
   // how each of them sits: Ilyas down over the tank for the bend, the men low up the ramp, off their seats in the air and driven down into them as they land
-  const lean=(function*(){while(S.t<t0+SKY.end){const a=S.t-t0,c=a-shot(2)-SKY.over;tuck(K,a<shot(3)?.90:lerp(.90,.98,sstep(clamp((a-shot(3)-SKY.dodge+.3)/.2,0,1))));if(L)L.rideLean=.8;
+  const lean=(function*(){while(S.t<t0+SKY.end){const a=S.t-t0,c=a-shot('climb')-SKY.over;tuck(K,a<shot('stray')?.90:lerp(.90,.98,sstep(clamp((a-shot('stray')-SKY.dodge+.3)/.2,0,1))));if(L)L.rideLean=lerp(.18,.8,sstep(clamp((a-shot('lean')+.2)/.4,0,1)));
       men.forEach((f,i)=>{const t=c-[0,.23,.50][i];f.rideLean=t<0?lerp(.62,.80,sstep(clamp(t+1,0,1))):lerp(lerp(.80,.30,sstep(clamp(t/.4,0,1))),lerp(.86,.60,sstep(clamp((t-1.95)/.5,0,1))),sstep(clamp((t-1.62)/.2,0,1)));});yield;}
     for(const f of men)f.rideLean=undefined;if(L)L.rideLean=undefined;})();
-  const fly=(function*(){if(!X||!X.mount)return;const B=X.mount;yield* at(shot(3));let g=0;
+  const fly=(function*(){if(!X||!X.mount)return;const B=X.mount;yield* at(shot('stray'));let g=0;
     X.rideArm=f=>{const a=f.arm,A=barGrip(B,0),C=barGrip(B,1),c=f.p[CHE],w=Math.sin(S.t*17)*.16,h={x:c.x-f.facing*.30*a,y:c.y-(.84+w*.4)*a},o={x:c.x+f.facing*(.46+w)*a,y:c.y-(.70-w*.5)*a};f.offBar=g>0?false:undefined;
       return{hand:{w:{x:lerp(A.x,h.x,g),y:lerp(A.y,h.y,g)}},wAng:1.2,off:{w:{x:lerp(C.x,o.x,g),y:lerp(C.y,o.y,g)}},tilt:.05-.35*g};};
-    while(S.t<t0+SKY.end){g=sstep(clamp((S.t-t0-shot(3)-SKY.dodge+.22)/.22,0,1));X.rideLean=lerp(.60,-.10,g);yield;}X.rideArm=null;X.hidden=true;B.hide=true;})();
+    while(S.t<t0+SKY.end){g=sstep(clamp((S.t-t0-shot('stray')-SKY.dodge+.22)/.22,0,1));X.rideLean=lerp(.60,-.10,g);yield;}X.rideArm=null;X.hidden=true;B.hide=true;})();
   // slow time over the gap, and again as the last of them goes over Ilyas's head
-  const slow=(function*(){yield* at(shot(2)+SKY.over+.66);slowEase(.30,.20,1.15,.40);yield* at(shot(3)+SKY.dodge-.20);slowEase(.26,.10,1.0,.30);})();
-  const heard=(function*(){const H=S.hooks.sound;H('rev',.8);yield* at(PASSBY);H('rev',1);yield* at(shot(1)+.75);H('rev',.7);yield* at(shot(2)+.1);H('rev',1);
-    yield* at(shot(2)+SKY.over);H('crash',.8,{s:'debris_rattle'});H('rev',.9);S.shake=Math.max(S.shake,4);for(const [i,d] of [0,.23,.50].entries()){yield* at(shot(2)+SKY.over+d+1.70);H('thud',260,{s:'thud_metal'});if(i===2)S.shake=Math.max(S.shake,6);}
-    yield* at(shot(3)+SKY.dodge-.3);H('rev',1);yield* at(shot(3)+SKY.dodge+.36);H('crash',1,{s:'bike_into_apc'});S.shake=Math.max(S.shake,10);})();
+  const slow=(function*(){yield* at(shot('climb')+SKY.over+.66);slowEase(.30,.20,1.15,.40);yield* at(shot('stray')+SKY.dodge-.20);slowEase(.26,.10,1.0,.30);})();
+  const heard=(function*(){const H=S.hooks.sound;H('rev',.8);yield* at(shot('sweep')+PASSBY);H('rev',1);yield* at(shot('lean')+.75);H('rev',.7);yield* at(shot('climb')+.1);H('rev',1);
+    yield* at(shot('climb')+SKY.over);H('crash',.8,{s:'debris_rattle'});H('rev',.9);S.shake=Math.max(S.shake,4);for(const [i,d] of [0,.23,.50].entries()){yield* at(shot('climb')+SKY.over+d+1.70);H('thud',260,{s:'thud_metal'});if(i===2)S.shake=Math.max(S.shake,6);}
+    yield* at(shot('stray')+SKY.dodge-.3);H('rev',1);yield* at(shot('stray')+SKY.dodge+.36);H('crash',1,{s:'bike_into_apc'});S.shake=Math.max(S.shake,10);})();
   yield* all(reel,lean,fly,slow,heard);S.story.sky=null;S.slowR=null;
   // on the straight: the truck ahead, and the leader beside it beating on its side for the drums
   lookAt(K,-1,1.6);yield* all(leadCalls(),truckTo(S.story.truck,TRUCK.x,1.2,eOut),tuckUp(K,.1,.9));}
-const PASSBY=2.2;
+const PASSBY=1.9;
 // a new fight's ground: whatever the last stage left of the highway is not this one's
 V11.duelStart.push(()=>{S.hwy=null;});
 // the fight's start sets every fighter's own guard: the two who are not in it keep theirs (the man in the bed standing among his drums,
