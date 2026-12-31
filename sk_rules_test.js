@@ -39,7 +39,7 @@ expect('a blow\\'s damage: the floor, the burning tip, what he wears, the Short 
 expect('a shot: the barrier, then the elf',order('shot',['cover.barrier','elf.reflexes.shot']));
 expect('a shove: the Short Hand\\'s low stance, then the lesson',order('shove',['short.low.shove','lesson.shove']));
 expect('tempo: the elf\\'s, the weight he wears, then a man\\'s own pace',order('tempo',['elf.pace','gear.weight','act1.pace']));
-expect('the commands the features bring: the guns\\', the toss, the spells, the room\\'s',CMD_DEFS.map(d=>d.src).join()==='Gun,Gun,Beast,Elven,Room',CMD_DEFS.map(d=>d.src).join());
+expect('the commands the features bring: the guns\\', the toss, the spells, the room\\'s, the team throw\\'s',CMD_DEFS.map(d=>d.src).join()==='Gun,Gun,Beast,Elven,Room,Team',CMD_DEFS.map(d=>d.src).join());
 const bad=[{id:'t.bad1',src:'T',on:'nothing',when:()=>true},{id:'t.bad2',src:'T',on:'attack',v:1},{id:'t.bad3',src:'T',on:'tempo',mul:1,add:1},
   {id:'t.bad4',src:'T',on:'cmd'},{id:'elf.pace',src:'T',on:'tempo',mul:1},{id:'t.bad5',on:'tempo',mul:1},{id:'t.bad6',src:'T',on:'dmg',add:1}];
 expect('a malformed entry is refused as it is added',bad.every(r=>{try{RULES.add(r);return false;}catch(e){return true;}}));

@@ -58,7 +58,7 @@ function runScene(o){
     if(nan()){R.nan=true;break;}
     R.phases.add(S.game.phase);
     if(F.step!==last){last=F.step;R.tl.push({step:last,t});
-      if(last==='choice'){R.choiceAt=S.t;R.snaps.choice={t,p:X.p.map(q=>({x:q.x,y:q.y})),K:{x:K.p[PEL].x,y:K.p[PEL].y},M:M?{x:M.p[PEL].x}:null,endText:S.endText,overs};
+      if(last==='choice'){R.choiceAt=S.t;R.snaps.choice={t,p:X.p.map(q=>({x:q.x,y:q.y})),K:{x:K.p[PEL].x,y:K.p[PEL].y},M:M?{x:M.p[PEL].x}:null,endText:S.endText,overs,dead:!!X.dead};
         if(chair)R.chair=Math.max(...chair.pts.map((q,i)=>Math.hypot(q.x-chair0[i].x,q.y-chair0[i].y)));
         R.wares=wares0.filter(e=>Math.hypot(e.w.x-e.x,e.w.y-e.y)>1.5||e.w.rest===0).length;}}
     for(const c of S.callouts)if(c.fin&&!R.seen.includes(c)){R.seen.push(c);R.lines.push({text:c.text,t,big:!!c.big});}
@@ -100,7 +100,7 @@ const at=(R,s)=>{const e=R.tl.find(e=>e.step===s);return e?e.t:null;};
   expect('he is on his knees left of the desk when asked',c.p.every(q=>q.x<D.x0)&&kn<=13&&c.p[HEAD].y<c.p[PEL].y-18,'max x '+Math.max(...c.p.map(q=>q.x)).toFixed(0)+' knees '+kn.toFixed(1)+' above floor, head '+(c.p[PEL].y-c.p[HEAD].y).toFixed(0)+' over the pelvis');
   expect('feet and shins are on the floor behind him, torso up',c.p[FTF].y>GB-13&&c.p[FTB].y>GB-13&&c.p[CHE].y<c.p[PEL].y-25,'chest '+(c.p[PEL].y-c.p[CHE].y).toFixed(0)+' over the pelvis');
   expect('Kael stands over him, facing him',c.K.x<c.p[PEL].x-30&&c.K.x>c.p[PEL].x-120,'gap '+(c.p[PEL].x-c.K.x).toFixed(0));
-  expect('nothing has ended yet when he is asked',c.endText==null&&c.overs===0&&!R.X.dead,c.endText);
+  expect('nothing has ended yet when he is asked',c.endText==null&&c.overs===0&&!c.dead,c.endText);
   expect('the fight is won',R.X.dead&&won===true&&S.game.phase==='over'&&!R.K.dead,'dead '+R.X.dead);
   expect('endFight once, with the text already set',overs===1&&overText==='Mr. Hallowell is beheaded.'&&S.endText==='Mr. Hallowell is beheaded.',overs+' '+overText);
   const de=overAt-R.chosenAt;expect('the card comes 1.5 to 3 s after it',de>=1.5&&de<=3,de.toFixed(2));
