@@ -8,6 +8,7 @@ One line each: the date, the branch, what it is, what is still open.
 - 23 Dec, `claude/scene-load`: the next places' textures made ahead in the story. A loading test.
 - 13 Nov, `claude/ink-dither-test`: a blue-noise dither, a film grain and brushed trails, each a switch, all off. Open: his verdict.
 - 11 Nov, `claude/fine-figures`: the finer figures (hands, boots, faces, plaited braids). Open: his verdict.
+- 31 Dec, `claude/stray-rider` (on V154): how the fourth man of the Tower Road's leap comes off his bike before the wall (`OFF`, `thrown` in `spike/three/leap.js`, held in the round by hold.js; painted, `strayLeap` in sk_ride.js), in place of both arms thrown up. His test page: https://claude.ai/artifact/GA1hdmeZA8Q6Dnf3byKesD. Open: his verdict.
 
 ## Faults seen, not started
 
