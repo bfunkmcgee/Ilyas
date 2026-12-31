@@ -71,7 +71,8 @@ function cutStep(){const C=S.cut;if(!C)return;
   let r;try{r=C.it.next();}catch(e){console.error('scene '+C.name,e);r={done:true};}
   if(r.done&&S.cut===C){S.cut=null;finishCut(C);}}
 function finishCut(C){S.say=null;S.hooks.story('cutEnd',C.name);if(C.then)C.then();}
-function cutSkip(){if(S.cut&&S.cut.skip)S.cut.skipNow=true;}
+// (it is taken at the next step of the game, and in time that all but stands a step is half a second off: so the slow time goes at once)
+function cutSkip(){if(S.cut&&S.cut.skip){S.cut.skipNow=true;S.slowR=null;}}
 V11.step.push(cutStep);
 
 // ---------- poses for the scenes ----------
