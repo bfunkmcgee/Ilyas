@@ -339,6 +339,17 @@ His, 30 December 2026, from Midjourney ("Make these 12 with the same fidelity an
 
 Not taken: the length of leg and the small heads of the pictures (the house's bodies); the damask, the brocades and the leaf of the robe are redrawn simpler than they are. The cloth does not stir by itself. The cape, the robe and the rose cloak stand about and talk and are never among the dancers: their arms would go through the cloth.
 
+## Sorrel: `sorrel-whole.jpg`, `sorrel-face.jpg`
+
+His, 30 December 2026, from Midjourney ("create Sorrel. She is a main character and one of the primary antagonists so she should be well detailed. Use the photo of the whole body to focus on her whole body design, use only her face from the close up image"). Made in `spike/three/sorrel.js`, her head's measurements and her skin in `spike/three/sorrel_data.js` (made, not written). She is drawn by a material of her own with three pictures of her own, which no guest shares: how light everything is, how high every thread stands, and her skin. So a wrinkle, a braid's strands and the thread of a border take the light where it falls, and none of it is painted light and dark.
+
+- **From the whole sheet:** a charcoal silk coat, close to a belt and open before over a satin skirt, out over the floor further to her right than to her left; a stand collar to her jaw; two cords and a vine along every edge of it, and some hundred and thirty desert flowers in raised thread, each petal there; sleeves that hang to her knee, worked inside as well as out; a velvet mantle in deep pleats from her shoulders to the floor behind her; a shawl of gauze with a point at each shoulder, crossed over itself where it hangs lowest, and falls of it from behind her ears; satin slippers; one gold ring, domed, on the middle finger of her right hand; her hands out low to both sides, palms down.
+- **Her hair is the sheet's too:** some forty thin silver braids wound like a turban, crossed at her brow, eight amber beads. So are her ears.
+- **From the close-up, only her face:** its shape by the same 468 points as the guests', her own skin with every line in it, the smile with the fold round it, silver brows, amber eyes with a wet red lower lid. Her skin is black: what light there is lies on it in three cool steps. She looked up from under her brows in the photo; her head is set level.
+- **From the side** she was measured like the guests (what grown women measure, her own nose, lips and chin on it) and looked at from both sides and at a quarter turn.
+
+Not taken: the length of leg (the house's body); the coat's hem in the picture is caught up in more places; loose hairs; the velvet is less crushed than it is. Nothing on her stirs by itself, and she has this one stance.
+
 ## Their faces
 
 His, 30 December 2026: "go back and give all the elves faces that better match their reference photos". All thirty-three: the crowd's six, the fifteen there is only one of and the second twelve (the last seventeen were made with theirs). The envoy's eyes are nowhere in his picture: they are set by the proportions of what shows. The data is `spike/three/faces_data.js`, made and not written; `guests.js` reads it (`Head`, `skinHead`, `gaze`).
