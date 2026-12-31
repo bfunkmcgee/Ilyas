@@ -66,7 +66,7 @@ V11UI.tick.push(()=>{const B=S.ball,D=B&&B.dance;if(!CLICK.on||!D||!S.soundOn||!
 // the flute: a run of notes up, a turn at the top, and one held
 const CALL_NOTES=[[0,587],[.16,698],[.32,880],[.48,1175],[.70,1047],[.84,1175],[.98,1319],[1.14,1175],[1.42,880],[1.58,1047],[1.74,1175]];
 // (the Aria Duet is drawn as the pistol the game has, till the pair has its own)
-if(typeof GunLook!=='undefined'&&GunLook.D&&!GunLook.D.duet)GunLook.D.duet=GunLook.D.pistol;
+if(typeof GunLook!=='undefined'&&GunLook.D&&!GunLook.D.duet){GunLook.D.duet=GunLook.D.pistol;const gd=GunLook.draw;GunLook.draw=(c,key,...a)=>gd(c,key==='duet'?'pistol':key,...a);}   // (painted, where the 3D cannot be had, he has the one in his hand)
 // what the log says of a man thrown into a statue: by the two of you, or him by one of them
 V11UI.init.push(()=>{const lg=S.hooks.log;S.hooks.log=e=>{if(e.type!=='ball')return lg(e);const li=newEntry(false);li.innerHTML=`<div class="lg-l">${who(e.A)}${e.P?'<span>and</span>'+who(e.P)+'<span>throw</span>':'<span>throws</span>'}${who(e.D)}<span>through a statue</span><span class="out out-crit">Statue broken</span></div>`;pushEntry(li);};});
 S.hooks.ball=(k,v)=>{if(k==='music'){CLICK.on=v;return;}if(!S.soundOn||!AC||AC.state!=='running'||S.warming)return;
@@ -85,7 +85,7 @@ S.hooks.ball=(k,v)=>{if(k==='music'){CLICK.on=v;return;}if(!S.soundOn||!AC||AC.s
         held(.78,'sawtooth',[96,150,62],.52,am);held(.78,'sawtooth',[97.5,153,63],.46,am);held(.74,'square',[290,452,186],.15,am);nz(.6,'bandpass',760,240,1.1,.8);}}}catch(e){}};
 // the song under the prologue is not heard at the ball: it goes out as he opens the door to it, and comes up again in the hallway
 // (on an upright phone the goal of a walk stands under the two buttons at the top: sk_css_ball.css)
-V11UI.tick.push(()=>{const on=!!(S.ex&&S.ex.on&&S.story&&['lobby','ball','wing','duet','lobbyback'].includes(S.story.key)),c=document.body.classList;if(on!==c.contains('ball-walk'))c.toggle('ball-walk',on);});
+V11UI.tick.push(()=>{const on=!!(S.ex&&S.ex.on&&S.story&&['lobby','ball','wing','duet','lobbyback'].includes(S.story.key)),c=document.body&&document.body.classList;if(c&&on!==c.contains('ball-walk'))c.toggle('ball-walk',on);});
 MUSIC.out=1;
 V11UI.tick.push(()=>{const k=S.story&&S.story.key,off=k==='ball'||k==='duet'||k==='lobby'&&S.lobbyWay>0,to=off?0:1;if(MUSIC.out!==to){const d=to>MUSIC.out?.012:-.02;MUSIC.out=clamp(MUSIC.out+d,0,1);if(Math.abs(MUSIC.out-to)<.02)MUSIC.out=to;}});
 // ===== BALL UI END =====

@@ -6,7 +6,7 @@ function mkEl(id){const e={id,_html:'',textContent:'',hidden:false,disabled:fals
   classList:{add(){},remove(){},toggle(){}},addEventListener(t,f){(e._l=e._l||{})[t]=f;},
   querySelector(){return mkEl('q');},querySelectorAll(){return [];},appendChild(c){e.children.push(c);return c;},insertBefore(c){e.children.push(c);return c;},prepend(c){e.children.unshift(c);},
   get lastChild(){return{remove(){e.children.pop();}};},remove(){},focus(){},closest(){return null;},setAttribute(){},setPointerCapture(){},
-  getBoundingClientRect(){return{left:0,top:0,width:900,height:500};},getContext(){return ctxProxy;},parentElement:{clientWidth:900},width:900,height:500,
+  getBoundingClientRect(){return{left:0,top:0,width:900,height:500};},getContext(){return ctxProxy;},parentElement:{clientWidth:900},parentNode:{appendChild(c){return c;}},width:900,height:500,
   set innerHTML(v){e._html=v;},get innerHTML(){return e._html;}};return e;}
 global.document={getElementById:id=>els[id]||(els[id]=mkEl(id)),createElement:()=>mkEl('new'),addEventListener(t,f){(global.docL=global.docL||{})[t]=f;},activeElement:null};
 global.window={matchMedia:()=>({matches:false}),devicePixelRatio:1,addEventListener(){}};
