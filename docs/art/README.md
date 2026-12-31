@@ -349,6 +349,16 @@ His, 31 December 2026, from Midjourney ("Make these 3 executives using the same 
 
 In the pictures they stand still and face us; at the ball they pay court to her, which is ours: the saleswoman with a hand on her breast and the other held out, the baron with both hands open before his belly, the climber bent, his hands together under his chin. Not taken: the length of leg, as with the others.
 
+## Her bodyguards: `guard-broad.jpg`, `guard-lean.jpg`
+
+His, 31 December 2026, from Midjourney ("These are Tuliets body guards from the ballroom scene, make them into game models to use for that scene"). The two who stand either side of Tuiolet at the top of the grand stair, a broad one and a lean one, as Dozo and Domo are who hang over them. His pictures show them from behind as well. They are made in `spike/three/watch.js`; what they wear is in the executives' picture (`court`, board.js).
+
+- **The broad one** (`watch1`, on her left as we see it): a desert elf, bald, heavy in the brow, his eyes like embers. A greatcoat of gunmetal wool to his ankles, over to his right with two rows of steel buttons, open behind from the waist; quilted in rolls across the shoulders, down both sides to the waist and round the upper arms; lapels and a high pointed collar of ash gray; a loose ash neckcloth up to his mouth; cuffs turned out to a point, black inside; heavy boots. His right hand is steel.
+- **The lean one** (`watch2`): fair, cropped close, narrow ears straight up. A coat of gray tweed to the middle of his thigh, crossed right over with nothing to be seen that closes it; a cowl as wide as his shoulders, wound once and over itself; slim charcoal trousers with a crease; elastic-sided boots.
+- **Her violet** is a thread along the edges of both: collar, cuffs and hem on the one, the cowl and a band round each sleeve on the other.
+
+The broad one's skin is black as Ilyas's is, one flat color the ink cuts by the light, and a little nearer to pure black than his; the shine on it in the picture is not taken. How they stand at the ball is ours: the broad one with the steel hand over the other before him, not moving; the lean one with his arms at his sides, looking from one side of the room to the other. Not taken: the wear on the greatcoat, and the wrinkles at the lean one's ankles.
+
 ## The band: `band-leader.jpg`, `band-violin1.jpg`, `band-violin2.jpg`
 
 His, 31 December 2026, from Midjourney ("Her is the band leader and next two musicians"). The first three of the band on their stage by the great stair. His pictures show them from behind as well, and what they play. The leader and his flute are made in `spike/three/band.js`, which holds the one picture all three wear (`court`, in the place of the envoy's tile 15); the two violinists, and the violin and bow, which are alike, in `band_v.js`. The house's livery is theirs: bottle-green wool, gold vines, a green leather mask.

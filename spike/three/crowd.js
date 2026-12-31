@@ -1,9 +1,9 @@
 // The people at the ball, all of them at once: six guests (guests.js: three men and three women, from his pictures), each drawn as many times as there are of them in a single call,
 // and those there is one of each of (standouts.js: the cobra and the peony; princes.js: the desert prince and the magpie; wilds.js: the stag and the pheasant; scaled.js: two women, the
-// viper and the koi; sheer.js: two more, the orchid and the desert princess; wings.js: the beetle and the peacock; lords.js: the envoy and the fox; moth.js; board.js: three of the executives; band.js: the leader and the two violins; players.js, harpist.js: the cellist and the harpist), and twelve more of the
+// viper and the koi; sheer.js: two more, the orchid and the desert princess; wings.js: the beetle and the peacock; lords.js: the envoy and the fox; moth.js; board.js: three of the executives; band.js: the leader and the two violins; players.js, harpist.js: the cellist and the harpist; watch.js: her two bodyguards), and twelve more of the
 // crowd (gents.js, ladies.js, twelve.js), as many of each as there are, like the six,
 // inked with everyone else in the picture (they write the same two pictures ink.js does, so its lines and planes fall on them too). Those with work to do (the band, the
-// executives, the bodyguards) wear the same clothes in colours of their own till they have pictures of theirs.
+// executives) wear the same clothes in colours of their own till they have pictures of theirs.
 //
 // How they move is worked out once for each body that is different (crowdScene, sk_ballroom.js: rows) and not once for each of them: its bones go into a small picture, a
 // row a body, and each one of the crowd says which row is his, where he stands, how tall he is and what he wears. Three rows and three more do for sixteen dancers.
@@ -31,6 +31,7 @@ import { BOARD, SELLER, cloths as cloths8, dropCloths as dropCloths8 } from './b
 import { BAND, VIOLIN, cloths as cloths9, dropCloths as dropCloths9 } from './band.js';
 import { PLAYER, cloths as cloths10, dropCloths as dropCloths10 } from './players.js';
 import { HARPER } from './harpist.js';
+import { WATCH } from './watch.js';
 import { SORREL, FS as HERS, pictures, dropPictures } from './sorrel.js';
 /* global DANCE, S, PSX, PSY, GB, kaelLight, cam, DRESS */
 // a row of the picture: the bones (three to a bone), then what hangs from the hips, level by level from there to the floor: its middle, which way is forward and to his right there
@@ -152,6 +153,10 @@ c=mix(mix(c,vT,t.r),vS,t.b)*t.g*2.;if(t.b>.86){al=.872;mt=0.;id=19.;}}
  // sheer: thin where it is seen straight on and thick where it turns away, its folds lighter on the side of the light; over whatever is behind it, and no part of the ink's pictures
  {float e=1.-abs(n.z),w=dot(normalize(n.xy+1e-4),vec2(.6,.8))*e,a0=0.;c=vC;if(tl==9){vec4 t=texture(vein,vU,-.9);if(t.a<.42)discard;c*=t.rgb*.96;a0=t.a*2.-1.;}else if(tl==13||tl==15){vec4 t=tl==13?texture(shell,vU,-.7):texture(court,vU,-.7);if(t.a<.06)discard;c*=t.rgb*1.05;a0=t.a;}c*=(1.+.55*smoothstep(.15,.7,w)-.30*smoothstep(.2,.8,-w));al=mt>2.5?1.:mt>1.5?mix(.55,.92,pow(e,1.4)):mt>.5?.80:mix(.33,.86,pow(e,1.5));al=max(al,a0);c*=vL.rgb*vL.a;c*=min(1.,.66/max(c.r,max(c.g,c.b)));if(haze.w>0.)c=mix(haze.rgb,c,exp(vZ*haze.w));o0=vec4(c,al);o1=vec4(0.);return;}
 #endif
+ // (a desert elf's skin is made as Ilyas's is, COL.skin in model.js: one plum black, flat, that the ink cuts in three by the light; and an ember in it is lit by nothing: his eyes)
+#ifdef ONE
+ if(al<.9&&vS.r<.045){if(vI.z>.34&&vI.z<.36){al=.55;most=.95;}else{al=1.;c*=1.163;}}
+#endif
  // (skin keeps the light and dark that are painted on it: it is his skin itself that is held down, and all of it with that)
  if(al<.9){vec3 b=vS*vL.rgb*vL.a;c*=min(1.,most/max(b.r,max(b.g,b.b)));c*=min(1.,.58/max(c.r,max(c.g,c.b)));}else c*=min(1.,most/max(c.r,max(c.g,c.b)));c=mix(c,vec3(.93,.80,.76)*min(1.,vL.a),glint);
  if(haze.w>0.)c=mix(haze.rgb,c,exp(vZ*haze.w));o0=vec4(c,al);o1=vec4(n.xy*.5+.5,id/127.,clamp((vZ-zAt)/zR+.5,0.,1.));}`;
@@ -159,7 +164,7 @@ const MASKS = ['#c9a24a', '#b9c0cc', '#5a3a24', '#8a2f3e', '#2f7a68'], SKIN = ['
 // what somebody wears: his place in DRESS (sk_ballroom.js), or for one who has none yet his own colours on one of the six
 const wears = o => o.wear || (o.wear = (() => { let h = 0; for (const c of o.id) h = h * 31 + c.charCodeAt(0) >>> 0; const f = o.fit ?? h % 3, D = o.look || {}; return { f, of: h % 17, col: D.col || o.col, vest: D.vest || D.col || o.col, trim: D.trim || '#b8935a', mask: D.mask || MASKS[(o.mask || 1) - 1], hair: D.hair || o.hair, skin: D.skin || SKIN[h % 6] }; })());
 // (as many of each as there is room for: the ball has some hundred and thirty people, the crowd test on the test page twice that)
-const MEN = [...TWO, ...PRINCES, ...WILDS, ...LORDS, ...BOARD, ...BAND, ...PLAYER], ONES = [...MEN, ...SCALED, ...SHEER, ...WINGS, ...MOTHS, ...SORREL, ...SELLER, ...VIOLIN, ...HARPER], MANY = 110, TWELVE = [...GENTS, ...LADIES], SET2 = 14 + ONES.length * 2, SETS = SET2 + TWELVE.length * 2, FAR = 300, SMALL = 1.9, FARONE = 700, SMALLONE = 1.15, LEGS = { w: [7.2, 6.6, 5.6, 5.0, 4.9, 4.2, 3.6], m: [8.4, 7.9, 7.0, 6.4, 6.2, 5.8, 5.6] };
+const MEN = [...TWO, ...PRINCES, ...WILDS, ...LORDS, ...BOARD, ...BAND, ...PLAYER, ...WATCH], ONES = [...MEN, ...SCALED, ...SHEER, ...WINGS, ...MOTHS, ...SORREL, ...SELLER, ...VIOLIN, ...HARPER], MANY = 110, TWELVE = [...GENTS, ...LADIES], SET2 = 14 + ONES.length * 2, SETS = SET2 + TWELVE.length * 2, FAR = 300, SMALL = 1.9, FARONE = 700, SMALLONE = 1.15, LEGS = { w: [7.2, 6.6, 5.6, 5.0, 4.9, 4.2, 3.6], m: [8.4, 7.9, 7.0, 6.4, 6.2, 5.8, 5.6] };
 const inv = ([X, Y, Z, O]) => { const d = dot(X, cross(Y, Z)), a = mul(cross(Y, Z), 1 / d), b = mul(cross(Z, X), 1 / d), c = mul(cross(X, Y), 1 / d); return [a, b, c, [-dot(a, O), -dot(b, O), -dot(c, O)]]; };
 // a body's bones: which way each one's own x, y and z go, and where it starts
 // (tool, hold: a bow, a flute, a violin: where it is itself, as [its own x, y and z, where it starts]: sk_ballroom.js, the band)

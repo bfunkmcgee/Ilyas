@@ -103,7 +103,7 @@ So the pictures needed are: full, red over full, dim, red over dim; the floor wh
 | The ensemble | `viol1`, `viol2`, `cello`, `harp` | all four made for them from his pictures: the two violins (`band_v.js`), the cello (`players.js`), the harp (`harpist.js`; the harp itself is in the picture of the stage). The cello and the harp sit |
 | The modern band | `drums`, `bass`, `gtr1`, `gtr2`, `decks` | in the six guests' clothes till they have their own |
 | The executives | `exec1`..`exec4`; `exec2` the saleswoman, `exec3` the land baron, `exec4` the climber | three made for them from his pictures (`spike/three/board.js`, `board_m.js`); `exec1`, the chairman, made up till he has his own |
-| Tuiolet's bodyguards | `watch1`, `watch2` | in the six guests' clothes till they have their own |
+| Tuiolet's bodyguards | `watch1` the broad one with the steel hand, `watch2` the lean one | made for them from his pictures (`spike/three/watch.js`) |
 | The sleeping guard | `Guard`, `S.wing.sleeper` | lobby crew |
 | The five elite guards | `Elite guard A`..`E` | lobby crew |
 | The two warriors | `Dozo` (the long blade): 212 cm, broad; `Domo` (the glaive): 224 cm, thin | their own figures, from his two pictures (below) |

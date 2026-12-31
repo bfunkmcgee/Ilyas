@@ -92,7 +92,9 @@ const DRESS={m:[
   // (the band: its leader, his silk, the velvet, gold, the wire of his mask; the second violin, his wool, the waistcoat, gold, the mask)
   [['#b0a494','#4e3022','#785a2a','#70522a','#aaa49a','#c98a64']],[['#22381e','#5a3c28','#b4935a','#22382a','#7e5c3e','#f0c6a6']],
   // (the cellist, playing and on his feet: his wool, the waistcoat, gold thread, the mask; his hair, and his skin)
-  [['#50633b','#4a2a18','#a8823e','#22402c','#7a756c','#cf9266']],[['#50633b','#4a2a18','#a8823e','#22402c','#7a756c','#cf9266']]],
+  [['#50633b','#4a2a18','#a8823e','#22402c','#7a756c','#cf9266']],[['#50633b','#4a2a18','#a8823e','#22402c','#7a756c','#cf9266']],
+  // (her two bodyguards, watch.js: the broad one, his coat, the ash of its collar, her violet along its edges, steel, no hair; the lean one the same, and his hair)
+  [['#454d56','#8d948f','#594a7c','#9aa4ae','#14121a','#2a2530']],[['#666764','#2c3132','#4c2f78','#9aa4ae','#3a3029','#d3a68d']]],
  w:[
   [['#475c70','#475c70','#a8714a','#475c70','#5a3b26','#dc9a63'],['#3d6153','#3d6153','#b59a5c','#3d6153','#1e1714'],['#7a4650','#7a4650','#c2a27a','#7a4650','#a8926c'],['#8a6a3c','#8a6a3c','#6a3a22','#8a6a3c','#3a2620']],
   [['#85856c','#85856c','#c0a05c','#a08a50','#3a2a22','#d6a583'],['#5f7a80','#5f7a80','#b8bcc0','#9aa0a6','#6a4a30'],['#8e5f4e','#8e5f4e','#c0a05c','#a88848','#1f1815'],['#6d7a56','#6d7a56','#b08a56','#8c6c3c','#9a8258']],
@@ -274,7 +276,7 @@ const STAFF=[dressed({id:'leader',r:'m',h:1.03,mask:1,at:[840,284],turn:1.9,part
   {id:'decks',r:'m',h:1.01,col:'#20301e',hair:'#1c1714',mask:0,at:[1206,352],turn:1.8,part:'decks',lift:1},
   {id:'exec1',r:'m',h:1.0,col:'#2c2c34',hair:'#a89a84',mask:4,at:[418,470],turn:.7,part:'fawn',top:1},dressed({id:'exec2',r:'w',h:1.0,mask:1,at:[392,432],turn:.4,part:'fawn',top:1,pose:'seller'},11,0),
   dressed({id:'exec3',r:'m',h:1.08,mask:1,at:[512,436],turn:2.7,part:'fawn',top:1,pose:'baron'},11,0),dressed({id:'exec4',r:'m',h:.97,mask:1,at:[490,474],turn:2.4,part:'fawn',top:1,pose:'climber'},12,0),
-  {id:'watch1',r:'m',h:1.16,col:'#16181c',hair:'#1c1714',mask:0,at:[326,450],turn:1.4,part:'guard',top:1},{id:'watch2',r:'m',h:1.14,col:'#16181c',hair:'#2a2228',mask:0,at:[574,450],turn:1.74,part:'guard',top:1}];
+  dressed({id:'watch1',r:'m',h:1.16,mask:0,at:[326,450],turn:1.4,part:'guard',top:1,pose:'broad'},17,0),dressed({id:'watch2',r:'m',h:1.14,mask:0,at:[574,450],turn:1.74,part:'guard',top:1,pose:'lean'},18,0)];
 for(const G of STAFF)if(G.fit==null)made(G);   // (the executives are guests as much as anyone)
 const TUI_AT=[450,424];
 // Where everyone is now: [{who, x, z (toward us: -depth), y (how high the floor is), yaw, pose, b}], pose one of m, w (dancing at beat b of dance D), stand, talk, walk, bow, flute, play...
@@ -340,6 +342,11 @@ function crowdPose(kind,B,t,s,b){const br=Math.sin(t*1.5+s*1.7),sw=Math.sin(t*.5
   // (three of the executives round Tuiolet: made standing straight, their arms a little away from them, and at the ball each paying court to her in a way of his own)
   case'baron':{B=Object.assign({},B,{th:21.6,sh:22.6,torso:41.3,neck:16.2,ua:20.5,fa:18,sz:1.4,heel:0});const h0=3.06*B.sz;if(b<0)return Object.assign(standPose(B,{drop:.8,A:[[0,h0,8.4],[0,h0,-8.4]],toe:[[.94,0,.34],[.94,0,-.34]],R:[3,31.4,-34.6],L:[3,31.4,-34.6]}),{one:'baron'});
     const P=standPose(B,{drop:.9+.2*br,pz:.5*sw,lean:.10+.012*br,ts:.03*sw,A:[[3,h0,9.0],[-2,h0,-8.4]],toe:[[.94,0,.34],[.94,0,-.34]],R:[25+1.2*e,13.5+.8*sw,-20+1.6*e],L:[24.5-1.0*e,14,-21+1.4*Math.max(0,-e)]});return Object.assign(P,{one:'baron',tilt:-.05+.03*sw,look:DANCE.madd(P.head,[1,.10,.04*sw],60)});}
+  // her two bodyguards, on bodies of their own lengths: the broad one with the steel hand over the other before him, who does not move; the lean one with his arms at his sides, who looks from one side of the room to the other
+  case'broad':{B=Object.assign({},B,{th:39.3,sh:41.9,torso:53.5,neck:12.6,ua:27.8,fa:24.6,sz:1.5,heel:0});const h0=3.06*B.sz;if(b<0)return Object.assign(standPose(B,{drop:-1,A:[[0,h0,10.6],[0,h0,-10.6]],toe:[[.97,0,.24],[.97,0,-.24]],R:[2,37,-52.8],L:[2,37,-52.8]}),{one:'broad'});
+    const P=standPose(B,{drop:-.95+.10*br,pz:.25*sw,lean:.015+.008*br,A:[[0,h0,11.4],[0,h0,-11.4]],toe:[[.95,0,.30],[.95,0,-.30]],R:[21.5,1.6,-43.6+.3*br],L:[18.6,-1.2,-45.6+.3*br]});return Object.assign(P,{one:'broad',look:DANCE.madd(P.head,[1,-.10,.10*sw],60)});}
+  case'lean':{B=Object.assign({},B,{th:38.6,sh:41.2,torso:50,neck:17.2,ua:27.6,fa:23.9,sz:1.35,heel:0});const h0=3.06*B.sz;if(b<0)return Object.assign(standPose(B,{drop:-1,A:[[0,h0,12.4],[0,h0,-12.4]],toe:[[.95,0,.30],[.95,0,-.30]],R:[2,35.9,-52.2],L:[2,35.9,-52.2]}),{one:'lean'});
+    const P=standPose(B,{drop:-.9+.14*br,pz:.4*sw,lean:.02+.008*br,A:[[1,h0,9.4],[-1,h0,-9.4]],toe:[[.97,0,.22],[.97,0,-.22]],R:[4.5+.3*e,23.2,-54.5],L:[4.5,23.2,-54.5]}),n=.62*Math.tanh(2.6*Math.sin(t*.46+s));return Object.assign(P,{one:'lean',look:DANCE.madd(P.head,[Math.cos(n),-.05,Math.sin(n)],60)});}
   case'climber':{const h0=3.06*B.sz+B.heel;if(b<0)return Object.assign(standPose(B,{drop:1.2,A:[[2,h0,5.6],[0,h0,-13.5]],toe:[[.86,0,.50],[.80,0,-.60]],R:[3,24.0,-55],L:[3,27,-54]}),{one:'climber'});
     const P=standPose(B,{drop:1.8+.3*br,pz:.5*sw,lean:.27+.02*br,ts:.04*sw,A:[[4,h0,4.6],[-4,h0,-5.2]],toe:[[.95,0,.30],[.95,0,-.30]],R:[17.5,.8,-12.5+.4*br],L:[16.5,1.4,-13.6+.4*br]});return Object.assign(P,{one:'climber',tilt:.10+.03*sw,look:DANCE.madd(P.head,[1,.02,.03*sw],60)});}
   case'seller':{B=Object.assign({},B,{neck:17.0});const h0=3.06*B.sz+B.heel;if(b<0)return Object.assign(standPose(B,{drop:.6,A:[[1,h0,4.4],[-1,h0,-4.4]],toe:[[1,0,.08],[1,0,-.08]],R:[3,35.5,-49],L:[3,35.5,-49]}),{one:'seller'});
