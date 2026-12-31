@@ -20,6 +20,8 @@
 //      picture of the one beside the first of the other.
 //   2g. The jump at the checkpoint (V148), the same way, and skipped from each of its shots: time runs slow in the air and is as it was after; the city behind
 //      him is solid as the last shot begins and the page's own flat picture before it ends.
+//   2h. The Tower Road's bend and the leap off the garage (V154), the same way, and skipped from each of its shots: time all but stands as the lens goes round
+//      the blast, and the fight that follows is the same one filmed or painted, some seconds into it.
 //   2f. The filmed scenes in their photographed surfaces (V144, spike/three/photo.js): with the pictures read each is another picture than the drawn one, and
 //      what happens in it is the same. (The other parts play a film in one breath, in which no picture can load: they hold the drawn one.)
 //   2e. What the cinematic review found in the prologue's side-on scenes (V137): the black under a title card and the light the ramp is cut on; a cut
@@ -34,7 +36,7 @@
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const PAGE='file://'+path.join(__dirname,process.env.PAGE||'ragdoll-skirmish-lab.html');
 const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
-const SETS={films:['the fall','the train','the opening','the lobby','the platform','the shot on the roof','the jump at the checkpoint','the films in pictures','the place after a film'],ride:['the ride between']},SET=process.argv[2];
+const SETS={films:['the fall','the train','the opening','the lobby','the platform','the shot on the roof','the bend and the leap','the jump at the checkpoint','the films in pictures','the place after a film'],ride:['the ride between']},SET=process.argv[2];
 if(SET&&SET!=='figures'&&!SETS[SET]){console.log('FAIL no such set of parts: '+SET+' (figures, ride or films)');process.exit(1);}
 const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).flat().includes(name));
 (async()=>{const exe=process.env.SK_CHROMIUM||(fs.existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':undefined),errs=[],rep=[],done=[],T0=Date.now();
@@ -137,16 +139,16 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
 
   await part('the ride between',async()=>{const{p,c,pe}=await open();
     const r=await p.evaluate(()=>{scene('chase',41);let g=0;const L0=()=>S.F.find(f=>f.leads);while(S.story.key==='chase'&&S.story.step!=='outro'&&g++<9000)step(1,0);
-      const L=L0(),o={outro:S.story.step==='outro',alive:!!L&&!L.dead&&L.hp>=1,broke:!!(L&&L.broke),under:0,top:0,lean:0,tuck:0,cuts:0,drawn:0};g=0;const n0=THREED.n;
-      while(!(S.story.key==='highway'&&S.story.step==='fight')&&g++<1600){step(1,12);const K=hero(),B=K.mount,q=S.dive&&S.dive.lorry;if(!B)continue;
+      const L=L0(),o={outro:S.story.step==='outro',alive:!!L&&!L.dead&&L.hp>=1,broke:!!(L&&L.broke),under:0,top:0,tuck:0,cuts:0,drawn:0};g=0;const n0=THREED.n;
+      while(!(S.story.key==='highway'&&S.story.step==='fight')&&g++<3200){step(1,12);const K=hero(),B=K.mount,q=S.dive&&S.dive.lorry;if(!B)continue;
         // (as high as the bars stand, leaned over, while any of the lorry's width is over him: 90 each way of its middle)
         if(q&&Math.abs(q.z-DIVE.K.z(S.dive.t))<90){const a=Math.abs(B.vroll||0);o.under++;o.top=Math.max(o.top,88*Math.cos(a)+30*Math.sin(a));}
-        if(S.hwy&&S.hwy.phase==='ramp'){o.lean=Math.max(o.lean,Math.abs(B.vroll||0));o.tuck=Math.max(o.tuck,K.rideLean||0);}}
+        if(S.story.sky!=null)o.tuck=Math.max(o.tuck,K.rideLean||0);}
       const R=S.F[1];Object.assign(o,{drawn:THREED.n-n0,fight:S.story.step==='fight',leads:!!R.leads&&!R.dead&&!R.npc&&!!R.mount,first:R.name,left:[S.dive,S.slowR,V11.rideCam,hero().rideArm,hero().rideLean].filter(v=>v!=null).length,err:THREED.err});return o;});
     expect('the pack leader cannot be killed on the Avenue: he breaks off, and is the first of the riders on the Tower Road',r.outro&&r.alive&&r.broke&&r.fight&&r.leads&&r.first==='Pack leader',J(r));
     expect('Ilyas goes under the lorry flat, with room over him: its underside stands at 72 and nothing of the bike over 50 while it is above him',r.under>8&&r.top>0&&r.top<50,J([r.under,+r.top.toFixed(1)]));
-    expect('down the ramp the bikes lean and he leans over the bars through the bend; the ride leaves nothing of itself on them for the fight',r.lean>.1&&r.tuck>.8&&!r.left&&!r.err&&!pe.length,J([+r.lean.toFixed(2),+r.tuck.toFixed(2),r.left,r.err,pe.slice(0,2)]));
-    const s=await p.evaluate(()=>[0,90,200,330,520,700,770].map(n=>{scene('highway',41);step(n+1,40);const was=S.dive?'under':S.hwy&&S.hwy.phase;if(S.cut&&S.story.step!=='fight')cutSkip();step(3,1);const K=hero();
+    expect('he leans over the bars through the bend; the ride leaves nothing of itself on them for the fight',r.tuck>.8&&!r.left&&!r.err&&!pe.length,J([+r.tuck.toFixed(2),r.left,r.err,pe.slice(0,2)]));
+    const s=await p.evaluate(()=>[0,90,200,330,520,700,900,1100,1180,1240,1330,1420].map(n=>{scene('highway',41);step(n+1,40);const was=S.dive?'under':UFILM.view?UFILM.view.name:S.hwy&&S.hwy.phase;if(S.cut&&S.story.step!=='fight')cutSkip();step(3,1);const K=hero();
       return{n,was,ok:S.story.step==='fight'&&S.hwy.phase==='road'&&!S.dive&&!S.flare&&!S.slowR&&!S.loose&&S.F.filter(f=>f.mount&&f.team!==2&&!f.npc).every(f=>f.mount.vk===1&&!f.mount.vyaw&&!f.mount.air&&Math.abs(f.mount.vroll||0)<.01&&!f.hidden)&&K.rideLean==null&&!K.rideArm};}));
     expect('skipped at any moment, everyone is on the road upright and in his place',s.every(q=>q.ok),J(s.filter(q=>!q.ok).length?s:s.map(q=>q.was)));
     const h=await p.evaluate(()=>{scene('highway',41);step(2,1);if(S.cut)cutSkip();step(3,1);S.story.kills=2;let g=0;while(!S.story.heli&&g++<4000)step(2,0);const M=S.story.white;let out=0;g=0;
@@ -396,6 +398,34 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
     expect('time runs slow while he is in the air, and as it was once he is down and on foot with the rifle',A.slow<.12&&A.after.slice(0,3).every(Boolean)&&A.after[3]==='rifle',J([A.slow,A.after]));
     expect('skipped from any of its ten shots, filmed or painted, the fight begins as it would have: the carrier a wreck and alight, its gunner dead, nothing of the ride left on him',all(A)&&all(B),J([A.skips,B.skips]));
     expect('and it is only filmed: painted, everyone is where he was to a hundredth of a unit as the fight begins',k<0&&A.marks.length===B.marks.length&&A.marks.length>=2&&!B.pe.length,k<0?A.marks.length+' of them':J([A.marks[k].slice(0,120),(B.marks[k]||'').slice(0,120)]));});
+
+  // (the Tower Road's bend, the leap off the garage and the way round the blast into the fight, filmed: spike/three/leap.js, its place skyway.js and oldtown.js. deep: how far
+  // what is behind the straight stands off the page's own wall, as the last shot begins, on its way and as it ends (1: where it would be, 0: on it). The painted
+  // run goes down the ramp there was before. The rules' dice are asked through simRand here, as the game asks them: the ride has dice of its own, SimDice.sub; fought: where everyone is a second, two and so on into the fight)
+  await part('the bend and the leap',async()=>{const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
+      await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
+      await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
+      await p.evaluate(JOIN);const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='',last0=null,mid=false,tf=null;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=simRand;S.seed=null;
+        const T=window.THREED,R=render,C=T&&T.reel.leap,o={asked:[],drawn:{},marks:[],fought:[],deep:[],skips:{},slow:1,quick:1,lean:0,tuck:0},frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;f(now);};if(C)C.auto=false;
+        const go=()=>{storyMenu(false);S.storyAuto=true;S.auto=true;storyBegin('highway',{auto:true});},where=()=>S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+f.hp+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|');
+        // (on the game's step, not the page's frame: a frame is two of them, and which two hangs on how slow the time ran before; as the fight
+        // begins the frame is ended there, acc, so that what the page does once a frame falls on the same step in both)
+        let on=true;V11.step.push(()=>{if(!on||!S.story)return;const w=S.story.key+'/'+S.story.step;if(w!==at){at=w;o.marks.push(w+' '+where());if(S.story.step==='fight'){tf=S.t;acc=DT;}}if(tf!=null&&o.fought.length<8&&S.t>=tf+1+o.fought.length)o.fought.push(where());});
+        try{go();while(n<9000&&S.story.key==='highway'&&o.fought.length<8){n++;const v=UFILM.view&&UFILM.view.name,cut=v!==last,w0=v==='home'?S.t-UFILM.view.t0:0,u=v?w0/UFILM.view.dur:0;last=v;if(v&&cut)o.asked.push(v);if(S.slowR&&S.story.step!=='fight'){o.slow=Math.min(o.slow,S.slowR.now||1);o.quick=Math.max(o.quick,S.slowR.now||1);}
+            const end=T&&v==='home'&&w0>UFILM.view.dur-UFILM.view.sit-.06&&w0<UFILM.view.dur-UFILM.view.sit-.02,half=T&&v==='home'&&u>.2&&!mid,next=T&&last0==='home'&&!v;last0=v;if(half)mid=true;
+            frame(T&&v&&(cut||v==='round'&&n%20===0)||end||half||next||n%400===0);if(cut&&v==='home')joinFirst();if(end&&UFILM.view)joinLast();if(next)joinNext('highway');if(T&&v&&C.shot)o.drawn[C.shot]=1;if(T&&v==='home'&&(cut||half||end)&&UFILM.view)o.deep.push(+(1-C.flat).toFixed(3));
+            const K=hero();if(S.hwy&&S.hwy.phase==='ramp'&&K.mount)o.lean=Math.max(o.lean,Math.abs(K.mount.vroll||0));o.tuck=Math.max(o.tuck,K.rideLean||0);
+            if(tf!=null&&!o.after)o.after=[!S.slowR,S.story.sky==null,SimDice.sub===null,!UFILM.view,K.rideLean===undefined,!K.rideArm];}
+          on=false;for(const k of three?['high','sweep','lean','climb','stray','round','home']:['home']){go();let i=0;while(i++<5000&&!(UFILM.view&&UFILM.view.name===k&&S.t-UFILM.view.t0>.02))frame(0);S.cut.skipNow=true;let j=0;while(j++<60&&S.story.step!=='fight')frame(0);frame(1);const K=hero(),M=S.F.filter(f=>f.team===1&&!f.npc),X=S.story.stray;
+            o.skips[k]=S.story.step==='fight'&&!UFILM.view&&!S.slowR&&S.story.sky==null&&SimDice.sub===null&&!S.flare&&K.rideLean===undefined&&K.mount.dep===96&&[K,...M].every(f=>f.mount&&!f.hidden&&!f.offstage&&f.mount.vk===1&&!f.mount.vyaw&&Math.abs(f.mount.vroll||0)<.01)&&M.every(f=>Math.abs(f.mount.x-f.homeX-SEAT_DX)<1)&&X.hidden&&X.mount.hide;}}
+        finally{render=R;}return Object.assign(o,{joins:__joins,err:T?T.err:null});},three);await p.context().close();return Object.assign(out,{pe});};
+    const A=await run(true),B=await run(false),shots='high sweep lean climb stray round home',missed=shots.split(' ').filter(k=>!A.drawn[k]),k=A.marks.findIndex((m,i)=>m!==B.marks[i]),q=A.fought.findIndex((m,i)=>m!==B.fought[i]),all=(L,m)=>Object.values(L.skips).length===m&&Object.values(L.skips).every(Boolean);
+    expect('the bend and the leap in the round: every shot is drawn, from out over the old town to the way round the blast and back to the page',A.asked.join(' ')===shots&&!missed.length&&!A.err&&!A.pe.length,J([A.asked.join(' '),missed,A.err,A.pe]));
+    expect('it ends on the picture the fight begins with, what is behind the road standing off as that shot begins and on the page\'s own wall before it ends',joined(A.joins,1)&&A.deep.length>=3&&A.deep[0]>.9&&A.deep[1]>.05&&A.deep[1]<.95&&A.deep[A.deep.length-1]<.001,J([A.joins,A.deep]));
+    expect('time all but stands while the lens goes round the blast, and nothing of the ride is left on him, on the clock or on the dice as the fight begins',A.slow<.05&&A.tuck>.8&&A.after&&A.after.every(Boolean)&&B.after&&B.after.every(Boolean),J([A.slow,A.tuck,A.after,B.after]));
+    expect('without the 3D the painted ramp: the bikes lean on it and he lies over the bars, and what is left of the time goes by quickly',B.lean>.1&&B.tuck>.8&&B.quick>3&&!B.pe.length,J([+B.lean.toFixed(2),+B.tuck.toFixed(2),B.quick,B.pe]));
+    expect('skipped from any of its seven shots, and painted, the fight begins as it would have: everyone on the road, upright and in his place',all(A,7)&&all(B,1),J([A.skips,B.skips]));
+    expect('and it is one fight that follows, filmed or painted: everyone where he was to a hundredth of a unit as it begins and eight seconds into it',k<0&&A.marks.length===B.marks.length&&A.marks.length>=2&&q<0&&A.fought.length===8&&B.fought.length===8,k<0?q<0?A.marks.length+' and '+A.fought.length+' of them':J(['fight',q,(A.fought[q]||'').slice(0,160),(B.fought[q]||'').slice(0,160)]):J([A.marks[k].slice(0,160),(B.marks[k]||'').slice(0,160)]));});
 
   // (the checkpoint's machines, spike/three/checkpoint.js: the carrier where the game has it, and the police cars in the page's still layer. Its picture is
   // counted where the page draws it: under the title card, and once the jump is filmed, the part before this one)
