@@ -37,8 +37,8 @@ import * as Ram from './ram.js';
 import { install as standBehind } from './stand.js';
 import { install as checkpoint } from './checkpoint.js';
 import { shield } from './carrier.js';
-import { mien, FACES } from './mien.js';
-import { portrait, PORTRAIT } from './portrait.js';
+import { mien, FACES, lineOf } from './mien.js';
+import { portrait, headShot, PORTRAIT } from './portrait.js';
 // who has a 3D figure, by his name in the game
 const CAST3 = { Orrin: ORRIN, Hesk: HESK, Odile: ODILE, Sable: SABLE, Qadir: QADIR, Brask: BRASK, Iyla: IYLA, Doran: DORAN, Kessa: KESSA, Kade: KADE, Hallowell: HALLOWELL, 'The man in white': WHITE, Amri: AMRI, Tuiolet: VIOLET, 'Steeliea': SILVER };
 // (a named one by the look the game has for him; an ordinary man by what the game rolled for him, sk_castui.js crewSpec)
@@ -299,4 +299,4 @@ export function install() { if (painted) return; V11UI.tick.push(reel, line); pa
   { let done = false; V11UI.tick.push(() => { if (done || !on() || !S.story || !['platform', 'line', 'deep'].includes(S.story.key)) return; done = carveAhead() && ixetAhead(); }); }   /* global V11UI */
   // (the Pit's: the hoods, and Nim's head for the Shelf)
   { let hood = false, nim = false; V11UI.tick.push(() => { if (!on() || nim || !S.story || !act1On()) return; const shelf = ['shelf', 'shelfstair'].includes(S.story.key); if (hood && !shelf) return; if (folkAhead(shelf)) { hood = true; nim = shelf; } }); }
-  T3.carveAhead = carveAhead; T3.wires = wires; T3.goblinKit = goblinKit; T3.mk = K => new (K.make || Figure)(null, K); T3.draw = draw; T3.K = { ILYAS, ORRIN, HESK, ODILE, SABLE, QADIR, BRASK, IYLA, DORAN, KESSA, KADE, HALLOWELL, WHITE, AMRI }; T3.kitOf = F => kitOf(F, castSpec(F)); T3.kitFor = (sp, F) => crewOK(sp) ? crewKit(sp, F) : null; T3.figOf = figOf; T3.count = count; T3.gl = () => ink && ink.r.getContext(); effects(); wires({ figOf, inkNow: () => ink, on }); bikes(); fallen(); shots(); helis(); tankGlass(T3, () => on() && !S.classicLook); standBehind(T3, () => on() && !S.classicLook); checkpoint(T3, on, { ink: () => ink || (ink = watch(inkOf())), spot, gun: mounted }); T3.fig = () => fig; T3.figOf = figOf; T3.faces = FACES; T3.portrait = PORTRAIT; V11UI.tick.push(() => { if (on() && ink) portrait(ink, figOf); }); }
+  T3.carveAhead = carveAhead; T3.wires = wires; T3.goblinKit = goblinKit; T3.mk = K => new (K.make || Figure)(null, K); T3.draw = draw; T3.K = { ILYAS, ORRIN, HESK, ODILE, SABLE, QADIR, BRASK, IYLA, DORAN, KESSA, KADE, HALLOWELL, WHITE, AMRI }; T3.kitOf = F => kitOf(F, castSpec(F)); T3.kitFor = (sp, F) => crewOK(sp) ? crewKit(sp, F) : null; T3.figOf = figOf; T3.count = count; T3.gl = () => ink && ink.r.getContext(); effects(); wires({ figOf, inkNow: () => ink, on }); bikes(); fallen(); shots(); helis(); tankGlass(T3, () => on() && !S.classicLook); standBehind(T3, () => on() && !S.classicLook); checkpoint(T3, on, { ink: () => ink || (ink = watch(inkOf())), spot, gun: mounted }); T3.fig = () => fig; T3.figOf = figOf; T3.faces = FACES; T3.portrait = PORTRAIT; FACES.shot = (F, c, W, H, o) => { const f = figOf(F); if (!f || !f.j3 || !f.j3.head) return false; headShot(ink || (ink = watch(inkOf())), f, F, c, W, H, o); return true; }; FACES.line = lineOf; V11UI.tick.push(() => { if (on() && ink) portrait(ink, figOf); }); }

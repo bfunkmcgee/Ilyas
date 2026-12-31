@@ -50,7 +50,9 @@ const GAIN = [1.75, 1.75, 1.75, 1.75, 1.9, 1.9, 1.2, 1.2, 1.25, 1.25, 1.35, 1.35
 // ---------- a head's landmarks ----------
 // lip: the line between the lips, [out to his right, height]...; w: how far out its corners are; the heights of the wings of his nose, of his eyes, his brows and his chin; eye: how far out an eye is
 const curve = Q => z => { if (z <= Q[0][0]) return Q[0][1]; for (let i = 1; i < Q.length; i++) if (z <= Q[i][0]) { const a = Q[i - 1], b = Q[i]; return lerp(a[1], b[1], (z - a[0]) / (b[0] - a[0])); } return Q[Q.length - 1][1]; };
-function marks(o, K) { const F = K.face || {}, y = mouthOf(o), her = !!o.soft && !o.man, L = { lip: F.lip || [[-2, y], [2, y]], w: F.w || (her ? 1.92 : 2.05), nose: F.nose ?? (her ? -2.35 : -2.5), eye: F.eye || [1.05, 2.68], brow: F.brow ?? (her ? 3.1 : 2.75), chin: F.chin ?? -8.5, lines: F.lines ?? (o.soft ? .7 : 1), lipCol: F.lipCol || null };
+// (a head of his own that is on its way: Ilyas's, claude/ilyas-detail. The others' are in their kits, `face`)
+const OWN = { Ilyas: { lip: [[-2.50, -5.16], [-1.60, -5.00], [-.60, -5.04], [0, -5.09], [.60, -5.04], [1.60, -5.00], [2.50, -5.16]], w: 2.32, nose: -2.5, eye: [.5, 2.86], brow: 2.45, chin: -8.9, lines: .9, lipCol: '#4a3648' } };
+function marks(o, K) { const F = K.face || o.own && OWN[K.name] || {}, y = mouthOf(o), her = !!o.soft && !o.man, L = { lip: F.lip || [[-2, y], [2, y]], w: F.w || (her ? 1.92 : 2.05), nose: F.nose ?? (her ? -2.35 : -2.5), eye: F.eye || [1.05, 2.68], brow: F.brow ?? (her ? 3.1 : 2.75), chin: F.chin ?? -8.5, lines: F.lines ?? (o.soft ? .7 : 1), lipCol: F.lipCol || null };
   L.line = curve(L.lip); L.ly = L.line(0); const T = [[-14, -.165], [L.chin, -.098], [L.ly, -.0588], [L.nose, -.0290], [L.eye[0], .0120], [L.brow, BY], [L.brow + 3.6, .076], [12, .14]]; L.Y = v => { let i = 0; while (i < T.length - 2 && T[i + 1][0] < v) i++; const a = T[i], b = T[i + 1]; return lerp(a[1], b[1], (v - a[0]) / (b[0] - a[0])); };
   const X = [[L.chin, 1], [L.ly, WM * MT / L.w], [L.nose, 1], [L.eye[0], EX * MT / L.eye[1]], [L.brow, EX * MT / L.eye[1]], [L.brow + 4, 1]]; L.X = v => { if (v <= X[0][0]) return 1; let i = 0; while (i < X.length - 2 && X[i + 1][0] < v) i++; const a = X[i], b = X[i + 1]; return lerp(a[1], b[1], cl((v - a[0]) / (b[0] - a[0]), 0, 1)); }; return L; }
 
@@ -82,8 +84,9 @@ function* make(geo, R, K) {
   // the jaw's swing at a place, and the part of it that goes with the square of how far it is open
   const swing = (i, w, x, y, s = 1) => { if (w < .004) return; const Y = y - HINGE[0], X = x - HINGE[1], a = SWING * w, one = bent(i, [Y * a * s + GLIDE * w * s, -X * a * s, 0]), two = bent(i, [-X * a * a / 2 * s, -Y * a * a / 2 * s, 0]); return [one, two]; };
   const push = o.warp ? (c, i, a, b, d) => put(c, i, ...bent(i, [a, b, d])) : put;
-  const field = (i, x, y, z, s, f, skin) => { const ax = Math.abs(z), sd = z / (ax + .07), ly = L.line(z); pushes(ax / MT * L.X(y), L.Y(y), (y - ly) / MT, ax / L.w, s, Q); const mL = sm(.39, -.39, z), e = skin && her ? 1 - her(y, ax) : 1;
-    for (let u = 0; u < NU; u++) { const g = GAIN[u] * MT * f * e, a = Q[u * 3] * g, b = Q[u * 3 + 1] * g, c = Q[u * 3 + 2] * g; if (Math.abs(a) + Math.abs(b) + Math.abs(c) < 1e-3) { if (u < 18) u++; continue; }
+  const field = (i, x, y, z, s, f, skin, lift = 0) => {   // (lift: a brow of hair comes forward as it goes up, or the bone over it hides it)
+    const ax = Math.abs(z), sd = z / (ax + .07), ly = L.line(z); pushes(ax / MT * L.X(y), L.Y(y), (y - ly) / MT, ax / L.w, s, Q); const mL = sm(.39, -.39, z), e = skin && her ? 1 - her(y, ax) : 1;
+    for (let u = 0; u < NU; u++) { const g = GAIN[u] * MT * f * e, a = Q[u * 3] * g, b = Q[u * 3 + 1] * g * (lift && u < 2 ? 1.4 : 1), c = Q[u * 3 + 2] * g + (!skin && u < 4 ? b * lift : 0); if (Math.abs(a) + Math.abs(b) + Math.abs(c) < 1e-3) { if (u < 18) u++; continue; }
       if (u < 18) { if (mL > .01) push(u, i, c * mL, b * mL, a * sd * mL); if (mL < .99) push(u + 1, i, c * (1 - mL), b * (1 - mL), a * sd * (1 - mL)); u++; } else push(u, i, c, b, a * sd); }
     const jw = Q.jw * f * sm(-1.2, 4.3, x), sl = Q.seal * .97, J2 = swing(i, jw, x, y); if (J2) { put(CI.jaw, i, ...J2[0]); put(CI.jaw2, i, ...J2[1]); put(CI.jawX, i, ...bent(i, [0, 0, -.77 * jw])); put(CI.jawZ, i, ...bent(i, [.6 * jw, 0, 0])); if (sl > .02) { put(CI.seal, i, ...J2[0].map(v => -v * sl)); put(CI.seal2, i, ...J2[1].map(v => -v * sl * (2 - sl))); } } return jw; };
   const front = (x, z) => sm(1.62, 1.2, Math.atan2(Math.abs(z), x + .5));
@@ -94,7 +97,7 @@ function* make(geo, R, K) {
   const used = new Uint8Array(nSkin); for (const i of I) used[i] = 1; yield;
   for (let i = 0; i < nSkin; i++) { if (i % 256 === 255) yield; const d = D[i * 2]; if (!used[i] || own && i < own[0] && d === ids.face || i < n0 && (eyeOf(i) || lashOf(i))) continue; let x = U[i * 3], y = U[i * 3 + 1], z = U[i * 3 + 2];
     if (lock(i)) { const q = top.get(find(i)); x = U[q * 3]; y = U[q * 3 + 1]; z = U[q * 3 + 2]; if (x < 1.5 || y > 1) continue; field(i, U[i * 3], y > L.line(z) ? y : Math.min(y, U[i * 3 + 1]), z, y > L.line(z) ? 1 : -1, front(x, z)); continue; }
-    if (d !== ids.face && d !== ids.brow && d !== ids.scalp) continue; const f = front(x, z); if (f < .002 || y < -10.5) continue; field(i, x, y, z, side[i], f, d === ids.face); }
+    if (d !== ids.face && d !== ids.brow && d !== ids.scalp) continue; const f = front(x, z); if (f < .002 || y < -10.5) continue; field(i, x, y, z, side[i], f, d === ids.face, d === ids.brow ? .55 : 0); }
   yield;
   // ----- the mouth: the lips turned in, the dark behind them, teeth over and under, a tongue -----
   const w3 = o.warp || ((x, y, z) => [x, y, z]), add = (p, c, id, em, n) => { const i = P.length / 3; P.push(...w3(p[0], p[1], p[2])); U.push(p[0], p[1], p[2]); N.push(...(n || [1, 0, 0])); C.push(...c); D.push(id, em); V.push(0, 0); side.push(0); return i; }, jawed = (i, w, p) => { const q = swing(i, w, p[0], p[1]); if (q) { put(CI.jaw, i, ...q[0]); put(CI.jaw2, i, ...q[1]); put(CI.jawX, i, 0, 0, -.77 * w); put(CI.jawZ, i, .6 * w, 0, 0); } };
@@ -114,7 +117,7 @@ function* make(geo, R, K) {
     // teeth: two bands on an arch, their edges notched between one and the next
     for (const s of [1, -1]) { const m = 41, ro = [], zM = W * .90; for (let c = 0; c < m; c++) { const q = c / (m - 1) * 2 - 1, z = q * zM, x0 = xm - .62 - (s < 0 ? .16 : 0) - 1.5 * q * q, n = Math.abs(Math.cos(q * (s > 0 ? 10.2 : 12.6))) ** .35, e = Math.abs(q) > .36 && Math.abs(q) < .52 && s > 0 ? .10 : 0, k = 1 - .55 * q * q, yb = y0 + (s > 0 ? -.34 - e + .16 * (1 - n) : -.14 - .10 * (1 - n)), yt = y0 + s * 1.05 + (s > 0 ? 0 : .1), v = [[yb, 1], [lerp(yb, yt, .55), .94], [yt, .55]].map(([y, l], j) => { const sk1 = hit(y, z), x = Math.min(x0 + (j === 1 ? .06 : 0), sk1 ? sk1.x - .5 : 99), i = add(place(x, y, z), (j < 2 ? tooth : gum).map(h => h * l * k * (n < .55 ? .72 : 1)), ids.gem, 1, nrm([1, 0, q * .8])); if (s < 0) jawed(i, 1, [x, y, z]); return i; }); if (c) for (let j = 0; j < 2; j++) I.push(ro[c - 1][j], v[j], ro[c - 1][j + 1], v[j], v[j + 1], ro[c - 1][j + 1]); ro.push(v); } }
     { const g = []; for (let r = 0; r < 7; r++) { const u = r / 6, row = []; for (let c = 0; c < 9; c++) { const q = c / 4 - 1, w = W * .66 * Math.sqrt(Math.max(.02, 1 - (1 - Math.min(1, u * 2.4)) ** 2)), z = q * w, y = y0 - .86 + .40 * Math.sqrt(Math.max(0, 1 - q * q)) + .32 * Math.sin(u * Math.PI * .8) - .30 * (1 - Math.min(1, u * 4)), x = xm - 1.0 - u * 2.8, i = add(place(x, y, z), tong.map(v => v * lerp(1, .35, u) * (1 - .3 * q * q)), ids.gem, 1, nrm([.4, 1, q * .4])); jawed(i, 1, [x, y, z]); put(CI.tongue, i, .5 * (1 - u), .85 * (1 - u) ** 1.2, 0); row.push(i); } g.push(row); } for (let r = 0; r < 6; r++) for (let c = 0; c < 8; c++) I.push(g[r][c], g[r + 1][c], g[r][c + 1], g[r][c + 1], g[r + 1][c], g[r + 1][c + 1]); } }
-  yield;
+  const inside = [nSkin, P.length / 3]; yield;
   // ----- the lines a face makes, in ink: each a ribbon on his skin with no width until it is asked for (its light, 2: drawn a little before the skin it lies on, ink.js) -----
   const inkc = sk.map(v => v * (own ? .36 : .20)), ribbon = (n, Q0, w) => { const m = 13, pt = []; for (let i = 0; i < m; i++) { const u = i / (m - 1) * (Q0.length - 1), j = Math.min(Q0.length - 2, Math.floor(u)), f = u - j, g = q => Q0[cl(q, 0, Q0.length - 1)], cr = e => { const [a, b, c, d] = [g(j - 1)[e], g(j)[e], g(j + 1)[e], g(j + 2)[e]]; return .5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f * f * f); }, z = cr(0), y = cr(1), h = hit(y, z); if (!h) return; pt.push([h.x, y, z, h.n]); }
     let was = null; pt.forEach((p, i) => { const a = pt[Math.max(0, i - 1)], b = pt[Math.min(m - 1, i + 1)], d = nrm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), nn = p[3], sd = nrm([d[1] * nn[2] - d[2] * nn[1], d[2] * nn[0] - d[0] * nn[2], d[0] * nn[1] - d[1] * nn[0]]), k = Math.sin(Math.PI * cl((i + .15) / (m - .7), 0, 1)) ** .7 * w, v = [1, -1].map(s => { const q = add([p[0] + nn[0] * .05, p[1] + nn[1] * .05, p[2] + nn[2] * .05], inkc, ids.brow, 2, nn); field(q, p[0], p[1], p[2], p[1] > L.line(p[2]) ? 1 : -1, front(p[0], p[2]), true); put(CI[n], q, ...bent(q, sd.map(v => v * s * k))); return q; }); if (was) I.push(was[0], v[0], was[1], v[0], v[1], was[1]); was = v; }); };
@@ -128,9 +131,9 @@ function* make(geo, R, K) {
   yield;
   // the skin whose facing changes: worked out again from its triangles as they are
   const n = P.length / 3, mv = new Uint8Array(n); un.forEach((c, k) => { if (k < CI.fur) for (const i of c.i) if (i < nSkin && (D[i * 2] === ids.face || D[i * 2] === ids.scalp)) mv[i] = 1; }); const T = []; for (let t = 0; t < I.length; t += 3) if (I[t] < nSkin && I[t + 1] < nSkin && I[t + 2] < nSkin && (mv[I[t]] || mv[I[t + 1]] || mv[I[t + 2]]) && !lock(I[t])) T.push(I[t], I[t + 1], I[t + 2]); const lit = []; { const s = new Uint8Array(n); for (const i of T) s[i] = 1; for (let i = 0; i < n; i++) if (s[i]) lit.push(i); }
-  yield; const all = new Set(); for (const c of un) for (const i of c.i) all.add(i); const P0 = new Float32Array(P), N0 = new Float32Array(N), Tt = new Uint32Array(T), G0 = new Float32Array(n * 3); facing(P0, Tt, lit, G0);
+  yield; const all = new Set(); for (const c of un) for (const i of c.i) all.add(i); for (let i = inside[0]; i < inside[1]; i++) all.add(i); const P0 = new Float32Array(P), N0 = new Float32Array(N), Tt = new Uint32Array(T), G0 = new Float32Array(n * 3); facing(P0, Tt, lit, G0);
   // (a point that lies where another does, at a seam of the sheet, is lit as one with it)
-  const A = (a, k) => new THREE.BufferAttribute(new Float32Array(a), k), kit = { K, o, L, R, own, n, nSkin, P0, N0, G0, T: Tt, lit: new Uint32Array(lit), act: new Uint32Array([...all]), un: un.map(c => ({ i: new Uint32Array(c.i), d: new Float32Array(c.d) })), color: A(C, 3), idem: A(D, 2), uv: A(V, 2), index: new THREE.BufferAttribute(new Uint32Array(I), 1), lids, eyes: own ? [] : R.eyes || [], lash: R.lash || [], soft: 1 - Math.min(.55, o.soft || 0), lipMid: lu.length ? [ll[ll.length >> 1], lu[lu.length >> 1]] : null };
+  const A = (a, k) => new THREE.BufferAttribute(new Float32Array(a), k), kit = { K, o, L, R, own, n, nSkin, P0, N0, G0, T: Tt, lit: new Uint32Array(lit), act: new Uint32Array([...all]), un: un.map(c => ({ i: new Uint32Array(c.i), d: new Float32Array(c.d) })), color: A(C, 3), idem: A(D, 2), uv: A(V, 2), index: new THREE.BufferAttribute(new Uint32Array(I), 1), lids, eyes: own ? [] : R.eyes || [], lash: R.lash || [], soft: 1 - Math.min(.55, o.soft || 0), inside, lips: lu.length > 3 ? [.5, .28, .72].map(q => [ll[Math.floor((ll.length - 1) * q)], lu[Math.floor((lu.length - 1) * q)]]) : [] };
   return kit; }
 function facing(P, T, lit, G) { for (let q = 0; q < lit.length; q++) { const k = lit[q] * 3; G[k] = G[k + 1] = G[k + 2] = 0; } for (let t = 0; t < T.length; t += 3) { const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; G[a] += x; G[a + 1] += y; G[a + 2] += z; G[b] += x; G[b + 1] += y; G[b + 2] += z; G[c] += x; G[c + 1] += y; G[c + 2] += z; }
   for (let q = 0; q < lit.length; q++) { const k = lit[q] * 3, l = 1 / (Math.sqrt(G[k] * G[k] + G[k + 1] * G[k + 1] + G[k + 2] * G[k + 2]) || 1); G[k] *= l; G[k + 1] *= l; G[k + 2] *= l; } }
@@ -141,8 +144,8 @@ export const MOOD = {
   warm: { sm: .46, ch: .34, sq: .16, in: .12 },
   glad: { sm: .95, ch: .74, sq: .26, sn: .2, jaw: .09, low: .1, out: .12 },
   laughing: { sm: 1, ch: .95, sq: .5, sn: .5, low: .15, jaw: .46, in: .15, droop: .14 },
-  wry: { smL: .82, chL: .46, smR: .06, sq: .24, outR: .55, droop: .1, dnL: .15 },
-  sly: { smL: .7, smR: .3, sq: .42, droop: .16, dn: .22, outR: .2 },
+  wry: { smR: .85, chR: .46, smL: .06, sq: .24, outL: .55, droop: .1, dnR: .15 },
+  sly: { smR: .72, smL: .3, sq: .42, droop: .16, dn: .22, outL: .2 },
   sad: { in: .95, dn: .2, fr: .74, chin: .34, droop: .26, sq: .1 },
   grieving: { in: 1, dn: .45, fr: .75, st: .4, sq: .66, ch: .45, jaw: .16, low: .42, chin: .3, droop: .3, sn: .2 },
   wary: { dn: .55, sq: .5, press: .3, in: .1, chin: .12 },
@@ -152,14 +155,14 @@ export const MOOD = {
   angry: { dn: 1, sq: .5, press: .5, flare: .7, sn: .34, chin: .22, fr: .28 },
   furious: { dn: 1.1, sq: .42, wide: .2, sn: .95, jaw: .36, low: .85, st: .34, flare: 1 },
   disgusted: { dn: .6, sq: .5, sn: 1, fr: .45, chin: .45, ch: .3, droop: .1 },
-  contempt: { snL: .5, smL: .5, chL: .3, droop: .28, outR: .35, press: .2, chin: .2 },
+  contempt: { snR: .5, smR: .5, chR: .3, droop: .28, outL: .35, press: .2, chin: .2 },
   surprised: { in: .9, out: 1, wide: .85, jaw: .3, funn: .14 },
   horrified: { in: 1, out: .35, dn: .35, wide: .9, jaw: .34, fr: .5, low: .24, st: .2, flare: .4 },
   hurt: { dn: 1, in: .3, sq: 1, ch: .85, sn: .6, st: .7, jaw: .13, low: .62, droop: .62 },
   effort: { dn: .95, sq: .55, sn: .5, st: .5, low: .6, jaw: .10, flare: .8 },
   weary: { in: .34, droop: .42, fr: .26, jaw: .05, dn: .1 },
   dazed: { in: .4, out: .3, droop: .5, jaw: .26, fr: .2 },
-  doubtful: { dnL: .75, outR: .95, inR: .45, frL: .4, frR: .2, sq: .22, press: .25, chin: .2 },
+  doubtful: { dnL: .75, outR: .95, inR: .45, frL: .4, frR: .2, sq: .22, press: .25, chin: .2 },   // (the crooked ones are to his right; `mood` turns them over for the side of him that is seen)
   dead: { droop: .5, jaw: .22, fr: .12 },
 };
 const SIDED = new Set(['in', 'out', 'dn', 'sq', 'ch', 'sn', 'sm', 'fr', 'st']);
@@ -204,7 +207,8 @@ export class Face {
     
     this.habit = Object.assign({}, HABIT, habit); this.w = new Float32Array(NA); this.v = new Float32Array(NA); this.to = new Float32Array(NA); this.base = new Float32Array(NA); this.own = new Float32Array(NA); if (this.habit.base) moodVec(this.habit.base, 1, this.own); this.ch = new Float32Array(CH.length); this.was = new Float32Array(CH.length + 14).fill(9); this.cu = new Float32Array(8); this.name = 'calm'; this.k = 0; this.slow = 0; this.talk = null; this.loud = 1; this.t = null; this.seed = 0; this.at = [0, 0]; this.gz = [0, 0]; this.gt = [0, 0]; this.off = [0, 0]; this.jump = .4; this.blink = 1.2; this.bk = 0; this.nod = 0; this.gain = 1; this.live = 1; this.fold = kit.o.soft ? .42 : .12; this.open = [1, 1]; this.on = false; this.shut = 0;
     const map = mt && mt.uniforms.useMap.value ? mt.uniforms.map.value : null, T = map && kit.own ? eyeTab(map) : null; this.mt = T ? mt : null; if (T) { const u = mt.uniforms; u.lidT.value = T.tab; u.eyeT.value = T.eye; u.eyeC.value.set(...T.c); u.eyeL.value.set(...T.lid); u.eyeU.value = [new THREE.Vector3(...T.un.slice(0, 3)), new THREE.Vector3(...T.un.slice(3))]; u.eyeP.value = [new THREE.Vector3(...T.pu.slice(0, 3)), new THREE.Vector3(...T.pu.slice(3))]; } this.sheet = mt; mt.uniforms.lidOn.value = .25; mesh.geometry = g; this.lids(true); }   // (lidOn .25: a face with a mouth in it: the inside of its skin is dark)
-  mood(m, k = 1, secs = 0) { if (this.name === m && this.k === k) return this; this.name = m; this.k = k; this.slow = secs; this.base.fill(0); moodVec(m, k, this.base); const h = this.habit.smile; if (h) { const b = this.base, s = Math.min(1, (b[XI.smL] + b[XI.smR]) / 1.2); for (const n in h) for (const e of SIDED.has(n) ? ['L', 'R'] : ['']) b[XI[n + e]] *= lerp(1, h[n], s); } return this; }
+  // (left: a crooked one is crooked to his left. Which it is is settled as the mood comes, and holds while it lasts)
+  mood(m, k = 1, secs = 0, left = false) { if (this.name === m && this.k === k) return this; if (this.name !== m) this.left = left; this.name = m; this.k = k; this.slow = secs; this.base.fill(0); moodVec(m, k, this.base); if (this.left) for (let i = 0; i < 18; i += 2) { const v = this.base[i]; this.base[i] = this.base[i + 1]; this.base[i + 1] = v; } const h = this.habit.smile; if (h) { const b = this.base, s = Math.min(1, (b[XI.smL] + b[XI.smR]) / 1.2); for (const n in h) for (const e of SIDED.has(n) ? ['L', 'R'] : ['']) b[XI[n + e]] *= lerp(1, h[n], s); } return this; }
   say(text, secs, voice, loud = 1) { this.talk = text ? Object.assign(speechOf(text, secs, voice), { t: 0 }) : null; this.loud = loud; return this; }
   // where he looks, from straight ahead: to his right, up (radians); null: ahead
   look(y, p) { this.at[0] = y || 0; this.at[1] = p || 0; return this; }
@@ -229,6 +233,8 @@ export class Face {
     let mv = 0; for (let i = 0; i < ch.length; i++) { const d = Math.abs(ch[i] - was[i]); if (d > mv) mv = d; } if (!force && (mv < .004 || mv < .03 && (this.odd = !this.odd))) return; was.set(ch);
     const P = this.P, B = kit.P0, act = kit.act; for (let q = 0; q < act.length; q++) { const k = act[q] * 3; P[k] = B[k]; P[k + 1] = B[k + 1]; P[k + 2] = B[k + 2]; }
     for (let c = 0; c < ch.length; c++) { const a = ch[c]; if (a < .002 && a > -.002) continue; const { i: I, d: D } = kit.un[c]; for (let q = 0, e = 0; q < I.length; q++, e += 3) { const k = I[q] * 3; P[k] += D[e] * a; P[k + 1] += D[e + 1] * a; P[k + 2] += D[e + 2] * a; } }
+    // (while his lips are together what is behind them stands back from them, or it is seen in the line between)
+    if (kit.lips.length) { let gap = 0; for (const [l, u] of kit.lips) gap = Math.max(gap, P[u * 3 + 1] - P[l * 3 + 1]); const d = 1.3 * (1 - sm(.015, .11, gap)); this.gap = gap; if (d > .01) for (let i = kit.inside[0]; i < kit.inside[1]; i++) P[i * 3] -= d; }
     const N = this.N, G = this.G, G0 = kit.G0, N0 = kit.N0, lit = kit.lit, s0 = kit.soft; facing(P, kit.T, lit, G); for (let q = 0; q < lit.length; q++) { const k = lit[q] * 3; N[k] = N0[k] + (G[k] - G0[k]) * s0; N[k + 1] = N0[k + 1] + (G[k + 1] - G0[k + 1]) * s0; N[k + 2] = N0[k + 2] + (G[k + 2] - G0[k + 2]) * s0; }   // (the shader makes it one long)
     this.geo.attributes.position.needsUpdate = this.geo.attributes.normal.needsUpdate = true; this.drawn = (this.drawn || 0) + 1; }
   // the lids and where the eyes are turned

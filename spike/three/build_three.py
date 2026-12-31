@@ -7,6 +7,7 @@ standing, walking, turning, cutting) handed to its loader as one more part. The 
     WHO=Tuiolet python3 spike/three/build_three.py    the same, opening on one of them and named for them
     python3 spike/three/build_three.py --knife    the same with the test page of the knife Non Cado in place of the show (show_knife.js)
     python3 spike/three/build_three.py --hunt    the same with the test page of how Steeliea fights (show_hunt.js)
+    python3 spike/three/build_three.py --faces    the same with the test page of the faces (show_faces.js); publish vo/ beside it
 """
 import base64
 import json
@@ -23,11 +24,16 @@ ABOUT = ('A test page for the Ilyas RPG: its people as 3D models inked to look d
 
 KNIFE = '--knife' in sys.argv[1:]
 HUNT = '--hunt' in sys.argv[1:]
+FACES = '--faces' in sys.argv[1:]
 NAME, ENTRY = ('Ilyas: the knife Non Cado', 'show_knife_main.js') if KNIFE else ('Ilyas: the Pit in 3D', 'show_main.js')
 if HUNT:
     NAME, ENTRY = 'Ilyas: how Steeliea fights', 'show_hunt_main.js'
     ABOUT = ('A test page for the Ilyas RPG: the dagger fighting style of Steeliea Razorgrove, an elf. She moves low like a tiger, lunges, somersaults and pounces. Her whole catalog, every move under its weapon, '
              'each one played at full speed or slowed, and a fight beside her or against her.')
+if FACES:
+    NAME, ENTRY = 'Ilyas: faces, test', 'show_faces_main.js'
+    ABOUT = ('A test page for the Ilyas RPG: the faces of its people as they move. Any of the cast close, in any mood, saying their lines with their lips in time, the recorded ones aloud. '
+             'And five scenes of the game with it in, the speaker\'s face beside each line.')
 if KNIFE:
     ABOUT = ('A test page for the Ilyas RPG: the knife Non Cado, made from photographs of the real one and worn on the thigh by Steeliea, an elf. Turn it over in 3D, '
              'sheathe it, see her stand, walk, draw it, cut with it and put it back, and fight her or beside her.')

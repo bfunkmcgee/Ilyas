@@ -10,7 +10,7 @@ import { VOICE } from './voice_data.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), sm = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 // ---------- how each of them wears a mood ----------
 // gain: how much of it shows; blink: how often (0 never); live: how restless; base: what is there at rest; smile: what of a smile is left out (a smile that does not reach
-// the eyes); jaw: how wide he speaks; easy, fight, win, hit: what he wears when nothing is happening, in a fight, over a man he has put down, when he is struck
+// the eyes); side: the side a crooked smile is always on (else the one we see); jaw: how wide he speaks; easy, fight, win, hit: what he wears when nothing is happening, in a fight, over a man he has put down, when he is struck
 const EVERYONE = { gain: 1, blink: 1, live: 1, jaw: 1, easy: ['calm', 1], fight: ['wary', .7], win: ['wry', .5], hit: ['hurt', 1], say: ['calm', 1] };
 export const MIEN = {
   // the desert taught him to show nothing. What gets out goes to one side of his mouth
@@ -18,7 +18,7 @@ export const MIEN = {
   // a hunter: she does not blink much, and her smile stays below the eyes
   Steeliea: { gain: .85, blink: .55, live: .5, base: { droop: .05 }, smile: { sq: .4, ch: .5 }, fight: ['sly', .75], win: ['contempt', .8], hit: ['angry', 1] },
   // sweet all over the mouth, and nothing at all in the eyes
-  Tuiolet: { gain: 1, blink: .7, live: .8, base: { smL: .10 }, smile: { sq: .05, ch: .35, droop: .3, dn: 0 }, easy: ['warm', .55], fight: ['glad', .6], win: ['glad', .9], hit: ['furious', .9], say: ['warm', .6] },
+  Tuiolet: { side: 'L', gain: 1, blink: .7, live: .8, base: { smL: .10 }, smile: { sq: .05, ch: .35, droop: .3, dn: 0 }, easy: ['warm', .55], fight: ['glad', .6], win: ['glad', .9], hit: ['furious', .9], say: ['warm', .6] },
   // his oldest friend, and it is all there to be seen
   Qadir: { gain: 1.15, live: 1.1, base: { in: .12 }, fight: ['sad', .35], win: ['sad', .6], say: ['warm', .3] },
   Orrin: { gain: 1.2, blink: .8, jaw: 1.2, base: { dn: .18 }, fight: ['angry', .7], win: ['laughing', .7] },
@@ -46,16 +46,21 @@ const LINES = {
   'Front of house was Qadir’s mess. Back of house is mine.': ['angry', .6], 'I’m only passing through.': ['wry', .5], 'Chef. Eighty-six him.': ['contempt', .8], 'Hold still. One clean cut.': ['glad', .6],
   'Ranger mithril. That coat was worth more than all three of them.': [[0, 'surprised', .35], [.35, 'wry', .8]], 'Send Hallowell the bill.': ['wry', .7], 'Mr. Hallowell isn’t taking visitors.': ['contempt', .6], 'He’ll make time.': ['grim', .6], 'You think the Sareths will thank you for this?': ['contempt', .8], 'I’m not paid to be thanked.': ['grim', .5],
   'Ilyas. Clean work tonight. The family is grateful.': ['warm', .6], 'Then take me home.': ['weary', .6], 'Thirty years I carried the family’s cup.': [[0, 'sad', .7], [.6, 'angry', .7]], 'And tonight the family drinks first. Nothing personal, Ilyas. It never is.': ['warm', .8], 'By morning, you were never ours.': ['warm', 1],
-  'Thirty years I kept your table, Ilyas.': ['angry', .8], 'Then you know I never leave without paying.': ['effort', .5], 'The family’s helicopter. I know every face they keep. Not his.': [[0, 'surprised', .4], [.6, 'wary', .9]], 'Long way down.': ['sly', .8], 'After you.': ['wry', .6], 'Give him the drums!': ['furious', .8], 'There’s more of us up top, elf.': ['glad', .7],
+  'Thirty years I kept your table, Ilyas.': ['angry', .8], 'Then you know I never leave without paying.': ['effort', .5], 'The family’s helicopter. I know every face they keep. Not his.': [[0, 'surprised', .4], [.6, 'wary', .9]], 'Long way down.': ['sly', .8], 'After you.': ['wry', .6], 'Give him the drums!': ['furious', .8],
+  // (the masked ball's, for when it is in: claude/ballroom-guests)
+  'You have never danced this.': ['sly', .6], 'You are watching your feet. We have not begun.': ['wry', .7], 'Handsome whip.': ['sly', .9], 'Someone knew I was coming, that night. I have wondered who.': [[0, 'calm', 1], [.6, 'contempt', .9]], 'What a thing to say at a party.': [[0, 'surprised', .45], [.3, 'glad', .8]],
+  'Please see our guests out.\nPlease and thank you! \u2665\uFE0E': [[0, 'warm', .8], [.5, 'glad', 1]], 'A disgraced lady and a stray. You do make a handsome pair.': [[0, 'contempt', .8], [.6, 'glad', .7]], 'If manners could kill.': ['contempt', .8], 'Much better than your waltz. Thank you for the help.': ['wry', .8], 'There’s more of us up top, elf.': ['glad', .7],
 };
 // a line nobody has looked at: by how it ends
 const guess = (t, H) => /!/.test(t) ? ['angry', .7] : /\?/.test(t) ? ['doubtful', .4] : /…|\.\.\./.test(t) ? ['weary', .5] : H.say;
+// (what a line is said with, for whoever is not in the game: the test page)
+export const lineOf = (text, id) => ({ mood: LINES[text], voice: VOICE[id] });
 const manner = K => Object.assign({}, EVERYONE, K.name === 'crew' ? HIRED : MIEN[K.name]);
 
 // ---------- what has happened to each of them ----------
 const SEEN = new WeakMap(); let seenAt = -1, fell = -99, fellF = null;
 function look(now) { if (now === seenAt) return; if (now < seenAt - .05 || now > seenAt + 2) fell = -99; seenAt = now; for (const F of S.F) { let q = SEEN.get(F); if (!q || now < q.t - .05 || q.max !== F.maxHp) SEEN.set(F, q = { hp: F.hp, max: F.maxHp, dead: !!F.dead, t: now, hit: -99, k: 0, died: F.dead ? now - 9 : 1e9 }); if (F.hp < q.hp - .01) { q.hit = now; q.k = cl(.55 + (q.hp - F.hp) / (F.maxHp || 100) * 2.2, 0, 1.15); } if (F.dead && !q.dead) { q.died = now; if (F.hp <= 0) { fell = now; fellF = F; } } if (!F.dead) q.died = 1e9; q.hp = F.hp; q.dead = !!F.dead; q.t = now; } }
-export const speaker = () => { const s = S.say; if (!s) return null; const n = s.who; return S.F.find(f => f.name === n) || (n === HERO_NAME ? S.F[0] : null) || S.F.find(f => !f.dead && !f.hidden && f.idx !== 0 && (f.title === n || f.role === n)) || null; };
+export const speaker = () => { const s = S.say; if (!s) return null; const n = s.who; return S.F.find(f => f.name === n) || (n === HERO_NAME ? S.F[0] : null) || S.F.find(f => f.name && n.startsWith(f.name + ' ')) || S.F.find(f => !f.dead && !f.hidden && f.idx !== 0 && (f.title === n || f.role === n)) || null; };
 const foeOf = F => { let b = null, d = 1e9; for (const f of S.F) { if (f === F || f.dead || f.hidden || f.team === F.team) continue; const e = Math.abs(f.p[0].x - F.p[0].x) + Math.abs(f.dep - F.dep); if (e < d) { d = e; b = f; } } return b; };
 // what he feels now: [mood, how much, how long it takes to come (seconds; 0: as fast as a face goes)]
 function feels(F, f, H, now, X) {
@@ -81,7 +86,7 @@ export function mien(f, F, K, now, px) {
   const X = f.face, H = X.habit; if (X.who !== F) { X.who = F; X.seed = (F.seed || F.idx || 0) % 97 * .37; X.t = X.come ? now - .016 : null; X.come = false; X.said = null; X.talk = null; X.strove = null; }
   X.gain = 1 + .45 * (1 - sm(40, 130, px)); X.live = reduceMotion ? 0 : 1;
   const s = S.say, sp = s ? speaker() : null; if (s && sp === F && !F.dead) { if (X.said !== s) { X.said = s; X.line = LINES[s.text] || guess(s.text, H); if (!reduceMotion) { X.say(s.text, s.dur, s.vo && VOICE[s.vo]); X.long = X.talk.len; X.talk.t = Math.max(0, now - s.t0); } } } else if (X.said) { X.said = null; if (X.talk && X.talk.t < X.talk.len) X.talk = null; }
-  const [m, k, slow] = feels(F, f, H, now, X); X.mood(m, k, slow || 0);
+  const [m, k, slow] = feels(F, f, H, now, X); X.mood(m, k, slow || 0, H.side ? H.side === 'L' : (f.a === undefined ? F.facing < 0 : Math.cos(f.a) < 0) !== !!K.pit);
   // where he looks
   let g = F.gaze !== undefined ? F.gaze : sp && sp !== F ? sp : sp === F ? foeOf(F) || near(F) : S.cut ? null : foeOf(F); if (g && g.p) g = { x: g.p[2].x, y: g.p[2].y, dep: g.dep }; X.aim = g && !F.dead ? g : null; }
 const near = F => { let b = null, d = 260; for (const f of S.F) { if (f === F || f.dead || f.hidden) continue; const e = Math.abs(f.p[0].x - F.p[0].x); if (e < d) { d = e; b = f; } } return b; };

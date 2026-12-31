@@ -8,9 +8,9 @@ export const machine = 64;   // from here up a part is a machine's: lacquer and 
 export const silver = 112;    // and two that are bright silver: its plate, and what stands up from it (113)
 export const CUTS = 10;       // the most cuts one body shows
 const VS = `precision highp float;precision highp int;
-in vec3 position,normal,color;in vec2 uv,idem;uniform mat4 modelViewMatrix,projectionMatrix;uniform mat3 normalMatrix;uniform vec3 lean;uniform float talk,face;
+in vec3 position,normal,color;in vec2 uv,idem;uniform mat4 modelViewMatrix,projectionMatrix;uniform mat3 normalMatrix;uniform vec3 lean;uniform float talk,face,lidOn;
 out vec3 vN,vC,vW;out float vJ;out vec2 vU;flat out vec2 vI;out float vZ;
-void main(){vN=normalMatrix*normal;vC=color;vU=uv;vI=idem;vec3 at=position;vJ=0.;
+void main(){vN=normalMatrix*normal;vC=color;vU=uv;vI=idem;vec3 at=position;vJ=lidOn>.1&&abs(at.z)<1.7&&at.x>3.?-1.:0.;
  // (his jaw as he speaks: what of his face is under the line of his lips goes down, and back a little; between them it is dark)
  if(talk>.01&&idem.x>13.5&&idem.x<14.5&&at.x>-2.){float s=smoothstep(2.0,3.8,abs(at.z)),k=1.-smoothstep(mix(-5.24,-7.6,s),mix(-4.96,-4.0,s),at.y),f=clamp((at.x+2.)/9.,0.,1.);vJ=(1.-smoothstep(1.9,3.0,abs(at.z)))*step(6.,at.x)*smoothstep(-5.34,-5.18,at.y)*(1.-smoothstep(-5.02,-4.90,at.y))*step(.05,talk);at.y-=talk*1.25*k*f;at.x-=talk*.35*k*f;}
  // (a face drawn fine: her lips part in the middle and meet at the corners, and her chin goes with them)
@@ -75,7 +75,7 @@ void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y,clo=1.;
   if(yy>-.4&&yy<M[2].w&&abs(xx)<.95-.4*yy/M[2].w+.12*sin(yy*2.1+s))c=mix(c,g1,.9);
   float w=1.6*sqrt(max(0.,1.-al*al/(h*h)))*(1.+.22*sin(al*2.7+s)+.14*sin(al*6.1+s*2.));
   if(w>.1&&abs(ac)<w){c=abs(ac)<w*.46?g2:g0;em=0.;}else if(w>.1&&abs(ac)<w+.5)c*=.45;}
- if(!gl_FrontFacing){if(lidOn>.1&&id==14.){c=vec3(.10,.026,.040);em=1.;}n=-n;if(backId>.5){id=backId;c=backCol;}}
+ if(!gl_FrontFacing){if(vJ<-.5&&id==14.){c=vec3(.10,.026,.040);em=1.;}n=-n;if(backId>.5){id=backId;c=backCol;}}
  // among others in one picture (reel.js): the far side of him is found here, from his own middle (zMe), not from the picture's; the light where he
  // stands (wash), and the air between him and the lens (haze: its colour, how thick)
  if(zMe<0.&&em<.5){float fr=smoothstep(-2.2,-10.5,vZ-zMe),lm=dot(c,vec3(.3,.6,.1));if(!(id>23.5&&id<63.5)&&!(id>13.5&&id<16.5||id==19.||sk>.5)&&id!=3.&&!(c.r>.5&&c.r>c.b*1.5))c=mix(c,vec3(.170,.128,.262),fr*(id>63.5?.0:id>20.5&&id<23.5?.26:lm>.35?.40:.62));}
