@@ -322,7 +322,7 @@ Not taken: the length of leg in the pictures; the house's bodies are shorter and
 
 ## The second twelve: `guest-gray-coat.jpg`, `guest-teal-jacket.jpg`, `guest-moss-coat.jpg`, `guest-robe.jpg`, `guest-cape.jpg`, `guest-brick-waistcoat.jpg`, `guest-jade-velvet.jpg`, `guest-damask.jpg`, `guest-copper-jacket.jpg`, `guest-petrol-gown.jpg`, `guest-rose-cloak.jpg`, `guest-taupe-satin.jpg`
 
-His, 30 December 2026, from Midjourney ("Make these 12 with the same fidelity and process"): twelve more of the crowd, each from before and from behind. There are many of each at the ball, in four sets of colours; the first set is the picture's own. The men are made in `spike/three/gents.js`, the women in `spike/three/ladies.js`, what they share and the one picture all twelve wear in `spike/three/twelve.js`.
+His, 30 December 2026, from Midjourney ("Make these 12 with the same fidelity and process"): twelve more of the crowd, each from before and from behind. Each stands at the ball once, in the picture's own colours (`DRESS` still has three more sets of each). The men are made in `spike/three/gents.js`, the women in `spike/three/ladies.js`, what they share and the one picture all twelve wear in `spike/three/twelve.js`.
 
 - **Gray coat:** an old man. Frock coat of gray wool with a pleated skirt behind, lapels and deep cuffs of charcoal damask, gray waistcoat, black neckcloth with an opal; long white hair tied back by the cloth of his mask.
 - **Teal jacket:** cropped jacket of teal silk with a gray satin shawl collar, gold cord at the cuffs, rust sash in folds, rust neckcloth, high wide gray trousers; close black hair to a point at the brow, thick gold hoops, a teal mask edged in gold on a gray ribbon.
@@ -338,6 +338,15 @@ His, 30 December 2026, from Midjourney ("Make these 12 with the same fidelity an
 - **Taupe satin:** square neck, sleeves in two puffs, a full skirt, a moss sash tied behind with long ends; red hair pinned up, freckles on face and shoulders, bronze leaves at her ears, a moss mask.
 
 Not taken: the length of leg and the small heads of the pictures (the house's bodies); the damask, the brocades and the leaf of the robe are redrawn simpler than they are. The cloth does not stir by itself. The cape, the robe and the rose cloak stand about and talk and are never among the dancers: their arms would go through the cloth.
+
+## The others
+
+His, 30 December 2026: "Using all the different generated guests as a reference create new guests to help fill out the remaining ballroom guests ensuring that each one is unique". There are no pictures of these: 104 guests, 51 women and 53 men, made up from what the pictures above have. Nobody at the ball now wears what somebody else wears. The six and the second twelve stand once each, where Ilyas walks past; the others are the rest of the dancers, the groups by the windows and the four executives.
+
+- **Clothes** are cut after his: tiers, petals, swags and a bustle, the koi's train, points and a sash; frock coats, tails, robes, short jackets and wraps; fur, hoods, tall collars, feathers, fans, epaulettes, a flower at the shoulder. Thirteen sleeves, twelve skirts and nine fronts for the women; nine coats, six collars and five sleeves for the men; twelve woven patterns in two sizes, sixteen necklines and eight hems.
+- **Heads:** sixteen women's hairstyles and fourteen men's, twelve cuts of mask with thirty-two paintings, six pairs of ears, crowns, combs, circlets, veils of beads.
+- **Faces:** thirty-two new ones. The shape of each lies between two of the faces measured from his pictures and is pushed further from the middle; the skin is one of the two's, made again. A face comes three or four times at most, never with the same hair or the same mask.
+- **Quieter than his.** Their colours are darker and grayer than those of the guests he sent, and they carry less, so that his stay the ones looked at.
 
 ## Their faces
 

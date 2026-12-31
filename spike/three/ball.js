@@ -17,7 +17,7 @@ import { stands, beside, SHOTS as COATS, WAKES, BACK, FALLS, door, release as le
 import { lights } from './chaperone.js';
 /* global battleToys, toyAim, SPOT, S, hero, reduceMotion, acc, DT, BALL, TOY, TOGETHER, ballH, DANCE, GROUPS, STAFF, GUESTS, TUI_AT, crowdScene */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v3 = q => [q.x, q.y, q.z], rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-export const film = { shots: null, hid: null, shot: null, n: 0, ms: 0, fine: 1, auto: true, slow: 0, was: 0, cam: null, at: null, crowd: 0 };
+export const film = { dressed: () => crowd().folk.ready(0), shots: null, hid: null, shot: null, n: 0, ms: 0, fine: 1, auto: true, slow: 0, was: 0, cam: null, at: null, crowd: 0 };
 let room = null; const place = () => room || (room = new Ballroom(inkOf()));
 export function warm() { return place().warm() && crowd().ready() && ahead(window.THREED); }
 export function release() { if (room) { room.free(); room = null; } letCrowd(); letToys(); letStands(); }
