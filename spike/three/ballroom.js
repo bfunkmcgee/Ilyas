@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { Place, Mesh3, MT } from './place.js';
 import { raw } from './set.js';
 import { cl, lerp, ease, TAU } from './shape.js';
-/* global gateAt, S, BALL, ballH, mulberry32 */
+/* global gateAt, S, BALL, ballH, mulberry32, courtRed */
 import { Hall, here } from './hall.js';
 export const NEAR = BALL.near;
 const M = MT.plain, G = MT.glow, C = { wall: [.40, .385, .36], trim: [.52, .49, .43], dark: [.20, .19, .18], floor: [.30, .285, .265], line: [.20, .19, .18], stair: [.44, .42, .38], stone: [.54, .52, .46], door: [.26, .19, .13], black: [.05, .05, .06], steel: [.13, .13, .15] };
@@ -88,7 +88,8 @@ export class Ballroom extends Place {
     const n = Math.min(280, L.length); for (let i = 0; i < n; i++) this.spot.setXYZW(i, L[i][0], L[i][1] + .5, L[i][2], L[i][3]); this.spot.needsUpdate = true; this.spots.geometry.instanceCount = n; this.spots.visible = n > 0; }
   // the light of the state it is in: the lamps nearest what is looked at (at), and what fills the dark between them. red: how far the red has come in. (a lamp of `extra` with a
   // sixth to it is lit whatever else is near)
-  light(at, extra = []) { const B = S.ball, gr = B && B.lookG || 0, r = B ? cl(B.lookK + gr, 0, 1) : 0, hue = r > 0 ? gr / (B.lookK + gr) : 0, RG = (a, b) => a.map((v, i) => lerp(v, b[i], hue)), dim = !!B && B.look === 'dim', m = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), warm = dim ? [5.4, 5.8, 7.4] : [14.5, 12.6, 9.4], K = m(warm, RG([23, 3.4, 3.9], [2.6, 11.5, 5.2]), r), L = CHAND.map(([x, y, z]) => [x, y - 6, z, 1350, K]);
+  // (when the gold comes over it, each lamp and what is looked at are as red as it still is there)
+  light(at, extra = [], t = S.t) { const B = S.ball, gr = B && B.lookG || 0, r0 = B ? cl(B.lookK + gr, 0, 1) : 0, still = (x, y, z) => B && B.court ? r0 * courtRed(x, y, -z, t) : r0, r = still(at.x, Math.min(at.y, 240), at.z), hue = r > 0 ? gr / (B.lookK + gr) : 0, RG = (a, b) => a.map((v, i) => lerp(v, b[i], hue)), dim = !!B && B.look === 'dim', m = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), warm = dim ? [5.4, 5.8, 7.4] : [14.5, 12.6, 9.4], K = m(warm, RG([23, 3.4, 3.9], [2.6, 11.5, 5.2]), r), L = CHAND.map(([x, y, z]) => [x, y - 6, z, 1350, B && B.court ? m(warm, RG([23, 3.4, 3.9], [2.6, 11.5, 5.2]), still(x, 40, z)) : K]);
     // the landing's own, over whoever stands on it; the band's when it is up
     L.push([BALL.stair.x, BALL.land.h + 270, -(BALL.land.d0 - 60), 520, m(dim ? [4.6, 4.7, 5.6] : [5.4, 4.7, 3.6], RG([8.6, 1.5, 1.6], [1.4, 5.2, 2.6]), r)]); if (B && B.lift > .3 && !dim) L.push([(BALL.lift.x0 + BALL.lift.x1) / 2, 170, -230, 420, m([1.6, 1.4, 1.1], [11, 2.4, 1.2], r)]); if (r > .02) L.push([at.x - 260, 240, at.z + 170, 620, RG([5.4 * r, .8 * r, 3.0 * r], [1.0 * r, 3.6 * r, 2.2 * r])]);
     L.push(...extra.filter(l => !l[5])); const rank = l => (l[4][0] + l[4][1] + l[4][2]) * l[3] / (160 + Math.hypot(l[0] - at.x, l[1] - at.y, l[2] - at.z)), keep = extra.filter(l => l[5]); L.sort((a, b) => rank(b) - rank(a)); this.amb = m(dim ? [.60, .63, .78] : [1.02, .94, .83], RG([1.18, .21, .25], [.24, .74, .40]), r); this.sky = m(dim ? [.46, .49, .62] : [.66, .61, .54], RG([.74, .11, .17], [.13, .46, .27]), r); this.fogC = m(dim ? [.115, .122, .165] : [.33, .295, .245], RG([.25, .035, .05], [.03, .13, .075]), r); return L.slice(0, 8 - keep.length).concat(keep); }
