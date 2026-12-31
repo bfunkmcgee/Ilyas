@@ -8,6 +8,7 @@
 //   1e. Tuiolet (V152), in no scene yet either: drawn in 3D, her face round, her hair violet, one eye green and the other red.
 //   1d. Her knife (V151, spike/three/thighrig.js): on her right thigh, drawn from it and put back, her hand on it and the blade inside its sheath all the way.
 //   1f. How she fights (V153, docs/how/steeliea.md): a knife in either hand, and the thorn wire drawn in 3D from her to him while it is out, and only then.
+//   1g. The guests at the ball: no two alike, and all of them drawn in one picture.
 //   1b. The ride from the Avenue to the Tower Road (since V129, sk_ride.js), played through and skipped: the pack leader cannot be killed on
 //      the one and leads the riders on the other; Ilyas goes under the lorry with room over him, leans over the bars through the bend, and
 //      nothing of the ride is left when the fight starts. And the helicopter goes with the man in white.
@@ -115,6 +116,18 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
       THREED.fell={};const W=THREED.wires,n0=W.n||0,out={left:!!THREED.figOf(A).leftIn,before:n0,on:0,with:0,without:0};HUNT.force={in:'',mid:'',cut:'windup',ans:'snag',out:'slink'};const g=S.game;g.phase='input';g.active=A.idx;g.aiAt=null;A.ready=0;command(A.idx,'slash');
       for(let i=0;i<260&&(i<4||g.phase==='exchange');i++){const n=W.n||0;step(1,1);const d=(W.n||0)-n;if(A.thorn&&A.thorn.D){out.on++;out.with+=d?1:0;}else out.without+=d;}HUNT.force=null;return{...out,parts:HUNT.log&&HUNT.log.beats,err:THREED.err||HUNT.err||null,fell:Object.keys(THREED.fell)};});
     expect('Steeliea has a knife in either hand, and the thorn wire is drawn in 3D while it is out and at no other time',r.left&&!r.before&&r.on>15&&r.with>=r.on*.8&&!r.without&&!r.err&&!r.fell.length&&!pe.length,J([r,pe.slice(0,3)]));await c.close();});
+
+  await part('the guests at the ball',async()=>{const{p,c,pe}=await open();
+    // (his word, 30 December 2026: "each one is unique". The band and the two at the door are not guests. In the room, filmed from above, with all of them in it: the pictures they
+    // wear have to load, which wants the page left alone between frames)
+    const r=await p.evaluate(()=>{scene('ball',41);step(4,4);S.auto=S.storyAuto=false;const B=THREED.reel.ball;B.shots.x_all=()=>({p:[450,330,560],t:[450,0,-90],fov:74,who:'KL',shake:0,all:true});S.cut=null;S.fade=0;S.ball.people='mingle';S.ball.lookK=0;
+      cutStart('test:all',(function*(){letter(0);ufilm('x_all',600);for(;;)yield*wait(60);})(),{});step(2,2);const L=DRESS.made.map(d=>({id:d[0],r:d[1],on:d[2],hair:d[2].match(/h:\w+/)[0],face:d[3],mask:d[4]})),two=f=>{const m={},o=[];for(const l of L){const k=l.r+f(l);if(m[k])o.push(m[k]+' '+l.id);m[k]=l.id;}return o;};
+      const by={},staff=[];for(const e of crowdScene(S.t).list){const w=e.who;if(w.fit==null){staff.push(w.id);continue;}(by[w.r+w.fit]=by[w.r+w.fit]||[]).push(w.id);}
+      return{made:L.length,on:two(l=>l.on),mask:two(l=>l.mask),head:two(l=>l.face+l.hair),worn:Object.values(by).filter(v=>v.length>1),guests:Object.keys(by).length,staff:staff.length,seen:L.filter(l=>!Object.values(by).some(v=>v.includes(l.id))).map(l=>l.id)};});
+    expect('nobody at the ball wears what somebody else wears, none of those made up shares a mask, or both a face and a hairstyle, and each of them is in the room',r.made>=104&&r.guests>=137&&!r.on.length&&!r.mask.length&&!r.head.length&&!r.worn.length&&!r.seen.length&&r.staff<=12,J(r));
+    let ready=false;for(let i=0;i<150&&!ready;i++){ready=await p.evaluate(()=>{step(1,1);return THREED.reel.ball.dressed();});if(!ready)await p.waitForTimeout(200);}
+    const q=await p.evaluate(()=>{const n0=THREED.reel.ball.n;step(3,1);const B=THREED.reel.ball;return{who:B.who,drawn:B.n-n0,shot:B.shot,err:THREED.err||null,fell:Object.keys(THREED.fell)};});
+    expect('all of them are made and drawn in one filmed picture, and nothing fails in it',ready&&q.shot==='x_all'&&q.drawn>0&&q.who>=120&&!q.err&&!pe.length,J([ready,q,pe.slice(0,3)]));await c.close();});
 
   await part('the Pit',async()=>{const{p,c,pe}=await open();const R=[];
     for(const [key,n] of [['roof1',500],['kitchen1',900],['backroom',900],['lostprop',900],['yard1',1100],['list',900],['yardroam',500],['lane1',700],['stairsup',900],['shelfstair',500],['shelf',900],['stairsdown',400],['toll',1900],['tamm',1700],['night',900],['sh1',1100],['sh6',800]]){
