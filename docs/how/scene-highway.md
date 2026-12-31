@@ -10,6 +10,10 @@ view. He passed the fifth sketch. It is about eighteen and a half seconds, betwe
   where everyone is from the time since `S.story.sky`; the game itself keeps them all in the fight's places.
 - **The shots**: `high` (out over the old town, their lamps coming along the road up there), `sweep` (down the drop and through the bend with him), `lean` (beside him, the leader ahead), `climb`
   (up the garage's ramp with the three and across the gap), `stray` (the fourth, too high, over Ilyas), `round` (into the wall), `home`.
+- **The fourth man is thrown off his bike** (V155; he threw both arms up before, which he found "silly and comical and unnatural"). `OFF` and `thrown`, leap.js: up on his pegs he sees the wall and
+  hauls back on the bars; the front of the bike drops out from under him and he goes up off it, his legs trailing; his left hand is torn off, he swings round the right, and that goes too; he curls up,
+  his arms round his head. He is held in the round (hold.js) by keys in the bike's own frame, and the bike flies on without him (`LONE`), its front wheel flopping over. Until he lets go he leans with
+  the bike, or his hand comes short of its grip. Painted (`strayLeap`, sk_ride.js) he hauls back on the bars and ducks behind his arm.
 - **The last move is one take.** As the fourth hits the wall time all but stops (`ROUND`: a fiftieth of its pace), and the lens goes round him and the fire and through it. Inside the
   flames the place changes from the bend to the straight (`swap`), which nobody sees. Which of the two is up is told by the time as it is lived, `S.slowR.t`, since the game's own hardly moves
   then. A skip lets go of slow time at once (`cutSkip`, sk_story.js): it is taken at the game's next step, which there is half a second off.
@@ -25,7 +29,7 @@ view. He passed the fifth sketch. It is about eighteen and a half seconds, betwe
   ride asks dice of its own (`SimDice.sub`, `RIDE_DICE`) and `hwyStand` leaves everyone where the fight has him: it is the same fight after, to a hundredth of a unit.
 - What the road hides is drawn after it and without holes in it (`mo`, skyway.js), or a phone draws the town twice over. Here (no card) the dearest shot is `lean`, 416 ms a picture; the
   Checkpoint's blast is 348.
-- **Its check** is in `filmpage` ("the bend and the leap"): every shot drawn, the city standing off as `home` begins and on its wall before it ends, the join, slow time and the dice let go of, the painted
+- **Its check** is in `filmpage` ("the bend and the leap"): every shot drawn, the city standing off as `home` begins and on its wall before it ends, the join, how the fourth man comes off his bike, slow time and the dice let go of, the painted
   ramp, skipped from each of the seven shots, and the same fight after it filmed or painted. `ridepage` skips it at twelve moments.
 - **Still open**: nobody has listened to it, and the time round the explosion is nearly silent; no phone has been timed. It is about twelve seconds longer than the painted ramp was.
 
