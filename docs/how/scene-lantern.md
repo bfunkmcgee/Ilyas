@@ -11,10 +11,9 @@
   by `bistroDoor()`). The two steps are the street's own ground (`BISTRO_STEPS` in sk_core.js; past DEP_MAX, so no fight stands on
   them). The fight is on the bistro's flags (spawn depths 150 and 160); Qadir waits at the foot of his steps (`V.zMax` lets him stand
   deeper than DEP_MAX). A scene painter's `lookUp` (here the bistro's fascia) is how high the camera keeps the picture in view in a
-  fight where the screen has room (`camBand`, never in the push-in). The outro: his near hand sweeps the coat back (`K.coatOpen`,
-  drawn by KaelLook's `flapDraw`: its lining quilted, a leather loop on it and the grenade strapped in it while `K.grenade==='coat'`),
-  takes the grenade, the other hand pulls the pin (`K.nadePin`; the ring is a `S.thrown` of kind `'pin'`), a toss and a catch
-  (`K.nadeUp`, `K.nadeAng`), then he turns his back on the door and sends it back over his shoulder and walks away as it goes; the
+  fight where the screen has room (`camBand`, never in the push-in). What follows the fight is filmed (After Qadir, below); without the 3D the page keeps to the Lantern's front, empty, while
+  he is over the road, and sees the coat opened (`K.coatOpen`, drawn by KaelLook's `flapDraw`: its lining quilted, a leather loop on it
+  and the grenade strapped in it while `K.grenade==='coat'`), the doors go and him walking in; the
   blast's wind lifts his coat (`kaelWind`); the fire in the hole lights the street (a light of the moment, `FXL.lights`).
   `node uiwork/look/vargo.js <page> <outprefix> w h dpr` shoots the stage at its moments. The dining room behind the two windows
   is drawn live (since V83, asked for): the layer paints the room without its people (`bistroInside`'s `o.live`) and the street's
@@ -29,6 +28,25 @@
   way up and at his lips, half turned to the window, on his feet facing it; the waiter with his tray up, and facing the window),
   lit from the candle on the table, and `liveDiner` and `liveWaiter` set them down (`dPut`), mirrored for whoever faces left.
   Without CastLook the old silhouettes stand in.
+- **After Qadir, filmed in the round (since V154; spike/three/carry.js, lamplight.js, alive.js).** Asked for on 31 December 2026: Ilyas "moving his body across the
+  street then putting the flower in his mouth like the script describes" (Veil_lore LN34, LN35, LN63). Forty seconds between the fight and the dining room: he kneels,
+  takes Qadir up, carries him over the road, lays him down, folds his hands, closes his eyes, takes the flower off the lining of his coat, opens Qadir's mouth and puts it in,
+  "Go home, Qadir.", gets up, sends the grenade back over his shoulder without looking, and walks back over the road and in.
+  - **Who says when.** `CARRY` (sk_story.js) has the moments, in seconds from the film's first, and `shots`, each picture's name and when it comes; `vargo`'s outro cues them
+    (`ufilm`) and plays the sounds, the coat, the pin and the blast at the same moments. A name is a function in `SHOTS` (carry.js). Move a moment there and both men follow.
+  - **His rulings (31 December).** The flower is the bloom alone, no stem. Ilyas opens Qadir's mouth, and the flower goes all the way in. Going to the door he walks with his
+    back to us. They move as if they had weight.
+  - **How they move.** `him(T)`, `body(T)` and `going(T)` are what each means to do at a moment; `rehearse` works out once what their weight makes of it (alive.js) and keeps it, so any
+    moment can be asked for and a skip or a pause changes nothing. It is done while the fight is on, 14 steps a picture (`warm`), a fifth of a second here in all. In it Ilyas's trunk
+    is on a spring over his hips (`Follow`), his arms on springs from his trunk, his eyes a little ahead of both; a hand that has hold of something (`grips`) is where that
+    is. He breathes (`Breath`). Qadir's left arm and his shins are weights on lengths (`Limp`) that hang, drag and lie; his head swings on his neck. A new movement is
+    keys for `flow` (through each moment without stopping; a stop is two keys of one value). His hips never stand higher than his legs reach (`hip0`, `foot().at`).
+  - **The mouth.** `gape` (0 to 1) turns the jaw on its hinge in the shader and leaves a hole between the lips (ink.js), with his palate and tongue behind it (`gullet`, `under1`);
+    `jaw` and `sit` in `body` say where a point of the jaw is and where the flower lies. The flower is two shapes and what is between them (`Both`): open, and gathered to go in.
+  - **The street** (lamplight.js) is solid setts, pavements and kerbs with his pictures of the houses stood up behind (`envx/art_street.js`; the blown front is laid over the wall after
+    the grenade), a lamp of its own on the near pavement (`POST`), and its wet by `mirrorAt`. As he goes in the wall does not stand before him (`through`).
+  - **Its checks** are in `filmpage` ("after Qadir"): every shot drawn, his head on his neck, the flower inside the mouth, his back to us, and the night the same skipped from any
+    shot, filmed or painted. `lookpage` has what is seen without the 3D.
 - The Lantern's set pieces (since V103, asked for: a blade-lock and a felled lamp on Lamplight Street, the cleaver on the butcher
   block in the kitchen, a fish tank in the dining room that breaks and floods the floor): sk_lantern.js (the scenes and what they leave
   in the world) and sk_lanternui.js (what only the page draws). A set piece plays between two turns of a fight (`setPiece({stage, key,
