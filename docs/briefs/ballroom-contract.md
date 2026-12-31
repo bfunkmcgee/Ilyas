@@ -103,7 +103,7 @@ So the pictures needed are: full, red over full, dim, red over dim; the floor wh
 | The band leader | `leader`, part `flute` | in one of the six guests' clothes till he has his own |
 | The ensemble | `viol1`, `viol2`, `cello`, `harp` | the same |
 | The modern band | `drums`, `bass`, `gtr1`, `gtr2`, `decks` | the same |
-| The executives | `exec1`..`exec4` | the same |
+| The executives | `exec1`..`exec4`; `exec2` the saleswoman, `exec3` the land baron, `exec4` the climber | three made for them from his pictures (`spike/three/board.js`, `board_m.js`); `exec1`, the chairman, made up till he has his own |
 | Tuiolet's bodyguards | `watch1`, `watch2` | the same |
 | The sleeping guard | `Guard`, `S.wing.sleeper` | lobby crew |
 | The five elite guards | `Elite guard A`..`E` | lobby crew |
