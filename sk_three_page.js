@@ -129,6 +129,18 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
     const q=await p.evaluate(()=>{const n0=THREED.reel.ball.n;step(3,1);const B=THREED.reel.ball;return{who:B.who,drawn:B.n-n0,shot:B.shot,err:THREED.err||null,fell:Object.keys(THREED.fell)};});
     expect('all of them are made and drawn in one filmed picture, and nothing fails in it',ready&&q.shot==='x_all'&&q.drawn>0&&q.who>=120&&!q.err&&!pe.length,J([ready,q,pe.slice(0,3)]));await c.close();});
 
+  await part('the security office and the Aria Duet',async()=>{const{p,c,pe}=await open();
+    // (his word, 31 December 2026: "slide operated so the slides of the handguns should go back when fired"; and the rule that no weapon is painted: in the case too they are the 3D ones)
+    let pics=false;for(let i=0;i<150&&!pics;i++){pics=await p.evaluate(()=>{EnvLook.picsAsk('service');return EnvLook.picsReady('service');});if(!pics)await p.waitForTimeout(100);}
+    const r=await p.evaluate(()=>{const A=EnvLook.pic('service'),out={has:A?Object.keys(A.im).sort().join():''},T3=THREED,pi=T3.pistol;let n=0,bad=0;T3.pistol=function(...a){const k=pi.apply(this,a);n++;if(!k)bad++;return k;};
+      scene('wing',41);for(let i=0;i<1500&&!(S.ex&&S.ex.on&&!S.cut);i++){if(S.cut&&S.cut.skip)cutSkip();step(2,0);}S.auto=S.storyAuto=false;const K=hero(),W=S.wing;W.inside=true;putAt(K,WING.at.case[0],WING.at.case[1],1);S.cam=null;step(40,2);exRun(S.ex.spots.find(s=>s.id==='case'));step(120,20);out.shut=[W.case,W.guns,n];
+      for(let i=0;i<900&&S.cut;i++)step(1,30);n=0;step(20,1);out.open=[W.case,W.guns,n,!!K.holsters,!!S.story.flags.pistols];out.bad=bad;T3.pistol=pi;return out;});
+    expect('the case has the pair in it as they are in his hands, in 3D, till he takes them',/case,charge,cover,desk,hall,office/.test(r.has)&&r.shut[0]===0&&r.shut[1]&&r.shut[2]>=2&&!r.bad&&r.open[0]===1&&!r.open[1]&&!r.open[2]&&r.open[3]&&r.open[4],J([pics,r]));
+    const q=await p.evaluate(()=>{THREED.fell={};scene('order',41);for(let i=0;i<6000&&!(S.story.step==='fight'&&!S.cut&&S.game.phase==='input'&&S.game.active===0);i++){if(S.say)S.say.adv=true;step(1,0);}S.auto=S.storyAuto=false;const K=hero(),back=()=>{const f=THREED.figOf(K),R=f&&f.other,g=m=>m&&m.userData.gun?-Math.min(...m.userData.gun.map(o=>o.matrix.elements[12])):-1;let L=null;if(f)for(const[it,m]of f.lent)if(it!==R&&m.userData.gun)L=m;return[g(f&&f.lent.get(R)),g(L)];};
+      step(4,1);const out={still:back(),max:[0,0],first:null,t:[],jam:0};K.duetAt=null;K.duetN=0;command(0,'double');for(let i=0;i<400&&S.game.phase==='exchange';i++){step(1,1);const b=back();for(const k of[0,1]){if(b[k]>.5&&out.first==null)out.first=k;out.max[k]=Math.max(out.max[k],b[k]);}}
+      step(40,1);out.t=(K.duetAt||[]).slice();out.home=back();out.err=THREED.err||null;out.fell=Object.keys(THREED.fell);return out;});
+    expect('a double tap: his left goes first and then his right, the slide of each runs back as it fires and is home again after, and nobody in the hallway is painted',q.first===1&&q.t.length===2&&q.t[1]<q.t[0]&&q.max.every(v=>v>3.5&&v<4.6)&&q.still.every(v=>Math.abs(v)<.01)&&q.home.every(v=>Math.abs(v)<.01)&&!q.err&&!q.fell.length&&!pe.length,J([q,pe.slice(0,3)]));await c.close();});
+
   await part('the Pit',async()=>{const{p,c,pe}=await open();const R=[];
     for(const [key,n] of [['roof1',500],['kitchen1',900],['backroom',900],['lostprop',900],['yard1',1100],['list',900],['yardroam',500],['lane1',700],['stairsup',900],['shelfstair',500],['shelf',900],['stairsdown',400],['toll',1900],['tamm',1700],['night',900],['sh1',1100],['sh6',800]]){
       R.push(await p.evaluate(([key,n])=>{THREED.fell={};const n0=THREED.n;scene(key,41);let over=0,crate=0;const who=new Set();

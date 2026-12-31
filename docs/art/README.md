@@ -221,7 +221,7 @@ show. He passed them the same day: "I think that's awesome!"
 
 ![A long steel wall seen straight on, gilt lines in its joints, framed panels under a rail, a riveted door with gold light in its pane](hallway-2.jpg)
 
-For the masked ball, the hallway behind the service door. He sent three on 31 December 2026: "Here are some hallway pictures to work from". How it is made from them is in [hallway/README.md](hallway/README.md). He has not passed it yet.
+For the masked ball, the hallway behind the service door. He sent three on 31 December 2026: "Here are some hallway pictures to work from". How it is made from them is in [hallway/README.md](hallway/README.md). He passed it the same day.
 
 **The second leads.** It has the game's own layout nearly to the inch: the door at the right end, the way into the office at the left.
 
@@ -239,7 +239,7 @@ For the masked ball, the hallway behind the service door. He sent three on 31 De
 
 ![A steel room with small warm lamps along the top, three green screens in brass-cornered frames, a rifle rack, a lit case on walnut, a desk and a white door](office-4.jpg)
 
-For the masked ball, the room at the left end of the hallway. He sent four on 31 December 2026: "Here are photos for the security office and the handgun case and the handguns". How it is made is in [hallway/README.md](hallway/README.md). He has not passed it yet.
+For the masked ball, the room at the left end of the hallway. He sent four on 31 December 2026: "Here are photos for the security office and the handgun case and the handguns". How it is made is in [hallway/README.md](hallway/README.md). He passed it the same day.
 
 - **From the fourth**: the brass-cornered frames on the three monitors, the rifle rack between mesh doors, the walnut behind the case, the row of small warm lamps.
 - **From the first** (`office-1.jpg`): the coat on its hook, the brass desk lamp, the worn brown chair, the coffee and the sandwich, the white card on the desk.
@@ -259,7 +259,7 @@ For the masked ball, the room at the left end of the hallway. He sent four on 31
 
 ![Two long steel service pistols muzzle to muzzle on red-brown velvet, a gold flower and staff on each, burl grips](aria-2.jpg)
 
-Maben's matched pair, and the case they are kept in. "Model the handguns by combining features from both handgun versions here, I would like them to be slide operated so the slides of the handguns should go back when fired" (31 December 2026). `spike/three/ariaduet.js`; in his hands, `spike/three/duo.js`; in the case, `duetCase` in `envx/env_service.js`. He has not passed them yet.
+Maben's matched pair, and the case they are kept in. "Model the handguns by combining features from both handgun versions here, I would like them to be slide operated so the slides of the handguns should go back when fired" (31 December 2026). `spike/three/ariaduet.js`; in his hands, `spike/three/duo.js`; in the case, `duetCase` in `envx/env_service.js`. He passed them the same day.
 
 - **From the first**: the blued steel, the rib along the top with its sights, the silver muzzle, the round knob at the back, the flared grip.
 - **From the second**: the slide the whole length of the gun with grooves at the back, the gold flower and the note, the hammer, the grey frame and round guard, burl held by two screws. The gold staff is in both.
