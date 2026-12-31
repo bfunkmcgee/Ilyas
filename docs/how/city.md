@@ -22,5 +22,6 @@ place against are in [docs/art](../art/README.md): open them before drawing or c
   (tower.js), shared by the roof and the cradle's tower, with the swell stood far off behind it as a picture (roof.js); the cradle's glass
   gives the pipes back by a few lines of shader (`SWELL`, tower.js); the back of the tower and its scaffold are the fall's (set.js, `run`,
   `SCAF`). The scaffold stops 26 under the roof's lip: any higher and it stands across the picture where he goes over.
+- **Old towns seen from above** are built for the Tower Road's bend (since V154; spike/three/oldtown.js, scene-highway.md), after the second skyline picture; the skyline behind them is the page's own.
 - **As pictures (V144):** the filmed city is a picture made from these painters' own drawing of it (`docs/art/prologue/cityref.js`), so every shaft stands where the kit puts it; the streets far below the filmed roof and cradle are a photograph of streets in place of the old lit
   grid (`topP`, set.js). Change the kit and those pictures have to be made again.
