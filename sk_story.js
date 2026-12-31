@@ -940,10 +940,10 @@ function bistroDoor(){const L=typeof EnvLook!=='undefined'&&EnvLook.S&&EnvLook.S
 function bistroCam(x,w,k,top,foot,wn,topN,footN){camTo(x,w,k);Object.assign(S.camCut,{band:{top,foot},bandN:{top:topN??top-40,foot:footN??foot+30},wn:wn||null});}
 const flagsY=d=>prjY(GB-KERB_H,d);
 // What he does for Qadir after the fight, in seconds from the film's first: he takes his weight; walks with him, from and to; sets him down; draws his arms out;
-// closes his eyes; opens his coat; takes the flower off its lining; puts it in Qadir's mouth; says his line; gets up; the grenade comes out, its pin, and goes;
+// closes his eyes; opens his coat; takes the flower off its lining; opens Qadir's mouth; puts the flower in it; says his line; gets up; the grenade comes out, its pin, and goes;
 // it lands, and goes off. shots: the film's, in order (spike/three/carry.js), and when each comes
-const CARRY={lift:2.5,walk:[4.0,11.0],lay:11.1,arms:13.2,eyes:14.9,coat:16.3,take:17.5,set:20.9,word:22.9,up:25.6,nade:27.3,pin:28.1,throw:29.1,land:30.4,boom:30.9,end:34,
-  shots:[['kneel',0],['lift',2.45],['cross',4.5],['faces',8.4],['lay',11],['straight',13.3],['coat',16.35],['mouth',19.35],['word',22.6],['away',25.4],['blast',30.1]]};
+const CARRY={lift:2.5,walk:[4.0,11.0],lay:11.1,arms:13.2,eyes:14.9,coat:16.3,take:17.5,open:20.9,set:23.4,word:26.0,up:28.7,nade:30.4,pin:31.2,throw:32.2,land:33.5,boom:34.0,end:37.1,
+  shots:[['kneel',0],['lift',2.45],['cross',4.5],['faces',8.4],['lay',11],['straight',13.3],['coat',16.35],['mouth',19.35],['petals',20.75],['word',25.6],['away',28.5],['blast',33.2]]};
 STAGES.push({key:'vargo',num:'IV',title:'Lamplight Street',sub:'Outside the Lantern Bistro, five to midnight',arena:'street',next:'dining',flagsOut:{grenade:false,blown:true},
   foes:[{name:'Qadir',seed:7001,weapon:'axe',skill:3,temper:'brute',hp:96,color:'#ff6b5b'}],
   spawn:[[150,150],[380,160,1]],
@@ -967,8 +967,8 @@ STAGES.push({key:'vargo',num:'IV',title:'Lamplight Street',sub:'Outside the Lant
     yield* wait(.1);},
   introSkip(st){const K=hero(),V=S.F[1];K.station=st.spawn[0][0];K.lane=K.dep=st.spawn[0][1];K.offstage=false;K.facing=1;K.build();
     V.zMax=null;V.station=V.homeX;V.lane=V.dep=V.homeZ;V.facing=-1;V.build();},
-  // He takes Qadir up off the flags and carries him over the road, out of reach of what is coming, lays him straight, closes his eyes and puts the flower in his
-  // mouth; then the grenade goes back over his shoulder, and he does not look. Filmed in the round where the page can (spike/three/carry.js: UFILM's shots, in
+  // He takes Qadir up off the flags and carries him over the road, out of reach of what is coming, lays him straight, closes his eyes, opens his mouth
+  // and puts the flower in it; then the grenade goes back over his shoulder, and he does not look. Filmed in the round where the page can (spike/three/carry.js: UFILM's shots, in
   // the order of CARRY.shots, and when each thing in them happens). Without 3D the page keeps to the Lantern's front while he is gone over the road with him.
   *outro(st){const K=hero(),V=S.F[1],D=bistroDoor(),C=CARRY,dX=prjX(D.x,D.dep);
     letter(1);bistroCam(clamp((prjX(K.station,K.dep)+dX)/2,300,600),760,1,D.fascia-16,flagsY(140)+30,440,-72,flagsY(140)+40);
