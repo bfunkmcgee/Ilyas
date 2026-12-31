@@ -11,11 +11,11 @@ import * as LK from './faces_data.js';
 import { headPts, rng } from './model.js';
 import { add, sub, mul, nrm, cross, dot, len, madd, mix, cl, lerp, ease, TAU } from './shape.js';
 /* global DANCE */
-export const N = 14, B = { hip: 0, chest: 1, head: 2, uaR: 3, faR: 4, uaL: 5, faL: 6, thR: 7, shR: 8, thL: 9, shL: 10, ftR: 11, ftL: 12, skirt: 13 }, HANGS = 15;
+export const N = 15, B = { hip: 0, chest: 1, head: 2, uaR: 3, faR: 4, uaL: 5, faL: 6, thR: 7, shR: 8, thL: 9, shL: 10, ftR: 11, ftL: 12, tool: 13, hold: 14 }, HANGS = 15;
 // what colour a part takes: the guest's own cloth, skin, hair, mask, second cloth and trimming, or one that is everyone's
 export const SLOT = { cloth: 0, skin: 1, hair: 2, mask: 3, trouser: 4, second: 5, trim: 6, white: 7, glove: 8, dark: 9, wood: 10, iris: 11, eye: 12, gold: 13, olive: 14, rust: 15, ochre: 16, sage: 17, cream: 18, velvet: 19, amber: 20, leather: 21, silver: 22, ruby: 23, sapphire: 24, sky: 25, crystal: 26, jet: 27, emerald: 28, topaz: 29, steel: 30, teal: 31 };
 // (what a part is made of: 1 satin, 2 velvet, 3 metal, 4 silk, 5 lacquer, 6 a petal, 7 a cut stone)
-export const PLAYS = { flute: 1, bow: 2, low: 3, strum: 4, drum: 5 }, HELD = 6, MASKED = 7, BARE = 8;   // (a part drawn only for whoever plays, holds his flute, has his mask on, has it off)
+export const PLAYS = { flute: 1, bow: 2, low: 3, strum: 4, drum: 5 }, HELD = 6, MASKED = 7, BARE = 8, EMPTY = 9;   // (a part drawn only for whoever plays, holds what he plays, has his mask on, has it off, has nothing in his hands)
 const K = SLOT, D2 = Math.PI / 180, AW = 2048, AH = 1024;
 const un = (s, T) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new T(a.buffer); };
 // a value along a table of rows [at, ...], smooth through every row
@@ -94,10 +94,10 @@ const ROUND = 1.75, DEEP = () => Math.ceil((Object.keys(LK.PIC).length - 6) / 5)
 export const AH2 = 1536, FACE2_AT = name => { const i = Object.keys(LK.PIC2).indexOf(name); return [i % 8 * 256, Math.floor(i / 8) * 384]; };
 export function skinHead(h, n, soft = .5, own) { const { kit } = h, one = typeof n === 'string', two = one && LK.PIC2[n], cn = kit.lite ? 12 : one ? 48 : 38, rn = kit.lite ? 9 : one ? 58 : 44, [x0, y0] = two ? FACE2_AT(n) : one ? FACE_AT(n) : FACES[n], W = 256, H = one ? 384 : 256; h.own = own;
   h.uv = p => { const q = mul(sub(p, h.o), 1 / h.k), t = cl(Math.atan2(q[2], q[0] + .4) / ROUND, -1, 1), u = .5 - (1.35 * t - .35 * t * t * t) / 2, v = cl((10 - q[1]) / 20, 0, 1); return two ? [(x0 + 1 + (W - 2) * u) / AW, (y0 + 1 + (H - 2) * v) / AH2] : one ? [(x0 + 1 + (W - 2) * u) / 1280, (y0 + 1 + (H - 2) * v) / DEEP()] : [x0 + 1 + (W - 2) * u, y0 + 1 + (H - 2) * v]; };
+  // (a face is lit as one soft form: what the light falls on is part its own shape, part a smooth one, and round the side nearly all of it)
+  h.bend = (p, q) => { const v = mul(sub(p, h.o), 1 / h.k), e = nrm([(v[0] + .5) / 64, (v[1] + .3) / 88 * lerp(1, .28, ease(-v[1] / 2.5) * ease((v[0] + 3) / 7)), v[2] / 40]), m = Math.max(soft, .9 * ease((-5.6 - v[1]) / 1.2), .92 * ease((Math.abs(Math.atan2(v[2], v[0] + .4)) - .30) / .34)); return nrm([0, 1, 2].map(j => q[j] * (1 - m) + e[j] * m)); };
   const el = v => v < .12 ? lerp(-76, -52, v / .12) : v < .76 ? lerp(-52, 4, (v - .12) / .64) : lerp(4, 68, (v - .76) / .24), az = u => { const s = u * 2 - 1; return 2.05 * Math.sign(s) * Math.abs(s) ** (kit.lite ? 1.15 : 1.4); };
-  kit.sheet(steps(rn, v => steps(cn, u => h.on(az(u), el(v) * D2))), { b: h.b, slot: K.skin, id: 'face', tile: two ? 16 : one ? 12 : 0, out: (_r, _c, p) => sub(p, h.o), uv: (_r, _c, p) => h.uv(p),
-    // (a face is lit as one soft form: what the light falls on is part its own shape, part a smooth one, and round the side nearly all of it)
-    bend: (p, q) => { const v = mul(sub(p, h.o), 1 / h.k), e = nrm([(v[0] + .5) / 64, (v[1] + .3) / 88 * lerp(1, .28, ease(-v[1] / 2.5) * ease((v[0] + 3) / 7)), v[2] / 40]), m = Math.max(soft, .9 * ease((-5.6 - v[1]) / 1.2), .92 * ease((Math.abs(Math.atan2(v[2], v[0] + .4)) - .30) / .34)); return nrm([0, 1, 2].map(j => q[j] * (1 - m) + e[j] * m)); } });
+  kit.sheet(steps(rn, v => steps(cn, u => h.on(az(u), el(v) * D2))), { b: h.b, slot: K.skin, id: 'face', tile: two ? 16 : one ? 12 : 0, out: (_r, _c, p) => sub(p, h.o), uv: (_r, _c, p) => h.uv(p), bend: h.bend });
   gaze(h, (z, y, up) => h.at(h.front(z, y, up + .06)), own && own.always ? 0 : BARE, Object.assign({}, own, { bare: 1 })); }
 // Eyes, as they are measured on whoever it is (UPR, LOW: the points of his lids, from the outer corner in, his right and his left). on (z, y, off): a place on whatever they show through.
 // o: iris, irisSh: its colour; r: how big; look: how far to his right and how far up they look; drop: how far his lids are down; line: how heavy his upper lid's edge is, wing: and how far it goes on

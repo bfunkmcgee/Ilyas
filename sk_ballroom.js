@@ -88,7 +88,9 @@ const DRESS={m:[
   // (the envoy: his wool, green satin, the sash, the blindfold; the fox: his velvet, the lining and the bow's olive, brass, the mask)
   [['#29332e','#252f2a','#5a3a30','#0e111a','#827c70','#d8bfae']],[['#4e1613','#7c7044','#8e7038','#7c5c2a','#5e2817','#ecd2b8']],
   // (the land baron: his brocade, the neckcloth, the wheat on his mask, the mask; the climber: his velvet, his boots, steel, the glass over his eyes)
-  [['#6a3428','#464f22','#8c6c38','#33351f','#6a4e34','#e0a48a']],[['#5c622c','#454b22','#b8bcc0','#265012','#866848','#e6c2a8']]],
+  [['#6a3428','#464f22','#8c6c38','#33351f','#6a4e34','#e0a48a']],[['#5c622c','#454b22','#b8bcc0','#265012','#866848','#e6c2a8']],
+  // (the band: its leader, his silk, the velvet, gold, the wire of his mask; the second violin, his wool, the waistcoat, gold, the mask)
+  [['#b0a494','#4e3022','#785a2a','#70522a','#aaa49a','#c98a64']],[['#22381e','#5a3c28','#b4935a','#22382a','#7e5c3e','#f0c6a6']]],
  w:[
   [['#475c70','#475c70','#a8714a','#475c70','#5a3b26','#dc9a63'],['#3d6153','#3d6153','#b59a5c','#3d6153','#1e1714'],['#7a4650','#7a4650','#c2a27a','#7a4650','#a8926c'],['#8a6a3c','#8a6a3c','#6a3a22','#8a6a3c','#3a2620']],
   [['#85856c','#85856c','#c0a05c','#a08a50','#3a2a22','#d6a583'],['#5f7a80','#5f7a80','#b8bcc0','#9aa0a6','#6a4a30'],['#8e5f4e','#8e5f4e','#c0a05c','#a88848','#1f1815'],['#6d7a56','#6d7a56','#b08a56','#8c6c3c','#9a8258']],
@@ -104,7 +106,9 @@ const DRESS={m:[
   // (Sorrel, who is nobody's guest: the coat and the mantle, the satin under it, the thread it is worked in, the gauze)
   [['#282425','#544a49','#453c3d','#6b6160','#b0adab','#3b2d3d']],
   // (the saleswoman of Hallowell Arms: her silk, the strap, the buttons, the brass over her eyes)
-  [['#93692a','#4a2616','#86683a','#927a3c','#5c3018','#e6c0a4']]]};
+  [['#93692a','#4a2616','#86683a','#927a3c','#5c3018','#e6c0a4']],
+  // (the first violin: her wool, the cords of the mask, gold, the mask)
+  [['#263a22','#1a2c1a','#b4935a','#22382a','#33211a','#eec4aa']]]};
 // The second twelve of the crowd, from his pictures of 30 December too (gents.js, ladies.js), by fit from 20 on: the gray frock coat, the teal jacket, the moss coat with cords, the brocade robe,
 // the slate cape, the brick waistcoat; the jade velvet, the damask lady, the copper jacket, the petrol gown, the rose cloak, the taupe satin. Colors as above, the picture's own first.
 Object.assign(DRESS,{m2:[
@@ -257,8 +261,8 @@ const GUESTS=(()=>{const L=[],C=['#3a2036','#1f3a44','#4a2a1c','#22324a','#3e3a2
     dressed({id:'moth',r:'w',pair:null,h:1.04,mask:1,late:0,at:[1664,250],turn:Math.PI/2,pose:'moth',train:64,trail:64},9,0),dressed({id:'envoy',r:'m',pair:null,h:1.04,mask:1,late:0,at:[-945,248],turn:Math.PI/2,pose:'envoy'},9,0),dressed({id:'fox',r:'m',pair:null,h:1.03,mask:1,late:0,at:[-725,244],turn:Math.PI/2,pose:'fox'},10,0));
   return L;})();
 // the ones with work to do: the band leader and his flute, the four who play for the waltz, the five on the lift; the executives round Tuiolet and the two who guard her
-const STAFF=[{id:'leader',r:'m',h:1.03,col:'#5a4320',hair:'#c9c2b2',mask:3,at:[840,284],turn:1.9,part:'flute'},
-  {id:'viol1',r:'w',h:.98,col:'#26343a',hair:'#3a2a1c',mask:1,at:[796,346],turn:1.5,part:'bow'},{id:'viol2',r:'m',h:1.0,col:'#22282e',hair:'#6a5a48',mask:4,at:[842,352],turn:1.6,part:'bow'},
+const STAFF=[dressed({id:'leader',r:'m',h:1.03,mask:1,at:[840,284],turn:1.9,part:'flute',own:'maestro'},13,0),
+  dressed({id:'viol1',r:'w',h:.98,mask:1,at:[786,344],turn:1.52,part:'bow',own:'violin'},12,0),dressed({id:'viol2',r:'m',h:1.0,mask:1,at:[845,353],turn:1.6,part:'bow',own:'fiddler'},14,0),
   {id:'cello',r:'m',h:1.02,col:'#26262e',hair:'#1c1714',mask:5,at:[886,346],turn:1.6,part:'low'},{id:'harp',r:'w',h:.99,col:'#38303e',hair:'#a89a84',mask:2,at:[930,354],turn:1.8,part:'pluck'},
   {id:'drums',r:'m',h:1.0,col:'#3a1c1c',hair:'#1c1714',mask:0,at:[1120,372],turn:1.57,part:'drum',lift:1},{id:'bass',r:'w',h:1.0,col:'#2a1a22',hair:'#6a2a2a',mask:0,at:[1046,340],turn:1.4,part:'strum',lift:1},
   {id:'gtr1',r:'m',h:1.03,col:'#1e2024',hair:'#3a2a1c',mask:0,at:[1086,330],turn:1.5,part:'strum',lift:1},{id:'gtr2',r:'w',h:.98,col:'#3e2416',hair:'#2a2228',mask:0,at:[1160,332],turn:1.7,part:'strum',lift:1},
@@ -289,7 +293,7 @@ function crowdAt(t=S.t){const B=S.ball;if(!B||B.people==='gone')return[];const o
         put(G,px,pd,on?Math.atan2(-(ld-d0),lx-x0)+(B.people==='after'?Math.PI:0):u>=.5?h[2]:yaw??h[2],on?'walk':u>=.98||R===c?'stand':pose,{step:k*far,as:!on&&back?G.r+G.pair%3:null});continue;}}
     put(G,x,d,yaw,pose);}
   for(const G of STAFF){let[x,d]=G.at,y=null;if(G.lift){if(B.lift<=.01)continue;y=lerp(-BALL.lift.deep,BALL.lift.up,sstep(B.lift));}
-    put(G,x,d,G.turn,G.part==='flute'&&B.call!=null&&t-B.call<3.2?'flute':G.part==='fawn'||G.part==='guard'?G.pose||G.part:D||B.people==='mingle'?G.part==='flute'?'stand':G.part:'stand',{b:D?bt:(t-B.t0)*1.6,y:y??ballH(x,d)});}
+    put(G,x,d,G.turn,G.own?G.own+(G.part==='flute'?B.call!=null&&t-B.call<3.2?':plays':D||B.people==='mingle'?':leads':':rests':D||B.people==='mingle'?':plays':':rests'):G.part==='flute'&&B.call!=null&&t-B.call<3.2?'flute':G.part==='fawn'||G.part==='guard'?G.pose||G.part:D||B.people==='mingle'?G.part==='flute'?'stand':G.part:'stand',{b:D?bt:(t-B.t0)*1.6,y:y??ballH(x,d)});}
   return out;}
 // ---------- how they stand, talk and play ----------
 // A body for whoever is not dancing, in the terms a dance gives one in (danceAt): on his own spot, facing along x, his right toward z. s: whose (so that no two sway together);
@@ -297,7 +301,8 @@ function crowdAt(t=S.t){const B=S.ball;if(!B||B.people==='gone')return[];const o
 function standPose(B,o){const k=1.02*B.sz,h0=3*k+B.heel,L=B.th+B.sh,P=[o.px||0,h0+L*.985-(o.drop||0),o.pz||0],u=DANCE.nrm([Math.sin(o.lean||0),Math.cos(o.lean||0),o.side||0]),C=DANCE.madd(P,u,B.torso),ts=o.ts||0,fs=[Math.cos(ts),0,-Math.sin(ts)],rs=[Math.sin(ts),0,Math.cos(ts)],head=DANCE.madd(C,u,B.neck),
     A=o.A||[[2,h0,6.2*k],[-2.5,h0,-6.2*k]],sh=[1,-1].map(s=>DANCE.madd(C,u,-4.2*B.sz,rs,s*12.4*B.sz)),H=[o.R,o.L].map((q,i)=>{const s=i?-1:1,p=q?DANCE.madd(C,fs,q[0],rs,s*q[1],u,q[2]):DANCE.madd(sh[i],[0,-1,0],(B.ua+B.fa)*.93,fs,3,rs,s*3),d=DANCE.sub(p,sh[i]),l=DANCE.len(d),m=(B.ua+B.fa)*.985;return l>m?DANCE.madd(sh[i],d,m/l):p;});
   return{B,P,C,u,f:[1,0,0],r:[0,0,1],head,H,A,toe:o.toe||[[.98,0,.18],[.98,0,-.18]],K:[[1,0,.12],[1,0,-.12]],look:o.look||DANCE.madd(head,[1,0,0],60),th:0,ts,sh,yaw:0,held:[false,false]};}
-function crowdPose(kind,B,t,s,b){const br=Math.sin(t*1.5+s*1.7),sw=Math.sin(t*.55+s*2.9),e=Math.sin(t*1.9+s*1.3),bt=b-Math.floor(b),hit=Math.exp(-bt*5);
+function crowdPose(kind,B,t,s,b){const br=Math.sin(t*1.5+s*1.7),sw=Math.sin(t*.55+s*2.9),e=Math.sin(t*1.9+s*1.3),bt=b-Math.floor(b),hit=Math.exp(-bt*5),own=(kind||'').split(':');
+  if(PLAYERS[own[0]])return PLAYERS[own[0]](B,b<0?'':own[1]||'rests',{br,sw,e,b});
   switch(kind){
   case'talk':return standPose(B,{pz:sw*1.6,drop:1+.5*br,ts:.12*sw,lean:.02,R:[17+3*e,9+3*sw,-15+5*Math.max(0,e)],L:s%2?[9,9,-31]:null});
   // (under a cape: the hand low, and out through its opening)
@@ -339,6 +344,29 @@ function crowdPose(kind,B,t,s,b){const br=Math.sin(t*1.5+s*1.7),sw=Math.sin(t*.5
   case'princess':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:1.2+.35*br*q,pz:2.6+.3*sw*q,side:-.065+.004*sw*q,ts:(.015*sw)*q,A:[[10,h0,-2.6],[-6,h0,2.6]],toe:[[1,0,.02],[.99,0,.10]],R:[4,38,-43.5],L:[4,38.5,-46]});return Object.assign(P,{one:'princess',tilt:0,look:DANCE.madd(P.head,[1,-.04*q,.03*sw*q],60)});}
   case'peony':{const h0=3.06*B.sz+B.heel,q=b<0?0:1;return Object.assign(standPose(B,{drop:2.2+.35*br*q,pz:.6*sw*q,side:(-.03+.008*sw)*q,ts:(-.08+.03*sw)*q,A:[[1,h0,17],[2,h0,-16]],toe:[[.76,0,.65],[.76,0,-.65]],R:[1,16.5,-41],L:[5,23,-52.5]}),{one:'peony',tilt:-.20*q});}
   default:return standPose(B,{pz:sw*1.3,drop:1+.4*br,R:[8,1,-39],L:[9,1,-38]});}}
+// ---------- the band ----------
+// Those who play what is made for them (spike/three/band.js): the leader and the two violins. how: '' as they were made, standing with nothing in their hands; 'plays'; 'rests', what they play in
+// their hands; for the leader 'leads' too, the beat given with his flute. Besides the body: tool and hold, the flute or the bow, and the violin, each as [its own x, y, z, where it starts], and grip,
+// which way each hand goes on it. All of it is set out from the chest: x forward, y up, z to the right.
+const PLAYERS=(()=>{const{madd,nrm,cross}=DANCE,O=[0,0,0],HERE=[[1,0,0],[0,1,0],[0,0,1],O],V=(...r)=>madd(O,...r),frame=(o,x,y)=>{const X=nrm(x),Z=nrm(cross(X,y));return[X,cross(Z,X),Z,o];};
+  const body=(B,id,o,R,L,g)=>{const P=standPose(B,Object.assign(o,{R:[R.H[0],R.H[2],R.H[1]],L:[L.H[0],-L.H[2],L.H[1]]})),c=Math.cos(o.ts||0),s=Math.sin(o.ts||0),fs=[c,0,-s],rs=[s,0,c],d=v=>V(fs,v[0],P.u,v[1],rs,v[2]),p=v=>madd(P.C,fs,v[0],P.u,v[1],rs,v[2]),F=f=>f&&[d(f[0]),d(f[1]),d(f[2]),p(f[3])],G=h=>Object.assign({},h,{H:p(h.H),d:d(h.d),x:d(h.x),in:d(h.in)});
+    return Object.assign(P,{one:id,tool:F(g.tool),hold:F(g.hold),grip:[G(R),G(L)],look:madd(P.head,d(nrm(g.look)),60),tilt:g.tilt||0},g.pole?{pole:g.pole}:{});};
+  // a violin under the chin, the bow across it: one long stroke to a bar, back on the other two beats
+  const fiddle=(B,id,how,q)=>{const{br,sw,b}=q,h0=3.06*B.sz+B.heel,k=B.sz;
+    if(how==='plays'){const X=nrm([.70,.05+.02*sw,-.70]),Z=nrm(cross(X,[.20,.95,.22])),Y=cross(Z,X),o=[6.6*k,3.7,-1.2],u=((b%3)+3)%3/3,st=u<.36?sstep(u/.36):1-sstep((u-.36)/.64),Zb=nrm(madd(Z,Y,.05+.09*Math.sin(b*2.1))),at=madd(o,X,15.6,Y,3.9),frog=madd(at,Zb,14+25*st),dR=nrm(V(X,.93,Zb,-.16,Y,-.12)),nk=madd(o,X,36.2,Y,-.6),dL=nrm(V(Y,.93,X,.10,Z,-.05));
+      return body(B,id,{drop:1+.4*br,lean:.045+.03*Math.sin(b*Math.PI/3),side:.03*Math.sin(b*Math.PI/3+.6),ts:.16+.05*Math.sin(b*Math.PI/3),A:[[2,h0,5.2],[-2.5,h0,-5.6]]},{H:madd(frog,Zb,-2.6,Y,3.1,dR,-7.3),d:dR,x:Zb.map(v=>-v),in:Y.map(v=>-v)},{H:madd(nk,Z,1.9,dL,-7.0),d:dL,x:X,in:Z.map(v=>-v)},{tool:frame(frog,Zb.map(v=>-v),Y),hold:frame(o,X,Y),look:[.84,-.13,-.40],tilt:-.17,pole:[[-.25,-.50,.80],[.1,-1,.05]]});}
+    // the violin upright at the left side, held by its neck, the bow hanging from the right hand
+    const X=nrm([.16,.96,.13]),n=nrm([.95,-.16,-.12]),H=[17,-31+.3*br,-17.5],d=nrm([.90,-.10,.12]),nk=madd(H,d,5.4,[0,0,1],1.9),Hr=[6.5,-45+.3*br,18],dr=nrm([.34,-.92,.02]),gr=madd(Hr,dr,6.6,[0,0,-1],1.4);
+    return body(B,id,{drop:1+.4*br,pz:.8*sw,lean:.01,ts:.02*sw,A:[[2,h0,5.0],[-2,h0,-5.4]]},{H:Hr,d:dr,x:[.92,.34,0],in:[0,0,-1]},{H,d,x:X,in:[0,0,1]},{tool:frame(gr,[.60,-.79,.05],[.79,.60,0]),hold:frame(madd(nk,X,-36.6,n,.6),X,n),look:[1,-.02,.05*sw]});};
+  return{
+    maestro(B,how,q){const{br,sw,e,b}=q,h0=3.06*B.sz+B.heel;if(!how)return Object.assign(standPose(B,{drop:1.2,A:[[3,h0,5.8],[2,h0,-13.5]],toe:[[.92,0,.40],[.97,0,-.24]],R:[3,29,-57],L:[3,30,-57]}),{one:'maestro',tool:HERE});
+      if(how==='plays'){const w=Math.sin(b*2.2),X=nrm([.16,-.13+.05*w,.98]),o=[10.0,10.7,-.4],Y=[.35,.94,0],a=madd(o,X,13.2),c=madd(o,X,26.5),dL=nrm([-.02,.86,.44]),dR=nrm([.06,.94,-.20]);
+        return body(B,'maestro',{drop:1.2+.8*Math.max(0,w),lean:.02+.05*w,side:.035*Math.sin(b*1.1),ts:.10+.06*Math.sin(b*1.1),A:[[4.5,h0,6],[-3,h0,-5.6]],toe:[[.95,0,.3],[.95,0,-.3]]},{H:madd(c,[-1,0,0],1.7,dR,-7.0),d:dR,x:X.map(v=>-v),in:[1,0,0]},{H:madd(a,[1,0,0],1.7,dL,-7.0),d:dL,x:X.map(v=>-v),in:[-1,0,0]},{tool:frame(o,X,Y),look:[1,-.05,.10],tilt:.08});}
+      // his flute upright in his right hand, the other hand open to the room; leading, both go with the beat
+      const L=how==='leads'?1:0,u=((b%3)+3)%3,hit=L*Math.exp(-3.2*(u-Math.floor(u))),wd=L*(u<1?-1:u<2?.9:.2),up=L*(1-hit)*4.5,H=[20+1.2*L*hit,-13.5+up+.8*e,15.5+3.2*wd+.6*sw],d=nrm([.93,.12,-.18]),X=nrm([-.30,-.93,.06+.10*wd]),g=madd(H,d,5.4,[0,0,-1],1.7),Hl=[17,-13+.7*up+.6*e,-23-2.4*wd],dl=nrm([.66,.34,-.52]);
+      return body(B,'maestro',{drop:1+.4*br+.8*hit,pz:.8*sw,lean:.03+.02*hit,side:.02*wd,ts:.03*sw+.04*wd,A:[[4.5,h0,6],[-3,h0,-5.8]],toe:[[.95,0,.3],[.95,0,-.3]]},{H,d,x:[.12,.98,0],in:[0,0,-1]},{H:Hl,d:dl,x:[.30,.42,.80],in:[.10,.90,-.35]},{tool:frame(madd(g,X,-25),X,[.93,-.30,0]),look:[1,.02,-.10+.05*sw],tilt:.05*wd+.03*sw});},
+    violin(B,how,q){const h0=3.06*B.sz+B.heel;return how?fiddle(B,'violin',how,q):Object.assign(standPose(B,{drop:.6,A:[[1,h0,4.8],[-1,h0,-4.8]],toe:[[1,0,.08],[1,0,-.08]],R:[3,37,-47],L:[3,37,-47]}),{one:'violin',tool:HERE,hold:HERE});},
+    fiddler(B,how,q){const h0=3.06*B.sz+B.heel;return how?fiddle(B,'fiddler',how,q):Object.assign(standPose(B,{drop:.8,A:[[1,h0,5.8],[-1,h0,-5.8]],toe:[[.97,0,.22],[.97,0,-.22]],R:[4,25,-55],L:[4,25,-55]}),{one:'fiddler',tool:HERE,hold:HERE});}};})();
 // The whole of them for one picture: rows, each a body in its own terms, and list, who is where in which of them: {who, x, y, z, yaw, h, row}. Those who dance the same dance no
 // further apart than a few hundredths of a beat share a row: three of them do for sixteen dancers.
 const LATE_STEPS=3;
