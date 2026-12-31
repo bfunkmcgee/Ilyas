@@ -164,7 +164,7 @@ In the repo:
 6. Steeliea looks at Ilyas, and they quickly come to an agreement to team up against the threat.
 
 Notes:
-- The veiled reference is to the kidnapping of Lycetta Sareth (Veil_lore, rulings LN14 to LN17). Keep it veiled: no name, and Tuiolet neither admits nor denies it. Steeliea's work for the Steel Roses is a secret and stays out.
+- The veiled reference is to the kidnapping of Lycetta Sareth (Veil_lore, rulings LN14 to LN17). Keep it veiled: no name, and Tuiolet neither admits nor denies it. All that Steeliea suspects her of tonight is the warning of her raid, so she says only that someone knew she was coming (his word, 30 December; Veil_lore LN16, LN23). Steeliea's work for the Steel Roses is a secret and stays out.
 - The executives and bodyguards are gone too. Dropped masks, glasses and instruments are left behind. [Default]
 
 ### Scene 10. Two against two (fight)
