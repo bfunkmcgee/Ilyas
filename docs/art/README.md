@@ -217,6 +217,24 @@ show. He passed them the same day: "I think that's awesome!"
 - **Leave:** the writing on the wall behind the first, and the two glowing shapes behind his legs (*proposed*: they look like the picture's
   own slip); the second one's sword, which is a glaive here by his word.
 
+## The service hallway: `hallway-2.jpg`
+
+![A long steel wall seen straight on, gilt lines in its joints, framed panels under a rail, a riveted door with gold light in its pane](hallway-2.jpg)
+
+For the masked ball, the hallway behind the service door. He sent three on 31 December 2026: "Here are some hallway pictures to work from". How it is made from them is in [hallway/README.md](hallway/README.md). He has not passed it yet.
+
+**The second leads.** It has the game's own layout nearly to the inch: the door at the right end, the way into the office at the left.
+
+- **Take** the brushed steel (the metal in the game is cut from this picture), the gilt light in the joints, the framed panels under a rail of brass and pipe, six short lamps throwing cones down the wall, pipes in bronze clamps, the ribs swung out of the corners, the caged lamps and the switches, the riveted green door with its wired pane and the line of light round it.
+- **From the first** (`hallway-1.jpg`): the low panels as high as a man's waist, with an amber line cut straight across the corners. Those are the four slabs of cover, shut.
+- **From the third** (`hallway-3.jpg`): the gold glass under an arch, the cables let down between their ties, the double lines across the floor.
+- **Changed for the game:** the glass is on a side wall in his pictures, which the page looks past, so it stands in the long wall beside the door, where Tuiolet gives her order. The whole is lighter, since he is in black and has to read on it. The first one's rust is left out.
+- **Leave** the writing on the plates and the red notice.
+
+![First picture: a bare steel wall, waist-high panels, a heavy door with copper lines](hallway-1.jpg)
+
+![Third picture: tall framed panels each with a lamp, a steel door, gold doors under an arch at the right](hallway-3.jpg)
+
 ## The ballroom: `ballroom-4.jpg`
 
 ![A long hall of black marble and walnut, a double stair to a landing under sunburst doors, a band under the right gallery, four gods of weathered clay](ballroom-4.jpg)
