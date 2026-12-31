@@ -72,7 +72,7 @@ void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y,clo=1.;
  // stands (wash), and the air between him and the lens (haze: its colour, how thick)
  if(zMe<0.&&em<.5){float fr=smoothstep(-2.2,-10.5,vZ-zMe),lm=dot(c,vec3(.3,.6,.1));if(!(id>23.5&&id<63.5)&&!(id>13.5&&id<16.5||id==19.||sk>.5)&&id!=3.&&!(c.r>.5&&c.r>c.b*1.5))c=mix(c,vec3(.170,.128,.262),fr*(id>63.5?.0:id>20.5&&id<23.5?.26:lm>.35?.40:.62));}
  if(em<.5)c*=wash;if(haze.w>0.)c=mix(haze.rgb,c,exp(vZ*haze.w));
- o0=vec4(em>.5?c:c*tone,em>.5?.55:face>2.5&&id==14.?(face>3.5?.8784:.872):face>1.5&&id==14.||em>.2?.86:sk>.5?.82:1.);   // (.86: a face drawn fine, whose edges are inked lightly, or hair dyed violet, whose shade is violet too and not brown; .872: and skin all over, however light it is painted, never taken for gold; .8784: the same, and dark: it keeps the light's edge down it as his clothes have it)
+ o0=vec4(em>.5?c:c*tone,em>.5?.55:face>2.5&&id==14.?(face>3.5?.8784:.872):face>1.5&&id==14.||em>.2?(id==21.?.96:.86):sk>.5?.82:1.);   // (.86: a face drawn fine, whose edges are inked lightly, or hair dyed violet, whose shade is violet too and not brown; .872: and skin all over, however light it is painted, never taken for gold; .8784: the same, and dark: it keeps the light's edge down it as his clothes have it)
  o1=vec4(n.xy*.5+.5,id/127.,clamp((vZ-zAt)/zR+.5,0.,1.));}`;
 const NOCUT = new Float32Array(16 * CUTS);
 // the blood's colours, everyone's: dark, middling, and the open cut's
@@ -100,14 +100,16 @@ void main(){vec4 a=texture(A,u),b=texture(B,u);float id=a.a<.1?0.:floor(b.z*127.
  else if(id>111.5&&id<113.5){float s=smoothstep(-.02,.03,d),h=smoothstep(.52,.56,d),rv=2.*n.z*n.y;c=mix(c*vec3(.34,.38,.50),c*vec3(.80,.84,.92),s);c=mix(c,min(c*1.30+.05,vec3(1.)),h);c=mix(c,vec3(.97,.985,1.),smoothstep(.40,.44,rv)*(1.-smoothstep(.60,.64,rv))*.75*step(.2,lum));}
  else if(id>119.5){float rv=2.*n.z*n.y;c*=mix(.60,1.,smoothstep(-.40,-.34,rv));c+=vec3(.018,.020,.040)*smoothstep(.17,.20,rv)+vec3(.036,.042,.078)*smoothstep(.56,.59,rv);c+=(key*.045+vec3(.02,.02,.032))*smoothstep(.0,.02,rv)*(1.-smoothstep(.07,.09,rv));c=mix(c,c*1.25+key*.09,smoothstep(.91,.925,d));}
  // a machine: chrome holds the sky, the dark of the road and the light on it in hard bands; lacquer is dark with one clean light along it
+ // ground steel (.96: a blade that asks for it): it throws the light off in hard bands by which way each facet leans; the dark of it too, and what faces the light burns white
+ else if(id==21.&&a.a>.95&&a.a<.97){float y=n.y*.78+n.x*.56+(n.z-.8)*.35;if(lum>.42)c*=y>.46?1.15:y>.06?1.0:y>-.34?.60:.82;else c=c*(y>.50?2.7:y>.10?1.55:y>-.30?.85:1.25)+key*(y>.50?.05:.012);c=mix(c,vec3(1.),smoothstep(.93,.96,d)*(lum>.42?.85:.35));c=min(c,vec3(1.));}
  else if(mach){if(lum>.42&&max(c.r,c.b)-min(c.r,c.b)<.16){float y=n.y;c*=y>.62?1.34:y>.18?1.04:y>-.22?.42:y>-.62?.74:.5;}else{float s=smoothstep(.06,.10,d),h=smoothstep(.76,.79,d);c=mix(c*.58,c,s);c=mix(c,c*1.45+key*.045,h);}}
  else {float s=smoothstep(.40,.44,d),h=smoothstep(.78,.81,d);c+=key*(.052*s+.06*h)*rimK*(lum>.25?.6:1.);c*=mix(.72,1.,smoothstep(-.25,-.2,d));}
  // the far side of him
  float far=smoothstep(.485,.43,b.w)*farK;if(!hair&&!gold&&!skin&&id!=3.)c=mix(c,VIOLET,far*(mach?.22:id>20.5&&id<23.5?.26:lum>.35?.40:.62));
  // where the light's edge falls: look a line's width toward the light; if he ends there, or a part further off begins, this is the edge
- vec2 w=dir*px;bool fine=(id==14.||id==19.)&&a.a>.84&&a.a<.88,lite=fine,keen=fine&&a.a>.8755;float rw=(keen?.80:fine?.42:1.12)*unit,lit=0.,ink=0.;
+ vec2 w=dir*px;bool fine=(id==14.||id==19.)&&a.a>.84&&a.a<.88,lite=fine,keen=fine&&a.a>.8755,steel=id==21.&&a.a>.95&&a.a<.97;float rw=(keen?.80:fine?.42:steel?.62:1.12)*unit,lit=0.,ink=0.;
  for(int i=1;i<=4;i++){float t=float(i)/4.;vec2 q=u+w*rw*t;float j=idAt(q);if(j!=id&&(j<.5||texture(B,q).w<b.w-gapOf(id,j))&&!(hair&&hairId(j))){lit=1.;break;}}
- if(lit>.5&&!gold){float k=smoothstep(.02,.34,dot(normalize(nx+1e-4),dir));vec3 r=hair?min(c*1.18+.04,vec3(1.)):keen?mix(c,key,.80):fine?min(c*1.42+key*.10,vec3(1.)):id>111.5&&id<113.5?vec3(.93,.96,1.):key;c=mix(c,r,k*rimK*(hair?.7:mix(.92,.5,far)));}
+ if(lit>.5&&!gold){float k=smoothstep(.02,.34,dot(normalize(nx+1e-4),dir));vec3 r=hair?min(c*1.18+.04,vec3(1.)):keen?mix(c,key,.80):fine?min(c*1.42+key*.10,vec3(1.)):steel||id>111.5&&id<113.5?vec3(.93,.96,1.):key;c=mix(c,r,k*rimK*(hair?.7:mix(.92,.5,far)));}
  // ink: the further of two parts is dark along the line between them; hair is lined in its own shade
  if(inkOn>.5&&lit<.5){bool ag=false;float iw=.7*unit;for(int i=0;i<8;i++){float t=float(i)*.785398;vec2 q=u+vec2(cos(t),sin(t))*iw*px;float j=idAt(q);if(j>.5&&j!=id&&texture(B,q).w>b.w+gapOf(id,j)*.5&&!(skin&&limb(id,j)&&texture(A,q).a<.9&&texture(B,q).w<b.w+.03)){ink=1.;if(j>111.5&&j<113.5)ag=true;float w=texture(A,q).a;if(j==14.&&w>.84&&w<.88)lite=true;}}   // (limb: a bare hip and the thigh it goes into are one; ag: silver over hair is outlined dark, or it is lost on it)
   if(ink>.5){float j=id;c=hair&&!ag?c*(a.a<.9?vec3(.42,.36,.58):lum>.6&&c.b>=c.r*.88?vec3(.50,.53,.62):vec3(.66,.58,.42)):id>111.5&&id<113.5?c*vec3(.34,.38,.50):mix(c,vec3(.012,.008,.02),lite&&skin?.50:.86);}}
