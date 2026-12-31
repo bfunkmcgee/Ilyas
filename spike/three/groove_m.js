@@ -1,12 +1,12 @@
-// The men of the groove band (band.js), from his pictures of 31 December 2026: the drummer, the lead guitarist, the DJ
+// The men of the groove band (groove.js), from his pictures of 31 December 2026: the drummer, the lead guitarist, the DJ
 import { rng } from './model.js';
 import { add, sub, mul, nrm, cross, dot, len, madd, mix, cl, lerp, ease, TAU } from './shape.js';
 import { SLOT as K, B, Kit, Man, along, steps, stud, cap } from './guests.js';
 import { shoe, lined } from './standouts.js';
 import { fall } from './princes.js';
 import { cut as line } from './board.js';
-import * as G from './band_gear.js';
-import { PI, D2, bump, tri, PLAYED, STOOD, LEATHER, LINEN, SATIN, WOOD, AMBER, METAL, ROPE, tx, run, over, COPPER, BRASS, WIRE, Face, faceOn, earOn, eyesOn, mouthOn, bareArm, bandOn, playHand, standHand, inPlay, nails, leg, legB, seat, bootLeg, bootB, lineOn, stance, through, smooth } from './band.js';
+import * as G from './groove_gear.js';
+import { PI, D2, bump, tri, PLAYED, STOOD, LEATHER, LINEN, SATIN, WOOD, AMBER, METAL, ROPE, tx, run, over, COPPER, BRASS, WIRE, Face, faceOn, earOn, eyesOn, mouthOn, bareArm, bandOn, playHand, standHand, inPlay, nails, leg, legB, seat, bootLeg, bootB, lineOn, stance, through, smooth } from './groove.js';
 /* global BANDSET */
 const out0 = (_r, _c, p) => [p[0], 0, p[2]], at = (M, a) => M.P + a;
 // his neck, near black as Ilyas's is, its cords, and what is seen of his chest

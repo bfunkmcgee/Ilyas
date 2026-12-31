@@ -1,6 +1,6 @@
 // The people at the ball, all of them at once: six guests (guests.js: three men and three women, from his pictures), each drawn as many times as there are of them in a single call,
 // and those there is one of each of (standouts.js: the cobra and the peony; princes.js: the desert prince and the magpie; wilds.js: the stag and the pheasant; scaled.js: two women, the
-// viper and the koi; sheer.js: two more, the orchid and the desert princess; wings.js: the beetle and the peacock; lords.js: the envoy and the fox; moth.js; board.js: three of the executives; band.js: the five of the groove band), and twelve more of the
+// viper and the koi; sheer.js: two more, the orchid and the desert princess; wings.js: the beetle and the peacock; lords.js: the envoy and the fox; moth.js; board.js: three of the executives; groove.js: the five of the groove band), and twelve more of the
 // crowd (gents.js, ladies.js, twelve.js), as many of each as there are, like the six,
 // inked with everyone else in the picture (they write the same two pictures ink.js does, so its lines and planes fall on them too). Those with work to do (the band, the
 // executives, the bodyguards) wear the same clothes in colours of their own till they have pictures of theirs.
@@ -29,9 +29,9 @@ import { LADIES } from './ladies.js';
 import { Folk, MADE_VS, MADE_FS } from './made.js';
 import { BOARD, SELLER, cloths as cloths8, dropCloths as dropCloths8 } from './board.js';
 import { SORREL, FS as HERS, pictures, dropPictures } from './sorrel.js';
-import { FS as BANDS, pictures as pictures2, there as there2, dropPictures as dropPictures2 } from './band.js';
-import { BANDMEN } from './band_m.js';
-import { BANDWOMEN } from './band_w.js';
+import { FS as BANDS, pictures as pictures2, there as there2, dropPictures as dropPictures2 } from './groove.js';
+import { BANDMEN } from './groove_m.js';
+import { BANDWOMEN } from './groove_w.js';
 /* global DANCE, S, PSX, PSY, GB, kaelLight, cam, DRESS */
 // a row of the picture: the bones (three to a bone), then what hangs from the hips, level by level from there to the floor: its middle, which way is forward and to his right there
 // (three), and how far the legs reach each of twelve ways round (three)
@@ -178,7 +178,7 @@ export class Crowd {
     { const u = Object.assign({}, this.uo, this.ub = { court: { value: null } }), v = { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor }; this.board = [raw(VS, '#define ONE\n' + FS, u, { side: THREE.DoubleSide }), raw(VS, '#define ONE\n#define VEIL\n' + FS, u, v)]; }
     // (a main character has a material of her own, with pictures of her own: sorrel.js)
     { const V = '#define OWN\n' + VS, u = Object.assign(this.us = { cloth: { value: null }, relief: { value: null }, skin: { value: null } }, this.u), o = { side: THREE.DoubleSide }; this.own = [raw(V, HERS, u, o), raw(V, '#define VEIL\n' + HERS, u, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor })]; }
-    // (so have the five of the groove band, one between them: band.js)
+    // (so have the five of the groove band, one between them: groove.js)
     { const V = '#define OWN\n' + VS, u = Object.assign(this.ug = { cloth: { value: null }, relief: { value: null }, skin: { value: null } }, this.u); this.band = [raw(V, BANDS, u, { side: THREE.DoubleSide }), raw(V, '#define VEIL\n' + BANDS, u, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor })]; }
     this.scene = new THREE.Scene(); this.folk = new Folk(raw, VS, FS, this.u); this.scene.add(this.folk.scene); this.sets = Array(SETS).fill(null); }
   // one of the bodies: the six whole (0 to 5), the six for far off (6 to 11), what those who play have in their hands (12 for a man, 13 for a woman), from 14 the ones there is

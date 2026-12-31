@@ -1,4 +1,4 @@
-// The women of the groove band (band.js), from his pictures of 31 December 2026: the bassist and the rhythm guitarist
+// The women of the groove band (groove.js), from his pictures of 31 December 2026: the bassist and the rhythm guitarist
 import { rng } from './model.js';
 import { add, sub, mul, nrm, cross, dot, len, madd, mix, cl, lerp, ease, TAU } from './shape.js';
 import { SLOT as K, B, Kit, along, steps, stud, cap, lock } from './guests.js';
@@ -6,9 +6,9 @@ import { shoe, lined } from './standouts.js';
 import { fall } from './princes.js';
 import { Lady } from './scaled.js';
 import { cut as line } from './board.js';
-import * as G from './band_gear.js';
-import { throat, fret, pick } from './band_m.js';
-import { PI, D2, bump, tri, STOOD, LEATHER, LINEN, SATIN, WOOD, AMBER, METAL, ROPE, tx, run, over, COPPER, BRASS, WIRE, Face, faceOn, earOn, eyesOn, mouthOn, bareArm, bandOn, playHand, standHand, leg, legB, seat, bootLeg, stance, through, smooth } from './band.js';
+import * as G from './groove_gear.js';
+import { throat, fret, pick } from './groove_m.js';
+import { PI, D2, bump, tri, STOOD, LEATHER, LINEN, SATIN, WOOD, AMBER, METAL, ROPE, tx, run, over, COPPER, BRASS, WIRE, Face, faceOn, earOn, eyesOn, mouthOn, bareArm, bandOn, playHand, standHand, leg, legB, seat, bootLeg, stance, through, smooth } from './groove.js';
 const out0 = (_r, _c, p) => [p[0], 0, p[2]], HIPS = [[0, 9, 10], [60, 10.5, 12], [78, 11.2, 13.4], [86, 11.2, 13.6]].map(([y, x, z]) => [y, 0, 0, x, z]);
 
 // ---------- the bassist ----------

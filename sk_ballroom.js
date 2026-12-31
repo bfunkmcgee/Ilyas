@@ -303,7 +303,7 @@ function standPose(B,o){const k=1.02*B.sz,h0=3*k+B.heel,L=B.th+B.sh,P=[o.px||0,h
     A=o.A||[[2,h0,6.2*k],[-2.5,h0,-6.2*k]],sh=[1,-1].map(s=>DANCE.madd(C,u,-4.2*B.sz,rs,s*12.4*B.sz)),H=[o.R,o.L].map((q,i)=>{const s=i?-1:1,p=q?DANCE.madd(C,fs,q[0],rs,s*q[1],u,q[2]):DANCE.madd(sh[i],[0,-1,0],(B.ua+B.fa)*.93,fs,3,rs,s*3),d=DANCE.sub(p,sh[i]),l=DANCE.len(d),m=(B.ua+B.fa)*.985;return l>m?DANCE.madd(sh[i],d,m/l):p;});
   return{B,P,C,u,f:[1,0,0],r:[0,0,1],head,H,A,toe:o.toe||[[.98,0,.18],[.98,0,-.18]],K:[[1,0,.12],[1,0,-.12]],look:o.look||DANCE.madd(head,[1,0,0],60),th:0,ts,sh,yaw:0,held:[false,false]};}
 // ---------- the groove band ----------
-// (spike/three/band.js.) How each holds what he plays, in his own chest's terms from his hips (forward, up, to his right): O its bridge, N up its neck, F the way its face is, top how far that is off its
+// (spike/three/groove.js.) How each holds what he plays, in his own chest's terms from his hips (forward, up, to his right): O its bridge, N up its neck, F the way its face is, top how far that is off its
 // back. The table on the lift is lower than his knee, so the DJ's decks stand on it in a case of their own: from f0 to f1 before him, r to each side, h0 to h1 up. In BANDHITS is where the drums are, from
 // where the drummer sits (docs/art/ballroom/extras.py, lift)
 const HELDBY={bass:{O:[13,1,13],N:[.17,.60,-.78],F:[1,.02,.12],top:3.2},lead:{O:[13,4,11],N:[.22,.40,-.89],F:[1,.02,.16],top:2.6},rhy:{O:[13,1,10],N:[.18,.33,-.93],F:[1,.04,.12],top:2.8}},BANDSET={f0:15,f1:38,r:25,h0:50,h1:84};

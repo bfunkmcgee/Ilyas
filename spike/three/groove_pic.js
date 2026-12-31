@@ -1,4 +1,4 @@
-// What the groove band wears and plays, painted: each place in their picture twice at once, c its colour or how light it is (half, as it is) and e how high it stands (half, the thing itself). band.js, AT.
+// What the groove band wears and plays, painted: each place in their picture twice at once, c its colour or how light it is (half, as it is) and e how high it stands (half, the thing itself). groove.js, AT.
 import { curve } from './guests.js';
 import { lerp, cl } from './shape.js';
 const TAU = Math.PI * 2, gr = (v, a = 1) => { const k = Math.round(cl(v, 0, 1) * 255); return `rgba(${k},${k},${k},${a})`; };

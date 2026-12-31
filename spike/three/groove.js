@@ -1,20 +1,20 @@
 // The groove band that comes up on the lift, from his five pictures of 31 December 2026 (docs/art/README.md, "The groove band"): five desert elves. What they share is here: the pictures they wear, the
-// material they are drawn with, their skin (Ilyas's black, as Sorrel's is), heads, eyes, teeth, bare arms, and a hand made as it holds what it plays. The men are in band_m.js, the women in band_w.js, what
-// they play in band_gear.js. Each is made standing as in his picture; at the ball they are given what they play, and what is theirs only there or only in the picture says so (PLAYED, STOOD).
+// material they are drawn with, their skin (Ilyas's black, as Sorrel's is), heads, eyes, teeth, bare arms, and a hand made as it holds what it plays. The men are in groove_m.js, the women in groove_w.js, what
+// they play in groove_gear.js. Each is made standing as in his picture; at the ball they are given what they play, and what is theirs only there or only in the picture says so (PLAYED, STOOD).
 import * as THREE from 'three';
 import { rng } from './model.js';
 import { add, sub, mul, nrm, cross, dot, len, madd, mix, cl, lerp, ease, TAU } from './shape.js';
 import { B, SLOT as K, PLAYS, HELD, Kit, Head, along, steps, addFace, faceOf } from './guests.js';
 import { stance, smooth, through, hand } from './standouts.js';
 import { frames } from './crowd.js';
-import * as BD from './band_data.js';
-import { PAINTS } from './band_pic.js';
+import * as BD from './groove_data.js';
+import { PAINTS } from './groove_pic.js';
 /* global DANCE, crowdPose */
 export const PI = Math.PI, D2 = PI / 180, bump = (x, a, b) => Math.exp(-(((x - a) / b) ** 2)), tri = x => Math.abs(((x % 2) + 2) % 2 - 1);
 export const PLAYED = PLAYS.strum, STOOD = HELD;
 // what a part is made of: 1 leather, 2 plain cloth, 3 satin, 4 wood and suede, 5 amber, 6 metal, 7 hair in ropes
 export const LEATHER = 1, LINEN = 2, SATIN = 3, WOOD = 4, AMBER = 5, METAL = 6, ROPE = 7;
-// ---------- the picture: places in it (band_pic.js paints them). Some are light and dark only and take a colour (tile 1), some are in their own (tile 13). ropes go right across ----------
+// ---------- the picture: places in it (groove_pic.js paints them). Some are light and dark only and take a colour (tile 1), some are in their own (tile 13). ropes go right across ----------
 export const AW = 2048, AH = 1536, AT = { leather: [0, 0, 512, 512], linen: [512, 0, 384, 512], copper: [896, 0, 384, 512], brass: [1280, 0, 384, 512], pewter: [1664, 0, 384, 512], mesh: [0, 512, 256, 256], satin: [0, 768, 256, 256], walnut: [256, 512, 256, 512], keys: [512, 512, 768, 768], neckR: [1280, 512, 768, 96], neckD: [1280, 608, 768, 96], greek: [1280, 704, 768, 160], teeth: [1280, 864, 384, 160], iris: [1664, 864, 128, 128], disc: [1792, 864, 256, 256], smooth: [1280, 1024, 384, 256], stripe: [0, 1024, 512, 256], braid: [0, 1280, 2048, 124], loc: [0, 1408, 2048, 124] };
 export const tx = (n, u, v) => { const [x, y, w, h] = AT[n]; return [(x + 3 + (w - 6) * cl(u, 0, 1)) / AW, (y + 3 + (h - 6) * cl(v, 0, 1)) / AH]; }, run = (n, u, v) => { const [, y, , h] = AT[n]; return [u, (y + 3 + (h - 6) * cl(v, 0, 1)) / AH]; };
 // (the same cloth over a surface: so many units of it to a square)

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { add, sub, mul, nrm, cross, dot, madd, mix, cl, lerp, ease, TAU } from './shape.js';
 import { B, SLOT as K, along, steps, stud } from './guests.js';
 import { smooth, through } from './standouts.js';
-import { PLAYED, LEATHER, WOOD, AMBER, METAL, COPPER, BRASS, tx, tri, inPlay } from './band.js';
+import { PLAYED, LEATHER, WOOD, AMBER, METAL, COPPER, BRASS, tx, tri, inPlay } from './groove.js';
 /* global HELDBY */
 const GEAR = { b: () => [[B.chest, 1]], prop: PLAYED, id: 13 }, LACK = { tile: 13, mat: WOOD, uv: () => tx('smooth', .5, .75) }, STEEL = { tile: 13, mat: METAL, uv: () => tx('smooth', .5, .41) }, GILT = { tile: 13, mat: METAL, uv: () => tx('smooth', .5, .25) }, CU = { tile: 13, mat: METAL, uv: () => tx('smooth', .5, .08) }, CELL = { slot: K.topaz, mat: AMBER, sh: 1.15 };
 // places on one: s up the neck from the bridge, w across to the side that hangs down, d off its back
