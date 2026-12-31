@@ -100,7 +100,7 @@ const DRESS={m:[
   // (the moth: her satin, the gloves, the bronze thread, the lacquer)
   [['#cfa294','#c98672','#665440','#6a120e','#17100e','#e8bca0']],
   // (Sorrel, who is nobody's guest: the coat and the mantle, the satin under it, the thread it is worked in, the gauze)
-  [['#282425','#544a49','#453c3d','#6b6160','#b0adab','#17151a']]]};
+  [['#282425','#544a49','#453c3d','#6b6160','#b0adab','#3b2d3d']]]};
 // The second twelve of the crowd, from his pictures of 30 December too (gents.js, ladies.js), by fit from 20 on: the gray frock coat, the teal jacket, the moss coat with cords, the brocade robe,
 // the slate cape, the brick waistcoat; the jade velvet, the damask lady, the copper jacket, the petrol gown, the rose cloak, the taupe satin. Colors as above, the picture's own first.
 Object.assign(DRESS,{m2:[

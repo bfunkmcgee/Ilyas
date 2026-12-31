@@ -21,7 +21,7 @@ export class Lady extends Body { constructor(kit, own, LOW, sway) { super(kit, t
   // the bones of what she wears: her trunk, and from her hips down a little of each leg
   wear() { const t = this.trunk, { P } = this; return (r, c, p) => { if (p[1] > P - 4) return t(r, c, p); const v = cl((P - 4 - p[1]) / 80, 0, 1) * .6; return [[B.hip, 1 - v], [B.shR, v / 2], [B.shL, v / 2]]; }; }
   // her neck: from where her chest is to where her head is
-  throat(r0, r1) { const { kit, R, C } = this, y1 = R.head[1] - 4.2, T = neckRows(kit, C - 4, y1, R.head[1]); kit.tube(T.map(t => [lerp(R.C[0] - .8, R.head[0] - .5, t), lerp(C - 4, y1, t), lerp(R.C[2], R.head[2], t)]), (_t, i) => [lerp(r0, r1, ease(T[i] * 1.5)), lerp(r0 * 1.22, r1, ease(T[i] * 1.7))], { b: fall(C), slot: K.skin, id: 'skin', sh: (_r, _c, p) => underJaw(p[1], R.head[1]) }, 14); }
+  throat(r0, r1, dark = 1) { const { kit, R, C } = this, y1 = R.head[1] - 4.2, T = neckRows(kit, C - 4, y1, R.head[1]); kit.tube(T.map(t => [lerp(R.C[0] - .8, R.head[0] - .5, t), lerp(C - 4, y1, t), lerp(R.C[2], R.head[2], t)]), (_t, i) => [lerp(r0, r1, ease(T[i] * 1.5)), lerp(r0 * 1.22, r1, ease(T[i] * 1.7))], { b: fall(C), slot: K.skin, id: 'skin', sh: (_r, _c, p) => dark * underJaw(p[1], R.head[1]) }, 14); }
   // her neck and shoulders, bare, from a height up
   bare(y0, skin) { const { kit, C } = this, rn = kit.lite ? 4 : 14, cn = kit.lite ? 10 : 34; this.throat(3.8, 3.3); kit.sheet(steps(rn, v => steps(cn, u => this.on(lerp(y0, C + 2.2, v), (u * 2 - 1) * PI))), { b: this.trunk, slot: K.skin, id: 'skin', wrap: true, out: this.out(), ...skin, sh: (r, c) => 1 - .10 * Math.exp(-(((c / cn - .5) / .06) ** 2)) * (r > rn * .55 ? 1 : 0) }); }
   // a bare arm, and its hand (q: hand())

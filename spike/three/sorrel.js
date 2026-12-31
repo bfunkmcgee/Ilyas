@@ -1,6 +1,6 @@
 // Corisande Sorrel, the Peacemaker: one of the main characters, made from his two pictures of 30 December 2026 (docs/art/README.md, "Sorrel"): all of her from the full-length sheet, before and
 // behind, and only her face from the close-up. She is made the way the guests there is one of are (scaled.js, moth.js), and drawn by a material of her own (crowd.js, own) with three pictures of her
-// own: what she wears, how high every thread of it stands, and her skin. A wrinkle, a braid's strands and the thread of a border are not painted light and dark there but take the light where it falls.
+// own: what she wears, how high every thread of it stands, and her skin. A braid's strands and the thread of a border are not painted light and dark there but take the light where it falls.
 import * as THREE from 'three';
 import { rng } from './model.js';
 import { add, sub, mul, nrm, cross, dot, len, madd, mix, cl, lerp, ease, TAU } from './shape.js';
@@ -73,7 +73,7 @@ const line = P => { const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i
 export function sorrel(lite) { const kit = new Kit(lite), M = new Lady(kit, stance('sorrel', 1)(), [[0, 0, 0, 20, 22], [40, 0, 0, 14, 16], [84.2, 0, 0, 11.4, 13.4]]), { C, R } = M, r = rng(2321);
   // (her chest is flat before, under what she wears: her years, and the stiff front of the coat)
   { const on = M.on.bind(M); M.on = (y, a, d = 0) => { const p = on(y, a, d), q = ((a + PI) % TAU + TAU) % TAU - PI, t = (y - M.P) / M.T; if (t > 0) p[0] -= 1.9 * bump(t, .665, .105) * (bump(q, .52, .42) + bump(q, -.52, .42)); return p; }; }
-  M.throat(3.5, 3.15); kit.sheet(steps(lite ? 2 : 6, v => steps(lite ? 6 : 22, u => M.on(lerp(C - 12, C + 2.2, v), (u * 2 - 1) * 1.4))), { b: M.trunk, slot: K.skin, id: 'skin', out: M.out(), sh: .8 });
+  M.throat(3.5, 3.15, .5); kit.sheet(steps(lite ? 2 : 6, v => steps(lite ? 6 : 22, u => M.on(lerp(C - 12, C + 2.2, v), (u * 2 - 1) * 1.4))), { b: M.trunk, slot: K.skin, id: 'skin', out: M.out(), sh: .5 });
   skirts(kit, M, r); coat(kit, M, r); mantle(kit, M, r); for (const i of [0, 1]) sleeve(kit, M, i, r); cowl(kit, M);
   const h = new Hers(kit, R, 1.0); faceOn(h); eyesOn(h); earsOn(h); veil(kit, M, h); wrap(kit, h, r); return kit; }
 
@@ -215,12 +215,12 @@ void main(){vec3 n=normalize(vN),c=vC;bool in_=!gl_FrontFacing;if(in_)n=-n;float
  bool eye=mt>.005&&mt<.495;
  if(tl==1&&!eye){float h=texture(relief,vU).r;n=stand(n,h,texture(relief,vU+dx).r,texture(relief,vU+dy).r,mt>6.5?.34:mt>2.5&&mt<3.5?.46:mt>1.5&&mt<2.5?.40:mt>3.5?.55:.85);c*=texture(cloth,vU,-.4).rgb*2.;}
  else if(tl==1)c*=texture(cloth,vU,-.8).rgb*1.12;
- else if(tl==12){vec3 t=texture(skin,vU,-.5).rgb;n=stand(n,t.g,texture(skin,vU+dx,-.5).g,texture(skin,vU+dy,-.5).g,.17);light=t.r;hair=st(.30,.90,t.b)*.92;}
+ // (the folds of her face lean its planes a little: taken four of the picture's own dots apart, or a step in it is a step in their edges)
+ else if(tl==12){vec3 t=texture(skin,vU,-.5).rgb;const float e=4./1024.;vec2 g=vec2(textureLod(skin,vU+vec2(e,0.),2.).g-textureLod(skin,vU-vec2(e,0.),2.).g,textureLod(skin,vU+vec2(0.,e),2.).g-textureLod(skin,vU-vec2(0.,e),2.).g)/(2.*e);n=stand(n,0.,dot(g,dx),dot(g,dy),.46);n=normalize(vec3(n.xy*1.22-vec2(.07,.10),n.z));light=t.r;hair=st(.30,.90,t.b)*.92;}
  float d=dot(n,vec3(.40,.52,.755));
- if(hide&&!eye&&(tl==12||id<19.5&&vC.r<.2)){
-  // her skin: black, and what light there is on it lies on it like light on water: cool, in three steps, where it faces whoever looks and the sky; a thin violet edge where it turns away
-  float s=dot(n,vec3(.055,.385,.921)),a=.28*st(.66,.80,s)+.34*st(.83,.92,s)+.38*st(.935,.982,s),k=tl==12?max(0.,.20+1.60*light):.92,e=1.-n0.z;
-  float sh=min(1.2,vC.r/max(vS.r,.02));if(tl!=12)a*=.62*sh*sh;c=vS*(.38+k*.60)*min(1.,sh)+mix(vec3(.075,.074,.094),vec3(.255,.266,.312),a)*a*k*k+vec3(.105,.092,.160)*st(.55,.95,e)*.50;c=mix(c,vec3(.56,.56,.58)*(.62+.6*light),hair);n=normalize(mix(n0,n,.55));if(hair>.5)al=.872;}
+ if(hide&&!eye&&(tl==12||id<19.5&&vC.r<.30)){
+  // her skin is made as Ilyas's is (COL.skin, model.js): one plum black, flat, and the ink cuts it in three by the light: what the dark leaves of it, the black itself, and where the key lands. Her years are lines drawn on it
+  float sh=min(1.,vC.r/max(vS.r,.02));if(tl!=12&&sh>.3)sh=mix(.42,1.,st(.60,.65,sh));c=vS*1.163*sh;al=1.;if(tl==12){c*=(1.-.60*min(1.,light/.45))*(1.-.66*st(.52,.80,light));c=mix(c,vec3(.56,.55,.57),hair);if(hair>.5)al=.872;}}
  else if(eye);
  else if(mt<.5);
  else if(mt<1.5)c*=.42+.34*st(-.05,.14,d)+.28*st(.36,.50,d)+.40*st(.66,.78,d)+.56*st(.87,.94,d);
