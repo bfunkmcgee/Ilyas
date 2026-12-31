@@ -2,7 +2,7 @@
 # x along the wall, h up, d into the room; the page's view leans it. The kit and the camera are the ballroom's (docs/art/ballroom).
 import sys, os, math, bpy, numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, '..', 'ballroom'))
-import kit; from kit import Bag, put, S, N, nodes, sett, TAU
+import kit, office; from kit import Bag, put, S, N, nodes, sett, TAU
 TEX = os.environ.get('TEX', '/tmp/hallway-tex')
 FAR, TOP, X1 = 206, 252, 1040
 COVER = [(168, 16, 96), (372, 84, 170), (452, 14, 84), (560, 78, 168)]; CW, CH = 30, 84   # (WING.cover; the slab's thickness and height, DIV_MAT.concrete)
@@ -22,10 +22,11 @@ def mats():
     glow('seam', (1., .42, .08), .30); glow('seam2', (1., .44, .09), .95); glow('tube', (.88, 1., .90), 7.); glow('bulk', (1., .70, .34), 4.2); glow('led', (1., .10, .05), 5.); glow('ledg', (.25, 1., .45), 2.5); glow('scr', (.16, .42, .55), .55)
     def pic(name, f, x0, h0, w, h, st, tint=(1, 1, 1)):
         m, t, b = nodes(name); n = N(t); q = n.n('SeparateXYZ', {'Vector': n.P}).outputs; g = t.nodes.new('ShaderNodeTexImage'); g.image = bpy.data.images.load(os.path.join(TEX, f)); g.extension = 'EXTEND'
-        t.links.new(n.n('CombineXYZ', {'X': n.math('DIVIDE', n.math('SUBTRACT', q[0], x0 * S), w * S), 'Y': n.math('DIVIDE', n.math('SUBTRACT', q[2], h0 * S), h * S)}).outputs[0], g.inputs[0]); sett(b, n, col=(.02, .015, .01), rough=.12, emit=g.outputs[0], es=st); M[name] = m
+        t.links.new(n.n('CombineXYZ', {'X': n.math('DIVIDE', n.math('SUBTRACT', q[0], x0 * S), w * S), 'Y': n.math('DIVIDE', n.math('SUBTRACT', q[2], h0 * S), h * S)}).outputs[0], g.inputs[0]); sett(b, n, col=(.02, .015, .01) if 'feed' not in name else (0, 0, 0), rough=.12, spec=.5 if 'feed' not in name else 0., emit=g.outputs[0], es=st); M[name] = m
     pic('glass', 'glass.png', GLASS[0] - GLASS[1], GLASS[2], GLASS[1] * 2, GLASS[3] - GLASS[2], 2.0); pic('pane', 'pane.png', DOOR[0] - 20, 98, 40, 46, 1.5); pic('ball', 'ball.png', DOOR[0] - 62, -6, 124, 190, 1.25)
     def plain(name, c, rough, metal=0.): m, t, b = nodes(name); n = N(t); sett(b, n, col=c, rough=rough, metal=metal); M[name] = m
     plain('orange', (.55, .10, .02), .4); plain('redp', (.40, .02, .015), .4); plain('line', (.24, .25, .21), .55); plain('rib', (.022, .027, .023), .5); plain('cable', (.018, .018, .020), .45); plain('cableR', (.14, .022, .014), .45); plain('soot', (.016, .017, .019), .8); plain('duct', (.095, .100, .100), .42, .6); plain('rubber', (.02, .02, .02), .7)
+    office.mats(M, photo, pic, plain, glow)
     return M
 def bolt(b, x, h, d, r=1.5, mat='steel'): b.turn(mat, 0, 0, [(0, 0)], 3) if 0 else None; b.add([(x + math.cos(k / 8 * TAU) * r * q, h + math.sin(k / 8 * TAU) * r * q, d - z) for q, z in ((1, 0), (.86, .8), (.3, 1.2)) for k in range(8)], [(i * 8 + k, i * 8 + (k + 1) % 8, i * 8 + 8 + (k + 1) % 8, i * 8 + 8 + k) for i in range(2) for k in range(8)] + [tuple(range(16, 24))], mat, True)
 def loop(x0, x1, h0, h1, d, r=5, n=5, cut=False):
@@ -165,12 +166,8 @@ def build(cover=0, open_=False):
     pw, pd = 6, 128; W.box('worn', PART - pw, PART + pw, 0, TOP, pd, d + 4); [W.box('gun', PART + pw, PART + pw + 1.4, 0, TOP, q, q + 3) for q in (pd + 24, pd + 50)]; W.box('gun', PART + pw, PART + pw + 2.2, 88, 92, pd, d); W.box('gun', PART + pw, PART + pw + 3, 0, 7, pd, d)
     W.box('gun', PART - pw - 2, PART + pw + 2, 0, TOP, pd - 7, pd); W.box('steel', PART - pw - 3, PART + pw + 3, 0, 5, pd - 8, pd + 1); W.box('seam2', PART - .7, PART + .7, 8, TOP - 34, pd - 7.7, pd - 7); W.box('steel', PART - 6, PART + 6, TOP - 30, TOP - 14, pd - 10, pd - 6); W.box('bulk', PART - 4.4, PART + 4.4, TOP - 28, TOP - 16, pd - 11, pd - 9.6); L.append(('point', (PART + 2, TOP - 30, pd - 24), 6, (1., .80, .52), .5))
     W.box('gun', PART + pw + 2, PART + pw + 5, 108, 124, pd + 6, pd + 17); W.box('led', PART + pw + 4.6, PART + pw + 5.6, 119, 121, pd + 9, pd + 14)
-    # ---- the room he sleeps in: a plain shell till his pictures of it come
-    o0, o1 = -480, PART - pw
-    for a, c in ((-480, -444), (-444, -334), (-334, -222), (-222, -182), (-182, -74), (-74, o1)): panel(W, 'worn', a, c, 92, 190, d - 1.5); panel(W, 'plate', a, c, 190, TOP, d - 1.5); panel(W, 'armor', a, c, 8, 88, d - 1.6)
-    W.box('gun', o0, o1, 0, TOP, d + 1, d + 9); W.box('gun', o0, o1, 0, 7, d - 5, d); W.box('gun', o0, o1, 88, 92, d - 3, d); W.box('worn', o0 - 12, o0, 0, TOP, 96, d + 4); W.box('gun', o0 - 14, o0 + 2, 0, TOP, 90, 97)
-    for i in range(3): a = -440 + i * 214 / 3; W.box('gun', a + 1, a + 70, 101, 173, d - 9, d - 1); W.box('scr', a + 7, a + 64, 108, 166, d - 9.8, d - 9)
-    L.append(('point', (-333, 132, d - 40), 40, (.30, .66, .82), 1.5)); L.append(('point', (-333, 80, d - 96), 30, (.30, .62, .80), .8)); L.append(('point', (-128, 150, d - 60), 26, (.42, .66, .78), .55)); L.append(('spot', (-128, 190, d - 30), (0, -1, .5), .8, (1., .74, .46), .9))
+    # ---- the room he sleeps in: office.py's
+    office.office(W, F, L, M, panel); o0 = office.X0
     # ---- up over the ceiling, going into the dark: the slab's edge, a duct, pipes, hangers
     U.box('gun', o0 - 60, X1, TOP, TOP + 5, d - 3, d + 8); U.box('worn', o0 - 60, X1, TOP + 5, TOP + 13, d + 1, d + 8); U.box('gun', o0 - 60, X1, TOP + 13, TOP + 18, d - 4, d + 8); U.box('soot', o0 - 60, X1, TOP + 18, 620, d + 46, d + 48)
     U.box('duct', o0 - 60, X1, 296, 342, d + 6, d + 40); [U.box('gun', x, x + 4, 293, 345, d + 3, d + 42) for x in range(-500, X1, 118)]; [U.box('gun', x + 40, x + 62, 308, 326, d + 4, d + 6) for x in range(-500, X1, 354)]
@@ -186,7 +183,7 @@ def build(cover=0, open_=False):
     for x, a, c in COVER:   # the slots the cover runs in, from the wall to where it stops
         for q in (-10, 10): F.box('soot', x + q - 1.5, x + q + 1.5, 0, .34, a + 4, d + 6); [F.box('bronze', x + q + s * 2 - .35, x + q + s * 2 + .35, 0, .4, a + 4, d - 4) for s in (-1, 1)]
         F.box('bronze', x - 12.4, x + 12.4, 0, .4, a + 3, a + 4)
-    F.box('deck', dx - 40, dx + 40, -6, .1, d + 10, d + 72); F.box('steel', PART - 5, PART + 5, 0, .5, -240, pd - 8)
+    F.box('deck', dx - 40, dx + 40, -6, .1, d + 10, d + 72); F.box('gun', PART - 5, PART + 5, 0, .5, -240, pd - 8); F.box('brass', PART - 5.6, PART - 4.8, 0, .6, -240, pd - 8); F.box('brass', PART + 4.8, PART + 5.6, 0, .6, -240, pd - 8)
     put('wall', W.mesh('wall', M), layer='wall'); put('upper', U.mesh('upper', M), layer='upper'); put('floor', F.mesh('floor', M), layer='floor')
     if not open_: put('door', D.mesh('door', M), layer='door')
     for i, (x, a, c) in enumerate(COVER): b = Bag(); slab(b, c - a); put('slab%d' % i, b.mesh('slab%d' % i, M), x=x, d=a if cover else FAR - 3.4, layer='slab%d' % i)
@@ -194,7 +191,6 @@ def build(cover=0, open_=False):
     for x in LAMPS[:6]: L.append(('down', (x, 262, 40), (60, 60), None, (.88, 1., .90), .62))
     # (a little from our side, from the right: what stands out in the room shows us its end and its flank)
     L.append(('fill', (980, 250, -460), (700, 260), None, (.86, 1., .92), 7.))
-    L.append(('down', (-250, 262, 60), (260, 80), None, (.30, .62, .78), .7))
     return M, L
 def lights(L, gain=1.):
     from mathutils import Vector
@@ -207,4 +203,4 @@ def lights(L, gain=1.):
         o.visible_camera = False
 if __name__ == '__main__':
     # python3 hall.py out.exr x0 x1 y0 y1 ppu spp [cover] [open]
-    import time; from view import cam, cycles, see; a = sys.argv; t = time.time(); M, L = build('cover' in a, 'open' in a); lights(L); cam(*map(float, a[2:7])); cycles(int(a[7]), a[1]); see(); print('built %.0fs' % (time.time() - t), sum(len(m.polygons) for m in bpy.data.meshes), 'faces', flush=True); bpy.context.scene.render.use_file_extension = False; bpy.ops.render.render(write_still=True); print('done %.0fs' % (time.time() - t), flush=True)
+    import time; from view import cam, cycles, see; a = sys.argv; t = time.time(); M, L = build('cover' in a, 'open' in a); lights(L); cam(*map(float, a[2:7])); cycles(int(a[7]), a[1]); see({"desk","charge"} if "nodesk" in a else ()); print('built %.0fs' % (time.time() - t), sum(len(m.polygons) for m in bpy.data.meshes), 'faces', flush=True); bpy.context.scene.render.use_file_extension = False; bpy.ops.render.render(write_still=True); print('done %.0fs' % (time.time() - t), flush=True)

@@ -235,6 +235,38 @@ For the masked ball, the hallway behind the service door. He sent three on 31 De
 
 ![Third picture: tall framed panels each with a lamp, a steel door, gold doors under an arch at the right](hallway-3.jpg)
 
+## The security office: `office-4.jpg`
+
+![A steel room with small warm lamps along the top, three green screens in brass-cornered frames, a rifle rack, a lit case on walnut, a desk and a white door](office-4.jpg)
+
+For the masked ball, the room at the left end of the hallway. He sent four on 31 December 2026: "Here are photos for the security office and the handgun case and the handguns". How it is made is in [hallway/README.md](hallway/README.md). He has not passed it yet.
+
+- **From the fourth**: the brass-cornered frames on the three monitors, the rifle rack between mesh doors, the walnut behind the case, the row of small warm lamps.
+- **From the first** (`office-1.jpg`): the coat on its hook, the brass desk lamp, the worn brown chair, the coffee and the sandwich, the white card on the desk.
+- **From the second** (`office-2.jpg`): the band of wood along the wall, the thin brass lines between the plates, the desk with cut corners, the lock in the middle under the case.
+- **From the third** (`office-3.jpg`): the red lining with one lamp in the top of the case, the pipes overhead.
+- **Ours**: what the monitors show (the lobby he came through, the ball he left, the hallway outside); the rack is empty; the switches by the way out; the rune charge itself.
+
+![First picture: a dark steel office, three blank screens, a coat, a desk with a lamp, coffee and a sandwich, a long lit case](office-1.jpg)
+
+![Second picture: rusting steel plates, tall screens, a desk with cut corners, a red-lined case with a gold lock under it](office-2.jpg)
+
+![Third picture: a green steel room, three screens, a desk, a tall red-lined case with a lamp in its top](office-3.jpg)
+
+## The Aria Duet: `aria-1.jpg`, `aria-2.jpg`
+
+![Two long blued target pistols muzzle to muzzle on brown velvet behind glass, five gold lines along each](aria-1.jpg)
+
+![Two long steel service pistols muzzle to muzzle on red-brown velvet, a gold flower and staff on each, burl grips](aria-2.jpg)
+
+Maben's matched pair, and the case they are kept in. "Model the handguns by combining features from both handgun versions here, I would like them to be slide operated so the slides of the handguns should go back when fired" (31 December 2026). `spike/three/ariaduet.js`; in his hands, `spike/three/duo.js`; in the case, `duetCase` in `envx/env_service.js`. He has not passed them yet.
+
+- **From the first**: the blued steel, the rib along the top with its sights, the silver muzzle, the round knob at the back, the flared grip.
+- **From the second**: the slide the whole length of the gun with grooves at the back, the gold flower and the note, the hammer, the grey frame and round guard, burl held by two screws. The gold staff is in both.
+- **They are a pair**: each is the other in a mirror, and the note on the left one stands two lines under the note on the right one's.
+- **The slide** goes back in 0.03 seconds, bares the silver barrel, and is home by 0.2. They fire one after the other, the left first.
+- **From both, the case**: the red-brown lining, the brass strip between them, one lamp above, the lock in the middle at the bottom. The glass lifts on hinges at its top.
+
 ## The ballroom: `ballroom-4.jpg`
 
 ![A long hall of black marble and walnut, a double stair to a landing under sunburst doors, a band under the right gallery, four gods of weathered clay](ballroom-4.jpg)
