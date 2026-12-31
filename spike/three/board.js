@@ -12,7 +12,7 @@ import { tri, tex, blot, grad } from './moth.js';
 import { baron, climber } from './board_m.js';
 const PI = Math.PI, D2 = PI / 180, PW = 2048, PH = 1536;
 export const bump = (x, a, b) => Math.exp(-(((x - a) / b) ** 2));
-const SPOT = { wheat: [0, 0, 720, 1140], silk: [728, 0, 512, 512], velvet: [1248, 0, 512, 512], satin: [728, 520, 512, 400], twill: [1248, 520, 256, 256], bronze: [728, 928, 640, 420], lining: [1512, 520, 300, 400] };
+const SPOT = { wheat: [0, 0, 720, 1140], silk: [728, 0, 512, 512], velvet: [1248, 0, 512, 512], satin: [728, 520, 512, 400], twill: [1248, 520, 256, 256], bronze: [728, 928, 640, 420], lining: [1512, 520, 300, 400], melton: [1376, 928, 336, 600], tweed: [1720, 928, 324, 600], ash: [0, 1148, 360, 380] };
 export const bs = (n, u, v) => { const [x, y, w, h] = SPOT[n]; return [(x + 2 + (w - 4) * cl(u, 0, 1)) / PW, (y + 2 + (h - 4) * cl(v, 0, 1)) / PH]; };
 // a value along a table in straight lines: the edge of what is cut with scissors
 export const cut = (T, x) => { let i = 0; while (i < T.length - 2 && T[i + 1][0] < x) i++; const [a, p] = T[i], [b, q] = T[i + 1]; return lerp(p, q, cl((x - a) / (b - a || 1), 0, 1)); };
@@ -91,7 +91,10 @@ function court() { const cv = document.createElement('canvas'); cv.width = PW; c
   // shot silk: brown one way and gold the other, a thick thread here and there
   on('silk', (c, w, h) => { grad(c, w, h, [[0, '#946628'], [.3, '#825722'], [.55, '#9a6e2e'], [.8, '#744c1e'], [1, '#8e6228']]); for (let i = 0; i < 70; i++) blot(c, w * r(), h * r(), 20 + 60 * r(), 50 + 90 * r(), ['#b0903e', '#643e1a', '#a48436', '#573614'][i % 4], .34, .4 * (r() - .5)); for (let x = 0; x < w; x += 2.4) { c.fillStyle = r() < .5 ? 'rgba(96,58,20,.20)' : 'rgba(216,176,92,.13)'; c.fillRect(x, 0, 1.2, h); } for (let i = 0; i < 520; i++) { const y = h * r(), x = w * r(), l = 14 + 90 * r() ** 2, v = r(); c.fillStyle = v < .5 ? 'rgba(74,42,14,.34)' : v < .85 ? 'rgba(214,172,84,.40)' : 'rgba(240,208,128,.45)'; c.fillRect(x, y, l, .8 + 1.1 * r()); } });
   for (const n of ['wheat', 'velvet', 'satin', 'twill', 'bronze', 'lining']) on(n, PAINT[n](r));
+  // (the wool of her two bodyguards: watch.js)
+  for (const n of ['melton', 'tweed', 'ash']) on(n, GUARDS[n](r));
   return tex(cv); }
 import { PAINT } from './board_m.js';
+import { PAINT as GUARDS } from './watch.js';
 export function cloths(one) { if (!made) { made = { court: court() }; if (one) return false; } return one ? true : made; }
 export function dropCloths() { if (made) { made.court.dispose(); made = null; } }

@@ -349,6 +349,16 @@ His, 31 December 2026, from Midjourney ("Make these 3 executives using the same 
 
 In the pictures they stand still and face us; at the ball they pay court to her, which is ours: the saleswoman with a hand on her breast and the other held out, the baron with both hands open before his belly, the climber bent, his hands together under his chin. Not taken: the length of leg, as with the others.
 
+## Her bodyguards: `guard-broad.jpg`, `guard-lean.jpg`
+
+His, 31 December 2026, from Midjourney ("These are Tuliets body guards from the ballroom scene, make them into game models to use for that scene"). The two who stand either side of Tuiolet at the top of the grand stair, a broad one and a lean one, as Dozo and Domo are who hang over them. His pictures show them from behind as well. They are made in `spike/three/watch.js`; what they wear is in the executives' picture (`court`, board.js).
+
+- **The broad one** (`watch1`, on her left as we see it): a desert elf, bald, heavy in the brow, his eyes like embers. A greatcoat of gunmetal wool to his ankles, over to his right with two rows of steel buttons, open behind from the waist; quilted in rolls across the shoulders, down both sides to the waist and round the upper arms; lapels and a high pointed collar of ash gray; a loose ash neckcloth up to his mouth; cuffs turned out to a point, black inside; heavy boots. His right hand is steel.
+- **The lean one** (`watch2`): fair, cropped close, narrow ears straight up. A coat of gray tweed to the middle of his thigh, crossed right over with nothing to be seen that closes it; a cowl as wide as his shoulders, wound once and over itself; slim charcoal trousers with a crease; elastic-sided boots.
+- **Her violet** is a thread along the edges of both: collar, cuffs and hem on the one, the cowl and a band round each sleeve on the other.
+
+The broad one's skin is black as Ilyas's is, one flat color the ink cuts by the light, and a little nearer to pure black than his; the shine on it in the picture is not taken. How they stand at the ball is ours: the broad one with the steel hand over the other before him, not moving; the lean one with his arms at his sides, looking from one side of the room to the other. Not taken: the wear on the greatcoat, and the wrinkles at the lean one's ankles.
+
 ## The band: `band-leader.jpg`, `band-violin1.jpg`, `band-violin2.jpg`
 
 His, 31 December 2026, from Midjourney ("Her is the band leader and next two musicians"). The first three of the band on their stage by the great stair. His pictures show them from behind as well, and what they play. The leader and his flute are made in `spike/three/band.js`, which holds the one picture all three wear (`court`, in the place of the envoy's tile 15); the two violinists, and the violin and bow, which are alike, in `band_v.js`. The house's livery is theirs: bottle-green wool, gold vines, a green leather mask.
@@ -359,6 +369,16 @@ His, 31 December 2026, from Midjourney ("Her is the band leader and next two mus
 - **The violin**: honey varnish worn pale, a black fingerboard, tailpiece and chin rest, the scroll carved as a leaf. The bow: a red-brown stick, a black frog, silver at its end.
 
 In the pictures they stand with empty hands; what they do on the stage is ours. The leader gives the beat with his flute and plays it when the dance is called, and then he does not laugh. The violins play while there is dancing, a stroke to a bar, and stand with violin and bow in hand when it stops. Not taken: the length of leg, as with the others; the skirt's felt is smoother and its color a little greener than in the picture.
+
+### The cellist and the harpist: `band-cellist.jpg`, `band-harpist.jpg`
+
+His, the same day, from Midjourney ("Create these two musicans for the Illuas ballroom scene"), from in front and behind, the cello and its bow beside him. Made in `spike/three/players.js` (the cellist, his cello and bow, the stool, and the one picture both of them wear) and `harpist.js`.
+
+- **The cellist**: broad, short in the leg, sixty or more, with a deep frown. A jacket of green wool to his hips, open, a gold vine down its fronts, round its hem and up its two back seams, a gold cord along every edge; big turned cuffs, pleated linen at the wrist, a stand collar, flapped pockets with a button under each; a brown wool waistcoat cut to two points, a cream neckcloth with a silver pin to his left, wide trousers of ochre linen, black shoes. Black hair gone white at the temples, drawn back, a thin plait behind. A plain green leather mask, wider at its foot, gold at its edge, tied with a pale cord; gold clips like small stars on the points of his ears.
+- **The cello**: dark red-brown varnish, worn and scratched; two carved leaves where another has a scroll; black fingerboard, pegs and tailpiece. The bow: a black stick, a gold winding.
+- **The harpist**: tall, thin, past sixty, a small closed smile. A straight gown of dark green crepe with no sleeves, cut square before and behind, thorns in gold thread on its straps, its neck, its hem and up the slit at each side; a brown silk sash tied at her left hip and again behind; a thin ring round her left arm with two brass balls; bare feet. Ash-grey hair in one plait forward over her right shoulder. A green mask with a gold rim, tied with green ribbon; brass balls on the points of her ears.
+
+In the pictures they stand with empty hands. On the stage both sit, which is ours: he with the cello between his knees, one stroke of the bow to a bar, she at the harp that is in the picture of the stage already, a hand at each side of its strings. When the dance stops he leaves the bow on the strings and her hands lie still. Her harp was not in the picture. Not taken: the length of leg, as with the others.
 
 ## The groove band: `groove-drummer.jpg`, `groove-bassist.jpg`, `groove-lead.jpg`, `groove-rhythm.jpg`, `groove-dj.jpg`
 
