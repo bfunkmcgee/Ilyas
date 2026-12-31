@@ -30,7 +30,7 @@ function at(th, y) { const t = th * PI / 180, s = Math.abs(Math.sin(t)), c = Mat
 // the sheet of it: from under her hair down to her jaw, round the edge of that and in underneath to her neck
 // (at: a place on her; JAW: how low her face goes, by how far round; XC: the middle of her head; edge: how round the edge of her jaw is, of hers)
 export const silverFace = () => faceSheet(at, JAW, XC);
-export function faceSheet(at, JAW, XC, { edge = 1 } = {}) { const R = 128, U = 9, C = 121, g = new Grid(R + U, C, {}), top = 9.4;
+export function faceSheet(at, JAW, XC, { edge = 1, R = 128, C = 121 } = {}) { const U = 9, g = new Grid(R + U, C, {}), top = 9.4;
   for (let c = 0; c < C; c++) { const v = c / (C - 1) * 2 - 1, th = 120 * (.42 * v + .58 * v * v * v), lo = JAW(Math.abs(th)), soft = lerp(1.05, .62, ease(Math.abs(th) / 45)) * edge; let last = null;
     for (let r = 0; r < R; r++) { const q = r / (R - 1), y0 = top + (lo - top) * (q < .30 ? q / .30 * .36 : .36 + (q - .30) / .70 * .64), p = at(th, y0), k = cl((soft - (y0 - lo)) / soft, 0, 1), in0 = soft * .55 * (1 - Math.sqrt(1 - k * k * .96)); const l = Math.hypot(p[0] - XC, p[2]) || 1; g.set(r, c, last = [p[0] - (p[0] - XC) / l * in0, p[1], p[2] - p[2] / l * in0]); }
     for (let u = 1; u <= U; u++) { const t = u / U, k = 1 - .80 * t; g.set(R + u - 1, c, [XC + (last[0] - XC) * k, last[1] - .10 * Math.sin(PI * Math.min(1, t * 2.2)) + lerp(.2, 1.0, ease(Math.abs(th) / 60)) * -.3 * t + .55 * t * t, last[2] * k]); } }
