@@ -6,11 +6,13 @@ import { cl, lerp, ease, sub, mul, nrm, cross, dot, madd } from './shape.js';
 import { mat } from './ink.js';
 import { arm, weaponOf } from './armoury.js';
 import { gunParts, gunMove } from './guns.js';
+import { aria } from './ariaduet.js';
 /* global S, WEAPONS, PSX, PSY */
 const OWN = new WeakMap(), STAND = new Map(), PIC = new WeakMap(), fr = v => v - Math.floor(v);
 // the solid for it: its owner's own where he has one of his own making, else what the armoury has for him
 function solidOf(it, kit) { const K = kit && kit.weapon === it.key && kit.blade ? kit : null, F = S.F[it.owner];
   if (K) { if (!OWN.has(K)) { const g = steel(K.blade(), K.reach); g.userData.keep = true; OWN.set(K, { geo: g, own: true }); } return OWN.get(K); }
+  if (it.key === 'duet' && it.left) return aria(1);
   return weaponOf({ weaponKey: it.key, wp: WEAPONS[it.key], wdes: it.wdes, beast: F && F.beast, seed: F && F.seed }); }
 function stand(e) { let s = STAND.get(e); if (!s) { const scene = new THREE.Scene(), root = new THREE.Group(), m = e.own ? mat() : arm(e), mesh = new THREE.Mesh(e.geo, m); root.matrixAutoUpdate = mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; if (e.gun) { gunParts(e, mesh); gunMove(e, mesh, 0, 0, 0); } m.uniforms.zAt.value = -45; root.add(mesh); scene.add(root); STAND.set(e, s = { scene, root, mesh }); } return s; }
 // c: the canvas; at: where its middle is on it; stage(scene, box): a picture taken of a box of the room round it; put: the last one set down

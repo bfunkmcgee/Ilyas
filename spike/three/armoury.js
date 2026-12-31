@@ -5,6 +5,7 @@ import { cl } from './shape.js';
 import { mat, ids } from './ink.js';
 import { mk } from './model.js';
 import { gunOf } from './guns.js';
+import { aria } from './ariaduet.js';
 import { nonCado, nonCadoSheath } from './noncado.js';
 import { armed } from './chaperone.js';
 import { leafblade, leafbladeSheath } from './leafblade.js';
@@ -43,7 +44,7 @@ export function weaponOf(F) { const key = F.weaponKey, wp = F.wp, id = F.wdes; i
   // (a goblin's: which of a kind it is goes by who has it)
   if (F.beast && typeof BeastLook !== 'undefined' && BeastLook.WEAPONS[key]) { const sd = F.seed || 0, k = BeastLook.WEAPONS[key].kind; return keep('beast|' + key + '|' + sd, () => solid(c => BeastLook.weapon(c, key, O, T, 1, { dir: { x: 0, y: -1 }, now: 0, seed: sd }), [-(wp.butt || 6) - 10, wp.len + 14, -26, 30], [k === 'club' ? 6 : k === 'axe' ? 30 : 4, wp.len], FORM[k] || FORM.club)); }
   // (a gun is made, not blown up from its picture: guns.js)
-  if (typeof GunLook !== 'undefined' && GunLook.has(key)) return keep('gun|' + key, () => { if (key !== 'duet') return gunOf(key); const g = gunOf('pistol'); return g && Object.assign({}, g, { key, gun: Object.assign({}, g.gun, { apart: true }) }); });   // (the Aria Duet is the pistol twice till the pair has its own: duo.js. apart: a hand to each)
+  if (typeof GunLook !== 'undefined' && GunLook.has(key)) return keep('gun|' + key, () => key === 'duet' ? aria(0) : gunOf(key));   // (the Aria Duet has one for each hand: ariaduet.js; the left one is duo.js's)
   if (MADE[id]) { const s = F.oneArm ? 'left' : 'hand', m = keep('made|' + id + s, MADE[id][s]); if (m) return m; }
   const W = id && typeof ArmsLook !== 'undefined' && ArmsLook.ok ? ArmsLook.get(id) : null, box = [-Math.max(butt, 16) - 8, wp.len + 8, -20, 20], kind = W ? W.kind : key, form = FORM[kind] || (kind === 'baton' || wp.fam === 'blunt' ? FORM.club : FORM.sword), r = [kind === 'dagger' ? 3 : kind === 'spear' || form === FORM.club ? 6 : 4.5, wp.len];
   if (W) return keep(id + '|' + wp.len, () => solid(c => ArmsLook.draw(c, id, O, T, 1, { dir: D, glint: false }), box, r, form));
@@ -52,4 +53,4 @@ export function weaponOf(F) { const key = F.weaponKey, wp = F.wp, id = F.wdes; i
 export function scabOf(F) { const id = F.scabDes || F.wdes; if (!F.scab || !id || typeof ArmsLook === 'undefined' || !ArmsLook.ok) return null; const W = ArmsLook.get(id); if (!W || !W.scab || W.scab.kind === 'none') return null; const L = WEAPONS[F.scab] ? WEAPONS[F.scab].len + 1 : 46;
   if (MADE[id]) { const m = keep('made|' + id + 'scab', MADE[id].scab); if (m) return m; }
   return keep('scab|' + id, () => solid(c => ArmsLook.scabbard(c, id, { x: 0, y: 0 }, { x: 1, y: 0 }, L, 1, {}), [-4, L + 6, -10, 12], [-3, L], () => [1.6, 1.35])); }
-export function arm(it) { if (it.gun || !it.tex) return mat(); const m = mat({ map: it.tex }); m.uniforms.card.value.set(...it.card); return m; }
+export function arm(it) { if (!it.tex) return mat(); const m = mat({ map: it.tex, polish: it.polish }); m.uniforms.card.value.set(...it.card); return m; }

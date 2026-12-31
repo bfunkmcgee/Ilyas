@@ -6,13 +6,14 @@
 // The scenes these belong to, and the stages, are sk_ball.js's.
 
 // ---------- what they carry ----------
-// Maben's Aria Duet, a matched pair (one of each hand: the pictures of them, envx/fx_guns.js, are the Guardian Nine's till they have their own); the blade every one of the
+// Maben's Aria Duet, a matched pair (one for each hand: spike/three/ariaduet.js, from his two pictures of 31 December; painted, envx/fx_guns.js, they are the Guardian Nine); the blade every one of the
 // elite guard wears; and what the two warriors were built round.
 Object.assign(WEAPONS,{duet:Object.assign({},WEAPONS.pistol,{key:'duet',name:'Maben Aria Duet',short:'Aria Duet',len:16,dice:[2,6,9],gun:{kind:'pistol',acc:4,range:820,speed:3600}})});
 GUARD.duet=Object.assign({},GUARD.pistol);
 function armDuet(K){K.setWeapon('duet');K.holsters=true;}
-// his two hands take turns: which of them the next round goes from (drawn by the page: the second pistol is in his other hand all the while)
-{const fs=fireShot;fireShot=function(A,D,s){if(A.weaponKey==='duet'){A.duetN=(A.duetN||0)+1;A.duetT=S.t;}return fs(A,D,s);};}
+// his two hands take turns, the left one first. duetAt: when the round of either went, the right's and the left's (the kick and the slide of each go by it: spike/three/duo.js).
+// (what flies from the left one starts from his left hand)
+{const fs=fireShot;fireShot=function(A,D,s){const two=A.weaponKey==='duet'&&s.out!=='jam',i=two?((A.duetN=(A.duetN||0)+1)%2):0;if(two){A.duetAt=A.duetAt||[-9,-9];A.duetAt[i]=S.t;}const n=S.casings.length,r=fs(A,D,s);if(i&&S.casings.length>n){const c=S.casings[S.casings.length-1];c.x=A.p[HAB].x;c.y=A.p[HAB].y-4;}return r;};}
 
 // (one in either hand: the two arms go out side by side, the far one over the near one, and the one that has just fired is the one that kicks)
 {const aa=aimArmAt;aimArmAt=function(A,T,rc){const r=aa(A,T,rc);if(A.weaponKey!=='duet'||!A.wp.gun)return r;const a=A.arm,Q=AIM.pistol,o=(A.duetN||0)%2?rc:0,h=o?0:rc;r.hand={sh:[(Q.hx-.03-h*Q.back)*a,(Q.hy+.05-h*.03)*a]};r.off={sh:[(Q.hx+.05-o*Q.back)*a,(Q.hy-.13-o*.04)*a]};return r;};}
@@ -48,7 +49,7 @@ setPiece({stage:'order',key:'empty',
     yield* says([G.name,T[0][1]]);G.action=null;G.setWeapon('sword');S.hooks.sound('clang',.5);yield* wait(.3);yield* says(T[1]);emptyDone(sv);yield* wait(.4);},
   skip(sv){emptyDone(sv);}});
 // a gun let go of, end over end, off to one side. (his are two)
-function emptyHands(f,s){if(!isGun(f))return;f.action=null;const two=f.weaponKey==='duet';if(two){const h=f.p[HAB];S.items.push(itemOf('duet',{x:h.x,y:h.y},{x:h.x+s*14,y:h.y-4},f.dep+8,-s));}dropWeapon(f,-s,false);if(f===hero()){f.holsters=false;S.story.flags.pistols=false;}f.setWeapon('fists');}
+function emptyHands(f,s){if(!isGun(f))return;f.action=null;const two=f.weaponKey==='duet';if(two){const h=f.p[HAB];S.items.push(Object.assign(itemOf('duet',{x:h.x,y:h.y},{x:h.x+s*14,y:h.y-4},f.dep+8,-s),{left:true}));}dropWeapon(f,-s,false);if(f===hero()){f.holsters=false;S.story.flags.pistols=false;}f.setWeapon('fists');}
 function itemOf(key,a,b,dep,dir){const mk=(q,k)=>({x:q.x,y:q.y,px:q.x-dir*(2.2+k)*1,py:q.y+2.6-k*1.6,r:2,im:.5,vx0:0,vy0:0});return{key,a:mk(a,0),b:mk(b,1),len:Math.hypot(b.x-a.x,b.y-a.y),dep:clamp(dep,DEP_MIN,DEP_MAX),stuck:false,owner:null,t0:S.t};}
 // (the last of them is the best of them with a blade: he has all his strength for it)
 function emptyDone(sv){const K=hero(),G=sv.emptyG||foes()[0],[k0,g0]=WING.at.last;ufilm(null);putAt(K,k0[0],k0[1],1);if(G&&!G.dead){putAt(G,g0[0],g0[1],-1);G.hp=G.maxHp=Math.max(G.maxHp,34);}emptyHands(K,1);K.holsters=false;S.story.flags.pistols=false;K.stow=false;K.setWeapon('elven');K.action=null;if(G&&!G.dead){emptyHands(G,-1);G.setWeapon('sword');G.action=null;G.guarding=false;}for(const f of [K,G])if(f){f.intent=null;f.lastAct=null;}}
