@@ -12,7 +12,7 @@ const MID = spline([[-9.7, 6.0], [-9.1, 7.10], [-8.6, 7.86], [-8.0, 8.30], [-7.4
 // how far his nose stands off it, and how wide its ridge is
 const NOSE = spline([[-3.50, 0], [-3.24, .20], [-3.02, .86], [-2.80, 1.66], [-2.50, 2.24], [-2.14, 2.42], [-1.72, 2.26], [-1.1, 1.94], [-.4, 1.62], [.4, 1.26], [1.1, .84], [1.8, .40], [2.5, .08], [3.0, 0]]), RIDGE = spline([[-3.4, .84], [-2.8, .92], [-2.2, .90], [-1.7, .74], [-1, .62], [0, .60], [1, .74], [2.4, 1.3]]);
 // half his width at each height, and how square the front of him is there
-const WIDE = spline([[-9.7, 1.6], [-9.0, 2.25], [-8.2, 2.95], [-7.3, 3.66], [-6.2, 4.46], [-5, 5.12], [-3.4, 5.70], [-1.6, 6.06], [-.4, 6.18], [1.4, 6.10], [3.2, 5.92], [5, 5.66], [7, 5.12], [8.6, 4.4], [9.6, 3.7]]), SQ = spline([[-9.6, 2.15], [-6, 2.12], [-3, 2.16], [0, 2.34], [3, 2.50], [7, 2.34]]);
+const WIDE = spline([[-9.7, 1.5], [-9.0, 2.12], [-8.2, 2.76], [-7.3, 3.42], [-6.2, 4.16], [-5, 4.78], [-3.4, 5.36], [-1.6, 5.76], [-.4, 5.90], [1.4, 5.86], [3.2, 5.76], [5, 5.58], [7, 5.12], [8.6, 4.4], [9.6, 3.7]]), SQ = spline([[-9.6, 2.15], [-6, 2.12], [-3, 2.16], [0, 2.34], [3, 2.50], [7, 2.34]]);
 // the line of his jaw: how low his face goes, by how far round (0 the middle of his chin): level along the chin, up in a straight line to the corner under the ear
 const JAW = spline([[0, -8.94], [9, -8.92], [20, -8.62], [34, -7.92], [50, -7.10], [64, -6.40], [76, -5.72], [86, -4.72], [96, -3.76], [108, -3.10], [122, -2.5]]);
 const XC = -.5, BACK = 7.2;
@@ -28,7 +28,7 @@ function at(th, y) { const t = th * D, s = Math.abs(Math.sin(t)), c = Math.cos(t
     f -= .10 * ga(z, 2.7 + (-3.3 - y) * .25, .34) * ga(y, -3.9, 1.0);                                                    // the line from the nose to the corner of the mouth
     x += f; }
   const e = .60 * ga(a, 50, 16) * ga(y, -.95 + (a - 47) * .022, .80) - .62 * ga(a, 52, 17) * ga(y, -3.7 + (a - 50) * .02, 1.25) + .46 * ga(a, 80, 11) * ga(y, -5.0, 1.0) - .22 * ga(a, 66, 10) * ga(y, 2.2, 1.2); x += out[0] * e; zz += out[1] * e; return [x, y, zz * sg]; }   // his cheekbones; the hollow under each; the corner of his jaw; his temples
-export const ilyasFace = () => faceSheet(at, JAW, XC, { edge: .82 });
+export const ilyasFace = () => faceSheet(at, JAW, XC, { edge: .82, R: 98, C: 95 });
 
 // ---------- his face, drawn ----------
 // his eyes are lit from inside: what is let through a little in the picture (drawnface.js). The light goes out of them with his magic (ink.js, eyeDr)
@@ -36,9 +36,9 @@ const EYE = ['#ffffff', '#d9fffa', '#1f8f88', '#ffffff', '#8fe3d8', '#3c9a93'];
 export function faceTex() { const F = new FacePaint(C.skin, 60), Dk = C.skinDk, Lt = '#54425a', Vi = '#231a2b';
   // the planes of it: the sockets and under the cheekbones dark, the brow, the cheekbone, the ridge of the nose and the chin a little light
   F.sides(s => { void s;
-    F.soft(2.7, 1.35, 2.5, 1.15, Dk, .80); F.soft(1.35, .75, .85, 1.35, Dk, .62); F.soft(4.75, -3.4, 1.5, 2.6, Dk, .55, .35); F.soft(3.0, -.75, 2.0, .55, Dk, .42);
+    F.soft(2.7, 1.35, 2.5, 1.15, Dk, .80); F.soft(1.35, .75, .85, 1.35, Dk, .62); F.soft(4.5, -3.6, 1.15, 2.5, Dk, .34, .42); F.soft(3.0, -.75, 2.0, .55, Dk, .42);
     F.soft(3.95, -1.35, 1.7, .62, Lt, .55, -.28); F.soft(2.9, 3.5, 2.3, .85, Lt, .34); F.soft(1.9, -8.0, 1.0, .8, Lt, .22);
-    F.line([[1.66, -2.80], [1.98, -3.15], [2.25, -3.55]], .09, Dk, .45); F.line([[1.28, -2.05], [1.58, -2.45], [1.50, -2.95]], .13, Dk, .85); });
+     F.line([[1.28, -2.05], [1.58, -2.45], [1.50, -2.95]], .13, Dk, .85); });
   F.line([[0, 2.4], [.02, .6], [0, -1.4]], .55, Lt, .32); F.soft(0, -2.15, .62, .5, Lt, .55); F.soft(0, -3.45, 1.35, .34, Dk, .85); F.soft(0, -6.35, 1.7, .42, Dk, .70); F.soft(0, 6.4, 5.5, 1.1, Dk, .40);
   F.sides(() => F.shape('#0a070d', .95, [[.42, -3.10], [.74, -2.98], [1.06, -3.06]], [[1.06, -3.06], [.78, -3.24], [.42, -3.10]]));
   // his mouth: the line of it, level, a little down at the corners; the upper lip in shade, the lower with the light on it
@@ -54,12 +54,12 @@ export function faceTex() { const F = new FacePaint(C.skin, 60), Dk = C.skinDk, 
     F.line([[1.45, .02], [2.4, -.06], [3.5, .06], [4.4, .52]], .09, '#060308', .9); F.line([[1.55, 1.52], [2.6, 1.86], [3.7, 1.82], [4.8, 1.32]], .10, Dk, .95); 
     // the brow: his hair's own gold gone dark, straight, low by the nose, lifting to the outside
     F.shape('#6f5f3c', 1, [[.92, 2.06], [1.7, 2.62], [3.0, 3.08], [4.2, 3.18], [5.35, 2.62]], [[5.35, 2.62], [4.2, 2.80], [3.0, 2.58], [1.8, 2.10], [.98, 1.62], [.92, 2.06]]);
-    for (let i = 0; i < 13; i++) { const t = i / 12, z = lerp(1.0, 5.0, t), y = lerp(1.84, 2.86, Math.sin(t * PI * .62)) - .16 * t * t; F.line([[z, y - .16], [z + .30, y + .10], [z + .66, y + .20]], .07, i % 3 ? '#a8925f' : '#c9b782', .95); } });
+    for (let i = 0; i < 15; i++) { const u = i / 14, v = (i * 7 % 5) / 4, q = z => [z, lerp(1.62, 2.06, v) + (z - .95) * lerp(.52, .58, v) - .067 * (z - .95) ** 2 * lerp(1.0, 1.06, v)], z = lerp(1.05, 4.2, u); F.line([q(z), q(z + .5), q(Math.min(5.2, z + 1.0))], .055, i % 3 ? '#96825a' : '#b8a673', .8); } });
   return F.done(); }
 
 // ---------- his ears ----------
 // long, laid back along the hair: a leaf with a rolled rim and a hollow in it that runs out to the point. u: how far along; the ring there goes round the rim and in over the hollow
-const EA = [-1.0, -2.3, 5.95], EL = 18.0, line3 = u => { const t = u; return [EA[0] - EL * (.70 * t + .07 * t * t), EA[1] + EL * (.70 * t - .05 * t * t + .05 * Math.sin(t * PI)), EA[2] + EL * (.42 * t - .16 * t * t)]; };
+const EA = [-1.0, -2.3, 5.80], EL = 18.6, line3 = u => { const t = u; return [EA[0] - EL * (.62 * t + .06 * t * t), EA[1] + EL * (.70 * t - .05 * t * t + .05 * Math.sin(t * PI)), EA[2] + EL * (.70 * t - .16 * t * t)]; };
 const EW = spline([[0, 1.7], [.07, 2.45], [.17, 2.95], [.30, 2.80], [.48, 2.12], [.68, 1.34], [.86, .62], [.96, .22], [1, .05]]), n3 = nrm([.52, -.02, 1]);
 function earRing(u, fat = 1, shut = 0) { const a = line3(Math.max(0, u - .01)), b = line3(Math.min(1, u + .01)), d = nrm(sub(b, a)), w = nrm(cross(n3, d)), n = cross(d, w), c = line3(u), W = EW(u) * fat, th = .62 * Math.min(1, W / 1.1) * fat, deep = (1 - shut) * 1.05 * Math.min(1, W / 2) * (1 - ease((u - .55) / .4)), Q = [], N = 22;
   for (let k = 0; k < N; k++) { const h = k / N * TAU, x = Math.cos(h), y = Math.sin(h), out = y > 0; let v = y * th; if (out) v -= deep * cl(1 - (x / .80) ** 2, 0, 1) ** .8; else v -= .55 * Math.min(1, W / 2) * (1 - x * x); Q.push(madd(c, w, x * W + .25 * W * (1 - u) * (x < 0 ? -1 : 0), n, v)); } return Q; }
@@ -85,11 +85,11 @@ const mer = (e, a, s, up = 0) => { const E = e * D, A = a * D, u = [Math.cos(A),
 // where it starts: a point over the middle of his brow, back at the temples, down before the ears
 const brow = (x, y, z) => Math.max(y - (6.35 - .75 * Math.exp(-z * z / .9) - 1.35 * Math.max(0, Math.sqrt((Math.abs(z) - 3.0) ** 2 + .35) + Math.abs(z) - 3.3) / 2), 1.5 - Math.max(0, 3.0 - y) * .92 - x), LINE = new Map();
 const line = e => { const q = Math.round(e * 2) / 2; if (!LINE.has(q)) { let a = 6, b = 110; for (let i = 0; i < 14; i++) { const m = (a + b) / 2, [p] = mer(q, m, 1); brow(p[0], p[1], p[2]) > 0 ? b = m : a = m; } LINE.set(q, b); } return LINE.get(q); };
-const TONE = ['#dccfa6', '#cdbd8c', '#e8dfc2', '#d5c698', '#c3b17e'], ROOT = '#8f7c4e', TIP = '#f3ecd6';
+const TONE = ['#dccfa4', '#c8b886', '#e8dfc1', '#d2c395', '#b8a570'], ROOT = '#7e6b3e', TIP = '#f6f0dc';
 // a lock: along points, flat to what is under it, a ridge down its back; dark at the root, light at the point
 function lock(S, Q, w, th, col, id, o = {}) { const n = Q.length, rings = [], c0 = S.c.length / 3, K = 8; for (let i = 0; i < n; i++) { const t = i / (n - 1), a = Q[Math.max(0, i - 1)], b = Q[Math.min(n - 1, i + 1)], d = nrm(sub(b, a)), out = nrm(sub(Q[i], SK)), sd = nrm(cross(d, madd(out, d, -dot(out, d)))), up = cross(sd, d), k = t < .16 ? lerp(.62, 1, ease(t / .16)) : t < (o.full ?? .42) ? 1 : (1 - ((t - (o.full ?? .42)) / (1 - (o.full ?? .42))) ** 1.35) ** .9, ww = Math.max(.02, w * k), hh = Math.max(.02, th * (k * .7 + .3 * Math.sqrt(k)));
     rings.push([[1, 0], [.62, .55], [0, 1], [-.62, .55], [-1, 0], [-.55, -.42], [0, -.55], [.55, -.42]].map(([x, y]) => madd(Q[i], sd, x * ww, up, y * hh))); }
-  S.loft(rings, col, id); const a = lin(ROOT), m = lin(col), z = lin(TIP); for (let i = 0; i < n; i++) { const t = i / (n - 1), q = t < .30 ? mix(a, m, ease(t / .30)) : mix(m, z, ease((t - .45) / .55) * .75); for (let k = 0; k <= K; k++) for (let j = 0; j < 3; j++) S.c[(c0 + i * (K + 1) + k) * 3 + j] = q[j]; } }
+  S.loft(rings, col, id); const a = lin(ROOT), m = lin(col), z = lin(TIP); for (let i = 0; i < n; i++) { const t = i / (n - 1), q = t < .38 ? mix(a, m, ease(t / .38)) : mix(m, z, ease((t - .45) / .55) * .75); for (let k = 0; k <= K; k++) for (let j = 0; j < 3; j++) S.c[(c0 + i * (K + 1) + k) * 3 + j] = q[j]; } }
 // the way one goes: off the skull at p along d0, over to d1 by the middle of it, to d2 at the end
 const run = (p, d0, d1, d2, L, n = 9) => { const Q = [p]; let q = p; for (let i = 1; i < n; i++) { const t = (i - .5) / (n - 1), d = nrm(t < .5 ? mix(d0, d1, ease(t * 2)) : mix(d1, d2, ease(t * 2 - 1))); q = madd(q, d, L / (n - 1)); Q.push(q); } return Q; };
 export function hair() { const S = new Solid(), R = 18, N = 81, g = new Grid(R, N, { flip: true }), K = [], P = [], r = M.rng(19);
@@ -102,12 +102,14 @@ export function hair() { const S = new Solid(), R = 18, N = 81, g = new Grid(R, 
     for (const [q, l, k, h] of [[1.15, .80, .60, -.55], [-1.15, .70, .55, -.50], [.30, .90, .26, .62]]) { const b = madd(root, sd, q * w * .62, o, h * w * .5), dd = nrm(madd(d2, sd, q * .24, [0, 1, 0], j(.10))); lock(S, run(b, nrm(madd(d0, sd, q * .22)), nrm(madd(d1, sd, q * .15)), dd, L * l * (.94 + r() * .12), 8), w * k, w * k * .42, col(), id(), { full: .36 }); } };
   for (const [e, back, L, w, lift, m, z, sd] of [
     // along the brow, standing up off it and going over
-    [90, 1, 14.5, 1.75, .86, [-.72, .80], [-.96, .40]], [68, 1.5, 15, 1.8, .78, [-.76, .74], [-.98, .36]], [47, 2, 14, 1.7, .68, [-.82, .60], [-1, .28]], [27, 3, 13, 1.55, .55, [-.90, .40], [-1, .20]],
+    [90, 1, 15.5, 1.75, .94, [-.60, .92], [-.88, .56]], [68, 1.5, 16, 1.85, .86, [-.64, .86], [-.90, .52], .56], [47, 2, 15, 1.75, .74, [-.72, .70], [-.96, .40], .72], [27, 3, 13, 1.55, .55, [-.90, .40], [-1, .20]],
     // over the crown, the longest
-    [79, 22, 18.5, 2.0, .56, [-.86, .64], [-1, .32]], [55, 23, 18.5, 2.0, .50, [-.92, .50], [-1, .24]], [33, 24, 16.5, 1.8, .46, [-.95, .32], [-1, .12]], [13, 20, 10.5, 1.4, .30, [-1, .42], [-1, .24], .2],
-    [90, 46, 20.5, 2.05, .48, [-.90, .56], [-1, .26]], [66, 48, 20, 2.0, .44, [-.95, .42], [-1, .18]], [43, 48, 17.5, 1.85, .38, [-1, .20], [-1, .02]], [22, 50, 12.5, 1.5, .26, [-1, .22], [-1, .06], .2],
+    [79, 22, 20, 2.1, .66, [-.72, .84], [-.90, .60], .55], [55, 23, 20, 2.1, .60, [-.78, .72], [-.94, .48], .72], [33, 24, 17.5, 1.9, .52, [-.86, .50], [-.98, .30], .78], [13, 20, 10.5, 1.4, .30, [-1, .42], [-1, .24], .2],
+    [90, 46, 21, 2.1, .56, [-.80, .72], [-.96, .42]], [66, 48, 20.5, 2.05, .48, [-.88, .56], [-1, .30], .60], [43, 48, 18, 1.9, .42, [-.96, .30], [-1, .12], .70], [22, 50, 12.5, 1.5, .26, [-1, .22], [-1, .06], .2],
     // the back of his head, lower and closer
-    [78, 74, 18, 1.95, .36, [-1, .26], [-1, .02]], [52, 76, 16.5, 1.85, .32, [-1, .06], [-1, -.14]], [28, 74, 13.5, 1.6, .26, [-1, -.18], [-.96, -.30]], [90, 98, 14.5, 1.75, .26, [-1, -.12], [-.92, -.34]], [62, 98, 13, 1.65, .22, [-.96, -.32], [-.84, -.54]], [34, 96, 11, 1.45, .18, [-.88, -.50], [-.74, -.68]]]) for (const s of e === 90 ? [1] : [1, -1]) clump(e, back + j(3), s, L * (.95 + r() * .12), w, lift, m, z, sd);
+    [78, 74, 18, 1.95, .36, [-1, .26], [-1, .02]], [52, 76, 16.5, 1.85, .32, [-1, .06], [-1, -.14]], [28, 74, 13.5, 1.6, .26, [-1, -.18], [-.96, -.30]], [90, 98, 14.5, 1.75, .26, [-1, -.12], [-.92, -.34]], [62, 98, 13, 1.65, .22, [-.96, -.32], [-.84, -.54]], [34, 96, 11, 1.45, .18, [-.88, -.50], [-.74, -.68]]]) for (const s of e === 90 ? [1] : [1, -1]) clump(e, back + j(3), s, L * (1.03 + r() * .12), w, lift, m, z, sd);
+  // along his brow, thin ones between the clumps, some standing, some gone over to a side
+  for (const [e, L, w, u, b, z] of [[84, 11, .72, .98, -.52, .10], [76, 15.5, .62, .92, -.62, -.10], [61, 12.5, .70, .90, -.55, .22], [54, 9.5, .55, .98, -.30, .30], [40, 13, .62, .78, -.70, .20], [33, 8.5, .55, .86, -.42, .34]]) for (const s of [1, -1]) { const [p, o] = mer(e, line(e) - .6 + j(1), s, .1); lock(S, run(madd(p, o, .1), nrm([.18, 1, z * s]), nrm([b, u, z * s + j(.12)]), nrm([-.95, .42 + j(.3), z * s * .8]), L * (.9 + r() * .2), 10), w, .34, TONE[n % 5], H + (n++ * 7 + 3) % 30, { full: .30 }); }
   // the side of his head, close, over the top of the ear and back
   for (const s of [1, -1]) for (const [e, b, L, w, dn] of [[19, 3, 9.0, 1.15, .02], [9, 2, 8.2, 1.10, -.10], [-1, 3, 7.2, 1.05, -.30], [-9, 6, 5.6, .95, -.52]]) { const [p, o] = mer(e, line(e) + b, s, .12), [q] = mer(e, line(e) + b + 8, s, .12), d = nrm(sub(q, p)); lock(S, run(madd(p, d, -1.0), nrm(madd(d, o, .20)), nrm([-1, dn, .10 * s]), nrm([-1, dn - .08, .02 * s]), L, 8), w, .34, TONE[n % 5], H + (n++ * 7 + 3) % 30, { full: .45 }); }
   // the nape, short, in rows that lie down on his neck; before each ear; and what has come forward over his brow
