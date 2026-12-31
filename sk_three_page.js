@@ -8,6 +8,8 @@
 //   1e. Tuiolet (V152), in no scene yet either: drawn in 3D, her face round, her hair violet, one eye green and the other red.
 //   1d. Her knife (V151, spike/three/thighrig.js): on her right thigh, drawn from it and put back, her hand on it and the blade inside its sheath all the way.
 //   1f. How she fights (V153, docs/how/steeliea.md): a knife in either hand, and the thorn wire drawn in 3D from her to him while it is out, and only then.
+//   1g. Ilyas as he was gone over (V155): his head the size that was picked, his hair no fuller than that and clear of his brow; his arc-blade in 3D in his
+//      hand and out of it, ending in a point.
 //   1b. The ride from the Avenue to the Tower Road (since V129, sk_ride.js), played through and skipped: the pack leader cannot be killed on
 //      the one and leads the riders on the other; Ilyas goes under the lorry with room over him, leans over the bars through the bend, and
 //      nothing of the ride is left when the fight starts. And the helicopter goes with the man in white.
@@ -117,6 +119,21 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
       THREED.fell={};const W=THREED.wires,n0=W.n||0,out={left:!!THREED.figOf(A).leftIn,before:n0,on:0,with:0,without:0};HUNT.force={in:'',mid:'',cut:'windup',ans:'snag',out:'slink'};const g=S.game;g.phase='input';g.active=A.idx;g.aiAt=null;A.ready=0;command(A.idx,'slash');
       for(let i=0;i<260&&(i<4||g.phase==='exchange');i++){const n=W.n||0;step(1,1);const d=(W.n||0)-n;if(A.thorn&&A.thorn.D){out.on++;out.with+=d?1:0;}else out.without+=d;}HUNT.force=null;return{...out,parts:HUNT.log&&HUNT.log.beats,err:THREED.err||HUNT.err||null,fell:Object.keys(THREED.fell)};});
     expect('Steeliea has a knife in either hand, and the thorn wire is drawn in 3D while it is out and at no other time',r.left&&!r.before&&r.on>15&&r.with>=r.on*.8&&!r.without&&!r.err&&!r.fell.length&&!pe.length,J([r,pe.slice(0,3)]));await c.close();});
+
+  await part('Ilyas, gone over',async()=>{const{p,c,pe}=await open();
+    // (all of it in his head's own measure, chin to crown: how that goes into his trunk, how broad his hair stands, how far over the crown, how much brow is under it. The hair as it was before he had it trimmed: 1.46, .62, .36; his head before: .478)
+    const r=await p.evaluate(()=>{if(S.story)storyQuit();document.body.classList.remove('story');Object.assign(S.cfg.hero,{weapon:'elven',skill:5});S.cfg.n=1;S.cfg.crew=false;S.cfg.ally.on=false;S.backroom=S.deep=false;S.introOn=false;S.auto=S.storyAuto=false;S.tableOn=S.divOn=false;S.arenaKey='street';S.F=[];rosterBuild();restart();
+      THREED.fell={};step(30,10);const F=S.F[0],f=THREED.figOf(F);if(!f||!f.head)return{none:1};const at=m=>m.geometry.attributes.position,P=at(f.head),Q=at(f.hair),e=f.head.matrix.elements,k=Math.hypot(e[4],e[5],e[6]);let crown=-99,chin=99,hx=0,top=-99,low=99;
+      for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=Math.abs(P.getZ(i));if(z<5.5&&y>crown)crown=y;if(x>3&&z<2.2&&y<chin)chin=y;}
+      for(let i=0;i<Q.count;i++){const x=Q.getX(i),y=Q.getY(i),z=Q.getZ(i);hx=Math.max(hx,Math.abs(z));top=Math.max(top,y);if(x>4&&z<-.4&&z>-2.5)low=Math.min(low,y);}
+      const L=crown-chin,out={kit:f.K.name,head:+(L*k/F.body.torso).toFixed(3),broad:+(2*hx/L).toFixed(3),over:+((top-crown)/L).toFixed(3),brow:+((crown-low)/L).toFixed(3)};
+      // the painter of the arc-blade: how often it is asked while the blade is in his hand, on the floor, and on the floor with the figures off
+      let n=0;const arc=ArmsLook.arc;ArmsLook.arc=function(){n++;return arc.apply(this,arguments);};const count=fn=>{const a=n;fn();return n-a;};
+      try{const B=f.blade&&f.blade.mesh&&at(f.blade.mesh);out.points=B?B.count:0;out.hand=count(()=>step(12,2));const it=dropWeapon(F,1,true);it.b.px=it.b.x-4;out.key=it.key;step(90,30);out.floor=count(()=>step(12,2));THREED.on=false;out.off=count(()=>step(12,2));}finally{THREED.on=true;ArmsLook.arc=arc;}
+      return{...out,err:THREED.err,fell:Object.keys(THREED.fell)};});
+    expect('Ilyas\'s head is the size that was picked for him',r.kit==='Ilyas'&&r.head>.43&&r.head<.46,J([r.kit,r.head]));
+    expect('his hair is no fuller than that head carries, and starts clear of his brow',r.broad<1.3&&r.over<.6&&r.brow<.33,J([r.broad,r.over,r.brow]));
+    expect('his arc-blade is the model in his hand and on the floor, and the painting only when the figures are off',r.key==='elven'&&r.points>500&&!r.hand&&!r.floor&&r.off>0&&!r.err&&!pe.length,J([r,pe.slice(0,3)]));await c.close();});
 
   await part('the Pit',async()=>{const{p,c,pe}=await open();const R=[];
     for(const [key,n] of [['roof1',500],['kitchen1',900],['backroom',900],['lostprop',900],['yard1',1100],['list',900],['yardroam',500],['lane1',700],['stairsup',900],['shelfstair',500],['shelf',900],['stairsdown',400],['toll',1900],['tamm',1700],['night',900],['sh1',1100],['sh6',800]]){
