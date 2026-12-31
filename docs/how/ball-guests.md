@@ -8,14 +8,15 @@ On `claude/ballroom-guests`, with the masked ball itself not on main yet. Made f
 |---|---|---|
 | The six and the second twelve, in their pictures' own colours | 18 | `guests.js`, `gents.js`, `ladies.js`, `twelve.js` |
 | The fifteen there is one of | 15 | `standouts.js`, `princes.js`, `wilds.js`, `scaled.js`, `sheer.js`, `wings.js`, `lords.js`, `moth.js` |
-| Made up from the parts of all of those | 104 | `made.js`, `made_w.js`, `made_m.js`, `made_h.js`, `made_pic.js` |
+| Three of the executives, from his pictures of 31 December | 3 | `board.js`, `board_m.js` |
+| Made up from the parts of all of those | 101 | `made.js`, `made_w.js`, `made_m.js`, `made_h.js`, `made_pic.js` |
 
 The band and the two bodyguards are not guests: they wear the six's clothes in colours of their own.
 
 ## Who wears what
 
 - `GUESTS` and `STAFF` (sk_ballroom.js) are the places. `NEAR` puts the eighteen where Ilyas walks past; -1 there is a made-up guest.
-- `DRESS.made` (sk_ballroom.js) is the 104, a line each: who, man or woman, the parts by name, the face, the mask and its painting, the cloths, the colours, and eight numbers that bend the face. `read` (made.js) says what stands where.
+- `DRESS.made` (sk_ballroom.js) is the 101, a line each: who, man or woman, the parts by name, the face, the mask and its painting, the cloths, the colours, and eight numbers that bend the face. `read` (made.js) says what stands where.
 
 ## To add or change one
 
