@@ -12,8 +12,8 @@ in vec3 position,normal,color;in vec2 uv,idem;in vec4 hroot;uniform vec4 hairB,h
 out vec3 vN,vC,vW;out float vJ;out vec2 vU;flat out vec2 vI;out float vZ;
 void main(){vC=color;vU=uv;vI=idem;vec3 at=position,nm=normal;vJ=0.;
  // (hair: each lock goes over from its root toward where the air and his own moving take it (hairB, life.js), more the further out along it, a wave running out to
- // its end; it keeps its length, near enough, and lies on his skull and not in it)
- if(hairF.w>.5&&hroot.w>.001){vec3 r=at-hroot.xyz;float L=length(r),s=hroot.w;if(L>.02){float ph=idem.x*2.399+hroot.x*.61+hroot.z*.83,g=(.80+.40*fract(ph*.371))*(1.-.42*smoothstep(.5,5.5,hroot.x)),w=s*(.45+.55*s);
+ // its end; in a strong wind it leaves its root at once and runs out straight, in a light one only its end curls over; it keeps its length, near enough, and lies on his skull and not in it)
+ if(hairF.w>.5&&hroot.w>.001){vec3 r=at-hroot.xyz;float L=length(r),s=hroot.w;if(L>.02){float ph=idem.x*2.399+hroot.x*.61+hroot.z*.83,g=(.80+.40*fract(ph*.371))*(1.-.42*smoothstep(.5,5.5,hroot.x)),w=mix(s*(.45+.55*s),s*(2.-s),clamp(length(hairB.xyz)*.62,0.,1.));
   vec3 B=hairB.xyz,a1=normalize(cross(B+vec3(.013,.007,.02),vec3(.13,.21,1.))),a2=normalize(cross(a1,B+vec3(.013,.007,.02)));float q=hairB.w*hairF.z,v1=sin(q+ph-s*3.1)+.5*sin(q*1.73+ph*1.9-s*4.7),v2=sin(q*.79+ph*2.3-s*2.6);
   vec3 u=r/L,v=normalize(u+B*g*w+(a1*v1*.75+a2*v2)*hairF.x*s*(1.+.6*length(B)*.4)),p=hroot.xyz+v*L*(1.+hairF.y*s);
   vec3 K=vec3(-.8,2.5,0.),R=vec3(8.4,8.6,6.05);float h=length((p-K)/R),h0=min(length((at-K)/R),1.08+.46*s);if(h<h0)p=K+(p-K)*h0/max(h,.2);
