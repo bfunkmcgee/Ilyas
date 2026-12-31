@@ -11,7 +11,8 @@ import { KB, NEAR, FAR, DOOR, POST, WALL } from './lamplight.js';
 import { hold } from './hold.js';
 import { stir, bump, Follow } from './alive.js';
 import { lit0 } from './reel.js';
-import { place, tipped, lids, lens, rain } from './carry.js';
+import { place, tipped, lids, hisLids, lens, rain } from './carry.js';
+import { COL } from './model.js';
 import * as FX from './smoke.js';
 /* global S, hero, reduceMotion, acc, DT, voOf */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v3 = q => [q.x, q.y, q.z], UP = [0, 1, 0], seg = (t, a, b) => ease((t - a) / (b - a)), rnd = i => { const h = Math.sin(i * 127.1 + 3.7) * 43758.5453; return h - Math.floor(h); };
@@ -114,22 +115,22 @@ const SHOTS = {
   // over Ilyas's shoulder, up at him
   host(s, k, q) { const e = drift(s); return { p: [lerp(211, 210, e), 118, lerp(46, 37, e)], t: [lerp(234, 236, e), KB + 104, Q0[1]], fov: 47, focus: v3(q.chest), zR: 520, dim: .62 }; },
   guest(s, k, q) { const e = drift(s), h = AT.k1; return { p: [h[0] + lerp(25, 22, e), h[1] - 3, h[2] - lerp(76, 70, e)], t: [h[0] + 5, h[1] - 8, h[2]], fov: 41, focus: h, zR: 300 }; },
-  lamb(s, k, q) { const e = drift(s), h = AT.q0; return { p: [h[0] - lerp(30, 27, e), h[1] - 15, h[2] + lerp(80, 73, e)], t: [h[0] - 5, h[1] - 10, h[2]], fov: 44, focus: h, zR: 300 }; },
+  lamb(s, k, q) { const e = drift(s), h = AT.q0; return { p: [h[0] - lerp(30, 27, e), h[1] - 15, h[2] + lerp(80, 73, e)], t: [h[0] - 5, h[1] - 10, h[2]], fov: 44, focus: h, zR: 300, soft: .46, grade: [1.02, 1.0, .98] }; },
   never(s, k, q) { const e = drift(s), h = AT.k1; return { p: [h[0] - lerp(20, 17, e), h[1] - 6, h[2] - lerp(56, 50, e)], t: [h[0] - 4, h[1] - 3, h[2]], fov: 40, focus: h, zR: 240 }; },
   // the two of them, and what is between them
   finish(s) { const e = drift(s, 5); return { p: [lerp(292, 288, e), 86, lerp(134, 124, e)], t: [194, 100, -154], fov: 48, focus: [226, 100, -110], zR: 760 }; },
   // his boot on the kerb, and up to his face: he has come as near as that
   up(s, k, q) { const e = ease((s - .30) / 1.5), h = AT.k2; return { p: mix([276, KB + 9, -96], madd([K2[0], KB + 139, K2[1]], D0, -56, SIDE, 40), e), t: mix([200, KB + 6, -124], madd(h, UP, -6, D0, -2), e), fov: lerp(50, 42, e), focus: mix([200, KB + 10, -124], h, e), zR: 300 }; },
-  cup(s, k, q) { const e = drift(s), h = AT.q0, a = AT.k2; return { p: madd(a, D0, lerp(41, 37, e), SIDE, lerp(25, 24, e), UP, -5), t: madd(h, SIDE, 4, UP, -7), fov: 42, focus: h, zR: 300, dim: .6 }; },
-  ask(s, k, q) { const e = drift(s, 2.6), h = AT.q0; return { p: madd(h, D0, lerp(52, 41, e), SIDE, lerp(13, 11, e), UP, -4), t: madd(h, UP, -4, SIDE, 1), fov: 40, focus: h, zR: 200 }; },
+  cup(s, k, q) { const e = drift(s), h = AT.q0, a = AT.k2; return { p: madd(a, D0, lerp(41, 37, e), SIDE, lerp(25, 24, e), UP, -5), t: madd(h, SIDE, 4, UP, -7), fov: 42, focus: h, zR: 300, dim: .6, soft: .52, grade: [1.06, 1.04, 1.02] }; },
+  ask(s, k, q) { const e = drift(s, 2.6), h = AT.q0; return { p: madd(h, D0, lerp(52, 41, e), SIDE, lerp(13, 11, e), UP, -4), t: madd(h, UP, -4, SIDE, 1), fov: 40, focus: h, zR: 200, soft: .36, grade: [.92, .90, .88] }; },
   yes(s, k, q) { const e = drift(s), h = AT.k2; return { p: madd(h, D0, lerp(-52, -48, e), SIDE, 29, UP, -8), t: madd(h, UP, -15, SIDE, 1), fov: 51, wide: 52, focus: h, zR: 240 }; },
-  good(s, k, q) { const e = drift(s), h = mix(AT.k2, AT.q0, .5); return { p: madd(h, SIDE, lerp(112, 104, e), D0, 16, UP, -12), t: madd(h, UP, -12, D0, 1), fov: 51, focus: madd(h, SIDE, 14), zR: 340, dim: .85 }; },
+  good(s, k, q) { const e = drift(s), h = mix(AT.k2, AT.q0, .5); return { p: madd(h, SIDE, lerp(112, 104, e), D0, 16, UP, -12), t: madd(h, UP, -12, D0, 1), fov: 51, focus: madd(h, SIDE, 14), zR: 340, dim: .85, soft: .7, grade: [1.1, 1.08, 1.06] }; },
   // he turns his back and walks off his distance, and Ilyas lets him
   walk(s, k, q) { const e = drift(s, 4); return { p: [lerp(96, 102, e), lerp(108, 112, e), lerp(-14, -20, e)], t: [lerp(262, 282, e), KB + 82, -160], fov: 47, wide: 54, focus: v3(q.chest), zR: 620, dim: .8 }; },
   // from behind Ilyas, low, as he turns round to him
   square(s, k, q) { const e = drift(s, 2.4), a = v3(k.pel); return { p: [a[0] - lerp(104, 96, e), KB + lerp(52, 56, e), a[2] + lerp(74, 70, e)], t: [Q2[0] - 104, KB + lerp(84, 82, e), Q2[1] + 14], fov: 48, wide: 58, focus: v3(q.chest), zR: 700, dim: .75 }; },
   // his face, which Ilyas cannot see
-  last(s, k, q) { const e = drift(s), h = AT.q2; return { p: [h[0] + lerp(74, 66, e), h[1] - 8, h[2] + lerp(33, 31, e)], t: [h[0] - 14, h[1] - 10, h[2] + 5], fov: 47, focus: h, zR: 420 }; },
+  last(s, k, q) { const e = drift(s), h = AT.q2; return { p: [h[0] + lerp(74, 66, e), h[1] - 8, h[2] + lerp(33, 31, e)], t: [h[0] - 14, h[1] - 10, h[2] + 5], fov: 47, focus: h, zR: 420, soft: .52, grade: [1.04, 1.02, 1.0] }; },
 };
 export { SHOTS }; export const names = Object.keys(SHOTS);
 // ---------- what a line does to a mouth ----------
@@ -139,11 +140,11 @@ function mouth(name, now) { const s = S.say; if (!s || s.who !== name || reduceM
 // when he blinks: every few seconds, never the same; not Qadir while he asks and waits for the answer, nor Ilyas once he looks up to give it
 function blink(who, T, B) { const a = who === 'q' ? B.ask : B.yes, z = B.good; if (a != null && T > a + .6 && (z == null || T < z + .2)) return 0; const n = who === 'k' ? 3.4 : 4.1, i = Math.floor(T / n), t = T - i * n - (.3 + (n - .8) * rnd(i * 3 + (who === 'k' ? 1 : 2))); return t > 0 && t < .17 ? Math.sin(Math.PI * t / .17) ** .6 : 0; }
 let lid = null; function shut(f, i, k1, sc) { const l = lid[i]; l.visible = k1 > .1; if (!l.visible) return; l.matrix.copy(f.root.matrix).multiply(f.body.matrixWorld.clone().premultiply(f.root.matrixWorld.clone().invert())).multiply(f.head.matrix); if (k1 < 1) l.matrix.multiply(new THREE.Matrix4().makeTranslation(0, 1.05 + .8 * (1 - k1), 0)).multiply(new THREE.Matrix4().makeScale(1, Math.max(.2, k1), 1)).multiply(new THREE.Matrix4().makeTranslation(0, -1.05, 0)); l.matrixWorldNeedsUpdate = true; void sc; }
-const bits = () => { if (lid) return lid; const m = mat(); lid = [lids('#1f1620', '#0a070b'), lids('#2a1c1e', '#0c0708')].map(g => { const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.matrixAutoUpdate = false; q.visible = false; return q; }); lid.scene = new THREE.Scene(); lid.scene.add(...lid); lid.m = m; return lid; };
-export function warm() { const p = place(); if (!p.warm()) return false; bits(); return p.dressed || (p.dressed = p.dress()); }
+const bits = () => { if (lid) return lid; const m = mat(); lid = [hisLids(COL.skin, '#0a070b'), lids('#2a1c1e', '#0c0708')].map(g => { const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.matrixAutoUpdate = false; q.visible = false; return q; }); lid.scene = new THREE.Scene(); lid.scene.add(...lid); lid.m = m; return lid; };
+export function warm() { const p = place(); if (!p.warm()) return false; bits(); const a = p.dressed || (p.dressed = p.dress()), b = p.solidWarm(); return a && b; }
 export function release() { ST = null; WAY = { k: null, q: null }; if (lid) { for (const q of lid) q.geometry.dispose(); lid = null; } }
 // ---------- the picture ----------
-export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS[view.name], tk = S.story && S.story.talk; if (!fn || !tk) return null; const now = S.t - DT + (typeof acc === 'number' ? Math.min(acc, DT) : DT), T = Math.max(0, now - tk.t0), s = Math.max(0, now - view.t0), ink = inkOf(), r = ink.r, pl = place(); while (!pl.warm()) ; bits(); if (!pl.dressed) pl.dressed = pl.dress();
+export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS[view.name], tk = S.story && S.story.talk; if (!fn || !tk) return null; const now = S.t - DT + (typeof acc === 'number' ? Math.min(acc, DT) : DT), T = Math.max(0, now - tk.t0), s = Math.max(0, now - view.t0), ink = inkOf(), r = ink.r, pl = place(); while (!pl.warm()) ; bits(); if (!pl.dressed) pl.dressed = pl.dress(); { let n = 0; while (!pl.sides && n++ < 9) pl.solidWarm(); pl.solidWarm(); pl.solid(true); }
   const K = hero(), V = S.F.find(f => f.name === 'Qadir'); if (!V) return null; const beat = {}; for (const n in tk.at) beat[n] = tk.at[n] - tk.t0; const st = upTo(beat, T), key = 'talk' + tk.t0, put = (f, o) => { const e = hold(T3, f, o, key + f.idx); if (e) e.o = o; return e; }, k = put(K, held('k', beat, T, st)), q = put(V, held('q', beat, T, st)); if (!k || !q) return null; k.F = K; q.F = V;
   { const b = [...q.f.lent.values()].find(m => m.visible) || q.f.blade; if (!film.axe && b.geometry) { b.geometry.computeBoundingBox(); const x = b.geometry.boundingBox; film.axe = [x.min.toArray(), x.max.toArray(), b.matrix.elements.slice(12, 15), b.matrix.getMaxScaleOnAxis()]; } b.matrix.multiply(new THREE.Matrix4().makeTranslation(q.o.slide || 0, 0, 0)); b.matrixWorldNeedsUpdate = true; q.f.scene.updateMatrixWorld(true); }
   { const c1 = k.o.c, b = beat, on = b.ask == null ? 0 : seg(T, b.ask + 1.95, b.ask + 2.4) * (b.good == null ? 1 : 1 - seg(T, b.good + .3, b.good + .7)), at = b.good == null ? 0 : seg(T, b.good + .62, b.good + 1.05) * (b.leave == null ? 1 : 1 - seg(T, b.leave + .05, b.leave + .4)); flat(k, 1, nrm(madd(mul(c1.R, .86), UP, .50, c1.f, -.10)), nrm(madd(c1.f, c1.R, .22, UP, .10)), on); flat(q, 1, nrm(madd(D0, UP, -.10)), nrm(madd(mul(UP, 1), D0, .10)), at); for (const e of [k, q]) e.f.scene.updateMatrixWorld(true); }
@@ -161,7 +162,7 @@ export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS
   const fs = Math.min(s0.soft || .84, .84) * film.fine, ow = Math.max(8, Math.round(pw * fs)), oh = Math.max(8, Math.round(ph * fs)), qd = { fogC, fogK, amb: [.17, .185, .21], sky: [.12, .15, .17], grade: s0.grade || [1.22, 1.20, 1.18], edge: s0.edge ?? .40, wet: 1, flash: [1, .90, .72], white: 0 }; pl.u.amb.value.set(...qd.amb); pl.u.sky.value.set(...qd.sky); pl.u.fogC.value.set(...fogC); pl.u.fogK.value = fogK; pl.u.wet.value = 1; pl.u.T.value = now % 600; const lvl = P.z < FAR + 6 ? KB : 0;
   if (P.y > lvl + 1) pl.mirrorAt(lvl, cam, ow, oh, scenes, [pl.wetG]); else pl.u.mK.value = 0;
   pl.draw(cam, qd, ow, oh, now); c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'medium'; ink.put(c, 0, B.y0, w0, h0); c.beginPath(); c.rect(0, B.y0, w0, h0); c.clip();
-  const px = p => { const v = p.clone().applyMatrix4(inv), z = -v.z; if (z < 2) return { x: 0, y: 0, d: 1, on: false }; return { x: w0 / 2 + v.x * f1 / z, y: B.y0 + h0 / 2 - v.y * f1 / z, d: z, on: true }; }, G = { c, px, f1, B, cam, now, T, q: s0, focus, fz };
+  const px = p => { const v = p.clone().applyMatrix4(inv), z = -v.z; if (z < 2) return { x: 0, y: 0, d: 1, on: false }; return { x: w0 / 2 + v.x * f1 / z, y: B.y0 + h0 / 2 - v.y * f1 / z, d: z, on: true }; }, G = { c, px, f1, B, cam, now, T, q: s0, focus, fz, near: 84 };
   const D = [li.dir.x, li.dir.y], n = Math.hypot(...D) || 1, lv = [D[0] / n * .74, D[1] / n * .60, .50], ln = Math.hypot(...lv);
   ink.u.gapK.value = 150 / zR; ink.u.farK.value = 0; ink.u.sleeve.value = K.coatOff ? 0 : 1; ink.size(pw, ph);
   try { ink.film(scenes, cam, unit, { key: li.col.map((v, i) => lerp([1, .84, .58][i], v, .6)), dir: [D[0] / n, D[1] / n], L: lv.map(v => v / ln), k: Math.min(1.15, .62 + li.k * .5) }, x => pl.depth(x, cam)); } finally { ink.u.gapK.value = 1; ink.u.farK.value = 1; for (const x of them) for (const m of x.f.mats) lit0(m); lit0(lid.m); }
