@@ -98,7 +98,9 @@ const DRESS={m:[
   // (the beetle: the green of her wing cases, the copper of the gauze, bronze, brass; the peacock: her satin, what is under the feathers, copper, enamel)
   [['#234a22','#8a3a1a','#8a6a48','#5c4a32','#14100f','#c98a60']],[['#15494e','#0f3238','#b8683a','#1c6a66','#7e3414','#935738']],
   // (the moth: her satin, the gloves, the bronze thread, the lacquer)
-  [['#cfa294','#c98672','#665440','#6a120e','#17100e','#e8bca0']]]};
+  [['#cfa294','#c98672','#665440','#6a120e','#17100e','#e8bca0']],
+  // (Sorrel, who is nobody's guest: the coat and the mantle, the satin under it, the thread it is worked in, the gauze)
+  [['#282425','#544a49','#453c3d','#6b6160','#b0adab','#3b2d3d']]]};
 // The second twelve of the crowd, from his pictures of 30 December too (gents.js, ladies.js), by fit from 20 on: the gray frock coat, the teal jacket, the moss coat with cords, the brocade robe,
 // the slate cape, the brick waistcoat; the jade velvet, the damask lady, the copper jacket, the petrol gown, the rose cloak, the taupe satin. Colors as above, the picture's own first.
 Object.assign(DRESS,{m2:[
@@ -324,6 +326,8 @@ function crowdPose(kind,B,t,s,b){const br=Math.sin(t*1.5+s*1.7),sw=Math.sin(t*.5
   case'envoy':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:-.6+.25*br*q,pz:.4*sw*q,side:.006*sw*q,ts:(.015*sw)*q,A:[[5,h0,5.6],[-3,h0,-5.0]],toe:[[.90,0,.44],[.97,0,-.22]],R:[2.5,17.6,-57.0],L:[2.5,16.8,-57.0]});return Object.assign(P,{one:'envoy',tilt:.06*q,look:DANCE.madd(P.head,[1,-.02*q,(-.16+.03*sw)*q],60)});}
   case'fox':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:-.6+.25*br*q,pz:-.4*sw*q,side:.006*sw*q,ts:(.012*sw)*q,A:[[2,h0,4.6],[1,h0,-4.8]],toe:[[.97,0,.22],[.98,0,-.16]],R:[1.5,24.0,-57],L:[3.5,19.4,-57]});return Object.assign(P,{one:'fox',neck:2.2,tilt:.02*q,look:DANCE.madd(P.head,[.60,.02*q,-.80*q],60)});}
   case'moth':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:.8+.35*br*q,pz:.3*sw*q,side:.004*sw*q,ts:(.012*sw)*q,A:[[3,h0,3.6],[-2,h0,-3.6]],toe:[[1,0,.06],[1,0,-.06]],R:[6.0,15.6,-54.6],L:[6.0,14.8,-54.6]});return Object.assign(P,{one:'moth',tilt:.015*q,look:DANCE.madd(P.head,[1,-.02*q,.03*sw*q],60)});}
+  // (Sorrel: her hands out to both sides, open and low, as one who bids a room be easy; her left foot forward)
+  case'sorrel':{const h0=3.06*B.sz+B.heel-2.6,q=b<0?0:1,e=Math.sin(t*.9)*q;B=Object.assign({},B,{heel:B.heel-2.6});const P=standPose(B,{drop:.6+.3*br*q,pz:.3*sw*q,side:.004*sw*q,ts:(.012*sw)*q,A:[[-2,h0,4.2],[6,h0,-3.8]],toe:[[1,0,.10],[1,0,-.06]],R:[12.5,34.5+.4*e,-41.5+.6*e],L:[12.0,35.5-.4*e,-41.5-.6*e]});return Object.assign(P,{one:'sorrel',tilt:.02*q,look:DANCE.madd(P.head,[1,-.02*q,.04*sw*q],60)});}
   case'princess':{const h0=3.06*B.sz+B.heel,q=b<0?0:1,P=standPose(B,{drop:1.2+.35*br*q,pz:2.6+.3*sw*q,side:-.065+.004*sw*q,ts:(.015*sw)*q,A:[[10,h0,-2.6],[-6,h0,2.6]],toe:[[1,0,.02],[.99,0,.10]],R:[4,38,-43.5],L:[4,38.5,-46]});return Object.assign(P,{one:'princess',tilt:0,look:DANCE.madd(P.head,[1,-.04*q,.03*sw*q],60)});}
   case'peony':{const h0=3.06*B.sz+B.heel,q=b<0?0:1;return Object.assign(standPose(B,{drop:2.2+.35*br*q,pz:.6*sw*q,side:(-.03+.008*sw)*q,ts:(-.08+.03*sw)*q,A:[[1,h0,17],[2,h0,-16]],toe:[[.76,0,.65],[.76,0,-.65]],R:[1,16.5,-41],L:[5,23,-52.5]}),{one:'peony',tilt:-.20*q});}
   default:return standPose(B,{pz:sw*1.3,drop:1+.4*br,R:[8,1,-39],L:[9,1,-38]});}}

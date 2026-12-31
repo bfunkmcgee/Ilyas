@@ -139,6 +139,8 @@ The crowd is `GUESTS` and `STAFF` (sk_ballroom.js): `{id, r: 'm' or 'w', h, col,
 
 **A guest there is only one of** is a line in `ONES` (standouts.js), `PRINCES` (princes.js), `WILDS` (wilds.js) or, for a woman, `SCALED` (scaled.js): his stance, a case of his own in `crowdPose` that he is made standing in (`b` below nought) and breathes about, a line in `DRESS.m` or `DRESS.w` (fit 3 and up) and a `pose` on his place in `GUESTS`, which also keeps Ilyas from walking through him (`train`, `trail`: how far what is trailed lies out to the left and to the right; `neck` in his stance: how far round he may look). His cloth can go on and on over him (`tile` 1 the scales, 2 the damask, 5 beads on a string) or lie on him once (3 in his own colours, 4 and 6 painted, 8 lace with holes right through it). A sheet with `veil` is sheer: it is drawn after the rest of the crowd, over whatever is behind it, and has no ink lines. Whole they are 34 to 70 thousand triangles, far off 3 to 5.
 
+**Sorrel** (`spike/three/sorrel.js`) is made like a guest there is one of and is not one: `own` on her line gives her a material and pictures of her own, so she costs the guests' shader nothing. `crowd().ready(true)` makes her ahead of time; `crowdPose('sorrel')` is how she stands, `fit` 10 of the women in `DRESS`.
+
 Nobody wears all white. The gods' "-Vel" names and their true sigils appear nowhere, in text or in the pictures. The statues are not named on screen.
 
 ## 4. The dances
