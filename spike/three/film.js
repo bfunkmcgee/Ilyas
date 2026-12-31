@@ -31,15 +31,27 @@ const P = {
   spread: { aN: [70, 20], aF: [62, 28], lN: [22, -34], lF: [-8, -20], hd: 0 }, dive: { aN: [-24, 22], aF: [-30, 26], lN: [4, -8], lF: [-4, -14], hd: 0 }, hay: { aN: [10, 20], aF: [34, 42], lN: [18, -34], lF: [2, -8], hd: 0 } };
 const mp = (a, b, u) => { const o = {}; for (const k of ['aN', 'aF', 'lN', 'lF']) o[k] = mixA(a[k], b[k], u); o.hd = 0; return o; };
 const breathe = (p, t, k = 1) => { const w = (f, a) => Math.sin(t * f + a) * k; return { aN: [p.aN[0] + 5 * w(2.1, 0), p.aN[1] + 7 * w(2.7, 1)], aF: [p.aF[0] + 6 * w(1.9, 2), p.aF[1] + 7 * w(2.4, 3)], lN: [p.lN[0] + 4 * w(1.7, 4), p.lN[1] + 6 * w(2.2, 5)], lF: [p.lF[0] + 4 * w(1.8, 6), p.lF[1] + 5 * w(2.5, 7)], hd: 0 }; };
+// a body on the air is never still: it rocks on it, the limbs come after the body, and the wind shakes what is thin (forearms, shins). How much, by the shot:
+// he lies as good as still on the sand, on the hay and for "Fine."; nothing here at all when he is not falling
+const DRIFT = { eye: .35, hand: .5, years: .7, fine: .12, wait: 1, hay: 0, drop: .5, mouth: .8 };
+function adrift(q, t) { const a = (DRIFT[q.name] ?? 1) * (q.drift != null ? .12 + .88 * (1 - q.drift) : 1) * (reduceMotion ? .3 : 1); if (!(a > .01)) return; const s = (f, p) => Math.sin(t * f + p);
+  const roll = .075 * s(1.27, .4) + .035 * s(2.83, 1.9), nod = .06 * s(1.03, 2.2) + .03 * s(3.1, .3), turn = .07 * s(.81, 1.1), dr = .095 * Math.cos(t * 1.27 + .4) + .099 * Math.cos(t * 2.83 + 1.9), dn = .062 * Math.cos(t * 1.03 + 2.2) + .093 * Math.cos(t * 3.1 + .3);
+  const u = A3(q.u).normalize(), f = A3(q.f); f.addScaledVector(u, -f.dot(u)).normalize(); const w = V3().crossVectors(f, u), R = new THREE.Quaternion(), e = (v, k) => { R.setFromAxisAngle(v, k * a); f.applyQuaternion(R); u.applyQuaternion(R); w.applyQuaternion(R); }; e(f, roll); e(w, nod); e(u, turn); q.f = [f.x, f.y, f.z]; q.u = [u.x, u.y, u.z];
+  // (what the body does the limbs do late, each side against the other; and the wind's own shake, coming and going)
+  const g = i => (.55 + .45 * s(1.9 + i * .37, i * 2.1)) * a, sh = (i, k) => k * g(i) * (Math.sin(t * (19 + i * 2.3) + i) + .5 * Math.sin(t * (31 - i * 1.7) + i * 3)), P0 = q.pose, lag = 60 * a;
+  q.pose = { aN: [P0.aN[0] - lag * (dn + dr) * .8, P0.aN[1] - lag * dn + sh(0, 2.6)], aF: [P0.aF[0] - lag * (dn - dr) * .8, P0.aF[1] + lag * dr + sh(1, 2.8)], lN: [P0.lN[0] + lag * (dn - dr) * .55, P0.lN[1] - lag * dr * .8 + sh(2, 1.8)], lF: [P0.lF[0] + lag * (dn + dr) * .55, P0.lF[1] + lag * dn * .8 + sh(3, 1.9)], hd: P0.hd };
+  if (q.look && a > .2) q.look = [q.look[0] - turn * a * .7, q.look[1] - nod * a * .6]; }
 // ---------- the shots ----------
 // each: from t (seconds it has been up) and d (how long it is to be), him (at: where his breastbone is; f: the way his front looks; u: the way
 // his spine points; pose, lat: how far out hands and feet are; look: his head turned and nodded), the eye (from: what it is set from; off; at;
 // up; fov, across the narrow side of the picture) and the rest of the picture (set.js, draw)
+const tread = (p, t, k) => { const w = (f, a) => Math.sin(t * f + a) * k; return { aN: [p.aN[0] + 5 * w(3.4, 0), p.aN[1] + 7 * w(4.1, 1)], aF: [p.aF[0] + 22 * w(5.2, 0), p.aF[1] + 20 * w(5.2, 1.5)], lN: [p.lN[0] + 17 * w(4.7, 1), p.lN[1] - 16 * w(4.7, .1)], lF: [p.lF[0] - 17 * w(4.7, 1), p.lF[1] + 16 * w(4.7, .1)], hd: 0 }; };
 const SUN = [-.8, 1, .55], SAND = (k, y, w) => ({ y, k, size: 230, edge: 300, z: 80, wire: [.90, .43, 40, w], lamp: [.90, .83, .74], shade: [.50, .40, .46] });
 const SHOTS = {
   // over the lip: where the man in white stood, looking straight down. He hangs there with a hand up to us, then the fall takes him
-  lip(t, d, v) { const hang = Math.min(t, .40), q = Math.max(0, t - .40), y = 92 + 70 * hang + 210 * q + 560 * q * q, k = ease(q / .5), r = ease(q / 1.2);
-    return { at: [-2 - 10 * k, -y, 88 + 46 * k], f: [.05, .93, lerp(-.36, -.1, k)], u: [.12 + .8 * r, lerp(.34, -.2, k), .93], pose: breathe(mp(P.reach, P.gone, ease(q / .7)), t * 1.6), lat: [lerp(9, 28, k), 36, 6, 12], look: [.10, -.12], hair: [.75, .1],
+  // (his knees are up from the lip as it comes, roof.js; his legs go out under him as he drops, and feel for something to stand on, his free arm going round)
+  lip(t, d, v) { const legs = ease(cl((t - .06) / .55, 0, 1)), RL = Object.assign({}, P.reach, { lN: mixA([100, -110], P.reach.lN, legs), lF: mixA([92, -106], P.reach.lF, legs) }), hang = Math.min(t, .40), q = Math.max(0, t - .40), y = 92 + 70 * hang + 210 * q + 560 * q * q, k = ease(q / .5), r = ease(q / 1.2);
+    return { at: [-2 - 10 * k, -y, 88 + 46 * k], f: [.05, .93, lerp(-.36, -.1, k)], u: [.12 + .8 * r, lerp(.34, -.2, k), .93], pose: tread(breathe(mp(RL, P.gone, ease(q / .7)), t * 1.6), t * 2.1, ease(t / .16)), lat: [lerp(17, 28, k), 36 + 10 * Math.sin(t * 10.9), 7 + 8 * Math.sin(t * 9.9 + 1), 13 - 9 * Math.sin(t * 9.9 + .4)], look: [.10, -.12], hair: [.75, .1],
       eye: { p: [10, 42 - 8 * ease(t / .4), 24], t: [0, -420, lerp(180, 128, k)], up: [-.07 - .05 * t, 0, 1], fov: 58, wide: 74 }, ph: 0, roof: 0, slabs: true, dim: 1.3, D: 9000, fogK: .00008, zoom: .015 + .09 * k, blur: 0, shake: .5 + 1.0 * k, air: { len: 40 + 160 * k, a: .16 * k, w: .5 }, L: { k: 1, key: [.90, .90, 1], side: [-.5, .8] }, gain: .7 }; },
   // his dead hand, between his face and us: the drained lines in it, the city a long way under his head
   hand(t, d) { const u = t / d, r = .10 - .22 * u; return { at: [0, 0, 70], f: [-.12, 1, -.08], u: [.10 - .1 * u, -.10, 1], pose: breathe(mp(P.slack, P.hand, ease(t / .9)), t), lat: [lerp(16, 1, ease(t / .9)), 32, 4, 8], look: [lerp(.30, -.05, ease(t / 1.1)), -.02], hair: [.8, .05],
@@ -109,7 +121,9 @@ function between() { const K = hero(); if (!cur || cur.t !== S.t || cur.p.length
   return { t, sy: near ? lerp(was.sy, cur.sy, u) : cur.sy, J: cur.p.map((b, i) => (near ? { x: lerp(was.p[i][0], b[0], u), y: lerp(was.p[i][1], b[1], u) } : { x: b[0], y: b[1] })) }; }
 function ragged(q, N) { const K = hero(), F = KaelLook.snap(K), f = me = figure(DATA, ILYAS), P = S.pit, J = N.J, B = K.body;
   // (his neck gives further in the game than a neck does: past sixty degrees it is brought back, or he looks to have no head)
-  { const p = J[PEL], c = J[CHE], h = J[HEAD], a = Math.atan2(c.y - p.y, c.x - p.x), b = Math.atan2(h.y - c.y, h.x - c.x), l = Math.hypot(h.x - c.x, h.y - c.y); let e = b - a; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI; const m = e * K.facing > 0 ? 1.0 : .42, g = Math.abs(e) > m ? Math.sign(e) * (m + (Math.abs(e) - m) * .12) : e; h.x = c.x + Math.cos(a + g) * l; h.y = c.y + Math.sin(a + g) * l; }
+  { const p = J[PEL], c = J[CHE], h = J[HEAD], a = Math.atan2(c.y - p.y, c.x - p.x), b = Math.atan2(h.y - c.y, h.x - c.x), l = Math.hypot(h.x - c.x, h.y - c.y); let e = b - a; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI;
+    // (a head thrown right back went round behind him from one picture to the next, and came up on his other side: it stays on the side it went to, and turns no faster than a neck does)
+    const dt = N.t - neck.t, on = dt >= 0 && dt < .12; if (on && Math.abs(e) > 1.9 && Math.abs(neck.e) > .3 && e * neck.e < 0) e += e > 0 ? -2 * Math.PI : 2 * Math.PI; e = cl(e, -Math.PI, Math.PI); const m = e * K.facing > 0 ? 1.0 : .42, g0 = Math.abs(e) > m ? Math.sign(e) * (m + (Math.abs(e) - m) * .12) : e, g = on ? neck.g + cl(g0 - neck.g, -16 * dt, 16 * dt) : g0; neck.t = N.t; neck.e = e; neck.g = g; h.x = c.x + Math.cos(a + g) * l; h.y = c.y + Math.sin(a + g) * l; }
   if (last !== 'rag') { f.m = { t: null }; last = 'rag'; } f.at = N.t;
   const w = { off: !!F.coatOff, shield: 0, open: 0, nade: false, shred: F.coatShred || 0, drain: cl(F.drain || 0, 0, 1), eyeDr: cl(F.drain || 0, 0, 1) * (1 - cl(F.eyeLit || 0, 0, 1)), lost: !!F.armOff, pull: F.armTear > 0 || !!P.pin, seared: !!F.seared, dagger: F.sidearm === 'sheathed', charge: F.charge === 'belt' };
   f.wear3.step(Object.assign(DATA, F, { p: J, rips: K.rips, hemTears: K.hemTears }), B.torso, B.ua / (B.ua + B.fa), B.th / (B.th + B.sh)); f.reach = ILYAS.reach; f.other = null;
@@ -119,7 +133,7 @@ function ragged(q, N) { const K = hero(), F = KaelLook.snap(K), f = me = figure(
   // where his forearm is on the spike, and so where the spike must stand for it to be through it
   if (P.pin && !P.arm) { const at = pitSpike(P.pin.s), k = P.pin.u, x = lerp(E.x, Hn.x, k) - (at.x - MIDX), y = lerp(E.y, Hn.y, k) + at.y; void x; void y; armZ = lerp(E.z, Hn.z, k); } else if (!P.arm) armZ = Hn.z;   /* global pitSpike */
   return { f, W, M, w, rag: true, head: W([h.p[0] + h.y[0] * 1.5, h.p[1] + h.y[1] * 1.5, h.p[2] + h.y[2] * 1.5]), eye: W([0, 1, 2].map(i => h.p[i] + h.x[i] * 6 * h.k + h.y[i] * 1.05 * h.k)), chest: W(j.C), eyes: [1, -1].map(s => W([0, 1, 2].map(i => h.p[i] + h.x[i] * 6 * h.k + h.y[i] * 1.05 * h.k + h.z[i] * 2.7 * s * h.k))), front: V3(...h.x).transformDirection(M), hand: Hn, sz: j.sz }; }
-let armZ = 0;
+let armZ = 0; const neck = { t: -9, e: 0, g: 0 };
 const JOBS = { tug: 0 };
 // what a blow's shot is worked out from
 function state(N, H) { const P = S.pit, it = k => P.items.find(i => i.key === k), neon = it('neon'), dead = neon.dead ? N.t - neon.dead : -1, tears = PIT.tear, tp = P.pin ? N.t - P.pinT0 : -1; let tug = 0; for (const a of tears) if (tp >= a) tug = Math.exp(-(tp - a) * 7); JOBS.tug = tug;
@@ -132,7 +146,7 @@ function eyeOf(q, H, asp, t) { const E = q.eye, c = CAM; let base = V3(); if (E.
 // c: the page's canvas, its transform the canvas's own pixels; B: the picture between the bars (x 0, y0, w, vh)
 export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS[view.name] || BLOWS[view.name]; if (!fn) return null; if (!set) set = new Set3(inkOf()); while (!set.warm()) ; set.dress(); const ink = inkOf(), N = S.pit && S.pit.on ? between() : { t: S.t }, blow = !!BLOWS[view.name]; if (blow && !junk) { junk = new Junk(set, real); } if (blow) while (!junk.warm()) ;
   let H = null, R = null; if (blow) { H = ragged(null, N); R = state(N, H); junk.g.updateMatrixWorld(true); } const t = Math.max(0, N.t - view.t0), q = fn(t, view.dur || 1, view, R); q.name = view.name;
-  const w0 = B.w, h0 = B.vh, asp = w0 / h0, k = Math.min(1, MAXW / w0, MAXH / h0), pw = Math.round(w0 * k), ph = Math.round(h0 * k), _ = H || (H = q.him === false ? { chest: V3() } : posed(q, S.t)), cam = eyeOf(q, H, asp, S.t), speed = Math.abs(S.scrollYV || 0);
+  const w0 = B.w, h0 = B.vh, asp = w0 / h0, k = Math.min(1, MAXW / w0, MAXH / h0), pw = Math.round(w0 * k), ph = Math.round(h0 * k), _ = H || (H = q.him === false ? { chest: V3() } : (adrift(q, N.t), posed(q, S.t))), cam = eyeOf(q, H, asp, S.t), speed = Math.abs(S.scrollYV || 0);
   if (q.ph == null) q.ph = S.scrollY; if (q.go == null) q.go = S.scrollY * 1.0 + S.t * 420; q.blur = q.blur ?? Math.min(80, speed / 48) * (q.blurK || 1); q.fog = q.fog || NIGHT.fog; q.fogK = q.fogK || NIGHT.fogK; if (q.out === -1) q.out = -1e6; if (reduceMotion) q.air = null; if (q.lit) q.lit = q.lit.map(v => v - Math.floor(q.ph / 1000) * 10 + 400);
   if (q.floor && H.f) set.shadow(H.f.scene, A3(q.sun).normalize(), H.chest, 120);
   // (a phone that cannot keep up gets the set a little coarser, a step at a time; he is drawn as fine as ever)
