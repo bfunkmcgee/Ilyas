@@ -146,6 +146,8 @@ function sfxRoute(k,v,c){c=c||{};const SK=S.story&&S.story.key,A=c.A||null;
       // (an elven bolt's own burst carries the blow it lands: the first one after it, that frame)
       if(bh&&bh.t===S.t&&(!c.D||!bh.D||c.D===bh.D)){SFX.boltHit=null;if(sfxReady('bolt_hit'))return false;}
       const cl=c.pit?'blunt':sfxClass(A||(ex&&ex.A)),d=typeof v==='number'?v:10;
+      // (a machine rings where a man would not: bloodless, sk_feel.js)
+      if(c.D&&c.D.bloodless&&cl!=='gun')return{s:crit||d>=18?'clang':'clang_light',o:{g:clamp(.65+d/40,.7,1.15)}};
       const s=cl==='gun'?'hit_bullet':crit?(cl==='cut'?'crit_cut':'crit_blunt'):(cl==='cut'?'hit_cut':'hit_blunt');
       return{s,o:{g:clamp(.65+d/40,.7,1.15)*(crit&&cl==='gun'?1.15:1)}};}
     case'clang':return{s:v>=.6?'clang':'clang_light',o:{g:clamp(.6+v*.45,.65,1.1)}};

@@ -20,7 +20,8 @@ against Ilyas. Nothing else has to be asked for. The knives, the thigh rig, the 
   (`up`, prowl.js): low, her leg was not where her hand went.
 - Beside Ilyas she is drawn as herself (`OWN_LOOK`, sk_castui.js); anyone else who fights beside him is drawn as Amri.
 - **Against a machine** put `bloodless = true` on it: her sequences and Ilyas's then throw sparks and ring where they would bleed (`spray`, `wet`,
-  sk_feel.js). The game's own wound and death are the scene's to keep dry (the ballroom does it in sk_ballfight.js). A machine must not be a `beast` if
+  sk_feel.js). The game's own wound and death are the scene's to keep dry (the ballroom does it in sk_ballfight.js); its own blow
+  rings on a machine by itself (`sfxRoute`, sk_sfxui.js). A machine must not be a `beast` if
   her legs and the wire are to be used on it.
 - What she leaves alone: a goblin or a lizard is not grabbed, wrapped or wired; a man thrown into a wall, a table or furniture goes the game's way.
 - In a filmed scene she is posed like any other; `HUNT.force = {in, mid, then, cut, ans, out, after}` has her next blow made of the parts named (`''`
@@ -75,5 +76,11 @@ new picture on the sheet (`spike/three/pics/steeliea-moves.jpg`, nine across, in
 - A heavy blow that is stopped can knock Non Cado out of her hand, and then she stands up and fights with her fists. Fighting on, low, with the second
   would be a rule, his to say. So would a wire that keeps a bound arm from swinging.
 - Her walk outside a fight is still everybody's. In Ilyas's own sequences she is stood up like any man. A man may strike first as she comes in from far.
-- Not fought yet in the ballroom's own team fight (`claude/ballroom`). The wire was tried on Dozo in a copy of that branch: it goes round him and takes him
-  down as it does a man. No phone has been timed.
+- No phone has been timed.
+
+## At the masked ball
+
+Her first scene (`duet`, on `claude/ballroom-guests`): beside Ilyas against Dozo and Domo, who are half as big again as a man. Tried on 31 December 2026:
+in three fights played by themselves every slash, thrust, overhead and sweep of hers was one of her moves, and each of her 45 striking moves comes as near
+the two of them as it does a man. She climbs them, rides them down and throws them by the neck. Both are `bloodless` (their body, sk_ballfight.js).
+`duelpage` holds it.
