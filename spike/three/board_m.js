@@ -10,7 +10,7 @@ import { tri, blot, grad } from './moth.js';
 import { bs, bump, cut, laid, zy } from './board.js';
 const PI = Math.PI, D2 = PI / 180;
 // one leg of a man's trousers, from his hips to his foot: W its half-widths down it, before and to the side; fold (how far down, the way round)
-function leg(kit, M, i, W, g, o) { const { J, R } = M, A = R.A[i], Q = smooth([add(J.hip[i], [0, g.rise ?? 6, 0]), J.K[i], [A[0] + .4, A[1] + (g.low ?? 0), A[2]]], kit.lite ? 7 : g.m || 30, .24), n = kit.seg(g.n || 30, 8), m = Q.length - 1, S = Q.map((p, k) => { const t = k / m, [w, z] = along(W, t); return steps(n, q => { const a = q * TAU, e = kit.lite ? 0 : g.fold(t, a); return [p[0] + Math.cos(a) * (w + e), p[1], p[2] + Math.sin(a) * (z + e)]; }); });
+export function leg(kit, M, i, W, g, o) { const { J, R } = M, A = R.A[i], Q = smooth([g.from ? mix(J.hip[i], J.K[i], g.from) : add(J.hip[i], [0, g.rise ?? 6, 0]), J.K[i], [A[0] + .4, A[1] + (g.low ?? 0), A[2]]], kit.lite ? 7 : g.m || 30, .24), n = kit.seg(g.n || 30, 8), m = Q.length - 1, S = Q.map((p, k) => { const t = k / m, [w, z] = along(W, t); return steps(n, q => { const a = q * TAU, e = kit.lite ? 0 : g.fold(t, a); return [p[0] + Math.cos(a) * (w + e), p[1], p[2] + Math.sin(a) * (z + e)]; }); });
   kit.sheet(S, Object.assign({ b: legBones(M, i), id: i ? 5 : 3, wrap: true, bend: (p, q) => nrm(mix(q, nrm([p[0] / 12, 0, p[2] / 14]), ease((p[1] - M.P + 14) / 14))) }, o, o.uv ? { uv: (r, c, p) => o.uv(r / m, c / n, p) } : {})); return S; }
 
 // ---------- the land baron (Kindley Acres) ----------
