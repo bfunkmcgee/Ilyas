@@ -55,7 +55,8 @@ export function head(o) {
   { const Q = P.slice(), J = []; for (let i = 0; i < Q.length; i++) Q[i] = P[i] + N[i] * .5; for (let t = 0; t < I.length; t += 3) if ([0, 1, 2].some(k => hairy(P0[I[t + k] * 3], P0[I[t + k] * 3 + 1], P0[I[t + k] * 3 + 2]) > 0)) J.push(I[t], I[t + 1], I[t + 2]); const c0 = S.c.length / 3; S.add(Q, N, J, o.scalp, ids.scalp, o.dyed ? .3 : 0); for (let i = 0; i < P.length / 3; i++) S.u[(c0 + i) * 2 + 1] = hairy(P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]); }
   // the ears: the elf's own, drawn out long and laid back, two gold bands round each
   // (o.short: { s, t }: one of them ends at t; o.scar: what the skin is like toward that end)
-  for (const s of [1, -1]) { let E = earShape(s, o.ear, o.man && o.ears !== 'elf', o.earDrop, o.earAt || (o.warp ? wp(...EARAT) : EARAT), o.earK || 1); const sh = o.short && o.short.s === s ? o.short : null; if (sh) E = earPart(E, sh.t, -1);
+  // (o.earOf: ears of his own, made on this head: ilyashead.js)
+  for (const s of [1, -1]) { if (o.earOf) { o.earOf(S, s); continue; } let E = earShape(s, o.ear, o.man && o.ears !== 'elf', o.earDrop, o.earAt || (o.warp ? wp(...EARAT) : EARAT), o.earK || 1); const sh = o.short && o.short.s === s ? o.short : null; if (sh) E = earPart(E, sh.t, -1);
     const id = s > 0 ? ids.earR : ids.earL, c0 = S.c.length / 3; S.add(E.Q, E.N, E.J, o.skin, id); if (o.bands) E.T.forEach((t, i) => { S.u[(c0 + i) * 2] = t; });
     if (sh && sh.tint) E.T.forEach((t, i) => { const q = sh.tint(t, i); if (q) { const e = lin(q[0]); for (let j = 0; j < 3; j++) S.c[(c0 + i) * 3 + j] += (e[j] - S.c[(c0 + i) * 3 + j]) * q[1]; } });
     if (o.bands) S.egg([-.6, -3.6, 6.35 * s], [.75, 0, 0], [0, .75, 0], [0, 0, .5], COL.cyan, ids.gem, 1); }
