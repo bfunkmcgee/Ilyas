@@ -10,7 +10,7 @@ view. He passed the fifth sketch. It is about eighteen and a half seconds, betwe
   where everyone is from the time since `S.story.sky`; the game itself keeps them all in the fight's places.
 - **The shots**: `high` (out over the old town, their lamps coming along the road up there), `sweep` (down the drop and through the bend with him), `lean` (beside him, the leader ahead), `climb`
   (up the garage's ramp with the three and across the gap), `stray` (the fourth, too high, over Ilyas), `round` (into the wall), `home`.
-- **The fourth man is thrown off his bike** (V155; he threw both arms up before, which he found "silly and comical and unnatural"). `OFF` and `thrown`, leap.js: up on his pegs he sees the wall and
+- **The fourth man is thrown off his bike** (V156; he threw both arms up before, which he found "silly and comical and unnatural"). `OFF` and `thrown`, leap.js: up on his pegs he sees the wall and
   hauls back on the bars; the front of the bike drops out from under him and he goes up off it, his legs trailing; his left hand is torn off, he swings round the right, and that goes too; he curls up,
   his arms round his head. He is held in the round (hold.js) by keys in the bike's own frame, and the bike flies on without him (`LONE`), its front wheel flopping over. Until he lets go he leans with
   the bike, or his hand comes short of its grip. Painted (`strayLeap`, sk_ride.js) he hauls back on the bars and ducks behind his arm.
