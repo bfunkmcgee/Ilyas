@@ -39,12 +39,12 @@ function onRoad(s, u, o = {}) { const h = heads(s), k = bends(s) * (o.k ?? 1), s
 const PITCH = Math.atan(RUN), hG = [-Math.cos(TURN), Math.sin(TURN)];
 function flight(v) { const vx = v * Math.cos(PITCH), vy = v * Math.sin(PITCH), H = rampY(60); return { vx, vy, H, T: (vy + Math.sqrt(vy * vy + 2 * G * H)) / G }; }
 function offRamp(t, { v = 1360, b = 0, to = 0, ph = 0 } = {}) { const F = flight(v), { vx, vy, H, T } = F, t0 = 60 / vx;
-  if (t <= t0) { const a = Math.max(vx * t, -2900), k = ease((a - FOOT + 160) / 420); return { p: yard(a, b, rampY(a) + (a > 0 ? 1 : .8)), h: hG, roll: .05 * Math.sin(t * 5 + ph), pitch: PITCH * k, on: 'ramp', a, F }; }
+  if (t <= t0) { const a = Math.max(vx * t, -2900), k = ease((a - FOOT + 160) / 420); return { p: yard(a, b, rampY(a) + (a > 0 ? 1 : .8)), h: hG, roll: .10 * Math.sin((t - t0) * 3 + ph), pitch: PITCH * k, on: 'ramp', a, F }; }
   const u = t - t0, xz = a => yard(60 + vx * a, b, 0);
-  if (u < T) { const y = H + vy * u - G * u * u / 2, w = u / T; return { p: [xz(u)[0], y, xz(u)[2]], h: turnH(hG, .10 * ease(w * 1.4 - .3)), roll: lerp(0, .16, ease(w)) + .10 * Math.sin(w * 5 + ph) * (1 - w), pitch: lerp(PITCH + .10, -.17, ease(w * .92)), on: 'air', w, u, F }; }
+  if (u < T) { const y = H + vy * u - G * u * u / 2, w = u / T; return { p: [xz(u)[0], y, xz(u)[2]], h: turnH(hG, .10 * ease(w * 1.4 - .3)), roll: lerp(0, .16, ease(w)) + .10 * Math.sin(w * 5 + ph) * (1 - w), pitch: lerp(PITCH + .10 * ease(w * 8), -.17, ease(w)), on: 'air', w, u, F }; }
   // down: a bounce on his springs, and he pulls it round onto the road
   const q = u - T, L = xz(T), s0 = ARC - RAD - L[0], u0 = RAD - L[2], vw = vx * Math.cos(TURN), vs = vx * Math.sin(TURN), tc = .34, e = Math.exp(-q / tc), un = u0 - vs * tc * (1 - e), kk = ease(q / 1.1), uu = lerp(un, to, kk), s = s0 + vw * q + (V - vw) * (q < 1.6 ? q * q / 3.2 : q - .8), hop = 15 * Math.exp(-q * 4.6) * Math.abs(Math.sin(q * 9.5));
-  return { p: way(s, uu, hop), h: turnH([-1, 0], -.52 * e * (1 - kk * .4)), roll: .62 * Math.exp(-q / .5) * ease(q / .16), pitch: -.10 * Math.exp(-q * 6) + .07 * Math.exp(-q * 3.2) * Math.sin(q * 12), on: 'road', q, s, u: uu, F }; }
+  return { p: way(s, uu, hop), h: turnH([-1, 0], (.10 - TURN) * e * (1 - kk * .4)), roll: .16 * Math.exp(-q / .12) + .62 * Math.exp(-q / .5) * ease(q / .16), pitch: -.17 * Math.exp(-q * 6) + .07 * Math.exp(-q * 3.2) * Math.sin(q * 12), on: 'road', q, s, u: uu, F }; }
 // the three of them: how long after the first each goes over the edge, how far to the side he keeps, where on the road he goes to
 const MEN = [{ at: 0, b: -66, to: 150, ph: 0 }, { at: .23, b: 78, to: -150, ph: 2 }, { at: .50, b: -14, to: 20, ph: 4 }], LAND = flight(1360).T + 60 / flight(1360).vx, SL = ARC - RAD - yard(60 + flight(1360).vx * flight(1360).T, 0, 0)[0];   // (SL: where on the road they come down)
 // the last of them, too fast up it and too far to the left: from over the edge to the far parapet
