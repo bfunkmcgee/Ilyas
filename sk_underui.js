@@ -68,7 +68,7 @@ const UnderFilm=(()=>{let CLIP=null;
   // (the ride at sundown is mostly sky, and the lobby is black stone: the view's own dark corners, spike/phaser/host.js, are drawn back while
   // either is up)
   const corners=on=>{if(typeof PHOST!=='undefined'&&PHOST)PHOST.corners=typeof on==='number'?on:on?.2:1;};   /* global PHOST */
-  const r0=render;render=function(){const film=up();corners(film&&S.arenaKey==='roof'?THREED.reel.corners():film&&UFILM.view.name!=='home'&&(S.arenaKey==='outskirts'||S.room==='lobby'||S.arenaKey==='gondola'||S.arenaKey==='roadblock'||S.arenaKey==='highway'));   // (home: the page's own view of the place)
+  const r0=render;render=function(){const film=up();corners(film&&S.arenaKey==='roof'?THREED.reel.corners():film&&S.arenaKey==='highway'&&S.slowR&&S.slowR.round?lerp(.2,1,sstep(clamp((S.slowR.t-S.slowR.t0-S.slowR.swap-.5)/1.1,0,1))):film&&UFILM.view.name!=='home'&&(S.arenaKey==='outskirts'||S.room==='lobby'||S.arenaKey==='gondola'||S.arenaKey==='roadblock'||S.arenaKey==='highway'));   // (home: the page's own view of the place)
    MIX=film?sitting():0;if(!film||MIX>0)return r0();   // eslint-disable-line no-global-assign
     CLIP=ctx;ctx.save();ctx.beginPath();ctx.rect(0,0,0,0);ctx.clip();THREED.reel.now=true;try{r0();}finally{THREED.reel.now=false;unclip();}};
   // (a film that hands over to a fight, 'home': the fight's panels come up out of nothing over the picture it ends on, sk_css_hud.css)
