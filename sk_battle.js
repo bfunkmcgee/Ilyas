@@ -95,9 +95,31 @@ function battleToys(b,t){const F=S.ball&&S.ball.foes;if(!F)return null;const q=D
 function toyAim(i,b,turn){const F=S.ball.foes;if(F.stop!=null)b=F.stop;let M=F.D.moves[0];for(const m of F.D.moves)if(b>=m.b0-1e-6)M=m;const p=DANCE.at(TOYAIM[M.name],b-M.b0)[i],s=i?-1:1,c=Math.cos(p);return[-Math.sin(turn)*s*c,Math.sin(p),Math.cos(turn)*s*c];}
 function toyPin(f,i){f.pin=()=>{const b=ballBeat(),q=b==null?null:battleToys(b,S.t);if(!q)return null;danceBody(f,q[i?'w':'m']);return null;};}
 
+// ---------- Tuiolet at the rail ----------
+// (his idea, 31 December 2026.) She does not leave before the fight: she goes up to the gallery over the grand door to watch, and so she sees what is done to her two machines. She understands it and the
+// player does not yet: what is in her face is a clue for later. She says nothing. B.watch: come, when she walks out to the rail; green, when she sees their light; search, when she starts to look for whoever it
+// is; up, when Steeliea looks up at her, and meet, when she sees it; go, when she goes. Nobody walks up there in the game: she is posed here, and filmed (spike/three/ball.js)
+const STARRAIL={y:520,x:450,d:426};
+function starComes(){const B=S.ball,T=B.star;T.gone=false;T.feel={m:'glad',k:1.1,in:.2};return B.watch={come:S.t-.95,green:null,search:null,up:null,meet:null,go:null};}
+function starWatches(){const W=starComes();W.come=S.t-30;return W;}
+function starGone(){const B=S.ball,T=B.star;B.watch=null;if(T){T.gone=true;T.feel=null;T.gaze=undefined;}}
+// (where she looks for them: across the floor, the other way, the stage, and behind her)
+const SEEK=[[0,[-520,40,330]],[.62,[1420,40,300]],[1.28,[1080,150,-330]],[1.86,[60,560,-470]],[2.42,[620,10,380]]];
+function starStand(W,B,t){const h0=3.06*B.sz+B.heel,br=Math.sin(t*(W.green!=null?3.1:1.5)),on=(a,lag,d)=>a==null?0:sstep((t-a-lag)/d),f=on(W.green,.22,.34),s=on(W.search,0,.5),m=on(W.meet,0,.35),sw=(1-f)*Math.sin(t*.8);
+  const q=standPose(B,{drop:1+.5*br*(1+f*.5)+1.4*(1-f),pz:2.0*(1-f)+.8*sw,px:-2.2*f*(1-s)+3.2*s*(1-m),lean:.05*(1-f)-.06*f*(1-s)+.13*s*(1-m),ts:.10*(1-f),A:[[2.5,h0,5.2],[-2.8,h0,-4.8]],
+    R:courtMix(courtMix([13,-2,-10+.5*sw],[11.5,-.5,-4],f),[10.5,0,-7.5],s),L:courtMix([13,-4,-27],courtMix([10,5,-38],[13,1,-33],s),f)});
+  courtHands(q,courtHdMix(courtHd([-.22,.94,-.26],[-.90,-.22,-.36],.55),courtHd([-.16,.78,-.60],[-.97,-.10,.10],.14),f),courtHdMix(courtHd([.20,-.10,.97],[-.25,.95,.15],.30),courtHd([.62,-.74,.24],[-.40,-.55,.20],.05),f));
+  q.pole=[[-.05,-1,.30],[-.20,-.95,-.45]];const g={x:STARRAIL.x,z:-STARRAIL.d,y:0,yaw:Math.PI/2+.10*(1-f),h:1,q},floor=[SPOT.x,lerp(330,110,f)-STARRAIL.y,-(SPOT.d+SPOT.far)];let a=floor,b=floor,e=0;if(W.search!=null)for(const[u,p]of SEEK){const k=sstep((t-W.search-u)/.30);if(k>0){a=e>=1?b:courtMix(a,b,e);b=[p[0],p[1]-STARRAIL.y,p[2]];e=k;}}
+  if(W.meet!=null&&m>0){a=b;b=[SPOT.x+104,140-STARRAIL.y,-SPOT.d-44];e=m;}return escLook2(g,a,b,e,1,f>0?0:.12);}
+// (walking up there: her own floor is under her, and not the landing below it)
+const starOn=(way,t)=>Object.assign(manAt(way,t),{y:0});
+function starPose(W,t){const B=W.B||(W.B=DANCE.bodyOf(S.ball.star,7.2)),o={B,wide:3.4,h:1,step:33,beat:.50},st=starStand(W,B,t);if(W.go!=null&&t>W.go){const out=W.out||(W.out=manWay([[STARRAIL.x,STARRAIL.d],[STARRAIL.x+34,STARRAIL.d+34],[STARRAIL.x+190,STARRAIL.d+50]],W.go+.22,Object.assign({},o,{beat:.40}))),g=starOn(out,t);return escOff(st,escLook(g,escOut(g,DANCE.madd(g.q.head,[1,-.05,0],60))),(t-W.go)/.60);}
+  if(t<W.come+8){const inn=W.inn||(W.inn=manWay([[STARRAIL.x+104,STARRAIL.d+44],[STARRAIL.x+30,STARRAIL.d+14],[STARRAIL.x,STARRAIL.d]],W.come,o)),end=W.come+inn.end,u=(t-end+.55)/.95;if(u<1){const g=escLook(starOn(inn,t),[STARRAIL.x-60,150-STARRAIL.y,-90],.8);return u>0?escOff(g,st,u):g;}}return st;}
+const starWatch=t=>{const W=S.ball.watch,g=courtFlow(u=>starPose(W,u),t,{s:1,twist:.16});return courtSet(g.q,g.x,STARRAIL.y,-g.z,g.yaw);};
+
 // ---------- scene 11: the dance battle ----------
 const VOICE=TOYNAME.join(' and '),TOYVOICE='#86f5a0';   // (somebody else's voice, out of both of them at once)
-Object.assign(BALLSAYS,{hack:[VOICE,'Every ball needs its entertainment.'],green:[[LADY,'That green. I have seen that green.'],[HERO_NAME,'A friend of yours?'],[LADY,'No.']],waltzing:[[HERO_NAME,'They are waltzing.'],[LADY,'Then we shall not.']],
+Object.assign(BALLSAYS,{hack:[VOICE,'Every ball needs its entertainment.'],debts:[TOYNAME[0],'Please settle your debts.'],nothing:[TOYNAME[1],'Thank you for nothing.'],green:[[LADY,'That green. I have seen that green.'],[HERO_NAME,'A friend of yours?'],[LADY,'No.']],waltzing:[[HERO_NAME,'They are waltzing.'],[LADY,'Then we shall not.']],
   // (what she says of it after, by how much of it he was there for)
   steps:{good:'Much better than your waltz. Thank you for the help.',fair:'Better than your waltz. You only trod on me once.',poor:'You trod on me. Twice. Thank you for the help.'}});
 const tint=(v,dur)=>(function*(){const B=S.ball,a=[B.lookK||0,B.lookG||0],t0=S.t;yield* until(()=>{const u=sstep((S.t-t0)/dur);B.lookK=lerp(a[0],v[0],u);B.lookG=lerp(a[1],v[1],u);return S.t-t0>=dur;},dur+.2);B.lookK=v[0];B.lookG=v[1];})();
@@ -111,7 +133,13 @@ function* danceBattle(sv){const K=hero(),B=S.ball,L=B.lady,V=toyTwo(),T=BALLSAYS
   B.dark=false;B.hack={t0:S.t+.35};S.hooks.sound('hex_charge',.8,{delay:.3});yield* all(ballShot('h_eyes',1.35),(function*(){yield* wait(.4);S.hooks.sound('eye_light',1);yield* wait(.3);S.hooks.sound('fizzle',.7);})());
   const up=(f,i)=>(function*(){yield* wait(.10+i*.24);S.hooks.sound('clang_light',1);const g=c=>()=>({...f.guardBody(),crouch:c,lean:c<.8?.4:.02}),h=()=>f.guardArm();f.action={t0:S.t,end:9,body:[{t:0,v:g(.60)},{t:.10,v:g(.76)},{t:.34,v:g(.76)},{t:.42,v:g(.90)},{t:.62,v:g(.90)},{t:.70,v:g(1.0)},{t:9,v:g(1.0)}],arm:[{t:0,v:()=>({hand:{sh:[.42*f.arm,.78*f.arm]},wAng:.9,off:{sh:[.30*f.arm,.86*f.arm]},tilt:.5})},{t:.7,v:h},{t:9,v:h}]};yield* wait(.36);S.hooks.sound('clang_light',.8);})();
   ufilm('h_rise',3.0);yield* all(tint([0,1],.9),up(V[0],0),up(V[1],1),says(T.hack,{timed:true,dur:2.6,col:TOYVOICE}),wait(2.6));
-  ufilm('h_lady',3);yield* says(T.green[0]);ufilm('h_him',2);yield* says(T.green[1],{dur:1.5});ufilm('h_lady2',1.6);yield* says(T.green[2],{dur:1.1,gap:.35});
+  // what they say next is for somebody else, and she hears it: up at the rail she has been enjoying this. She is frightened, and not surprised, and it is not them she looks at: it is the room
+  const W=starWatches();ufilm('h_star',1.8);yield* wait(.55);W.green=S.t;B.star.feel={m:'afraid',k:.62,in:.22};yield* wait(1.25);
+  ufilm('h_debts',2.2);yield* says(T.debts,{dur:1.7,col:TOYVOICE});ufilm('h_nothing',2.0);yield* says(T.nothing,{dur:1.5,col:TOYVOICE});
+  W.search=S.t+.35;B.star.feel={m:'afraid',k:.95,in:.35};yield* ballShot('h_search',3.3);
+  // and Steeliea, who knows that green, looks up, and sees that she knows it too
+  ufilm('h_lady',3);yield* says(T.green[0]);W.up=S.t;W.meet=S.t+.35;yield* ballShot('h_up',1.7);yield* ballShot('h_meet',1.15);W.go=S.t;yield* ballShot('h_leave',1.55);B.star.gone=true;
+  ufilm('h_him',2);yield* says(T.green[1],{dur:1.5});yield* ballShot('h_empty',1.1);W.up=null;ufilm('h_lady2',1.6);yield* says(T.green[2],{dur:1.1,gap:.35});starGone();
   // they bow to each other
   battleOn();const D=B.dance;tapStart(BATTLE_NOTES,{hits:battleHit,miss:battleMiss});sv.tap=TAP.on;
   const shots=[[0,'v_bow'],[3.1,'v_two'],[6,'v_sweep'],[12,'s_prowl'],[20,'v_chop'],[26,'s_roll'],[34,'v_reap'],[40,'s_twirl'],[48,'v_mill'],[54,'s_dip'],[LAST_BLOW-.06,'s_blow'],[LAST_BLOW+2.7,'s_end'],[62,null]],light=PARTS.filter(p=>p.kind==='ask'||p.kind==='go').map(p=>(function*(){yield* untilBeat(p.b0-.3);yield* tint(p.kind==='ask'?[0,1]:[1,0],.38);})());
@@ -151,7 +179,7 @@ function battleKill(sv){const B=S.ball,F=B.foes,b=ballBeat();if(!F)return;const 
   S.hooks.ball('music',null);S.slowT=Math.max(S.slowT,.45);S.freeze=Math.max(S.freeze,.08);S.shake=Math.max(S.shake,12);S.hooks.sound('crit',44);for(const f of F.V)f.hp=0.5;}
 function battleFall(){const B=S.ball,V=toyTwo().filter(f=>!f.dead);B.foes=null;V.forEach((f,i)=>{const c=f.p[CHE];f.pin=null;f.npc=false;f.stalled=null;f.hp=1;sparks({x:c.x,y:c.y},34,'#a8ffb8',f.dep);sparks({x:c.x,y:c.y+40},20,'#fff1c9',f.dep);dust(c.x,GB,2.0,f.dep);sceneKill(f,i?1:-1);});S.shake=Math.max(S.shake,14);S.hooks.sound('boom',.8);S.hooks.sound('thud',700,{delay:.25});S.hooks.sound('debris_rattle',1,{delay:.3});}
 // after it, watched or skipped
-function battleDone(sv){const K=hero(),B=S.ball,L=B.lady,x=sv.sameX??(sv.sameX=SPOT.x);if(TAP.on)sv.steps=sv.steps??1;tapStop();battleOff();B.hack=B.hack||{t0:S.t-9};B.dark=false;B.lookG=0;B.hurt=null;for(const f of toyTwo()){f.npc=false;f.stalled=null;f.action=null;f.zMax=null;if(!f.dead){putAt(f,x+(f.name===TOYNAME[1]?86:-86),30,1);f.hp=1;sceneKill(f,1);}}sameDone(sv);}
+function battleDone(sv){const K=hero(),B=S.ball,L=B.lady,x=sv.sameX??(sv.sameX=SPOT.x);if(TAP.on)sv.steps=sv.steps??1;tapStop();battleOff();B.hack=B.hack||{t0:S.t-9};B.dark=false;B.lookG=0;starGone();B.hurt=null;for(const f of toyTwo()){f.npc=false;f.stalled=null;f.action=null;f.zMax=null;if(!f.dead){putAt(f,x+(f.name===TOYNAME[1]?86:-86),30,1);f.hp=1;sceneKill(f,1);}}sameDone(sv);}
 // it is asked before every turn, as it was: both of them down to a third
 {const P=SET_PIECES.find(p=>p.stage==='duet'&&p.key==='same');P.due=()=>{const V=toyTwo().filter(f=>!f.dead),K=hero(),L=S.F.find(f=>f.ally);return V.length>0&&V.every(f=>(f.stalled!=null||f.hp<=toyThird(f))&&!f.clinch)&&!K.dead&&!K.clinch&&!!L&&!L.dead&&!L.clinch&&!S.ball.fly;};P.run=danceBattle;P.skip=battleDone;}
 // ===== BATTLE END =====

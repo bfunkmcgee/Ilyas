@@ -362,7 +362,9 @@ BALL_STAGES.push({key:'duet',num:'',title:'',sub:'',part:'ball',arena:'ballroom'
     // the two of them have their own manners; and what she makes of them
     ufilm('e_please',5);yield* says(T.manners[0]);ufilm('e_thanks',5);yield* says(T.manners[1]);ufilm('e_manners',3);yield* says(T.manners[2]);
     ballCam(530,420,1.4,{xn:534,wn:300,band:[-230,60]});ufilm('e_mock',4);yield* all(says(T.mock),...W.map((f,i)=>goTo(f,st.spawn[i+1][0],st.spawn[i+1][1],46,{direct:true})));
-    B.grand=S.t;S.hooks.sound('gate',.8,{take:1});yield* ballShot('e_flee',2.4,(function*(){yield* wait(.3);yield* goTo(Tu,BALL.stair.x,BALL.land.d1-4,74,{direct:true});Tu.gone=true;})());
+    yield* ballShot('e_flee',2.0,(function*(){yield* wait(.2);yield* goTo(Tu,BALL.stair.x-215,BALL.land.d0+42,92,{direct:true});})());
+    // (she does not leave: she goes up to the gallery over the door to watch, sk_battle.js)
+    starComes();yield* ballShot('e_rail',3.0);yield* ballShot('e_over',2.3);starGone();
     // and the two of them look at each other
     ballCam(450,420,1.8,{xn:450,wn:290,band:[90,470]});K.facing=1;L.facing=-1;ufilm('e_pact',2.2);yield* says(T.pact[0]);ufilm('e_pact2',2.0);yield* says(T.pact[1]);
     duetReady();yield* filmHome({x:450,w:880,xn:450,wn:600},{u:[.5,-.25],high:88,off:220});},
@@ -375,7 +377,7 @@ BALL_STAGES.push({key:'duet',num:'',title:'',sub:'',part:'ball',arena:'ballroom'
   leaveSkip(st){S.fade=1;}});
 function ballBlocksGone(){const L=[];for(const P of S.props)if(!P.broken&&P.type==='statue')L.push({x0:P.box.cx-34,x1:P.box.cx+34,z0:BALL.statue.d-32,z1:BALL.statue.d+30});L.push({x0:BALL.stair.x-BALL.stair.w/2-44,x1:BALL.stair.x+BALL.stair.w/2+44,z0:BALL.stair.foot-22,z1:400});return L;}
 // ready for the fight, watched or skipped: she beside him with the knife out, the two of them on their feet on the broken floor
-function duetReady(){const K=hero(),B=S.ball,L=B.lady,st=STAGES[stageIx('duet')];if(B.ready)return;B.ready=true;S.arena=Object.assign({},ARENAS.ballroom,{minX:BALL.fight.x0,maxX:BALL.fight.x1});ufilm(null);S.fade=0;if(B.star){B.star.gone=true;putAt(B.star,BALL.stair.x,BALL.land.d1-4,-1);}if(B.grand==null)B.grand=S.t-9;B.look='dim';
+function duetReady(){const K=hero(),B=S.ball,L=B.lady,st=STAGES[stageIx('duet')];if(B.ready)return;B.ready=true;S.arena=Object.assign({},ARENAS.ballroom,{minX:BALL.fight.x0,maxX:BALL.fight.x1});ufilm(null);S.fade=0;if(B.star){starGone();putAt(B.star,BALL.stair.x,BALL.land.d1-4,-1);}if(B.grand==null)B.grand=S.t-9;B.look='dim';
   if(B.wake==null)B.wake=S.t-9;st.spawn.slice(1).forEach(([x,z],i)=>{const f=S.F[i+1],T=BALL.toys[i];toyUp(f,i);f.pin=null;putAt(f,x,z,i?-1:1);if(!B.cracks.some(c=>c.i===i))B.cracks.push({i,x:T.x,d:T.d,t:S.t-9});});
   putAt(K,TOGETHER[0][0],TOGETHER[0][1],-1);putAt(L,TOGETHER[1][0],TOGETHER[1][1],1);standEasy(L,false);L.stow=false;K.stow=false;K.arc=null;K.zMax=L.zMax=BALL.fight.zMax;for(const f of S.F)if(f.team===1&&!f.npc)f.zMax=BALL.fight.zMax;}
 // (where the two of them stand, back to back, with a warrior on either side)

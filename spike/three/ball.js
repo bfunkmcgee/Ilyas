@@ -18,7 +18,7 @@ import { lights } from './chaperone.js';
 import { SHOTS as COURT } from './peace.js';
 import { SHOTS as ESCORT } from './escort.js';
 import { glove, release as letGlove } from './glove.js';
-/* global gateAt, battleToys, toyAim, SPOT, S, hero, reduceMotion, acc, DT, BALL, TOY, TOGETHER, ballH, DANCE, GROUPS, STAFF, GUESTS, TUI_AT, crowdScene, courtRed, courtStar */
+/* global gateAt, battleToys, toyAim, SPOT, S, hero, reduceMotion, acc, DT, BALL, TOY, TOGETHER, ballH, DANCE, GROUPS, STAFF, GUESTS, TUI_AT, crowdScene, courtRed, courtStar, starWatch, STARRAIL */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v3 = q => [q.x, q.y, q.z], rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 export const film = { dressed: () => crowd().folk.ready(0), hers: () => crowd().ready(true), shots: null, hid: null, shot: null, n: 0, ms: 0, fine: 1, auto: true, slow: 0, was: 0, cam: null, at: null, crowd: 0 };
 let room = null; const place = () => room || (room = new Ballroom(inkOf()));
@@ -37,6 +37,10 @@ const past = (R, off, r, h, ty, fov, o = {}) => { const [x, , z] = R.mid, a = Ma
 const face = (e, x, y, z, fov, o = {}) => { const f = e.front || [1, 0, 0], n = nrm([f[0], 0, f[2]]), r = [-n[2], 0, n[0]], h = v3(e.head); return Object.assign({ p: madd(h, n, x, [0, 1, 0], y, r, z), t: madd(h, [0, 1, 0], o.ty ?? -2), fov }, o); };
 // (XR, XL: how far out from where these were first set up the room's two ends are; PX: the pit)
 const STAIR = [450, 0, -164], XR = BALL.doors.lobby.x - 1440, XL = BALL.doors.service.x + 540, PX = BALL.lift.x0 - 880;
+// what light there is at the rail: what comes up from the floor, and how green it is. (the room's own lamps hang below it)
+const gallery = g => [[STARRAIL.x - 50, STARRAIL.y + 70, -STARRAIL.d + 120, 300, mix([5.6, 4.2, 2.8], [1.6, 6.2, 2.6], g), 1], [STARRAIL.x + 110, STARRAIL.y + 130, -STARRAIL.d + 10, 240, mix([2.6, 2.4, 3.4], [1.5, 2.6, 2.6], g), 1]];
+// (past somebody's head, from so far behind it, up at a place)
+const upAt = (h, s, r) => { const o = v3(h), f = nrm(sub(s, o)), side = nrm([-f[2], 0, f[0]]); return { p: madd(o, f, -r, side, 25, [0, 1, 0], 17), t: madd(s, [0, 1, 0], -78, side, -14) }; };
 const SHOTS = {
   free(t, d, R) { return { p: [450, 180, 190], t: [450, 110, -200], fov: 66, who: 'KLT' }; },
   // ----- the reveal -----
@@ -143,7 +147,11 @@ const SHOTS = {
   e_thanks(t, d) { const T = BALL.toys[1], u = ease(t / d); return { p: [T.x - lerp(104, 92, u), lerp(140, 146, u), -T.d + lerp(34, 28, u)], t: [T.x - 4, 164, -T.d], fov: 44, who: 'W', shake: .1 }; },
   e_manners(t, d, R) { return face(R.l, lerp(70, 60, ease(t / d)), -3, 17, 40, { who: 'KL', ty: -6 }); },
   e_mock(t, d, R) { const h = R.t.head, u = ease(t / d); return { p: rel(h, lerp(-46, -36, u), -10, lerp(80, 70, u)), t: rel(h, 0, -8, 0), fov: 40, who: 'T' }; },
-  e_flee(t, d) { const u = ease(t / d); return { p: [lerp(548, 536, u), lerp(258, 262, u), -372], t: [450, 276, lerp(-450, -500, u)], fov: 56, who: 'T' }; },
+  // she turns her back on them, and goes up
+  e_flee(t, d, R) { const u = ease(t / d), h = R.t.head; return { p: [lerp(560, 540, u), lerp(232, 226, u), lerp(-300, -296, u)], t: [lerp(440, 330, u), 262, -448], fov: 54, who: 'T' }; },
+  // out along the gallery to the rail; and what she has from there
+  e_rail(t, d, R) { const h = R.t.head, u = ease(t / d); return { p: [STARRAIL.x + lerp(-54, -34, u), STARRAIL.y + lerp(84, 116, u), -STARRAIL.d + lerp(146, 84, u)], t: [lerp(h.x, STARRAIL.x, .5), h.y - lerp(28, 11, u), h.z], fov: lerp(50, 42, u), who: 'T', lamps: gallery(0) }; },
+  e_over(t, d) { const u = ease(t / d); return { p: [STARRAIL.x + lerp(58, 50, u), STARRAIL.y + lerp(166, 170, u), -STARRAIL.d - lerp(44, 36, u)], t: [STARRAIL.x + lerp(4, 8, u), 120, -130], fov: 54, who: 'KLWT', focus: [STARRAIL.x, STARRAIL.y + 90, -STARRAIL.d], lamps: gallery(0), zR: 1500 }; },
   e_pact(t, d, R) { return face(R.l, lerp(76, 62, ease(t / d)), -4, 18, 42, { who: 'KL', ty: -7 }); },
   e_pact2(t, d, R) { return face(R.k, lerp(76, 62, ease(t / d)), -4, -18, 42, { who: 'KL', ty: -7 }); },
   // ----- the dance battle (sk_battle.js). The two of them at z -SPOT.d, the warriors SPOT.far behind them -----
@@ -151,6 +159,19 @@ const SHOTS = {
   h_dark(t, d) { const u = ease(t / d), z = -SPOT.d; return { p: [SPOT.x + lerp(20, 4, u), lerp(58, 68, u), z + lerp(196, 158, u)], t: [SPOT.x, 84, z - SPOT.far], fov: 56, who: 'KLW', dim: .55 }; },
   h_eyes(t, d, R) { const e = R.w[0] || R.k, h = e.head, u = ease(t / d); return { p: rel(h, lerp(66, 54, u), lerp(-18, -10, u), lerp(56, 44, u)), t: rel(h, 4, 0, 0), fov: 44, who: 'W', dim: .55, shake: t > .4 && t < .7 ? 1.6 : .15 }; },
   h_rise(t, d) { const u = ease(t / d), z = -SPOT.d - SPOT.far; return { p: [SPOT.x + lerp(10, -6, u), lerp(26, 40, u), z + lerp(182, 206, u)], t: [SPOT.x, lerp(84, 112, u), z], fov: 62, who: 'W', shake: .2 }; },
+  // she is enjoying it; and then that light is on her
+  h_star(t, d, R) { const h = R.t.head, u = ease(t / d); return { p: rel(h, lerp(-22, -16, u), lerp(-26, -18, u), lerp(84, 62, u)), t: rel(h, 0, lerp(-9, -6, u), 0), fov: 42, who: 'T', lamps: gallery(ease(cl((t - .35) / .3, 0, 1))) }; },
+  // the two of them, each into the lens, and it is not them talking
+  h_debts(t, d, R) { const e = R.w[0] || R.k, h = e.head, u = ease(t / d); return { p: rel(h, lerp(34, 26, u), lerp(-20, -14, u), lerp(74, 58, u)), t: rel(h, 2, -2, 0), fov: 42, who: 'W', dim: .8, shake: .15 }; },
+  h_nothing(t, d, R) { const e = R.w[1] || R.k, h = e.head, u = ease(t / d); return { p: rel(h, lerp(-34, -26, u), lerp(-20, -14, u), lerp(74, 58, u)), t: rel(h, -2, -2, 0), fov: 42, who: 'W', dim: .8, shake: .15 }; },
+  // not at them: at the whole of the room
+  h_search(t, d, R) { const h = R.t.head, u = ease(t / d); return { p: [STARRAIL.x + lerp(30, -14, u), h.y - lerp(22, 14, u), -STARRAIL.d + lerp(104, 72, u)], t: [lerp(STARRAIL.x, h.x, .7), h.y - lerp(15, 9, u), h.z], fov: 44, who: 'T', lamps: gallery(1), shake: .3 }; },
+  // from behind her, up: who else knows it
+  h_up(t, d, R) { const h = R.l.head, s = R.t.head, u = ease(t / d); return Object.assign(upAt(h, v3(s), lerp(118, 108, u)), { fov: lerp(28, 21, u), who: 'LT', lamps: gallery(1) }); },
+  h_meet(t, d, R) { const h = R.t.head, u = ease(t / d); return { p: rel(h, lerp(13, 11, u), lerp(-30, -26, u), lerp(54, 47, u)), t: rel(h, 0, -5, 0), fov: 40, who: 'T', lamps: gallery(1) }; },
+  h_leave(t, d, R) { const u = ease(t / d); return { p: [STARRAIL.x - lerp(52, 44, u), STARRAIL.y + 84, -STARRAIL.d + lerp(112, 104, u)], t: [STARRAIL.x + lerp(6, 62, u), STARRAIL.y + 112, -STARRAIL.d - 12], fov: 52, who: 'T', lamps: gallery(1) }; },
+  // and nobody
+  h_empty(t, d, R) { const h = R.l.head; return Object.assign(upAt(h, [STARRAIL.x, STARRAIL.y + 140, -STARRAIL.d], 108), { fov: 21, who: 'L', lamps: gallery(1) }); },
   h_lady(t, d, R) { return face(R.l, lerp(66, 52, ease(t / d)), -3, 15, 40, { who: 'L', ty: -5 }); },
   h_him(t, d, R) { return face(R.k, 62, -4, -16, 40, { who: 'K', ty: -5 }); },
   h_lady2(t, d, R) { return face(R.l, lerp(48, 44, ease(t / d)), -1, 10, 36, { who: 'L', ty: -4 }); },
@@ -231,7 +252,7 @@ export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS
   const D = Q.dance, b = D ? cl(DANCE.beatOf(D.map, now - D.t0), 0, D.D.beats) : 0, pair = D ? D.pose ? D.pose(D.D, b, now) : DANCE.danceAt(D.D, b) : null, theirs = D && Q.foes && typeof battleToys === 'function' ? battleToys(b, now) : null, fight = D && (D.id === 'same' || D.id === 'battle'), R = { t, now, b, all: [], mid: [BALL.at.dance[0], 0, -BALL.at.dance[1]], turn: 0 }, men = S.F.filter(f => f.team === 1 && (!f.npc || f.stalled != null) && !f.gone && !f.hidden && !(Q.toys && (Q.stands ? Q.toys.includes(f) : mine(Q.toys.indexOf(f))))), Y = Q.stands ? stands(T3, now) : toys(T3, now), seen = f => f && !f.gone && !f.hidden;
   // (both of them look up at what is over them)
   const lifted = view.name === 'e_lamps' ? ease((t - .45) / .5) : 0, over = lifted > 0 ? mix([TUI_AT[0], BALL.land.h + 150, -TUI_AT[1]], [BALL.toys[1].x, BALL.toy.y, -BALL.toys[1].d], lifted) : null;
-  const put = (F, o, id) => { if (!seen(F)) return null; let e = null; if (pair && (F === K || F === Ly)) { const q = pair[F === K ? 'm' : 'w'], j = fight ? nrm(sub(q.H[0], DANCE.joints(q).E[0])) : null; e = dancer(T3, F, q, fight && !F.stow ? nrm(madd(j, q.f, .35)) : null); } else if (theirs && !F.dead && Q.foes.V.includes(F)) { const i = Q.foes.V.indexOf(F); e = dancer(T3, F, theirs[i ? 'w' : 'm'], toyAim(i, b, theirs.turn)); } else if (F === Tu && Q.court) e = dancer(T3, F, courtStar(Q.court, now)); else if (o) e = hold(T3, F, o, id); else { if (F === K || F === Ly) T3.gaze = lifted > 0 ? [0, -.85 * lifted] : null; try { e = cast(T3, [F])[0] || null; } finally { T3.gaze = null; } } if (e) { R.all.push(e); const h = headOf(e); if (h) e.front = h.x; } return e; };
+  const put = (F, o, id) => { if (!seen(F)) return null; let e = null; if (pair && (F === K || F === Ly)) { const q = pair[F === K ? 'm' : 'w'], j = fight ? nrm(sub(q.H[0], DANCE.joints(q).E[0])) : null; e = dancer(T3, F, q, fight && !F.stow ? nrm(madd(j, q.f, .35)) : null); } else if (theirs && !F.dead && Q.foes.V.includes(F)) { const i = Q.foes.V.indexOf(F); e = dancer(T3, F, theirs[i ? 'w' : 'm'], toyAim(i, b, theirs.turn)); } else if (F === Tu && Q.watch) e = dancer(T3, F, starWatch(now)); else if (F === Tu && Q.court) e = dancer(T3, F, courtStar(Q.court, now)); else if (o) e = hold(T3, F, o, id); else { if (F === K || F === Ly) T3.gaze = lifted > 0 ? [0, -.85 * lifted] : F === Ly && Q.watch && Q.watch.up != null ? [0, -.85 * ease(cl((now - Q.watch.up + .05) / .45, 0, 1))] : null; try { e = cast(T3, [F])[0] || null; } finally { T3.gaze = null; } } if (e) { R.all.push(e); const h = headOf(e); if (h) e.front = h.x; } return e; };
   const still = Ly && !D && !Ly.cutWalk && S.story.key === 'ball' && Math.abs(Ly.station - BALL.at.her[0]) < 5 && Math.abs(Ly.lane - BALL.at.her[1]) < 5 || Ly && S.story.key === 'duet' && !Q.ready && !Ly.cutWalk && Math.abs(Ly.station - BALL.at.her[0]) < 40, up = view.name === 'd_caught' ? cl((t - .5) / 1.3, 0, 1) : null;
   R.k = put(K, Q.stands ? beside(K, now) : null, 'beside'); R.l = put(Ly, still ? leaning(Ly, up != null && up < 1 ? up : null, over) : null, 'lean'); R.t = put(Tu); R.w = men.map(f => put(f)).filter(Boolean); R.toys = Y ? Y.es : []; if (!R.k) return null; R.l = R.l || R.k; R.t = R.t || R.l; if (pair) { R.mid = pair.mid.slice(); R.turn = pair.turn; R.kq = pair.m; R.lq = pair.w; R.kf = pair.m.f; R.lf = pair.w.f; } else { const m = [(R.k.pel.x + R.l.pel.x) / 2, 0, (R.k.pel.z + R.l.pel.z) / 2]; if (Math.hypot(R.k.pel.x - R.l.pel.x, R.k.pel.z - R.l.pel.z) < 160) R.mid = m; const fr = e => { const f = e.front || [1, 0, 0]; return nrm([f[0], 0, f[2]]); }; R.kf = fr(R.k); R.lf = fr(R.l); R.kq = { P: v3(R.k.pel), r: [-R.kf[2], 0, R.kf[0]], f: R.kf }; R.lq = { P: v3(R.l.pel), r: [-R.lf[2], 0, R.lf[0]], f: R.lf }; }
   const key = view.name + view.t0, at = u => { const R2 = Object.assign({}, R, { now: view.t0 + u }); if (D) { const p = DANCE.danceAt(D.D, cl(DANCE.beatOf(D.map, view.t0 + u - D.t0), 0, D.D.beats)); R2.mid = p.mid.slice(); R2.turn = p.turn; } return fn(u, d, R2); }, look = !film.hid || film.hid.key !== key;
