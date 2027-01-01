@@ -30,6 +30,7 @@ export function bent(P, N, w) { const e = .05; for (let i = 0; i < P.length; i +
 // the points of a head as they are, for what is laid close to it
 export const headPts = face => conv(pts(face ? HD['FACE_' + face.toUpperCase()] : FACE));
 export const FACEW = 12.4, FACEH = 15.5, FACET = 6.5;
+const HERS = new Set(['sable', 'iyla', 'kessa', 'amri']); export const mouthOf = o => o.mouth ?? (HERS.has(o.face) && !o.own ? -4.70 : -5.05);
 // (warp: the same face in another shape; what is painted on it and set in it goes where the rule takes it. ears: 'elf', the pointed ones, on whoever is not one)
 export function head(o) {
   const S = new Solid(), Fc = o.face ? HD['FACE_' + o.face.toUpperCase()] : FACE, P = conv(pts(Fc)), N = conv(un(Fc.n, Int8Array), true), I = un(FACE.i, Uint16Array), P0 = o.warp ? P.slice() : P, wp = o.warp || ((x, y, z) => [x, y, z]); if (o.warp) bent(P, N, o.warp); if (o.sculpt) for (let i = 0; i < P.length; i += 3) { const q = o.sculpt(P[i], P[i + 1], P[i + 2]); P[i] = q[0]; P[i + 1] = q[1]; P[i + 2] = q[2]; }
@@ -41,12 +42,16 @@ export function head(o) {
   if (OW) { for (let i = 0; i < P.length / 3; i++) { S.u[i * 2] = .015; S.u[i * 2 + 1] = .015; } const c0 = S.c.length / 3; S.add(OW.P, OW.N, OW.I, o.skin, ids.face); for (let i = 0; i < OW.P.length / 3; i++) { S.u[(c0 + i) * 2] = .5 + OW.P[i * 3 + 2] / FACEW; S.u[(c0 + i) * 2 + 1] = (FACET - OW.P[i * 3 + 1]) / FACEH; } }
   // (a face drawn as a picture, `drawn`: laid on from the front. FACEW, FACEH: how much of her it covers)
   if (o.drawn && !OW) for (let i = 0; i < P.length / 3; i++) { S.u[i * 2] = .5 + P[i * 3 + 2] / FACEW; S.u[i * 2 + 1] = (FACET - P[i * 3 + 1]) / FACEH; }
+  // (where his lips meet: the generator's women's are a little higher than its men's)
+  const mouthY = mouthOf(o);
+  // (what face.js wants of it, to make it move: whose face, which points are her own head's, where the eyes and the lashes are)
+  const mark = { o, P0: o.warp ? P0 : null, own: OW ? [S.p.length / 3 - OW.P.length / 3, OW.P.length / 3] : null, eyes: [], lash: [] };
   // brows and lips are painted on: vertices near them darkened. The rest of him is one skin, darker under the jaw
   if (!o.drawn) for (let i = 0; i < P.length / 3; i++) { const x = P0[i * 3], y = P0[i * 3 + 1], z = Math.abs(P0[i * 3 + 2]); let k = 1;
     k *= 1 - .55 * ease((-7.6 - y) / 1.6) * (x < (o.soft ? 3 : 6.6) ? 1 : 0);                                       // under the chin
     const ey = (y - 1.1) / 1.25, ez = (z - 2.62) / 1.9; if (x > 4) k *= 1 - (o.soft ? .34 : .62) * Math.exp(-(ey * ey + ez * ez));   // the sockets
-    if (x > 6.2 && Math.abs(y - (o.mouth ?? -5.05)) < .3 && z < 2.1) k *= .34;                                          // the line of the mouth
-    const lc = o.lips && x > 5.8 && z < 1.85 ? ease((.86 - .30 * z - Math.abs(y - (o.mouth ?? -5.05) + .08)) / .28) : 0;   // (her lips)
+    if (x > 6.2 && Math.abs(y - mouthY) < .3 && z < 2.1) k *= .34;                                          // the line of the mouth
+    const lc = o.lips && x > 5.8 && z < 1.85 ? ease((.86 - .30 * z - Math.abs(y - mouthY + .08)) / .28) : 0;   // (her lips)
     if (x > 7 && y > -3.1 && y < -2.3 && z > .35 && z < 1.05) k *= o.soft ? .7 : .4;                               // the nostrils
     if (o.lines) k *= 1 - o.lines(x, y, z); if (lc > 0) { const L = [1, 3, 5].map(q => parseInt(o.lips.slice(q, q + 2), 16) / 255); for (let j = 0; j < 3; j++) S.c[i * 3 + j] += (L[j] - S.c[i * 3 + j]) * lc; }
     for (let j = 0; j < 3; j++) S.c[i * 3 + j] *= k; }
@@ -61,15 +66,16 @@ export function head(o) {
     if (sh && sh.tint) E.T.forEach((t, i) => { const q = sh.tint(t, i); if (q) { const e = lin(q[0]); for (let j = 0; j < 3; j++) S.c[(c0 + i) * 3 + j] += (e[j] - S.c[(c0 + i) * 3 + j]) * q[1]; } });
     if (o.bands) S.egg([-.6, -3.6, 6.35 * s], [.75, 0, 0], [0, .75, 0], [0, 0, .5], COL.cyan, ids.gem, 1); }
   // his eyes, lit from inside, and the brows over them
-  if (!o.drawn) for (const s of [1, -1]) { const c = wp(5.62, 1.05, 2.68 * s), out = nrm([.93, .02, .36 * s]), up = nrm([-.05, 1, .20 * s]), al = nrm(cross(up, out));
+  if (!o.drawn) for (const s of [1, -1]) { const c = wp(5.62, 1.05, 2.68 * s), out = nrm([.93, .02, .36 * s]), up = nrm([-.05, 1, .20 * s]), al = nrm(cross(up, out)), k = o.eyeK || 1, e0 = S.p.length / 3, mine = { s, c: madd(c, out, .02), al, up, out, ra: 1.42 * k, rb: .56 * k * k * (o.eyeH || 1), rc: .55 * k, v: [e0, e0 + 9 * 15], p: null };
     S.egg(madd(c, out, .02), mul(al, 1.42 * (o.eyeK || 1)), mul(up, .56 * (o.eyeK || 1) ** 2 * (o.eyeH || 1)), mul(out, .55 * (o.eyeK || 1)), o.eye, ids.eye, o.man ? 0 : 1, 8, 14); if (o.man && !o.iris) S.egg(madd(c, out, .26, al, -.05 * s), mul(al, .5), mul(up, .5), mul(out, .3), '#15100d', ids.eye, 0, 6, 10);
     if (o.iris) { const [r, col] = o.iris, e = .55 * (o.eyeK || 1); S.egg(madd(c, out, e - .16, al, -.05 * s), mul(al, r), mul(up, r), mul(out, .24), col, ids.eye, 0, 6, 12); S.egg(madd(c, out, e - .06, al, -.05 * s), mul(al, r * .56), mul(up, r * .56), mul(out, .2), '#0c0907', ids.eye, 0, 6, 10); }
+    if (o.man) { mine.p = [e0 + 9 * 15, S.p.length / 3]; mine.v[1] = mine.p[1]; } mark.eyes.push(mine);
     const bx = o.brow[3] || 0, B = [[7.85 + bx, 2.35 + bx * .6, .7 * s], [7.65 + bx, 3.15, 2.0 * s], [6.75 + bx * .8, 3.65, 3.5 * s], [5.0, 3.1, 4.9 * s]].map(q => wp(...q)); if (o.browUp) { B[0][1] += 1.25 * o.browUp; B[1][1] += .55 * o.browUp; B[2][1] -= .15 * o.browUp; B[3][1] -= .75 * o.browUp; }   // (its inner end raised: a worn or a gentle face)
     if (o.soft) { const F = surf(o.face); B.length = 0; for (const [y, z] of [[3.15, .95], [3.5, 1.7], [3.85, 2.6], [3.95, 3.5], [3.6, 4.4], [3.0, 5.0]]) B.push(wp(F(y, z) + .10, y, z * s)); } S.path(B, o.brow[0], o.brow[1], o.brow[2], ids.brow); }
   // her lashes: dark along the upper lid, thickest at the outer corner and past it
-  if (o.lash) for (const s of [1, -1]) { const F = surf(o.face), e = (o.eyeK || 1) ** 2 * (o.eyeH || 1) * .56; S.loft([[.55, 1.2, .10], [.92, 2.0, .22], [1.02, 3.0, .30], [.72, 4.0, .34], [.95, 4.75, .24], [1.35, 5.3, .05]].map(([q, z, w]) => { const y = 1.05 + e * q + (z - 2.68) * .1; return [Math.max(F(y, z) + .16, z < 4 ? 6.02 - (z - 2.4) ** 2 * .12 : 0), y, z, w]; }).map(([x, y, z, w]) => [...wp(x, y, z), w]).map(([x, y, z, w]) => Array.from({ length: 6 }, (_, k) => { const q = k / 6 * TAU; return [x + Math.cos(q) * w, y + Math.sin(q) * w, z * s]; })), o.lash, ids.brow); }
+  if (o.lash) for (const s of [1, -1]) { const l0 = S.p.length / 3, F = surf(o.face), e = (o.eyeK || 1) ** 2 * (o.eyeH || 1) * .56; S.loft([[.55, 1.2, .10], [.92, 2.0, .22], [1.02, 3.0, .30], [.72, 4.0, .34], [.95, 4.75, .24], [1.35, 5.3, .05]].map(([q, z, w]) => { const y = 1.05 + e * q + (z - 2.68) * .1; return [Math.max(F(y, z) + .16, z < 4 ? 6.02 - (z - 2.4) ** 2 * .12 : 0), y, z, w]; }).map(([x, y, z, w]) => [...wp(x, y, z), w]).map(([x, y, z, w]) => Array.from({ length: 6 }, (_, k) => { const q = k / 6 * TAU; return [x + Math.cos(q) * w, y + Math.sin(q) * w, z * s]; })), o.lash, ids.brow); mark.lash.push({ s, v: [l0, S.p.length / 3] }); }
   if (o.more) o.more(S, P, N, I, P0);
-  return S.geo();
+  const G = S.geo(); G.userData.face = mark; return G;
 }
 
 // ---------- the hair: spikes swept back, each a blade of hair with a flat root and a point ----------

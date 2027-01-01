@@ -23,6 +23,8 @@ const head = () => M.head({ face: 'amri', drawn: true, skin: C.skin, scalp: C.sc
   short: { s: -1, t: CUT, tint: (t, i) => { const d = CUT - t - .25 * Math.sin(i * 1.7); return d < 1.15 ? ['#43201c', .85 * ease((1.15 - d) / .7)] : null; } } });
 // her eyes: ice, almost silver, ringed dark
 const EYE = ['#cfe3f4', '#6a9cc8', '#12294a', '#060c14', '#9ca3ad', '#444a56'];
+// (the line between her lips, from her left corner to her right)
+const LIP = [[-1.98, -4.98], [-1.20, -5.05], [-.46, -4.92], [0, -5.02], [.46, -4.92], [1.20, -5.05], [1.98, -4.98]];
 function faceTex() { const F = new FacePaint(C.skin, 60), Dk = C.skinDk, Lt = C.skinLt;
   // what the light does not say by itself: warmth and light on her cheekbones, the hollow under them, each side of the bridge of her nose
   F.sides(() => { F.soft(4.5, -2.0, 1.7, 1.1, '#ad573e', .26, .45); F.soft(4.2, -.85, 1.5, .55, Lt, .55, .38); F.soft(4.6, -4.1, 1.0, 1.9, Dk, .26, -.55); F.soft(1.25, .85, .55, 1.1, Dk, .50); F.soft(.92, -.8, .34, 1.3, Dk, .30);
@@ -38,7 +40,7 @@ function faceTex() { const F = new FacePaint(C.skin, 60), Dk = C.skinDk, Lt = C.
     // the brow: soft where it starts, a clean arch, a long fine tail
     F.shape('#24140f', .94, [[1.52, 1.86], [1.70, 2.24], [2.60, 2.72], [3.60, 3.09], [4.35, 3.10], [5.46, 2.44]], [[5.46, 2.44], [4.35, 2.74], [3.60, 2.62], [2.60, 2.20], [1.90, 1.92], [1.52, 1.86]]); F.soft(1.56, 2.02, .30, .30, C.skin, .60); });
   // her mouth: full, the bow of it clear, closed
-  const mid = [[1.98, -4.98], [1.20, -5.05], [.46, -4.92], [0, -5.02], [-.46, -4.92], [-1.20, -5.05], [-1.98, -4.98]], bow = [[-1.98, -4.98], [-1.20, -4.46], [-.40, -4.14], [0, -4.32], [.40, -4.14], [1.20, -4.46], [1.98, -4.98]], low = [[-1.98, -4.98], [-1.36, -5.62], [-.64, -5.98], [0, -6.04], [.64, -5.98], [1.36, -5.62], [1.98, -4.98]];
+  const mid = LIP.slice().reverse(), bow = [[-1.98, -4.98], [-1.20, -4.46], [-.40, -4.14], [0, -4.32], [.40, -4.14], [1.20, -4.46], [1.98, -4.98]], low = [[-1.98, -4.98], [-1.36, -5.62], [-.64, -5.98], [0, -6.04], [.64, -5.98], [1.36, -5.62], [1.98, -4.98]];
   F.soft(0, -6.42, 1.2, .34, '#4a2719', .56); F.shape('#8b3f3a', 1, mid, bow); F.shape('#b05a53', 1, mid, low); F.soft(-.42, -5.48, .50, .24, '#e2a098', .70); F.soft(.46, -5.50, .44, .22, '#dd988f', .55); F.sides(() => F.soft(.42, -4.12, .30, .07, Lt, .65)); F.line(mid, .085, '#2a0d0d', .95); for (const z of [2.02, -2.02]) F.soft(z, -4.99, .18, .13, '#331612', .55);
   // a mark on her left cheek, under the silver
   F.soft(-3.95, -1.42, .15, .15, '#24100c', 1); F.soft(-3.95, -1.42, .12, .12, '#24100c', 1);
@@ -146,6 +148,6 @@ export const SILVER = { name: 'Steeliea', slim: true, half: 150, heel: HEEL, spi
     // her hips where the cloth leaves them bare: the front of her brought out to meet the thigh, her shoulders carried level to the arm; a thigh that starts inside her
     mould: b => { b[0][2] = 7.0; b[0][3] = 11.9; b[1][2] = 7.4; b[2][2] = 7.0; b[9][3] = 11.5; b[10][3] = 11.3; b[11][3] = 8.3; }, leg: [[0, 5.6, 4.6, 6.0], [.12, 7.3, 7.1, 7.6], [.24, 8.1, 7.8, 8.0], [.45, 7.4, 7.3, 6.9], [.75, 5.0, 5.4, 4.8], [.90, 4.15, 4.6, 4.1], [1.0, 4.05, 4.75, 3.7], [1.10, 3.6, 4.2, 3.7], [1.22, 3.85, 3.5, 4.7], [1.38, 4.0, 3.2, 5.2], [1.55, 3.45, 2.9, 4.5], [1.75, 2.45, 2.3, 3.0], [1.92, 1.95, 2.0, 2.3], [2, 1.95, 2.0, 2.3]],
     hands: 1.0, feet: .92 }, headK: 1.0, hem: HEM, cuffEdge: false, collar: true, collarTall: .95, collarSlit: .46, weapon: null, reach: [4.5, 60], bareFrom: .966, rig: 'crew:noncado', rig2: true, extras: o => [thighRig({ round: 74, second: { at: .22, round: 33, lean: 6, off: 1.62, tip: .92 }, straps: [{ x: 1.55, w: 1.12, buckle: 116 }, { x: 10.1, w: .92, over: true, buckle: 112 }], hang: { at: 54, w: .60, top: .040 } })(o), reel()(o)],
-  head, faceTex, eyeY: .6, hair, tip, tresses, tressRows: 30, bodyTex, sleeveTex, legTex, shoe: id => pump(id, C), fist, openHand,
+  head, faceTex, face: { lip: LIP, w: 1.90, nose: -2.30, eye: [.45, 3.15], brow: 2.15, chin: -8.0, lines: .5, lipCol: '#a04c46' }, eyeY: .6, hair, tip, tresses, tressRows: 30, bodyTex, sleeveTex, legTex, shoe: id => pump(id, C), fist, openHand,
   skirt: { ...HANG, from: -.44, to: .44, len: 70, flare: -.30, at: ph => -.055 - .03 * Math.cos(ph * 2), out: 1.01 },
   train: { ...HANG, from: Math.PI - .74, to: Math.PI + .74, len: 71, at: -.07, out: 1.01 } };
