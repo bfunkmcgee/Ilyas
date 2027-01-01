@@ -100,22 +100,45 @@ function toyPin(f,i){f.pin=()=>{const b=ballBeat(),q=b==null?null:battleToys(b,S
 // player does not yet: what is in her face is a clue for later. She says nothing. B.watch: come, when she walks out to the rail; green, when she sees their light; search, when she starts to look for whoever it
 // is; up, when Steeliea looks up at her, and meet, when she sees it; go, when she goes. Nobody walks up there in the game: she is posed here, and filmed (spike/three/ball.js)
 const STARRAIL={y:520,x:450,d:426};
-function starComes(){const B=S.ball,T=B.star;T.gone=false;T.feel={m:'glad',k:1.1,in:.2};return B.watch={come:S.t-.95,green:null,search:null,up:null,meet:null,go:null};}
+function starComes(){const B=S.ball,T=B.star;T.gone=false;T.feel={m:'glad',k:1.1,in:.2};return B.watch={from:null,come:S.t-1.75,green:null,said:[null,null],search:null,up:null,meet:null,go:null};}
 function starWatches(){const W=starComes();W.come=S.t-30;return W;}
-function starGone(){const B=S.ball,T=B.star;B.watch=null;if(T){T.gone=true;T.feel=null;T.gaze=undefined;}}
-// (where she looks for them: across the floor, the other way, the stage, and behind her)
-const SEEK=[[0,[-520,40,330]],[.62,[1420,40,300]],[1.28,[1080,150,-330]],[1.86,[60,560,-470]],[2.42,[620,10,380]]];
-function starStand(W,B,t){const h0=3.06*B.sz+B.heel,br=Math.sin(t*(W.green!=null?3.1:1.5)),on=(a,lag,d)=>a==null?0:sstep((t-a-lag)/d),f=on(W.green,.22,.34),s=on(W.search,0,.5),m=on(W.meet,0,.35),sw=(1-f)*Math.sin(t*.8);
-  const q=standPose(B,{drop:1+.5*br*(1+f*.5)+1.4*(1-f),pz:2.0*(1-f)+.8*sw,px:-2.2*f*(1-s)+3.2*s*(1-m),lean:.05*(1-f)-.06*f*(1-s)+.13*s*(1-m),ts:.10*(1-f),A:[[2.5,h0,5.2],[-2.8,h0,-4.8]],
-    R:courtMix(courtMix([13,-2,-10+.5*sw],[11.5,-.5,-4],f),[10.5,0,-7.5],s),L:courtMix([13,-4,-27],courtMix([10,5,-38],[13,1,-33],s),f)});
-  courtHands(q,courtHdMix(courtHd([-.22,.94,-.26],[-.90,-.22,-.36],.55),courtHd([-.16,.78,-.60],[-.97,-.10,.10],.14),f),courtHdMix(courtHd([.20,-.10,.97],[-.25,.95,.15],.30),courtHd([.62,-.74,.24],[-.40,-.55,.20],.05),f));
-  q.pole=[[-.05,-1,.30],[-.20,-.95,-.45]];const g={x:STARRAIL.x,z:-STARRAIL.d,y:0,yaw:Math.PI/2+.10*(1-f),h:1,q},floor=[SPOT.x,lerp(330,110,f)-STARRAIL.y,-(SPOT.d+SPOT.far)];let a=floor,b=floor,e=0;if(W.search!=null)for(const[u,p]of SEEK){const k=sstep((t-W.search-u)/.30);if(k>0){a=e>=1?b:courtMix(a,b,e);b=[p[0],p[1]-STARRAIL.y,p[2]];e=k;}}
-  if(W.meet!=null&&m>0){a=b;b=[SPOT.x+104,140-STARRAIL.y,-SPOT.d-44];e=m;}return escLook2(g,a,b,e,1,f>0?0:.12);}
+// (and before that: from where she stood over them, round, and away along the landing to the stair at the side of it)
+function starTurns(){const W=starComes();W.from=S.t;return W;}
+function starGone(){const B=S.ball,T=B.star;B.watch=null;if(T){T.gone=true;T.feel=null;}}
+// (where she looks for them: when, how long her head takes to it, and where. No two alike: a start, a long look, one she does not finish, back to it, and along the gallery, where anybody could be)
+const SEEK=[[0,.42,[-560,60,330]],[.86,.66,[1300,50,300]],[1.72,.34,[1080,150,-330]],[2.10,.40,[700,20,420]],[2.66,.44,[-330,600,-300]]];
+const starBump=(t,a,d)=>{const u=clamp((t-a)/d,0,1);return Math.sin(Math.PI*u)**2;},starOnset=(t,a,lag,d)=>a==null?0:sstep((t-a-lag)/d);
+function starStand(W,B,t){const h0=3.06*B.sz+B.heel,on=(a,lag,d)=>starOnset(t,a,lag,d),f=on(W.green,.20,.36),s=on(W.search,.05,.75),m=on(W.meet,0,.5),g0=W.green==null?-1e9:t-W.green-.2,
+    // (she starts: back from it, her shoulders up, her breath held; and it comes again quick and high)
+    jolt=W.green==null?0:starBump(t,W.green+.16,.62),held=W.green==null?0:sstep(g0/.15)*(1-sstep((g0-.75)/.5)),held2=W.meet==null?0:sstep((t-W.meet-.1)/.2)*.9,quick=W.green==null?0:sstep((g0-.75)/.6),br=lerp(Math.sin(t*1.5),Math.sin(g0*3.9),quick)*(1-Math.max(held,held2)),sw=(1-f)*Math.sin(t*.8),
+    // (her arms fold when she has got there, and not both at once)
+    set=W.come+(W.inn?W.inn.end:0),kL=sstep((t-set+.25)/.85),kR=sstep((t-set-.02)/.95),arc=(k,o)=>[3.5*Math.sin(Math.PI*k)*(1-f),o*Math.sin(Math.PI*k)*(1-f),0];
+  // (which way she looks, as an angle from the way she stands: her head, and after it her body, a part of the way and slower)
+  const ang=p=>Math.atan2(-(p[0]-STARRAIL.x),p[2]+STARRAIL.d),floor=[SPOT.x,lerp(330,110,f)-STARRAIL.y,-(SPOT.d+SPOT.far)];let a=floor,b=floor,e=0,turn=0;
+  if(W.search!=null)for(const[u,d,p]of SEEK){const k=sstep((t-W.search-u)/d);if(k>0){a=e>=1?b:courtMix(a,b,e);b=[p[0],p[1]-STARRAIL.y,p[2]];e=k;}turn=lerp(turn,clamp(ang(p),-1.1,1.1)*.34,sstep((t-W.search-u-.10)/(d+.38)));}
+  const L=[SPOT.x+104,140,-SPOT.d-44];if(m>0){a=e>=1?b:courtMix(a,b,e);b=[L[0],L[1]-STARRAIL.y,L[2]];e=sstep((t-W.meet)/.38);turn=lerp(turn,ang(L)*.5,m);}
+  const q=standPose(B,{drop:1+.5*br*(1+.5*quick)+1.4*(1-f)-.8*jolt,pz:2.0*(1-f)+.8*sw-3.0*turn,px:-2.0*f*(1-s)-2.6*jolt+3.0*s*(1-m)-1.2*m,lean:.05*(1-f)-.05*f*(1-s)-.06*jolt+.12*s*(1-m)+.01*br,ts:.10*(1-f)+.25*turn,A:[[2.5,h0,5.2],[-2.8,h0,-4.8]],
+    R:courtMix(courtMix(DANCE.madd(courtMix([4,8.5,-46],[13,-2,-10+.5*sw],kR),arc(kR,3.5),1),[11.5,-.5,-4-1.2*jolt],f),[10.5,.3*br,-7.5],s),
+    L:courtMix(DANCE.madd(courtMix([4,8.5,-46],[13,-4,-27],kL),arc(kL,2.5),1),courtMix([10,6.5,-37],[12.5,1.5+2*turn,-33+.4*br],s),sstep((t-(W.green??1e9)-.30)/.55))});
+  const up=1.3*f*(1-.6*s)+1.5*jolt+.5*quick*br;q.sh=q.sh.map(p=>[p[0],p[1]+up,p[2]]);
+  courtHands(q,courtHdMix(courtHdMix(HANDS_OF.side[0],courtHd([-.22,.94,-.26],[-.90,-.22,-.36],.55-.12*Math.sin(t*2.1)),kR),courtHd([-.16,.78,-.60],[-.97,-.10,.10],.10+.10*s),f),courtHdMix(courtHdMix(HANDS_OF.side[1],courtHd([.20,-.10,.97],[-.25,.95,.15],.30),kL),courtHd([.62,-.74,.24],[-.40,-.55,.20],.05+.3*s),f));
+  q.pole=[courtMix([-.25,-.9,.55],[-.05,-1,.30],Math.max(kR,f)),courtMix([-.25,-.9,-.55],[-.20,-.95,-.45],Math.max(kL,f))];
+  const g={x:STARRAIL.x,z:-STARRAIL.d,y:0,yaw:Math.PI/2+.10*(1-f)+turn,h:1,q};return escLook2(g,a,b,e,1,f>0?0:.10);}
+// whichever of the machines is speaking leans into it: nobody in there is used to his weight. (his head is turned at the picture: toyTurns)
+function toySpeaks(f){const g=(c,l)=>()=>({...f.guardBody(),crouch:c,lean:l}),h=()=>f.guardArm();f.action={t0:S.t,end:12,body:[{t:0,v:g(1,.02)},{t:.14,v:g(.985,.05),e:sstep},{t:.34,v:g(.985,.045)},{t:.62,v:g(.955,.17),e:sstep},{t:1.5,v:g(.96,.15),e:sstep},{t:2.3,v:g(1,.03),e:sstep},{t:12,v:g(1,.02)}],arm:[{t:0,v:h},{t:12,v:h}]};}
+// (round to us a notch at a time, and each notch a little too far; his chin after it)
+function toyTurns(i,t){const W=S.ball.watch,a=W&&W.said[i];if(a==null)return null;const u=t-a,n=(v,d)=>{const k=clamp(u>v?(u-v)/d:0,0,1);return sstep(k)+.16*Math.sin(Math.PI*clamp((u-v)/(d*1.9),0,1))*(k>=.5?1:0);},back=1-sstep((u-2.6)/.5);return[(.30*n(.02,.11)+.26*n(.30,.12)+.14*n(.95,.10))*back,(.10*n(.30,.16)-.16*n(.62,.14)+.05*Math.sin(u*3.1)*sstep(u/.5))*back];}
 // (walking up there: her own floor is under her, and not the landing below it)
-const starOn=(way,t)=>Object.assign(manAt(way,t),{y:0});
-function starPose(W,t){const B=W.B||(W.B=DANCE.bodyOf(S.ball.star,7.2)),o={B,wide:3.4,h:1,step:33,beat:.50},st=starStand(W,B,t);if(W.go!=null&&t>W.go){const out=W.out||(W.out=manWay([[STARRAIL.x,STARRAIL.d],[STARRAIL.x+34,STARRAIL.d+34],[STARRAIL.x+190,STARRAIL.d+50]],W.go+.22,Object.assign({},o,{beat:.40}))),g=starOn(out,t);return escOff(st,escLook(g,escOut(g,DANCE.madd(g.q.head,[1,-.05,0],60))),(t-W.go)/.60);}
-  if(t<W.come+8){const inn=W.inn||(W.inn=manWay([[STARRAIL.x+104,STARRAIL.d+44],[STARRAIL.x+30,STARRAIL.d+14],[STARRAIL.x,STARRAIL.d]],W.come,o)),end=W.come+inn.end,u=(t-end+.55)/.95;if(u<1){const g=escLook(starOn(inn,t),[STARRAIL.x-60,150-STARRAIL.y,-90],.8);return u>0?escOff(g,st,u):g;}}return st;}
-const starWatch=t=>{const W=S.ball.watch,g=courtFlow(u=>starPose(W,u),t,{s:1,twist:.16});return courtSet(g.q,g.x,STARRAIL.y,-g.z,g.yaw);};
+const starOn=(way,t)=>{const g=Object.assign(manAt(way,t),{y:0});g.q.pole=[[-.25,-.9,.55],[-.25,-.9,-.55]];return g;},starOff=(a,b,u)=>{const g=escOff(a,b,u);if(u>0&&u<1)g.q.pole=[0,1].map(i=>courtMix(a.q.pole[i],b.q.pole[i],sstep(u)));return g;},starGait=B=>({B,wide:3.2,h:1,step:35,beat:.52});
+function starPose(W,t){const B=W.B||(W.B=DANCE.bodyOf(S.ball.star,7.2)),o=starGait(B);if(W.from!=null)return starLeaves(W,B,t);if(!W.inn)W.inn=manWay([[STARRAIL.x+124,STARRAIL.d+46],[STARRAIL.x+40,STARRAIL.d+18],[STARRAIL.x,STARRAIL.d]],W.come,o);const st=starStand(W,B,t);
+  if(W.go!=null&&t>W.go){const out=W.out||(W.out=manWay([[STARRAIL.x,STARRAIL.d],[STARRAIL.x+34,STARRAIL.d+34],[STARRAIL.x+190,STARRAIL.d+50]],W.go+.30,Object.assign({},o,{beat:.42}))),g=starOn(out,t);return starOff(st,escLook(g,escOut(g,DANCE.madd(g.q.head,[1,-.05,0],60))),(t-W.go)/.78);}
+  if(t<W.come+8){const end=W.come+W.inn.end,u=(t-end+.60)/1.05;if(u<1){const g=escLook(starOn(W.inn,t),[STARRAIL.x-40,150-STARRAIL.y,-90],.8);return u>0?starOff(g,st,u):g;}}return st;}
+// one hand at her hip and her weight on that side; she lets go of them with her eyes last
+function starLeaves(W,B,t){const u=t-W.from,h0=3.06*B.sz+B.heel,br=Math.sin(t*1.5),[x,d]=TUI_AT,q=standPose(B,{drop:2.2+.4*br,pz:-2.2+.4*Math.sin(t*.7),lean:.02,ts:-.06,A:[[3,h0,6],[-2.6,h0,-4.4]],R:[3,9,-46],L:[-3,13,-34]});courtHands(q,HANDS_OF.side[0],courtHd([.55,-.70,.46],[-.28,-.28,.90],.35));q.pole=[[-.25,-.9,.55],[-.35,-.45,-.95]];
+  const at=[450,90-BALL.land.h,-90],st=escLook({x,z:-d,y:0,yaw:Math.PI*.66,h:1,q},at),way=W.way||(W.way=manWay([[x,d],[x-52,d+14],[x-250,d+26]],W.from+.42,starGait(B))),w=starOn(way,t);escLook2(w,at,escOut(w,DANCE.madd(w.q.head,[1,.06,0],60)),sstep((u-1.0)/.7));return starOff(st,w,(u-.22)/.80);}
+const starWatch=t=>{const W=S.ball.watch,g=courtFlow(u=>starPose(W,u),t,{s:1,twist:.16,calm:W.green!=null?1:0}),q=g.q,
+  // (her eyes get there before her head does: where she would be looking in a tenth of a second, less where her head is turned now)
+  way=(p,o,y)=>{const v=DANCE.nrm(DANCE.sub(p,o)),c=Math.cos(y),n=Math.sin(y);return[Math.atan2(v[0]*n+v[2]*c,v[0]*c-v[2]*n),Math.asin(clamp(v[1],-1,1))];},N=starPose(W,t+.10),e=way(N.q.look,N.q.head,N.yaw-g.yaw),h=way(q.look,q.head,0);q.eyes=[clamp(Math.atan2(Math.sin(e[0]-h[0]),Math.cos(e[0]-h[0])),-.5,.5),clamp(e[1]-h[1],-.35,.3)];return courtSet(g.q,g.x,W.from!=null?BALL.land.h:STARRAIL.y,-g.z,g.yaw);};
 
 // ---------- scene 11: the dance battle ----------
 const VOICE=TOYNAME.join(' and '),TOYVOICE='#86f5a0';   // (somebody else's voice, out of both of them at once)
@@ -135,11 +158,11 @@ function* danceBattle(sv){const K=hero(),B=S.ball,L=B.lady,V=toyTwo(),T=BALLSAYS
   ufilm('h_rise',3.0);yield* all(tint([0,1],.9),up(V[0],0),up(V[1],1),says(T.hack,{timed:true,dur:2.6,col:TOYVOICE}),wait(2.6));
   // what they say next is for somebody else, and she hears it: up at the rail she has been enjoying this. She is frightened, and not surprised, and it is not them she looks at: it is the room
   const W=starWatches();ufilm('h_star',1.8);yield* wait(.55);W.green=S.t;B.star.feel={m:'afraid',k:.62,in:.22};yield* wait(1.25);
-  ufilm('h_debts',2.2);yield* says(T.debts,{dur:1.7,col:TOYVOICE});ufilm('h_nothing',2.0);yield* says(T.nothing,{dur:1.5,col:TOYVOICE});
-  W.search=S.t+.35;B.star.feel={m:'afraid',k:.95,in:.35};yield* ballShot('h_search',3.3);
+  W.said[0]=S.t+.10;toySpeaks(V[0]);ufilm('h_debts',2.2);yield* says(T.debts,{dur:1.7,col:TOYVOICE});W.said[1]=S.t+.10;toySpeaks(V[1]);ufilm('h_nothing',2.0);yield* says(T.nothing,{dur:1.5,col:TOYVOICE});
+  W.search=S.t+.30;B.star.feel={m:'afraid',k:.95,in:.5};yield* ballShot('h_search',3.6);
   // and Steeliea, who knows that green, looks up, and sees that she knows it too
-  ufilm('h_lady',3);yield* says(T.green[0]);W.up=S.t;W.meet=S.t+.35;yield* ballShot('h_up',1.7);yield* ballShot('h_meet',1.15);W.go=S.t;yield* ballShot('h_leave',1.55);B.star.gone=true;
-  ufilm('h_him',2);yield* says(T.green[1],{dur:1.5});yield* ballShot('h_empty',1.1);W.up=null;ufilm('h_lady2',1.6);yield* says(T.green[2],{dur:1.1,gap:.35});starGone();
+  ufilm('h_lady',3);yield* says(T.green[0]);W.up=S.t+.28;W.meet=S.t+1.88;yield* ballShot('h_up',2.0);yield* ballShot('h_meet',1.5);W.go=S.t;yield* ballShot('h_leave',1.75);B.star.gone=true;
+  ufilm('h_him',2);yield* says(T.green[1],{dur:1.5});W.down=S.t+.55;yield* ballShot('h_empty',1.35);W.up=null;ufilm('h_lady2',1.6);yield* says(T.green[2],{dur:1.1,gap:.35});starGone();
   // they bow to each other
   battleOn();const D=B.dance;tapStart(BATTLE_NOTES,{hits:battleHit,miss:battleMiss});sv.tap=TAP.on;
   const shots=[[0,'v_bow'],[3.1,'v_two'],[6,'v_sweep'],[12,'s_prowl'],[20,'v_chop'],[26,'s_roll'],[34,'v_reap'],[40,'s_twirl'],[48,'v_mill'],[54,'s_dip'],[LAST_BLOW-.06,'s_blow'],[LAST_BLOW+2.7,'s_end'],[62,null]],light=PARTS.filter(p=>p.kind==='ask'||p.kind==='go').map(p=>(function*(){yield* untilBeat(p.b0-.3);yield* tint(p.kind==='ask'?[0,1]:[1,0],.38);})());

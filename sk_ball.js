@@ -362,9 +362,9 @@ BALL_STAGES.push({key:'duet',num:'',title:'',sub:'',part:'ball',arena:'ballroom'
     // the two of them have their own manners; and what she makes of them
     ufilm('e_please',5);yield* says(T.manners[0]);ufilm('e_thanks',5);yield* says(T.manners[1]);ufilm('e_manners',3);yield* says(T.manners[2]);
     ballCam(530,420,1.4,{xn:534,wn:300,band:[-230,60]});ufilm('e_mock',4);yield* all(says(T.mock),...W.map((f,i)=>goTo(f,st.spawn[i+1][0],st.spawn[i+1][1],46,{direct:true})));
-    yield* ballShot('e_flee',2.0,(function*(){yield* wait(.2);yield* goTo(Tu,BALL.stair.x-215,BALL.land.d0+42,92,{direct:true});})());
+    starTurns();yield* ballShot('e_flee',2.8);
     // (she does not leave: she goes up to the gallery over the door to watch, sk_battle.js)
-    starComes();yield* ballShot('e_rail',3.0);yield* ballShot('e_over',2.3);starGone();
+    starComes();yield* ballShot('e_rail',3.3);yield* ballShot('e_over',2.3);starGone();
     // and the two of them look at each other
     ballCam(450,420,1.8,{xn:450,wn:290,band:[90,470]});K.facing=1;L.facing=-1;ufilm('e_pact',2.2);yield* says(T.pact[0]);ufilm('e_pact2',2.0);yield* says(T.pact[1]);
     duetReady();yield* filmHome({x:450,w:880,xn:450,wn:600},{u:[.5,-.25],high:88,off:220});},
