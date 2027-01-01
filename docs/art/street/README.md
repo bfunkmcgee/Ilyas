@@ -20,3 +20,6 @@ pictures again from the start.
 | `grenade_front.py` | the front after the grenade: the doors in, the glass broken, no blaze |
 | `blown_front.py` | the front with the house on fire |
 | `pack.py` | grades them together and writes `envx/art_street.js` |
+
+The solid front of the talk before the fight (V159, `spike/three/lanternshape.js`) has its light worked out here, and needs only `pip install embreex numpy`:
+`node front.mjs`, then `python3 front_light.py`. They write `spike/three/lantern_lit.js` in half a minute, the same to the byte each time. Run both after any change to the shape.

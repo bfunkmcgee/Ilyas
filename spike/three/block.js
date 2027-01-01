@@ -24,7 +24,7 @@ const VH = VS.replace('in vec3 mu;', 'in vec3 mu;in vec2 at;uniform float flatK;
 const VB = VS.replace('out vec2 vU;', 'out vec2 vU;out vec3 vE;').replace('vC=tint;', 'vC=tint;vE=vec3(0.);');
 // a front (vU: across and up it; vC: its own number, which kind, how many windows are lit): each window is let into the wall, with a pane at the back of it
 // and, where it is lit, a room behind that, so that all of it shifts as the lens goes by
-const FACE = `vec2 KC(float k){return k<.5?vec2(${KIND[0]}):k<1.5?vec2(${KIND[1]}):k<2.5?vec2(${KIND[2]}):k<3.5?vec2(${KIND[3]}):vec2(${KIND[4]});}
+export const FACE = `vec2 KC(float k){return k<.5?vec2(${KIND[0]}):k<1.5?vec2(${KIND[1]}):k<2.5?vec2(${KIND[2]}):k<3.5?vec2(${KIND[3]}):vec2(${KIND[4]});}
 vec3 KW(float k){return k<.5?vec3(31.,60.,20.):k<1.5?vec3(62.,62.,18.):k<2.5?vec3(23.,44.,9.):k<3.5?vec3(56.,42.,10.):vec3(86.,80.,8.);}   // (half as wide and as tall as it is, how far in)
 void front(vec2 u,vec4 C,vec3 N,vec3 V,float fw,inout vec3 a,inout vec3 em,inout float gl,inout float ro,inout vec2 g,inout float ao,out vec3 bend){C.rb=floor(C.rb*256.+.5)/256.;   // (or a window on the very edge of being lit is lit in specks)
  float k=floor(C.g*8.+.5);vec2 cs=KC(k);vec3 w=KW(k);vec2 id=floor(u/cs),q=(fract(u/cs)-.5)*cs;q.y+=k>3.5?14.:4.;float s=C.r*37.,h=h2(id+s),h3=h2(id.yx*1.7+s+9.),row=h2(vec2(id.y*3.1,s));bend=vec3(0.);

@@ -1,5 +1,40 @@
 # The Tower Road
 
+**The bend and the leap are filmed in the round (since V154; spike/three/leap.js its shots, skyway.js the road, oldtown.js what lies under it).** Asked for on
+31 December 2026: "make the curved highway road 3d as well as the parking ramp the riders jump off from and use a cinematic camera to show Ilyas coming around the curve and
+then follow the riders as they ramp from the parking garage onto the roadway"; then, sketch by sketch: more to see in the city under the road, a road that starts high
+and swoops down through the curve, the opening from the side out over the town, and in place of the cut from the explosion, a move of the camera round it that runs on into the fight's own
+view. He passed the fifth sketch. It is about eighteen and a half seconds, between the ride under the viaduct (scene-ride.md) and the fight, and can be skipped at any moment.
+- **When things happen** is one table, `SKY` (sk_highway.js), in the game's seconds from `S.story.sky`: each shot's start and length, `over` (the first of the three leaves the garage's
+  ramp), `dodge` (the last of them is over Ilyas's head), `home` and `sit` (the way back to the page). `skyRide` runs it: who sits how, the slow time, the sounds. The film works out
+  where everyone is from the time since `S.story.sky`; the game itself keeps them all in the fight's places.
+- **The shots**: `high` (out over the old town, their lamps coming along the road up there), `sweep` (down the drop and through the bend with him), `lean` (beside him, the leader ahead), `climb`
+  (up the garage's ramp with the three and across the gap), `stray` (the fourth, too high, over Ilyas), `round` (into the wall), `home`.
+- **The fourth man is thrown off his bike** (V156; he threw both arms up before, which he found "silly and comical and unnatural"). `OFF` and `thrown`, leap.js: up on his pegs he sees the wall and
+  hauls back on the bars; the front of the bike drops out from under him and he goes up off it, his legs trailing; his left hand is torn off, he swings round the right, and that goes too; he curls up,
+  his arms round his head. He is held in the round (hold.js) by keys in the bike's own frame, and the bike flies on without him (`LONE`), its front wheel flopping over. Until he lets go he leans with
+  the bike, or his hand comes short of its grip. Painted (`strayLeap`, sk_ride.js) he hauls back on the bars and ducks behind his arm.
+- **The last move is one take.** As the fourth hits the wall time all but stops (`ROUND`: a fiftieth of its pace), and the lens goes round him and the fire and through it. Inside the
+  flames the place changes from the bend to the straight (`swap`), which nobody sees. Which of the two is up is told by the time as it is lived, `S.slowR.t`, since the game's own hardly moves
+  then. A skip lets go of slow time at once (`cutSkip`, sk_story.js): it is taken at the game's next step, which there is half a second off.
+- **The road** (skyway.js, `way(s, u, y)`: along it, across it, over it) is straight, then a bend of radius 3300, then the garage. It starts `HIGH` over the bend's foot under the
+  flyover and comes down over `DROP` (`fall`, `grade`); level again before the garage. Its wet mirrors: the mirror takes a sloping floor (`Q.floor`, place.js: the plane it lies in), which no other
+  place gives it, and where the road leaves that plane the mirror gives way to the sky's own light.
+- **The old town** (oldtown.js) is the drowned plain of the second skyline picture (docs/art/README.md): canals (`REACH`), a tram over a stone bridge (`SPAN`), two churches (`HOLY`), ferries with their
+  lamps in the water, a night market, yards, smoke. They stand where the lens looks: move a shot and look at the town again. It is made in three parts, one a picture, before it is seen.
+- **The join.** `home` ends on the page's own view of the straight: what is behind the road comes in to the page's picture of it on its wall, by the same share of the distance all the way (as the
+  Checkpoint's does), and the light the page lays on the fight there (`EnvLook.S.highway.set`) comes on as it does (`lay`, skyway.js). The last of the film and the first of the page differ by 14
+  of 255, most of it the riders' lamps; without that light it was 25, and seen.
+- **One script, filmed or painted** (rules.md). Without the 3D `paintRide` plays the painted ramp told of below, then lets the road run at 3.4 times its pace until the film's time is up. Either way the
+  ride asks dice of its own (`SimDice.sub`, `RIDE_DICE`) and `hwyStand` leaves everyone where the fight has him: it is the same fight after, to a hundredth of a unit.
+- What the road hides is drawn after it and without holes in it (`mo`, skyway.js), or a phone draws the town twice over. Here (no card) the dearest shot is `lean`, 416 ms a picture; the
+  Checkpoint's blast is 348.
+- **Its check** is in `filmpage` ("the bend and the leap"): every shot drawn, the city standing off as `home` begins and on its wall before it ends, the join, how the fourth man comes off his bike, slow time and the dice let go of, the painted
+  ramp, skipped from each of the seven shots, and the same fight after it filmed or painted. `ridepage` skips it at twelve moments.
+- **Still open**: nobody has listened to it, and the time round the explosion is nearly silent; no phone has been timed. It is about twelve seconds longer than the painted ramp was.
+
+What follows is the painted ramp, seen since V154 only where the 3D cannot be had, and the fight.
+
 - (Since V129 what comes before the ramp, the pack leader, and how the bikes lean and are smoothed are in scene-ride.md; the bikes and
   the helicopter are 3D models, figures-3d.md, and what is told here of how they are painted is the fallback's.)
 - The Tower Road, `highway` (since V101, asked for: after the avenue's riders, a highway that curves toward the camera, more riders

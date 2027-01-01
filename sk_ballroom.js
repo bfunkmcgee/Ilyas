@@ -75,10 +75,10 @@ function ballDance(id,seq,map,o){const D=DANCE.danceNew(seq,Object.assign({m:DAN
 // Nobody wears all white: that is the man in white's. pair: the couple they dance in (its two dance as m and w); late: by how many hundredths of a beat they are behind
 // (a crowd in time is never all of one piece).
 // COUPLES: where each couple's middle is in the dance: the long set along the front of the floor, with Ilyas and Steeliea in the middle of it, and three more on our side
-// of it, which only the films see (a depth under nothing). ROUND: where those who are dancing already when he comes in go round till the flute is played: four behind the
+// of it, which only the films see (a depth under nothing). GOROUND: where those who are dancing already when he comes in go round till the flute is played: four behind the
 // statues, the rest out on our side of the floor. The first four stand about and talk till then.
-const COUPLES=[[150,96],[300,96],[600,96],[750,96],[-150,96],[0,96],[900,96],[1050,96],[-300,96],[1200,96],[-450,96],[1350,96]],ROUND=[null,null,null,null,[-150,268],[-410,262],[1206,262],[1460,268],[-560,-60],[1480,-70],[-760,-250],[1690,-240]];
-for(const[d,x0,n]of[[-112,-390,11],[-322,-306,10],[-540,-390,11]])for(let i=0;i<n;i++){const c=[x0+i*168,d];COUPLES.push(c);ROUND.push(c);}
+const COUPLES=[[150,96],[300,96],[600,96],[750,96],[-150,96],[0,96],[900,96],[1050,96],[-300,96],[1200,96],[-450,96],[1350,96]],GOROUND=[null,null,null,null,[-150,268],[-410,262],[1206,262],[1460,268],[-560,-60],[1480,-70],[-760,-250],[1690,-240]];
+for(const[d,x0,n]of[[-112,-390,11],[-322,-306,10],[-540,-390,11]])for(let i=0;i<n;i++){const c=[x0+i*168,d];COUPLES.push(c);GOROUND.push(c);}
 // the groups that stand and talk, by where each is and who is in it: what he overhears as he goes by (TALK, sk_ball.js) is theirs
 const GROUPS={door:[1860,158],arms:[1590,166],lantern:[1330,160],guns:[1080,158],gods:[60,158],sareth:[-250,166],ear:[-570,160],lab:[-880,236]};
 // What they wear: six guests from his pictures of 30 December (spike/three/guests.js), three men and three women, by fit: 0 the brown coat with a satin collar, 1 the plum one
@@ -310,10 +310,10 @@ function crowdAt(t=S.t){const B=S.ball;if(!B||B.people==='gone')return[];const o
     if(G.pair!=null){const c=COUPLES[G.pair],back=G.pair>=4;
       if(B.people==='dance'&&D){const late=G.late/100,b=bt-late,Dn=crowdDance(D.id);if(b<D.D.beats){put(G,c[0],c[1],0,G.r,{b:clamp(b,0,D.D.beats),D:Dn,pair:G.pair});continue;}}
       // the four at the back go round and round till the flute (two bars and two bars more, over and over)
-      if(back&&(B.people==='mingle'||B.people==='after'&&u<=0)){const L=12*60/96,b=12+(((t-B.t0)/L)%1)*12-G.late/100;put(G,ROUND[G.pair][0],ROUND[G.pair][1],0,G.r,{b,D:crowdDance('turn'),pair:G.pair});continue;}
+      if(back&&(B.people==='mingle'||B.people==='after'&&u<=0)){const L=12*60/96,b=12+(((t-B.t0)/L)%1)*12-G.late/100;put(G,GOROUND[G.pair][0],GOROUND[G.pair][1],0,G.r,{b,D:crowdDance('turn'),pair:G.pair});continue;}
       // on the way into the lines, and in them: his place and hers, facing
       const Dn=crowdDance('waltz'),h=DANCE.home(Dn,G.r,0),lx=c[0]+h[0],ld=c[1]-h[1];
-      if(B.people==='lines'||B.people==='dance'||B.people==='after'){const R=back?ROUND[G.pair]:null,x0=x??R[0]+(G.r==='m'?-20:20),d0=d??R[1],k=sstep(u),far=Math.hypot(lx-x0,ld-d0);const px=lerp(x0,lx,k),pd=lerp(d0,ld,k),on=u>.02&&u<.98&&far>12;
+      if(B.people==='lines'||B.people==='dance'||B.people==='after'){const R=back?GOROUND[G.pair]:null,x0=x??R[0]+(G.r==='m'?-20:20),d0=d??R[1],k=sstep(u),far=Math.hypot(lx-x0,ld-d0);const px=lerp(x0,lx,k),pd=lerp(d0,ld,k),on=u>.02&&u<.98&&far>12;
         put(G,px,pd,on?Math.atan2(-(ld-d0),lx-x0)+(B.people==='after'?Math.PI:0):u>=.5?h[2]:yaw??h[2],on?'walk':u>=.98||R===c?'stand':pose,{step:k*far,as:!on&&back?G.r+G.pair%3:null});continue;}}
     put(G,x,d,yaw,pose);}
   for(const G of STAFF){let[x,d]=G.at,y=null;if(G.lift){if(B.lift<=.01)continue;y=lerp(-BALL.lift.deep,BALL.lift.up,sstep(B.lift));}

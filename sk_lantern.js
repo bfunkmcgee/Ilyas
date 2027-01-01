@@ -75,7 +75,7 @@ setPiece({stage:'vargo',key:'lock',
         yield* wait(.9);}})();
     const talk=(function*(){yield* wait(.4);
       yield* speak('Qadir','Thirty years I kept your table, Ilyas.',{dur:2.6});
-      yield* speak(HERO_NAME,'Then you know I never leave without paying.',{dur:2.6});talking=false;})();
+      yield* speak(HERO_NAME,'It was the only one I ever sat at.',{dur:2.6});talking=false;})();
     yield* all(hold,talk);
     // he turns the axe off the blade and shoves Qadir back off it with the flat of his hand
     K.action={t0:S.t,end:.5,body:[{t:0,v:K.curBody},{t:.22,v:{...lockK.body,lean:.34,px:kx+s*6},e:eOut},{t:.5,v:{...lockK.body,lean:.08,crouch:.88},e:sstep}],
@@ -438,6 +438,13 @@ function shaftRoll(K){const a=K.arm,up={hand:{sh:[.3*a,-.06*a]},wAng:-1.38,off:{
 function shaftLookUp(K,dur){const leg=K.leg,x=K.station,z=K.lane;
   return{t0:S.t,end:dur,body:[{t:0,v:()=>K.curBody||K.guardBody()},{t:.35,v:{px:x,pz:z,crouch:.96,lean:-.14,stF:.16*leg,stB:-.2*leg,th:.2},e:sstep},{t:dur,v:{px:x,pz:z,crouch:.96,lean:-.14,stF:.16*leg,stB:-.2*leg,th:.2}}],
     arm:[{t:0,v:()=>K.curArm||K.guardArm()},{t:dur,v:()=>K.guardArm()}]};}
+// The fire on its way down onto him: he looks up at the roar of it; ducks from what lands on the roof, an arm up over his head; looks up again as the light
+// comes in round the hatch; and as the brakes bite is thrown down into his knees, a hand to the wall of the car, his face turned from it
+function shaftBraces(K,T){const leg=K.leg,a=K.arm,x=K.station,z=K.lane,st=(c,l,f,b,px=0)=>({px:x+px,pz:z,crouch:c,lean:l,stF:f*leg,stB:b*leg,th:.2}),up=st(.96,-.14,.16,-.2),easy=()=>K.guardArm(),
+    over={hand:{sh:[.30*a,-.50*a]},wAng:-1,off:{sh:[.10*a,.62*a]},tilt:.34},low={hand:{sh:[.16*a,.60*a]},wAng:1,off:{sh:[.50*a,-.10*a]},tilt:.05},wall={hand:{sh:[.26*a,-.40*a]},wAng:-1,off:{sh:[.74*a,.06*a]},tilt:.30};
+  return{t0:S.t,end:T.end,body:[{t:0,v:()=>K.curBody||K.guardBody()},{t:.45,v:up,e:sstep},{t:T.pan-.06,v:up},{t:T.pan+.12,v:st(.80,.24,.22,-.24,2),e:eOut},{t:T.pan+.34,v:st(.82,.18,.22,-.24,2)},{t:T.brake-.02,v:st(.92,-.10,.22,-.24),e:sstep},
+      {t:T.brake+.16,v:st(.70,.22,.30,-.30,4),e:eOut},{t:T.brake+.42,v:st(.78,.10,.30,-.30,3),e:sstep},{t:T.brake+.80,v:st(.73,.17,.30,-.30,3),e:sstep},{t:T.end,v:st(.70,.24,.30,-.30,3),e:sstep}],
+    arm:[{t:0,v:()=>K.curArm||K.guardArm()},{t:.5,v:easy,e:sstep},{t:T.pan-.04,v:easy},{t:T.pan+.12,v:over,e:eOut},{t:T.pan+.34,v:over},{t:T.brake-.02,v:low,e:sstep},{t:T.brake+.16,v:wall,e:eOut},{t:T.brake+.9,v:wall},{t:T.end,v:wall}]};}
 function shaftHero(K){sceneKeep(K);standEasy(K);if(!K.stow)K.guardArm=()=>bladeDown(K);K.facing=-1;K.station=SHAFT.cx;K.lane=K.dep=K.stepDep=SHAFT.dep;K.zMax=SHAFT.dep+2;K.offstage=true;K.build();}
 STAGES.splice(stageIx('kitchen')+1,0,
   {key:'shaft',num:'',title:'',sub:'',part:'kitchen',arena:'shaft',next:'lanternup',noFight:true,cardDur:0,foes:[],spawn:[[SHAFT.cx,SHAFT.dep]],
@@ -480,7 +487,7 @@ STAGES.splice(stageIx('kitchen')+1,0,
       // (going down at full speed from the cut, the fire on its way: set here, not in setup, which the bodies' settling runs past)
       s.v=SHAFT.vmax;s.ball={t0:S.t+.2,from:560,to:12,dur:2.9};
       // the shaft over the car lit from far up, and a roar coming down it
-      S.hooks.sound('roar',1);K.action=shaftLookUp(K,4);
+      S.hooks.sound('roar',1);K.action=shaftBraces(K,{pan:1.30,brake:1.50,end:4});
       yield* wait(.55);
       // a pan off the range, come down ahead of the fire, onto the roof
       s.pan=S.t;yield* wait(.75);S.hooks.sound('clang',.8,{s:'clang_light'});S.shake=Math.max(S.shake,2);

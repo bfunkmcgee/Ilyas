@@ -16,6 +16,22 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
   hands, weapons on the floor, the cuts in what everyone wears, the family's helicopter, the dining room's tank. Since V131 the
   carrier and the police cars, and the train and its places while they are filmed. Since V146 everyone in Act I. **Painted still:** the diners in
   the windows, the trucks, and in the Pit what is handled (the crate, the bucket, the cot's blanket, the satchel).
+- **Ilyas gone over** (V157: "do a detail improvement pass on all his prologue models, he is the main character", 31 December 2026, then "Looks good"; the
+  size of his head and the trim of his hair are his picks). ilyas.js is his kit; what is his alone is in two files beside it.
+  - **His head** (ilyashead.js): sculpted (`ilyasFace`), his face a picture drawn on it (`faceTex`), long ears that lie back along the hair with gold bands,
+    and hair in clumps combed back off a line on his brow (`brow`, `line`). `headK` .99, 8% smaller than it was. **The hair sets how large his head reads:**
+    as first made it was too full and too low, and from the front his head read 24% larger than the size he had picked with the skull right to the
+    hair's breadth. `threepage` holds the skull, how broad and how high the hair stands and how much brow is under it ("Ilyas, gone over").
+  - **His clothes** (ilyascoat.js): the pictures for the coat, collar, sleeves, trousers, skirt, vest and bare arms, and what is laid on them in the round
+    (`Laid`, `Cord`, `stud`): lapels, piping, buttons, the vest's plates. The trunk's normals point inward, so what stands off it is set with a minus.
+  - What he needed of the shared body is asked for by a kit and nobody else's picture changed by a pixel (nine of the cast beside V153's): `legTex`,
+    `collarTex`, `vestTex`, `armTex`, `armGrid`, `legGrid`, `yoke`, `creases`, `lean`, `fineFace: 3` (a dark face that keeps its lit edge: the .8784 in ink.js).
+  - The Pit's Ilyas (gear.js) has the same head; his clothes there are as they were.
+- **The arc-blade** (arcblade.js; made again in V157: "needs to look sharp and deadly"). Nine plates still, and its length, curve and hold are the game's
+  (`LEN`, `G0`, `BOW`): change none of them. Dark steel hollow-ground to a white edge (`PRO`, `skin`; `toEdge` and `toSpine` how broad it is), seams on a slant
+  so that each plate's corner is a tooth (`RAKE`), a thorn on the spine at each seam, folded flat while it is rolled up (`fold`), a claw guard. **Ground steel**
+  is a finish of its own (the .96 in ink.js): hard bands by how each facet leans, and a thin cold light along its edge whatever the room's colour, because
+  the dining room's gold one turned the whole blade gold. As it locks a glint leaves the point (`threadLight`, game.js; none with `reduceMotion`).
 - **The people of the Pit** (folk.js, V146: "make all the characters in the next part after the prolog 3d", 29 December 2026, then "All looks good") are
   put together from the painter's own entry for each (`CastLook.CAST`, sk_pitcastui.js: its colours, hat, clothes), so a new person there, or a new
   roll of a beggar, a townsman or a child, has a figure without a line here, as long as what he wears is a kind folk.js knows. Three are not of a
@@ -77,7 +93,8 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **The guns** (guns.js, V129), each in the frame its painter drew it in, held where the game has the hands: the rifle, the police
   pistol, the lobby's submachine gun, the old pistol of the man in white, the carrier's machine gun, the Sunfall. The butt sits in the
   pocket of the shoulder and his cheek goes down to the sight (`grips`).
-- **What is dropped** (fallen.js, V129) is the same solid thing it was in the hand, turning as it falls and lying as the floor is seen.
+- **What is dropped** (fallen.js, V129) is the same solid thing it was in the hand, turning as it falls and lying as the floor is seen. The arc-blade
+  too since V157, locked, its stone trailing from the ring (`arcOf`). A weapon left in a body is still the painter's.
 - **Cuts** (cuts.js, V129): each of the game's marks is held to its bone and drawn by the shader into whatever is worn there.
 - **The helicopter** (heli.js, V129) is the Sareth family's own, from the author's lore (Veil_lore V.3.1, VII.0, VII.0.1): V-cells in
   a gold cage, gills that vent their heat, a live gold wire, a rune-rig round the mast in place of a tail rotor, no mark outside and
@@ -98,6 +115,23 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **The window cleaners' platform** (hang.js and what it films, V134): scene-cradle.md. **The shot on the roof** (roof.js, V134): scene-fall.md. Whoever hangs, climbs or falls in them is
   held in the round (hold.js, weight.js), which the game's side-on joints cannot say. A film that hands over to a fight ends on the page's own view (home.js, page.js, V134:
   scene-under-the-city.md).
+- **Before and after Qadir on Lamplight Street** (talk.js, V159; carry.js, V155; the street is lamplight.js): scene-lantern.md. alive.js, made for it, is what gives a held body weight, breath and limp limbs, and is for any scene.
+  Three things a held body can ask for (hold.js) that only that scene does yet: `nape`, a neck that bends and carries the head (without it the head turns about its own middle and slides off the
+  collar when he looks down and to a side); `palms`, a right hand for his open right hand (without it, it is the left one's shape, its palm turned out: so it is on everybody else);
+  `heave`, his shoulders up as he breathes.
+- **What a body does by itself** (life.js, V158: "do a motion pass across all cut scenes of the prologue and make the character motions feel more realistic and life like", with
+  "Ilyas's hair flowing back as he rides", 31 December 2026). All of it is drawing: it is laid over a copy of the game's joints (`living`), and nothing in the game reads it.
+  - **The hair** (`roots`, `Hair`; the bending is in ink.js's vertex shader, `hroot`, `hairB`, `hairF`). Every lock is a loft of its own, so its root and how far along it each point is are
+    found from the shape: new hair needs nothing written for it. The sheet under his hair, hats and close caps are found the same way and stay still. A lock bends from its root and keeps
+    its length, and lies on the skull (an egg there, `K`, `R`). It is on a spring, so it comes late and swings on. What moves it: the air of the place (`air`: the breeze by stage in `AIR`, the
+    tunnel's by `S.scrollV`, the rotor's, blasts by `S.booms`), the pace of the bike, his own head going about, and `hair: [front, crown]` where a scene asks. **On the bike the air follows his
+    head more than halfway as he turns it** (figure.js, `to`): blown from where the road is, it stood up and curled over his brow in the close shot. A forelock that lies into a strong wind is lifted
+    and taken over the top; pushed straight back it went through his forehead and lay over his eye. It moves in fights too.
+  - **In a prologue scene** (`PRO`, and only while `S.cut` or a film has him; it comes up and goes in under half a second): breath, deeper for a while after a fight; weight from one leg to the
+    other; glances; whoever speaks (`S.say.who`) nods on the words he leans on and uses his free hand (`HANDS`, how freely; the beasts do not). `wide`, for the side-on scenes, makes all of it half as
+    big again: from across the room it could not be seen. In the saddle he sits back as it goes and forward as it stops, and shakes with the road; a film that knows more of the machine under him
+    says so in `T3.ridden` ({roll, dy, stand, fold, nod, go}: dusk.js and leap.js `gives`, ram.js).
+  - A joint may carry `z` now, how far to his right (figure.js), and a coat `up` and `free` (coat.js): air under it, and more of its own ripple.
 - **When it cannot be had** the painting is drawn in its place, a man at a time: no WebGL, a failure in the drawing (`THREED.err`, for the
   visit), the graphics card taken from a page put away (`THREED.lost`, until it is given back). The row "3D figures" in Options turns it off
   and is kept (`sk_look2`, `three`); `?three=0` does for a tool.
@@ -112,7 +146,7 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **To look at it**: `python3 spike/three/build_three.py` makes the test page (one of them at a time beside his painting, standing, walking,
   turning, cutting; any fight), with `--knife` the one of Non Cado (by itself, on Steeliea, in two fights). `INJ=spike/three/out/three.js node uiwork/look/audit.js ...` is the look audit with them in.
 - **Its checks** are `threepage`, `ridepage` and `filmpage` (sk_three_page.js, seven, five and five and a half minutes here): the prologue's fights and every scene of Act I with nobody painted, everything
-  the gear has on him, Steeliea and her ear, her knife drawn and put back, Tuiolet's face, hair and eyes, which arm he has, the beggars not drawn again for nothing, the ride between the
+  the gear has on him, his head, hair and arc-blade, Steeliea and her ear, her knife drawn and put back, Tuiolet's face, hair and eyes, which arm he has, the beggars not drawn again for nothing, the ride between the
   bike fights (scene-ride.md), four fights the same in 3D and painted, the filmed scenes (every picture drawn, what happens the same, his feet on the floor, the join where one hands over), the carrier and the cars, the row in Options, the card taken away and given back, no WebGL.
 - **The look audit with them in** (V128, an upright phone, the prologue's 47 frames): his outline reads as well as the painting's or better in
   most, and the ground round him is as it was. Two frames are under the rule's two thirds: dining f5 (.62; painted .59) and kitchen f2 (.64;

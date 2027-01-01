@@ -1,6 +1,6 @@
 // Lamplight Street (the vargo stage) from its intro to its outro, shot at its moments on auto: Qadir at his door, the fight on the
-// bistro's flags, the coat swept back on the grenade, the pin, the toss, the turn and the throw over the shoulder, the blast at
-// 0 to 3 s, and the walk in. node uiwork/look/vargo.js <page> <outprefix> <w> <h> <dpr> [marks,comma]   (since V75)
+// bistro's flags, each shot of the film after it (carry.js), the grenade in his hand, the pin, the blast at
+// 0 to 2 s, and the walk in. node uiwork/look/vargo.js <page> <outprefix> <w> <h> <dpr> [marks,comma]   (since V75)
 const {chromium}=require('playwright'),path=require('path');const [PAGE,OUT,WW,HH,DPR,ONLY]=process.argv.slice(2);
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:+WW,height:+HH},deviceScaleFactor:+DPR,isMobile:+WW<900,hasTouch:+WW<900});const p=await ctx.newPage(),errs=[];
   p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>{window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};});await p.goto('file://'+path.resolve(PAGE));await p.waitForTimeout(300);
@@ -12,8 +12,7 @@ const {chromium}=require('playwright'),path=require('path');const [PAGE,OUT,WW,H
   const B=t=>`()=>S.bistroBlast!=null&&S.t-S.bistroBlast>=${t}`;
   const marks=[['intro0',()=>S.t>1.2,400],['intro1',()=>S.F[0]&&!S.F[0].offstage&&S.say,3000],['introQ',()=>S.F[1]&&S.F[1].station>330&&S.say,6000],['fight',()=>S.story&&S.story.step==='fight',8000],
     ['fight2',()=>S.story&&S.story.step==='fight'&&(window.__tf=window.__tf||S.t)&&S.t>window.__tf+5,3000],['outro0',()=>S.story&&S.story.key==='vargo'&&S.story.step==='outro',60000],
-    ['sweep',()=>hero().coatOpen>=.6,4000],['reveal',()=>hero().coatOpen>=1&&!hero().action,400],['hand',()=>hero().grenade==='hand',600],['pin',()=>S.thrown.some(o=>o.kind==='pin'),600],
-    ['flip',()=>hero().nadeUp>24,300],['turn',()=>hero().facing===1&&hero().grenade==='hand'&&hero().action&&S.t-hero().action.t0>.3,600],['thrown',()=>S.thrown.some(o=>o.kind==='grenade'&&S.t-o.t0>.35),600],
-    ['b00',B(0),600],['b05',B(.05),40],['b12',B(.12),40],['b25',B(.25),40],['b45',B(.45),40],['b80',B(.8),60],['b150',B(1.5),90],['b300',B(3),120],['in0',()=>hero().facing===-1&&S.bistroBlast!=null&&S.t-S.bistroBlast>2,400],['in1',()=>hero().offstage,900]];
-  for(const [tag,fn,max] of marks){const ok=await run(fn,max,tag.startsWith('b')||['sweep','reveal','hand','pin','flip','turn','thrown'].includes(tag));if(ok)await snap(tag);else console.log("missed",tag);}
+    ...['kneel','lift','cross','faces','lay','straight','coat','mouth','petals','word','away'].map(k=>[k,`()=>UFILM.view&&UFILM.view.name==='${k}'&&S.t-UFILM.view.t0>UFILM.view.dur*.6`,900]),['pin',()=>!!hero().nadePin,600],
+    ['b00',B(0),600],['b05',B(.05),40],['b12',B(.12),40],['b25',B(.25),40],['b45',B(.45),40],['b80',B(.8),60],['b150',B(1.5),90],['in0',()=>UFILM.view&&UFILM.view.name==='in'&&S.t-UFILM.view.t0>.6,400],['in1',()=>UFILM.view&&UFILM.view.name==='in'&&S.t-UFILM.view.t0>3.2,400]];
+  for(const [tag,fn,max] of marks){const ok=await run(fn,max,tag.startsWith('b')||tag==='pin');if(ok)await snap(tag);else console.log("missed",tag);}
   console.log(shots.join(' '),errs.slice(0,3));await b.close();})();

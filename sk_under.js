@@ -168,9 +168,12 @@ function brakeGob(){const g=new Fighter(94,1,'Goblin','#b8c97a');g.beast='goblin
 V11.step.push(()=>{const B=S.brakeCut;if(!B||!B.g||B.g.hidden)return;const g=B.g,v=Math.abs(S.scrollV||0);
   // its feet on the bogie's frame, a hand on the sole bar, the spike at the hose; its face turned up to him; let go, it drops and the
   // line takes it
-  const saw=B.cut==null?Math.sin(S.t*24)*4:0,lx=BRAKE.x+26;
-  let xf=null;if(B.drop!=null){const u=S.t-B.drop;g.dropX=(g.dropX||0)+v*DT*Math.min(1,u*3);const dy=Math.min(60,300*u*u);xf=(x,y)=>({x:x-g.dropX,y:y+dy});if(g.dropX>1500)g.hidden=true;}
-  gobPose(g,{x:lx,y:GB+38,crouch:.6,lean:.28,up:.85,hb:{x:lx-4,y:GB+6},hf:{x:BRAKE.x+4+saw,y:BRAKE.y+saw*.4},wAng:Math.PI*.95,stF:.3,stB:.18},xf);
+  // (it puts its back into the saw; it is jerked back as the hose goes; and it does not slide off as it sat: it kicks itself clear, backward, and goes over with its
+  // arms and legs flung out, still looking up at him)
+  const on=B.cut==null?1:Math.max(0,1-(S.t-B.cut)/.12),w=Math.sin(S.t*24),saw=on*w*4,jerk=B.cut!=null?Math.exp(-(S.t-B.cut)*6)*sstep((S.t-B.cut)/.06):0,lx=BRAKE.x+26;
+  let xf=null,e=0,u=0;if(B.drop!=null){u=S.t-B.drop;e=sstep(u/.22);g.dropX=(g.dropX||0)+v*DT*Math.min(1,u*3);const dy=Math.min(60,-150*u+620*u*u),cx=lx+4,cy=GB-2,a=1.9*sstep(u/.55)*u/.5,c=Math.cos(a),s=Math.sin(a);xf=(x,y)=>({x:cx+(x-cx)*c-(y-cy)*s-g.dropX+30*e,y:cy+(x-cx)*s+(y-cy)*c+dy});if(g.dropX>1500)g.hidden=true;}
+  const run=Math.sin(u*26),hb0={x:lx-4,y:GB+6},hf0={x:BRAKE.x+4+saw+jerk*12,y:BRAKE.y+saw*.4-jerk*16};
+  gobPose(g,{x:lx,y:GB+38,crouch:lerp(.6+.02*on*w,1.02,e),lean:lerp(.28+.05*on*w-.22*jerk,-.35,e),up:.85-.1*jerk,hb:{x:lerp(hb0.x,lx-34,e),y:lerp(hb0.y,GB-44+10*run,e)},hf:{x:lerp(hf0.x,lx+30,e),y:lerp(hf0.y,GB-38-12*run,e)},wAng:Math.PI*.95-e*.8,stF:lerp(.3,.62+.2*run,e),stB:lerp(.18,.5-.2*run,e)},xf);
   g.dep=BRAKE.dep;});
 // his look over the car's edge: down on one knee at the side, leaning out over it, his hands on his knee and the deck
 function edgeLook(K){const x=K.station,z=K.lane,a=K.arm,P={px:x,pz:z,crouch:.5,lean:.66,stF:.4*K.leg,stB:-.34*K.leg,th:.3},A={hand:{sh:[.3*a,.78*a]},wAng:1.4,off:{sh:[.62*a,.62*a]},tilt:0};

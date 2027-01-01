@@ -8,16 +8,28 @@ export const machine = 64;   // from here up a part is a machine's: lacquer and 
 export const silver = 112;    // and two that are bright silver: its plate, and what stands up from it (113)
 export const CUTS = 10;       // the most cuts one body shows
 const VS = `precision highp float;precision highp int;
-in vec3 position,normal,color;in vec2 uv,idem;uniform mat4 modelViewMatrix,projectionMatrix;uniform mat3 normalMatrix;uniform vec3 lean;uniform float talk,face;
+in vec3 position,normal,color;in vec2 uv,idem;in vec4 hroot;uniform vec4 hairB,hairF;uniform mat4 modelViewMatrix,projectionMatrix;uniform mat3 normalMatrix;uniform vec3 lean;uniform float talk,face,gape;
 out vec3 vN,vC,vW;out float vJ;out vec2 vU;flat out vec2 vI;out float vZ;
-void main(){vN=normalMatrix*normal;vC=color;vU=uv;vI=idem;vec3 at=position;vJ=0.;
+void main(){vC=color;vU=uv;vI=idem;vec3 at=position,nm=normal;vJ=0.;
+ // (hair: each lock goes over from its root toward where the air and his own moving take it (hairB, life.js), more the further out along it, a wave running out to
+ // its end; in a strong wind it leaves its root at once and runs out straight, in a light one only its end curls over; it keeps its length, near enough, and lies on his skull and not in it)
+ if(hairF.w>.5&&hroot.w>.001){vec3 r=at-hroot.xyz;float L=length(r),s=hroot.w;if(L>.02){float ph=idem.x*2.399+hroot.x*.61+hroot.z*.83,g=(.80+.40*fract(ph*.371))*(1.-.42*smoothstep(.5,5.5,hroot.x)),w=mix(s*(.45+.55*s),s*(2.-s),clamp(length(hairB.xyz)*.62,0.,1.));
+  vec3 B=hairB.xyz,a1=normalize(cross(B+vec3(.013,.007,.02),vec3(.13,.21,1.))),a2=normalize(cross(a1,B+vec3(.013,.007,.02)));float q=hairB.w*hairF.z,v1=sin(q+ph-s*3.1)+.5*sin(q*1.73+ph*1.9-s*4.7),v2=sin(q*.79+ph*2.3-s*2.6);
+  vec3 K=vec3(-.8,2.5,0.),R=vec3(8.4,8.6,6.05),u=r/L,o=normalize((hroot.xyz-K)/(R*R));
+  // (one that lies into the wind is lifted off his brow and taken over the top, not pushed back through it)
+  float ag=max(0.,-dot(u,B))*smoothstep(3.6,5.,hroot.x);vec3 v=normalize(u+B*g*w+normalize(vec3(o.x*.6,abs(o.y)+.3,o.z*.3))*min(2.6*ag,3.4)*w+(a1*v1*.75+a2*v2)*hairF.x*s*(1.+.6*length(B)*.4)),p=hroot.xyz+v*L*(1.+hairF.y*s);
+  float h=length((p-K)/R),h0=min(length((at-K)/R),1.08+.46*s);if(h<h0)p=K+(p-K)*h0/max(h,.2);
+  vec3 c=cross(u,v);float d=dot(u,v);if(d>-.95)nm=normal+cross(c,normal)+cross(c,cross(c,normal))/(1.+d);at=p;}}
+ vN=normalMatrix*nm;
  // (his jaw as he speaks: what of his face is under the line of his lips goes down, and back a little; between them it is dark)
  if(talk>.01&&idem.x>13.5&&idem.x<14.5&&at.x>-2.){float s=smoothstep(2.0,3.8,abs(at.z)),k=1.-smoothstep(mix(-5.24,-7.6,s),mix(-4.96,-4.0,s),at.y),f=clamp((at.x+2.)/9.,0.,1.);vJ=(1.-smoothstep(1.9,3.0,abs(at.z)))*step(6.,at.x)*smoothstep(-5.34,-5.18,at.y)*(1.-smoothstep(-5.02,-4.90,at.y))*step(.05,talk);at.y-=talk*1.25*k*f;at.x-=talk*.35*k*f;}
  // (a face drawn fine: her lips part in the middle and meet at the corners, and her chin goes with them)
  if(face>1.5&&talk>.01&&idem.x>13.5&&idem.x<14.5&&position.x>2.){at=position;float w=clamp(1.-pow(abs(at.z)/1.86,2.),0.,1.),k=1.-smoothstep(-5.16,-4.94,at.y),c=smoothstep(-5.3,-6.9,at.y),s=1.-smoothstep(2.4,4.6,abs(at.z));vJ=smoothstep(.04,.16,w*talk)*smoothstep(-5.24,-5.12,at.y)*(1.-smoothstep(-5.02,-4.92,at.y));at.y-=talk*k*mix(.98*pow(w,.75),.80*s,c);at.x-=talk*.22*k*s;at.y+=talk*.12*(1.-k)*w*smoothstep(-4.0,-4.5,at.y);}
+ // (a mouth opened, not speaking: his jaw goes round on its hinge before the ear, his lips part and stay together at the corners, and between them there is a hole)
+ if(gape>.001&&idem.x>13.5&&idem.x<14.5){at=position;float z=abs(at.z),e=pow(clamp(z/2.55,0.,1.),2.2),r=1.-smoothstep(-7.6,-2.6,at.y),W=mix(step(at.y,-5.09),r,e)*smoothstep(-2.5,2.,at.x),a=gape*.42*W,c=cos(a),s=sin(a);vJ=(1.-smoothstep(2.30,2.70,z))*step(4.5,at.x)*smoothstep(-5.26,-5.17,at.y)*(1.-smoothstep(-5.01,-4.92,at.y));at.z*=1.-.10*gape*(1.-smoothstep(2.4,5.,z))*exp(-(at.y+5.1)*(at.y+5.1)*.22);vec2 d=at.xy-vec2(-1.,-2.);at.xy=vec2(-1.,-2.)+vec2(d.x*c+d.y*s,d.y*c-d.x*s);}
  vec4 p=modelViewMatrix*vec4(at,1.);vZ=p.z;vW=vec3(p.x,p.y+.16*p.z,p.z);p.xy+=lean.xy*(p.z-lean.z);gl_Position=projectionMatrix*p;}`;
 const FS = `precision highp float;precision highp int;
-in vec3 vN,vC,vW;in float vJ;in vec2 vU;flat in vec2 vI;in float vZ;uniform sampler2D map;uniform float useMap,backId,zAt,bare,wet,seed;uniform vec2 cut;uniform vec3 backCol,bareCol,bl0,bl1,under,dull;uniform vec4 card;uniform sampler2D dmg;uniform float useDmg,thru,skin,peau,face,ink,drain,eyeDr,soot,tintK,zR,nCut,tone,zMe,polish;uniform vec3 tint,g0,g1,g2,wash;uniform vec4 haze,src;uniform vec2 mood;uniform mat4 cuts[${CUTS}];
+in vec3 vN,vC,vW;in float vJ;in vec2 vU;flat in vec2 vI;in float vZ;uniform sampler2D map;uniform float useMap,backId,zAt,bare,wet,seed;uniform vec2 cut;uniform float quilt;uniform vec3 backCol,bareCol,bl0,bl1,under,dull;uniform vec4 card;uniform sampler2D dmg;uniform float gape,useDmg,thru,skin,peau,face,ink,drain,eyeDr,soot,tintK,zR,nCut,tone,zMe,polish;uniform vec3 tint,g0,g1,g2,wash;uniform vec4 haze,src;uniform vec2 mood;uniform mat4 cuts[${CUTS}];
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
 // a burnt thing's cracks: how far p is from the edge between the two pieces nearest it
 float crack(vec2 p){vec2 i=floor(p),f=p-i;float a=9.,b=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),q=i+g;vec2 h=fract(sin(vec2(dot(q,vec2(127.1,311.7)),dot(q,vec2(269.5,183.3))))*43758.5453);float d=length(g+h*.86-f);if(d<a){b=a;a=d;}else b=min(b,d);}return b-a;}
@@ -27,12 +39,13 @@ void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y,clo=1.;
  else if(useMap>.5&&(face<.5||id==14.)&&(useMap<1.5||vU.x>-.5)){vec4 t=texture(map,vU);c=t.rgb;clo=t.a;if(face>.5&&clo<.8)em=1.;}   // (face: only her face wears it, and what is let through a little is lit from inside: her eyes. useMap 2: only what has a place on it wears it, the rest is in its own colour: clockwork.js)
  if(tintK>.5)c=tint;if(soot>.01)c=mix(c,vec3(.030,.026,.026)+c*.10,soot*.86);
  if(bare>.01&&vU.y>bare){c=bareCol;id=19.;}
- if(vJ>.35){c=face>1.5?vec3(.13,.030,.036):vec3(.020,.008,.012);em=0.;}
+ if(gape>.001){if(vJ>.6)discard;if(id==14.&&!gl_FrontFacing){c=vec3(.070,.014,.022);id=60.;}}   // (through his lips: the inside of him)
+ else if(vJ>.35){c=face>1.5?vec3(.13,.030,.036):vec3(.020,.008,.012);em=0.;}
  float sk=skin>.5&&id!=19.||peau>.5&&clo<.92?1.:0.;   // (peau: where a cloth's picture is let through a little, it is skin)
  // ink in the skin, and the crystals in a vest: light, until it is burned out of him (drain): an ember, then a scar
  if(ink>.5){bool cy=c.g>c.r*1.3&&c.g>.25,go=sk>.5&&c.r>.45&&c.r>c.b*1.4;if(cy||go){float dr=src.w>0.?clamp(drain*2.5-length(vW-src.xyz)/src.w,0.,1.):drain;   // (src: burned out of him from there outward)
   vec3 q=mix(c,vec3(1.,.55,.25),sin(3.1416*dr)*.8);c=mix(q,dull,smoothstep(.4,.95,dr));if(cy&&dr<.6||src.w>0.&&dr>.12&&dr<.62)em=1.;}}
- if(id==17.&&eyeDr>0.){c=mix(c,vec3(.231,.263,.286),eyeDr);if(eyeDr>.6)em=0.;}
+ if((id==17.||id==14.&&em>.5)&&eyeDr>0.){c=mix(c,vec3(.231,.263,.286)*(id==17.?1.:.35+.8*dot(c,vec3(.3,.6,.1))),eyeDr);if(eyeDr>.6)em=0.;}   // (14: eyes that are drawn, on a face of its own)
  // what has been done to the cloth: burns, holes (right through it, or to what is under), torn edges, the wound inside
  if(useDmg>.5){vec3 w=texture(dmg,vU).rgb;c=mix(c,vec3(.022,.014,.010),w.g*.9);if(w.g>.5)em=0.;
   if(w.r>.7){em=0.;if(w.b>.5)c=mix(bl0,bl1,clamp(w.b*2.-1.05,0.,.85));else if(thru>.5&&w.b<.2)discard;else{c=under;}}else if(w.r>.26){c=mix(c,vec3(.86,.68,.40),.78);em=0.;}}
@@ -65,18 +78,20 @@ void main(){vec3 n=normalize(vN),c=vC;float id=vI.x,em=vI.y,clo=1.;
   if(yy>-.4&&yy<M[2].w&&abs(xx)<.95-.4*yy/M[2].w+.12*sin(yy*2.1+s))c=mix(c,g1,.9);
   float w=1.6*sqrt(max(0.,1.-al*al/(h*h)))*(1.+.22*sin(al*2.7+s)+.14*sin(al*6.1+s*2.));
   if(w>.1&&abs(ac)<w){c=abs(ac)<w*.46?g2:g0;em=0.;}else if(w>.1&&abs(ac)<w+.5)c*=.45;}
- if(!gl_FrontFacing){n=-n;if(backId>.5){id=backId;c=backCol;}}
+ if(!gl_FrontFacing){n=-n;if(backId>.5){id=backId;c=backCol;
+  // (a quilted lining: stitched in diamonds, a leaf in every one)
+  if(quilt>.5){vec2 g=vU*vec2(17.,10.),h=vec2(g.x+g.y,g.x-g.y),f=fract(h)-.5;float l=.5-max(abs(f.x),abs(f.y));if(l<.035)c*=.50;else if(l<.075)c*=1.22;else{vec2 p=vec2(f.x+f.y,f.x-f.y);if(abs(p.y)<.115*(1.-pow(abs(p.x)/.40,2.))&&abs(p.x)<.40)c*=abs(p.y)<.016?.9:1.75;}}}}
  // among others in one picture (reel.js): the far side of him is found here, from his own middle (zMe), not from the picture's; the light where he
  // stands (wash), and the air between him and the lens (haze: its colour, how thick)
  if(zMe<0.&&em<.5){float fr=smoothstep(-2.2,-10.5,vZ-zMe),lm=dot(c,vec3(.3,.6,.1));if(!(id>23.5&&id<63.5)&&!(id>13.5&&id<16.5||id==19.||sk>.5)&&id!=3.&&!(c.r>.5&&c.r>c.b*1.5))c=mix(c,vec3(.170,.128,.262),fr*(id>63.5?.0:id>20.5&&id<23.5?.26:lm>.35?.40:.62));}
  if(em<.5)c*=wash;if(haze.w>0.)c=mix(haze.rgb,c,exp(vZ*haze.w));
  if(em>.5&&mood.x+mood.y>.001){vec3 g=vec3(c.g*.62,c.b,c.r*.52);if(abs(id-97.)<.5)g=mix(vec3(1.,.80,.14),vec3(1.,.97,.66),smoothstep(.55,.95,dot(c,vec3(.3,.6,.1))));c=mix(c,g,mood.x);c=mix(c,vec3(.085,.080,.10),mood.y);if(mood.y>.6)em=0.;}   // (mood: what burns in a machine, turned green by whoever has hold of it, or out)
- o0=vec4(em>.5?c:c*tone,em>.5?.55:face>2.5&&id==14.?.872:face>1.5&&id==14.||em>.2?.86:sk>.5?.82:polish>.5?.94:1.);   // (.86: a face drawn fine, whose edges are inked lightly, or hair dyed violet, whose shade is violet too and not brown; .872: and skin all over, however light it is painted, never taken for gold; .94: polished steel, light or dark)
+ o0=vec4(em>.5?c:c*tone,em>.5?.55:face>2.5&&id==14.?(face>3.5?.8784:.872):face>1.5&&id==14.||em>.2?(id==21.?.96:.86):sk>.5?.82:polish>.5?.94:1.);   // (.86: a face drawn fine, whose edges are inked lightly, or hair dyed violet, whose shade is violet too and not brown; .872: and skin all over, however light it is painted, never taken for gold; .94: polished steel, light or dark; .8784: the same, and dark: it keeps the light's edge down it as his clothes have it)
  o1=vec4(n.xy*.5+.5,id/127.,clamp((vZ-zAt)/zR+.5,0.,1.));}`;
 const NOCUT = new Float32Array(16 * CUTS);
 // the blood's colours, everyone's: dark, middling, and the open cut's
 export const G0 = new THREE.Vector3(.2, .02, .05), G1 = new THREE.Vector3(.45, .05, .11), G2 = new THREE.Vector3(.8, .1, .2);
-export function mat(o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { map: { value: o.map || null }, useMap: { value: o.map ? 1 : 0 }, backId: { value: o.back || 0 }, backCol: { value: new THREE.Vector3(...(o.backCol || [0, 0, 0])) }, zAt: { value: 0 }, tone: { value: 1 }, zMe: { value: 0 }, lean: { value: new THREE.Vector3() }, talk: { value: 0 }, wash: { value: new THREE.Vector3(1, 1, 1) }, mood: { value: new THREE.Vector2() }, haze: { value: new THREE.Vector4(0, 0, 0, 0) }, src: { value: new THREE.Vector4(0, 0, 0, 0) }, bare: { value: o.bare || 0 }, wet: { value: 0 }, seed: { value: 0 }, cut: { value: new THREE.Vector2(9, 9) }, bl0: { value: new THREE.Vector3(.36, .035, .086) }, bl1: { value: new THREE.Vector3(.65, .075, .17) }, bareCol: { value: new THREE.Vector3(...(o.bareCol || [0, 0, 0])) }, card: { value: new THREE.Vector4(0, 0, 0, 0) }, dmg: { value: o.holes || o.dmg || null }, useDmg: { value: o.holes ? 1 : 0 }, thru: { value: o.holes ? 1 : o.thru || 0 }, under: { value: new THREE.Vector3(...(o.under || [.012, .010, .016])) }, skin: { value: o.skin || 0 }, peau: { value: o.peau || 0 }, face: { value: o.face || 0 }, ink: { value: 0 }, drain: { value: 0 }, eyeDr: { value: 0 }, soot: { value: 0 }, polish: { value: o.polish || 0 }, tintK: { value: 0 }, zR: { value: 150 }, nCut: { value: 0 }, cuts: { value: NOCUT }, g0: { value: G0 }, g1: { value: G1 }, g2: { value: G2 }, tint: { value: new THREE.Vector3(1, 1, 1) }, dull: { value: new THREE.Vector3(.373, .298, .337) } } }); }
+export function mat(o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { map: { value: o.map || null }, useMap: { value: o.map ? 1 : 0 }, backId: { value: o.back || 0 }, backCol: { value: new THREE.Vector3(...(o.backCol || [0, 0, 0])) }, quilt: { value: o.quilt ? 1 : 0 }, zAt: { value: 0 }, tone: { value: 1 }, zMe: { value: 0 }, lean: { value: new THREE.Vector3() }, talk: { value: 0 }, gape: { value: 0 }, hairB: { value: new THREE.Vector4(0, 0, 0, 0) }, hairF: { value: new THREE.Vector4(0, 0, 0, 0) }, wash: { value: new THREE.Vector3(1, 1, 1) }, mood: { value: new THREE.Vector2() }, haze: { value: new THREE.Vector4(0, 0, 0, 0) }, src: { value: new THREE.Vector4(0, 0, 0, 0) }, bare: { value: o.bare || 0 }, wet: { value: 0 }, seed: { value: 0 }, cut: { value: new THREE.Vector2(9, 9) }, bl0: { value: new THREE.Vector3(.36, .035, .086) }, bl1: { value: new THREE.Vector3(.65, .075, .17) }, bareCol: { value: new THREE.Vector3(...(o.bareCol || [0, 0, 0])) }, card: { value: new THREE.Vector4(0, 0, 0, 0) }, dmg: { value: o.holes || o.dmg || null }, useDmg: { value: o.holes ? 1 : 0 }, thru: { value: o.holes ? 1 : o.thru || 0 }, under: { value: new THREE.Vector3(...(o.under || [.012, .010, .016])) }, skin: { value: o.skin || 0 }, peau: { value: o.peau || 0 }, face: { value: o.face || 0 }, ink: { value: 0 }, drain: { value: 0 }, eyeDr: { value: 0 }, soot: { value: 0 }, polish: { value: o.polish || 0 }, tintK: { value: 0 }, zR: { value: 150 }, nCut: { value: 0 }, cuts: { value: NOCUT }, g0: { value: G0 }, g1: { value: G1 }, g2: { value: G2 }, tint: { value: new THREE.Vector3(1, 1, 1) }, dull: { value: new THREE.Vector3(.373, .298, .337) } } }); }
 const PV = `precision highp float;in vec3 position;out vec2 u;uniform vec2 part;void main(){u=(position.xy*.5+.5)*part;gl_Position=vec4(position.xy,0.,1.);}`;
 const PF = `precision highp float;in vec2 u;out vec4 o;uniform sampler2D A,B;uniform vec2 px;uniform float unit,rimK,inkOn,sleeve,gapK,farK,veil;uniform vec3 key;uniform vec2 dir;uniform vec3 L;
 const vec3 VIOLET=vec3(.170,.128,.262);
@@ -99,6 +114,8 @@ void main(){vec4 a=texture(A,u),b=texture(B,u);float id=a.a<.1?0.:floor(b.z*127.
  else if(id>111.5&&id<113.5){float s=smoothstep(-.02,.03,d),h=smoothstep(.52,.56,d),rv=2.*n.z*n.y;c=mix(c*vec3(.34,.38,.50),c*vec3(.80,.84,.92),s);c=mix(c,min(c*1.30+.05,vec3(1.)),h);c=mix(c,vec3(.97,.985,1.),smoothstep(.40,.44,rv)*(1.-smoothstep(.60,.64,rv))*.75*step(.2,lum));}
  else if(id>119.5){float rv=2.*n.z*n.y;c*=mix(.60,1.,smoothstep(-.40,-.34,rv));c+=vec3(.018,.020,.040)*smoothstep(.17,.20,rv)+vec3(.036,.042,.078)*smoothstep(.56,.59,rv);c+=(key*.045+vec3(.02,.02,.032))*smoothstep(.0,.02,rv)*(1.-smoothstep(.07,.09,rv));c=mix(c,c*1.25+key*.09,smoothstep(.91,.925,d));}
  // a machine: chrome holds the sky, the dark of the road and the light on it in hard bands; lacquer is dark with one clean light along it
+ // ground steel (.96: a blade that asks for it): it throws the light off in hard bands by which way each facet leans; the dark of it too, and what faces the light burns white, but not the blood on it
+ else if(id==21.&&a.a>.95&&a.a<.97){float bled=step(1.7*c.g,c.r),y=n.y*.78+n.x*.56+(n.z-.8)*.35;if(lum>.42)c*=y>.46?1.04:y>.06?.86:y>-.34?.54:.72;else c=c*(y>.50?2.7:y>.10?1.55:y>-.30?.85:1.25)+key*(y>.50?.05:.012);c=mix(c,vec3(1.),smoothstep(.95,.98,d)*(lum>.42?.70:.35)*(1.-.85*bled));c=min(c,vec3(1.));}
  else if(mach){bool pol=abs(a.a-.94)<.015;float y=pol?n.y*.88+n.x*.48:n.y;if(lum>.42&&max(c.r,c.b)-min(c.r,c.b)<.16)c*=y>.62?1.34:y>.18?1.04:y>-.22?.42:y>-.62?.74:.5;
   // (polished: dark steel takes the same bands, and what stands upright has them down it)
   else if(pol)c*=y>.66?2.30:y>.26?1.30:y>-.20?.66:y>-.60?1.06:.60;else{float s=smoothstep(.06,.10,d),h=smoothstep(.76,.79,d);c=mix(c*.58,c,s);c=mix(c,c*1.45+key*.045,h);}}
@@ -106,9 +123,9 @@ void main(){vec4 a=texture(A,u),b=texture(B,u);float id=a.a<.1?0.:floor(b.z*127.
  // the far side of him
  float far=smoothstep(.485,.43,b.w)*farK;if(!hair&&!gold&&!skin&&id!=3.)c=mix(c,VIOLET,far*(mach?.22:id>20.5&&id<23.5?.26:lum>.35?.40:.62));
  // where the light's edge falls: look a line's width toward the light; if he ends there, or a part further off begins, this is the edge
- vec2 w=dir*px;bool fine=(id==14.||id==19.)&&a.a>.84&&a.a<.88,lite=fine;float rw=(fine?.42:1.12)*unit,lit=0.,ink=0.;
+ vec2 w=dir*px;bool fine=(id==14.||id==19.)&&a.a>.84&&a.a<.88,lite=fine,keen=fine&&a.a>.8755,steel=id==21.&&a.a>.95&&a.a<.97;float rw=(keen?.80:fine?.42:steel?.62:1.12)*unit,lit=0.,ink=0.;
  for(int i=1;i<=4;i++){float t=float(i)/4.;vec2 q=u+w*rw*t;float j=idAt(q);if(j!=id&&(j<.5||texture(B,q).w<b.w-gapOf(id,j))&&!(hair&&hairId(j))){lit=1.;break;}}
- if(lit>.5&&!gold){float k=smoothstep(.02,.34,dot(normalize(nx+1e-4),dir));vec3 r=hair?min(c*1.18+.04,vec3(1.)):fine?min(c*1.42+key*.10,vec3(1.)):id>111.5&&id<113.5?vec3(.93,.96,1.):key;c=mix(c,r,k*rimK*(hair?.7:mix(.92,.5,far)));}
+ if(lit>.5&&!gold){float k=smoothstep(.02,.34,dot(normalize(nx+1e-4),dir));vec3 r=hair?min(c*1.18+.04,vec3(1.)):keen?mix(c,key,.80):fine?min(c*1.42+key*.10,vec3(1.)):steel&&c.r<1.7*c.g||id>111.5&&id<113.5?vec3(.93,.96,1.):key;c=mix(c,r,k*rimK*(hair?.7:mix(.92,.5,far)));}
  // ink: the further of two parts is dark along the line between them; hair is lined in its own shade
  if(inkOn>.5&&lit<.5){bool ag=false;float iw=.7*unit;for(int i=0;i<8;i++){float t=float(i)*.785398;vec2 q=u+vec2(cos(t),sin(t))*iw*px;float j=idAt(q);if(j>.5&&j!=id&&texture(B,q).w>b.w+gapOf(id,j)*.5&&!(skin&&limb(id,j)&&texture(A,q).a<.9&&texture(B,q).w<b.w+.03)){ink=1.;if(j>111.5&&j<113.5)ag=true;float w=texture(A,q).a;if(j==14.&&w>.84&&w<.88)lite=true;}}   // (limb: a bare hip and the thigh it goes into are one; ag: silver over hair is outlined dark, or it is lost on it)
   if(ink>.5){float j=id;c=hair&&!ag?c*(a.a<.9?vec3(.42,.36,.58):lum>.6&&c.b>=c.r*.88?vec3(.50,.53,.62):vec3(.66,.58,.42)):id>111.5&&id<113.5?c*vec3(.34,.38,.50):mix(c,vec3(.012,.008,.02),lite&&skin?.50:.86);}}

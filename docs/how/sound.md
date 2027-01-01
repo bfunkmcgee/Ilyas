@@ -64,7 +64,7 @@
 - Voices (since V98): the cast says its lines aloud, so far the opening's, the field's (V98), the Avenue's and the Checkpoint's (V99; the
   Tower Road between them has Kael's at the helicopter since V107 and the pack leader's two since V129, none of them voiced, so since V101
   the Checkpoint's load with it, not with the Avenue),
-  Lamplight Street's and the dining room's (V100): Ilyas's eleven, Qadir's three, one each for the Driver, the Pack leader, the
+  Lamplight Street's and the dining room's (V100; V159 retired three): Ilyas's nine, Qadir's two, one each for the Driver, the Pack leader, the
   Sergeant, Brask and Iyla. The
   recordings are Suno speech, made through the author's Suno connector: one take a character for a scene or two, so a voice stays
   the same from line to line (separate generations come out as different men), the author choosing the take. `VO_LINES`
