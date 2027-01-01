@@ -52,20 +52,24 @@ const N={
   whip:.7,                                         // times the damage of a blow thrown from out there: he is safe where he stands, and it hurts less than the blade
   near:16,reach:200,                               // the whip: from how far past his striking distance, to how far; and how far off the next man may be
   busy:.7,                                         // how often a man who would only fidget strikes instead
-  foe:{hp:1.5,dmg:1.15,hit:3}};                         // the men in the room, under these rules
+  foe:{hp:1.5,dmg:1.15,hit:3},                          // the men in the room, under these rules
+  rooms:{order:{hp:1.5,dmg:1.15,hit:1},duet:{hp:1,dmg:1.6,hit:3}}};   // and in the ball's two fights (spike/duel/ball.js has what is only theirs)
+const room=()=>N.rooms[S.story&&S.story.key]||N.foe;
 const WORD={guard:'Guard up',open:'Open',coming:'Coming in',wind:'Winding up',set:'Set',down:'Down'};
 const WHY={guard:{slash:'his guard is up',thrust:'his guard is up',sweep:'under his guard',overhead:'down through his guard'},
   open:{slash:'he is open',thrust:'straight into the opening',sweep:'he is open',overhead:'he is open'},
   coming:{slash:'as he comes',thrust:'he runs on to it',sweep:'his legs, as he comes',overhead:'too slow for a man coming in'},
   wind:{slash:'he is winding up',thrust:'he is winding up',sweep:'he is winding up',overhead:'he is winding up'},
   set:{slash:'he is set',thrust:'nothing is open',sweep:'he sees it coming',overhead:'he is set'}};
-const DU=G.DUEL={on:true,want:true,stages:['dining'],lab:false,rank:0,pol:'plan',N,WORD,carry:0,spend:0,spent:0,stat:{}};
+const DU=G.DUEL={on:true,want:true,stages:['dining','order','duet'],lab:false,rank:0,pol:'plan',N,WORD,carry:0,spend:0,spent:0,stat:{}};
 const live=()=>DU.on&&!!S.F[0]&&(S.story?DU.stages.includes(S.story.key):DU.lab);DU.live=live;
 const mine=f=>live()&&f===hero()&&f.weaponKey==='elven'&&!f.wp.improv;
 const foe=D=>!!D&&D.team===1&&!D.npc&&!D.dead;
+// (with a pistol in each hand: his four commands are a gunman's then, spike/duel/ball.js)
+const gunner=f=>live()&&f===hero()&&f.weaponKey==='duet';DU.gunner=gunner;DU.cmds=K=>gunner(K)?DU.GUN:ATTACKS;const blow=c=>ATTACKS.includes(c)||!!DU.GUN&&DU.GUN.includes(c);
 
 // ---------- what state he is in ----------
-function read(D){if(!foe(D))return null;if(D.downed)return'down';if(D.broken)return'open';if(D._du==='open')return'open';if(D._duW)return'wind';if(D._du)return D._du;
+function read(D){if(!foe(D))return null;if(D.downed)return'down';if(D.broken)return'open';if(D._du==='open')return'open';if(isGun(D)&&!D._duW)return D.guarding?'guard':'set';if(D._duW)return'wind';if(D._du)return D._du;
   if(D.posture==='off'||D.daze)return'open';
   const K=hero(),it=D.intent;if(it&&ATTACKS.includes(it.cmd)&&Math.abs(D.station-K.station)-engageGap(D,K)>APPROACH_FREE)return'coming';return'set';}
 // (from the moment he strikes until the exchange is over a man is in the state the player saw, or the one the blow has just put him in)
@@ -77,7 +81,7 @@ function unwind(D,say){if(!D._duW)return;D._duW=D._duB=0;D.intent=null;if(say&&!
 // (and he comes in past the first screen, not up to it: the first blow of the fight would have to go round it)
 V11.duelStart.push(()=>{DU.on=DU.want;const st=STAGES.find(q=>q.key==='dining');if(st&&st.spawn)st.spawn[0]=DU.on?[320,150]:[250,104];for(const f of S.F)if(f){f._du=f.team===1&&f.temper==='keeper'?'guard':null;f._duS=null;f._duUp=false;f._duW=f._duB=0;f._duL=null;}DU.carry=0;DU.spend=DU.spent=0;DU.held=false;DU.stat={own:0,ans:0,carry:0,auto:0,wind:0,stopped:0,big:0};
   {const K=hero();if(K&&K._du0!=null){K.skill=K._du0;K._du0=null;}}   // (his own skill again, in whatever fight comes after)
-  if(live()){const K=hero();K._du0=K.skill;K.skill=DU.rank||DU.rankNow();for(const f of S.F)if(f&&f.team===1&&!f.npc){f.maxHp=Math.round(f.maxHp*N.foe.hp);f.hp=f.maxHp;}}});
+  if(live()){const K=hero();K._du0=K.skill;K.skill=DU.rank||DU.rankNow();for(const f of S.F)if(f&&f.team===1&&!f.npc){f.maxHp=Math.round(f.maxHp*room().hp);f.hp=f.maxHp;}}});
 // Time is what a man picks on his turn, and what is said here that a blow does to him; nothing else. (An answer cost five, a cut back or a
 // follow-up half a turn, a knock ten or fifteen, on both sides, and none of it was shown: who comes next was a guess.)
 {const oc=openCost;openCost=function(){return live()?0:oc.apply(this,arguments);};}
@@ -87,7 +91,7 @@ V11.turnStart.push(i=>{const f=S.F[i];if(!live()||!f)return;for(const q of S.F)q
   if(f===hero()){DU.carry=0;DU.held=false;DU.spent=0;DU.spend=0;DU.stat.own++;return;}
   if(f.team!==1)return;if(f._du==='open')f._du=null;if(f.downed)f._duUp=true;});
 V11.exchangeEnd.push(()=>{if(!live())return;DU.spent=0;for(const f of S.F){if(f._duW&&f.team===1&&(f.downed||f.broken||f.clinch||f.dead)){DU.stat.stopped++;unwind(f,true);}f._duB=0;f._duS=null;if(f._duUp&&!f.downed&&!f.dead){f._duUp=false;f._du='guard';}}});
-{const cm=command;command=function(i,c){const A=S.F[i];if(live()&&A){if(A===hero()){for(const f of foes())f._duS=read(f);DU.spent=ATTACKS.includes(c)?DU.spend?flowN():0:0;if(DU.spent)pay(DU.spent);DU.spend=0;if(c==='wait'&&!A.downed&&!A.clinch){DU.held=true;gainFoot(A,N.hold.foot);if(DU.steps(A))c='withdraw';}}
+{const cm=command;command=function(i,c){const A=S.F[i];if(live()&&A){if(A===hero()){for(const f of foes())f._duS=read(f);DU.spent=blow(c)?DU.spend?flowN():0:0;if(DU.spent)pay(DU.spent);DU.spend=0;if(c==='wait'&&!A.downed&&!A.clinch){DU.held=true;gainFoot(A,N.hold.foot);if(DU.steps(A))c='withdraw';}}
     else if(A.team===1&&['wait','withdraw','sidestep'].includes(c))A._du='guard';}arguments[1]=c;return cm.apply(this,arguments);};}
 // (what Hold will be: from a big blow he steps back, if there is anywhere to step)
 DU.steps=A=>foes().some(f=>f._duW)&&!!targetOf(A)&&cmdValid(A,targetOf(A),'withdraw')&&!breakoutInfo(A);
@@ -110,13 +114,14 @@ function covers(D){return D.temper==='keeper'||D.hp<D.maxHp*.4;}DU.covers=covers
       if(land&&res.kind==='overhead')D.ready+=N.back;}
     // whoever stands by a man who is swept is shaken too
     if(land&&res.kind==='sweep')for(const E of DU.near(D)){E.ready+=N.shake;knockBalance(E,1,K);popup(E,'Shaken','#cfe0ff',null,17);}}
-  else if(D===K&&A.team===1){const big=!!A._duB;if(big)A._duW=A._duB=0;if(big)DU.stat.big+=land?1:0;put(A,land?null:'open');if(!land&&!A.dead){earn();if(!A.downed)popup(A,'Open','#ff9d7a',null,19);}}
+  else if((D===K||D.ally)&&A.team===1){const big=!!A._duB;if(big)A._duW=A._duB=0;if(big)DU.stat.big+=land?1:0;put(A,land?null:'open');if(!land&&!A.dead){if(D===K)earn();if(!A.downed)popup(A,'Open','#ff9d7a',null,19);}}
   return q;};}
 
 // ---------- Flow: spent, not had ----------
 // (the count is the game's own, sk_chain.js: a takedown and a break add to it, and a blow that lands on him ends it)
 function flowN(){const c=chainSt();return c.live?c.n:0;}DU.flow=flowN;
 function earn(){if(flowN()<N.flow.max)chainAdd();}
+DU.earn=earn;DU.put=put;DU.unwind=unwind;DU.room=room;
 function pay(k){const c=chainSt();c.n-=k;c.seq++;if(c.n<=0){c.n=0;c.live=false;}}
 {const ca=chainAdd;chainAdd=function(){if(live()&&flowN()>=N.flow.max)return;return ca.apply(this,arguments);};}
 // (it does nothing by itself: no blow is surer for a run that has not been spent on it)
@@ -138,7 +143,7 @@ const IDLE=['feint','sidestep','flank','withdraw','shove','wait','guard'];
   it.gap=Math.abs(A.station-T.station);it.dz=A.lane-T.lane;it.pinned=pinned(A);it.band=A.posture;it.tband=T.posture;it.tguard=!!T.guarding;it.tctr=!!T.counter;}
   return ei.apply(this,arguments);};}
 // (the plan he shows is to wind up; when his turn comes he does)
-{const cm=command;command=function(i,c){const f=S.F[i],go=live()&&f&&f.team===1&&c==='wait'&&f._duP;if(f)f._duP=false;if(live()&&f&&f.team===1)f._duB=f._duW&&ATTACKS.includes(c)?1:0;const q=cm.apply(this,arguments);if(go&&q!==false){f._duW=1;f._du=null;f.intent=null;DU.stat.wind++;S.callouts.push({i:f.idx,text:'Winds up',age:0,life:1.2,dx:0,dy:-22});S.hooks.sound('swoosh',.6,{A:f});}return q;};}
+{const cm=command;command=function(i,c){const f=S.F[i],go=live()&&f&&f.team===1&&c==='wait'&&f._duP;if(f)f._duP=false;if(live()&&f&&f.team===1)f._duB=f._duW&&ATTACKS.includes(c)?1:0;const q=cm.apply(this,arguments);if(go&&q!==false&&isGun(f)){DU.gunWait(f,go);return q;}if(go&&q!==false){f._duW=1;f._du=null;f.intent=null;DU.stat.wind++;S.callouts.push({i:f.idx,text:'Winds up',age:0,life:1.2,dx:0,dy:-22});S.hooks.sound('swoosh',.6,{A:f});}return q;};}
 // how he stands while he does: the weapon drawn right back over him, low on his back foot
 if(typeof styleGuard==='function'){const sg=styleGuard;styleGuard=function(f){const g=sg.apply(this,arguments);return f&&f._duW&&!f.dead?{...g,hx:-.16,hy:-.72,w:f.wp.len>70?-2.5:-2.2,off:[.44,-.12],crouch:.76,lean:-.08,sf:.38,sb:-.46}:g;};}
 
@@ -164,9 +169,9 @@ RULES.add({id:'duel.flow.down',src:'New rules',on:'dmg',label:'Flow put into it'
 function downs(k,s){return k==='sweep'?s==='coming'||s==='open'||s==='wind':k==='overhead'?s==='open':false;}DU.downs=downs;
 // (a parry of his that works has worked: an Overhead breaks a guard it is stopped by, but not his. What he sees is a man taking it on his blade)
 RULES.add({id:'duel.parry.holds',src:'New rules',on:'dmg',label:'he holds it',when:x=>live()&&x.D===hero()&&x.r.out==='block'&&!!x.r.guardBreak,edit:x=>{x.r.guardBreak=false;return['he holds it',0];}});
-RULES.add({id:'duel.foe',src:'New rules',on:'dmg',when:x=>live()&&x.D===hero()&&!!x.A&&x.A.team===1,edit:x=>{const d0=x.r.dmg;if(!d0)return;x.r.dmg=Math.round(d0*N.foe.dmg*(x.A._duB?x.r.out==='crit'?N.wind.crit:N.wind.dmg:1));return[x.A._duB?'a big blow':'the room is harder',x.r.dmg-d0];}});
+RULES.add({id:'duel.foe',src:'New rules',on:'dmg',when:x=>live()&&x.D===hero()&&!!x.A&&x.A.team===1,edit:x=>{const d0=x.r.dmg;if(!d0)return;x.r.dmg=Math.round(d0*room().dmg*(x.A._duB?x.r.out==='crit'?N.wind.crit:N.wind.dmg:1));return[x.A._duB?'a big blow':'the room is harder',x.r.dmg-d0];}});
 // (what they show him is worth believing: a blow he has seen coming and done nothing about mostly lands)
-RULES.add({id:'duel.foe.hit',src:'New rules',on:'attack',to:'hit',label:'he means it',when:x=>live()&&x.D===hero()&&!!x.A&&x.A.team===1&&ATTACKS.includes(x.kind),v:()=>N.foe.hit});
+RULES.add({id:'duel.foe.hit',src:'New rules',on:'attack',to:'hit',label:'he means it',when:x=>live()&&x.D===hero()&&!!x.A&&x.A.team===1&&ATTACKS.includes(x.kind),v:()=>room().hit});
 RULES.add({id:'duel.wind.hit',src:'New rules',on:'attack',to:'hit',label:'a big blow',when:x=>live()&&x.D===hero()&&!!x.A&&!!x.A._duB,v:()=>N.wind.hit});
 // what is good against a big blow goes by what it is done with: a spear is too heavy to parry (slip it), a dagger is not, and a man with a club
 // in his hand can be stepped back from. If he held, he is on his way back already
@@ -250,43 +255,44 @@ function answered(A,D,k,T,h){if(D.downed||D.dead||D.clinch||D.broken||D.npc||D.h
   const lands=q=>reactLands(A,D,k,false,T,q),L=reactChoices(D,A).filter(q=>q!==best&&q!=='turn'&&q!=='ward'),read=clamp(.25+.14*(D.skill||0)-.05*(A.skill||0)+(k==='thrust'?-.1:k==='overhead'?.1:0)-(D.daze?.15:0)-(feintBonus(A,D)>0?.3:0),.1,.92);
   if(!L.length)return lands(best);const hb=D.temper==='keeper'?'back':D.temper==='brute'?'counter':D.temper==='rusher'?'slip':null,each=L.reduce((p,q)=>p+lands(q),0)/L.length;
   return read*lands(best)+(1-read)*(L.includes(hb)?.5*lands(hb)+.5*each:each);}
-function odds(A,D,k,n){const was=DU.look;DU.look=n||0;try{const T=pickTechnique(A,D,k),h=answered(A,D,k,T,hitChanceT(A,D,k,false,T)),s=state(D),m=N.m[s],c=D.downed?null:m&&m[k],dmg=avg(A,T)*ACTIONS[k].mult*(T.dmg||1)*(c?c[1]*(1+N.flow.dmg*(n||0)):1)*(T.wh&&DU.stays(k)?N.whip:1)*(A.posture==='off'?.75:1);
+function odds(A,D,k,n){if(gunner(A))return DU.gunOdds(A,D,k,n||0);const was=DU.look;DU.look=n||0;try{const T=pickTechnique(A,D,k),h=answered(A,D,k,T,hitChanceT(A,D,k,false,T)),s=state(D),m=N.m[s],c=D.downed?null:m&&m[k],dmg=avg(A,T)*ACTIONS[k].mult*(T.dmg||1)*(c?c[1]*(1+N.flow.dmg*(n||0)):1)*(T.wh&&DU.stays(k)?N.whip:1)*(A.posture==='off'?.75:1);
   return{T,h,dmg,s,kill:dmg*.88>=D.hp,may:dmg*1.2>=D.hp,down:!D.downed&&downs(k,s),brk:k==='overhead'&&s==='guard',cost:costOf(A,D,k),foot:N.foot[k],wh:!!T.wh,stays:!!T.wh&&DU.stays(k)};}finally{DU.look=was;}}DU.odds=odds;
 // what a man's next blow should do to Ilyas: how hard if it lands, and what of that he should be counted on for
-function threat(f){const K=hero(),it=f.intent,k=f._duW?'overhead':it&&ATTACKS.includes(it.cmd)?it.cmd:null;if(!k)return{k:null,up:!!f._duP,dmg:0,exp:it&&it.cmd==='grab'?9:0};const T=pickTechnique(f,K,k),d=avg(f,T)*ACTIONS[k].mult*(T.dmg||1)*N.foe.dmg*(f._duW?N.wind.dmg:1)*(f.hench?CREW.dmg:1);return{k,dmg:d,exp:d*(f._duW?J.big:J.hit)};}DU.threat=threat;
+function threat(f){if(isGun(f))return DU.gunThreat(f);if(f.intent&&f.intent.cmd==='hurl'&&!f._duW)return{k:'hurl',dmg:15,exp:9};const K=hero(),it=f.intent,k=f._duW?'overhead':it&&ATTACKS.includes(it.cmd)?it.cmd:null;if(!k)return{k:null,up:!!f._duP,dmg:0,exp:it&&it.cmd==='grab'?9:0};const T=pickTechnique(f,K,k),d=avg(f,T)*ACTIONS[k].mult*(T.dmg||1)*room().dmg*(f._duW?N.wind.dmg:1)*(f.hench?CREW.dmg:1);return{k,dmg:d,exp:d*(f._duW?J.big:J.hit)};}DU.threat=threat;
 // who acts before he does again, if this is what he does: each man, and how many times
 // (each man by what he means to do, not by a slash. A man on the floor rises free on his turn, and acts; one struck there has to get up first,
 // which is that turn gone, and no man coming at Ilyas. to: what the blow is to do to the man: delay, out, ground, near)
-const doing=f=>f._duW?heavy(f,hero())||'slash':f._duP?'wait':f.intent&&!f.downed?f.intent.cmd:'slash';
+const doing=f=>isGun(f)&&f._duW?'aimed':f._duW?heavy(f,hero())||'slash':f._duP?'wait':f.intent&&!f.downed?f.intent.cmd:'slash';
 function before(K,cost,D,to){to=to||{};const r=S.F.map(f=>f.ready),L=[],n={};r[K.idx]+=cost;if(D&&to.delay)r[D.idx]+=to.delay;for(const E of to.near||[])r[E.idx]+=N.shake;
-  for(let i=0;i<8;i++){const a=actorAt(r);if(a<0||a===K.idx)break;const f=S.F[a];if(f===to.out){r[a]+=1e6;continue;}n[a]=(n[a]||0)+1;const up=n[a]===1&&(f.downed&&f.noRise||!!to.ground&&f===D);if(up){r[a]+=actionCost(f,'getup');continue;}
+  for(let i=0;i<8;i++){const a=actorAt(r);if(a<0||a===K.idx)break;const f=S.F[a];if(f===to.out){r[a]+=1e6;continue;}n[a]=(n[a]||0)+1;if(f.team!==1){r[a]+=actionCost(f,'slash');continue;}const up=n[a]===1&&(f.downed&&f.noRise||!!to.ground&&f===D);if(up){r[a]+=actionCost(f,'getup');continue;}
     L.push(f);const c=L.indexOf(f)===L.length-1&&!(f===D&&to.ground)?doing(f):'slash';r[a]+=actionCost(f,c,moveCost(f,K,c))+approachCost(f,K,c);}return L;}DU.before=before;
-function delayOf(k,o,D){return D.downed?0:(o.down?N.fall:o.brk?N.brk:(covers(D)&&k!=='sweep')||DU.seenIt(D,k)?N.cover:0)+(k==='overhead'?N.back:0);}DU.delayOf=delayOf;
-const EASE={wait:[.55,.45]};   // what is left of a blow, and of a big one, when he holds
+function delayOf(k,o,D){if(o.gun)return o.delay;return D.downed?0:(o.down?N.fall:o.brk?N.brk:(covers(D)&&k!=='sweep')||DU.seenIt(D,k)?N.cover:0)+(k==='overhead'?N.back:0);}DU.delayOf=delayOf;
+const EASE={wait:[.55,.45],guard:[.5,.3]};   // what is left of a blow, and of a big one, when he holds
 // (what the page shows, and what his own judgement goes by: the men who come before him if this lands)
 const does=(k,o,D,m)=>({delay:delayOf(k,o,D)*(m||1),out:o.kill?D:null,ground:D.downed,near:k==='sweep'?DU.near(D):null});
 DU.after=(K,k,D,o)=>before(K,o.cost,D,does(k,o,D));
-function risk(K,L,foot,how){const e=EASE[how]||[1,1];const p=footBand(clamp(foot,0,6)),w=p==='set'?1:p==='committed'?1.14:1.5;let t=0;const seen={};for(const f of L){seen[f.idx]=(seen[f.idx]||0)+1;t+=(seen[f.idx]>1?J.hit*18*e[0]:threat(f).exp*e[f._duW?1:0])*w;}return t+(foot<=1?6:0);}
+function risk(K,L,foot,how){const e=EASE[how]||[1,1];const p=footBand(clamp(foot,0,6)),w=p==='set'?1:p==='committed'?1.14:1.5;let t=0;const seen={};for(const f of L){seen[f.idx]=(seen[f.idx]||0)+1;if(f.tgt!=null&&f.tgt!==0&&S.F[f.tgt]&&!S.F[f.tgt].dead)continue;t+=(seen[f.idx]>1?J.hit*18*e[0]:threat(f).exp*e[f._duW?1:0])*w;}return t+(foot<=1?6:0);}
 function worth(K,D,k,n,half){const o=odds(K,D,k,n),deal=Math.min(o.dmg,D.hp),th=threat(D).exp,hit=o.h,alive=before(K,o.cost*(half||1),D,{...does(k,o,D,hit),out:null,ground:false}),foot=K.foot-o.foot+0;
   // (if it lands he may be dead, or on the floor, and what was coming from him does not come)
-  const gone=before(K,o.cost*(half||1),D,{...does(k,o,D),out:D}),r1=risk(K,alive,foot),r2=risk(K,gone,foot),off=o.kill?1:o.down?(D._duW?1:.3):(k==='overhead'&&D._duW)?1:0;
-  const v=hit*(deal*J.deal+(o.kill?J.kill+th*J.off:o.may?J.kill*.27:0)+(o.down?J.down:0)+(o.brk?J.brk:0)+(k==='sweep'&&o.s==='guard'&&!o.kill?J.under:0)+(k==='overhead'&&!o.kill?J.back:0)+(D._duW&&off&&!o.kill?J.stop:0));
+  const gone=before(K,o.cost*(half||1),D,{...does(k,o,D),out:D}),r1=risk(K,alive,foot),r2=risk(K,gone,foot),off=o.kill?1:o.stop?(D._duW?1:.35):o.down?(D._duW?1:.3):(k==='overhead'&&D._duW)?1:0;
+  const v=hit*(deal*J.deal+(o.kill?J.kill+th*J.off:o.may?J.kill*.27:0)+(o.down?J.down:0)+(o.brk?J.brk:0)+(k==='sweep'&&o.s==='guard'&&!o.kill?J.under:0)+(k==='overhead'&&!o.kill?J.back:0)+(D._duW&&off&&!o.kill?J.stop:0))+(o.more||0);
   const near=k==='sweep'?hit*J.near*DU.near(D).length:0;
   return v+near-(1-hit*off)*r1-hit*off*r2-n*J.flow-(foot<2?5:0);}DU.worth=worth;
 // everything he could do: each man he can reach, each blow, with and without Flow, and to hold or give ground. Best first
-function plan(K){const L=[],fs=foes().filter(f=>!f.walkIn&&!f.clinch&&!tableBetween(K,f)&&!(S.divs.length&&divBetween(K,f))),was=getTgt(K),fl=flowN();
-  for(const D of fs){setTgt(K,D.idx);for(const k of ATTACKS){if(!cmdValid(K,D,k))continue;for(const n of fl?[0,fl]:[0])L.push({D,k,n,v:worth(K,D,k,n)});}}
+function plan(K){const L=[],fs=foes().filter(f=>!f.walkIn&&!f.clinch&&(gunner(K)||!tableBetween(K,f)&&!(S.divs.length&&divBetween(K,f)))),was=getTgt(K),fl=flowN();
+  for(const D of fs){setTgt(K,D.idx);for(const k of DU.cmds(K)){if(!cmdValid(K,D,k))continue;for(const n of fl?[0,fl]:[0])L.push({D,k,n,v:worth(K,D,k,n)});}}
   if(fs.length){const D=S.F[was]&&!S.F[was].dead&&fs.includes(S.F[was])?S.F[was]:fs[0];setTgt(K,D.idx);
-    if(cmdValid(K,D,'wait')){const c=costOf(K,D,'wait');L.push({D,k:'wait',n:0,v:-risk(K,before(K,c,null),K.foot+N.hold.foot,'wait')*J.wait+(K.foot<3?5:0)});}}
+    const h=gunner(K)?'guard':'wait';if(cmdValid(K,D,h)){const c=costOf(K,D,h);L.push({D,k:h,n:0,v:-risk(K,before(K,c,null),K.foot+N.hold.foot,h)*J.wait+(K.foot<3?5:0)});}}
   if(was!=null&&S.F[was])setTgt(K,was);L.sort((a,b)=>b.v-a.v);return L;}DU.plan=plan;
 
 // ---------- Ilyas on auto ----------
 // pol: 'plan' (his judgement), 'look' (one command to a state, as these rules first had it), 'rand', or a command by name: the last three
 // are what it was set against
 const LOOK={guard:'overhead',open:'thrust',coming:'sweep',wind:'sweep',set:'slash',down:'thrust'};
-function polPick(A,ok){const L=ATTACKS.filter(ok);if(!L.length)return null;return DU.pol==='rand'?L[Math.floor(S.rng()*L.length)]:L.includes(DU.pol)?DU.pol:L[0];}
-{const ac=aiChoice;aiChoice=function(i){const A=S.F[i];const was=ac.apply(this,arguments);if(!mine(A)||A.clinch||A.downed)return was;A.driveSel=null;
+function polPick(A,ok){const L=DU.cmds(A).filter(ok);if(!L.length)return null;return DU.pol==='rand'?L[Math.floor(S.rng()*L.length)]:L.includes(DU.pol)?DU.pol:L[0];}
+{const ac=aiChoice;aiChoice=function(i){const A=S.F[i];const was=ac.apply(this,arguments);if(!(mine(A)||gunner(A))||A.clinch||A.downed||was==='teamthrow')return was;A.driveSel=null;
   if(DU.pol==='plan'){const L=plan(A);if(!L.length)return was;if(DU.seen)DU.seen(L,A);setTgt(A,L[0].D.idx);DU.spend=L[0].n;return L[0].k;}
+  if(gunner(A)){const D=targetOf(A);DU.spend=flowN();return polPick(A,k=>cmdValid(A,D,k))||was;}
   const L=foes().filter(f=>!f.walkIn&&!f.clinch&&!tableBetween(A,f)&&!(S.divs.length&&divBetween(A,f)));if(L.length){L.sort((a,b)=>Math.abs(a.station-A.station)-Math.abs(b.station-A.station));setTgt(A,L[0].idx);}
   const D=targetOf(A);if(!D)return was;const ok=k=>cmdValid(A,D,k);DU.spend=flowN();
   return(DU.pol==='look'?(ok(LOOK[state(D)])?LOOK[state(D)]:null):polPick(A,ok))||was;};}

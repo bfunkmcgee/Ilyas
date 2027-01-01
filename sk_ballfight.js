@@ -74,6 +74,8 @@ const dry=(D,fn)=>{if(!isToy(D))return fn();const g=S.gore;S.gore='off';try{retu
 // ---------- Steeliea ----------
 // She is on his side and nobody's to command (isAI). She has more behind her than he has, and gets some of it back each time she is put down.
 const LADY_HP=220;
+// (the body she has at the dance: the cast's own heights are only for the other side, castBody, and beside him she was 204 cm and slighter)
+{const hb=S.hooks.body;S.hooks.body=(f,b)=>f&&f.ally&&f.name===LADY_KEY&&typeof ELVES!=='undefined'&&ELVES[LADY_KEY]?rebuild(b,ELVES[LADY_KEY].cm,ELVES[LADY_KEY].bulk):hb?hb(f,b):b;}
 function ladyJoins(x,z){const f=new Fighter(S.F.length,0,LADY_KEY,PLATE[LADY]);Object.assign(f,{seed:LADY_SEED,weaponKey:'dagger',skill:5,ally:true});f.scfg={seed:LADY_SEED,weapon:'dagger',skill:5,temper:'plain'};S.F.push(f);S.trails.push([]);
   const was=S.cfg.ally.weapon;S.cfg.ally.weapon='dagger';try{initFighter(f,[x,z],[[x,z],[620,96,1]]);}finally{S.cfg.ally.weapon=was;}f.maxHp=f.hp=LADY_HP;f.zMax=BALL.far-8;f.lane=f.dep=f.stepDep=z;f.tgt=1;standEasy(f);f.stow=true;f.build();return f;}
 {const ia=isAI;isAI=function(i){const f=S.F[i];return f&&f.ally&&S.story&&S.story.key==='duet'?true:ia(i);};}

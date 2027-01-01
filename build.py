@@ -147,7 +147,7 @@ def game_page(html):
     build_three()
     # Since V143 the fighting: Ilyas's blows as sequences (spike/phrase), and the dining room's fight rules, its panel and the men's own
     # sequences (spike/duel). They go over the game's planner, so after everything but the switches (docs/how/combat-sequences.md)
-    MOVE = MOVE_PARTS[:-1] + (('spike', 'three', 'out', 'three.js'), ('spike', 'phrase', 'phrase.js'), ('spike', 'phrase', 'whip.js'), ('spike', 'phrase', 'kills.js'), ('spike', 'duel', 'duel.js'), ('spike', 'duel', 'duelui.js'), ('spike', 'duel', 'crash.js'), ('spike', 'duel', 'bigblow.js'), ('spike', 'duel', 'blows.js'), ('spike', 'phrase', 'prowl.js')) + MOVE_PARTS[-1:]
+    MOVE = MOVE_PARTS[:-1] + (('spike', 'three', 'out', 'three.js'), ('spike', 'phrase', 'phrase.js'), ('spike', 'phrase', 'whip.js'), ('spike', 'phrase', 'kills.js'), ('spike', 'duel', 'duel.js'), ('spike', 'duel', 'duelui.js'), ('spike', 'duel', 'crash.js'), ('spike', 'duel', 'bigblow.js'), ('spike', 'duel', 'blows.js'), ('spike', 'duel', 'ball.js'), ('spike', 'phrase', 'prowl.js')) + MOVE_PARTS[-1:]
     names = ['phaser'] + [n[:-3] for n in LOOK_PARTS] + [n[-1][:-3] for n in MOVE[:-1]] + ['avenue', 'options']
     extra = [read(os.path.join('vendor', 'phaser.min.js'))] + [read(os.path.join('spike', 'phaser', n)) for n in LOOK_PARTS] + [read(os.path.join(*n)) for n in MOVE[:-1]] + [avenue_part(), read(os.path.join(*MOVE[-1]))]
     loader = read(os.path.join('boot', 'loader.js'))

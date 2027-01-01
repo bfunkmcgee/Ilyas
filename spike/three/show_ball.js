@@ -38,7 +38,7 @@ const SCENES = [
   ['', 'To the service door', 'You walk: she is with her guests', () => { begin('ball'); fast(walking); runExit('center'); fast(() => walking() && S.ball.met); }],
   ['6', 'The hallway and the security office', 'You walk: the hallway, then the case and the desk', () => { begin('wing'); }],
   ['7', 'Tuiolet gives the order', 'A scene, then the gunfight', () => { begin('order'); }],
-  ['8', 'The gunfight', 'Two pistols, on the old rules for now', () => { begin('order'); fast(fighting); }],
+  ['8', 'The gunfight', 'Two pistols, five rifles, then blades', () => { begin('order'); fast(fighting); }],
   ['', 'Empty guns', 'The last of the five, then blades', () => { begin('order'); fast(fighting); downAll(1); S.game.ex = null; startTurn(0); }],
   ['9', 'The empty ballroom', 'Filmed', () => { begin('duet'); }],
   ['', 'The chandeliers open', 'The change, the fall, and both of them on their feet', () => { begin('duet'); only(() => { const at = UFILM.view && UFILM.view.name === 'e_star2' && S.say && /toys/.test(S.say.text); if (S.say && !at) S.say.adv = true; return at; }, 90); }],

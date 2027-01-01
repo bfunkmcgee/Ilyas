@@ -59,16 +59,18 @@ const css=document.createElement('style');css.textContent=`
 .wrap.hud[data-duel] .opening.react .op-btns button small{color:#e6dcc0;font-size:13px}`;
 document.head.appendChild(css);
 const live=()=>DU.live(),human=()=>{const g=S.game,K=hero();return!!g&&g.phase==='input'&&g.active===0&&!isAI(0)&&!S.opening&&!!K&&!K.dead;};
-const plain=K=>!!K&&!K.downed&&!K.clinch&&K.weaponKey==='elven';
+const plain=K=>!!K&&!K.downed&&!K.clinch&&(K.weaponKey==='elven'||DU.gunner(K));
+// (the letter a man goes by: the guards in the hallway and the two machines all begin with the same one)
+const ini=f=>/^Elite guard/.test(f.name)?f.name.slice(-1):f.name==='Dozo'?'Dz':f.name==='Domo'?'Dm':f.name[0];
 const pct=x=>Math.round(x*20)*5+'%';   // (to the nearest five: the dice are twenty-sided, and no finer than that)
-const chip=(f,t)=>'<s class="du-chip" style="--c:'+f.color+';text-decoration:none">'+(t||f.name[0])+'</s>';
+const chip=(f,t)=>'<s class="du-chip" style="--c:'+f.color+';text-decoration:none">'+(t||ini(f))+'</s>';
 // who acts before he does again: a chip a man, and again for a man who acts twice
 const next=L=>L.length?L.slice(0,4).map(f=>chip(f)).join(''):'again';
 // what a blow does, in as few words as there are
 // (Iyla is a woman, names.md; the others in this room are men)
 const him=D=>D.name==='Iyla'?'her':'him';
 function what(o,D,k){const d=Math.round(o.dmg);if(o.kill)return'<q>Kills '+him(D)+'</q>';
-  const w=D._duW&&(k==='overhead'||o.down)?'stops '+him(D):o.brk?'breaks guard':o.down?'drops '+him(D):k==='sweep'&&o.s==='guard'?'opens guard':o.may?'may kill':'';return'<s class="n">'+d+' </s>'+(w?'<q>'+w+'</q>':'damage');}
+  const w=D._duW&&(k==='overhead'||o.down||o.stop)?'stops '+him(D):o.pin?'pins '+him(D):o.brk?'breaks guard':o.down?'drops '+him(D):k==='sweep'&&o.s==='guard'?'opens guard':o.may?'may kill':'';return'<s class="n">'+d+' </s>'+(w?'<q>'+w+'</q>':'damage');}
 // what the room offers: in full when there is one thing, short when there are two side by side
 const room=(m,two)=>m.cmd==='hurl'?(two?m.D.name+' into '+m.E.name:'Hurl '+m.D.name+' into '+m.E.name):m.cmd==='pane'?(two?m.D.name+' through '+divThe(m.w).replace(/^the /,''):'Put '+m.D.name+' through '+divThe(m.w)):m.cmd==='flip'?(two?'Flip the table':m.on?'Flip '+m.D.name+' off the table':'Flip the table on '+m.D.name):(two?'Lamp on '+m.D.name:'Drop the lamp on '+m.D.name);
 let dock=null,spells=false,memo='';
@@ -84,19 +86,19 @@ function others(){let L=[];for(const k of CMD_ORDER){const b=$('cmd-'+k);if(!b||
   const d=L.filter(q=>DIRTY.includes(q[4])).sort((a,b)=>parseInt(b[2])-parseInt(a[2]));L=L.filter(q=>!DIRTY.includes(q[4])||q===d[0]);if(L.length>1)L=L.filter(q=>q[4]!=='wait');return L.slice(0,6);}
 function draw(){const K=hero();if(!live()||!K||!build())return;const ok=human(),D=K.dead?null:targetOf(K),p=plain(K);if(!ok||!D){for(const b of dock.querySelectorAll('button'))b.disabled=true;memo='';return;}
   if(DU._turn!==S.game.turnNo){DU._turn=S.game.turnNo;spells=false;}
-  const fl=DU.flow(),n=DU.spend?fl:0,ae=K.aether||0,rooms=p&&!spells?roomMoves(K).slice(0,2):[],oth=p?null:others(),
+  const fl=DU.flow(),n=DU.spend?fl:0,ae=K.aether||0,rooms=p&&!spells?[...(typeof teamThrowInfo==='function'&&teamThrowInfo(K)?[{cmd:'teamthrow',D}]:[]),...(DU.gunner(K)?[]:roomMoves(K))].slice(0,2):[],gun=DU.gunner(K),oth=p?null:others(),
     key=[S.game.turnNo,D.idx,n,fl,ae,spells,p,K.foot,D.foot,D.hp,DU.state(D),K.station|0,D.station|0,rooms.map(m=>m.cmd+m.D.idx).join(),oth?oth.map(q=>q[0]).join():'',S.F.map(f=>(f.ready|0)+(f._duW?'w':'')).join()].join();
   if(key===memo)return;memo=key;let h='';
-  if(rooms.length)h+='<div class="du-rooms">'+rooms.map((m,i)=>'<button type="button" class="du-room" data-k="room'+(i+1)+'"><span>'+room(m,rooms.length>1)+'</span><em>'+pct(roomChance(K,m))+'</em></button>').join('')+'</div>';
+  if(rooms.length)h+='<div class="du-rooms">'+rooms.map((m,i)=>m.cmd==='teamthrow'?'<button type="button" class="du-room" data-k="team"><span>'+(rooms.length>1?'Throw '+D.name+' together':'With Steeliea: throw '+D.name+' into the statue')+'</span></button>':'<button type="button" class="du-room" data-k="room'+(i+1-(rooms[0].cmd==='teamthrow'?1:0))+'"><span>'+room(m,rooms.length>1)+'</span><em>'+pct(roomChance(K,m))+'</em></button>').join('')+'</div>';
   h+='<div class="du-grid'+(oth?' du-few':'')+'" style="--n:'+(oth?Math.min(6,Math.max(2,oth.length)):spells?3:4)+'">';
   if(oth)h+=oth.map(([k,a,b,t])=>'<button type="button" class="du-c" data-k="'+k+'"><b>'+a+'</b><em>'+b+'</em><span>'+t+'</span></button>').join('')||'<button type="button" class="du-c du-full" data-k="wait"><b>Wait</b></button>';
   else if(spells)for(const k in SPELLS){const q=$('mg-'+k);if(!q||q.hidden)continue;const inf=spellInfo(K,D,k),m=/\d+%/.exec(inf.h||'');h+='<button type="button" class="du-c" data-s="'+k+'"'+(q.disabled?' disabled':'')+'><b>'+SPELLS[k].name+'</b><em>'+(m?m[0]:'')+'</em><span>'+(ae<SPELLS[k].cost?'Needs '+SPELLS[k].cost+' Aether':SPELLS[k].cost+' Aether')+'</span></button>';}
-  else for(const k of ATTACKS){if(!cmdValid(K,D,k)){h+='<button type="button" class="du-c" disabled><b>'+ACTIONS[k].name+'</b><em></em><span>Out of reach</span></button>';continue;}
+  else for(const sl of ATTACKS){const k=gun?slotAction(K,D,sl):sl,nm=gun?DU.gunName(k):ACTIONS[k].name;if(!cmdValid(K,D,k)){h+='<button type="button" class="du-c" disabled><b>'+nm+'</b><em></em><span>Out of reach</span></button>';continue;}
     const o=DU.odds(K,D,k,n),L=DU.after(K,k,D,o),w=what(o,D,k);
-    h+='<button type="button" class="du-c" data-k="'+k+'"><b>'+ACTIONS[k].name+(K.foot-o.foot<2?'<i>◆</i>':'')+'</b><em>'+pct(o.h)+'</em><span>'+w+'</span><u>'+next(L)+'</u></button>';}
+    h+='<button type="button" class="du-c" data-k="'+sl+'"><b>'+nm+(K.foot-o.foot<2?'<i>◆</i>':'')+'</b><em>'+pct(o.h)+'</em><span>'+w+'</span><u>'+next(L)+'</u></button>';}
   h+='</div>';
   if(p){const st=DU.steps(K),short=footMaxOf(K)-K.foot,mage=$('magic')&&!$('magic').hidden,mx=DU.N.flow.max;
-    h+='<div class="du-row"><button type="button" data-k="wait"'+(cmdValid(K,D,'wait')?'':' disabled')+'>Hold<small>'+(st?'steps back':short>0?'+'+Math.min(DU.N.hold.foot,short)+' balance':'braced')+'</small></button>'+
+    h+='<div class="du-row"><button type="button" data-k="wait"'+(cmdValid(K,D,gun?'guard':'wait')?'':' disabled')+'>'+(gun?'Cover':'Hold')+'<small>'+(gun?DU.coverWord(K):st?'steps back':short>0?'+'+Math.min(DU.N.hold.foot,short)+' balance':'braced')+'</small></button>'+
      '<button type="button" data-x="flow"'+(n?' class="on"':'')+(fl&&!spells?'':' disabled')+'>Flow<i><b>'+'◆'.repeat(fl)+'</b>'+'◆'.repeat(mx-fl)+'</i><small>'+(n?'+'+Math.round(DU.N.flow.dmg*fl*100)+'% this blow':fl?'tap to use':'none yet')+'</small></button>'+
      (mage?'<button type="button" data-x="aether"'+(spells?' class="on"':'')+'>Aether '+ae+'<small>'+(spells?'back':'spells')+'</small></button>':'')+'</div>';}
   if(p&&!spells&&DU.stat.own<=1){const f=foes()[0];if(f)h+='<p class="du-key">'+chip(f)+' acts before Ilyas again. <i>◆</i> Off balance after.</p>';}
@@ -106,9 +108,9 @@ function draw(){const K=hero();if(!live()||!K||!build())return;const ok=human(),
 
 // ---------- over each man ----------
 // what he means to do and how hard; and over that the state he is in, when it is one that changes what works on him
-{const l0=flowLabel;flowLabel=function(f,it,a,b){const r=l0.apply(this,arguments)||{a,b};if(!live())return r;const s=DU.state(f);if(!s)return r;const t=DU.threat(f),d=Math.round(t.dmg),nm=r.a.replace(/^▸ /,'').split(' · ')[0];
-  const does=t.up?'winds up next':(t.k&&d?nm+' '+d:nm)+(f._back?', from behind':'');
-  return s==='wind'?{a:'Big blow '+d,b:f._back?'from behind':'',tone:TONE.wind}:s==='set'?{a:does[0].toUpperCase()+does.slice(1),b:'',tone:TONE.set}:{a:DU.WORD[s],b:does,tone:TONE[s]};};}
+{const l0=flowLabel;flowLabel=function(f,it,a,b){const r=l0.apply(this,arguments)||{a,b};if(!live())return r;const s=DU.state(f);if(!s)return r;const t=DU.threat(f),d=Math.round(t.dmg),nm=t.nm||r.a.replace(/^▸ /,'').split(' · ')[0],T=targetOf(f),her=T&&T.ally&&t.k!=='hurl'?' on '+T.name:'';
+  const does=(t.up?t.up===true?'winds up next':t.up:(t.k&&d?nm+' '+d:nm))+her+(f._back?', from behind':'');
+  return s==='wind'?{a:(isGun(f)?'Taking aim ':'Big blow ')+d+her,b:f._back?'from behind':'',tone:TONE.wind}:s==='set'?{a:does[0].toUpperCase()+does.slice(1),b:'',tone:TONE.set}:{a:isGun(f)?DU.gunWord(f,s):DU.WORD[s],b:does,tone:TONE[s]};};}
 // (a man at his back is in his own label now, and Flow is on its button: neither is said twice)
 {let L=false;const fa=facingAway;facingAway=function(){return L?false:fa.apply(this,arguments);};const dl=drawLabels;drawLabels=function(){L=live();try{return dl.apply(this,arguments);}finally{L=false;}};}
 {const hb=hudBadgeAt;hudBadgeAt=function(){return live()?{top:-9e3,right:0}:hb.apply(this,arguments);};}
