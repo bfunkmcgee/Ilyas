@@ -20,7 +20,5 @@ export const SHOTS = {
   c_lady(t, d, R) { const h = R.l.head, u = ease(t / d); return { p: [h.x - lerp(64, 46, u), lerp(136, 188, u), h.z - lerp(60, 44, u)], t: [h.x, lerp(131, 126, u), h.z], fov: 44, who: 'L', shake: .05 }; },
   // his face, and what he has not seen yet behind him
   c_late(t, d, R) { const h = R.k.head, u = ease(t / d); return { p: [lerp(150, 146, u), lerp(128, 116, u), lerp(-22, -10, u)], t: [lerp(238, 246, u), lerp(130, 104, u), -112], fov: 52, who: 'K', shake: .05 }; },
-  c_play(t, d, R) { const g = her(R), u = ease(t / d); return { p: rel(g, lerp(46, 38, u), lerp(112, 118, u), lerp(196, 168, u)), t: rel(g, 0, lerp(104, 112, u), 0), fov: 44, who: '', shake: .06 }; },
-  // among them, on the side he is on: they have gone back to their ball, and he to his door
-  c_rest(t, d) { const u = ease(t / d); return { p: [lerp(384, 372, u), lerp(196, 188, u), lerp(-268, -258, u)], t: [lerp(246, 238, u), lerp(100, 104, u), -56], fov: lerp(50, 46, u), who: 'K', all: true, shake: .06 }; }
+  c_play(t, d, R) { const g = her(R), u = ease(t / d); return { p: rel(g, lerp(46, 38, u), lerp(112, 118, u), lerp(196, 168, u)), t: rel(g, 0, lerp(104, 112, u), 0), fov: 44, who: '', shake: .06 }; }
 }; void cl;

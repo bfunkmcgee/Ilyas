@@ -5,10 +5,13 @@ import { lerp, ease, cl } from './shape.js';
 const C = () => S.ball.court, her = R => C().her(R.now), him = R => C().man(R.now), cam = (p, t, fov, o) => Object.assign({ p, t, fov, who: '', shake: .05 }, o);
 const hands = R => { const m = him(R), a = escOut(m, m.q.H[1]); return a; };
 export const SHOTS = {
+  // nose to nose, and she between them at the foot of the stair; then what lies on the floor when they have gone from it
+  l_row(t, d) { const u = ease(t / d); return cam([lerp(528, 522, u), lerp(124, 127, u), lerp(128, 112, u)], [lerp(474, 476, u), lerp(118, 121, u), -62], 48, { clear: true }); },
+  l_glove(t, d) { const u = ease(t / d), G = ESC.glove; return cam([G[0] - lerp(7, 3, u), lerp(11, 15, u), G[2] + lerp(72, 62, u)], [G[0] + lerp(0, 3, u), lerp(13, 17, u), G[2] - 14], 46, { clear: true, close: 20 }); },
   // beside the one, and beside the other: the same picture twice, turned about; and then she comes on past us, and what she has done is behind her
   l_one(t, d) { const u = ease(t / d), x = (ESC.lordAt[0][0] + ESC.beside[0][0]) / 2; return cam([x - lerp(6, 2, u), lerp(130, 132, u), lerp(50, 38, u)], [x, lerp(128, 131, u), -66], 42, { clear: true }); },
   l_other(t, d) { const u = ease(t / d), x = (ESC.lordAt[1][0] + ESC.beside[1][0]) / 2; return cam([x + lerp(6, 2, u), lerp(130, 132, u), lerp(78, 66, u)], [x, lerp(128, 131, u), -38], 42, { clear: true }); },
-  l_past(t, d) { const u = ease(t / d); return cam([lerp(458, 464, u), lerp(122, 124, u), lerp(158, 142, u)], [lerp(456, 474, u), lerp(108, 104, u), -44], 50, { clear: true }); },
+  l_past(t, d) { const u = ease(t / d); return cam([lerp(458, 470, u), lerp(122, 112, u), lerp(158, 134, u)], [lerp(456, 479, u), lerp(108, 92, u), -44], 50, { clear: true }); },
   // he has started for the door, and somebody comes after him
   a_go(t, d, R) { const u = ease(t / d), m = him(R); return cam([ESC.from - lerp(122, 112, u), lerp(118, 122, u), -ESC.him + lerp(34, 26, u)], [lerp(ESC.from + 30, m.x, .5), 124, -ESC.him - 2], 50, { who: 'K' }); },
   a_hand(t, d, R) { const u = ease(t / d), m = him(R); return cam([ESC.from - lerp(98, 88, u), lerp(130, 133, u), -ESC.him + lerp(10, 16, u)], [m.x + 20, lerp(134, 136, u), -ESC.him - lerp(6, 7, u)], 48, { who: 'K' }); },

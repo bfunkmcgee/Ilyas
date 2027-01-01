@@ -17,12 +17,13 @@ import { stands, beside, SHOTS as COATS, WAKES, BACK, FALLS, door, release as le
 import { lights } from './chaperone.js';
 import { SHOTS as COURT } from './peace.js';
 import { SHOTS as ESCORT } from './escort.js';
+import { glove, release as letGlove } from './glove.js';
 /* global gateAt, battleToys, toyAim, SPOT, S, hero, reduceMotion, acc, DT, BALL, TOY, TOGETHER, ballH, DANCE, GROUPS, STAFF, GUESTS, TUI_AT, crowdScene, courtRed, courtStar */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v3 = q => [q.x, q.y, q.z], rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 export const film = { dressed: () => crowd().folk.ready(0), hers: () => crowd().ready(true), shots: null, hid: null, shot: null, n: 0, ms: 0, fine: 1, auto: true, slow: 0, was: 0, cam: null, at: null, crowd: 0 };
 let room = null; const place = () => room || (room = new Ballroom(inkOf()));
 export function warm() { return place().warm() && crowd().ready() && ahead(window.THREED); }
-export function release() { if (room) { room.free(); room = null; } letCrowd(); letToys(); letStands(); }
+export function release() { if (room) { room.free(); room = null; } letCrowd(); letToys(); letStands(); letGlove(); }
 // ---------- the shots ----------
 // each is given t (how long it has been up), d (how long it is to be) and who is there, and says where the lens is (p), what it looks at (t), how wide it is across the
 // narrow side of the picture (fov), how far it leans (roll), who of the three is in it (who: K, L, T), and whether the crowd is (no: false). b is the beat of the dance.
@@ -254,6 +255,8 @@ export function shoot(c, view, B, T3) { const t0 = performance.now(), fn = SHOTS
   const scenes = them.map(e => e.f.scene);
   // (the two big chandeliers: part of the room, whoever the shot is of, but inked as its people are)
   if (Y && q.toys !== false) { for (const e of Y.es) { const l = pl.at(e.chest, cam), z = e.chest.clone().applyMatrix4(cam.matrixWorldInverse).z; for (const m of e.f.mats) lit(m, z, tone(l), wash(l)); scenes.push(e.f.scene); } const l = pl.at(V3(focus.x, BALL.toy.y, focus.z), cam); lit(Y.mat, 0, tone(l), wash(l)); scenes.push(Y.scene); }
+  // (what one of the two lords throws down, and the other picks up)
+  { const g = Q.court && Q.court.glove ? glove(Q.court.glove(now)) : null; if (g) { const l = pl.at(g.at, cam), z = g.at.clone().applyMatrix4(cam.matrixWorldInverse).z; lit(g.mat, z, tone(l), wash(l)); scenes.push(g.scene); } }
   if (list.length) { const U = W.u, p = V3(), M = new Map(); U.page.value.set(0, 0, 0, 0); U.zAt.value = fz; U.zR.value = zR; U.haze.value.set(...fogC, fogK); LIT.n = W.put(list, e => { const key = Math.round(e.x / 90) + ',' + Math.round(e.z / 90) + ',' + Math.round(e.y / 90); let v = M.get(key); if (!v) { const l = pl.at(p.set(e.x, e.y + 100, e.z), cam); M.set(key, v = [...wash(l, redAt(e.x, e.y + 4, e.z)), tone(l)]); } return v; }, P); scenes.push(W.scene); }
   film.crowd += (performance.now() - tc - film.crowd) * .1;
   const li = pl.at(focus, cam), Dv = [li.dir.x, li.dir.y], n = Math.hypot(...Dv) || 1, lv = [Dv[0] / n * .74, Dv[1] / n * .60, .50], ln = Math.hypot(...lv);

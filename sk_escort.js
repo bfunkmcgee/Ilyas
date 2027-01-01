@@ -1,15 +1,16 @@
 // ===== ESCORT START =====
 // What the Peacemaker does at the ball once she is in the room (his script, "The prologue, line by line": the two lords, the arm, the walk). It goes on from sk_peace.js in the same scene.
-// Two old lords do not speak. She stops beside the one and tells him something about the other, and then beside the other and tells him the same of the first; by the time she is past them it
-// is true (his word, 1 January 2027: less cheesy, and a glimpse of how she moves people. It is what she did to the two families: a friend of both, and every word of it so). A guard stops Ilyas, who was the last to bow; she takes his arm as if she had been
+// Two old lords quarrel, and the one throws his glove at the other's feet. She stops beside each of them and says something of the other that is true and that he can use, and nothing of
+// peace; by the time she is past them the glove has been picked up (his words, 1 January 2027: less cheesy, a glimpse of how she moves people, and to each of them what serves his own ends).
+// A guard stops Ilyas, who was the last to bow; she takes his arm as if she had been
 // looking for him all evening. Then the two of them cross the floor to the service door, and the player does the walking: he holds, and they go; he lets go, and they stand. Those who stand
 // along their way turn from their talk as she comes by, one bows and another inclines his head, and go on with it; and nobody looks at him. S.ball.court has all of it, as it had the entrance; the pictures are spike/three/escort.js's, the holding is sk_escortui.js's.
-Object.assign(BALLSAYS.peace,{means:[PEACE,'He means to apologize tonight. Be kind about it.'],mask:['Guard','I don\u2019t know this mask, sir.'],you:[PEACE,'There you are.'],
+Object.assign(BALLSAYS.peace,{grain:[PEACE,'Half his barges are standing empty. How is your grain keeping?'],vote:[PEACE,'Your boy goes before the Council in spring. He has a vote, you know.'],mask:['Guard','I don\u2019t know this mask, sir.'],you:[PEACE,'There you are.'],
   eat:[PEACE,'When did you last eat?'],dinner:[HERO_NAME,'Somebody asked me to dinner tonight. I couldn\u2019t...'],stay:[PEACE,'...stay. I know, dear.'],there:[PEACE,'There. Nobody will trouble you now.']});
 PLATE.Guard='#aab4c8';
-// lords: who they are; lordAt: where each of them stands, and lordTo where he goes to meet the other; clasp: where their hands meet; beside: where she stops by each.
+// lords: who they are; lordAt: where each of them stands, and lordTo where he goes to meet the other; rowAt: where they stand when they quarrel; glove: where it falls; beside: where she stops by each.
 // him, her: how deep each of the two walks; from, to: where the walk begins and ends. door: where they stand before it
-const ESC={lords:['m8','m12'],lordAt:[[550,58],[392,32]],lordTo:[[511,46],[441,44]],clasp:[476,87,-45],beside:[[521,74],[424,46]],him:98,her:45,lead:7,from:206,to:-1064,guard:[37,27],door:{him:[-1138,152],her:[-1095,154]},step:38,beat:.72};
+const ESC={lords:['m8','m12'],lordAt:[[550,58],[392,32]],lordTo:[[514,46],[443,44]],rowAt:[[508,47],[452,45]],glove:[486,1.4,-38],beside:[[521,74],[424,46]],him:98,her:45,lead:7,from:206,to:-1064,guard:[37,27],door:{him:[-1138,152],her:[-1095,154]},step:38,beat:.72};
 
 // ---------- a man who walks ----------
 // (the same footfalls as hers, sk_sorrel.js, on another body, without a skirt to go under)
@@ -50,7 +51,7 @@ function escortBody(C,P,t,i,g){const n=C.near?C.line.indexOf(P.who.id):-1,N=n>=0
   const e={x,y,z:-d,yaw,h:1,q};if(!P.pose||N||k<.05)escLook(e,[g.x,g.y+128,g.z],N||P.talk?turn:1,kb*1.05+kn*.5);return e;}
 function escortScene(t=S.t){const C=S.ball.court,C0=C.from,rows=[],list=[],keys=new Map(),g=C.her?C.her(t):null,K=C.part==='lords'||C.part==='guard',ring=C.ring&&C.ring(t);
   C0.at.forEach((P,i)=>{const id=P.who.id;if(C.gone.has(id)||ring&&ring.has(id))return;let y=P.y;if(P.who.lift)y=lerp(-BALL.lift.deep,BALL.lift.up,sstep(S.ball.lift));const N=C.near&&C.near.get(id),key=P.cls!=null&&!N?P.cls:null;
-    let e=key!=null?keys.get(key):null;if(!e){if(K&&!N){const[q,yaw]=courtBody(C0,P,t,i,g||{x:BALL.stair.x,y:0,z:-60});e={row:rows.push(q)-1,yaw,own:P.lead};}else{const b=escortBody(C,P,t,i,g);e={row:rows.push(b.q)-1,yaw:b.yaw,N};}if(key!=null)keys.set(key,e);}
+    let e=key!=null?keys.get(key):null;if(!e){if(K&&C.lord&&C.lord.row!=null&&key==null&&!P.pose&&P.y===0&&Math.hypot(P.x-480,P.d-46)<250){const b=lordsGawk(C,P,t,i);e={row:rows.push(b.q)-1,yaw:b.yaw};}else if(K&&!N){const[q,yaw]=courtBody(C0,P,t,i,g||{x:BALL.stair.x,y:0,z:-60});e={row:rows.push(q)-1,yaw,own:P.lead};}else{const b=escortBody(C,P,t,i,g);e={row:rows.push(b.q)-1,yaw:b.yaw,N};}if(key!=null)keys.set(key,e);}
     list.push({who:P.who,x:N?N.x:P.x,y:N?0:y,z:N?-N.d:-P.d,yaw:e.yaw,h:P.who.h,row:e.row,play:'stand'});});
   for(const m of C.men){const b=m.at(t);rows.push(b.q);list.push({who:m.who,x:b.x,y:b.y||0,z:b.z,yaw:b.yaw,h:b.h,row:rows.length-1,play:'stand'});}
   if(ring)for(const[,b]of ring){rows.push(b.q);list.push({who:b.who,x:b.x,y:0,z:b.z,yaw:b.yaw,h:b.h,row:rows.length-1,play:'stand'});}
@@ -61,30 +62,56 @@ const escGuest=id=>GUESTS.find(G=>G.id===id)||STAFF.find(G=>G.id===id);
 function escStand(C,x,d,yaw,t){const W=C.W0||(C.W0=sorrelWay({way:[[x,d],[x+60,d]],t0:1e6})),g=sorrelAt(W,0,t);return Object.assign(g,{x,z:-d,y:0,yaw,q:Object.assign(g.q,{way:Object.assign(g.q.way,{x,y:0,z:-d,yaw,t})})});}
 
 // ---------- the two lords ----------
-// L: when she says it to the one and to the other (say), and when they go to each other (turn). Till then each stands with his back half turned on the other and looks past everybody
-function lordBody(C,i,t){const L=C.lord,s=i?-1:1,B=DANCE.HOUSE.m,G=escGuest(ESC.lords[i]),[x0,d0]=ESC.lordAt[i],br=Math.sin(t*1.4+i*2),h0=3.06*B.sz,z=1.02*B.sz,u=L.say[i]==null?-9:t-L.say[i],ear=sstep((u-.25)/.45)*(1-sstep((u-2.15)/.55)),far=sstep((u-2.25)/.75),on=L.turn==null?-9:t-L.turn,foe=ESC.lordAt[1-i],
-    back=Math.PI/2-s*.50,yaw=courtTurn(back,Math.atan2(d0-foe[1],foe[0]-x0),far*.42);
-  if(on<.35+.12*i){const q=standPose(B,{drop:1+.4*br,lean:-.03+.03*ear,ts:-s*.05*ear,A:[[2.4,h0,7.2*z],[-2.8,h0,-7.2*z]],R:[-7,4,-36],L:[-7,-3,-34]}),g={x:x0,z:-d0,y:0,yaw,h:G.h,q},H=C.her?sorrelAt(C.W,t):g;
+// (a way through places, each at its time, without a stop in it)
+const escKey=(u,K)=>{let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const[a,p]=K[i],[b,q]=K[i+1];return courtMix(p,q,sstep((u-a)/(b-a)));};
+// The quarrel, in seconds from its start: he of the gold coat says it with a finger on the other's chest (jab), and the other has his glove off (off), draws back (cock) and throws it (go); it lies there (land)
+const ROW={jab:[.28,.78,1.34],off:1.82,pull:2.12,cock:2.36,go:2.60,land:2.90};
+// What is made up, when they have gone to each other (from when the first of them stands there): the glove picked up, held out, and taken
+const MEND={down:.05,pick:.92,up:1.12,hold:1.60,reach:2.20,take:2.78,nod:3.25,talk:4.6};
+// L: when they quarrel (row), part (part), when she says it to the one and to the other (say), and when they go to each other (turn). Between, each stands with his back half turned on the other
+function lordBody(C,i,t){const L=C.lord,s=i?-1:1,B=DANCE.HOUSE.m,G=escGuest(ESC.lords[i]),[x0,d0]=ESC.lordAt[i],br=Math.sin(t*1.4+i*2),h0=3.06*B.sz,z=1.02*B.sz,u=L.say[i]==null?-9:t-L.say[i],ear=sstep((u-.25)/.45)*(1-sstep((u-2.35)/.55)),far=sstep((u-2.45)/.75),on=L.turn==null?-9:t-L.turn,foe=ESC.lordAt[1-i],
+    back=Math.PI/2-s*.50,yaw=courtTurn(back,Math.atan2(d0-foe[1],foe[0]-x0),far*.42),q0=o=>standPose(B,Object.assign({drop:1+.4*br,A:[[2.4,h0,7.2*z],[-2.8,h0,-7.2*z]],R:[-7,4,-36],L:[-7,-3,-34]},o));
+  if(L.row!=null){const[x,d]=ESC.rowAt[i],v=t-L.row,lay=sstep((v-ROW.land+.05)/.22),face=i?0:Math.PI;
+    if(L.part!=null&&t>=L.part+.22*i){const W=L.off[i]||(L.off[i]=manWay([ESC.rowAt[i],ESC.lordAt[i]],L.part+.22*i,{h:G.h,step:34,beat:.52})),g=manAt(W,t);return escLook(g,escOut(g,DANCE.madd(g.q.head,[1,-.10,0],60)));}
+    let q;if(!i){const J=ROW.jab.reduce((a,b)=>a+Math.exp(-(((v-b)/.11)**2)),0),up=sstep((v+.25)/.3)*(1-sstep((v-ROW.go+.28)/.3));q=q0({px:2.5*up-2.5*lay,lean:.03+.09*up+.03*J-.07*lay,ts:-.10*up,R:[-7,4,-36],L:courtMix([4,4,-43],[23+11*J,-3,-15+3*J],up)});}
+    else{const R=escKey(v,[[ROW.off-.45,[5,4,-43]],[ROW.off,[19,-5,-18]],[ROW.pull,[13,12,-9]],[ROW.cock,[6,21,7]],[ROW.go+.10,[28,10,-31]],[ROW.land+.25,[20,9,-38]],[ROW.land+.9,[6,4,-43]]]),Lh=escKey(v,[[ROW.off-.45,[5,4,-43]],[ROW.off,[17,-6,-20]],[ROW.pull,[15,-3,-24]],[ROW.cock,[7,3,-38]],[ROW.go,[5,4,-43]]]),thr=Math.exp(-(((v-ROW.go-.04)/.16)**2));q=q0({px:-2.2,lean:-.07+.17*thr,ts:.16*thr,R,L:Lh});}
+    const g={x,z:-d,y:0,yaw:face,h:G.h,q},o=ESC.rowAt[1-i];return escLook(g,courtMix([o[0],150,-o[1]],[ESC.glove[0],20,ESC.glove[2]],i?0:lay*.9));}
+  if(on<.35+.12*i){const g={x:x0,z:-d0,y:0,yaw,h:G.h,q:q0({lean:-.03+.03*ear,ts:-s*.05*ear})},H=C.her?sorrelAt(C.W,t):g;
     // (out over the room, a little down; then aside to her, not turning to her; and then across to him)
-    const out=escOut(g,DANCE.madd(q.head,[1,-.06,-s*-.12],60)),her=[H.x,152,H.z];return escLook(g,courtMix(courtMix(out,her,ear*.55),[foe[0],146,-foe[1]],far));}
-  // (each goes to the other, to be told what he has been told he will be; they stop together, and neither of them says anything; both incline their heads at once)
-  const W=L.way[i]||(L.way[i]=manWay([ESC.lordAt[i],ESC.lordTo[i]],L.turn+.35+.12*i,{h:G.h,step:30,beat:.56})),g=manAt(W,t),q=g.q,end=.35+W.end,a=on-end,nod=sstep((a-.45)/.40)*(1-sstep((a-1.15)/.5)),join=sstep((a-1.25)/.7)*(1-sstep((a-3.6)/.8)),talk=sstep((a-4.2)/.8);g.yaw=courtTurn(g.yaw,i?-.02:Math.PI+.02,sstep((a+.4)/.5));
-  if(nod>0)g.q=courtLean(q,.24*nod,1.3*nod);if(talk>0)g.q=courtBlend(g.q,courtStand(B,'m',t,3+i*4,{k:0,talk:.8,deep:1,v:0}),talk);
-  if(join>0){const rest=escOut(g,g.q.H[0]),c=ESC.clasp,p=courtMix(rest,[c[0]+s*3.2,c[1]+(i?-.8:.8),c[2]+(i?1.2:-1.2)],join);p[1]+=6*Math.sin(Math.PI*join);p[1]+=1.1*Math.sin(a*7)*Math.max(0,1-Math.abs(a-2.5)/.6);escArm(g.q,0,escLoc(g,p));}
-  return escLook(g,[foe[0]+(ESC.lordTo[1-i][0]-foe[0]),140,-ESC.lordTo[1-i][1]],1,nod*.85);}
-// she by the one of them and by the other: a look across at him she speaks of, and then to him she speaks to, close, as if it were nothing. And when she goes she does not look back
-function lordsHer(C,t){const L=C.lord,g=sorrelAt(C.W,t),i=C.by;if(i==null)return g;const u=t-L.say[i],[ax,ad]=ESC.lordAt[i],[bx,bd]=ESC.lordAt[1-i],c=sstep((u+.35)/.4)*(1-sstep((u-.95)/.5)),n=sstep((u-.95)/.5);courtHerLook(g,[bx,150,-bd],c);courtHerLook(g,[ax,152,-ad],n);
-  const h=sstep((u-1.2)/.5)*(1-sstep((u-2.4)/.5)),k=i?0:1;if(h>0)g.q.H[k]=courtMix(g.q.H[k],DANCE.madd(g.q.H[k],[9,3.5,0]),h);return g;}
+    const out=escOut(g,DANCE.madd(g.q.head,[1,-.06,s*.12],60)),her=[H.x,152,H.z];return escLook(g,courtMix(courtMix(out,her,ear*.55),[foe[0],146,-foe[1]],far));}
+  // (each goes to the other for his own reasons. He of the gold coat goes down for the glove, which an old man of his house does not do, and holds it out; the other lets him wait a moment, and takes it)
+  const W=L.way[i]||(L.way[i]=manWay([ESC.lordAt[i],ESC.lordTo[i]],L.turn+.35+.12*i,{h:G.h,step:32,beat:.54})),g=manAt(W,t),a=t-lordsMet(L),M=MEND,o=ESC.lordTo[1-i],V=ESC.glove,nod=sstep((a-M.nod)/.40)*(1-sstep((a-M.nod-.75)/.5)),talk=sstep((a-M.talk)/.8);g.yaw=courtTurn(g.yaw,i?0:Math.PI,sstep((t-W.t0-W.end+.3)/.5));let eye=[o[0],146,-o[1]];
+  if(!i){const k=sstep((a-M.down)/.70)*(1-sstep((a-M.up)/.75)),down=sstep((a-M.down-.15)/.6)*(1-sstep((a-M.up)/.45)),give=sstep((a-M.up-.35)/.65)*(1-sstep((a-M.take-.12)/.6));if(k>0)g.q=courtLean(courtBlend(g.q,courtStand(B,'m',t,3,{k,kneel:true}),Math.min(1,k*3)),.50*k,0);
+    if(down>0)escArm(g.q,1,escLoc(g,[V[0]+4,13,V[2]-1]),down);{const c=sstep((a-M.up+.05)/.4)*(1-sstep((a-M.take)/.6));if(c>0)escArm(g.q,1,escLoc(g,[o[0]+45,80,-29]),c);}if(give>0)escArm(g.q,1,escLoc(g,[o[0]+47,99,-43]),give);eye=courtMix(eye,[V[0],6,V[2]],down);}
+  else{const d=sstep((a-M.down-.3)/.5)*(1-sstep((a-M.up-.2)/.6)),take=sstep((a-M.reach)/.52)*(1-sstep((a-M.take-.15)/.65));if(take>0)escArm(g.q,0,escLoc(g,[o[0]-43,98,-42]),take);eye=courtMix(eye,[V[0],30,V[2]],d);eye=courtMix(eye,[478,96,-42],sstep((a-M.hold-.1)/.4)*(1-sstep((a-M.take-.2)/.4)));}
+  if(nod>0)g.q=courtLean(g.q,.20*nod,1.1*nod);if(talk>0)g.q=courtBlend(g.q,courtStand(B,'m',t,3+i*4,{k:0,talk:.8,deep:1,v:0}),talk);return escLook(g,eye,1,nod*.7);}
+// (when the first of them stands before the other)
+const lordsMet=L=>L.turn+.35+(L.way[0]?L.way[0].end:1.3)-.25;
+// The glove: where the middle of its cuff is and which way its fingers and its back go; nothing when it is on his hand or put away. In a hand it hangs from it by the cuff
+function lordsGlove(C,t){const L=C.lord,V=ESC.glove,LIE=[[.84,0,.54],[0,1,0]];if(!L)return null;const held=(i,k,x)=>{const g=lordBody(C,i,t),J=DANCE.joints(g.q),H=g.q.H[k],d=DANCE.nrm(DANCE.sub(H,J.E[k])),p=escOut(g,DANCE.madd(H,d,11));return{p,x:DANCE.nrm(x),y:[0,0,1]};},as=(p,[x,y])=>({p,x,y});
+  if(L.row!=null){const u=t-L.row;if(u<ROW.pull-.16)return null;if(u>=ROW.land)return as(V,LIE);const th=sstep((u-ROW.cock)/.2);if(u<ROW.go+.06)return held(1,0,courtMix([.12*Math.sin(u*9),-1,0],[-.5,.9,.1],th));
+    const a=held(1,0,[-.5,.9,.1]),k=(u-ROW.go-.06)/(ROW.land-ROW.go-.06),p=courtMix(L.let||(L.let=a.p),V,k);p[1]+=9*Math.sin(Math.PI*k);return{p,x:DANCE.nrm(courtMix([-.5,.9,.1],[.84,0,.54],k)),y:DANCE.nrm(courtMix([0,0,1],[0,1,0],k))};}
+  if(L.turn==null)return as(V,LIE);const a=t-lordsMet(L),M=MEND;if(a<M.pick)return as(V,LIE);if(a>M.take+2.2)return null;
+  if(a<M.take){const g=sstep((a-M.up-.5)/.5);return held(0,1,courtMix([-.1+.12*Math.sin(a*8)*(1-g),-1,0],[-.90,-.35,.10],g));}return held(1,0,courtMix([.90,-.35,.10],[.06*Math.sin(a*8),-1,0],sstep((a-M.take)/.5)));}
+// she by the one of them and by the other: he she speaks to, and across at him she speaks of, as if it were nothing. And when she goes she does not look back
+function lordsHer(C,t){const L=C.lord,g=sorrelAt(C.W,t),i=C.by;if(L.row!=null){courtHerLook(g,[480,120,-46],sstep((t-L.row+.6)/.6));return g;}if(i==null)return g;const u=t-L.say[i],[ax,ad]=ESC.lordAt[i],[bx,bd]=ESC.lordAt[1-i],
+    // (of his barges, across to him, and then of the grain, to this one; of his boy, to this one, and then of the vote, across)
+    c=i?sstep((u-1.45)/.45)*(1-sstep((u-2.5)/.5)):sstep((u+.35)/.4)*(1-sstep((u-1.15)/.5)),n=1-c;courtHerLook(g,[ax,152,-ad],n*sstep((u+.5)/.4));courtHerLook(g,[bx,150,-bd],c);
+  const h=sstep((u-1.3)/.5)*(1-sstep((u-2.5)/.5)),k=i?0:1;if(h>0)g.q.H[k]=courtMix(g.q.H[k],DANCE.madd(g.q.H[k],[9,3.5,0]),h);return g;}
+// (those who stand near: they look, and some have a hand before their mouths)
+function lordsGawk(C,P,t,i){const B=DANCE.HOUSE[P.who.r],a=sstep((t-C.lord.row+.5-.5*P.j)/.5),yaw=courtTurn(P.yaw0,Math.atan2(P.d-46,480-P.x),a),q=courtStand(B,P.who.r,t,i,{k:0,talk:0,deep:.5,v:P.v}),e={x:P.x,y:P.y,z:-P.d,yaw,h:1,q};if(P.who.r==='w'&&P.j>.35)escArm(q,0,DANCE.madd(q.head,[10,-7,2]),a);return escLook(e,[480,134,-46],a);}
 function* escShot(name,dur,...G){const t=S.t+dur;ufilm(name,dur);yield* all(until(()=>S.t>=t-1e-6,dur+1),...G);}
 const escSays=(at,line,dur)=>(function*(){yield* wait(at);yield* says(line,{timed:true,dur,gap:0});})();
-function* lordsScene(){const T=BALLSAYS.peace,C=escortNew('lords'),[one,two]=ESC.beside,X=BALL.stair.x;C.lord={say:[null,null],turn:null,way:[]};C.her=t=>lordsHer(C,t);C.men=ESC.lords.map((id,i)=>({who:escGuest(id),at:t=>lordBody(C,i,t)}));
-  ballCam(480,420,0,{xn:480,wn:280,band:[60,440]});
+function* lordsScene(){const T=BALLSAYS.peace,C=escortNew('lords'),[one,two]=ESC.beside,X=BALL.stair.x,L=C.lord={row:S.t+.10,part:null,off:[],let:null,say:[null,null],turn:null,way:[]},C0=C.from;C.her=t=>lordsHer(C,t);C.men=ESC.lords.map((id,i)=>({who:escGuest(id),at:t=>lordBody(C,i,t)}));C.glove=t=>lordsGlove(C,t);
+  // the two of them, and she at the foot of the stair who sees it
+  ballCam(480,420,0,{xn:480,wn:280,band:[60,440]});C.W=C0.W;yield* escShot('l_row',L.row+ROW.land-S.t,(function*(){for(const u of ROW.jab){yield* until(()=>S.t>=L.row+u,5);S.hooks.sound('cloth',.25);}})());
+  S.hooks.ball('glove');L.part=S.t+.62;C.W=sorrelWay({way:[[452,124],[480,94],[514,78]],t0:S.t+1.0});yield* escShot('l_glove',2.7,(function*(){yield* wait(1.3);S.hooks.ball('silk',.3);})());
   // the one
-  C.by=0;C.W=sorrelWay({way:[[X,COURT.stop],[494,100],one],t0:S.t-1.05});C.lord.say[0]=S.t+Math.max(.5,C.W.end-1.35);yield* escShot('l_one',C.lord.say[0]-S.t+3.55,escSays(C.lord.say[0]-S.t,T.means,2.6));
+  L.row=null;C.by=0;C.W=sorrelWay({way:[[X,COURT.stop],[494,100],one],t0:S.t-1.35});L.say[0]=S.t+Math.max(.4,C.W.end-1.65);yield* escShot('l_one',L.say[0]-S.t+3.95,escSays(L.say[0]-S.t,T.grain,2.9));
   // and the other, as if it were the same picture
-  C.by=1;C.W=sorrelWay({way:[[508,70],[466,60],two],t0:S.t-.75});C.lord.say[1]=S.t+Math.max(.5,C.W.end-1.05);yield* escShot('l_other',C.lord.say[1]-S.t+3.45,escSays(C.lord.say[1]-S.t,T.means,2.6));
+  C.by=1;C.W=sorrelWay({way:[[508,70],[466,60],two],t0:S.t-.75});L.say[1]=S.t+Math.max(.5,C.W.end-1.05);yield* escShot('l_other',L.say[1]-S.t+3.95,escSays(L.say[1]-S.t,T.vote,2.9));
   // she is past them
-  C.by=null;C.lord.turn=S.t-.15;C.W=sorrelWay({way:[[452,40],[444,6],[408,-44],[356,-86]],t0:S.t-.45});yield* escShot('l_past',4.9,(function*(){yield* wait(3.5);S.hooks.ball('silk',.2);})());}
+  C.by=null;L.turn=S.t-.15;C.W=sorrelWay({way:[[452,40],[444,6],[408,-44],[356,-86]],t0:S.t-.45});yield* escShot('l_past',5.9);}
 
 // ---------- the arm ----------
 // A: when the hand comes down on his shoulder (hand), when she says it (you), when she has his arm (arm), when the guard inclines his head (nod)

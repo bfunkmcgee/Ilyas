@@ -69,7 +69,7 @@ function courtHerLook(g,at,k){if(k<=0)return;const q=g.q,c=Math.cos(g.yaw),s=Mat
 // she herself. (say: "up, up", to Tuiolet, whom she is passing: her right hand, that was low and open, comes up twice; play: her left one to the band, once, and they go on)
 function courtHer(C,t){const g=sorrelAt(C.W,t),q=g.q,b=(u,c,w)=>Math.exp(-(((u-c)/w)**2));
   if(C.say!=null&&t<C.say+4){const u=t-C.say,h=13*b(u,.42,.20)+15*b(u,1.00,.24),m=sstep((u+.5)/.5)*(1-sstep((u-1.9)/.7));q.H=[[q.H[0][0]+h*.35,q.H[0][1]+h,q.H[0][2]+h*.10],q.H[1]];courtHerLook(g,[364,BALL.land.h+112,-434],m);}
-  if(C.play!=null&&t<C.play+4){const u=t-C.play,h=sstep((u+.45)/.45)*(1-sstep((u-.55)/.8)),m=sstep((u+.9)/.5)*(1-sstep((u-1.0)/.7)),L=STAFF[0].at;q.H=[q.H[0],courtMix(q.H[1],[q.C[0]+17,q.C[1]-4+2.5*b(u,.10,.16),q.C[2]-37],h)];courtHerLook(g,[L[0],150,-L[1]],m);}
+  if(C.play!=null&&t<C.play+6){const u=t-C.play,h=sstep((u+.45)/.45)*(1-sstep((u-.55)/.8)),m=sstep((u+.9)/.5)*(1-sstep((u-1.0)/.7)),L=STAFF[0].at;q.H=[q.H[0],courtMix(q.H[1],[q.C[0]+17,q.C[1]-4+2.5*b(u,.10,.16),q.C[2]-37],h)];courtHerLook(g,[L[0],150,-L[1]],m);courtHerLook(g,[480,128,-46],sstep((u-1.15)/.5));}
   return g;}
 function courtScene(t=S.t){const C=S.ball.court,rows=[],list=[],keys=new Map(),g=courtHer(C,t);
   C.at.forEach((P,i)=>{let y=P.y;if(P.who.lift){if(S.ball.lift<=.01)return;y=lerp(-BALL.lift.deep,BALL.lift.up,sstep(S.ball.lift));}let e=P.cls!=null?keys.get(P.cls):null;if(!e){const[q,yaw]=courtBody(C,P,t,i,g);e={row:rows.push(q)-1,turn:courtSeen(C,P,t)};if(P.lead)e.yaw=yaw;if(P.cls!=null)keys.set(P.cls,e);}
@@ -117,8 +117,8 @@ function* peaceScene(){const B=S.ball,K=hero(),L=B.lady,Tu=B.star,T=BALLSAYS.pea
   C.bow=S.t+.25;yield* courtShot('c_lady',r(C.step[10])+.20,at(C.step[9]+.1,()=>snd('silk',.35)));
   C.late=S.t+.70;yield* courtShot('c_late',r(C.step[12])+1.15,at(C.step[11]+.1,()=>snd('silk',.4)));
   // she lifts a hand to the band, and the ball goes on
-  C.play=S.t+1.05;yield* courtShot('c_play',r(S.t)+2.9,at(C.play+.10,()=>snd('music','waltz')));
-  yield* courtShot('c_rest',r(S.t)+1.9);}
+  // (and then something nearer has her eye)
+  C.play=S.t+1.05;yield* courtShot('c_play',r(S.t)+3.1,at(C.play+.10,()=>snd('music','waltz')));}
 // after it
 function peaceDone(){const B=S.ball,K=hero(),L=B.lady,Tu=B.star;ufilm(null);S.hooks.ball('music',null);B.court=null;B.gate=null;B.dance=null;B.lookK=0;B.people='after';B.t0=S.t-20;for(const f of[K,L,Tu])f.pin=null;settleDance(K,L,Tu);putAt(L,BALL.at.her[0],BALL.at.her[1],-1);putAt(Tu,TUI_AT[0],TUI_AT[1],1);putAt(K,BALL.at.part[0],BALL.at.part[1],-1);}
 // ===== PEACEMAKER END =====
