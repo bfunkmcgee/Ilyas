@@ -1,9 +1,11 @@
 // What the Peacemaker does in the room, as it is filmed (sk_escort.js has what happens, and when): the two lords, the arm, the little way they go, and what
 // they say to each other. Nothing in it is a warning.
 import { lerp, ease, cl } from './shape.js';
-/* global S, BALL, ESC, GB, escOut */
+/* global S, BALL, ESC, GB, escOut, escChest */
 const C = () => S.ball.court, her = R => C().her(R.now), him = R => C().man(R.now), cam = (p, t, fov, o) => Object.assign({ p, t, fov, who: '', shake: .05 }, o);
 const hands = R => { const m = him(R), a = escOut(m, m.q.H[1]); return a; };
+// (where on her the one white flower is: before her chest, to her right, up)
+const BLOOM = [12, -5.5, -6.4];
 // (her face over his shoulder; k: nearer each time. His over hers)
 const onHer = (t, d, R, k) => { const m = him(R), h = escOut(m, m.q.head), u = ease(t / d), q = [0, 5, 2][k]; return cam([h[0] - lerp(20, 15, u) + q, h[1] - lerp(7, 6, u), h[2] + lerp(36, 33, u)], [ESC.talk.her[0] - 2, lerp(135, 136, u), -ESC.talk.her[1]], [43, 38, 41][k], { who: 'K', clear: true }); };
 const onHim = (t, d, R, a, b, z) => { const u = ease(t / d), m = him(R), h = escOut(m, m.q.head); return cam([h[0] + lerp(a, b, u), h[1] + lerp(-1, 0, u), h[2] + lerp(z, z - 3, u)], [h[0] + 1, h[1] - lerp(3, 2, u), h[2] - 1], 42, { who: 'K', clear: true }); };
@@ -30,6 +32,10 @@ export const SHOTS = {
   t_her(t, d, R) { return onHer(t, d, R, 0); },
   t_cold(t, d, R) { return onHim(t, d, R, 50, 40, 30); },
   t_never(t, d, R) { return onHer(t, d, R, 1); },
+  // nearer to him; the white flower over her heart, from where his eyes are (he is not drawn in it: his own mask would be in the way); and her
+  t_fair(t, d, R) { return onHim(t, d, R, 40, 34, 36); },
+  t_flower(t, d, R) { const u = ease(t / d), g = her(R), p = escOut(g, escChest(g.q, BLOOM)); return cam([p[0] - lerp(21, 18, u), p[1] + lerp(8, 6, u), p[2] - lerp(9, 11, u)], [p[0], p[1] + lerp(.9, .2, u), p[2]], lerp(36, 29, u), { clear: true }); },
+  t_mother(t, d, R) { return onHer(t, d, R, 1); },
   t_mask(t, d, R) { const [x, z] = ESC.talk.off, u = ease(t / d), h = escOut(him(R), him(R).q.head); return cam([x - lerp(14, 18, u), lerp(137, 135, u), -z - lerp(68, 62, u)], [h[0] + lerp(9, 7, u), lerp(124.5, 126, u), h[2] - 3], lerp(38, 36, u), { who: 'K', clear: true }); },
   t_there(t, d, R) { return onHer(t, d, R, 2); },
   // past him: she goes, and they come to her; and he has somewhere to be

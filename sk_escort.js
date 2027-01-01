@@ -9,6 +9,7 @@
 Object.assign(BALLSAYS.peace,{grain:[PEACE,'Half his barges are standing empty. How is your grain keeping?'],vote:[PEACE,'Your boy goes before the Council in spring. He has a vote, you know.'],mask:['Guard','I don\u2019t know this mask, sir.'],you:[PEACE,'There you are.'],
   eat:[PEACE,'When did you last eat?'],dinner:[HERO_NAME,'Somebody asked me to dinner tonight. I couldn\u2019t...'],stay:[PEACE,'...stay. I know, dear.'],
   seen:[PEACE,'You\u2019ve seen it, haven\u2019t you? The desert.'],life:[HERO_NAME,'Most of my life.'],like:[PEACE,'I never have. What is it like?'],cold:[HERO_NAME,'Cold, at night. Nobody ever tells you that.'],never:[PEACE,'No. Nobody ever did.'],
+  fair:[HERO_NAME,'It\u2019s beautiful, too. Everything alive out there had to earn it.'],flower:[HERO_NAME,'There\u2019s a flower that grows at the lip of old wells. Nowhere else.'],mother:[PEACE,'My mother would have liked that.'],
   there:[PEACE,'There. Nobody will trouble you now.']});
 PLATE.Guard='#aab4c8';
 // lords: who they are; lordAt: where each of them stands, and lordTo where he goes to meet the other; rowAt: where they stand when they quarrel; glove: where it falls; beside: where she stops by each.
@@ -155,12 +156,12 @@ function* escCross(){const T=BALLSAYS.peace,C=escortNew('walk'),K=hero(),t0=S.t,
   ballCam(20,620,0,{xn:20,wn:380,band:[-20,470]});yield* escShot('s_walk',9.0,escSays(.5,T.eat,2.1),escSays(3.1,T.dinner,3.2),escSays(6.65,T.stay,2.2));}
 
 // ---------- what they say to each other ----------
-// They stand face to face, and his arm is still held out under her hand. arm: when she looks at the gilt in it; far: when he looks at what he is speaking of; off: when she looks away;
+// They stand face to face, and his arm is still held out under her hand. arm: when she looks at the gilt in it; far: when he looks at what he is speaking of; off: when she looks away; eye: when he sees the flower on her coat;
 // let: when she lets go of him; mask: when she puts his mask straight, an arm's length from him (any nearer, her hand could only come up beside her own face); back: when she has gone to her guests; turn: when he has done looking after her
 const escWhen=(t,a,b,u=.45,v=.5)=>a==null||t<a?0:sstep((t-a)/u)*(b==null?1:1-sstep((t-b)/v));
 function talkHim(C,t){const Q=C.talk,[x,d]=ESC.talk.him,B=Q.B,h0=3.06*B.sz,br=Math.sin(t*1.45+1),low=escWhen(t,Q.mask,Q.mask==null?null:Q.mask+1.9,.6,.5),q=standPose(B,{drop:1+.4*br+.8*low,lean:.01+.07*low,A:[[2.5,h0,6.4],[-2.5,h0,-6.4]],R:[6,3,-43],L:[6,3,-43]}),g={x,z:-d,y:0,yaw:courtTurn(.06,-2.75,escWhen(t,Q.turn,null,.9)),h:1,q};
   // (the desert is a long way off, and not in this room)
-  const H=[ESC.talk.her[0]-4,134,-ESC.talk.her[1]],W=Q.back!=null?sorrelAt(C.W,t):null,at=W?[W.x,126,W.z]:H,door=[BALL.doors.service.x,118,-176];escLook(g,courtMix(courtMix(at,[x+60,112,-d+74],escWhen(t,Q.far,Q.far==null?null:Q.far+2.6,.7,.8)),door,escWhen(t,Q.turn,null,.6)),1,0);
+  const H=[ESC.talk.her[0]-4,134,-ESC.talk.her[1]],W=Q.back!=null?sorrelAt(C.W,t):null,at=W?[W.x,126,W.z]:H,door=[BALL.doors.service.x,118,-176];escLook(g,courtMix(courtMix(courtMix(at,[ESC.talk.her[0]-12,121,-ESC.talk.her[1]+6],escWhen(t,Q.eye,null,.5)),[x+60,112,-d+74],escWhen(t,Q.far,Q.far==null?null:Q.far+2.6,.7,.8)),door,escWhen(t,Q.turn,null,.6)),1,0);
   return escPairHim(C,g,t,1-escWhen(t,Q.let,null,.6));}
 function talkHer(C,t){const Q=C.talk;if(Q.back!=null)return roundHer(C,t);const[x,d]=Q.mask==null?ESC.talk.her:ESC.talk.off,g=escStand(C,x,d,Math.PI-.06,t),q=g.q,m=C.man(t),hd=escOut(m,m.q.head),hand=escOut(m,m.q.H[1]),k=escWhen(t,Q.mask,Q.mask==null?null:Q.mask+1.75,.7,.6),u=t-(Q.mask??0),tug=.9*Math.sin(u*4.2)*sstep((u-.7)/.2)*(1-sstep((u-1.4)/.3));
   courtHerLook(g,[hd[0],hd[1]+7,hd[2]],1);courtHerLook(g,[hand[0]-6,hand[1]+4,hand[2]],escWhen(t,Q.arm,Q.arm==null?null:Q.arm+1.3));courtHerLook(g,[x-34,112,-d+46],escWhen(t,Q.off,Q.off==null?null:Q.off+2.3,.8,.7));
@@ -173,7 +174,7 @@ function roundOf(C){const[hx,hd]=ESC.round.at,ids=GUESTS.filter(G=>ESC.round.pai
 // (she and they, over the ball as it goes on: sk_ballroom.js's crowdScene has them in place of what they were doing. Till the stage is over)
 function roundSet(C){const at=C.ring,who=dressed({id:'sorrel',r:'w',h:sorrelAt(C.W,S.t).h,mask:0},10,0);S.ball.round=(t,Sc)=>{const M=at(t),put=(g,w)=>{Sc.rows.push(g.q);Sc.list.push({who:w,x:g.x,y:g.y||0,z:g.z,yaw:g.yaw,h:g.h,row:Sc.rows.length-1,play:'stand'});};Sc.list=Sc.list.filter(e=>!M.has(e.who.id));for(const[,g]of M)put(g,g.who);put(roundHer(C,t),who);return Sc;};}
 function roundGo(C,t0){C.W=sorrelWay({way:[[ESC.talk.off[0]+6,ESC.talk.off[1]],[-86,80],ESC.round.at],t0,step:ESC.step,beat:ESC.beat});C.ring=roundOf(C);}
-function* talkScene(){const T=BALLSAYS.peace,K=hero(),C=escortNew('talk'),Q=C.talk={B:DANCE.bodyOf(K),arm:null,far:null,off:null,let:null,mask:null,back:null,turn:null};escortLine(C);C.men=escLords(C,S.t);
+function* talkScene(){const T=BALLSAYS.peace,K=hero(),C=escortNew('talk'),Q=C.talk={B:DANCE.bodyOf(K),arm:null,far:null,off:null,eye:null,let:null,mask:null,back:null,turn:null};escortLine(C);C.men=escLords(C,S.t);
   C.man=t=>talkHim(C,t);C.him=t=>{const g=C.man(t);return courtSet(g.q,g.x,0,-g.z,g.yaw);};C.her=t=>talkHer(C,t);ballCam(-110,420,0,{xn:-118,wn:280,band:[70,450]});
   // her hand on his arm, and the gilt in it
   Q.arm=S.t-.1;yield* escShot('t_arm',2.9,escSays(.35,T.seen,2.5));
@@ -182,6 +183,10 @@ function* talkScene(){const T=BALLSAYS.peace,K=hero(),C=escortNew('talk'),Q=C.ta
   // (he does not answer at once)
   Q.far=S.t+.15;yield* escShot('t_cold',4.3,escSays(1.0,T.cold,3.0));
   Q.off=S.t+.15;yield* escShot('t_never',3.5,escSays(.75,T.never,2.3));
+  // and what there is out there that is worth it: one of them is on her own coat, over her heart, and he is looking at it. She has it from her mother and does not know it (Veil_lore, LN59), and he does not say
+  Q.eye=S.t+3.3;yield* escShot('t_fair',4.3,escSays(.45,T.fair,3.5));
+  yield* escShot('t_flower',4.0,escSays(.3,T.flower,3.4));
+  Q.eye=null;yield* escShot('t_mother',3.3,escSays(.6,T.mother,2.3));
   Q.let=S.t+.05;Q.mask=S.t+.15;yield* escShot('t_mask',2.5,(function*(){yield* wait(.4);S.hooks.ball('silk',.2);})());
   yield* escShot('t_there',2.7,escSays(.1,T.there,2.4));
   // she goes, and he is by himself
