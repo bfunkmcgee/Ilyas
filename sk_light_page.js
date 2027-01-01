@@ -135,7 +135,7 @@ const ev=(p,f,a)=>p.evaluate(f,a);
     if(bad){await ev(p,()=>{EnvLook.ART.street.src.burnt='data:image/webp;base64,AAAA';EnvLook.S.street.key();});await p.waitForTimeout(3000);}
     else await p.waitForFunction(()=>EnvLook.S.street.burns(),null,{timeout:30000,polling:100}).catch(()=>{});
     const r=await ev(p,bad=>{S.soundOn=false;let n=1e6;performance.now=()=>n;let a=7;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seedNext=41;SimDice.own=true;S.storyAuto=true;S.auto=true;storyGo('vargo');
-      const R=window.render,go=k=>{for(let i=0;i<k;i++){n+=16.7;const f=window.__raf;window.__raf=null;window.render=i%60===59||i>k-3?R:()=>{};if(f)f(n);window.render=R;}};for(let i=0;i<40&&S.story.step!=='fight';i++)go(60);go(900);
+      const R=window.render,go=k=>{for(let i=0;i<k;i++){n+=16.7;const f=window.__raf;window.__raf=null;window.render=i%60===59||i>k-3?R:()=>{};if(f)f(n);window.render=R;}};for(let i=0;i<100&&S.story.step!=='fight';i++)go(60);go(900);
       const out={key:EnvLook.S.street.key(),step:S.story.step,t:S.t.toFixed(3),h:S.F.map(f=>[f.hp,Math.round(f.station*100),f.p.map(q=>Math.round(q.x*10)+','+Math.round(q.y*10)).join(';')].join('|')).join('#')};
       // how much of the two windows is flame (bright, and orange or yellow), in hundredths: as the house stands, after the grenade, on fire
       const fire=()=>{const s=cv.width/cam.viewW,L=cam.x-cam.viewW/2,T=camTop(),g=cv.getContext('2d');let hot=0,all=0;for(const o of bistroOpenings().filter(o=>o.kind==='win')){const x=Math.round((prjX(o.x,o.dep)-o.w*.45-L)*s),y=Math.round((prjY(o.y,o.dep)-62-T)*s),w=Math.round(o.w*.9*s),h=Math.round(58*s);
