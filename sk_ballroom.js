@@ -455,5 +455,6 @@ function crowdScene(t=S.t){if(S.ball&&S.ball.court)return S.ball.court.scene?S.b
   L.forEach((e,i)=>{const w=e.who;let row,yaw=e.yaw;if(e.D){const q=Math.round(w.late/10*(LATE_STEPS-1))/(LATE_STEPS-1)*.09,b=Math.max(0,e.b+w.late/100-q),k=e.D.moves.length+':'+e.D.turn+':'+q.toFixed(3)+':'+(e.D.x||0);let v=keys.get(k);if(!v){const p=DANCE.danceAt(e.D,Math.min(b,e.D.beats));v={m:rows.push(p.m)-1,w:rows.push(p.w)-1};keys.set(k,v);}row=v[e.pose];yaw=0;}
     else if(e.as&&keys.has(e.as))row=keys.get(e.as);else{row=rows.push(crowdPose(e.pose==='talk'&&w.r==='m'&&w.fit===24?'cape':e.pose,DANCE.HOUSE[w.r],t,i,e.pose==='walk'?e.step:e.b))-1;if(e.as)keys.set(e.as,row);}
     list.push({who:w,x:e.x,y:e.y,z:e.z,yaw,h:w.h,row,play:e.pose});});
-  return{rows,list};}
+  // (the Peacemaker and those round her, when she has been: sk_escort.js)
+  return S.ball&&S.ball.round?S.ball.round(t,{rows,list}):{rows,list};}
 // ===== BALLROOM END =====

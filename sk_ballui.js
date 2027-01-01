@@ -45,7 +45,7 @@ V11UI.init.push(()=>{const ci=cmdInfo0;cmdInfo0=function(A,D,k){if(k!=='teamthro
 
 // ---------- what he overhears ----------
 // The line that is being said, on a dark plate over whoever says it, with a point down to them; it stays inside the picture
-V11UI.screen.push(()=>{const B=S.ball,T=B&&B.talk;if(!T||S.card)return;const text=BALLSAYS.talk[T.k||T.g][T.i],u=S.t-T.t0,d=HEAR.line(text),a=clamp(Math.min(u/.14,(d-u)/.18),0,1);if(!(a>0)||!GROUPS[T.g])return;
+V11UI.screen.push(()=>{const B=S.ball,T=B&&B.talk;if(!T||S.card)return;const text=BALLSAYS.talk[T.g][T.i],u=S.t-T.t0,d=HEAR.line(text),a=clamp(Math.min(u/.14,(d-u)/.18),0,1);if(!(a>0)||!GROUPS[T.g])return;
   const[gx,gd]=GROUPS[T.g],s=cv.width/cam.viewW,dpr=cv.width/Math.max(1,cssW),side=[-1,1,0][T.i%3],q=P(gx+side*25,GB-162,gd),sx=(q.x-(cam.x-cam.viewW/2))*s,sy=(q.y-camTop())*s,fs=Math.round(clamp(15*dpr,14,34)),mw=Math.min(cv.width*.74,300*dpr),pad=9*dpr;
   ctx.save();ctx.globalAlpha=a;ctx.font=`500 ${fs}px "Barlow Semi Condensed",Arial,sans-serif`;ctx.textBaseline='alphabetic';ctx.textAlign='left';const L=[];let ln='';for(const w of text.split(' ')){const t2=ln?ln+' '+w:w;if(ctx.measureText(t2).width>mw&&ln){L.push(ln);ln=w;}else ln=t2;}L.push(ln);
   const lh=fs*1.24,w=Math.max(...L.map(l=>ctx.measureText(l).width))+pad*2,h=L.length*lh+pad*1.5,x=clamp(sx-w/2,8*dpr,cv.width-w-8*dpr),y=clamp(sy-h-10*dpr,64*dpr,cv.height*.72),tx=clamp(sx,x+14*dpr,x+w-14*dpr);

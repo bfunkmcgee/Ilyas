@@ -174,15 +174,15 @@ const BALL_STAGES=[{key:'ball',num:'X',title:'The Masked Ball',sub:'Hallowell To
     yield* filmHome({x:1240+XR,w:760,xn:1300+XR,wn:430,x1:BALL.x1+70},{u:[.42,-.2],high:88,off:210});},
   introSkip(st){S.fade=0;S.card=null;},
   // ----- scenes 3 and 5: across the floor -----
-  explore(st){const B=S.ball;revealDone(st);
+  explore(st){const B=S.ball,D=BALL.doors.service;revealDone(st);
     return{bounds:{x0:BALL.x0+46,x1:BALL.x1-64,z0:14,z1:176,foot:null},view:780,viewN:430,cam:ballWalkCam,blocks:ballBlocks(),
-      goal:{text:()=>'Cross the floor to the service door',hint:WALK_HINT,done:()=>!!B.through},
+      goal:{text:()=>B.met?'To the service door, at the far left of the floor':'Cross the floor to the service door',hint:WALK_HINT,done:()=>!!B.through},
       spots:[{id:'stair',label:'The stair',verb:'Look up',when:()=>!B.danced,x:560,z:118,at:{x:560,y:GB-40,d:170},*run(){yield* wait(.2);yield* think(BALLSAYS.stairLook);}},
         {id:'lamp',label:'The chandelier',verb:'Look up',when:()=>!B.danced,x:BALL.toys[1].x+116,z:112,at:{x:BALL.toys[1].x,y:GB-BALL.toy.y+90,d:BALL.toys[1].d},*run(){yield* lampLook();}},
-        {id:'god',label:'The statue',verb:'Look',when:()=>!B.danced,x:BALL.statues[3].x+4,z:138,at:{x:BALL.statues[3].x,y:GB-120,d:BALL.statue.d},*run(){yield* wait(.2);yield* think(BALLSAYS.godLook);}}],
-      exits:[{id:'center',x0:BALL.at.center[0]-60,x1:BALL.at.center[0],z0:0,z1:400,when:()=>!B.danced,label:'',auto:[BALL.at.center[0]-20,60],run:()=>danceScene(st),skip:()=>{danceDone(st);letter(0);}}]};},
-  // (he has gone through the door with the Peacemaker looking on, sk_escort.js: there is no more of it)
-  *outro(st){const K=hero(),D=BALL.doors.service;letter(1);if(S.ball.walked){S.fade=1;return;}ballCam(D.x+90,520,1.8,{xn:D.x+40,wn:320,band:[90,470]});K.facing=-1;K.zMax=BALL.end.d+40;S.hooks.sound('gate',.5,{take:0});
+        {id:'god',label:'The statue',verb:'Look',when:()=>!!B.met,x:BALL.statues[0].x-34,z:138,at:{x:BALL.statues[0].x,y:GB-120,d:BALL.statue.d},*run(){yield* wait(.2);yield* think(BALLSAYS.godLook);}}],
+      exits:[{id:'center',x0:BALL.at.center[0]-60,x1:BALL.at.center[0],z0:0,z1:400,when:()=>!B.danced,label:'',auto:[BALL.at.center[0]-20,60],run:()=>danceScene(st),skip:()=>{danceDone(st);letter(0);}},
+        {id:'service',x0:D.x-40,x1:D.x+44,z0:150,z1:400,when:()=>!!B.met,label:'The service door',auto:[D.x,172],*run(){B.through=true;}}]};},
+  *outro(st){const K=hero(),D=BALL.doors.service;letter(1);ballCam(D.x+90,520,1.8,{xn:D.x+40,wn:320,band:[90,470]});K.facing=-1;K.zMax=BALL.end.d+40;S.hooks.sound('gate',.5,{take:0});
     B_door(1);yield* all(goTo(K,D.x,BALL.end.d+18,80),(function*(){yield* wait(.3);yield* fadeTo(1,.55);})());},
   outroSkip(st){S.fade=1;}}];
 // he looks up at one of the two that are not like the others: seen as he sees it, and then as he was
@@ -199,10 +199,9 @@ V11.step.push(()=>{const E=S.ex;if(!exOn()||S.cut||S.warming||!(S.storyAuto||S.a
   const X=E.exits.find(x=>x.auto&&(!x.when||x.when()));if(X&&Math.hypot(X.auto[0]-hero().station,X.auto[1]-hero().lane)>4)exGo(X.auto[0],X.auto[1],{run:true});});
 // ---------- what he overhears ----------
 // Walking near a group sets its talk going, once: a line at a time over whoever says it, while he goes on (S.ball.talk: {g, i, t0}). Nothing waits for it.
-// (the other four stand on the way he goes with the Peacemaker, where nobody talks: what they would have said is said by the first four, when they are done with their own and he is still there. then)
-const HEAR={near:98,gone:150,rest:.9,then:{door:'lab',arms:'sareth',lantern:'gods',guns:'ear'},line:t=>1.35+t.length*.047};
+const HEAR={near:98,gone:300,line:t=>1.35+t.length*.047};
 V11.step.push(()=>{const B=S.ball;if(!B)return;const T=B.talk;
-  if(T){const L=BALLSAYS.talk[T.k||T.g];if(S.cut&&S.story.step!=='explore'||S.cut&&!B.keepTalk){B.talk=null;}else if(S.t-T.t0>=HEAR.line(L[T.i])){if(T.i+1<L.length){T.i++;T.t0=S.t;}else{const n=!T.k&&HEAR.then[T.g];if(n&&!B.heard[n]&&Math.abs(hero().station-GROUPS[T.g][0])<HEAR.gone){B.heard[n]=true;B.talk={g:T.g,k:n,i:0,t0:S.t+HEAR.rest};}else B.talk=null;}}}
+  if(T){const L=BALLSAYS.talk[T.g];if(S.cut&&S.story.step!=='explore'||S.cut&&!B.keepTalk){B.talk=null;}else if(S.t-T.t0>=HEAR.line(L[T.i])){if(T.i+1<L.length){T.i++;T.t0=S.t;}else B.talk=null;}}
   if(!exOn()||S.cut||B.people==='gone')return;const K=hero();
   for(const g in GROUPS){if(B.heard[g])continue;const[x]=GROUPS[g];if(Math.abs(K.station-x)>HEAR.near)continue;if(B.talk&&Math.abs(K.station-GROUPS[B.talk.g][0])<HEAR.near)continue;if(B.talk)B.heard[B.talk.g]=false;B.heard[g]=true;B.talk={g,i:0,t0:S.t};S.hooks.ball('hear',g);break;}});
 S.hooks.ball=()=>{};

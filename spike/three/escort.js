@@ -1,9 +1,12 @@
-// What the Peacemaker does in the room, as it is filmed (sk_escort.js has what happens, and when): the two lords, the arm, the long walk and the door. Nothing in it is a warning. The walk is one
-// shot, before the two of them all the way, and goes at the pace the player walks.
+// What the Peacemaker does in the room, as it is filmed (sk_escort.js has what happens, and when): the two lords, the arm, the little way they go, and what
+// they say to each other. Nothing in it is a warning.
 import { lerp, ease, cl } from './shape.js';
-/* global S, BALL, ESC, GB, escOut, escAlong */
+/* global S, BALL, ESC, GB, escOut */
 const C = () => S.ball.court, her = R => C().her(R.now), him = R => C().man(R.now), cam = (p, t, fov, o) => Object.assign({ p, t, fov, who: '', shake: .05 }, o);
 const hands = R => { const m = him(R), a = escOut(m, m.q.H[1]); return a; };
+// (her face over his shoulder; k: nearer each time. His over hers)
+const onHer = (t, d, R, k) => { const m = him(R), h = escOut(m, m.q.head), u = ease(t / d), q = [0, 5, 2][k]; return cam([h[0] - lerp(20, 15, u) + q, h[1] - lerp(7, 6, u), h[2] + lerp(36, 33, u)], [ESC.talk.her[0] - 2, lerp(135, 136, u), -ESC.talk.her[1]], [43, 38, 41][k], { who: 'K', clear: true }); };
+const onHim = (t, d, R, a, b, z) => { const u = ease(t / d), m = him(R), h = escOut(m, m.q.head); return cam([h[0] + lerp(a, b, u), h[1] + lerp(-1, 0, u), h[2] + lerp(z, z - 3, u)], [h[0] + 1, h[1] - lerp(3, 2, u), h[2] - 1], 42, { who: 'K', clear: true }); };
 export const SHOTS = {
   // nose to nose, and she between them at the foot of the stair; then what lies on the floor when they have gone from it
   l_row(t, d) { const u = ease(t / d); return cam([lerp(528, 522, u), lerp(124, 127, u), lerp(128, 112, u)], [lerp(474, 476, u), lerp(118, 121, u), -62], 48, { clear: true }); },
@@ -16,14 +19,19 @@ export const SHOTS = {
   a_go(t, d, R) { const u = ease(t / d), m = him(R); return cam([ESC.from - lerp(122, 112, u), lerp(118, 122, u), -ESC.him + lerp(34, 26, u)], [lerp(ESC.from + 30, m.x, .5), 124, -ESC.him - 2], 50, { who: 'K' }); },
   a_hand(t, d, R) { const u = ease(t / d), m = him(R); return cam([ESC.from - lerp(98, 88, u), lerp(130, 133, u), -ESC.him + lerp(10, 16, u)], [m.x + 20, lerp(134, 136, u), -ESC.him - lerp(6, 7, u)], 48, { who: 'K' }); },
   a_you(t, d) { const u = ease(t / d), mid = -(ESC.him + ESC.her) / 2; return cam([ESC.from - lerp(150, 134, u), lerp(112, 116, u), mid - lerp(16, 10, u)], [ESC.from + 14, lerp(114, 112, u), mid - lerp(3, 0, u)], 52, { who: 'K' }); },
-  a_ring(t, d, R) { const u = ease(t / d), h = hands(R); return cam([h[0] - lerp(48, 40, u), h[1] + lerp(34, 30, u), h[2] + lerp(2, 8, u)], [h[0] + 2, h[1] + 3, h[2] + 3], 36, { who: 'K', clear: true }); },
+  // his hand, and the hilt it is going to; and hers, with the ring on it
+  a_ring(t, d, R) { const u = ease(t / d), h = hands(R); return cam([h[0] - lerp(52, 44, u), h[1] + lerp(28, 30, u), h[2] + lerp(-4, 8, u)], [h[0] + 2, h[1] + 3, h[2] + lerp(-3, 3, u)], 38, { who: 'K', clear: true }); },
   a_nod(t, d) { const u = ease(t / d), mid = -(ESC.him + ESC.her) / 2; return cam([ESC.from - lerp(134, 140, u), lerp(112, 115, u), mid - lerp(14, 20, u)], [ESC.from + 24, lerp(112, 113, u), mid - 14], 54, { who: 'K' }); },
-  // the walk. (al: how far they have come)
-  s_walk(t, d, R) { const g = her(R), al = escAlong(C()), u = ease(al), in0 = 1 - ease(Math.min(1, t / 3.2)), mid = -(ESC.him + ESC.her) / 2; return cam([g.x - lerp(196, 172, u) - 10 * in0, lerp(118, 112, u) + 22 * in0, lerp(mid + 40, mid - 8, ease(al * 1.1))], [g.x + 10, lerp(100, 106, u), mid], 54, { who: 'K', shake: .05 }); },
-  m_both(t, d) { const [x, z] = ESC.door.him, u = ease(t / d); return cam([x + 22 + lerp(8, 2, u), lerp(132, 136, u), -z + lerp(118, 106, u)], [x + 21, lerp(122, 126, u), -z], 46, { who: 'K' }); },
-  m_her(t, d, R) { const m = him(R), h = escOut(m, m.q.head), u = ease(t / d); return cam([h[0] - lerp(20, 16, u), h[1] - lerp(7, 6, u), h[2] + lerp(36, 33, u)], [ESC.door.her[0] - 2, lerp(135, 136, u), -ESC.door.her[1]], 42, { who: 'K', clear: true }); },
-  // past her: he goes, and the door shuts
-  m_go(t, d) { const u = ease(t / d); return cam([lerp(-1176, -1184, u), lerp(126, 129, u), lerp(-46, -54, u)], [lerp(-1118, -1126, u), lerp(108, 112, u), -180], 54, { who: 'K' }); },
-  m_back(t, d) { const u = ease(t / d), [x, z] = ESC.door.her; return cam([x + lerp(138, 128, u), lerp(120, 122, u), -z + lerp(80, 76, u)], [x + 6, lerp(114, 117, u), -z + 6], 48); },
-  m_close(t, d) { const u = ease(t / d), [x, z] = ESC.door.her; return cam([x + lerp(196, 268, u), lerp(168, 252, u), -z + lerp(92, 150, u)], [x + lerp(8, 22, u), lerp(104, 92, u), -z + lerp(10, 22, u)], 52, { shake: .04 }); }
+  // the little way they go: before them, from their knees up, and nearer till it is only the two of them
+  s_walk(t, d, R) { const g = her(R), u = ease(t / d), v = ease(cl(t / (d * .55), 0, 1)), mid = -(ESC.him + ESC.her) / 2; return cam([g.x - lerp(158, 104, v), lerp(118, 130, v), mid + lerp(26, 2, u)], [g.x + 8, lerp(112, 127, v), mid - 1], 50, { who: 'K', shake: .05 }); },
+  // what they say. (from over his shoulder, her; from over hers, him, and a long way behind him the door)
+  t_arm(t, d, R) { const u = ease(t / d), h = hands(R); return cam([h[0] - lerp(34, 28, u), h[1] + lerp(36, 33, u), h[2] - lerp(44, 40, u)], [h[0] - lerp(3, 1, u), h[1] + 6, h[2] + 3], 40, { who: 'K', clear: true }); },
+  t_him(t, d, R) { return onHim(t, d, R, 42, 38, 46); },
+  t_her(t, d, R) { return onHer(t, d, R, 0); },
+  t_cold(t, d, R) { return onHim(t, d, R, 50, 40, 30); },
+  t_never(t, d, R) { return onHer(t, d, R, 1); },
+  t_mask(t, d, R) { const [x, z] = ESC.talk.off, u = ease(t / d), h = escOut(him(R), him(R).q.head); return cam([x - lerp(14, 18, u), lerp(137, 135, u), -z - lerp(68, 62, u)], [h[0] + lerp(9, 7, u), lerp(124.5, 126, u), h[2] - 3], lerp(38, 36, u), { who: 'K', clear: true }); },
+  t_there(t, d, R) { return onHer(t, d, R, 2); },
+  // past him: she goes, and they come to her; and he has somewhere to be
+  t_go(t, d) { const u = ease(t / d), [x, z] = ESC.talk.him; return cam([x - lerp(84, 92, u), lerp(140, 136, u), -z + lerp(52, 44, u)], [x + lerp(64, 44, u), lerp(114, 118, u), -z + lerp(4, 2, u)], 52, { who: 'K' }); }
 }; void cl;
