@@ -8,7 +8,7 @@
 //   1e. Tuiolet (V152), in no scene yet either: drawn in 3D, her face round, her hair violet, one eye green and the other red.
 //   1d. Her knife (V151, spike/three/thighrig.js): on her right thigh, drawn from it and put back, her hand on it and the blade inside its sheath all the way.
 //   1f. How she fights (V153, docs/how/steeliea.md): a knife in either hand, and the thorn wire drawn in 3D from her to him while it is out, and only then.
-//   1g. Ilyas as he was gone over (V157): his head the size that was picked, his hair no fuller than that and clear of his brow; his arc-blade in 3D in his
+//   1g. Ilyas as he was gone over (V157): his head the size that was picked, his hair no fuller than that and clear of his brow, each lock from its own root and at rest as he stands (V158); his arc-blade in 3D in his
 //      hand and out of it, ending in a point.
 //   1b. The ride from the Avenue to the Tower Road (since V129, sk_ride.js), played through and skipped: the pack leader cannot be killed on
 //      the one and leads the riders on the other; Ilyas goes under the lorry with room over him, leans over the bars through the bend, and
@@ -16,7 +16,7 @@
 //   2. Four fights from the same seeds, 3D and painted: the same, to the joint.
 //   2b. The fall (V130), the train and the checkpoint's machines (V131), in 3D and painted: every picture filmed is drawn, what happens is the same;
 //      he walks on his soles where he is filmed walking; the carrier and the police cars are solid.
-//   2c. The opening's ride (V132) and the lobby (V133), the same way, and skipped: his wheels turn; he draws the coat across him as a cape; the
+//   2c. The opening's ride (V132) and the lobby (V133), the same way, and skipped: his wheels turn, his hair streams back (V158); he draws the coat across him as a cape; the
 //      office's glass where a second city window was.
 //   2d. The window cleaners' platform and the shot on the roof (V134), the same way; and where a film hands over to a fight or to another film, the last
 //      picture of the one beside the first of the other.
@@ -40,7 +40,7 @@
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const PAGE='file://'+path.join(__dirname,process.env.PAGE||'ragdoll-skirmish-lab.html');
 const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
-const SETS={films:['the fall','the train','the opening','the lobby','the platform','the shot on the roof','the bend and the leap','the jump at the checkpoint','after Qadir','the films in pictures','the place after a film'],ride:['the ride between']},SET=process.argv[2];
+const SETS={films:['the fall','the train','the opening','the lobby','the platform','the shot on the roof','the bend and the leap','the jump at the checkpoint','before Qadir','after Qadir','the films in pictures','the place after a film'],ride:['the ride between']},SET=process.argv[2];
 if(SET&&SET!=='figures'&&!SETS[SET]){console.log('FAIL no such set of parts: '+SET+' (figures, ride or films)');process.exit(1);}
 const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).flat().includes(name));
 (async()=>{const exe=process.env.SK_CHROMIUM||(fs.existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':undefined),errs=[],rep=[],done=[],T0=Date.now();
@@ -128,13 +128,14 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
       THREED.fell={};step(30,10);const F=S.F[0],f=THREED.figOf(F);if(!f||!f.head)return{none:1};const at=m=>m.geometry.attributes.position,P=at(f.head),Q=at(f.hair),e=f.head.matrix.elements,k=Math.hypot(e[4],e[5],e[6]);let crown=-99,chin=99,hx=0,top=-99,low=99;
       for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=Math.abs(P.getZ(i));if(z<5.5&&y>crown)crown=y;if(x>3&&z<2.2&&y<chin)chin=y;}
       for(let i=0;i<Q.count;i++){const x=Q.getX(i),y=Q.getY(i),z=Q.getZ(i);hx=Math.max(hx,Math.abs(z));top=Math.max(top,y);if(x>4&&z<-.4&&z>-2.5)low=Math.min(low,y);}
-      const L=crown-chin,out={kit:f.K.name,head:+(L*k/F.body.torso).toFixed(3),broad:+(2*hx/L).toFixed(3),over:+((top-crown)/L).toFixed(3),brow:+((crown-low)/L).toFixed(3)};
+      const T=f.hair.geometry.attributes.hroot;let own=0,held=0;for(let i=0;i<T.count;i++)T.getW(i)>0?own++:held++;const L=crown-chin,out={locks:own,held,lean:+Math.hypot(...f.blown.b).toFixed(2),kit:f.K.name,head:+(L*k/F.body.torso).toFixed(3),broad:+(2*hx/L).toFixed(3),over:+((top-crown)/L).toFixed(3),brow:+((crown-low)/L).toFixed(3)};
       // the painter of the arc-blade: how often it is asked while the blade is in his hand, on the floor, and on the floor with the figures off
       let n=0;const arc=ArmsLook.arc;ArmsLook.arc=function(){n++;return arc.apply(this,arguments);};const count=fn=>{const a=n;fn();return n-a;};
       try{const B=f.blade&&f.blade.mesh&&at(f.blade.mesh);out.points=B?B.count:0;out.hand=count(()=>step(12,2));const it=dropWeapon(F,1,true);it.b.px=it.b.x-4;out.key=it.key;step(90,30);out.floor=count(()=>step(12,2));THREED.on=false;out.off=count(()=>step(12,2));}finally{THREED.on=true;ArmsLook.arc=arc;}
       return{...out,err:THREED.err,fell:Object.keys(THREED.fell)};});
     expect('Ilyas\'s head is the size that was picked for him',r.kit==='Ilyas'&&r.head>.43&&r.head<.46,J([r.kit,r.head]));
     expect('his hair is no fuller than that head carries, and starts clear of his brow',r.broad<1.3&&r.over<.6&&r.brow<.33,J([r.broad,r.over,r.brow]));
+    expect('his locks hang each from its own root over a sheet that stays on his skull, and are at rest when he stands',r.locks>4000&&r.held>1000&&r.lean<1,J([r.locks,r.held,r.lean]));
     expect('his arc-blade is the model in his hand and on the floor, and the painting only when the figures are off',r.key==='elven'&&r.points>500&&!r.hand&&!r.floor&&r.off>0&&!r.err&&!pe.length,J([r,pe.slice(0,3)]));await c.close();});
 
   await part('the Pit',async()=>{const{p,c,pe}=await open();const R=[];
@@ -242,16 +243,18 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
       await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
       await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
       const out=await p.evaluate(three=>{S.soundOn=false;let a=7,now=1e7,n=0,last=null,at='',was=null;Math.random=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};S.rng=Math.random;S.seed=null;
-        const T=window.THREED,R=render,o={asked:[],drawn:{},marks:[],said:{},turn:{side:[],crest:[]},high:0,skips:{}},W=()=>T.reel.dusk.at.R.him,frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;f(now);};if(T)T.reel.dusk.auto=false;
+        const T=window.THREED,R=render,o={asked:[],drawn:{},marks:[],said:{},turn:{side:[],crest:[]},hair:[],high:0,skips:{}},W=()=>T.reel.dusk.at.R.him,frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;f(now);};if(T)T.reel.dusk.auto=false;
         const go=()=>{storyMenu(false);S.storyAuto=true;S.auto=true;storyBegin('sundown',{auto:true});};
         try{go();while(n<6000&&S.story&&!(S.story.key==='field'&&S.story.step==='fight')){n++;const v=UFILM.view&&UFILM.view.name,cut=v!==last,u=v?S.t-UFILM.view.t0:0,near=T&&(v==='side'&&u>1&&u<1.08||v==='crest'&&u>1&&u<1.08);last=v;if(v&&cut)o.asked.push(v);if(!near)was=null;const word=S.story.key==='sundown'&&S.say&&!o.said[S.say.text]&&S.t-S.say.t0>1.9;
             frame(T&&cut&&v||near||word||n%400===0);if(T&&v&&T.reel.dusk.shot===v)o.drawn[v]=1;if(word){const e=document.getElementById('stSay'),r=e.getBoundingClientRect();o.said[S.say.text]=!e.hidden&&r.height>20&&r.bottom<=innerHeight+1&&document.getElementById('stLine').textContent.length>8;}
-            if(near){const m=W().f.bike.wf.matrix.elements,q=Math.atan2(m[1],m[0]);if(was!=null)o.turn[v].push(+Math.atan2(Math.sin(was-q),Math.cos(was-q)).toFixed(3));was=q;if(v==='crest')o.high=Math.max(o.high,W().s.p.y-T.reel.dusk.road(W().s.p.x));}
+            if(near){const m=W().f.bike.wf.matrix.elements,q=Math.atan2(m[1],m[0]);if(was!=null)o.turn[v].push(+Math.atan2(Math.sin(was-q),Math.cos(was-q)).toFixed(3));was=q;if(v==='side')o.hair=W().f.blown.b.map(x=>+x.toFixed(2));if(v==='crest')o.high=Math.max(o.high,W().s.p.y-T.reel.dusk.road(W().s.p.x));}
             const w=S.story.key+'/'+S.story.step;if(w!==at){at=w;o.marks.push(w+' '+S.t.toFixed(3)+' '+S.F.map(f=>f.name+':'+f.hp+':'+f.p.map(j=>Math.round(j.x*100)+','+Math.round(j.y*100)).join(' ')).join('|'));}}
           if(three)for(const k of ['sun','face','city']){go();let i=0;while(i++<4000&&!(UFILM.view&&UFILM.view.name===k&&S.t-UFILM.view.t0>1.7))frame(0);S.cut.skipNow=true;for(let j=0;j<6;j++)frame(j===5);const K=hero();o.skips[k]=S.story.key==='field'&&!K.mount&&K.rideLean===undefined&&!K.rideArm&&K.headTurn===undefined&&!UFILM.view&&!S.story.sand&&!S.say;}}
         finally{render=R;}return Object.assign(o,{err:T?T.err:null});},three);await p.context().close();return Object.assign(out,{pe});};
     const A=await run(true),B=await run(false),missed=A.asked.filter(k=>!A.drawn[k]),k=A.marks.findIndex((m,i)=>m!==B.marks[i]),t=A.turn,ok=(L,a,z)=>L.length>1&&L.every(v=>v>a&&v<z);
     expect('the opening in the round: every shot of the ride is drawn, from the sun to the city',A.asked.join(' ')==='sun by side wheel air face crest city'&&!missed.length&&!A.err&&!A.pe.length,J([A.asked.join(' '),missed,A.err,A.pe]));
+    // (his hair's lean, life.js: along his front, along his crown, to his right; 1 is half over)
+    expect('his hair streams back off his brow in the wind of the ride',A.hair.length===3&&A.hair[0]<-.6&&A.hair[1]>-.2&&Math.abs(A.hair[2])<.8,J(A.hair));
     expect('his wheels turn as he rides, forward and slow enough to be seen to, and slower over the crest, both off the ground',ok(t.side,.12,.40)&&ok(t.crest,.02,.12)&&A.high>30,J([t,+A.high.toFixed(0)]));
     expect('his three lines are on the screen as he says them',Object.keys(A.said).length===3&&Object.values(A.said).every(Boolean),J(A.said));
     expect('skipped from the sun, from his face or from the city, the field begins with him on foot and nothing of the ride left on him',Object.values(A.skips).length===3&&Object.values(A.skips).every(Boolean),J(A.skips));
@@ -475,6 +478,28 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
     expect('Qadir\'s mouth is open and all of the flower is in it: behind his lips, and between them',!!A.mouth&&A.mouth[0]>.5&&A.mouth[1]>1&&A.mouth[2]<.6,J(A.mouth));
     expect('he says his line, and goes in at the door with his back to us',A.said.some(t=>/Go home, Qadir/.test(t))&&A.back.length>3&&A.back.every(v=>v>.9),J([A.said,A.back]));
     expect('skipped from any of its shots, filmed or painted, the night goes on as if it had been seen: the front blown in, the grenade gone, his coat shut',same(A)&&same(B)&&A.end===B.end&&/^dining,/.test(A.end)&&!B.pe.length,J([A.end,B.end,A.skips,B.skips,B.pe]));});
+
+  // (the talk before that fight: spike/three/talk.js, with the Lantern's front solid, lantern.js. TALK: what is said, word for word as he approved it (Veil_lore LN63). head: how far the
+  // middle of each one's head is from the top of his breastbone; solid: the front that stands behind them, 1 for the solid one)
+  await part('before Qadir',async()=>{const SH='door host guest lamb never finish up cup ask yes good walk last square'.split(' '),
+      TALK=['Ilyas. I set your table. I hoped you’d come to eat.','What did you make?','Lamb. The way they do it at home.','You never get it right.','No. But you always finish it.','We drank from the same cup, Qadir.','Thirty years, and the family never once filled mine. Hallowell did.','Did you bring one?','Yes.','Good. Then I’ve nothing to worry about.','Last orders, old friend.'];
+    const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
+      await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
+      await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
+      const out=await p.evaluate(([three,SH])=>{S.soundOn=false;let now=1e7,n=0,last=null;const T=window.THREED,R=render,C=T&&T.reel.talk,o={asked:[],drawn:{},solid:[],head:[9e9,0],skips:{},said:[]},frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;f(now);};if(C)C.auto=false;
+        const go=()=>{storyMenu(false);S.storyAuto=S.auto=true;S.seed=null;S.rng=Math.random=(k=>()=>{k=(k*1103515245+12345)&0x7fffffff;return k/0x7fffffff;})(7);storyBegin('vargo',{auto:true});};
+        const over=()=>[S.story.key,S.story.step,UFILM.view,S.story.talk??null,!!S.cut,...S.F.slice(0,2).map(f=>[f.name,f.hp,Math.round(f.station),Math.round(f.lane),f.facing,!!f.offstage,f.zMax??null].join(':'))].join();
+        const D=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z);
+        try{go();while(n++<9000&&S.story.step!=='fight'){const v=UFILM.view&&UFILM.view.name,cut=v!==last,k=n%20===0;last=v;if(v&&cut)o.asked.push(v);frame(T&&(cut||k)&&v);if(S.say&&o.said[o.said.length-1]!==S.say.text)o.said.push(S.say.text);
+            if(T&&v&&(cut||k)&&C.shot===v){o.drawn[v]=1;const A=C.at;o.solid.push(+A.solid);for(const x of[A.k,A.q]){const h=D(x.head,x.chest);o.head=[Math.min(o.head[0],h),Math.max(o.head[1],h)];}}}
+          o.end=over();
+          for(const k of SH){go();let i=0;while(i++<6000&&!(UFILM.view&&UFILM.view.name===k&&S.t-UFILM.view.t0>.1))frame(0);if(S.cut)S.cut.skipNow=true;let j=0;while(j++<40&&S.story.step!=='fight')frame(0);frame(1);o.skips[k]=over();}}
+        finally{render=R;}return Object.assign(o,{err:T?T.err:null});},[three,SH]);await p.context().close();return Object.assign(out,{pe});};
+    const A=await run(true),B=await run(false),missed=SH.filter(k=>!A.drawn[k]),same=q=>SH.every(k=>q.skips[k]===A.end);
+    expect('the talk before Qadir\'s fight, in the round: every shot is drawn, from the door to the two of them squared up',A.asked.join(' ')===SH.join(' ')&&!missed.length&&!A.err&&!A.pe.length,J([A.asked.join(' '),missed,A.err,A.pe]));
+    expect('its eleven lines are said as they were approved, filmed or painted',J(A.said)===J(TALK)&&J(B.said)===J(TALK),J([A.said,B.said]));
+    expect('the Lantern stands solid behind them in every shot, and each man\'s head is on his neck',A.solid.length>40&&A.solid.every(Boolean)&&A.head[0]>11.5&&A.head[1]<17,J([A.solid.length,A.solid.indexOf(0),A.head]));
+    expect('skipped from any of its shots, filmed or painted, the fight begins as if it had been seen: both men in their places, face to face',same(A)&&same(B)&&A.end===B.end&&/^vargo,fight/.test(A.end)&&!B.pe.length,J([A.end,B.end,A.skips,B.skips,B.pe]));});
 
   // (the checkpoint's machines, spike/three/checkpoint.js: the carrier where the game has it, and the police cars in the page's still layer. Its picture is
   // counted where the page draws it: under the title card, and once the jump is filmed, the part before this one)

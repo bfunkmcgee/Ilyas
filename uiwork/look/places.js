@@ -11,7 +11,7 @@ const SHOTS=[
   {id:'shaftfire',stage:'shaftfire',at:['x1.2','x2.6']},{id:'platform',stage:'platform',at:['t3','t5.8']},{id:'line',stage:'line',at:['f2','f5','c3.7','o8','o14']},
   {id:'deep',stage:'deep',at:['t3','x4.6','f4']},{id:'lobby',stage:'lobby',at:['t3','f4']},{id:'office',stage:'office',at:['t3','f4']},{id:'kick',stage:'office',at:['c0.9']},{id:'gondola',stage:'gondola',at:['x1.2','f3','c1.8','c4.4','o3.2']},
   {id:'officeback',stage:'officeback',at:['x1','t8']},
-  {id:'roof',stage:'roof',at:['t4','t10','t16','t22','t35.5','t39.2','t41.8']},{id:'fall',stage:'fall',at:['t4','t9','t11.5','t24','t37','t46.5'],draw:'all'},
+  {id:'roof',stage:'roof',at:['t4','t10','t16','t22','t35.5','t39.2','t42.4']},{id:'fall',stage:'fall',at:['t4','t9','t11.5','t24','t37','t46.5'],draw:'all'},
   {id:'roof1',stage:'roof1',at:['t3','t9']},{id:'kitchen1',stage:'kitchen1',at:['t3','t8']},{id:'backroom',stage:'backroom',at:['t4','t12']},
   {id:'lostprop',stage:'lostprop',at:['t4','t12']},{id:'yard1',stage:'yard1',at:['t7.5','t12','o4','o10']},{id:'list',stage:'list',at:['t5','t15']},
   {id:'lane1',stage:'lane1',at:['t8','t14']},

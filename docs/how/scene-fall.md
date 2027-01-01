@@ -8,6 +8,7 @@ seconds.
   over Ilyas's shoulder and up to the man in the door, with his line; `bore`, down the barrel; `round`, with the round across to him; `hit`; `burn`, the hole and then his
   face; `back`, from behind the man who fired; `over`. The two of them are held bodies (hold.js, weight.js): `him(T)` and `white(T)` say how from when the round goes, one
   way through all seven, so nothing jumps at a cut.
+- **The man in white draws** (V158): his hand goes into his coat and comes out with the pistol, .58 s more than when it was in his hand from one picture to the next. The rotor's wind is on both of them.
 - **The line** is "By morning, you were never ours.", which the fall's "Let the family deny this." answers. His mouth moves as he says it: `SAID` is when each sound of it
   opens it and how far, `talk` in ink.js lets the jaw down. Nothing on the roof is voiced.
 - **The place** stands in the fall's own set and its terms (roof.js says how the page's places go over into them): the deck, the pad, the parapet, the mast and the crown (`crownOn`, tower.js; city.md) as
@@ -48,6 +49,10 @@ are what is seen without it, with the classic look, or with the 3D figures off.
 - **His movement in slow time** is drawn between the game's last two steps (`between`): the game steps 120 times a second, so at a
   third of the pace a picture would show one step, then none. A new moving thing in these shots goes by its time (`R.t`), not `S.t`.
 - **His neck** goes further in the ragdoll than a neck does; `ragged` brings it back, or from below he looks to have no head.
+  It keeps the side it went to and turns no faster than a neck does (`neck`, V158): thrown right back on the slab it came up on his other side from one picture to the next.
+- **He is never still on the air** (`adrift`, V158): his body rocks on it, his limbs come after his body, and the wind shakes what is thin. `DRIFT` is how much of it a shot has: as good as none for "Fine.", the
+  sand and the hay. At the lip his knees are up as the shot begins, as roof.js leaves them (his feet went down through the coping), and he treads and swings an arm (`tread`), quicker than looks right in
+  the numbers, because the shot is in slow time.
 - **What it costs.** On this machine (WebGL in software, so only the comparison means anything) the Pit's shots take what the tower's
   do or a little less, the hay the most. The set is made a piece at a time from the roof's start (`warm`: 0.9 s in one go at the cut, if not) and let go
   after. If frames run long the set is drawn coarser by itself (`film.fine`), never him. No phone has been timed.

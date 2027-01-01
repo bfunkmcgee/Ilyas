@@ -17,7 +17,7 @@
              ["p", "The sky is combed cirrus from orange up to violet, with no flat band left in it, and the stubble carries texture to the foot."],
              ["m", "The bands of ground under the fence are straight and even. It is the plainest part of the picture."]]},
   {"id": "roof", "kind": "set", "title": "XI. The Roof", "sub": "Midnight, the top of the tower", "verdict": "ok",
-   "frames": ["roof_t22", "roof_t4", "roof_t10", "roof_t16", "roof_t35.5", "roof_t39.2", "roof_t41.8"],
+   "frames": ["roof_t22", "roof_t4", "roof_t10", "roof_t16", "roof_t35.5", "roof_t39.2", "roof_t42.4"],
    "notes": [["p", "Wet slabs that give back the floods, storm cloud lit from under, the tower’s gold spires in their ring and the green city behind: the richest set piece after the fall."],
              ["p", "The close frames of the shot, new here, hold as well as the wide ones: the man in white in the lit door, Ilyas hit, and the edge with the city far below."],
              ["m", "The helicopter is still ink, and it is the plainest thing in the picture when the camera comes close."],
@@ -206,7 +206,7 @@
              ["m", "The flags near us are dim and plain."]]}
 ],
 "script": [
-  {"label": "The prologue: one night, an hour before midnight to just past it", "frames": ["sundown_t6", "field_f4", "chase_f8", "highway_f4", "roadblock_f4", "vargo_t3", "vargo_f4", "dining_f5", "kitchen_f2", "platform_t3", "line_f2", "deep_f4", "lobby_t3", "lobby_f4", "office_t3", "office_f4", "roof_t4", "roof_t22", "roof_t35.5", "roof_t39.2", "roof_t41.8"]},
+  {"label": "The prologue: one night, an hour before midnight to just past it", "frames": ["sundown_t6", "field_f4", "chase_f8", "highway_f4", "roadblock_f4", "vargo_t3", "vargo_f4", "dining_f5", "kitchen_f2", "platform_t3", "line_f2", "deep_f4", "lobby_t3", "lobby_f4", "office_t3", "office_f4", "roof_t4", "roof_t22", "roof_t35.5", "roof_t39.2", "roof_t42.4"]},
   {"label": "The fall", "frames": ["fall_t4", "fall_t9", "fall_t11.5", "fall_t24", "fall_t37", "fall_t46.5"]},
   {"label": "Act I, the Pit: the landing to the mornings", "frames": ["roof1_t9", "kitchen1_t3", "backroom_t12", "yard1_t7.5", "list_t5", "stairsup_t15", "shelfstair_t5", "shelf_t5", "stairsdown_t5", "toll_f4", "tamm_f4", "night_t5", "sh1_t3", "sh1_f4"]}
 ]
