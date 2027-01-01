@@ -18,6 +18,7 @@ import { Weight } from './weight.js';
 import { lit0 } from './reel.js';
 import { Cuts } from './cuts.js';
 import * as FX from './smoke.js';
+import { gusts } from './life.js';
 /* global S, hero, reduceMotion, acc, DT, GoreLook, ROOF_T */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = i => { const h = Math.sin(i * 127.1 + 3.7) * 43758.5453; return h - Math.floor(h); }, v3 = q => [q.x, q.y, q.z], TAU = Math.PI * 2;
 export const film = { shot: null, n: 0, ms: 0, fine: 1, auto: true, slow: 0, was: 0, cam: null, at: null };
@@ -103,17 +104,20 @@ export function him(T) { const [zl, ul, ol] = footAt(ST.L, T), [zr, ur, or] = fo
   const o = { P: P0, C: C0, base: [0, 0, 0], f: [0, 0, -1], H: [add(add(C0, hold1), [0, pulse, 0]), mix(add(restL, [-14 * fling, 34 * fling, -26 * fling]), mix(add(C0, [-26, -44, -10]), add(wd, [-3, -13, -3]), two), ease((T - IMP - .3) / .5))],
     A: [[12, 3 + ur, KZ + zr + 4], [-12, 3 + ul, KZ + zl - 4]], K: [[.22, .1, -1], [-.22, .1, -1]], toe: [[.22, -ur * .03, -1], [-.24, -ul * .03, -1]], bar: [null, null], blade: null, grip: [0, 0], foot: [or, ol], soft: .35 * hurt, quick: [14, 14],
     look: way([[IMP - .05, SEE], [IMP + .22, [0, 60, KZ - 60]], [IMP + .7, [-4, 82, KZ - 22]], [2.20, [-4, 78, KZ - 14]], [2.62, SEE], [4.7, SEE], [4.95, [0, 240, KZ - 160]]], T), ts: hurt * way([[IMP, 0], [IMP + .12, -.42], [IMP + .7, -.10], [2.2, .06], [3.6, -.12], [4.3, .12], [4.8, 0]], T), th: 0, bow: [hurt * way([[IMP, 0], [IMP + .5, 7], [2, 9], [3, 4], [4.6, 3], [4.86, -3]], T), 0], tilt: hurt * .10 * Math.sin(T * 1.7) };
+  // (what the rotor throws down goes out along the roof, by him and over the edge)
+  { const g = gusts(T * 2.6 + 9, 3); o.wind = [70 * Math.sin(T * 1.7), 60 * g, 520 * g]; }
   // over: back about the heel that finds the lip, stiff at first, then the edge lets go of him and he drops away from it
   const s = T - TIP; if (s > 0) { const e = Math.min(1, s / GO), a = lerp(.13, 1.22, e ** 2.1), d = Math.max(0, s - GO), up = [0, Math.cos(a), Math.sin(a)], fr = [0, Math.sin(a), -Math.cos(a)], heel = [-6, 3, -7], dr = 500 * d * d, sl = ease(d / .5), C1 = add(madd(heel, up, 118 - 20 * sl, fr, 3), [4 * e, -dr, 0]), u1 = nrm(mix(up, ENDS.u, sl)), k = ease(s / .16), aw = ease((s - .10) / .5), f1 = nrm(mix(fr, ENDS.f, sl)), Z = nrm(cross(f1, u1));
     o.base = [0, -dr, 0]; o.C = mix(o.C, C1, k); o.P = mix(o.P, madd(C1, u1, -46.5, f1, -3 * aw), k); o.f = nrm(mix(o.f, f1, k)); o.soft = .25; o.foot = [0, 0]; const kick = ease((s - .42) / .45);
-    const ft = (x, q) => mix([x, 3, -7 + q], madd(o.P, u1, lerp(-60, -76, sl) + 5 * q, f1, lerp(26, 9, sl) + 5 * q, Z, x), kick); o.A = [ft(11, 1), ft(-10, -1)]; o.quick = [12, 11]; o.toe = [nrm(add(mul(f1, 1), mul(u1, -.7 * kick))), nrm(add(mul(f1, 1), mul(u1, -.9 * kick)))]; o.K = [nrm(madd(f1, Z, .3)), nrm(madd(f1, Z, -.3))];
-    o.H = [mix(o.H[0], madd(C1, f1, 50, u1, 16, Z, 10), aw), mix(o.H[1], madd(C1, f1, 26, u1, 26, Z, -44), aw)]; o.look = madd(C1, f1, 60, u1, 40); o.ts = 0; o.bow = [-3 * (1 - kick), 0]; }
+    const ft = (x, q) => mix([x, 3, -7 + q], madd(o.P, u1, lerp(-60, -35, sl) + 5 * q, f1, lerp(26, 36, sl) + 4 * q, Z, x), kick);   // (his knees come up as his seat goes: they clear the lip, and the fall has them from there)
+    o.A = [ft(11, 1), ft(-10, -1)]; o.quick = [12, 11]; o.toe = [nrm(add(mul(f1, 1), mul(u1, -.7 * kick))), nrm(add(mul(f1, 1), mul(u1, -.9 * kick)))]; o.K = [nrm(madd(f1, Z, .3)), nrm(madd(f1, Z, -.3))];
+    o.H = [mix(o.H[0], madd(C1, f1, 50, u1, lerp(16, -13, sl), Z, 10), aw), mix(o.H[1], madd(C1, f1, lerp(26, 35, sl), u1, 25, Z, lerp(-44, -37, sl)), aw)]; o.look = madd(C1, f1, 60, u1, 40); o.ts = 0; o.bow = [-3 * (1 - kick), 0]; }
   return o; }
 const mul = (v, k) => v.map(q => q * k), SEE = [SILL[0], SILL[1] + 134, SILL[2]], HITS = [[IMP, [16, 24, 190], [6, 0, 60]]];
 // the man in white, on the sill: a hand on the frame of the door, the pistol coming up, laid on him, the round, the pistol down
 function white(T, sway) { const S0 = add(SILL, sway), C = add(S0, [0, 129, -4]), P = add(S0, [0, 79, -6]), sh = add(C, [-16, -4, 1]), tg = [-3, 113, KZ - 8], d0 = nrm(sub(tg, sh)), up = way([[-4.95, 0], [-4.05, 1], [1.15, 1], [2.3, .12], [9, 0]], T), rc = T < -.02 ? 0 : Math.exp(-(T + .02) * 5) * ease((T + .02) / .035), dn = nrm([-.16, -1, .30]), dir = nrm(mix(dn, d0, ease(up))), aim = ang(dir, -rc * .34, [-1, 0, 0].map(v => -v)), L = lerp(47, 55, up) - 7 * rc;
   const H = madd(sh, dir, L, [0, 1, 0], 7 * rc + 4 * Math.sin(Math.PI * up)), a = turnAt(T), E = [Math.cos(a), 0, -Math.sin(a)];
-  return { P, C, base: sway, f: nrm([.05 + .14 * (1 - up), 0, 1]), H: [H, madd(S0, E, 40, [0, 1, 0], 137)], A: [add(S0, [-10, 3, 5]), add(S0, [10, 3, -4])], K: [[-.2, .1, 1], [.2, .1, 1]], toe: [[-.30, 0, 1], [.34, 0, 1]], bar: [null, [0, 1, 0]], blade: aim, grip: [0, 1], foot: [1, 1], soft: .1, look: [0, 138 + (T > 3 ? -40 * ease((T - 3) / 1.6) : 0), KZ + 10 * ease((T - 3) / 1.2)], ts: .22 * up, th: 0, bow: [1, 0], tilt: -.05 }; }
+  return { P, C, base: sway, f: nrm([.05 + .14 * (1 - up), 0, 1]), H: [H, madd(S0, E, 40, [0, 1, 0], 137)], A: [add(S0, [-10, 3, 5]), add(S0, [10, 3, -4])], K: [[-.2, .1, 1], [.2, .1, 1]], toe: [[-.30, 0, 1], [.34, 0, 1]], bar: [null, [0, 1, 0]], blade: aim, grip: [0, 1], foot: [1, 1], soft: .1, look: [0, 138 + (T > 3 ? -40 * ease((T - 3) / 1.6) : 0), KZ + 10 * ease((T - 3) / 1.2)], ts: .22 * up + .02 * Math.sin(T * 1.1), th: .03 * Math.sin(T * .8 + 1), bow: [1 + .5 * Math.sin(T * 1.55), 0], tilt: -.05 + .02 * Math.sin(T * .9 + 2), heave: .5 * Math.sin(T * 1.55), wind: [60 * Math.sin(T * 1.9), 40, 330 * gusts(T * 2.6 + 9, 3)] }; }
 // "By morning, you were never ours": when each sound of it opens his mouth, for how long, how far
 const SAID = [[.06, .22, .7], [.30, .20, .55], [.50, .20, .34], [.88, .15, .30], [1.04, .17, .32], [1.24, .17, .52], [1.42, .16, .38], [1.60, .50, .95]];
 // ---------- the shots ----------

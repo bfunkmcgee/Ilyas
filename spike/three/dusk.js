@@ -22,8 +22,14 @@ function stance(X) { const zx = (roadZ(X + 40) - roadZ(X - 40)) / 80, k = (roadZ
   // (the road is a dirt road: it shakes him)
   if (!fl) { const b = (f, a) => Math.sin(X * f + a); up += .7 * b(.041, 1) + .5 * b(.093, 2); pitch += .006 * b(.034, 3) + .005 * b(.077, 5); }
   return { p: V3(X, y + up, roadZ(X)), head: Math.atan(zx), roll: cl(Math.atan(PACE * PACE * k / G) * .62, -.42, .42), pitch }; }
+// what he does about it (life.js, living): he takes the road in his knees, so that it is the machine that jumps and not him; he looks into a bend with his head level;
+// before the crest he gets down over the tank, goes up off the seat as the ground goes, hangs over it with his weight back, reaches for the road with his legs
+// straight, and is driven down onto the seat by it
+const spring = (q, w, z) => q < 0 ? 0 : Math.exp(-z * w * q) * Math.cos(w * Math.sqrt(1 - z * z) * q);
+function gives(X) { const b = (f, a) => Math.sin(X * f + a), q = (X - DOWN) / PACE, u = (X - UP) / (DOWN - UP), fl = flies(X), pre = ease(cl((X - UP + 620) / 480, 0, 1)) * (1 - ease(cl((X - UP + 60) / 160, 0, 1))), hit = q >= 0 ? spring(q, 11, .34) * ease(cl(q / .05, 0, 1)) : 0;
+  return { roll: cl(Math.atan(PACE * PACE * (roadZ(X + 260) - 2 * roadZ(X) + roadZ(X - 260)) / 67600 / G) * .62, -.42, .42), dy: fl ? 0 : -1.5 * b(.041, 1) - 1.1 * b(.093, 2), stand: fl ? ease(u * 5) * (1 - .25 * ease((u - .75) / .25)) : q >= 0 ? .75 * (1 - ease(q / .07)) - .42 * hit : -.12 * pre, fold: .20 * pre + (fl ? lerp(.06, -.20, ease(u * 2.2)) + .22 * ease((u - .66) / .34) : 0) + .26 * hit + .05 * b(.0031, 4), nod: .10 * pre - (fl ? .10 * ease(u * 3) : 0) + .22 * hit }; }
 const RM = new THREE.Matrix4();
-function rider(T3, K, X, face, fast) { const h = K.hidden, Q = T3.pose = []; T3.face = face; T3.run = { a: X / 25 * TURN, fast }; try { K.hidden = false; drawFighter(K); } finally { K.hidden = h; T3.pose = null; T3.face = T3.run = null; } const e = Q[Q.length - 1]; if (!e) return null; const { f, gy } = e, V = K.mount, s = stance(X), R = f.root, M = R.matrix, ab = f.ab || 0;
+function rider(T3, K, X, face, fast) { const h = K.hidden, Q = T3.pose = []; T3.face = face; T3.run = { a: X / 25 * TURN, fast }; T3.ridden = gives(X); try { K.hidden = false; drawFighter(K); } finally { K.hidden = h; T3.pose = null; T3.face = T3.run = T3.ridden = null; } const e = Q[Q.length - 1]; if (!e) return null; const { f, gy } = e, V = K.mount, s = stance(X), R = f.root, M = R.matrix, ab = f.ab || 0;
   M.makeTranslation(s.p.x, s.p.y, s.p.z).multiply(RM.makeRotationY(-s.head)).multiply(RM.makeRotationZ(s.pitch)).multiply(RM.makeRotationX(s.roll)).multiply(RM.makeRotationY(ab)).multiply(RM.makeTranslation(-V.x, -(gy - V.gy), 0)); R.matrixWorldNeedsUpdate = true; f.scene.updateMatrixWorld(true); f.tip = 1;
   const pt = q => V3(...f.W(q)).applyMatrix4(M), on = q => V3(...q).applyMatrix4(M), j = f.j3, b = q => pt(f.bike.at(q));
   return { F: K, f, s, chest: pt(j.C), pel: pt(j.P), head: pt(j.head ? j.head.p : j.C), eyes: (f.eyes || []).filter(q => q && q.p).map(q => ({ p: on(q.p), n: q.n })), rear: b([-62, 2, 0]), front: b([64, 25, 0]), lamp: b([68, 66, 0]), tail: b([-68, 67, 0]) }; }

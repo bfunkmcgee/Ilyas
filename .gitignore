@@ -46,3 +46,8 @@ __pycache__/
 .vscode/
 .idea/
 /flow-test.html
+
+# what the Lantern's front writes on its way to spike/three/lantern_lit.js
+docs/art/street/front_*.bin
+docs/art/street/front_*.npy
+docs/art/street/front_glows.json

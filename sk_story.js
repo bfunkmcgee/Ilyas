@@ -569,7 +569,8 @@ STAGES.push({key:'field',num:'I',title:'The Field',sub:'The Sprawl’s farm edge
     letter(1);camTo(Math.max(260,Math.min(640,(K.station+B.x)/2)),760,1.2);
     standEasy(K);K.guarding=false;
     // the blade rolls back up into its hilt, and he is at the bike in a dash (since V85: he walked)
-    yield* act(K,rollUpAction(K,S.t));stowBlade(K);
+    // (the lens leaves for the bike as he puts the hilt away, ahead of him: he got on it at the picture's edge before, half out of it)
+    yield* all(act(K,rollUpAction(K,S.t)),(function*(){yield* wait(.95);camTo(B.x+130,620,2.3);Object.assign(S.camCut,{xn:B.x+66,wn:400});})());stowBlade(K);
     yield* dashTo(K,B.x-B.fa*12,B.dep-1,{v:640});
     K.facing=B.fa;
     // on: the far leg over the seat, hips down, hands to the bars
@@ -877,17 +878,20 @@ STAGES.push({key:'roadblock',num:'III',title:'The Checkpoint',sub:'The Tower Dis
     if(!G.dead){G.perch=null;kill(G,-1);}G.station=bx.l-60;G.lane=G.dep=86;G.build();G.motor=0;
     for(const f of S.F)if(f.team===1&&!f.npc){standEasy(f,false);f.facing=-1;f.build();}},
   *outro(st){const K=hero(),G=S.story.gunner,A=S.story.apc;
-    letter(1);camTo(Math.max(300,Math.min(600,K.station+120)),760,1);
+    letter(1);
+    // (on an upright phone the lens comes in on him and keeps with him: from across the street what his hands do could not be seen)
+    const near=(x,w,k,xn,wn,d=K.dep)=>{const foot=GB-d*PSY;camTo(x,w,k);Object.assign(S.camCut,{xn,wn,bandN:{top:foot-190,foot:foot+44}});};near(Math.max(300,Math.min(600,K.station+120)),760,1.5,K.station+16,400);
     K.guarding=false;K.counter=false;
     // the rifle goes into the street: he has no more use for it
     yield* wait(.3);K.facing=-1;
     yield* act(K,{t0:S.t,end:.55,body:[{t:0,v:()=>K.guardBody()}],arm:[{t:0,v:K.curArm||K.guardArm()},{t:.3,v:{hand:{sh:[-.3*K.arm,.3*K.arm]},wAng:1.3,off:{sh:[.1*K.arm,.5*K.arm]},tilt:0},e:eOut},{t:.55,v:easyArm(K)}]});
-    dropWeapon(K,-1,false);K.setWeapon('elven');stowBlade(K);standEasy(K);K.facing=1;S.hooks.sound('thud',120,{s:'drop_gun',take:2});
+    // (thrown down, its upper end away from him, so that it goes over and lies: let go of straight down it stood on its end in the road)
+    {const it=dropWeapon(K,-1,false);if(it){const[h,l]=it.a.y<it.b.y?[it.a,it.b]:[it.b,it.a];h.px=h.x+420*DT;h.py=h.y-70*DT;l.px=l.x-70*DT;l.py=l.y;}}K.setWeapon('elven');stowBlade(K);standEasy(K);K.facing=1;S.hooks.sound('thud',120,{s:'drop_gun',take:2});
     yield* wait(.35);
     // the grenade on the gunner's belt (since V85 he goes for it in a dash): over the concrete in his stride, and in low beside the
     // man thrown off the carrier's roof (on this side of him, unless a barrier stands there), his hand going to the belt as he lands
     const a=K.arm,gx=G.p[PEL].x;let gz=clamp(G.dep+4,DEP_MIN,DEP_MAX),sx=gx-36;if(divOnSeg(gx-40,gz,gx,gz,6))sx=gx+36;gz=Math.min(gz,apcLaneMax(sx));
-    camTo(clamp(sx,300,620),700,.7);
+    near(clamp(sx,300,620),700,2.4,sx+14,380,gz);
     yield* dashTo(K,sx,gz,{low:true});K.facing=Math.sign(gx-sx)||1;
     const low=()=>({...easyBody(K),crouch:.56,lean:.85,stF:.3*K.leg,stB:-.26*K.leg}),belt={hand:{fn:()=>grenadeAt(G)},wAng:1.2,off:{sh:[.1*a,.6*a]},tilt:.25},
       up={hand:{sh:[.3*a,.3*a]},wAng:-.3,off:{sh:[.1*a,.6*a]},tilt:.1};
@@ -898,7 +902,7 @@ STAGES.push({key:'roadblock',num:'III',title:'The Checkpoint',sub:'The Tower Dis
     yield* until(()=>!K.action,2);
     // into the coat, the way it comes out again at the bistro's door: the back of the hand that holds it sweeps the front of the coat
     // back to his hip, the grenade goes into the leather loop on the lining (where the bistro's outro finds it), and the coat falls to
-    camTo(clamp(K.station,300,620),620,.9);
+    near(clamp(K.station,300,620),620,1.1,K.station+8,310);
     {const easy=easyArm(K),off={sh:[.08*a,.66*a]},chest={hand:{sh:[.26*a,.36*a]},wAng:1.1,off,tilt:.05},back={hand:{sh:[-.4*a,.78*a]},wAng:1.6,off,tilt:.1},
         loop={hand:{sh:[-.3*a,.6*a]},wAng:1.5,off,tilt:.1};
       K.coatOpen=0;K.action={t0:S.t,end:1.55,body:[{t:0,v:()=>easyBody(K)},{t:.45,v:()=>({...easyBody(K),lean:.1})},{t:1.15,v:()=>({...easyBody(K),lean:.06})},{t:1.55,v:()=>easyBody(K),e:sstep}],
@@ -911,7 +915,7 @@ STAGES.push({key:'roadblock',num:'III',title:'The Checkpoint',sub:'The Tower Dis
       K.coatOpen=0;}
     yield* speak(HERO_NAME,'Qadir always did like a big entrance.',{dur:2.4});
     // and he is gone up the road toward the bistro in a dash, along the near side, out of the picture
-    camTo(700,900,.9);K.offstage=true;
+    near(700,900,1.6,K.station+150,560);K.offstage=true;
     yield* dashTo(K,1060,20,{v:700});},
   outroSkip(st){}});
 // where the grenade hangs on a body's belt, and the moment it changes hands
@@ -948,25 +952,36 @@ const CARRY={lift:2.5,walk:[4.0,11.0],lay:11.1,arms:13.2,eyes:14.9,coat:16.3,tak
 STAGES.push({key:'vargo',num:'IV',title:'Lamplight Street',sub:'Outside the Lantern Bistro, five to midnight',arena:'street',next:'dining',flagsOut:{grenade:false,blown:true},
   foes:[{name:'Qadir',seed:7001,weapon:'axe',skill:3,temper:'brute',hp:96,color:'#ff6b5b'}],
   spawn:[[150,150],[380,160,1]],
-  setup(st){const K=hero(),V=S.F[1],D=bistroDoor();S.story.carry=null;
+  setup(st){const K=hero(),V=S.F[1],D=bistroDoor();S.story.carry=S.story.talk=null;
     standEasy(K);stowBlade(K);K.station=-70;K.lane=K.dep=K.stepDep=st.spawn[0][1];K.facing=1;K.offstage=true;K.build();
     // at the foot of the steps up to his own front door
     standEasy(V);V.zMax=D.dep-12;V.station=D.x+4;V.lane=V.dep=V.stepDep=D.dep-16;V.facing=-1;V.build();V.homeX=st.spawn[1][0];V.homeZ=st.spawn[1][1];},
-  *intro(st){const K=hero(),V=S.F[1],D=bistroDoor();
+  // The talk as it is approved (Veil_lore, LN63), word for word: nobody says what "one" is. Filmed in the round where the page can (spike/three/talk.js, which goes by S.story.talk: when
+  // each beat of it began), a shot to a line, and a line stands until he moves it on. Without 3D it is played before the Lantern's front: Ilyas comes up to him, and Qadir walks off his distance.
+  *intro(st){const K=hero(),V=S.F[1],D=bistroDoor(),TK=S.story.talk={t0:S.t,at:{}},beat=n=>{TK.at[n]=S.t;},cut=n=>{beat(n);ufilm(n,6);},tread=(v,...A)=>(function*(){let was=0;for(const a of A){yield* wait(a-was);was=a;S.hooks.sound('step',v,{s:'step_wet_stone',g:v});}})();
     letter(1);bistroCam(prjX(D.x,D.dep)-30,760,0,D.fascia-16,flagsY(140)+30,420,-72,flagsY(140)+40);
-    yield* wait(.3);
-    yield* goTo(K,st.spawn[0][0],st.spawn[0][1],86);K.offstage=false;
-    yield* wait(.3);
-    yield* speak('Qadir','Ilyas. I set your table. I hoped you’d come to eat.',{dur:3});
-    yield* speak(HERO_NAME,'We drank from the same cup, Qadir.',{dur:2.2});
-    // down off his doorstep to meet him
-    yield* goTo(V,V.homeX,V.homeZ,70);V.facing=-1;V.zMax=null;
-    yield* speak('Qadir','Thirty years, and the family never once filled mine. Hallowell did.',{dur:3.4});
-    yield* speak(HERO_NAME,'I met his money on the way here. It’s lying in the road.',{dur:3});
-    yield* speak('Qadir','Then there’s only me left. Last orders, old friend.',{dur:2.8});
-    yield* speak(HERO_NAME,'I’ll settle the bill.',{dur:1.8});
-    yield* wait(.1);},
-  introSkip(st){const K=hero(),V=S.F[1];K.station=st.spawn[0][0];K.lane=K.dep=st.spawn[0][1];K.offstage=false;K.facing=1;K.build();
+    cut('door');
+    yield* all((function*(){yield* wait(1.5);yield* goTo(K,st.spawn[0][0],st.spawn[0][1],86);K.offstage=false;})(),tread(.9,.6,1.15,1.7,2.25,2.8,3.35,3.9,4.4),wait(5.3));
+    cut('host');yield* wait(.35);yield* speak('Qadir','Ilyas. I set your table. I hoped you’d come to eat.',{dur:3});
+    cut('guest');yield* wait(.55);yield* speak(HERO_NAME,'What did you make?',{dur:1.9});
+    cut('lamb');yield* wait(.3);yield* speak('Qadir','Lamb. The way they do it at home.',{dur:2.5});
+    cut('never');yield* wait(.45);yield* speak(HERO_NAME,'You never get it right.',{dur:2});
+    cut('finish');yield* wait(.3);yield* speak('Qadir','No. But you always finish it.',{dur:2.3});yield* wait(1.1);beat('go');yield* wait(.45);
+    // he comes up onto the flags to him
+    cut('up');yield* all(tread(1,.02,.55,1.05,1.4),wait(1.95));yield* speak(HERO_NAME,'We drank from the same cup, Qadir.',{dur:2.4});
+    cut('cup');yield* wait(.5);yield* speak('Qadir','Thirty years, and the family never once filled mine. Hallowell did.',{dur:3.6});yield* wait(.5);
+    cut('ask');yield* wait(1.5);yield* speak('Qadir','Did you bring one?',{dur:2});
+    cut('yes');yield* wait(1.0);yield* speak(HERO_NAME,'Yes.',{dur:1.4});yield* wait(.35);
+    cut('good');yield* wait(.35);yield* speak('Qadir','Good. Then I’ve nothing to worry about.',{dur:3});
+    // his back to him, and ten paces off: he walks to where he will fight
+    yield* until(()=>S.t>=TK.at.good+2,3);beat('leave');yield* wait(.65);beat('turn');S.hooks.sound('clang',.35,{s:'shing'});
+    const off=(function*(){yield* goTo(V,V.homeX,V.homeZ,54);V.facing=-1;V.zMax=null;})();
+    yield* all(off,tread(.8,.45,1,1.6,2.15,2.7),(function*(){yield* wait(.42);cut('walk');yield* wait(2.8);})());
+    cut('last');yield* wait(.7);yield* speak('Qadir','Last orders, old friend.',{dur:2.4});
+    // he turns round to him, and it is time
+    cut('square');yield* all(tread(1,.15,.75),wait(2.1));
+    ufilm(null);S.story.talk=null;},
+  introSkip(st){const K=hero(),V=S.F[1];ufilm(null);S.story.talk=null;K.station=st.spawn[0][0];K.lane=K.dep=st.spawn[0][1];K.offstage=false;K.facing=1;K.build();
     V.zMax=null;V.station=V.homeX;V.lane=V.dep=V.homeZ;V.facing=-1;V.build();},
   // He takes Qadir up off the flags and carries him over the road, out of reach of what is coming, lays him straight, closes his eyes, opens his mouth
   // and puts the flower in it; then the grenade goes back over his shoulder, and he does not look. Filmed in the round where the page can (spike/three/carry.js: UFILM's shots, in
@@ -1293,15 +1308,16 @@ STAGES.push({key:'lobby',num:'IX',title:'The Lobby',sub:'Hallowell Tower, the ex
       camTo(560,460,2.4);yield* shot('dry');})());
     // the last of the lead comes out of the cloth, and rings on the marble
     camTo(200,400,2);yield* shot('hush',(function*(){for(let i=0;i<8;i++){yield* wait(.10+.05*i);S.hooks.sound('click',.7,{s:'casing'});}})());
-    // the rags come off in one throw: up over his head and away, and there is what he wears under them
-    K.coatShield=0;
-    K.action={t0:S.t,end:1.1,body:[{t:0,v:down},{t:.45,v:()=>({...easyBody(K),lean:-.08}),e:sstep},{t:1.1,v:()=>K.guardBody(),e:sstep}],
-      arm:[{t:0,v:K.curArm},{t:.3,v:{hand:{sh:[-.1*a,-.5*a]},wAng:-2,off:{sh:[-.2*a,-.42*a]},tilt:-.1},e:eOut},{t:.55,v:{hand:{sh:[-.52*a,.1*a]},wAng:2.2,off:{sh:[-.46*a,.16*a]},tilt:-.1},e:sstep},{t:1.1,v:()=>K.guardArm(),e:sstep}]};
+    // the rags come off in one throw: he sinks behind them, and the arm that held them flings them off him and away, and there is what he wears under them
+    // (coatShield: his arm comes back out of the drawn coat the way it went in, and the cloth after it)
+    const off=(function*(){const t0=S.t;while(S.t<t0+.42){const u=(S.t-t0)/.42;K.coatShield=1-.40*eIn(clamp((u-.25)/.75,0,1));yield;}K.coatShield=0;})();
+    K.action={t0:S.t,end:1.25,body:[{t:0,v:down},{t:.16,v:()=>({...down(),crouch:.76,lean:.36}),e:sstep},{t:.44,v:()=>({...easyBody(K),lean:.10}),e:eIn},{t:.66,v:()=>({...easyBody(K),lean:-.07}),e:eOut},{t:.95,v:()=>easyBody(K),e:sstep},{t:1.25,v:()=>K.guardBody(),e:sstep}],
+      arm:[{t:0,v:K.curArm},{t:.42,v:{hand:{sh:[.62*a,-.30*a]},wAng:-1.4,off:{sh:[.20*a,.62*a]},tilt:.05},e:sstep},{t:.60,v:{hand:{sh:[.80*a,.10*a]},wAng:-.6,off:{sh:[-.10*a,.80*a]},tilt:-.04},e:eOut},{t:.98,v:{hand:{sh:[.14*a,.86*a]},wAng:.6,off:{sh:[-.04*a,.90*a]},tilt:0},e:sstep},{t:1.25,v:()=>K.guardArm(),e:sstep}]};
     yield* shot('throw',(function*(){yield* wait(.42);
       // over his head and out in front of him, and the air takes it: it comes down at their feet
       if(typeof KaelLook!=='undefined'&&KaelLook.coatCloth){try{const C=KaelLook.coatCloth(K);C.shred=K.coatShred;C.dep=K.dep;
         for(const q of C.pts||[]){q.px=q.x-K.facing*300*DT;q.py=q.y+330*DT;if(q.z!=null)q.pz=q.z-60*DT;}S.cloths.push(C);}catch(e){}}
-      K.coatOff=true;K.charge='belt';S.story.flags.coatOff=true;S.hooks.sound('swoosh',2,{s:'coat_throw'});})(),(function*(){yield* wait(.34);yield* slowly(COAT.throw-.34);})());
+      K.coatOff=true;K.charge='belt';S.story.flags.coatOff=true;S.hooks.sound('swoosh',2,{s:'coat_throw'});})(),off,(function*(){yield* wait(.34);yield* slowly(COAT.throw-.34);})());
     yield* shot('bare');
     // empty guns on the marble; out come the batons
     camTo(480,620,2);gs.forEach((f,i)=>{f.action=null;dropWeapon(f,-1,false);f.setWeapon('baton');S.hooks.sound('drop_gun',.9,{delay:.2+i*.14});});
@@ -1492,6 +1508,10 @@ STAGES.push({key:'roof',num:'XI',title:'The Roof',sub:'Midnight, at the top of t
     yield* speak(WHITE,'Lumen Vast will come asking who did this. The family was never here tonight.',{dur:3.6,col:'#f2ece0'});
     yield* speak(WHITE,'And a denial is only as good as its loose ends. You’re the last one, Ilyas.',{dur:3.4,col:'#f2ece0'});
     // the pistol: old, ornate, one round, and the round charged
+    // (from inside his coat: his hand goes in for it, and comes out and down with it)
+    {const b=M.arm,rest=M.curArm||M.guardArm(),off=()=>easyArm(M).off,at=(x,y,w,t)=>()=>({hand:{sh:[x*b,y*b]},wAng:w,off:off(),tilt:t});
+      M.action={t0:S.t,end:1.7,body:[{t:0,v:()=>M.guardBody()}],arm:[{t:0,v:rest},{t:.40,v:at(.24,.34,.2,.16),e:sstep},{t:.62,v:at(.20,.30,.1,.20)},{t:1.02,v:at(.52,.40,.35,.10),e:eOut},{t:1.22,v:at(.50,.44,.5,.06)},{t:1.7,v:()=>easyArm(M),e:sstep}]};
+      yield* wait(.58);}
     M.setWeapon('hexpistol');M.charge=0;S.hooks.sound('charge',1);
     yield* until(()=>{M.charge=Math.min(1,M.charge+DT*.9);return M.charge>=1;},2);
     yield* speak(HERO_NAME,'Thirty years I carried the family’s cup.',{dur:2.4});
