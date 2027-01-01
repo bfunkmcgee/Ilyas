@@ -75,7 +75,7 @@ setPiece({stage:'vargo',key:'lock',
         yield* wait(.9);}})();
     const talk=(function*(){yield* wait(.4);
       yield* speak('Qadir','Thirty years I kept your table, Ilyas.',{dur:2.6});
-      yield* speak(HERO_NAME,'Then you know I never leave without paying.',{dur:2.6});talking=false;})();
+      yield* speak(HERO_NAME,'It was the only one I ever sat at.',{dur:2.6});talking=false;})();
     yield* all(hold,talk);
     // he turns the axe off the blade and shoves Qadir back off it with the flat of his hand
     K.action={t0:S.t,end:.5,body:[{t:0,v:K.curBody},{t:.22,v:{...lockK.body,lean:.34,px:kx+s*6},e:eOut},{t:.5,v:{...lockK.body,lean:.08,crouch:.88},e:sstep}],

@@ -40,7 +40,7 @@
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const PAGE='file://'+path.join(__dirname,process.env.PAGE||'ragdoll-skirmish-lab.html');
 const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
-const SETS={films:['the fall','the train','the opening','the lobby','the platform','the shot on the roof','the bend and the leap','the jump at the checkpoint','after Qadir','the films in pictures','the place after a film'],ride:['the ride between']},SET=process.argv[2];
+const SETS={films:['the fall','the train','the opening','the lobby','the platform','the shot on the roof','the bend and the leap','the jump at the checkpoint','before Qadir','after Qadir','the films in pictures','the place after a film'],ride:['the ride between']},SET=process.argv[2];
 if(SET&&SET!=='figures'&&!SETS[SET]){console.log('FAIL no such set of parts: '+SET+' (figures, ride or films)');process.exit(1);}
 const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).flat().includes(name));
 (async()=>{const exe=process.env.SK_CHROMIUM||(fs.existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':undefined),errs=[],rep=[],done=[],T0=Date.now();
@@ -478,6 +478,28 @@ const mine=name=>!SET||(SETS[SET]?SETS[SET].includes(name):!Object.values(SETS).
     expect('Qadir\'s mouth is open and all of the flower is in it: behind his lips, and between them',!!A.mouth&&A.mouth[0]>.5&&A.mouth[1]>1&&A.mouth[2]<.6,J(A.mouth));
     expect('he says his line, and goes in at the door with his back to us',A.said.some(t=>/Go home, Qadir/.test(t))&&A.back.length>3&&A.back.every(v=>v>.9),J([A.said,A.back]));
     expect('skipped from any of its shots, filmed or painted, the night goes on as if it had been seen: the front blown in, the grenade gone, his coat shut',same(A)&&same(B)&&A.end===B.end&&/^dining,/.test(A.end)&&!B.pe.length,J([A.end,B.end,A.skips,B.skips,B.pe]));});
+
+  // (the talk before that fight: spike/three/talk.js, with the Lantern's front solid, lantern.js. TALK: what is said, word for word as he approved it (Veil_lore LN63). head: how far the
+  // middle of each one's head is from the top of his breastbone; solid: the front that stands behind them, 1 for the solid one)
+  await part('before Qadir',async()=>{const SH='door host guest lamb never finish up cup ask yes good walk last square'.split(' '),
+      TALK=['Ilyas. I set your table. I hoped you’d come to eat.','What did you make?','Lamb. The way they do it at home.','You never get it right.','No. But you always finish it.','We drank from the same cup, Qadir.','Thirty years, and the family never once filled mine. Hallowell did.','Did you bring one?','Yes.','Good. Then I’ve nothing to worry about.','Last orders, old friend.'];
+    const run=async three=>{const p=await(await b.newContext({viewport:{width:412,height:714}})).newPage(),pe=[];p.on('pageerror',e=>pe.push(e.message.slice(0,200)));
+      await p.addInitScript(()=>{window.requestAnimationFrame=f=>{window.__raf=f;return 1;};});
+      await p.goto('file://'+path.join(__dirname,'test_page.html'));await p.waitForTimeout(300);if(three)await p.addScriptTag({path:path.join(__dirname,'spike','three','out','three.js')});
+      const out=await p.evaluate(([three,SH])=>{S.soundOn=false;let now=1e7,n=0,last=null;const T=window.THREED,R=render,C=T&&T.reel.talk,o={asked:[],drawn:{},solid:[],head:[9e9,0],skips:{},said:[]},frame=draw=>{now+=1000/60;render=draw?R:()=>{};const f=window.__raf;window.__raf=null;f(now);};if(C)C.auto=false;
+        const go=()=>{storyMenu(false);S.storyAuto=S.auto=true;S.seed=null;S.rng=Math.random=(k=>()=>{k=(k*1103515245+12345)&0x7fffffff;return k/0x7fffffff;})(7);storyBegin('vargo',{auto:true});};
+        const over=()=>[S.story.key,S.story.step,UFILM.view,S.story.talk??null,!!S.cut,...S.F.slice(0,2).map(f=>[f.name,f.hp,Math.round(f.station),Math.round(f.lane),f.facing,!!f.offstage,f.zMax??null].join(':'))].join();
+        const D=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z);
+        try{go();while(n++<9000&&S.story.step!=='fight'){const v=UFILM.view&&UFILM.view.name,cut=v!==last,k=n%20===0;last=v;if(v&&cut)o.asked.push(v);frame(T&&(cut||k)&&v);if(S.say&&o.said[o.said.length-1]!==S.say.text)o.said.push(S.say.text);
+            if(T&&v&&(cut||k)&&C.shot===v){o.drawn[v]=1;const A=C.at;o.solid.push(+A.solid);for(const x of[A.k,A.q]){const h=D(x.head,x.chest);o.head=[Math.min(o.head[0],h),Math.max(o.head[1],h)];}}}
+          o.end=over();
+          for(const k of SH){go();let i=0;while(i++<6000&&!(UFILM.view&&UFILM.view.name===k&&S.t-UFILM.view.t0>.1))frame(0);if(S.cut)S.cut.skipNow=true;let j=0;while(j++<40&&S.story.step!=='fight')frame(0);frame(1);o.skips[k]=over();}}
+        finally{render=R;}return Object.assign(o,{err:T?T.err:null});},[three,SH]);await p.context().close();return Object.assign(out,{pe});};
+    const A=await run(true),B=await run(false),missed=SH.filter(k=>!A.drawn[k]),same=q=>SH.every(k=>q.skips[k]===A.end);
+    expect('the talk before Qadir\'s fight, in the round: every shot is drawn, from the door to the two of them squared up',A.asked.join(' ')===SH.join(' ')&&!missed.length&&!A.err&&!A.pe.length,J([A.asked.join(' '),missed,A.err,A.pe]));
+    expect('its eleven lines are said as they were approved, filmed or painted',J(A.said)===J(TALK)&&J(B.said)===J(TALK),J([A.said,B.said]));
+    expect('the Lantern stands solid behind them in every shot, and each man\'s head is on his neck',A.solid.length>40&&A.solid.every(Boolean)&&A.head[0]>11.5&&A.head[1]<17,J([A.solid.length,A.solid.indexOf(0),A.head]));
+    expect('skipped from any of its shots, filmed or painted, the fight begins as if it had been seen: both men in their places, face to face',same(A)&&same(B)&&A.end===B.end&&/^vargo,fight/.test(A.end)&&!B.pe.length,J([A.end,B.end,A.skips,B.skips,B.pe]));});
 
   // (the checkpoint's machines, spike/three/checkpoint.js: the carrier where the game has it, and the police cars in the page's still layer. Its picture is
   // counted where the page draws it: under the title card, and once the jump is filmed, the part before this one)

@@ -109,7 +109,7 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
 - **The window cleaners' platform** (hang.js and what it films, V134): scene-cradle.md. **The shot on the roof** (roof.js, V134): scene-fall.md. Whoever hangs, climbs or falls in them is
   held in the round (hold.js, weight.js), which the game's side-on joints cannot say. A film that hands over to a fight ends on the page's own view (home.js, page.js, V134:
   scene-under-the-city.md).
-- **After Qadir on Lamplight Street** (carry.js, lamplight.js, V155): scene-lantern.md. alive.js, made for it, is what gives a held body weight, breath and limp limbs, and is for any scene.
+- **Before and after Qadir on Lamplight Street** (talk.js, V159; carry.js, V155; the street is lamplight.js): scene-lantern.md. alive.js, made for it, is what gives a held body weight, breath and limp limbs, and is for any scene.
   Three things a held body can ask for (hold.js) that only that scene does yet: `nape`, a neck that bends and carries the head (without it the head turns about its own middle and slides off the
   collar when he looks down and to a side); `palms`, a right hand for his open right hand (without it, it is the left one's shape, its palm turned out: so it is on everybody else);
   `heave`, his shoulders up as he breathes.

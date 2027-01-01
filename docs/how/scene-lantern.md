@@ -28,6 +28,23 @@
   way up and at his lips, half turned to the window, on his feet facing it; the waiter with his tray up, and facing the window),
   lit from the candle on the table, and `liveDiner` and `liveWaiter` set them down (`dPut`), mirrored for whoever faces left.
   Without CastLook the old silhouettes stand in.
+- **Before Qadir: the talk, filmed in the round (since V159; spike/three/talk.js, lantern.js, lanternshape.js).** Asked for on 31 December 2026. Qadir waits alone at his own door with
+  both hands on the axe; Ilyas comes over the wet road to him, and they talk. Eleven lines, word for word as he approved them (Veil_lore LN63): nobody says what "one" is. Ilyas's answer in the
+  blade-lock is LN63's too ("It was the only one I ever sat at.", sk_lantern.js). About 65 seconds if nobody taps.
+  - **Who says when.** `vargo`'s intro (sk_story.js) gives a shot to a line (`cut`) and notes when each beat began in `S.story.talk.at`; a line stands until the player moves it on, so nothing
+    runs on a clock from the first moment to the last, as `CARRY` does. A name is a function in `SHOTS` (talk.js). What each man does is keys by the beat (`M`: [beat, how long after it began,
+    what, over how long]), his walks are `WALKS`, and what their weight makes of it is worked out as it goes (`step`, alive.js). A lens stands on a point of the place (`AT`), never on a head:
+    hung on a head it swayed with his breath. Nobody blinks on the question or the answer.
+  - It ends on a cut to the fight: page.js has no place for the street to come home to (`filmHome`). Skipped or seen, filmed or not, the fight begins the same. Without 3D the page plays it before the
+    Lantern's flat front.
+  - **The Lantern's front is solid in it** ("if we are going to be that close to the restaurant front then it should be made in 3d for the cut scene"). lanternshape.js is its shape, measured off his fourth
+    picture (docs/art/lantern-street-4.jpg) at the game's scale: fluted columns, gilt capitals and carving, arches, fanlights, the doors, the windows with the red room behind them, the marble board,
+    the balcony and the brick floor over it, the lamps and the bay trees. lantern.js draws it. The roof and the houses either side are still his pictures (`around`, lamplight.js).
+    `Lamplight.solid(on)` stands it in the flat one's place: talk.js asks for it, carry.js for the flat one, whose blown front is a picture. The wet street mirrors the flat one: it is a blur there.
+  - **Its light is worked out once**, a point at a time by the point's number (lantern_lit.js, 128,537 of them), so a picture of it costs one look at that and the shine of nine lamps. **After any change to
+    lanternshape.js work it out again** (docs/art/street/README.md, 30 seconds): a count that differs says so in the console, a point only moved does not.
+  - **The new Ilyas's eyelids** are `hisLids` (carry.js), laid on his own face (`ilyasFace`), for this and the scene after: the old ones were inside his new head, and his eyes stayed open through every blink.
+  - **Its check** is in `filmpage` ("before Qadir"): every shot drawn, the lines as approved, the solid front behind them, and the fight the same skipped from any shot.
 - **After Qadir, filmed in the round (since V155; spike/three/carry.js, lamplight.js, alive.js).** Asked for on 31 December 2026: Ilyas "moving his body across the
   street then putting the flower in his mouth like the script describes" (Veil_lore LN34, LN35, LN63). Forty seconds between the fight and the dining room: he kneels,
   takes Qadir up, carries him over the road, lays him down, folds his hands, closes his eyes, takes the flower off the lining of his coat, opens Qadir's mouth and puts it in,

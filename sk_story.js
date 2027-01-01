@@ -952,25 +952,36 @@ const CARRY={lift:2.5,walk:[4.0,11.0],lay:11.1,arms:13.2,eyes:14.9,coat:16.3,tak
 STAGES.push({key:'vargo',num:'IV',title:'Lamplight Street',sub:'Outside the Lantern Bistro, five to midnight',arena:'street',next:'dining',flagsOut:{grenade:false,blown:true},
   foes:[{name:'Qadir',seed:7001,weapon:'axe',skill:3,temper:'brute',hp:96,color:'#ff6b5b'}],
   spawn:[[150,150],[380,160,1]],
-  setup(st){const K=hero(),V=S.F[1],D=bistroDoor();S.story.carry=null;
+  setup(st){const K=hero(),V=S.F[1],D=bistroDoor();S.story.carry=S.story.talk=null;
     standEasy(K);stowBlade(K);K.station=-70;K.lane=K.dep=K.stepDep=st.spawn[0][1];K.facing=1;K.offstage=true;K.build();
     // at the foot of the steps up to his own front door
     standEasy(V);V.zMax=D.dep-12;V.station=D.x+4;V.lane=V.dep=V.stepDep=D.dep-16;V.facing=-1;V.build();V.homeX=st.spawn[1][0];V.homeZ=st.spawn[1][1];},
-  *intro(st){const K=hero(),V=S.F[1],D=bistroDoor();
+  // The talk as it is approved (Veil_lore, LN63), word for word: nobody says what "one" is. Filmed in the round where the page can (spike/three/talk.js, which goes by S.story.talk: when
+  // each beat of it began), a shot to a line, and a line stands until he moves it on. Without 3D it is played before the Lantern's front: Ilyas comes up to him, and Qadir walks off his distance.
+  *intro(st){const K=hero(),V=S.F[1],D=bistroDoor(),TK=S.story.talk={t0:S.t,at:{}},beat=n=>{TK.at[n]=S.t;},cut=n=>{beat(n);ufilm(n,6);},tread=(v,...A)=>(function*(){let was=0;for(const a of A){yield* wait(a-was);was=a;S.hooks.sound('step',v,{s:'step_wet_stone',g:v});}})();
     letter(1);bistroCam(prjX(D.x,D.dep)-30,760,0,D.fascia-16,flagsY(140)+30,420,-72,flagsY(140)+40);
-    yield* wait(.3);
-    yield* goTo(K,st.spawn[0][0],st.spawn[0][1],86);K.offstage=false;
-    yield* wait(.3);
-    yield* speak('Qadir','Ilyas. I set your table. I hoped you’d come to eat.',{dur:3});
-    yield* speak(HERO_NAME,'We drank from the same cup, Qadir.',{dur:2.2});
-    // down off his doorstep to meet him
-    yield* goTo(V,V.homeX,V.homeZ,70);V.facing=-1;V.zMax=null;
-    yield* speak('Qadir','Thirty years, and the family never once filled mine. Hallowell did.',{dur:3.4});
-    yield* speak(HERO_NAME,'I met his money on the way here. It’s lying in the road.',{dur:3});
-    yield* speak('Qadir','Then there’s only me left. Last orders, old friend.',{dur:2.8});
-    yield* speak(HERO_NAME,'I’ll settle the bill.',{dur:1.8});
-    yield* wait(.1);},
-  introSkip(st){const K=hero(),V=S.F[1];K.station=st.spawn[0][0];K.lane=K.dep=st.spawn[0][1];K.offstage=false;K.facing=1;K.build();
+    cut('door');
+    yield* all((function*(){yield* wait(1.5);yield* goTo(K,st.spawn[0][0],st.spawn[0][1],86);K.offstage=false;})(),tread(.9,.6,1.15,1.7,2.25,2.8,3.35,3.9,4.4),wait(5.3));
+    cut('host');yield* wait(.35);yield* speak('Qadir','Ilyas. I set your table. I hoped you’d come to eat.',{dur:3});
+    cut('guest');yield* wait(.55);yield* speak(HERO_NAME,'What did you make?',{dur:1.9});
+    cut('lamb');yield* wait(.3);yield* speak('Qadir','Lamb. The way they do it at home.',{dur:2.5});
+    cut('never');yield* wait(.45);yield* speak(HERO_NAME,'You never get it right.',{dur:2});
+    cut('finish');yield* wait(.3);yield* speak('Qadir','No. But you always finish it.',{dur:2.3});yield* wait(1.1);beat('go');yield* wait(.45);
+    // he comes up onto the flags to him
+    cut('up');yield* all(tread(1,.02,.55,1.05,1.4),wait(1.95));yield* speak(HERO_NAME,'We drank from the same cup, Qadir.',{dur:2.4});
+    cut('cup');yield* wait(.5);yield* speak('Qadir','Thirty years, and the family never once filled mine. Hallowell did.',{dur:3.6});yield* wait(.5);
+    cut('ask');yield* wait(1.5);yield* speak('Qadir','Did you bring one?',{dur:2});
+    cut('yes');yield* wait(1.0);yield* speak(HERO_NAME,'Yes.',{dur:1.4});yield* wait(.35);
+    cut('good');yield* wait(.35);yield* speak('Qadir','Good. Then I’ve nothing to worry about.',{dur:3});
+    // his back to him, and ten paces off: he walks to where he will fight
+    yield* until(()=>S.t>=TK.at.good+2,3);beat('leave');yield* wait(.65);beat('turn');S.hooks.sound('clang',.35,{s:'shing'});
+    const off=(function*(){yield* goTo(V,V.homeX,V.homeZ,54);V.facing=-1;V.zMax=null;})();
+    yield* all(off,tread(.8,.45,1,1.6,2.15,2.7),(function*(){yield* wait(.42);cut('walk');yield* wait(2.8);})());
+    cut('last');yield* wait(.7);yield* speak('Qadir','Last orders, old friend.',{dur:2.4});
+    // he turns round to him, and it is time
+    cut('square');yield* all(tread(1,.15,.75),wait(2.1));
+    ufilm(null);S.story.talk=null;},
+  introSkip(st){const K=hero(),V=S.F[1];ufilm(null);S.story.talk=null;K.station=st.spawn[0][0];K.lane=K.dep=st.spawn[0][1];K.offstage=false;K.facing=1;K.build();
     V.zMax=null;V.station=V.homeX;V.lane=V.dep=V.homeZ;V.facing=-1;V.build();},
   // He takes Qadir up off the flags and carries him over the road, out of reach of what is coming, lays him straight, closes his eyes, opens his mouth
   // and puts the flower in it; then the grenade goes back over his shoulder, and he does not look. Filmed in the round where the page can (spike/three/carry.js: UFILM's shots, in

@@ -210,7 +210,7 @@ await p.evaluate(()=>{storyQuit();step(2);});
   await h.evaluate(()=>{storyGo('vargo');S.storyAuto=true;S.auto=true;step(2);});
   const lv0=await voLoaded();
   expect('Lamplight Street\'s voiced lines load with it, and the dining room\'s, next; none fails',
-    ['vargo_1','vargo_2','vargo_3','vargo_4','vargo_5','vargo_6','dining_1','dining_2','dining_3'].every(k=>lv0.want.includes(k))&&lv0.want.every(k=>lv0.have.includes(k))&&!lv0.bad.length,
+    ['vargo_1','vargo_2','vargo_3','dining_1','dining_2','dining_3'].every(k=>lv0.want.includes(k))&&lv0.want.every(k=>lv0.have.includes(k))&&!lv0.bad.length,
     JSON.stringify(lv0));
   const lv1=await h.evaluate(()=>{const n=runUntil(()=>S.say&&S.say.vo==='vargo_1',12000);step(2);return{n,vo:S.say&&S.say.vo,cur:VOX.cur&&VOX.cur.id};});
   await h.waitForTimeout(350);const lv2=await voLevel();
