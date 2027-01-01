@@ -1,0 +1,47 @@
+// Faces for the heads that are carved in one piece with a mouth already in them: Ixet's (ixet.js) and Nim's (folk.js). What comes out is what face.js's own maker gives
+// for a head of the generator's, so the same Face wears it: the same muscles, moods and speech. What differs is where things are, and that is the head's own to say
+// (geo.userData.face = { o, carved: {...} }, in the units of the head as it is drawn):
+//
+//   line(x, z)    the height of its mouth; from: how far back the mouth is cut (x); soft: over how far the skin behind that stretches
+//   hinge, swing  where the jaw turns ([x, y]) and how far at its widest (radians)
+//   push(ax, x, y, up, Q)   what each muscle does to the skin there, for the side it is on: [out, up, forward] a muscle, as face.js's `pushes` has them
+//   eyes          each eye's ball: c its middle, al along it, up, out, and its half-sizes ra, rb, rc; v, p: which points of the head are its ball and its pupil, if they are
+//                 the head's at all (Ixet's are pieces of their own)
+//   tongue        [its root, its tip, how wide, how thick]
+//   lid           the colour of its eyelids
+import * as THREE from 'three';
+import { cl, lerp, nrm, lin } from './shape.js';
+import { ids } from './ink.js';
+import { XU, CH, CI, facing } from './face.js';
+const sm = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+export function* carvedKit(geo, R, K) {
+  const o = R.o, M = R.carved, NU = XU.length, at = n => geo.attributes[n].array, P = Array.from(at('position')), N = Array.from(at('normal')), C = Array.from(at('color')), D = Array.from(at('idem')), V = Array.from(at('uv')), I = Array.from(geo.index.array), n0 = P.length / 3;
+  const un = CH.map(() => ({ i: [], d: [] })), put = (c, i, a, b, d) => { if (Math.abs(a) + Math.abs(b) + Math.abs(d) > 1e-3 * M.k) { un[c].i.push(i); un[c].d.push(a, b, d); } };
+  // what is a piece of its own and hard (a tooth) goes whole, with the jaw it stands in: by the middle of its root
+  const up = new Int32Array(n0).map((_, i) => i), top = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }; for (let t = 0; t < I.length; t += 3) if (D[I[t] * 2] === ids.brow) { const a = top(I[t]); up[top(I[t + 1])] = a; up[top(I[t + 2])] = a; }
+  const root = new Map(); for (let i = 0; i < n0; i++) if (D[i * 2] === ids.brow) { const r = top(i), q = root.get(r) || [0, 0, 0, 0]; if (q[3] < 7) { for (let e = 0; e < 3; e++) q[e] += P[i * 3 + e]; q[3]++; root.set(r, q); } }
+  yield;
+  const [hx, hy] = M.hinge, A = M.swing, lower = (x, y, z) => { const w = M.soft * (1 - sm(M.from - M.soft * .4, M.from + M.soft * .6, x)) + .02 * M.k, l = M.line(x, z); return sm(l + w, l - w, y) * sm(hx - M.soft, hx + M.soft * .5, x); };
+  const jaw = (i, w, x, y) => { if (w < .004) return; const X = x - hx, Y = y - hy, a = A * w; put(CI.jaw, i, Y * a, -X * a, 0); put(CI.jaw2, i, -X * a * a / 2, -Y * a * a / 2, 0); put(CI.jawX, i, 0, 0, -.9 * M.k * w); put(CI.jawZ, i, .7 * M.k * w, 0, 0); };
+  const Q = new Float32Array(NU * 3), muscles = (i, x, y, z, f, lip = 0) => { const ax = Math.abs(z), s = Math.sign(z) || 1, mL = sm(M.k * .4, -M.k * .4, z), u1 = lip || (y > M.line(x, z) ? 1 : -1); Q.fill(0); M.push(ax, x, y, u1, Q); for (let u = 0; u < NU; u++) { const a = Q[u * 3] * f * s, b = Q[u * 3 + 1] * f, c = Q[u * 3 + 2] * f; if (!a && !b && !c) { if (u < 18) u++; continue; } if (u < 18) { if (mL > .01) put(u, i, c * mL, b * mL, a * mL); if (mL < .99) put(u + 1, i, c * (1 - mL), b * (1 - mL), a * (1 - mL)); u++; } else put(u, i, c, b, a); } };
+  const ball = i => M.eyes.some(e => e.v && i >= e.v[0] && i < e.v[1]);
+  for (let i = 0; i < n0; i++) { if (i % 400 === 399) yield; const d = D[i * 2], x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (ball(i)) continue;
+    if (d === ids.brow && !(M.hair && M.hair(x, y, z))) { const q = root.get(top(i)), b = [q[0] / q[3], q[1] / q[3], q[2] / q[3]]; if (!M.tooth || !M.tooth(...b)) continue; jaw(i, b[1] < M.line(b[0], b[2]) ? 1 : 0, x, y); muscles(i, ...b, .6); continue; }
+    if (d !== ids.face && d !== ids.brow) continue; jaw(i, lower(x, y, z), x, y); muscles(i, x, y, z, 1); if (d === ids.brow && !D[i * 2 + 1]) D[i * 2 + 1] = .15; }
+  yield;
+  const add = (p, c, id, em, n) => { const i = P.length / 3; P.push(...p); N.push(...n); C.push(...c); D.push(id, em); V.push(0, 0); return i; }, sheet = (g, a, b) => { for (let r = 0; r < a - 1; r++) for (let c = 0; c < b - 1; c++) I.push(g[r][c], g[r + 1][c], g[r][c + 1], g[r][c + 1], g[r + 1][c], g[r + 1][c + 1]); };
+  // a tongue, lying on the floor of his mouth: seen when it is open
+  if (M.tongue) { const [a, b, wd, th] = M.tongue, g = [], col = lin(M.flesh || '#8a3a44'); for (let r = 0; r < 9; r++) { const u = r / 8, row = [], w = wd * Math.sqrt(Math.max(.02, 1 - Math.max(0, (u - .55) / .45) ** 2)); for (let c = 0; c < 9; c++) { const q = c / 4 - 1, z = q * w, y = lerp(a[1], b[1], u) + th * (Math.sqrt(Math.max(0, 1 - q * q)) - .35 * Math.exp(-q * q * 14)), x = lerp(a[0], b[0], u), i = add([x, y, z], col.map(v => v * lerp(.5, 1, u) * (1 - .3 * q * q)), ids.gem, 1, nrm([.3, 1, q * .5])); jaw(i, 1, x, y); put(CI.tongue, i, 0, th * 1.6 * u ** 1.3, 0); row.push(i); } g.push(row); } sheet(g, 9, 9); }
+  // lips, where his mouth was cut with none (edge: the line of it, from one corner to the other; lip: [how thick, its colour]): a soft edge over and under, one piece at the corners
+  if (M.edge) { const dk = lin('#16090a'); for (let i = 0; i < n0; i++) if (D[i * 2] === ids.face && P[i * 3] > M.from - .3 * M.k && Math.abs(P[i * 3 + 1] - M.line(P[i * 3], P[i * 3 + 2])) < .36 * M.k) for (let e = 0; e < 3; e++) C[i * 3 + e] = dk[e]; }   // (what is between them is dark)
+  if (M.edge) { const E = M.edge, m = E.length, [r, col] = M.lip, lc = lin(col), mid = (m - 1) / 2; for (const s of [1, -1]) { const g = []; for (let i = 0; i < m; i++) { const p = E[i], a = E[Math.max(0, i - 1)], b = E[Math.min(m - 1, i + 1)], t = nrm([b[0] - a[0], 0, b[2] - a[2]]), n = [t[2], 0, -t[0]], q = Math.abs(i - mid) / mid, th = r * (1 - .55 * q ** 6), row = [], w = s < 0 ? lerp(1, .5, q ** 7) : .5 * q ** 7; for (let k = 0; k < 9; k++) { const h = k / 8 * Math.PI * 2, c = Math.cos(h) * th * .9, e = Math.sin(h) * th, v = [p[0] + n[0] * (c - th * .15), p[1] + s * th * .82 + e, p[2] + n[2] * (c - th * .15)], j = add(v, lc.map(v => v * (Math.sin(h) * s < -.3 ? .45 : 1)), ids.face, 1, nrm([n[0] * Math.cos(h), Math.sin(h), n[2] * Math.cos(h)])); jaw(j, w, v[0], v[1]); muscles(j, p[0], p[1] + s * .02 * M.k, p[2], 1, s); row.push(j); } g.push(row.reverse()); } sheet(g, m, 9); }
+    // and teeth, small and not quite in a row: [how many, how long, how wide] over and under
+    M.teeth.forEach(([c, L, w], q) => { const s = q ? -1 : 1, tc = lin(M.tooth1); for (let k = 0; k < c; k++) { const f = lerp(.24, .76, c > 1 ? k / (c - 1) : .5) * (m - 1), i = Math.floor(f), p = [0, 1, 2].map(e => lerp(E[i][e], E[Math.min(m - 1, i + 1)][e], f - i)), a = E[i], b = E[Math.min(m - 1, i + 1)], t = nrm([b[0] - a[0], 0, b[2] - a[2]]), n = [t[2], 0, -t[0]], h = Math.sin(k * 7.3 + q * 2.1) * .5 + .5, l = L * (.72 + .5 * h), o1 = [p[0] - n[0] * r * 1.5, p[1] + s * r * .5, p[2] - n[2] * r * 1.5], tip = add([o1[0] + t[0] * (h - .5) * .2, o1[1] - s * l, o1[2] + t[2] * (h - .5) * .2], tc, ids.gem, 1, n), base = [-1, 0, 1, 0].map((u, z) => { const d = z % 2 ? (z === 1 ? .5 : -.5) : 0, j = add([o1[0] + t[0] * w * u + n[0] * w * d, o1[1], o1[2] + t[2] * w * u + n[2] * w * d], tc.map(v => v * .8), ids.gem, 1, n); return j; }); for (let z = 0; z < 4; z++) I.push(base[z], base[(z + 1) % 4], tip); for (const j of [tip, ...base]) { if (s < 0) jaw(j, 1, P[j * 3], P[j * 3 + 1]); muscles(j, p[0], p[1] + s * .02 * M.k, p[2], .7, s); } } }); }
+  const n1 = P.length / 3;
+  // his lids: a sheet of skin over each eye, drawn down it; its edge dark (face.js, lids)
+  const lids = [], dk = lin(o.edge || '#0c0a08'), cs = lin(M.lid || o.skin); for (const e of M.eyes) { const CN = 13, rows = [[1, 0, 0], [.5, 0, 0], [0, .15 * M.k, 0], [0, .13 * M.k, 1], [0, 0, 1]], g = [], v0 = P.length / 3; for (const r of rows) { const row = []; for (let c = 0; c < CN; c++) row.push(add(e.c, r[2] ? dk : cs, r[2] ? ids.brow : ids.face, r[2], e.out)); g.push(row); } sheet(g, rows.length, CN); lids.push({ e, v0, CN, rows }); }
+  yield;
+  // the skin whose facing changes
+  const n = P.length / 3, mv = new Uint8Array(n); for (const c of un) for (const i of c.i) if (i < n0 && D[i * 2] === ids.face) mv[i] = 1; const T = []; for (let t = 0; t < I.length; t += 3) if (I[t] < n0 && (mv[I[t]] || mv[I[t + 1]] || mv[I[t + 2]])) T.push(I[t], I[t + 1], I[t + 2]); const s = new Uint8Array(n), lit = []; for (const i of T) s[i] = 1; for (let i = 0; i < n; i++) if (s[i]) lit.push(i);
+  yield; const all = new Set(); for (const c of un) for (const i of c.i) all.add(i); const P0 = new Float32Array(P), N0 = new Float32Array(N), Tt = new Uint32Array(T), G0 = new Float32Array(n * 3); facing(P0, Tt, lit, G0); const B = (a, k) => new THREE.BufferAttribute(new Float32Array(a), k);
+  return { K, o, L: { lines: 0 }, R, own: null, n, nSkin: n0, P0, N0, G0, T: Tt, lit: new Uint32Array(lit), act: new Uint32Array([...all]), un: un.map(c => ({ i: new Uint32Array(c.i), d: new Float32Array(c.d) })), color: B(C, 3), idem: B(D, 2), uv: B(V, 2), index: new THREE.BufferAttribute(new Uint32Array(I), 1), lids, eyes: M.eyes, lash: [], soft: 1, inside: [n1, n1], lips: [] }; }
