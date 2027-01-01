@@ -10,15 +10,15 @@ import { VOICE } from './voice_data.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), sm = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 // ---------- how each of them wears a mood ----------
 // gain: how much of it shows; blink: how often (0 never); live: how restless; base: what is there at rest; smile: what of a smile is left out (a smile that does not reach
-// the eyes); side: the side a crooked smile is always on (else the one we see); jaw: how wide he speaks; easy, fight, win, hit: what he wears when nothing is happening, in a fight, over a man he has put down, when he is struck
+// the eyes); lines: how much of the furrow, the folds and the lines of a forehead is drawn (0: her skin stays smooth whatever she feels); side: the side a crooked smile is always on (else the one we see); jaw: how wide he speaks; easy, fight, win, hit: what he wears when nothing is happening, in a fight, over a man he has put down, when he is struck
 const EVERYONE = { gain: 1, blink: 1, live: 1, jaw: 1, easy: ['calm', 1], fight: ['wary', .7], win: ['wry', .5], hit: ['hurt', 1], say: ['calm', 1] };
 export const MIEN = {
   // the desert taught him to show nothing. What gets out goes to one side of his mouth
   Ilyas: { gain: .9, blink: .7, live: .7, base: { dn: .08, press: .10 }, jaw: .85, fight: ['grim', .75], win: ['wry', .75] },
-  // a hunter: she does not blink much, and her smile stays below the eyes
-  Steeliea: { gain: .85, blink: .55, live: .5, base: { droop: .05 }, smile: { sq: .4, ch: .5 }, fight: ['sly', .75], win: ['contempt', .8], hit: ['angry', 1] },
+  // a hunter: she does not blink much, and her smile stays below the eyes. Amused, one brow goes up and neither comes down
+  Steeliea: { gain: .85, blink: .55, live: .5, lines: 0, base: { droop: .05 }, smile: { sq: .4, ch: .5, dn: 0 }, fight: ['sly', .75], win: ['contempt', .8], hit: ['angry', 1] },
   // sweet all over the mouth, and nothing at all in the eyes
-  Tuiolet: { side: 'L', gain: 1, blink: .7, live: .8, base: { smL: .10 }, smile: { sq: .05, ch: .35, droop: .3, dn: 0 }, easy: ['warm', .55], fight: ['glad', .6], win: ['glad', .9], hit: ['furious', .9], say: ['warm', .6] },
+  Tuiolet: { side: 'L', gain: 1, blink: .7, live: .8, lines: 0, base: { smL: .10 }, smile: { sq: .05, ch: .35, droop: .3, dn: 0 }, easy: ['warm', .55], fight: ['glad', .6], win: ['glad', .9], hit: ['furious', .9], say: ['warm', .6] },
   // his oldest friend, and it is all there to be seen
   Qadir: { gain: 1.15, live: 1.1, base: { in: .12 }, fight: ['sad', .35], win: ['sad', .6], say: ['warm', .3] },
   Orrin: { gain: 1.2, blink: .8, jaw: 1.2, base: { dn: .18 }, fight: ['angry', .7], win: ['laughing', .7] },

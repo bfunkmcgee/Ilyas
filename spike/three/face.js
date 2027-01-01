@@ -211,7 +211,7 @@ export function eyeTab(tex) { if (TABS.has(tex)) return TABS.get(tex); const E =
 
 // ---------- one face, moving ----------
 const noise = (t, s) => Math.sin(t * .71 + s) * .5 + Math.sin(t * 1.37 + s * 2.7) * .32 + Math.sin(t * 2.93 + s * 4.1) * .18, hash = v => { v = Math.sin(v * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-const HABIT = { gain: 1, blink: 1, live: 1, base: null, smile: null, jaw: 1 };   // (how a face is worn: mien.js, MIEN)
+const HABIT = { gain: 1, blink: 1, live: 1, base: null, smile: null, jaw: 1, lines: 1 };   // (how a face is worn: mien.js, MIEN)
 export class Face {
   // mesh: his head's; mt: what it is drawn with
   constructor(kit, mesh, mt, habit) { this.kit = kit; this.mesh = mesh; this.rest = mesh.geometry; this.rest.dispose(); const g = this.geo = new THREE.BufferGeometry(); this.P = new Float32Array(kit.P0); this.N = new Float32Array(kit.N0); this.G = new Float32Array(kit.n * 3); for (const [n, a] of [['position', this.P], ['normal', this.N]]) { const b = new THREE.BufferAttribute(a, 3); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, b); } for (const n of ['color', 'idem', 'uv']) g.setAttribute(n, new THREE.BufferAttribute(kit[n].array, kit[n].itemSize)); g.setIndex(new THREE.BufferAttribute(kit.index.array, 1));   // (its own on the card: a figure let go takes only its own with it)
@@ -240,7 +240,7 @@ export class Face {
   // his skin: nothing is done where nothing has moved
   skin(force) { const { w, ch, was, kit } = this; for (let i = 0; i < NU; i++) ch[i] = w[i]; const j = cl(w[XI.jaw], 0, 1.2); ch[CI.jaw] = j; ch[CI.jaw2] = j * j; ch[CI.jawX] = w[XI.jawX]; ch[CI.jawZ] = w[XI.jawZ]; const s = cl(w[XI.seal], 0, 1); ch[CI.seal] = j * s; ch[CI.seal2] = j * j * s; ch[CI.tongue] = cl(w[XI.tongue], 0, 1);
     // (a line of ink comes up as its muscle starts to pull, and widens with it)
-    const line = (n, v) => { v = cl(v, 0, 1.15); ch[CI[n]] = v < .14 ? 0 : lerp(.35, 1.15, sm(.14, 1, v)); }; line('fur', Math.max(w[XI.dnL], w[XI.dnR]) * 1.05 - .15); for (const e of ['L', 'R']) { line('fold' + e, Math.max(w[XI['sm' + e]], w[XI['sn' + e]] * .95, w[XI['ch' + e]] * .8, w[XI['st' + e]] * .6) - this.fold); line('und' + e, w[XI['sq' + e]] * .9 + w[XI['ch' + e]] * .3 - .3); } line('fore', (w[XI.inL] + w[XI.inR] + w[XI.outL] + w[XI.outR]) / 4 * 1.25 - .3);
+    const fine = this.habit.lines ?? 1, line = (n, v) => { v = cl(v * fine, 0, 1.15); ch[CI[n]] = v < .14 ? 0 : lerp(.35, 1.15, sm(.14, 1, v)); }; line('fur', Math.max(w[XI.dnL], w[XI.dnR]) * 1.05 - .15); for (const e of ['L', 'R']) { line('fold' + e, Math.max(w[XI['sm' + e]], w[XI['sn' + e]] * .95, w[XI['ch' + e]] * .8, w[XI['st' + e]] * .6) - this.fold); line('und' + e, w[XI['sq' + e]] * .9 + w[XI['ch' + e]] * .3 - .3); } line('fore', (w[XI.inL] + w[XI.inR] + w[XI.outL] + w[XI.outR]) / 4 * 1.25 - .3);
     ch[CI.seam] = cl((this.gain - 1) / .45, 0, 1) * .9;
     let mv = 0; for (let i = 0; i < ch.length; i++) { const d = Math.abs(ch[i] - was[i]); if (d > mv) mv = d; } if (!force && (mv < .004 || mv < .03 && (this.odd = !this.odd))) return; was.set(ch);
     const P = this.P, B = kit.P0, act = kit.act; for (let q = 0; q < act.length; q++) { const k = act[q] * 3; P[k] = B[k]; P[k + 1] = B[k + 1]; P[k + 2] = B[k + 2]; }
