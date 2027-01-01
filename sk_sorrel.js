@@ -3,7 +3,7 @@
 // where the rest of her is follows from her two feet. All of it is worked out from the time alone (sorrelAt), so it is the same skipped, paused or filmed. What she wears comes after
 // her by itself (Drape, spike/three/sorrel_cloth.js), which is drawing only.
 // She is old, upright and in no hurry, and everybody makes room: small steps, her head level, her hands open and low as they are when she stands.
-const SORREL_GAIT={step:36,beat:.74,stairBeat:.98,swing:.70,wide:3.9,h:1.04};
+const SORREL_GAIT={step:36,beat:.74,stairBeat:.98,swing:.70,wide:3.9,h:.988};
 // o: way [[x,d],...] corners of her way (rounded off), t0 when she starts, turn where she looks first and last (else along the way)
 function sorrelWay(o){
   const G=Object.assign({},SORREL_GAIT,o),W=o.way.map(([x,d])=>[x,-d]),pts=[],R=o.round??70;

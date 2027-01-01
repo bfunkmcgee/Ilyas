@@ -257,6 +257,7 @@ DRESS.made=[
 const dressed=(G,fit,way)=>{const W=fit>29?DRESS.groove[G.r][fit-30]:fit>19?DRESS[G.r+'2'][fit-20]:DRESS[G.r][fit],[col,vest,trim,mask,hair,skin]=W[way%W.length];return Object.assign(G,{fit,look:{col,vest,trim,mask,hair,skin},col,hair},G.r==='w'&&fit===24?{train:58,trail:58}:{});};
 // one of them put into the clothes that were made up for him or her
 const MADE=new Map(DRESS.made.map((d,i)=>[d[0],i])),made=G=>{const i=MADE.get(G.id);if(i==null)return G;const c=DRESS.made[i][8].split(' ');return Object.assign(G,{fit:40+i,look:{},col:c[0],hair:c[5]});};
+const BALL_TALL=.95;
 const GUESTS=(()=>{const L=[],C=['#3a2036','#1f3a44','#4a2a1c','#22324a','#3e3a22','#44202a','#2c2a44','#1f3b30'],D=['#7a2f4a','#2f6a72','#8a5a2a','#4a5a92','#7a7036','#8e3a3a','#5a4a8c','#3a7a5c'],H=['#1c1714','#3a2a1c','#6a5a48','#a89a84','#2a2228','#5a3a22'];
   // (the first eight stand about in the nearer groups till the flute is played)
   const wait=[['lantern',-1],['lantern',1],['guns',-1],['guns',1],['gods',-1],['gods',1],['sareth',-1],['sareth',1]];let w=0;
@@ -281,7 +282,8 @@ const GUESTS=(()=>{const L=[],C=['#3a2036','#1f3a44','#4a2a1c','#22324a','#3e3a2
     // (and five that stand further back, each in a gap between those before: the wall has no more room)
     dressed({id:'beetle',r:'w',pair:null,h:1.04,mask:1,late:0,at:[1792,246],turn:Math.PI/2,pose:'beetle',train:54,trail:54},7,0),dressed({id:'peacock',r:'w',pair:null,h:1.05,mask:0,late:0,at:[-490,244],turn:Math.PI/2,pose:'peacock',train:60,trail:60},8,0),
     dressed({id:'moth',r:'w',pair:null,h:1.04,mask:1,late:0,at:[1664,250],turn:Math.PI/2,pose:'moth',train:64,trail:64},9,0),dressed({id:'envoy',r:'m',pair:null,h:1.04,mask:1,late:0,at:[-945,248],turn:Math.PI/2,pose:'envoy'},9,0),dressed({id:'fox',r:'m',pair:null,h:1.03,mask:1,late:0,at:[-725,244],turn:Math.PI/2,pose:'fox'},10,0));
-  return L;})();
+  // (the house's own man is four inches taller than Ilyas, who is 183 cm: nobody meant him to be the shortest man in the room, and everyone is brought down to about his height. His question, 1 January 2027)
+  for(const G of L)G.h*=BALL_TALL;return L;})();
 // the ones with work to do: the band leader and his flute, the four who play for the waltz, the five on the lift; the executives round Tuiolet and the two who guard her
 const STAFF=[dressed({id:'leader',r:'m',h:1.03,mask:1,at:[840,284],turn:1.9,part:'flute',own:'maestro'},13,0),
   dressed({id:'viol1',r:'w',h:.98,mask:1,at:[786,344],turn:1.52,part:'bow',own:'violin'},12,0),dressed({id:'viol2',r:'m',h:1.0,mask:1,at:[835,353],turn:1.6,part:'bow',own:'fiddler'},14,0),
@@ -294,6 +296,7 @@ const STAFF=[dressed({id:'leader',r:'m',h:1.03,mask:1,at:[840,284],turn:1.9,part
   {id:'exec1',r:'m',h:1.0,col:'#2c2c34',hair:'#a89a84',mask:4,at:[418,470],turn:.7,part:'fawn',top:1},dressed({id:'exec2',r:'w',h:1.0,mask:1,at:[392,432],turn:.4,part:'fawn',top:1,pose:'seller'},11,0),
   dressed({id:'exec3',r:'m',h:1.08,mask:1,at:[512,436],turn:2.7,part:'fawn',top:1,pose:'baron'},11,0),dressed({id:'exec4',r:'m',h:.97,mask:1,at:[490,474],turn:2.4,part:'fawn',top:1,pose:'climber'},12,0),
   dressed({id:'watch1',r:'m',h:1.16,mask:0,at:[326,450],turn:1.4,part:'guard',top:1,pose:'broad'},17,0),dressed({id:'watch2',r:'m',h:1.14,mask:0,at:[574,450],turn:1.74,part:'guard',top:1,pose:'lean'},18,0)];
+for(const G of STAFF)if(/^(leader|viol1|viol2|exec1|exec2|exec4)$/.test(G.id))G.h*=BALL_TALL;   // (those who stand. Who sits, or is up on the lift, is set to what he plays; the two guards are big men, and the old one is short)
 for(const G of STAFF)if(G.fit==null)made(G);   // (the executives are guests as much as anyone)
 const TUI_AT=[450,424];
 // Where everyone is now: [{who, x, z (toward us: -depth), y (how high the floor is), yaw, pose, b}], pose one of m, w (dancing at beat b of dance D), stand, talk, walk, bow, flute, play...
