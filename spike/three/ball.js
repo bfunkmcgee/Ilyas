@@ -16,6 +16,7 @@ import { toys, mine, shine, ahead, dusty, release as letToys } from './toys.js';
 import { stands, beside, SHOTS as COATS, WAKES, BACK, FALLS, door, release as letStands } from './disguise.js';
 import { lights } from './chaperone.js';
 import { SHOTS as COURT } from './peace.js';
+import { SHOTS as ESCORT } from './escort.js';
 /* global gateAt, battleToys, toyAim, SPOT, S, hero, reduceMotion, acc, DT, BALL, TOY, TOGETHER, ballH, DANCE, GROUPS, STAFF, GUESTS, TUI_AT, crowdScene, courtRed, courtStar */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v3 = q => [q.x, q.y, q.z], rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 export const film = { dressed: () => crowd().folk.ready(0), hers: () => crowd().ready(true), shots: null, hid: null, shot: null, n: 0, ms: 0, fine: 1, auto: true, slow: 0, was: 0, cam: null, at: null, crowd: 0 };
@@ -185,7 +186,7 @@ const SHOTS = {
   t_go(t, d, R) { const h = R.k.head; return { p: [h.x - 64, h.y + 2, h.z + 58], t: [h.x + 190, 92, h.z - 26], fov: 52, who: 'KL' }; },
   t_grin(t, d, R) { return face(R.k, lerp(64, 48, ease(t / d)), -6, 13, 38, { who: 'K', ty: -5 }); }
 };
-Object.assign(SHOTS, COATS, COURT); film.gag = { WAKES, BACK, FALLS, door }; film.shots = SHOTS; film.blind = q => blind(q); export const names = Object.keys(SHOTS); void K_; void STAIR; void cross; void add;
+Object.assign(SHOTS, COATS, COURT, ESCORT); film.gag = { WAKES, BACK, FALLS, door }; film.shots = SHOTS; film.blind = q => blind(q); export const names = Object.keys(SHOTS); void K_; void STAIR; void cross; void add;
 const CAM = new THREE.PerspectiveCamera(50, 1, 3, 9000);
 function lens(q, asp, t) { const c = CAM, P = V3(...q.p), T = V3(...q.t), k = reduceMotion ? 0 : (q.shake ?? .12) * .004 * Math.min(320, P.distanceTo(T)), n = (f, a) => (Math.sin(t * f + a) + .6 * Math.sin(t * f * 1.73 + a * 2.1)) * k; T.x += n(q.shake > 1 ? 23 : 1.3, 1); T.y += n(q.shake > 1 ? 27 : 1.7, 2); T.z += n(q.shake > 1 ? 25 : 1.1, 3);
   // (never outside the room's own walls)

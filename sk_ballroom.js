@@ -451,7 +451,7 @@ const HARP={at:[979,331],yaw:Math.PI,R:[25.0,87.5,11.6],L:[28.5,79.5,-9.8]};
 // The whole of them for one picture: rows, each a body in its own terms, and list, who is where in which of them: {who, x, y, z, yaw, h, row}. Those who dance the same dance no
 // further apart than a few hundredths of a beat share a row: three of them do for sixteen dancers.
 const LATE_STEPS=3;
-function crowdScene(t=S.t){if(S.ball&&S.ball.court)return courtScene(t);const L=crowdAt(t),rows=[],keys=new Map(),list=[];
+function crowdScene(t=S.t){if(S.ball&&S.ball.court)return S.ball.court.scene?S.ball.court.scene(t):courtScene(t);const L=crowdAt(t),rows=[],keys=new Map(),list=[];
   L.forEach((e,i)=>{const w=e.who;let row,yaw=e.yaw;if(e.D){const q=Math.round(w.late/10*(LATE_STEPS-1))/(LATE_STEPS-1)*.09,b=Math.max(0,e.b+w.late/100-q),k=e.D.moves.length+':'+e.D.turn+':'+q.toFixed(3)+':'+(e.D.x||0);let v=keys.get(k);if(!v){const p=DANCE.danceAt(e.D,Math.min(b,e.D.beats));v={m:rows.push(p.m)-1,w:rows.push(p.w)-1};keys.set(k,v);}row=v[e.pose];yaw=0;}
     else if(e.as&&keys.has(e.as))row=keys.get(e.as);else{row=rows.push(crowdPose(e.pose==='talk'&&w.r==='m'&&w.fit===24?'cape':e.pose,DANCE.HOUSE[w.r],t,i,e.pose==='walk'?e.step:e.b))-1;if(e.as)keys.set(e.as,row);}
     list.push({who:w,x:e.x,y:e.y,z:e.z,yaw,h:w.h,row,play:e.pose});});

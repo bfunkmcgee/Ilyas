@@ -12,7 +12,7 @@ const courtMix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),courtRnd=n=>{const v=Math.sin
 // how far a place is from the great door as the light goes: down the landing and the stair, a tread at a time, out over the floor, along the walls and up them (the same in hall.js, DAWN)
 function courtM(x,y,d){const S0=BALL.stair,a=Math.abs(x-S0.x),v=a<230&&d>S0.foot&&d<S0.top&&y<215?BALL.land.d1-S0.top+20*Math.floor((S0.top-d)/20)+10:Math.max(0,BALL.land.d1-d);return v+.8*Math.max(0,a-215)+.6*Math.max(0,y-300);}
 // how far it has come; and how red it still is somewhere, 1 to 0
-function courtFront(t=S.t){const C=S.ball&&S.ball.court;if(!C)return 1e5;const L=COURT.rings;let f=lerp(-140,COURT.edge,sstep((t-C.t-3.4)/(C.step[0]-C.t-3.4)));for(let k=1;k<=12;k++)f+=(L[k]-(k>1?L[k-1]:COURT.edge))*sstep((t-C.step[k]+.12)/COURT.on[k<6?0:1]);return f;}
+function courtFront(t=S.t){const C=S.ball&&S.ball.court;if(!C||C.gold)return 1e5;const L=COURT.rings;let f=lerp(-140,COURT.edge,sstep((t-C.t-3.4)/(C.step[0]-C.t-3.4)));for(let k=1;k<=12;k++)f+=(L[k]-(k>1?L[k-1]:COURT.edge))*sstep((t-C.step[k]+.12)/COURT.on[k<6?0:1]);return f;}
 const courtSoft=f=>f<350?10:60;
 function courtRed(x,y,d,t=S.t){const f=courtFront(t),w=courtSoft(f);return 1-sstep((f-courtM(x,y,d)+w)/(2*w));}
 // when it gets to a place
@@ -91,7 +91,7 @@ const courtPair=(D,b,t)=>{const C=S.ball.court,m=courtHim(C,t),w=courtLady(C,t);
 // Shot by shot, against when the door began (till, in seconds from then). The band plays on under the first of it, from the top of its tune
 function* courtShot(name,till,...G){const C=S.ball.court;ufilm(name,Math.max(.2,till-(S.t-C.t)));yield* all(until(()=>S.t>=C.t+till,30),...G);}
 function* peaceScene(){const B=S.ball,K=hero(),L=B.lady,Tu=B.star,T=BALLSAYS.peace,at=(s,f)=>(function*(){yield* until(()=>S.t>=s,40);f();})(),snd=(k,v)=>S.hooks.ball(k,v);
-  letter(1);B.people='court';B.lookK=1;B.lift=1;const C=B.court=courtNew(S.t+2.75),r=s=>s-C.t;B.gate={t:C.t};duetDance('groove');B.dance.pose=courtPair;snd('music','groove');
+  letter(1);B.people='court';B.lookK=1;B.lift=1;const C=B.court=courtNew(S.t+2.75),r=s=>s-C.t;B.gate={t:C.t};duetDance('groove');B.tapped=B.dance;B.dance.pose=courtPair;snd('music','groove');
   for(const[f,q]of[[K,courtHim],[L,courtLady],[Tu,courtStar]])f.pin=()=>{if(S.ball&&S.ball.court===C)danceBody(f,q(C,S.t));return null;};
   ballCam(484,360,2,{xn:484,wn:240,band:[90,430]});ufilm('p_grin',2.75);yield* all(until(()=>S.t>=C.t,4),says(BALLSAYS.part,{timed:true,dur:2.3}));
   // the lock; and who is nearest to it hears it

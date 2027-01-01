@@ -38,11 +38,13 @@ function sorrelFoot(W,i,t){const L=W.plants[i];let k=0;while(k<L.length-1&&L[k+1
 // her middle: her two feet's, over the time of a step, so that she goes on evenly while they take turns. How far along her way, and how high the ground is under her
 function sorrelMid(W,t){const N=14,win=W.G.beat*1.02;let s=0,y=0,k=0;for(let j=0;j<=N;j++){const w=j===0||j===N?.5:1,q=t+win*(j/N-.5);for(const i of[0,1]){const f=sorrelFoot(W,i,q);s+=f.s*w;y+=f.y*w;}k+=2*w;}return[s/k-2,y/k];}
 // how high her hips may be at a time for both her feet to be in reach: down a stair she sinks into the knee she stands on before the other foot is there, and does not drop onto it
-function sorrelHips(W,t){if(!W.hips){const B=DANCE.HOUSE.w,h=W.G.h,h0=3.06*B.sz+B.heel-2.6,LG=(B.th+B.sh)*.975,n=Math.ceil((W.end+2)*30),K=7,L=[],at=k=>L[clamp(k,0,n)];for(let k=0;k<=n;k++){const q=k/30-.5,[s]=sorrelMid(W,q);let m=1e9;for(const i of[0,1]){const f=sorrelFoot(W,i,q),d=(f.s-s)/h;m=Math.min(m,f.y+h*(h0+f.lift+Math.max(0,Math.sin(f.pitch))*SORREL_BALL+1.2+Math.sqrt(Math.max(1,LG*LG-d*d-2.2))));}L.push(m);}
+// (G.B: somebody else's body who goes as she does: sk_escort.js)
+function sorrelHips(W,t){if(!W.hips){const B=W.G.B||DANCE.HOUSE.w,h=W.G.h,h0=3.06*B.sz+B.heel-(W.G.B?0:2.6),LG=(B.th+B.sh)*.975,n=Math.ceil((W.end+2)*30),K=7,L=[],at=k=>L[clamp(k,0,n)];for(let k=0;k<=n;k++){const q=k/30-.5,[s]=sorrelMid(W,q);let m=1e9;for(const i of[0,1]){const f=sorrelFoot(W,i,q),d=(f.s-s)/h;m=Math.min(m,f.y+h*(h0+f.lift+Math.max(0,Math.sin(f.pitch))*SORREL_BALL+1.2+Math.sqrt(Math.max(1,LG*LG-d*d-2.2))));}L.push(m);}
     const E=L.map((_,k)=>{let m=1e9;for(let j=-K;j<=K;j++)m=Math.min(m,at(k+j));return m;});W.hips=E.map((_,k)=>{let s=0;for(let j=-K;j<=K;j++)s+=E[clamp(k+j,0,n)];return s/(2*K+1);});}
   const x=clamp((t+.5)*30,0,W.hips.length-1.001),k=Math.floor(x);return lerp(W.hips[k],W.hips[k+1],x-k);}
 // Where she is at a time: {x, z, y, yaw, h, q}: her place, and her body in its own terms (standPose, sk_ballroom.js)
-function sorrelAt(W,t0){const t=t0-W.t0,G=W.G,h=G.h;
+// (T: the time she breathes by, where her way has a time of its own)
+function sorrelAt(W,t0,T=t0){const t=t0-W.t0,G=W.G,h=G.h;
   const mid=t=>sorrelMid(W,t);
   const[s,y]=mid(t),[s1]=mid(t+.05),v=(s1-s)/.05,go=clamp(v/38,0,1.1),yaw=lerp(W.dir(clamp(s,0,W.all)),W.dir(clamp(s+14,0,W.all)),.5),p=W.on(clamp(s,0,W.all)),e=s-clamp(s,0,W.all),X=p[0]+Math.cos(yaw)*e,Z=p[1]+Math.sin(yaw)*e,c=Math.cos(yaw),n=Math.sin(yaw);
   const ft=[0,1].map(i=>sorrelFoot(W,i,t)),B=Object.assign({},DANCE.HOUSE.w,{heel:DANCE.HOUSE.w.heel-2.6}),h0=3.06*B.sz+B.heel,
@@ -51,7 +53,7 @@ function sorrelAt(W,t0){const t=t0-W.t0,G=W.G,h=G.h;
     // (how far apart her feet are: she is lowest when they are furthest)
     fx=ft.map(f=>{const dx=f.x-X,dz=f.z-Z;return[(dx*c+dz*n)/h,(-dx*n+dz*c)/h];}),open=Math.abs(fx[0][0]-fx[1][0]),ahead=clamp((fx[0][0]-fx[1][0])/36,-1,1);
   const A=[],toe=[];ft.forEach((f,i)=>{let da=f.a-yaw;da=Math.atan2(Math.sin(da),Math.cos(da));const cp=Math.cos(f.pitch),sp=Math.sin(f.pitch),up=Math.max(0,sp)*SORREL_BALL,fw=(1-cp)*SORREL_BALL,ca=Math.cos(da),sa=Math.sin(da);A.push([fx[i][0]+ca*fw,(f.y-y)/h+h0+f.lift+up,fx[i][1]+sa*fw]);toe.push([ca*cp,-sp,sa*cp]);});
-  const T=t0,br=Math.sin(T*1.5),sw=Math.sin(T*.55),st=1-Math.min(1,go),dn=clamp((gr0(W,s-20)-gr0(W,s+20))/22,-1,1.4);
+  const br=Math.sin(T*1.5),sw=Math.sin(T*.55),st=1-Math.min(1,go),dn=clamp((gr0(W,s-20)-gr0(W,s+20))/22,-1,1.4);
   // her hands are out and open, a little nearer to her than when she stands, and go with her step, each with the other foot, late and little
   const a1=w2*2.6*go,a2=-w2*2.6*go,near=1.2*Math.min(1,go);
   const px=-.6*go*(1-dn),L0=(B.th+B.sh)*.985,want=h0+L0-(.6+.3*br*st+go*(1.3+1.55*(open/36)**2)+1.2*Math.max(0,dn)),most=(sorrelHips(W,t)-y)/h,u0=clamp(.5+.5*(most-want)/3.2,0,1),hipY=lerp(most,want,u0)-3.2*u0*(1-u0);
@@ -60,7 +62,7 @@ function sorrelAt(W,t0){const t=t0-W.t0,G=W.G,h=G.h;
   q.th=.09*ahead*go;q.one='sorrel';q.tilt=(-.018*w1)*go+.02;q.K=ft.map((f,i)=>{let da=f.a-yaw;da=Math.atan2(Math.sin(da),Math.cos(da));return[Math.cos(da),0,Math.sin(da)+(i?-.06:.10)];});
   // she looks where she is going, over the heads near her, and round a corner before she is in it; on the stair a little down
   let lk=W.dir(clamp(s+58*go,0,W.all))-yaw;lk=Math.atan2(Math.sin(lk),Math.cos(lk));q.look=DANCE.madd(q.head,[Math.cos(lk),-.035-.16*Math.max(0,dn),Math.sin(lk)+.03*sw],60);
-  return{x:X,z:Z,y,yaw,h,v,q:Object.assign(q,{way:{x:X,y,z:Z,yaw,h,t:t0,id:W.id,floor:sorrelCloth}})};}
+  return{x:X,z:Z,y,yaw,h,v,q:Object.assign(q,{way:{x:X,y,z:Z,yaw,h,t:T,id:W.id,floor:sorrelCloth}})};}
 // the ground as heavy cloth finds it: on a stair it lies from edge to edge and not down into the corners
 function sorrelCloth(x,z){const S0=BALL.stair,d=-z,y=ballH(x,d),tr=(S0.top-S0.foot)/S0.n;if(d<S0.foot-14||d>S0.top||Math.abs(x-S0.x)>S0.w/2+S0.flare)return y;return Math.max(y,d<S0.foot?S0.rise*(1-(S0.foot-d)/14):Math.min(BALL.land.h,S0.rise*((d-S0.foot)/tr+1)))+1.4;}
 const gr0=(W,s)=>W.gr(clamp(s,0,W.all));
