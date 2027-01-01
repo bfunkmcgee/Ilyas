@@ -103,7 +103,8 @@
   into the car's roof and the sparks go up through its vent; the gas catches and goes away up the shaft in a sheet of flame),
   `lanternup` (Lamplight Street: a knock in the house, then every window blown out with the fire after the glass and a fireball up
   through the roof, `lanternUp`; the fallen lamp lies where the axe felled it, `S.story.flags.lamp`) and `shaftfire` (the fireball
-  coming down after the car, a pan off the range ahead of it; the car brakes at the foot with the fire a few feet over its roof). The
+  coming down after the car, a pan off the range ahead of it; the car brakes at the foot with the fire a few feet over its roof;
+  since V158 he looks up, ducks with an arm over his head and braces as the brakes bite, `shaftBraces`). The
   platform's own scene now opens on the doors at the foot, without the fade: he walks out and the fire comes out of the lift behind
   him (`liftFire`: a boom and the car left burning in its doorway; the doors stay open). The shaft is its own place (`storyArena
   ('shaft')`, envx/env_shaft.js): the car stands where it is and the shaft goes up past it (`S.shaft`: y how far it has come down,

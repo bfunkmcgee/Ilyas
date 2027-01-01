@@ -79,7 +79,8 @@ under it, and is what is seen without it, with the classic look, or with the 3D 
   sleepers and rails); behind the tail each section goes down once the car is off it (`falls[k]`, the game's: when), and its timbers
   float where it went in. Then the goblin at the brake hose at the near side's bogie (`S.brakeCut`, `BRAKE`, a drawn goblin; he goes
   down on a knee at the edge to look over it, `edgeLook`; the tunnel painter draws the train pipe, the hose and its cylinder, cut,
-  whipping and blowing its air out, `brakeGear`), and the train running on into the dark. The deep station's opening is `deepCrash`:
+  whipping and blowing its air out, `brakeGear`; in the round its two ends thrash as well, line.js, and since V158 the goblin is
+  jerked back as it parts and then kicks himself clear, over backward with his arms and legs out), and the train running on into the dark. The deep station's opening is `deepCrash`:
   the train's light growing in the left bore (`S.boreLight`, the station painter's `boreLight`), then the train out of it at `DEEP_RUN`
   with him on the flatcar's front (`DEEP_FRONT`); in slow time he leaps off over the pit's edge onto the platform (`leapOff`, the
   vault's poses) and the engine goes through the buffer stop (`BUF`) into the camp (`trainCrash`, `S.wreck`): it ploughs on `BUF.stop`
