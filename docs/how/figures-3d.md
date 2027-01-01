@@ -113,6 +113,19 @@ the files). Asked for on 23 December 2026, sketched a group at a time to his wor
   Three things a held body can ask for (hold.js) that only that scene does yet: `nape`, a neck that bends and carries the head (without it the head turns about its own middle and slides off the
   collar when he looks down and to a side); `palms`, a right hand for his open right hand (without it, it is the left one's shape, its palm turned out: so it is on everybody else);
   `heave`, his shoulders up as he breathes.
+- **What a body does by itself** (life.js, V158: "do a motion pass across all cut scenes of the prologue and make the character motions feel more realistic and life like", with
+  "Ilyas's hair flowing back as he rides", 31 December 2026). All of it is drawing: it is laid over a copy of the game's joints (`living`), and nothing in the game reads it.
+  - **The hair** (`roots`, `Hair`; the bending is in ink.js's vertex shader, `hroot`, `hairB`, `hairF`). Every lock is a loft of its own, so its root and how far along it each point is are
+    found from the shape: new hair needs nothing written for it. The sheet under his hair, hats and close caps are found the same way and stay still. A lock bends from its root and keeps
+    its length, and lies on the skull (an egg there, `K`, `R`). It is on a spring, so it comes late and swings on. What moves it: the air of the place (`air`: the breeze by stage in `AIR`, the
+    tunnel's by `S.scrollV`, the rotor's, blasts by `S.booms`), the pace of the bike, his own head going about, and `hair: [front, crown]` where a scene asks. **On the bike the air follows his
+    head more than halfway as he turns it** (figure.js, `to`): blown from where the road is, it stood up and curled over his brow in the close shot. A forelock that lies into a strong wind is lifted
+    and taken over the top; pushed straight back it went through his forehead and lay over his eye. It moves in fights too.
+  - **In a prologue scene** (`PRO`, and only while `S.cut` or a film has him; it comes up and goes in under half a second): breath, deeper for a while after a fight; weight from one leg to the
+    other; glances; whoever speaks (`S.say.who`) nods on the words he leans on and uses his free hand (`HANDS`, how freely; the beasts do not). `wide`, for the side-on scenes, makes all of it half as
+    big again: from across the room it could not be seen. In the saddle he sits back as it goes and forward as it stops, and shakes with the road; a film that knows more of the machine under him
+    says so in `T3.ridden` ({roll, dy, stand, fold, nod, go}: dusk.js and leap.js `gives`, ram.js).
+  - A joint may carry `z` now, how far to his right (figure.js), and a coat `up` and `free` (coat.js): air under it, and more of its own ripple.
 - **When it cannot be had** the painting is drawn in its place, a man at a time: no WebGL, a failure in the drawing (`THREED.err`, for the
   visit), the graphics card taken from a page put away (`THREED.lost`, until it is given back). The row "3D figures" in Options turns it off
   and is kept (`sk_look2`, `three`); `?three=0` does for a tool.

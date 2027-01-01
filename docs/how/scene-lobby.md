@@ -17,6 +17,8 @@ About 34 seconds on the screen; it can be skipped at any moment (`introSkip`: th
   keeps off his body and gives where a round strikes it (`strike`). It is worked out from the pictures' own times and nothing in the game reads
   it. Its small folds are laid on as it is drawn. The skirt's front on that side is gathered up to it, so there is no coat too many. Only this scene has
   it (`T3.cape`): anywhere else a `coatShield` is the coat held up as before (`shield`, figure.js).
+- **He throws it off** (V158: it was there in one picture and gone in the next). `coatShield` eases down as his hand comes over his shoulder, the coat comes off (`coatOff`) at the end of that, and the cloth
+  goes on by itself over the lens; `T3.cape.w` is how much of his arms still belongs to it, and fades.
 - **What flies** is the game's own: `watch` (lead.js) notes each tracer, casing and strike in its lists, and where each has got to is worked out
   from how old it is. The rounds in the air in slow time are made up from the clock.
 - **The room** (lobby.js) is the painting's own measures, stones and brass (`LobbyTex`), with what the painting leaves out: its ends and our side of it. The

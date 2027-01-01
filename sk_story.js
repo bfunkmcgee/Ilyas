@@ -885,8 +885,8 @@ STAGES.push({key:'roadblock',num:'III',title:'The Checkpoint',sub:'The Tower Dis
     // the rifle goes into the street: he has no more use for it
     yield* wait(.3);K.facing=-1;
     yield* act(K,{t0:S.t,end:.55,body:[{t:0,v:()=>K.guardBody()}],arm:[{t:0,v:K.curArm||K.guardArm()},{t:.3,v:{hand:{sh:[-.3*K.arm,.3*K.arm]},wAng:1.3,off:{sh:[.1*K.arm,.5*K.arm]},tilt:0},e:eOut},{t:.55,v:easyArm(K)}]});
-    // (thrown down, so that it goes over and lies: let go of straight down it stood on its butt in the road)
-    {const it=dropWeapon(K,-1,false);if(it){it.a.px=it.a.x+70*DT;it.a.py=it.a.y-20*DT;it.b.px=it.b.x+260*DT;it.b.py=it.b.y-60*DT;}}K.setWeapon('elven');stowBlade(K);standEasy(K);K.facing=1;S.hooks.sound('thud',120,{s:'drop_gun',take:2});
+    // (thrown down, its upper end away from him, so that it goes over and lies: let go of straight down it stood on its end in the road)
+    {const it=dropWeapon(K,-1,false);if(it){const[h,l]=it.a.y<it.b.y?[it.a,it.b]:[it.b,it.a];h.px=h.x+420*DT;h.py=h.y-70*DT;l.px=l.x-70*DT;l.py=l.y;}}K.setWeapon('elven');stowBlade(K);standEasy(K);K.facing=1;S.hooks.sound('thud',120,{s:'drop_gun',take:2});
     yield* wait(.35);
     // the grenade on the gunner's belt (since V85 he goes for it in a dash): over the concrete in his stride, and in low beside the
     // man thrown off the carrier's roof (on this side of him, unless a barrier stands there), his hand going to the belt as he lands
