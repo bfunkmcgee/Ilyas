@@ -22,7 +22,7 @@ function wall(c,x0,x1){const e=R.end,L=R.land,a=Math.max(x0,e.l),b=Math.min(x1,e
     for(let k=Math.ceil((a-14-R.mid)/126),x;(x=R.mid+k*126)<=b+14;k++)if(x>a-14&&x<b+14&&(x<lw-8||x>rw+8)){box(c,x-9,x+9,0,R.tall-40,R.far-1,g(1.12));box(c,x-14,x+14,0,26,R.far-2,g(1.02));}
     box(c,a,b,R.tall-40,R.tall,R.far-2,g(1.2,.4));box(c,a,Math.min(b,lw),84,90,R.far-1.5,g(1.2,.4));box(c,Math.max(a,rw),b,84,90,R.far-1.5,g(1.2,.4));}
   // behind the arch: the landing's own walls and the grand door
-  if(b>lw&&a<rw){box(c,lw,rw,L.h,L.h+L.arch,L.d1,g(.72));side(c,lw,R.far,L.d1,L.h,L.h+L.arch,g(.6));const D=R.grand,o=S.ball&&S.ball.grand!=null?clamp((S.t-S.ball.grand)/.5,0,1):0;box(c,R.stair.x-D.w/2-12,R.stair.x+D.w/2+12,L.h,L.h+D.h+14,L.d1-1,g(1.1,.5));box(c,R.stair.x-D.w/2,R.stair.x+D.w/2,L.h,L.h+D.h,L.d1-2,o>0?'#0a0908':g(.5,.6));if(o<1){const w=D.w/2*(1-o*.85);box(c,R.stair.x-D.w/2,R.stair.x-D.w/2+w,L.h,L.h+D.h,L.d1-3,g(.55,.7));box(c,R.stair.x+D.w/2-w,R.stair.x+D.w/2,L.h,L.h+D.h,L.d1-3,g(.55,.7));}}
+  if(b>lw&&a<rw){box(c,lw,rw,L.h,L.h+L.arch,L.d1,g(.72));side(c,lw,R.far,L.d1,L.h,L.h+L.arch,g(.6));const D=R.grand,o=gateAt(S.t).open;box(c,R.stair.x-D.w/2-12,R.stair.x+D.w/2+12,L.h,L.h+D.h+14,L.d1-1,g(1.1,.5));box(c,R.stair.x-D.w/2,R.stair.x+D.w/2,L.h,L.h+D.h,L.d1-2,o>0?'#0a0908':g(.5,.6));if(o<1){const w=D.w/2*(1-o*.85);box(c,R.stair.x-D.w/2,R.stair.x-D.w/2+w,L.h,L.h+D.h,L.d1-3,g(.55,.7));box(c,R.stair.x+D.w/2-w,R.stair.x+D.w/2,L.h,L.h+D.h,L.d1-3,g(.55,.7));}}
   // the two ends: a lower wall nearer to us, a door in each
   for(const[u,v,k]of[[R.x0-80,e.l,'service'],[e.r,R.x1+80,'lobby']]){const m=Math.max(x0-20,u),n=Math.min(x1+20,v);if(n<=m)continue;if(k==='service')side(c,e.l,e.d,R.far,0,R.tall,g(.8));box(c,m,n,0,R.tall,e.d,g(.9));box(c,m,n,e.h,e.h+16,e.d-1,g(1.15,.4));
     const D=R.doors[k],B=S.ball&&S.ball.door,op=B&&(B.v===(k==='service'?1:2))?clamp((S.t-B.t)/.4,0,1):0;box(c,D.x-D.w/2-9,D.x+D.w/2+9,0,D.h+9,e.d-1,k==='lobby'?g(1.15,.5):g(.7));box(c,D.x-D.w/2,D.x+D.w/2,0,D.h,e.d-2,op?'#0b0a0c':k==='lobby'?g(.5,.7):g(.58));if(op<1)box(c,D.x-D.w/2,D.x-D.w/2+D.w*(1-op*.8),0,D.h,e.d-3,k==='lobby'?g(.55,.7):g(.62));}
@@ -76,7 +76,9 @@ function pictured(A,x0,x1){const c=ctx,B=S.ball||{},w=wash(),t=S.t,top=GB-1250,T
   for(const k of B.cracks||[]){const n='crack'+(k.x>R.mid?1:0),u=clamp((t-k.t)/.10,0,1);if(u>0){c.globalAlpha*=u;lay(c,A,n,x0,x1);c.globalAlpha=1;}}
   for(const P of S.props)if(P.type==='statue')lay(c,A,(P.broken?'gonesh':'godsh')+P.ix,x0,x1);
   // the doors
-  const D=R.grand,go=B.grand!=null?clamp((t-B.grand)/.5,0,1):0;if(go>0){beyond(c,R.stair.x-D.w/2,R.stair.x+D.w/2,R.land.h,R.land.h+D.h,R.land.d1);for(const s of[1,-1])leaf(c,A,s>0?R.stair.x-D.w/2:R.stair.x,R.land.h,D.w/2,D.h,R.land.d1,go,s,x0,x1);}
+  const D=R.grand,gt=gateAt(t),go=gt.open;if(go>0){beyond(c,R.stair.x-D.w/2,R.stair.x+D.w/2,R.land.h,R.land.h+D.h,R.land.d1);for(const s of[1,-1])leaf(c,A,s>0?R.stair.x-D.w/2:R.stair.x,R.land.h,D.w/2,D.h,R.land.d1,go,s,x0,x1);
+    // (the gold of the hall behind it)
+    if(gt.lit>.5){const a=q(R.stair.x,GB-R.land.h-150,R.land.d1),z=150;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.62*gt.spill;c.drawImage(soft(),a.x-z,a.y-z*1.2,z*2,z*2.4);c.restore();}}
   for(const[k,v,n]of[['service',1,1],['lobby',2,2]]){const Q=R.doors[k],o=B.door&&B.door.v===v?clamp((t-B.door.t)/.4,0,1):0;if(o>0){const m=v===1?'pwayL':'pwayR';if(A.im[m])lay(c,A,m,x0,x1);else beyond(c,Q.x-Q.w/2,Q.x+Q.w/2,0,Q.h,Q.d+4,k==='service');for(let i=0;i<n;i++)leaf(c,A,Q.x-Q.w/2+i*Q.w/n,0,Q.w/n,Q.h,Q.d+4,o,i?-1:1,x0,x1);}}
   // the band's lift, up out of the pit, and the rail before it; then the rails of the stairs and the galleries
   hatch(c,A,B.lift||0,x0,x1);lift(c,A,'lift',x0,x1);for(let i=0;i<4;i++)lay(c,A,'rail'+i,x0,x1);

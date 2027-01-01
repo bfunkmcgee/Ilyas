@@ -36,6 +36,7 @@ import { SORREL, FS as HERS, pictures, dropPictures } from './sorrel.js';
 import { FS as BANDS, pictures as pictures2, there as there2, dropPictures as dropPictures2 } from './groove.js';
 import { BANDMEN } from './groove_m.js';
 import { BANDWOMEN } from './groove_w.js';
+import { Drape, CAGE } from './sorrel_cloth.js';
 /* global DANCE, S, PSX, PSY, GB, kaelLight, cam, DRESS */
 // a row of the picture: the bones (three to a bone), then what hangs from the hips, level by level from there to the floor: its middle, which way is forward and to his right there
 // (three), and how far the legs reach each of twelve ways round (three)
@@ -49,6 +50,7 @@ in vec4 iPos,iA,iL;in vec3 iC,iH,iM,iS,iW,iT;
 out vec3 vN,vC,vT,vS;out float vZ;out vec2 vU;flat out vec4 vI;flat out vec4 vL;
 #ifdef OWN
 out vec3 vP;
+${CAGE}
 #endif
 // (which numbers a cloth's parts may have: not the skin's, the hair's or a machine's, ink.js. Each of them is dealt them from another place on, so that one is lined off from the next)
 const float CL[17]=float[17](1.,2.,3.,4.,5.,6.,7.,8.,9.,12.,13.,17.,18.,20.,21.,22.,23.);
@@ -68,6 +70,7 @@ void main(){int r=int(iA.y+.5);float mt=look.w,pr=floor(mt/8.+.001);mt-=pr*8.;fl
  vP=vec4(fk(3).w,fk(4).w,fk(6).w,fk(8).w);vQ=vec4(fk(5).w,fk(9).w,0.,fk(7).w);
 #endif
 
+#ifndef OWN
  if(bi.x>14.5){float a=position.x,v=position.y,e=.06;Lev A,Z;float u;
   if(v<0.){A=lev(r,0);Z=lev(r,1);float L=length(tx(r,${N * 3}+${(LV - 1) * 6}).xyz-A.c);vec3 up=normalize(cross(A.r,A.f));A.c-=up*v*L;Z=A;Z.c-=up*L*.1;Z.a=Z.b=Z.d=A.a=A.b=A.d=vec4(-99.);u=0.;}
   else{float g=min(v,1.)*${(LV - 1).toFixed(1)};int i=min(int(g),${LV - 2});u=g-float(i);A=lev(r,i);Z=lev(r,i+1);}
@@ -76,8 +79,19 @@ void main(){int r=int(iA.y+.5);float mt=look.w,pr=floor(mt/8.+.001);mt-=pr*8.;fl
   if(abs(look.y-103.)<.1)p-=o*1.1;   // (what is under another skirt stays under it over a raised knee)
 #endif
 n=normalize(E*normal.x+T*normal.y+D*normal.z);}
- else{vec4 a=vec4(0.),b=a,c=a;for(int i=0;i<4;i++){float w=bw[i];if(w<.004)continue;int k=int(bi[i]+.5)*3;a+=tx(r,k)*w;b+=tx(r,k+1)*w;c+=tx(r,k+2)*w;}
-  p=vec3(dot(a,q),dot(b,q),dot(c,q));n=vec3(dot(a.xyz,normal),dot(b.xyz,normal),dot(c.xyz,normal));}
+ else
+#else
+ float loose=0.;for(int i=0;i<4;i++)if(abs(bi[i]-13.)<.5)loose+=bw[i];
+#endif
+ {vec4 a=vec4(0.),b=a,c=a;for(int i=0;i<4;i++){float w=bw[i];if(w<.004)continue;int k=int(bi[i]+.5)*3;a+=tx(r,k)*w;b+=tx(r,k+1)*w;c+=tx(r,k+2)*w;}
+  p=vec3(dot(a,q),dot(b,q),dot(c,q));n=vec3(dot(a.xyz,normal),dot(b.xyz,normal),dot(c.xyz,normal));
+#ifdef OWN
+  // (what the cloth has gone from where it was made, and which way it faces for it)
+  if(loose>.004){vec3 g=gone(position),t0=normalize(abs(normal.y)<.9?cross(normal,vec3(0.,1.,0.)):cross(normal,vec3(1.,0.,0.))),t1=cross(normal,t0);const float e=1.6;vec3 g0=(gone(position+t0*e)-g)/e*loose,g1=(gone(position+t1*e)-g)/e*loose,
+   u0=vec3(dot(a.xyz,t0),dot(b.xyz,t0),dot(c.xyz,t0))+g0,u1=vec3(dot(a.xyz,t1),dot(b.xyz,t1),dot(c.xyz,t1))+g1,m=cross(u0,u1);p+=g*loose;p.y+=loose*(1.-smoothstep(1.,7.,position.y))*(abs(look.y-107.)<.1?1.9:.8);   // (what lies on the floor lies clear of it, the mantle over the coat)
+   n=dot(m,n)<0.?-m:m;n=normalize(n+1e-6);}
+#endif
+ }
  float cy=cos(iPos.w),sy=sin(iPos.w);p*=iA.x;p=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy);n=normalize(vec3(n.x*cy-n.z*sy,n.y,n.x*sy+n.z*cy));vec3 w=p+iPos.xyz;
  // (page: seen as the page sees: each set down by its slant, and himself as straight on as its people are)
  if(page.w>.5){w=vec3(w.x-page.x*iPos.z,w.y-page.y*iPos.z-page.z*p.z,w.z);}
@@ -179,14 +193,15 @@ export function frames(q) { const F = [], J = DANCE.joints(q), u = q.u, c0 = Mat
   // his head goes the way he looks, no further round or down than a neck does (neck: further, for one who is made looking over his shoulder)
   { const d = nrm(sub(q.look, q.head)), a = Math.atan2(dot(d, Zs), dot(d, Xs)), el = Math.asin(cl(d[1], -1, 1)), nk = q.neck || 1.15, A = nk * Math.tanh(a / nk), E = .8 * Math.tanh(el / .8), h = madd(mul(Xs, Math.cos(A)), Zs, Math.sin(A)), flat = nrm([h[0], h[1] * .4, h[2]]), X = nrm(madd(mul(flat, Math.cos(E)), [0, 1, 0], Math.sin(E))), Y0 = madd([0, 1, 0], u, .8), Z = nrm(cross(X, madd(Y0, Zs, (q.tilt || 0) * len(Y0)))); F[B.head] = [X, cross(Z, X), Z, q.head]; }
   F[B.uaR] = arm(q.sh[0], J.E[0]); F[B.faR] = arm(J.E[0], q.H[0]); F[B.uaL] = arm(q.sh[1], J.E[1]); F[B.faL] = arm(J.E[1], q.H[1]); F[B.thR] = down(J.hip[0], J.K[0], q.K[0]); F[B.shR] = down(J.K[0], q.A[0], q.K[0]); F[B.thL] = down(J.hip[1], J.K[1], q.K[1]); F[B.shL] = down(J.K[1], q.A[1], q.K[1]);
-  for (const i of [0, 1]) { const X = nrm(q.toe[i]), Z = nrm(cross(X, [0, 1, 0])); F[i ? B.ftL : B.ftR] = [X, cross(Z, X), Z, q.A[i]]; } for (const [b, k] of [[B.tool, 'tool'], [B.hold, 'hold']]) F[b] = q[k] || F[B.hip]; F.J = J; return F; }
+  for (const i of [0, 1]) { const X = nrm(q.toe[i]), Z = nrm(cross(X, [0, 1, 0])); F[i ? B.ftL : B.ftR] = [X, cross(Z, X), Z, q.A[i]]; } for (const [b, k] of [[B.tool, 'tool'], [B.hold, 'hold']]) F[b] = q[k] || F[B.hip]; F.J = J; if (q.one === 'sorrel') hers().hangers(q, F, !!q.way); return F; }
+let DR = null; const hers = () => DR || (DR = new Drape());
 export class Crowd {
   constructor() { this.data = new Float32Array(WIDE * ROWS * 4); this.tex = new THREE.DataTexture(this.data, WIDE, ROWS, THREE.RGBAFormat, THREE.FloatType); this.tex.minFilter = this.tex.magFilter = THREE.NearestFilter; this.u = { bones: { value: this.tex }, map: { value: null }, page: { value: new THREE.Vector4() }, zAt: { value: 0 }, zR: { value: 300 }, haze: { value: new THREE.Vector4() } }; const back = q => frames(q).map(inv); this.back = { m: back(rest(false)), w: back(rest(true)) }; for (const o of ONES) this.back[o.id] = back(o.stance());
     this.m = raw(VS, FS, this.u, { side: THREE.DoubleSide }); this.two = raw(VS, FS, this.u2 = Object.assign({}, this.u, { map: { value: null } }), { side: THREE.DoubleSide }); this.one = raw(VS, '#define ONE\n' + FS, Object.assign(this.uo = { scale: { value: null }, weave: { value: null }, piece: { value: null }, paint: { value: null }, bead: { value: null }, wild: { value: null }, net: { value: null }, lace: { value: null }, vein: { value: null }, pleat: { value: null }, skins: { value: null }, shell: { value: null }, plume: { value: null }, court: { value: null } }, this.u), { side: THREE.DoubleSide }); this.veil = raw(VS, '#define ONE\n#define VEIL\n' + FS, Object.assign({}, this.uo, this.u), { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
     // (the executives, and those who play: as those there is one of each of, with a picture of their own in the place of the envoy's: board.js, band.js, players.js)
     { const v = { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor }; this.ub = {}; this.boards = {}; for (const k of [1, 2, 3]) { const u = Object.assign({}, this.uo, this.ub[k] = { court: { value: null } }); this.boards[k] = [raw(VS, '#define ONE\n' + FS, u, { side: THREE.DoubleSide }), raw(VS, '#define ONE\n#define VEIL\n' + FS, u, v)]; } }
     // (a main character has a material of her own, with pictures of her own: sorrel.js)
-    { const V = '#define OWN\n' + VS, u = Object.assign(this.us = { cloth: { value: null }, relief: { value: null }, skin: { value: null } }, this.u), o = { side: THREE.DoubleSide }; this.own = [raw(V, HERS, u, o), raw(V, '#define VEIL\n' + HERS, u, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor })]; }
+    { const V = '#define OWN\n' + VS, u = Object.assign(this.us = { cloth: { value: null }, relief: { value: null }, skin: { value: null }, cage: { value: hers().tex }, shove: { value: hers().shove } }, this.u), o = { side: THREE.DoubleSide }; this.own = [raw(V, HERS, u, o), raw(V, '#define VEIL\n' + HERS, u, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor })]; }
     // (so have the five of the groove band, one between them: groove.js)
     { const V = '#define OWN\n' + VS, u = Object.assign(this.ug = { cloth: { value: null }, relief: { value: null }, skin: { value: null } }, this.u); this.band = [raw(V, BANDS, u, { side: THREE.DoubleSide }), raw(V, '#define VEIL\n' + BANDS, u, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor })]; }
     this.scene = new THREE.Scene(); this.folk = new Folk(raw, VS, FS, this.u); this.scene.add(this.folk.scene); this.sets = Array(SETS).fill(null); }
@@ -198,7 +213,7 @@ export class Crowd {
   // (later: one that is in no scene, as he stands in his picture: made when somebody asks to see him)
   ready(hers) { if (!this.u.map.value) { this.u.map.value = atlas(); return false; } if (!cloths(true) || !cloths2(true) || !cloths3(true) || !cloths4(true) || !cloths5(true) || !cloths6(true) || !cloths7(true) || !cloths8(true) || !cloths9(true) || !cloths10(true) || !pictures2(true) || hers && !pictures(true)) return false; if (!this.uo.skins.value) { this.uo.skins.value = faces(); return false; } if (!this.u2.map.value) { this.u2.map.value = atlas2(); return false; } if (!there() || !there2()) return false; if (!this.folk.ready()) return false; const k = this.sets.findIndex((s, i) => !s && !(i > 13 && i < SET2 && (ONES[i - 14 >> 1].later || !hers && ONES[i - 14 >> 1].own === true))); if (k > 13 && !this.half) { this.half = { k, kit: (k < SET2 ? ONES[k - 14 >> 1] : TWELVE[k - SET2 >> 1]).make(k % 2 > 0) }; return false; } if (k >= 0) this.set(k); return k < 0; }
   // the bodies' bones, a row each, as how far each has come from where it was when the body was made; and what hangs from the hips
-  bones(rows) { const D = this.data; rows.slice(0, ROWS).forEach((q, r) => { const F = frames(q), fem = q.B.heel > 0, bk = this.back[q.one || (fem ? 'w' : 'm')], o0 = r * WIDE * 4; for (let b = 0; b < N; b++) { const [X, Y, Z, O] = F[b], [a, e, g, t] = bk[b], o = o0 + b * 12; for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) D[o + i * 4 + j] = X[i] * a[j] + Y[i] * e[j] + Z[i] * g[j]; D[o + i * 4 + 3] = X[i] * t[0] + Y[i] * t[1] + Z[i] * t[2] + O[i]; } } this.hang(q, F, o0 + N * 12, fem); }); this.tex.needsUpdate = true; }
+  bones(rows) { const D = this.data; rows.slice(0, ROWS).forEach((q, r) => { const F = frames(q), fem = q.B.heel > 0, bk = this.back[q.one || (fem ? 'w' : 'm')], o0 = r * WIDE * 4; for (let b = 0; b < F.length; b++) { const [X, Y, Z, O] = F[b], [a, e, g, t] = bk[b], o = o0 + b * 12; for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) D[o + i * 4 + j] = X[i] * a[j] + Y[i] * e[j] + Z[i] * g[j]; D[o + i * 4 + 3] = X[i] * t[0] + Y[i] * t[1] + Z[i] * t[2] + O[i]; } } if (q.one === 'sorrel') { const o = o0 + B.hip * 12; hers().step(q, [0, 1, 2].map(i => D.slice(o + i * 4, o + i * 4 + 4)), F); } else this.hang(q, F, o0 + N * 12, fem); }); this.tex.needsUpdate = true; }
   // Down the line from his hips to the floor between his feet, how far out his legs are each way round: whatever of a leg is above a level holds the cloth out there too, since it
   // falls straight from it
   hang(q, F, o, fem) { const D = this.data, J = F.J, k = q.B.sz, R0 = LEGS[fem ? 'w' : 'm'], P = q.P, fl = [(q.A[0][0] + q.A[1][0]) / 2, 0, (q.A[0][2] + q.A[1][2]) / 2], base = Math.min(q.A[0][1], q.A[1][1]) - 3.06 * k - q.B.heel, M = [lerp(P[0], fl[0], .8), Math.max(0, base) + .5, lerp(P[2], fl[2], .8)], f0 = F[B.hip][0], r0 = F[B.hip][2], f1 = nrm([f0[0], 0, f0[2]]), r1 = [-f1[2], 0, f1[0]], pts = [];
@@ -213,7 +228,7 @@ export class Crowd {
     let all = more; this.sheer = 0; this.sets.forEach((s, k) => { if (s && s.veil && n[k]) this.sheer = 1; if (k < 12 || k > 13) all += n[k]; if (!s) return; s.g.instanceCount = n[k]; s.q.visible = n[k] > 0; if (n[k]) for (const a in s.A) s.A[a].needsUpdate = true; }); return all; }
   // where each of them stands, for the dark under him
   spots(sc) { return sc.list.map(e => { const q = sc.rows[e.row], c = Math.cos(e.yaw), s = Math.sin(e.yaw), x = q.P[0] * e.h, z = q.P[2] * e.h; return [e.x + x * c - z * s, e.y, e.z + x * s + z * c, e.who.r === 'w' ? 34 : 27]; }); }
-  free() { this.folk.free(); for (const s of this.sets) if (s) s.g.dispose(); this.tex.dispose(); this.m.dispose(); this.two.dispose(); this.one.dispose(); this.veil.dispose(); for (const m of [...this.own, ...this.boards[1], ...this.boards[2], ...this.boards[3], ...this.band]) m.dispose(); dropPictures(); dropPictures2(); drop(); dropAtlas2(); dropCloths(); dropCloths2(); dropCloths3(); dropCloths4(); dropCloths5(); dropCloths6(); dropCloths7(); dropCloths8(); dropCloths9(); dropCloths10(); } }
+  free() { this.folk.free(); for (const s of this.sets) if (s) s.g.dispose(); this.tex.dispose(); this.m.dispose(); this.two.dispose(); this.one.dispose(); this.veil.dispose(); for (const m of [...this.own, ...this.boards[1], ...this.boards[2], ...this.boards[3], ...this.band]) m.dispose(); if (DR) { DR.free(); DR = null; } dropPictures(); dropPictures2(); drop(); dropAtlas2(); dropCloths(); dropCloths2(); dropCloths3(); dropCloths4(); dropCloths5(); dropCloths6(); dropCloths7(); dropCloths8(); dropCloths9(); dropCloths10(); } }
 const COS = Array.from({ length: WAYS }, (_, i) => Math.cos(i / WAYS * TAU)), SIN = Array.from({ length: WAYS }, (_, i) => Math.sin(i / WAYS * TAU)); void add;
 let one = null; export const crowd = () => one || (one = new Crowd()); export const release = () => { if (one) { one.free(); one = null; } };
 // ---------- on the page ----------

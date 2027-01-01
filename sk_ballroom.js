@@ -35,6 +35,16 @@ const TOY={wake:[0,5.25],open:[2.55,3.15],fall:[.62,.66],head:3.74,up:[9.75,10.9
 // where the edge of the band's stage is, at x; how far its hatch has slid open, with the lift u of the way up
 function pitEdge(x){const P=BALL.pit,k=(x-P.cx)/P.w;return P.d-P.bow*Math.sqrt(Math.max(0,1-k*k));}
 function hatchAt(u){const k=clamp(u/.14,0,1);return k*k*(3-2*k);}
+// The great door at the head of the stair. S.ball.gate {t, shut, lit}: when it is opened as it should be (its lock turns, its short rays draw back from it, light gets out round it, it gives,
+// and it swings in, heavy), when it is shut again, how light it is behind it. S.ball.grand: when somebody only runs out through it. gateAt: turn and draw, 0 to 1; open, 0 to 1 of the whole
+// way; leak, the light between the leaves before they part; spill, what falls out over the landing and the stair; lit, how light it is in there
+const GREAT={turn:[.40,1.10],draw:[1.00,1.60],give:[1.85,2.45],swing:[2.60,6.40],shut:3.0,all:6.4};
+function gateAt(t){const B=S.ball,g=B&&B.gate,k=(s,a)=>sstep((s-a[0])/(a[1]-a[0])),N={turn:0,draw:0,open:0,leak:0,spill:0,lit:0};if(!B)return N;
+  if(g&&t>=g.t){const s=t-g.t,L=g.lit??1,u=clamp((s-GREAT.swing[0])/(GREAT.swing[1]-GREAT.swing[0]),0,1),w=u*u*u*(u*(u*6-15)+10);let open=.022*k(s,GREAT.give)+.978*Math.pow(w,.92),turn=k(s,GREAT.turn),draw=k(s,GREAT.draw),leak=.30*turn*clamp(s*2,0,1)+.45*draw+.55*k(s,GREAT.give);
+    if(g.shut!=null&&t>=g.shut){const q=(t-g.shut)/GREAT.shut,c=1-sstep(q);open*=c;draw*=1-sstep((q-1)*3);turn*=1-sstep((q-1.1)*3);leak=(1-sstep((q-.9)*4))*1.1*(1-sstep((open-.02)/.10));}
+    else leak*=1-sstep((open-.03)/.12);
+    return{turn,draw,open,leak:leak*L,spill:L*sstep(open/.55)*.85+L*.15*sstep(open/.05),lit:L*(open>0?1:0)};}
+  if(B.grand!=null&&t>=B.grand){const o=sstep((t-B.grand)/.5);return{turn:0,draw:0,open:o,leak:0,spill:.22*o,lit:.42};}return N;}
 // how high the floor is at a place: the steps, the landing, the band's stage
 function ballH(x,d){const S0=BALL.stair,L=BALL.land,P=BALL.pit,a=Math.abs(x-S0.x);if(x>P.x0&&x<P.x1&&d<L.d0-2&&d>=pitEdge(x))return P.h;if(d>=L.d0-2)return a<=L.w/2?L.h:0;if(d<S0.foot)return 0;
   const k=Math.min(S0.n,Math.floor((d-S0.foot)/((S0.top-S0.foot)/S0.n))+1),w=S0.w/2+S0.flare*Math.pow(1-(k-1)/S0.n,2);return a<=w?k*S0.rise:0;}
@@ -441,7 +451,7 @@ const HARP={at:[979,331],yaw:Math.PI,R:[25.0,87.5,11.6],L:[28.5,79.5,-9.8]};
 // The whole of them for one picture: rows, each a body in its own terms, and list, who is where in which of them: {who, x, y, z, yaw, h, row}. Those who dance the same dance no
 // further apart than a few hundredths of a beat share a row: three of them do for sixteen dancers.
 const LATE_STEPS=3;
-function crowdScene(t=S.t){const L=crowdAt(t),rows=[],keys=new Map(),list=[];
+function crowdScene(t=S.t){if(S.ball&&S.ball.court)return courtScene(t);const L=crowdAt(t),rows=[],keys=new Map(),list=[];
   L.forEach((e,i)=>{const w=e.who;let row,yaw=e.yaw;if(e.D){const q=Math.round(w.late/10*(LATE_STEPS-1))/(LATE_STEPS-1)*.09,b=Math.max(0,e.b+w.late/100-q),k=e.D.moves.length+':'+e.D.turn+':'+q.toFixed(3)+':'+(e.D.x||0);let v=keys.get(k);if(!v){const p=DANCE.danceAt(e.D,Math.min(b,e.D.beats));v={m:rows.push(p.m)-1,w:rows.push(p.w)-1};keys.set(k,v);}row=v[e.pose];yaw=0;}
     else if(e.as&&keys.has(e.as))row=keys.get(e.as);else{row=rows.push(crowdPose(e.pose==='talk'&&w.r==='m'&&w.fit===24?'cape':e.pose,DANCE.HOUSE[w.r],t,i,e.pose==='walk'?e.step:e.b))-1;if(e.as)keys.set(e.as,row);}
     list.push({who:w,x:e.x,y:e.y,z:e.z,yaw,h:w.h,row,play:e.pose});});

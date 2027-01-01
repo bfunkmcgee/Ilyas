@@ -76,7 +76,9 @@ A change to `BALL` changes the model too: run its scripts again.
 | `people` | `'mingle'`, `'lines'`, `'dance'`, `'after'`, `'gone'` (since `t0`) |
 | `lift` | 0 to 1: the band's lift |
 | `door` `{v,t}` | 1 the service door opens at t, 2 the lobby's |
-| `grand` | when the grand door opened |
+| `grand` | when the grand door was thrown open by somebody running out: half a second |
+| `gate` | `{t, shut, lit}`: when the great door begins to open as it should (6.4 s), when it begins to shut (3 s; none if it stays open), how light the hall behind it is (1 if not said). `gateAt(t)` reads both |
+| `court` | the Peacemaker's entrance (sk_peace.js): when the door begins (`t`), her way, when each of her steps comes down, when the band stops, where everybody stands. While it is there `crowdScene` is `courtScene`, and `courtRed(x,y,d,t)` says how red a place still is |
 | `cracks` | `[{i,x,d,t}]`: where the warriors landed |
 | `toys` | the two warriors themselves: in `ball` two fighters in no list of the game's, in `duet` the stage's own two foes |
 | `wake`, `up` | when the chandeliers were woken (null: they hang); which warrior is on his feet and the game's own |

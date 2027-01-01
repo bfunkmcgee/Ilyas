@@ -11,7 +11,7 @@ import * as LK from './faces_data.js';
 import { headPts, rng } from './model.js';
 import { add, sub, mul, nrm, cross, dot, len, madd, mix, cl, lerp, ease, TAU } from './shape.js';
 /* global DANCE */
-export const N = 15, B = { hip: 0, chest: 1, head: 2, uaR: 3, faR: 4, uaL: 5, faL: 6, thR: 7, shR: 8, thL: 9, shL: 10, ftR: 11, ftL: 12, tool: 13, hold: 14 }, HANGS = 15;
+export const N = 15, B = { hip: 0, chest: 1, head: 2, uaR: 3, faR: 4, uaL: 5, faL: 6, thR: 7, shR: 8, thL: 9, shL: 10, ftR: 11, ftL: 12, tool: 13, hold: 14, skirt: 13 }, HANGS = 15;   // (skirt: Sorrel's, on the bone of a tool: she never holds one, and with none it is her hips)
 // what colour a part takes: the guest's own cloth, skin, hair, mask, second cloth and trimming, or one that is everyone's
 export const SLOT = { cloth: 0, skin: 1, hair: 2, mask: 3, trouser: 4, second: 5, trim: 6, white: 7, glove: 8, dark: 9, wood: 10, iris: 11, eye: 12, gold: 13, olive: 14, rust: 15, ochre: 16, sage: 17, cream: 18, velvet: 19, amber: 20, leather: 21, silver: 22, ruby: 23, sapphire: 24, sky: 25, crystal: 26, jet: 27, emerald: 28, topaz: 29, steel: 30, teal: 31 };
 // (what a part is made of: 1 satin, 2 velvet, 3 metal, 4 silk, 5 lacquer, 6 a petal, 7 a cut stone)
