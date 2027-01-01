@@ -7,7 +7,7 @@ const hands = R => { const m = him(R), a = escOut(m, m.q.H[1]); return a; };
 // (where on her the one white flower is: before her chest, to her right, up)
 const BLOOM = [12, -5.5, -6.4];
 // (her face over his shoulder; k: nearer each time. His over hers)
-const onHer = (t, d, R, k) => { const m = him(R), h = escOut(m, m.q.head), u = ease(t / d), q = [0, 5, 2][k]; return cam([h[0] - lerp(20, 15, u) + q, h[1] - lerp(7, 6, u), h[2] + lerp(36, 33, u)], [ESC.talk.her[0] - 2, lerp(135, 136, u), -ESC.talk.her[1]], [43, 38, 41][k], { who: 'K', clear: true }); };
+const onHer = (t, d, R, k) => { const m = him(R), h = escOut(m, m.q.head), u = ease(t / d), q = [0, 5, 2][k]; return cam([h[0] - lerp(20, 15, u) + q, h[1] - lerp(7, 6, u), h[2] + lerp(36, 33, u)], (H => [H[0] + 1, H[1] - lerp(9.5, 8.5, u), H[2]])(escOut(her(R), her(R).q.head)), [43, 38, 41][k], { who: 'K', clear: true }); };
 const onHim = (t, d, R, a, b, z) => { const u = ease(t / d), m = him(R), h = escOut(m, m.q.head); return cam([h[0] + lerp(a, b, u), h[1] + lerp(-1, 0, u), h[2] + lerp(z, z - 3, u)], [h[0] + 1, h[1] - lerp(3, 2, u), h[2] - 1], 42, { who: 'K', clear: true }); };
 export const SHOTS = {
   // nose to nose, and she between them at the foot of the stair; then what lies on the floor when they have gone from it

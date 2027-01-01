@@ -194,7 +194,7 @@ function lens(q, asp, t) { const c = CAM, P = V3(...q.p), T = V3(...q.t), k = re
   P.x = cl(P.x, BALL.x0 + 14, BALL.x1 - 14); P.y = cl(P.y, 5, BALL.tall - 30); P.z = Math.min(P.z, BALL.near - 24); c.position.copy(P); c.up.set(0, 1, 0); c.lookAt(T); if (q.roll) c.rotateZ(q.roll); const a = q.fov * Math.PI / 180; c.fov = asp < 1 ? 2 * Math.atan(Math.tan(a / 2) / asp) * 180 / Math.PI : q.wide || q.fov * .80; c.fov = Math.min(c.fov, 112); c.aspect = asp; c.near = q.near || 3; c.updateProjectionMatrix(); c.updateMatrixWorld(true); return c; }
 // ---------- the three of them ----------
 // a body of the dance's, put to its figure. (blade: which way the steel in his right hand points, while they fight)
-function dancer(T3, F, q, blade) { return hold(T3, F, { P: q.P, C: q.C, f: q.f, H: q.H, A: q.A, K: q.K, toe: q.toe, look: q.look, ts: q.ts, th: q.th, blade: blade || null, bar: [null, null] }, 'ball' + (S.ball.dance ? S.ball.dance.t0 : 0)); }
+function dancer(T3, F, q, blade) { return hold(T3, F, { P: q.P, C: q.C, f: q.f, H: q.H, A: q.A, K: q.K, toe: q.toe, look: q.look, ts: q.ts, th: q.th, blade: blade || null, bar: [null, null], palms: true, hd: q.hd || null }, 'ball' + (S.ball.dance ? S.ball.dance.t0 : 0)); }
 // leaning on the newel at the foot of the stair, her weight on one hip, her chin up toward whoever is at the top of it. (roll: her eyes going up and over: her head goes with them till she
 // has a face that can)
 function leaning(F, roll, at) { const b = F.body, x = BALL.at.her[0], z = -BALL.at.her[1], L = b.th + b.sh, h = 10.2, P = [x + 2, h + L * .965, z + 2], C = [x + 9, P[1] + b.torso * .985, z - 2], f = nrm([-.74, 0, -.52]), r = [-f[2], 0, f[0]], top = [TUI_AT[0], BALL.land.h + 150, -TUI_AT[1]];

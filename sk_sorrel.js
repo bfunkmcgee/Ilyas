@@ -16,10 +16,10 @@ function sorrelWay(o){
   // the ground under her way: where it goes up or down by a stair's step, each tread takes one foot, in the middle of it
   const gr=s=>{const p=on(clamp(s,0,all));return ballH(p[0],-p[1]);},ED=[];{let y=gr(0);for(let s=1;s<all;s+=1){const v=gr(s);if(Math.abs(v-y)>4)ED.push(s-.5);y=v;}}
   const legs=[];if(ED.length){legs.push([0,ED[0]]);for(let i=1;i<ED.length;i++)legs.push([ED[i-1],ED[i],1]);legs.push([ED[ED.length-1],all]);}else legs.push([0,all]);
-  // the footfalls along it: [where, how long it takes]. She stands with her left foot a little before her right, and ends so
+  // the footfalls along it: [where, how long it takes]. She stands with her left foot a little before her right, and ends so (either: a man may end on either)
   const F=[];let last=6,n=0;legs.forEach((g,i)=>{const end=i===legs.length-1;if(g[2]){const m=(g[0]+g[1])/2;F.push([m,G.stairBeat]);last=m;n++;return;}
     // (up to the edge before a stair: her last foot stands near it)
-    const to=end?all-2:g[1]-11,len=to-last;let k=Math.max(1,Math.round(len/G.step));if(end&&(n+k)%2===0)k=len/(k+1)>G.step*.8||k<2?k+1:k-1;for(let j=1;j<=k;j++){F.push([last+len*j/k,j===1&&n?(G.beat+G.stairBeat)/2:G.beat]);}n+=k;last=to;});
+    const to=end?all-2:g[1]-11,len=to-last;let k=Math.max(1,Math.round(len/G.step));if(end&&!o.either&&(n+k)%2===0)k=len/(k+1)>G.step*.8||k<2?k+1:k-1;for(let j=1;j<=k;j++){F.push([last+len*j/k,j===1&&n?(G.beat+G.stairBeat)/2:G.beat]);}n+=k;last=to;});
   F.push([all+6,G.beat*.86]);
   const P=[{s:-2,at:-1e9,up:-1e9},{s:6,at:-1e9,up:-1e9}],plants=[[P[0]],[P[1]]];let t=.30;F.forEach(([s,b],j)=>{t+=b;plants[j%2].push({s,at:t,up:t-b*G.swing,b});});
   for(const i of[0,1])for(const p of plants[i]){const s=clamp(p.s,0,all),q=on(s),a=dir(s),e=p.s-s,side=i?-1:1;p.a=a+(i?-.05:.09);p.x=q[0]+Math.cos(a)*e-Math.sin(a)*side*G.wide;p.z=q[1]+Math.sin(a)*e+Math.cos(a)*side*G.wide;p.y=gr(s);}

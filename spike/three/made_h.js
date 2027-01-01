@@ -2,7 +2,7 @@
 // faces made up from the measured ones all fit those two (newFaces, made.js), and a mask is cut on the face it is worn on.
 import { rng } from './model.js';
 import { add, sub, mul, nrm, cross, madd, mix, cl, lerp, ease, TAU } from './shape.js';
-import { B, SLOT as K, Man, Woman, Head, along, steps, gaze, ears, maskOn, lock, strand, drawn, cap, plait, stud, tied } from './guests.js';
+import { B, SLOT as K, Man, Woman, Head, along, steps, gaze, ears, maskOn, lock, strand, drawn, cap, plait, stud, tied, marksOf, skinMoves, parted } from './guests.js';
 import { through, slick } from './standouts.js';
 import { PI, D2, bump, hoop, onEar, fallB, bow } from './twelve.js';
 import { knot, parting, wisps } from './ladies.js';
@@ -15,7 +15,8 @@ const body = (kit, r) => r === 'w' ? new Woman(kit) : new Man(kit), headOf = (ki
 const LOOK = { m0: { line: .16, drop: .10 }, m1: { line: .13 }, m2: { line: .13, drop: .06 }, m3: { line: .17, look: [.12, 0] }, m4: { line: .16 }, m5: { line: .18, drop: .20 }, m6: { line: .13, look: [-.10, 0] }, m7: { line: .17 }, m8: { line: .12, drop: .12 }, m9: { line: .13 }, m10: { line: .16 }, m11: { line: .13, look: [.10, .04] }, m12: { line: .12, drop: .14 }, m13: { line: .15 }, m14: { line: .17, drop: .06 }, m15: { line: .12, drop: .12 },
   w0: { line: .18, wing: .5 }, w1: { line: .20, wing: .8 }, w2: { line: .16, wing: .2 }, w3: { line: .20, wing: .9, drop: .12 }, w4: { line: .19, wing: .7, look: [.12, .02] }, w5: { line: .15, wing: .1 }, w6: { line: .19, wing: .5, drop: .08 }, w7: { line: .20, wing: 1, drop: .10 }, w8: { line: .16, wing: .3, look: [-.12, 0] }, w9: { line: .20, wing: .7 }, w10: { line: .13, drop: .10 }, w11: { line: .18, wing: .4 }, w12: { line: .16, wing: .2 }, w13: { line: .19, wing: .8, drop: .10 }, w14: { line: .17, wing: .3 }, w15: { line: .15, wing: .2, drop: .14 } };
 function face(kit, n) { const h = headOf(kit, n[0], n), cn = kit.lite ? 12 : 44, rn = kit.lite ? 9 : 52, [x0, y0] = FACE3(n), el = v => v < .12 ? lerp(-76, -52, v / .12) : v < .76 ? lerp(-52, 4, (v - .12) / .64) : lerp(4, 68, (v - .76) / .24), az = u => { const s = u * 2 - 1; return 2.05 * Math.sign(s) * Math.abs(s) ** (kit.lite ? 1.15 : 1.4); }, soft = n[0] === 'w' ? .6 : .5;
-  kit.sheet(steps(rn, v => steps(cn, u => h.on(az(u), el(v) * D2))), { b: h.b, slot: K.skin, id: 'face', tile: 16, out: (_r, _c, p) => sub(p, h.o), uv: (_r, _c, p) => { const q = mul(sub(p, h.o), 1 / h.k), t = cl(Math.atan2(q[2], q[0] + .4) / 1.75, -1, 1), u = .5 - (1.35 * t - .35 * t * t * t) / 2, v = cl((10 - q[1]) / 20, 0, 1); return [(x0 + 1 + 254 * u) / 2048, (y0 + 1 + 382 * v) / 2048]; },
+  const M = kit.lite ? null : h.marks = marksOf(h.face), SK = steps(rn, v => steps(cn, u => h.on(az(u), el(v) * D2)));
+  kit.sheet(M ? parted(h, M, SK) : SK, { b: h.b, slot: K.skin, id: 'face', tile: 16, fw: M && (p => skinMoves(M, mul(sub(p, h.o), 1 / h.k))), out: (_r, _c, p) => sub(p, h.o), uv: (_r, _c, p) => { const q = mul(sub(p, h.o), 1 / h.k), t = cl(Math.atan2(q[2], q[0] + .4) / 1.75, -1, 1), u = .5 - (1.35 * t - .35 * t * t * t) / 2, v = cl((10 - q[1]) / 20, 0, 1); return [(x0 + 1 + 254 * u) / 2048, (y0 + 1 + 382 * v) / 2048]; },
     bend: (p, q) => { const v = mul(sub(p, h.o), 1 / h.k), e = nrm([(v[0] + .5) / 64, (v[1] + .3) / 88 * lerp(1, .28, ease(-v[1] / 2.5) * ease((v[0] + 3) / 7)), v[2] / 40]), m = Math.max(soft, .9 * ease((-5.6 - v[1]) / 1.2), .92 * ease((Math.abs(Math.atan2(v[2], v[0] + .4)) - .30) / .34)); return nrm([0, 1, 2].map(j => q[j] * (1 - m) + e[j] * m)); } });
   gaze(h, (z, y, up) => h.at(h.front(z, y, up + .06)), 8, Object.assign({ bare: 1, iris: IRIS }, LOOK[n])); }
 
