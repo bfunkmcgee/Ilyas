@@ -11,6 +11,7 @@ rise and talked. The stage is still `sundown` (no number, no title: Begin plays 
 - **Where he is comes from the shot's clock, not the game's bike.** The game has him mounted and out of the side-on picture (`bikePlace`); his own
   drawing poses him, and `rider` stands him on the road, turned, tipped and leaned the way it goes. So a shot can be put anywhere on the road, and
   he goes smoothly at any rate of pictures. Over the crest his height is a thrown thing's (`over`, `UP` to `DOWN`).
+- **He gives with the road** (`gives`, V158): down before the crest, up on the pegs in the air, driven down into the saddle as it lands. The wind in his hair and coat is life.js's (figures-3d.md).
 - **The road and the land** (country.js) are a few waves summed, the same in the code and in the shaders (`roadZ`, `roadY`, `landY`; `LAND`): change
   one and change the other. x runs to the city, z to his right, 70 units a metre. The fields are chosen by `field`; posts, poles, wires, farms
   and trees are made once; the grass is some thousands of tufts that keep round the lens (`tufts`; none nearer it than `clear`).

@@ -22,7 +22,9 @@
   `f.sceneAgile` lets his body answer as quickly as in a fight. The field's outro dashes him to the bike; the checkpoint's outro
   drops the rifle, dashes him over the concrete to the gunner thrown off the carrier, takes the grenade off his belt, sweeps the
   coat open with the hand that holds it (as at the bistro's door: `K.coatOpen`), puts it in the loop on the lining, says his line
-  and dashes him up the road out of the picture.
+  and dashes him up the road out of the picture. Since V158 both are filmed nearer on an upright phone (`xn`, `wn` of `S.camCut`): the
+  camera leaves for the bike ahead of him, and keeps with his hands at the checkpoint, its height set from the lane he stands in
+  (`bandN`; without it his feet were cut off). The rifle is thrown down: its upper end pushed away from him, or it stands on end in the road.
 - The opening, `sundown` (since V58; no number, no title, so not a chapter: Begin plays it), is a ride filmed in the round since V132:
   [scene-opening.md](scene-opening.md). Under it, and seen where there is no 3D, is the painted road outside the Sprawl (arena `outskirts`,
   envx/env_outskirts.js: the sun going down behind hills on the left, `sunNow()` sinking it over the scene from `S.story.sun.t0`, the city with
