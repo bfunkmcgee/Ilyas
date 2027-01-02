@@ -79,7 +79,7 @@ function pictured(A,x0,x1){const c=ctx,B=S.ball||{},w=wash(),t=S.t,top=GB-1250,T
   const D=R.grand,gt=gateAt(t),go=gt.open;if(go>0){beyond(c,R.stair.x-D.w/2,R.stair.x+D.w/2,R.land.h,R.land.h+D.h,R.land.d1);for(const s of[1,-1])leaf(c,A,s>0?R.stair.x-D.w/2:R.stair.x,R.land.h,D.w/2,D.h,R.land.d1,go,s,x0,x1);
     // (the gold of the hall behind it)
     if(gt.lit>.5){const a=q(R.stair.x,GB-R.land.h-150,R.land.d1),z=150;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.62*gt.spill;c.drawImage(soft(),a.x-z,a.y-z*1.2,z*2,z*2.4);c.restore();}}
-  for(const[k,v,n]of[['service',1,1],['lobby',2,2]]){const Q=R.doors[k],o=B.door&&B.door.v===v?clamp((t-B.door.t)/.4,0,1):0;if(o>0){const m=v===1?'pwayL':'pwayR';if(A.im[m])lay(c,A,m,x0,x1);else beyond(c,Q.x-Q.w/2,Q.x+Q.w/2,0,Q.h,Q.d+4,k==='service');for(let i=0;i<n;i++)leaf(c,A,Q.x-Q.w/2+i*Q.w/n,0,Q.w/n,Q.h,Q.d+4,o,i?-1:1,x0,x1);}}
+  for(const[k,v,n]of[['service',1,1],['lobby',2,2]]){const Q=R.doors[k],o=B.door&&B.door.v===v?clamp((t-B.door.t)/.4,0,1):0;if(v===1&&typeof THREED!=='undefined'&&THREED.sdoor){if(o>0&&A.im.pwayL){lay(c,A,'pwayL',x0,x1);c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=.9*o;lay(c,A,'pwayL',x0,x1);c.restore();}if(THREED.sdoor(c,o))continue;}if(o>0){const m=v===1?'pwayL':'pwayR';if(A.im[m])lay(c,A,m,x0,x1);else beyond(c,Q.x-Q.w/2,Q.x+Q.w/2,0,Q.h,Q.d+4,k==='service');for(let i=0;i<n;i++)leaf(c,A,Q.x-Q.w/2+i*Q.w/n,0,Q.w/n,Q.h,Q.d+4,o,i?-1:1,x0,x1);}}
   // the band's lift, up out of the pit, and the rail before it; then the rails of the stairs and the galleries
   hatch(c,A,B.lift||0,x0,x1);lift(c,A,'lift',x0,x1);for(let i=0;i<4;i++)lay(c,A,'rail'+i,x0,x1);
   {const Q=A.D.at.chand;for(let k=-3;k<=3;k++)if(k&&seen(Q,x0-k*430,x1-k*430))lay(c,A,'chand',x0,x1,k*430);}

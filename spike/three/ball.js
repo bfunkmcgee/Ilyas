@@ -19,12 +19,13 @@ import { SHOTS as COURT } from './peace.js';
 import { SHOTS as ESCORT } from './escort.js';
 import { glove, release as letGlove } from './glove.js';
 import { thrown, kicker, SHOTS as BOOTED } from './boot.js';
+import { dropPage } from './service.js';
 /* global gateAt, battleToys, toyAim, SPOT, S, hero, reduceMotion, acc, DT, BALL, TOY, TOGETHER, ballH, DANCE, GROUPS, STAFF, GUESTS, TUI_AT, crowdScene, courtRed, courtStar, starWatch, toyTurns, STARRAIL */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v3 = q => [q.x, q.y, q.z], rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 export const film = { dressed: () => crowd().folk.ready(0), hers: () => crowd().ready(true), shots: null, hid: null, shot: null, n: 0, ms: 0, fine: 1, auto: true, slow: 0, was: 0, cam: null, at: null, crowd: 0 };
 let room = null; const place = () => room || (room = new Ballroom(inkOf()));
 export function warm() { return place().warm() && crowd().ready() && ahead(window.THREED); }
-export function release() { if (room) { room.free(); room = null; } letCrowd(); letToys(); letStands(); letGlove(); }
+export function release() { if (room) { room.free(); room = null; } letCrowd(); letToys(); letStands(); letGlove(); dropPage(); }
 // ---------- the shots ----------
 // each is given t (how long it has been up), d (how long it is to be) and who is there, and says where the lens is (p), what it looks at (t), how wide it is across the
 // narrow side of the picture (fov), how far it leans (roll), who of the three is in it (who: K, L, T), and whether the crowd is (no: false). b is the beat of the dance.

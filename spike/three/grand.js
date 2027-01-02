@@ -11,7 +11,7 @@ const C = { wood: [.40, .118, .048], wal: [.15, .066, .034], gilt: [.88, .58, .2
 const K = { wood: 0, gilt: 1, dark: 2, stone: 3, onyx: 4, rug: 5, flame: 6, wal: 7 };
 // the hall behind: half as wide, how high, how far back
 const BACK = { w: 104, y1: 512, z: -905, sun: [404, 82] };
-class Bag { constructor() { this.p = []; this.n = []; this.t = []; this.a = []; this.i = []; }
+export class Bag { constructor() { this.p = []; this.n = []; this.t = []; this.a = []; this.i = []; }
   face(P, col, k, o = {}) { const [a, b, c] = P, e = [0, 1, 2].map(i => b[i] - a[i]), f = [0, 1, 2].map(i => c[i] - a[i]); let n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]; const l = Math.hypot(...n) || 1; n = n.map(v => v / l); if (o.out && n[0] * o.out[0] + n[1] * o.out[1] + n[2] * o.out[2] < 0) n = n.map(v => -v); const at = this.p.length / 3; P.forEach((p, j) => { this.p.push(...p); this.n.push(...(o.N ? o.N[j] : n)); this.t.push(...col, k); this.a.push(...(o.go || [0, 0])); }); for (let j = 2; j < P.length; j++) this.i.push(at, at + j - 1, at + j); return this; }
   box(a, b, col, k, o) { const [x0, y0, z0] = a, [x1, y1, z1] = b, q = (P, out) => this.face(P, col, k, { ...o, out }); q([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1]); q([[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], [0, 0, -1]); q([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0]); q([[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], [1, 0, 0]); q([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [0, 1, 0]); q([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0]); return this; }
   // rows of points with the way each faces: [[place, normal], ...]
