@@ -50,6 +50,7 @@ const css=document.createElement('style');css.textContent=`
 .du-room span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #duDock .du-room{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:36px;padding:0 11px;color:#ffe2a0;border-color:rgba(226,182,90,.75);background:linear-gradient(90deg,rgba(226,182,90,.24),rgba(226,182,90,.07))}
 .du-room em{font-style:normal;color:#cfc4a8}
+#duDock .du-gun{height:44px;padding:0 9px}.du-gun small{display:block;font-size:12.5px;line-height:15px;color:#cfc4a8;overflow:hidden;text-overflow:ellipsis}
 .du-key{margin:0;font-size:13px;line-height:18px;color:#b9ae94;text-align:center;white-space:nowrap;overflow:hidden}.du-key i{font-style:normal;color:#ff7a5c}
 .du-key .du-chip{width:15px;height:15px;line-height:15px;font-size:10px;vertical-align:middle;position:relative;top:-1px}
 .wrap.hud[data-duel] .opening.react .op-btns button.best,.wrap.hud[data-duel] .opening.react .op-btns button.flow-pick{background:none;box-shadow:none}
@@ -90,6 +91,7 @@ function draw(){const K=hero();if(!live()||!K||!build())return;const ok=human(),
     key=[S.game.turnNo,D.idx,n,fl,ae,spells,p,K.foot,D.foot,D.hp,DU.state(D),K.station|0,D.station|0,rooms.map(m=>m.cmd+m.D.idx).join(),oth?oth.map(q=>q[0]).join():'',S.F.map(f=>(f.ready|0)+(f._duW?'w':'')).join()].join();
   if(key===memo)return;memo=key;let h='';
   if(rooms.length)h+='<div class="du-rooms">'+rooms.map((m,i)=>m.cmd==='teamthrow'?'<button type="button" class="du-room" data-k="team"><span>'+(rooms.length>1?'Throw '+D.name+' together':'With Steeliea: throw '+D.name+' into the statue')+'</span></button>':'<button type="button" class="du-room" data-k="room'+(i+1-(rooms[0].cmd==='teamthrow'?1:0))+'"><span>'+room(m,rooms.length>1)+'</span><em>'+pct(roomChance(K,m))+'</em></button>').join('')+'</div>';
+  const sp=gun&&p&&!spells?DU.specials(K):[];if(sp.length)h+='<div class="du-rooms">'+sp.map(m=>'<button type="button" class="du-room du-gun" data-k="'+m.k+'"><span>'+m.n+'<small>'+m.w+'</small></span></button>').join('')+'</div>';
   h+='<div class="du-grid'+(oth?' du-few':'')+'" style="--n:'+(oth?Math.min(6,Math.max(2,oth.length)):spells?3:4)+'">';
   if(oth)h+=oth.map(([k,a,b,t])=>'<button type="button" class="du-c" data-k="'+k+'"><b>'+a+'</b><em>'+b+'</em><span>'+t+'</span></button>').join('')||'<button type="button" class="du-c du-full" data-k="wait"><b>Wait</b></button>';
   else if(spells)for(const k in SPELLS){const q=$('mg-'+k);if(!q||q.hidden)continue;const inf=spellInfo(K,D,k),m=/\d+%/.exec(inf.h||'');h+='<button type="button" class="du-c" data-s="'+k+'"'+(q.disabled?' disabled':'')+'><b>'+SPELLS[k].name+'</b><em>'+(m?m[0]:'')+'</em><span>'+(ae<SPELLS[k].cost?'Needs '+SPELLS[k].cost+' Aether':SPELLS[k].cost+' Aether')+'</span></button>';}

@@ -53,7 +53,7 @@ const N={
   near:16,reach:200,                               // the whip: from how far past his striking distance, to how far; and how far off the next man may be
   busy:.7,                                         // how often a man who would only fidget strikes instead
   foe:{hp:1.5,dmg:1.15,hit:3},                          // the men in the room, under these rules
-  rooms:{order:{hp:1.5,dmg:1.15,hit:1},duet:{hp:1,dmg:1.6,hit:3}}};   // and in the ball's two fights (spike/duel/ball.js has what is only theirs)
+  rooms:{order:{hp:1.5,dmg:1.05,hit:1},duet:{hp:1,dmg:1.6,hit:3}}};   // and in the ball's two fights (spike/duel/ball.js has what is only theirs)
 const room=()=>N.rooms[S.story&&S.story.key]||N.foe;
 const WORD={guard:'Guard up',open:'Open',coming:'Coming in',wind:'Winding up',set:'Set',down:'Down'};
 const WHY={guard:{slash:'his guard is up',thrust:'his guard is up',sweep:'under his guard',overhead:'down through his guard'},
@@ -66,7 +66,7 @@ const live=()=>DU.on&&!!S.F[0]&&(S.story?DU.stages.includes(S.story.key):DU.lab)
 const mine=f=>live()&&f===hero()&&f.weaponKey==='elven'&&!f.wp.improv;
 const foe=D=>!!D&&D.team===1&&!D.npc&&!D.dead;
 // (with a pistol in each hand: his four commands are a gunman's then, spike/duel/ball.js)
-const gunner=f=>live()&&f===hero()&&f.weaponKey==='duet';DU.gunner=gunner;DU.cmds=K=>gunner(K)?DU.GUN:ATTACKS;const blow=c=>ATTACKS.includes(c)||!!DU.GUN&&DU.GUN.includes(c);
+const gunner=f=>live()&&f===hero()&&f.weaponKey==='duet';DU.gunner=gunner;DU.cmds=K=>gunner(K)?DU.GUN:ATTACKS;const blow=c=>ATTACKS.includes(c)||!!DU.GUN&&(DU.GUN.includes(c)||DU.GUNX.includes(c));
 
 // ---------- what state he is in ----------
 function read(D){if(!foe(D))return null;if(D.downed)return'down';if(D.broken)return'open';if(D._du==='open')return'open';if(isGun(D)&&!D._duW)return D.guarding?'guard':'set';if(D._duW)return'wind';if(D._du)return D._du;
@@ -283,13 +283,13 @@ function plan(K){const L=[],fs=foes().filter(f=>!f.walkIn&&!f.clinch&&(gunner(K)
   for(const D of fs){setTgt(K,D.idx);for(const k of DU.cmds(K)){if(!cmdValid(K,D,k))continue;for(const n of fl?[0,fl]:[0])L.push({D,k,n,v:worth(K,D,k,n)});}}
   if(fs.length){const D=S.F[was]&&!S.F[was].dead&&fs.includes(S.F[was])?S.F[was]:fs[0];setTgt(K,D.idx);
     const h=gunner(K)?'guard':'wait';if(cmdValid(K,D,h)){const c=costOf(K,D,h);L.push({D,k:h,n:0,v:-risk(K,before(K,c,null),K.foot+N.hold.foot,h)*J.wait+(K.foot<3?5:0)});}}
-  if(was!=null&&S.F[was])setTgt(K,was);L.sort((a,b)=>b.v-a.v);return L;}DU.plan=plan;
+  if(gunner(K)&&DU.more4)DU.more4(K,L);if(was!=null&&S.F[was])setTgt(K,was);L.sort((a,b)=>b.v-a.v);return L;}DU.plan=plan;
 
 // ---------- Ilyas on auto ----------
 // pol: 'plan' (his judgement), 'look' (one command to a state, as these rules first had it), 'rand', or a command by name: the last three
 // are what it was set against
 const LOOK={guard:'overhead',open:'thrust',coming:'sweep',wind:'sweep',set:'slash',down:'thrust'};
-function polPick(A,ok){const L=DU.cmds(A).filter(ok);if(!L.length)return null;return DU.pol==='rand'?L[Math.floor(S.rng()*L.length)]:L.includes(DU.pol)?DU.pol:L[0];}
+function polPick(A,ok){const L=[...DU.cmds(A),...(gunner(A)?DU.GUNX:[])].filter(ok);if(!L.length)return null;return DU.pol==='rand'?L[Math.floor(S.rng()*L.length)]:L.includes(DU.pol)?DU.pol:L[0];}
 {const ac=aiChoice;aiChoice=function(i){const A=S.F[i];const was=ac.apply(this,arguments);if(!(mine(A)||gunner(A))||A.clinch||A.downed||was==='teamthrow')return was;A.driveSel=null;
   if(DU.pol==='plan'){const L=plan(A);if(!L.length)return was;if(DU.seen)DU.seen(L,A);setTgt(A,L[0].D.idx);DU.spend=L[0].n;return L[0].k;}
   if(gunner(A)){const D=targetOf(A);DU.spend=flowN();return polPick(A,k=>cmdValid(A,D,k))||was;}

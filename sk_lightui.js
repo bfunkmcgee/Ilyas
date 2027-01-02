@@ -120,7 +120,7 @@ function gather(){
   for(const g of S.glyphs||[]){const f=g.f;if(!f||!f.p||!f.p[g.hand])continue;const u=(t-g.t0)/g.dur;if(u<0||u>=1)continue;const q=f.p[g.hand];addLight(q.x+f.facing*5,q.y,f.dep,'#ffe299',.55*(1-u),120);}
   for(const b of S.blinks||[]){const u=(t-b.t0)/b.dur;if(u<0||u>=1)continue;const y=b.top!=null&&b.ground!=null?(b.top+b.ground)/2:b.y;addLight(b.x,y,b.d,'#ffd77a',.9*(1-u),170);}
   for(const G of S.gales||[]){const u=(t-G.t0)/G.life;if(u<0||u>=1)continue;addLight(G.x+G.fa*(G.range||200)*eOut(u)*.7,(G.ground!=null?G.ground:G.y)-30,G.d,'#fff2d6',.4*(1-u),220);}
-  for(const m of S.muzzles||[]){const u=(t-m.t0)/.08;if(u<0||u>=1)continue;addLight(m.x,m.y,m.dep,'#fff0c4',1.5*(1-u),260);}
+  for(const m of S.muzzles||[]){const u=(t-m.t0)/.08;if(u<0||u>=1)continue;addLight(m.x,m.y,m.dep,'#fff0c4',1.5*(1-u)*(m.soft||1),260);}
   for(const b of S.booms||[]){const u=t-b.t0;if(u<0||u>1.4)continue;const k=(u<.08?u/.08:1)*Math.pow(1-u/1.4,1.5)*1.8*Math.min(1.4,b.size||1);addLight(b.x,b.y-30,b.dep,'#ffb060',k,420*Math.min(1.4,b.size||1));}
   for(const F of S.fires||[]){const fl=.78+.14*Math.sin(t*11+(F.seed||0))+.08*Math.sin(t*23.7+(F.seed||0)*2);addLight(F.x,F.y-(F.h||60)*.35,F.dep,'#ff8a3a',.8*(F.k||1)*fl,240);}
   for(const fn of XL){try{fn(addLight);}catch(e){}}
