@@ -43,6 +43,7 @@ import { aria, slideAt } from './ariaduet.js';
 import { gunParts } from './guns.js';
 import { arm } from './armoury.js';
 import { toyOf } from './chaperone.js';
+import { eliteOf } from './elite.js';
 import { onPage as toysOnPage } from './toys.js';
 import * as Leap from './leap.js';
 import * as Carry from './carry.js'; import * as Talk from './talk.js';
@@ -55,7 +56,7 @@ import { portrait, headShot, PORTRAIT } from './portrait.js';
 const CAST3 = { Orrin: ORRIN, Hesk: HESK, Odile: ODILE, Sable: SABLE, Qadir: QADIR, Brask: BRASK, Iyla: IYLA, Doran: DORAN, Kessa: KESSA, Kade: KADE, Hallowell: HALLOWELL, 'The man in white': WHITE, Amri: AMRI, Tuiolet: VIOLET, 'Steeliea': SILVER };
 // (a named one by the look the game has for him; an ordinary man by what the game rolled for him, sk_castui.js crewSpec)
 const WHO = new Map(), who = spec => { if (!spec) return null; if (!WHO.has(spec)) WHO.set(spec, Object.keys(CastLook.CAST).find(k => CastLook.CAST[k] === spec) || null); return WHO.get(spec); };
-const kitOf = (F, spec) => toyOf(F) || (F.pitCast && !F.beast && folkOK(spec) ? folkKit(spec, F) : CAST3[who(spec)] || (crewOK(spec) && !F.pitCast && !F.beast ? crewKit(spec, F) : null));
+const kitOf = (F, spec) => toyOf(F) || eliteOf(F, spec) || (F.pitCast && !F.beast && folkOK(spec) ? folkKit(spec, F) : CAST3[who(spec)] || (crewOK(spec) && !F.pitCast && !F.beast ? crewKit(spec, F) : null));
 const PEL = 0, HAF = 4, HAB = 6, TIP = 11, DEEP = 230, RODE = new WeakMap(), NONE = [];   // (DEEP: how far before and behind him the picture reaches with a machine in it. RODE: the bikes in their riders' pictures, by the picture)
 const T3 = window.THREED = { on: true, err: null, lost: false, fell: {}, SS: 2, fine: 4.4, ms: 0, n: 0, lit: true };
 let ink = null, fig = null, painted = null; const rgb = s => { const m = /^#(..)(..)(..)/.exec(s || ''); return m ? [1, 2, 3].map(i => parseInt(m[i], 16) / 255) : [1, .81, .53]; };

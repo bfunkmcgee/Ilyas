@@ -1,0 +1,65 @@
+// Hallowell's elite guard, the five in the hallway before the ballroom, and the rapier each of them wears (his word, 1 January 2027: they were the lobby's ordinary men in blazers and caps).
+// No picture of them exists: this is a proposal. They are the household's own, dressed for a ball by the one who built Dozo and Domo, so they wear her violet: a close coat to the knee with a
+// black front and steel buttons, a plate of steel lames on the shoulder of the sword arm, half a cape off the other, high boots, and for a mask a plain half face of steel, the same on all five.
+// Each of them is still the man the game rolled (crew.js): his build, his head, his hair.
+// Nothing here writes to the game.
+import { Solid, Grid, TAU, cl, lerp, ease, sub, mul, nrm, cross, dot, len, mix, madd, lin } from './shape.js';
+import { mat, ids } from './ink.js';
+import { legTex, hemTex, sleeveTex, H } from './wardrobe.js';
+import { crewKit, head, grow, mixHex } from './crew.js';
+import { hair } from './crew.js';
+import { Sol, sheet, rod, lathe, crv, pipe } from './clockwork.js';
+import * as M from './model.js';
+const PI = Math.PI, C = { coat: '#39345a', dark: '#14121c', line: '#8f6be0', steel: '#7b8394', steel2: '#4d5462', lame: '#555d6e', mask: '#5b6376', boot: '#121016', lining: '#4c2f92', cape: '#2b2644', gilt: '#b28a4a' };
+
+// ---------- the rapier: along x from the hand ----------
+// a long narrow blade of four faces, a bowl of a guard with bars swept over the hand from it, a straight crossing, a grip bound in wire, a stone in the end of it
+const X0 = 6.5, X1 = 73;
+function hilt(S, dx) { const at = Q => Q.map(([x, y, z]) => [x + dx, y, z]), I = ids.hilt, bar = (Q, r, r1 = r) => pipe(S, crv(at(Q), false, 5), r, r1, C.steel, I, 0, 7);
+  lathe(S, [dx, 0, 0], [[1.3, 6.9], [2.6, 6.5], [4.4, 5.4], [5.5, 3.6], [5.9, 1.9], [5.6, 1.8], [5.1, 3.5], [4.0, 5.0], [1.3, 6.0]], 18, C.steel, I, { ax: [1, 0, 0] });
+  for (const s of [1, -1]) { rod(S, [4.6 + dx, 0, 0], [4.9 + dx, 10.6 * s, 0], .78, .62, C.steel, I, 7); S.egg([4.9 + dx, 11.2 * s, 0], [1.15, 0, 0], [0, 1.15, 0], [0, 0, 1.15], C.steel, I, 0, 6, 9); }
+  // the bow over the knuckles, and two that come round to it from the sides
+  bar([[4.6, 8.0, 0], [2.0, 8.9, 0], [-3.6, 8.2, 0], [-8.2, 4.6, 0], [-9.6, 1.2, 0]], .72, .60); for (const s of [1, -1]) bar([[3.0, -2.2, 5.0 * s], [1.0, 2.6, 6.2 * s], [-1.4, 6.8, 3.6 * s], [-3.4, 8.1, .4 * s]], .55, .45);
+  pipe(S, at([[-9.2, 0, 0], [-3, 0, 0], [3.6, 0, 0]]), 1.35, 1.5, C.dark, I, 0, 9); for (let i = 0; i < 9; i++) lathe(S, [-8.4 + i * 1.35 + dx, 0, 0], [[1.5, -.28], [1.74, 0], [1.5, .28]], 9, i % 2 ? C.steel2 : C.gilt, I, { ax: [1, 0, 0] });
+  lathe(S, [-10.6 + dx, 0, 0], [[.01, -2.9], [1.7, -2.3], [2.5, -.9], [2.5, .5], [1.5, 1.7]], 12, C.steel, I, { ax: [1, 0, 0] }); S.egg([-13.3 + dx, 0, 0], [.75, 0, 0], [0, 1.15, 0], [0, 0, 1.15], C.line, ids.gem, 1, 5, 8); return S; }
+export function rapier() { const S = new Sol(), n = 16, W = t => t > .955 ? lerp(.62, .02, (t - .955) / .045) : lerp(1.42, .62, t ** .8), Q = []; for (let i = 0; i <= n; i++) { const t = i / n, x = lerp(X0, X1, t), w = W(t), h = .62 * Math.min(1, w); Q.push([[x, w, 0], [x, 0, h], [x, -w, 0], [x, 0, -h]]); }
+  for (let j = 0; j < 4; j++) { const R = Q.map(q => [q[j], q[(j + 1) % 4]]); sheet(S, R, j % 2 ? '#8c94a4' : '#c9d0dc', ids.blade); } hilt(S, 0);
+  const g = S.geo(), p = g.getAttribute('position'), u = g.getAttribute('uv'), d = g.getAttribute('idem'); for (let i = 0; i < p.count; i++) if (d.getX(i) === ids.blade) u.setXY(i, cl((p.getX(i) - X0) / (X1 - X0), .004, 1), p.getY(i) / 5); else u.setXY(i, 0, 0); g.userData.keep = true; return { geo: g, tex: null, reach: [X0, X1] }; }
+// its scabbard, from the mouth along x; full: with the sword in it
+export function rapierSheath(full) { const S = new Sol(), L = 66, r = x => lerp(1.75, 1.15, x / L); lathe(S, [0, 0, 0], [[.01, 0], [r(0), 0], [r(20), 20], [r(44), 44], [r(L), L], [.01, L]].map(([a, h]) => [a, h]), 9, C.dark, ids.hilt, { ax: [1, 0, 0] });
+  for (const [a, b] of [[-.3, 5.4], [15, 17.4]]) lathe(S, [0, 0, 0], [[r(a) * 1.02, a], [r(a) * 1.28, a + .4], [r(b) * 1.28, b - .4], [r(b) * 1.02, b]], 10, C.steel, ids.hilt, { ax: [1, 0, 0] }); lathe(S, [0, 0, 0], [[r(54), 54], [r(54) * 1.3, 54.4], [1.35, 66], [.9, 68.4], [.01, 69.6]], 10, C.steel, ids.hilt, { ax: [1, 0, 0] }); if (full) hilt(S, -6.2);
+  const g = S.geo(), u = g.getAttribute('uv'); for (let i = 0; i < u.count; i++) u.setXY(i, 0, 0); g.userData.keep = true; return { geo: g, tex: null, reach: [0, L] }; }
+
+// ---------- what he has on ----------
+// (round him from the middle of his front by his right side; down from his neck: crew.js, bodyTex)
+function tunic() { const W = 1024, Hh = 512, [cv, c] = M.mk(W / 2, Hh / 2); c.scale(.5, .5); const line = (Q, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); Q.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.stroke(); }, poly = (Q, col) => { c.fillStyle = col; c.beginPath(); Q.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.fill(); }, seam = mixHex(C.coat, '#000000', .45), lit = mixHex(C.coat, '#ffffff', .12);
+  c.fillStyle = C.coat; c.fillRect(0, 0, W, Hh); line([[W / 2, 20], [W / 2, Hh]], 4, seam);
+  for (const s of [1, -1]) { const X = x => s > 0 ? x : W - x, P = Q => Q.map(([x, y]) => [X(x), y]), F = [[0, 0], [150, 0], [176, 70], [160, 190], [112, 330], [96, 420], [96, Hh], [0, Hh]];
+    line(P([[262, 50], [246, 250], [252, 420]]), 4, seam); line(P([[400, 60], [372, 250], [384, 420]]), 4, seam); poly(P([[300, 84], [350, 80], [338, 300], [306, 320]]), lit);
+    // the black front of it, wide at the chest and narrow at the belt, corded, with the buttons down both edges
+    poly(P(F), C.dark); line(P(F.slice(1, 7)), 11, C.line); line(P(F.slice(1, 7)), 4, '#c3a6ff'); for (const [x, y] of [[126, 40], [146, 100], [140, 164], [120, 228], [98, 292], [80, 356]]) { c.fillStyle = '#05050a'; c.beginPath(); c.arc(X(x), y + 2, 15, 0, TAU); c.fill(); c.fillStyle = C.steel; c.beginPath(); c.arc(X(x), y, 12, 0, TAU); c.fill(); c.fillStyle = '#e3e8f2'; c.beginPath(); c.arc(X(x) - 3, y - 4, 4.5, 0, TAU); c.fill(); } for (const y of [70, 132, 196, 260]) line(P([[6, y + 8], [lerp(118, 84, y / 300), y]]), 4, '#2b2640'); }
+  // the belt, and its plate
+  c.fillStyle = '#0a0a0e'; c.fillRect(0, 398, W, 60); c.fillStyle = '#34314a'; c.fillRect(0, 400, W, 5); c.fillRect(0, 451, W, 5); for (const x of [0, W]) { c.fillStyle = C.steel; c.fillRect(x - 40, 392, 80, 72); c.fillStyle = '#4a5060'; c.fillRect(x - 28, 404, 56, 48); c.fillStyle = C.line; c.fillRect(x - 9, 412, 18, 32); } return M.tex(cv); }
+function sleeve() { const [cv, c] = M.mk(256, 256); c.fillStyle = C.coat; c.fillRect(0, 0, 256, 256); c.strokeStyle = mixHex(C.coat, '#000000', .45); c.lineWidth = 3; c.beginPath(); c.moveTo(150, 0); c.lineTo(150, 256); c.stroke(); c.fillStyle = C.dark; c.fillRect(0, 196, 256, 60); c.fillStyle = C.line; c.fillRect(0, 190, 256, 7); return M.tex(cv); }
+// the mask: his own face again, a little way off it, from over his brow to under his cheekbones, cut out round the eyes, with a ridge where the brow is
+const HOLE = (y, z) => ((z - 3.25) / 2.25) ** 2 + ((y - .45 + .10 * (z - 3.2)) / 1.32) ** 2 - 1, MASK = [(x, y, z) => Math.min(5.4 - .10 * z - y, y + (z < 1.9 ? 3.5 : 2.5 + .28 * (z - 1.9)), x + 1.4, HOLE(y, z) * 1.3), (y, x, z) => .62 + .55 * Math.exp(-(((y - 2.5 - .12 * z) / .8) ** 2)) + (z < 1.5 ? .18 : 0)];
+// the lames on his right shoulder: y toward the neck, z out of it
+function lames() { const S = new Sol(), R = [[7.6, 1.5, 5.6, 4.9], [7.4, 6.9, 1.0, .9]]; void R; const strip = (r0, y0, r1, y1, a, col) => { const row = (r, y) => Array.from({ length: 15 }, (_, i) => { const t = lerp(-a, a, i / 14); return [Math.sin(t) * r * 1.02, y - .9 * Math.abs(Math.sin(t)) ** 2, Math.cos(t) * r]; }); sheet(S, [row(r1 * .6, lerp(y0, y1, 1) + .1), row(lerp(r0, r1, .8), lerp(y0, y1, .85)), row(lerp(r0, r1, .35), lerp(y0, y1, .5)), row(r0, y0)], col, H + 30); pipe(S, row(r0 + .05, y0), .42, .42, C.line, H + 31, 0, 5); };
+  strip(7.0, -9.2, 6.8, -5.0, 1.45, C.lame); strip(7.5, -5.2, 7.2, -.8, 1.55, C.lame); strip(8.1, -1.0, 4.4, 5.6, 1.7, C.steel); S.egg([0, 2.4, 6.9], [1.3, 0, 0], [0, 1.3, 0], [0, 0, .8], C.gilt, ids.gem, 0, 5, 9); return S.geo(); }
+const pauldron = ({ stiff, fig }) => { const m0 = mat({ polish: 1 }); fig.mats.push(m0); const m = stiff(lames(), m0); return (Q, q, f) => { const j = f.j3, S0 = j.S[0], d = nrm(sub(j.E[0], S0)), up = nrm(madd(mul(d, -.72), Q.up, .55)), z0 = madd(mul(Q.Zz(Q.ts), 1), up, -dot(Q.Zz(Q.ts), up)), z = nrm(z0), x = cross(up, z), k = Q.sz * Q.B.arms * Q.B.shoulder; f.put(m, x, up, z, madd(S0, up, .8 * k, z, -1.2 * k), k); }; };
+// half a cape: round his neck on the left, over that shoulder and the arm wherever it is, and down behind him to the back of his thigh. It comes after him when he moves
+const capelet = ({ mesh, fig }) => { const R = 13, N = 19, [cv, c] = M.mk(256, 256); c.fillStyle = C.cape; c.fillRect(0, 0, 256, 256); c.strokeStyle = mixHex(C.cape, '#000000', .5); c.lineWidth = 3; for (let i = 1; i < 8; i++) { c.beginPath(); c.moveTo(i * 32, 20); c.quadraticCurveTo(i * 32 + (i % 2 ? 7 : -7), 130, i * 32, 256); c.stroke(); } c.fillStyle = C.line; c.fillRect(0, 246, 256, 10); c.fillRect(0, 0, 7, 256); c.fillRect(249, 0, 7, 256);
+  const m = mat({ map: M.tex(cv), back: ids.lining, backCol: lin(C.lining) }); fig.mats.push(m); const g = new Grid(R, N, { id: H + 26 }); mesh(g.geo, m); const st = { t: null, v: [0, 0, 0], p: null };
+  return (Q, q, f) => { const { sec, P, up, T, sz, now } = Q, j = f.j3, A = { a: j.S[1], b: mix(j.S[1], j.E[1], .9), r: (4.9 * Q.B.arms * Q.B.shoulder + .9) * sz }, at = mix(j.S[0], j.S[1], .5), dt = st.t == null ? 0 : now - st.t; if (st.t == null || dt < 0 || dt > .4 || len(sub(at, st.p)) > 60) { st.v = [0, 0, 0]; } else if (dt > 0) { const w = mul(sub(at, st.p), 1 / dt), k = 1 - Math.exp(-dt * 9); st.v = mix(st.v, w, k); } st.t = now; st.p = at; const sp = len(st.v), dr = sp > 1 ? mul(st.v, -Math.min(20, sp * .075) / sp) : [0, 0, 0], rad = [];
+    for (let r = 0; r < R; r++) for (let k = 0; k < N; k++) { const v = r / (R - 1), ph = lerp(lerp(-.42, -2.05, ease(v * 1.5)), -3.55, k / (N - 1)), u = lerp(T + 2.0 * sz, .44 * T, Math.min(1, v * 1.7)), p = sec(u, ph, 1.07 + .06 * v), ax = madd(P, up, u), d = sub(p, ax), l = len(d), n = mul(d, 1 / l); let t = l; if (dot(n, sub(A.a, ax)) > 0) { const ab = sub(A.b, A.a), L2 = dot(ab, ab); for (let s = l; s < l + 17 * sz; s += 1.4) { const w = sub(madd(ax, n, s), A.a), h = cl(dot(w, ab) / L2, 0, 1); if (len(madd(w, ab, -h)) < A.r) t = Math.max(t, s + 1.2); } } const i = r * N + k; rad[i] = Math.max(lerp(l, t, ease(v * 3.4)), r ? rad[i - N] - .3 * sz : 0);
+      // (below his ribs it hangs by its own weight)
+      const hang = Math.max(0, v - .588) / .412, q0 = madd(ax, n, rad[i] + (r ? Math.sin(k / (N - 1) * TAU * 3 + 1) * .9 * v * sz : 0)), e = v ** 1.5, sw = Math.sin(now * 1.9 + k * .5) * .7 * e; g.set(r, k, madd(q0, [0, -1, 0], hang * .62 * T, dr, e, n, hang * 2.2 * sz + sw)); } g.done(); }; };
+
+const KITS = new WeakMap();
+// him, or null where he is somebody else
+export function eliteOf(F, sp) { if (!F || !sp || !/^Elite guard/.test(F.name || '')) return null; let K = KITS.get(sp); if (K) return K; const S2 = { ...sp, room: 'lobby', head: { ...sp.head, hat: null, hair: sp.head.hair === 'curly' ? 'crop' : sp.head.hair, beard: sp.head.beard === 'full' ? 'short' : sp.head.beard }, shape: { ...(sp.shape || {}), chest: 1.08, waist: .86, belly: .96, shoulder: 1.10, hips: .94, neck: 1.0 }, outfit: { ...sp.outfit, top: 'blazer', sleeves: 'jacket', tie: null, boots: true, lanyard: false, apron: null }, col: { ...sp.col, suit: C.coat, lapel: C.dark, trouser: '#1b1926', shirt: C.dark } };
+  K = { ...crewKit(S2, F) }; K.name = 'elite'; K.sig += '|elite'; K.col = { ...K.col, cloth: C.coat, cuff: C.dark, trim: C.line, collar: C.coat, collarTrim: C.line, glove: '#17151d', boot: C.boot, toe: '#3a3d48' }; K.skinHands = false; K.bodyTex = tunic; K.sleeveTex = sleeve; K.collarTall = 1.25; K.hem = -.04; K.legTex = legTex({ cloth: '#1b1926', seam: '#0b0a10', stripe: C.line, boot: C.boot, top: C.steel2, t: .56 }); K.boots = true;
+  K.skirt = { tex: hemTex(C.coat, mixHex(C.coat, '#000000', .4), C.line), lining: lin(C.lining), from: .30, to: TAU - .30, cols: 21, len: 36, flare: .30, over: true, at: .03, out: 1.04 };
+  K.head = () => head(S2, undefined, { more: (S, P, N, I) => { if (S2.head.beard && S2.head.beard !== 'chops') grow(S, P, N, I, [(x, y, z) => Math.min(-2.5 - Math.max(0, x - 1.5) * .5 - y, x + 1, x > 6 && z < 1.9 && y > -5.7 && y < -4.35 ? -1 : 1, y + 9), () => .32], S2.col.beard); const v = MASK, n0 = S.c.length / 3; grow(S, P, N, I, v, C.mask); for (let i = n0; i < S.d.length / 2; i++) S.d[i * 2] = H + 36; } });
+  K.hair = () => hair(S2, F.seed || 1); K.extras = o => [pauldron(o), capelet(o)]; KITS.set(sp, K); return K; }
+void Solid; void sleeveTex; void PI;

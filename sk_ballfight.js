@@ -46,8 +46,12 @@ setPiece({stage:'order',key:'empty',
     wingCam(g0[0]-20,300,3,g0[0]-16,200);S.hooks.sound('click',1);yield* wait(.7);
     // away with them
     wingCam(mid+26,480,2.4,mid+26,300);emptyHands(K,1);S.hooks.sound('drop_gun',1,{delay:.3});yield* wait(.35);emptyHands(G,-1);S.hooks.sound('drop_gun',1,{delay:.3});yield* wait(.5);
-    yield* says([G.name,T[0][1]]);G.action=null;G.setWeapon('sword');S.hooks.sound('clang',.5);yield* wait(.3);yield* says(T[1]);emptyDone(sv);yield* wait(.4);},
+    yield* says([G.name,T[0][1]]);yield* drawsIt(G);yield* says(T[1]);emptyDone(sv);yield* wait(.4);},
   skip(sv){emptyDone(sv);}});
+// the blade he has had on him all along, out of its scabbard, and his other hand up behind him
+function* drawsIt(G){const E={...(G.curArm||G.guardArm())};G.setWeapon('sword');const t0=S.t,t1=.34,t2=t1+.08,t3=t2+.30,end=t3+.46,len=G.wp.len-4,gB=()=>G.guardBody(),h=s=>({hand:{fn:()=>hiltAt(G,s)},wAng:scabFrame(G,'sword').ang,off:{sh:[.1*G.arm,.62*G.arm]},tilt:.06});
+  G.scab='sword';G.sheath={t0:t0+t1,out:t3-t1};G.stow=true;G.action={t0,end:end+.2,body:[{t:0,v:G.curBody||gB},{t:t1,v:gB,e:sstep},{t:end+.2,v:gB}],arm:[{t:0,v:E},{t:t1,v:()=>h(0),e:sstep},{t:t2,v:()=>h(0)},{t:t3,v:()=>h(len),e:u=>u*u*(3-2*u)},{t:end,v:()=>G.guardArm(),e:eOut},{t:end+.2,v:()=>G.guardArm()}]};
+  yield* wait(t1);G.stow=false;S.hooks.sound('shing',.8);yield* wait(end-t1);G.sheath=null;yield* wait(.2);}
 // a gun let go of, end over end, off to one side. (his are two)
 function emptyHands(f,s){if(!isGun(f))return;f.action=null;const two=f.weaponKey==='duet';if(two){const h=f.p[HAB];S.items.push(Object.assign(itemOf('duet',{x:h.x,y:h.y},{x:h.x+s*14,y:h.y-4},f.dep+8,-s),{left:true}));}dropWeapon(f,-s,false);if(f===hero()){f.holsters=false;S.story.flags.pistols=false;}f.setWeapon('fists');}
 function itemOf(key,a,b,dep,dir){const mk=(q,k)=>({x:q.x,y:q.y,px:q.x-dir*(2.2+k)*1,py:q.y+2.6-k*1.6,r:2,im:.5,vx0:0,vy0:0});return{key,a:mk(a,0),b:mk(b,1),len:Math.hypot(b.x-a.x,b.y-a.y),dep:clamp(dep,DEP_MIN,DEP_MAX),stuck:false,owner:null,t0:S.t};}
@@ -60,9 +64,11 @@ function emptyDone(sv){const K=hero(),G=sv.emptyG||foes()[0],[k0,g0]=WING.at.las
 // past his joints his drawing goes, his horns and his candles; bloodless: what Steeliea and Ilyas do to him in their own sequences rings and throws sparks, sk_feel.js)
 {const hb=S.hooks.body;S.hooks.body=(f,b)=>{if(f&&/^(Dozo|Domo)$/.test(f.name||'')){const tall=f.name==='Domo';rebuild(b,tall?224:212,tall?1.2:1.34);f.over=88;f.aside=88;f.bloodless=true;return b;}return hb?hb(f,b):b;};}
 // (what they carry is theirs alone, and made with them: spike/three/chaperone.js)
-const isToy=f=>!!f&&/^(Dozo|Domo)$/.test(f.name||'');
-Object.assign(ARMS_NAME,{'crew:toyblade':'Long blade','crew:toyglaive':'Glaive'});
-{const af=S.hooks.arms;S.hooks.arms=(f,k)=>isToy(f)&&(k==='sword'||k==='axe')?k==='sword'?'crew:toyblade':'crew:toyglaive':af(f,k);}
+const isToy=f=>!!f&&/^(Dozo|Domo)$/.test(f.name||''),isElite=f=>!!f&&f.team===1&&/^Elite guard/.test(f.name||'');
+Object.assign(ARMS_NAME,{'crew:toyblade':'Long blade','crew:toyglaive':'Glaive','crew:rapier':'Rapier'});
+{const af=S.hooks.arms;S.hooks.arms=(f,k)=>isToy(f)&&(k==='sword'||k==='axe')?k==='sword'?'crew:toyblade':'crew:toyglaive':isElite(f)&&k==='sword'?'crew:rapier':af(f,k);}
+// (each of the elite guard has the blade on him from the start, whatever is in his hands)
+{const it=initFighter;initFighter=function(f){const r=it.apply(this,arguments);if(isElite(f)){f.scab='sword';f.scabDes='crew:rapier';}return r;};}
 // They are machines: nothing of what a cut does to a man happens to them. Sparks come out of them, more as they go, and what they lie in is nothing.
 // (near: whose body a place is on)
 function toyAt(C){let best=null,bd=60;for(const f of S.F){if(f.gone||f.hidden)continue;for(const i of[CHE,PEL,HEAD]){const d=Math.hypot(f.p[i].x-C.x,f.p[i].y-C.y);if(d<bd){bd=d;best=f;}}}return isToy(best)?best:null;}

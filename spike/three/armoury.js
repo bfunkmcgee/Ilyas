@@ -7,6 +7,7 @@ import { mk } from './model.js';
 import { gunOf } from './guns.js';
 import { aria } from './ariaduet.js';
 import { nonCado, nonCadoSheath } from './noncado.js';
+import { rapier, rapierSheath } from './elite.js';
 import { armed } from './chaperone.js';
 import { leafblade, leafbladeSheath } from './leafblade.js';
 /* global BeastLook, ArmsLook, GunLook, drawWeaponAt, WEAPONS, ctx */
@@ -36,7 +37,7 @@ const lend = (c, fn) => { const o = ctx; ctx = c; try { fn(); } finally { ctx = 
 const FORM = { sword: x => x < 4.5 ? [1.5, 1.35] : [2.3, .85], dagger: x => x < 3.2 ? [1.4, 1.3] : [1.9, .75], axe: x => x < 6 ? [1.3, 1.3] : [2.2, 1.25], spear: () => [1.3, 1.25], club: () => [2.2, 2.1] };
 // the designs made by hand in the round, not blown up from their picture, by their names (sk_arms.js): in a man's hand and in the hand of one made as
 // his own mirror (Ilyas in the Pit: gear.js), and the scabbard
-const MADE = { 'crew:noncado': { hand: () => nonCado(), left: () => nonCado({ flip: true }), scab: () => nonCadoSheath() }, 'crew:toyblade': { hand: () => armed(0), left: () => armed(0) }, 'crew:toyglaive': { hand: () => armed(1), left: () => armed(1) }, 'crew:leafblade': { hand: () => leafblade(), left: () => leafblade({ flip: true }), scab: () => leafbladeSheath() } };
+const MADE = { 'crew:rapier': { hand: () => rapier(), left: () => rapier(), scab: () => rapierSheath(), full: () => rapierSheath(true) }, 'crew:noncado': { hand: () => nonCado(), left: () => nonCado({ flip: true }), scab: () => nonCadoSheath() }, 'crew:toyblade': { hand: () => armed(0), left: () => armed(0) }, 'crew:toyglaive': { hand: () => armed(1), left: () => armed(1) }, 'crew:leafblade': { hand: () => leafblade(), left: () => leafblade({ flip: true }), scab: () => leafbladeSheath() } };
 // one of them by its name, for a hand of its own (the knife in Steeliea's left)
 export const madeOf = (id, s = 'hand') => MADE[id] ? keep('made|' + id + s, MADE[id][s]) : null;
 // the weapon a man has in his hand, or null where there is no picture to be had
@@ -50,7 +51,7 @@ export function weaponOf(F) { const key = F.weaponKey, wp = F.wp, id = F.wdes; i
   if (W) return keep(id + '|' + wp.len, () => solid(c => ArmsLook.draw(c, id, O, T, 1, { dir: D, glint: false }), box, r, form));
   if (typeof drawWeaponAt !== 'function') return null; return keep(key + '|' + wp.len, () => solid(c => lend(c, () => drawWeaponAt(key, O, T, 1)), box, r, form)); }
 // the scabbard on his hip, from its mouth along x
-export function scabOf(F) { const id = F.scabDes || F.wdes; if (!F.scab || !id || typeof ArmsLook === 'undefined' || !ArmsLook.ok) return null; const W = ArmsLook.get(id); if (!W || !W.scab || W.scab.kind === 'none') return null; const L = WEAPONS[F.scab] ? WEAPONS[F.scab].len + 1 : 46;
+export function scabOf(F) { const id = F.scabDes || F.wdes; if (!F.scab || !id) return null; if (MADE[id] && MADE[id].full) { const k = F.weaponKey === F.scab && !F.stow ? 'scab' : 'full'; return keep('made|' + id + k, MADE[id][k]); } if (typeof ArmsLook === 'undefined' || !ArmsLook.ok) return null; const W = ArmsLook.get(id); if (!W || !W.scab || W.scab.kind === 'none') return null; const L = WEAPONS[F.scab] ? WEAPONS[F.scab].len + 1 : 46;
   if (MADE[id]) { const m = keep('made|' + id + 'scab', MADE[id].scab); if (m) return m; }
   return keep('scab|' + id, () => solid(c => ArmsLook.scabbard(c, id, { x: 0, y: 0 }, { x: 1, y: 0 }, L, 1, {}), [-4, L + 6, -10, 12], [-3, L], () => [1.6, 1.35])); }
 export function arm(it) { if (!it.tex) return mat(); const m = mat({ map: it.tex, polish: it.polish }); m.uniforms.card.value.set(...it.card); return m; }
