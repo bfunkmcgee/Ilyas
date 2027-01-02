@@ -446,10 +446,10 @@ function storyStage(key){const st=STAGES[stageIx(key)];if(!stageReady(st)){story
 function storyCleared(){const SV=S.story,st=STAGES[SV.i],left=SV.step==='explore'&&!!st.leave;SV.step='outro';SV.outroT0=S.t;SV.hp=hero().hp;
   const g=S.game;g.phase='cut';g.ex=null;g.aiAt=null;for(const f of S.F)f.intent=null;S.hooks.status();
   if(!st.outro){storyStage(st.next);return;}
-  // (a stage whose last scene runs on into its outro keeps the shot that is up over the breath between them: viewOn)
+  // (a stage whose last scene runs on into its outro keeps the shot that is up over the breath between them: viewOn. One whose last scene is already the way out has no such breath: cutOn)
   const V=st.viewOn?UFILM.view:null,on=()=>{if(S.story)storyStage(st.next);};
   if(left){cutStart(st.key+':leave',st.leave(st),{skip:st.leaveSkip?()=>st.leaveSkip(st):null,then:on});return;}
-  cutStart(st.key+':outro',(function*(){yield* wait(.9);yield* st.outro(st);})(),{skip:st.outroSkip?()=>st.outroSkip(st):null,then:st.walk?()=>{if(!S.story)return;letter(0);SV.step='explore';exStart(st.walk(st));S.hooks.story('explore');}:on});if(V)UFILM.view=V;}
+  cutStart(st.key+':outro',(function*(){yield* wait(st.cutOn&&st.cutOn()?0:.9);yield* st.outro(st);})(),{skip:st.outroSkip?()=>st.outroSkip(st):null,then:st.walk?()=>{if(!S.story)return;letter(0);SV.step='explore';exStart(st.walk(st));S.hooks.story('explore');}:on});if(V)UFILM.view=V;}
 // Kael down: the stage can be tried again from its start, with the state it began with
 function storyRetry(){const SV=S.story;if(!SV)return;SV.flags=JSON.parse(SV.flagsAt||'{}');SV.hp=SV.hpAt;storyStage(SV.key);}
 function storyEnd(done){const SV=S.story;if(!SV)return;SV.step='done';S.hooks.story('end',done);}

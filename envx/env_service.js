@@ -49,7 +49,7 @@ function duetCase(c,S0,t){const Q=G.case,o=clamp(S0.case||0,0,1),top=Q.y+Q.h-5,l
     if(u>.25){const v=clamp((u-.25)/.6,0,1),W0=(x1-x0)/2,C0=[P(Q.x,H),P(x1,H),P(x1,0),P(Q.x,0)],C1=[P(Q.x,H),P(x0,H),P(x0,0),P(Q.x,0)];c.strokeStyle=`rgba(255,214,120,${(.9*k).toFixed(3)})`;c.lineWidth=1.5;for(const K of[C0,C1]){let left=v*(W0*2+H);c.beginPath();c.moveTo(...K[0]);for(let i=1;i<4&&left>0;i++){const l=i===2?H:W0,m=Math.min(1,left/l);c.lineTo(lerp(K[i-1][0],K[i][0],m),lerp(K[i-1][1],K[i][1],m));left-=l;}c.stroke();}}}
   c.restore();}
 const GL={x:722,w:34,h0:54,hs:152,h1:214};
-function glass(c,t){const x=GL.x+.2*G.far,y=GB-.75*G.far,busy=S.story&&S.story.key==='wing'||S.wing&&!S.wing.cover;c.save();c.beginPath();c.moveTo(x-GL.w,y-GL.h0);c.lineTo(x-GL.w,y-GL.hs);c.quadraticCurveTo(x-GL.w+4,y-GL.h1+18,x,y-GL.h1);c.quadraticCurveTo(x+GL.w-4,y-GL.h1+18,x+GL.w,y-GL.hs);c.lineTo(x+GL.w,y-GL.h0);c.closePath();c.clip();
+function glass(c,t){const x=GL.x+.2*G.far,y=GB-.75*G.far,busy=S.story&&S.story.key==='wing'||S.wing&&!S.wing.cover&&!S.wing.clear;c.save();c.beginPath();c.moveTo(x-GL.w,y-GL.h0);c.lineTo(x-GL.w,y-GL.hs);c.quadraticCurveTo(x-GL.w+4,y-GL.h1+18,x,y-GL.h1);c.quadraticCurveTo(x+GL.w-4,y-GL.h1+18,x+GL.w,y-GL.hs);c.lineTo(x+GL.w,y-GL.h0);c.closePath();c.clip();
   if(busy){const T=reduceMotion?4:t;for(const[p,n,s,a]of PAIRS){const u=((T+p)%n)/n,X=x+s*(u-.5)*(GL.w*2+70);c.globalAlpha=a;c.drawImage(shape(),X-34,y-GL.h0-101+2.5*Math.sin(T*2.1+p),68,124);}}
   // (its candles)
   c.globalCompositeOperation='lighter';c.globalAlpha=1;const f=reduceMotion?.5:.5+.3*Math.sin(t*5.3)+.2*Math.sin(t*8.9+1);c.fillStyle=`rgba(255,150,50,${(.05*f).toFixed(3)})`;c.fillRect(x-GL.w,y-GL.h1,GL.w*2,GL.h1-GL.h0);c.restore();}

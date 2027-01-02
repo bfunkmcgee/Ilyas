@@ -24,13 +24,15 @@ function ballDone(k){const sv=S.story;return!!(sv&&sv.pieces&&sv.pieces[k]);}
 function ballFloor(D){const sv=S.story;if(!D||!sv||sv.step!=='fight'||S.cut||D.npc)return 0;
   if(sv.key==='duet'&&D.ally)return 1;if(D.team!==1)return 0;const last=S.F.filter(f=>f.team===1&&!f.dead&&!f.npc).length<=1;
   if(sv.key==='order'&&!ballDone('empty')&&last)return Math.ceil(D.maxHp*.4);
+  // (nor by a blow of the blade: it leaves him on his feet and done for, and the scene at the door is the end of him)
+  if(sv.key==='order'&&!ballDone('boot')&&last)return 1;
   // (nor is the other of the two put down for good in one blow while he has any strength to speak of, nor before anybody has gone through a statue)
   if(sv.key==='duet'&&!ballDone('same'))return last?Math.ceil(D.maxHp*.2):D.hp>D.maxHp*.3||!(S.ball&&S.ball.down)?Math.ceil(D.maxHp*.12):0;return 0;}
 // (a warrior is too big to be all but finished by one blow, a man on his back included)
 RULES.add({id:'ball.big',src:'Dozo and Domo',on:'dmg',when:x=>!!(x.D&&/^(Dozo|Domo)$/.test(x.D.name||'')&&x.r&&x.r.dmg>x.D.maxHp*.28),edit:x=>{const m=Math.round(x.D.maxHp*.28),v=m-x.r.dmg;x.r.dmg=m;return['too big to fell at a blow',v];}});
-{const hold=(D,r)=>{const fl=ballFloor(D);if(r&&fl&&(r.out==='hit'||r.out==='crit')){if(D.hp-r.dmg<fl){if(r.dmg>=D.hp)r.kd=true;r.dmg=Math.max(0,D.hp-fl);}if(r.tech&&r.tech.fin)r.tech={...r.tech,fin:null};}return r;};
+{const hold=(D,r)=>{const fl=ballFloor(D);if(r&&fl&&(r.out==='hit'||r.out==='crit')){if(D.hp-r.dmg<fl){if(r.dmg>=D.hp)r.kd=fl>1;r.dmg=Math.max(0,D.hp-fl);}if(r.tech&&r.tech.fin)r.tech={...r.tech,fin:null};}return r;};
   const ra=resolveAttack;resolveAttack=function(A,D){return hold(D,ra.apply(this,arguments));};const rs=resolveShot;resolveShot=function(A,D){return hold(D,rs.apply(this,arguments));};
-  const k=kill;kill=function(D,dir){const fl=ballFloor(D);if(fl&&!D.dead){D.hp=D.team===1?Math.max(fl,Math.min(D.hp,Math.round(D.hp-D.maxHp*.4))):Math.max(fl,D.hp);if(!D.downed)knockDown(D);return;}return k.apply(this,arguments);};}
+  const k=kill;kill=function(D,dir){const fl=ballFloor(D);if(fl&&!D.dead){D.hp=D.team===1?fl===1?1:Math.max(fl,Math.min(D.hp,Math.round(D.hp-D.maxHp*.4))):Math.max(fl,D.hp);if(!D.downed)knockDown(D);return;}return k.apply(this,arguments);};}
 
 // ===== SCENE 8: THE EMPTY GUNS =====
 // One of them left: both guns come up, both triggers go, and there is nothing in either. They look at them, and throw them away.
@@ -46,7 +48,7 @@ setPiece({stage:'order',key:'empty',
     wingCam(g0[0]-20,300,3,g0[0]-16,200);S.hooks.sound('click',1);yield* wait(.7);
     // away with them
     wingCam(mid+26,480,2.4,mid+26,300);emptyHands(K,1);S.hooks.sound('drop_gun',1,{delay:.3});yield* wait(.35);emptyHands(G,-1);S.hooks.sound('drop_gun',1,{delay:.3});yield* wait(.5);
-    yield* says([G.name,T[0][1]]);yield* drawsIt(G);yield* says(T[1]);emptyDone(sv);yield* wait(.4);},
+    yield* says([G.name,T[0][1]]);yield* drawsIt(G);yield* says(T[1]);emptyDone(sv,true);wingCam(mid+40,760,2.2,mid+34,350);yield* wait(.25);yield* wingCoverIn();yield* wait(.3);},
   skip(sv){emptyDone(sv);}});
 // the blade he has had on him all along, out of its scabbard, and his other hand up behind him
 function* drawsIt(G){const E={...(G.curArm||G.guardArm())};G.setWeapon('sword');const t0=S.t,t1=.34,t2=t1+.08,t3=t2+.30,end=t3+.46,len=G.wp.len-4,gB=()=>G.guardBody(),h=s=>({hand:{fn:()=>hiltAt(G,s)},wAng:scabFrame(G,'sword').ang,off:{sh:[.1*G.arm,.62*G.arm]},tilt:.06});
@@ -56,7 +58,40 @@ function* drawsIt(G){const E={...(G.curArm||G.guardArm())};G.setWeapon('sword');
 function emptyHands(f,s){if(!isGun(f))return;f.action=null;const two=f.weaponKey==='duet';if(two){const h=f.p[HAB];S.items.push(Object.assign(itemOf('duet',{x:h.x,y:h.y},{x:h.x+s*14,y:h.y-4},f.dep+8,-s),{left:true}));}dropWeapon(f,-s,false);if(f===hero()){f.holsters=false;S.story.flags.pistols=false;}f.setWeapon('fists');}
 function itemOf(key,a,b,dep,dir){const mk=(q,k)=>({x:q.x,y:q.y,px:q.x-dir*(2.2+k)*1,py:q.y+2.6-k*1.6,r:2,im:.5,vx0:0,vy0:0});return{key,a:mk(a,0),b:mk(b,1),len:Math.hypot(b.x-a.x,b.y-a.y),dep:clamp(dep,DEP_MIN,DEP_MAX),stuck:false,owner:null,t0:S.t};}
 // (the last of them is the best of them with a blade: he has all his strength for it)
-function emptyDone(sv){const K=hero(),G=sv.emptyG||foes()[0],[k0,g0]=WING.at.last;ufilm(null);putAt(K,k0[0],k0[1],1);if(G&&!G.dead){putAt(G,g0[0],g0[1],-1);G.hp=G.maxHp=Math.max(G.maxHp,34);}emptyHands(K,1);K.holsters=false;S.story.flags.pistols=false;K.stow=false;K.setWeapon('elven');K.action=null;if(G&&!G.dead){emptyHands(G,-1);G.setWeapon('sword');G.action=null;G.guarding=false;}for(const f of [K,G])if(f){f.intent=null;f.lastAct=null;}}
+// (keep: the cover is still to go back into the walls, in the scene's own time: wingCoverIn)
+function emptyDone(sv,keep){const K=hero(),G=sv.emptyG||foes()[0],[k0,g0]=WING.at.last;ufilm(null);if(!keep)wingCoverGone();putAt(K,k0[0],k0[1],1);if(G&&!G.dead){putAt(G,g0[0],g0[1],-1);G.hp=G.maxHp=Math.max(G.maxHp,34);}emptyHands(K,1);K.holsters=false;S.story.flags.pistols=false;K.stow=false;K.setWeapon('elven');K.action=null;if(G&&!G.dead){emptyHands(G,-1);G.setWeapon('sword');G.action=null;G.guarding=false;}for(const f of [K,G])if(f){f.intent=null;f.lastAct=null;}}
+
+// ===== THE LAST OF THEM, THROUGH THE DOOR =====
+// (his, 1 January 2027: once he is beaten, he is kicked through the door, back into the ballroom.) He is done for where the last blow left him: the rapier goes out of his hand, and he
+// gives ground till there is a door at his back. Ilyas puts his own blade away first. The foot goes in, the door goes with him, and the picture goes through after him: what
+// comes out on the other side is the next stage's to show (bootIn, sk_ball.js).
+// (askew: how far each of them is turned out of his profile, for the door is in the back wall: sk_ui.js)
+const BOOT={g:[817,184],k:[759,117],a:.96};
+function askew(f,b,dur){f.askew={a:askewAt(f),b,t0:S.t,dur:dur||.3};}
+function gives(f,L,end){const k=FEEL.kit.track(f,[[0,'now','now'],...L]);f.action={t0:S.t,end,body:k.body,arm:k.arm};}
+setPiece({stage:'order',key:'boot',
+  due(sv){const K=hero(),A=foes(),G=A[0];return A.length===1&&ballDone('empty')&&G.hp<=1&&!K.downed&&!K.dead&&!K.clinch&&!G.clinch;},
+  *run(sv){const K=hero(),G=foes()[0],W0=S.wing,s=Math.sign(G.p[PEL].x-K.p[PEL].x)||1;letter(1);sv.bootG=G;
+    for(const f of[K,G]){f.guarding=f.counter=false;f.intent=null;f.action=null;f.broken=0;}K.facing=s;G.facing=-s;const was=G.downed;if(was)standUp(G);G.motor=1;
+    // where the last blow left him: bent over it, and the rapier out of his hand
+    const x0=clamp(G.station,WING.at.fight[0]-60,WING.door.x-30),b=s*-1,own=()=>{const p=G.p[PEL],q=G.p[CHE];return{x:lerp(p.x,q.x,.4)+b*6,y:lerp(p.y,q.y,.4)};};wingCam(x0+G.dep*.2+b*16,420,3,x0+G.dep*.2+b*10,236);if(was)S.camCut.snap=true;
+    gives(G,[[was?.55:.22,{x:x0+s*4,c:was?.44:.70,l:.44,f:.3,b:-.42,th:.3},{h:[.3,.62],w:1.2,o:own,t:.35},eOut],[was?.95:.55,{x:x0+s*16,c:.76,l:.30,f:.34,b:-.44,th:.3},{h:[.22,.72],w:1.35,o:own,t:.30},sstep],[1.5,{x:x0+s*40,c:.80,l:.16,f:.36,b:-.40,th:.3},{h:[.04,.80],w:1.5,o:own,t:.12},sstep]],2.4);
+    yield* wait(was?.95:.55);dropWeapon(G,s,false);G.setWeapon('fists');S.hooks.sound('drop_gun',.9,{delay:.28});yield* wait(.75);
+    // and there is a door at his back
+    const[gx,gz]=BOOT.g,[kx,kz]=BOOT.k;K.action=G.action=null;putAt(K,kx-196,kz-20,1);putAt(G,gx-30,gz-40,-1);G.facing=-1;K.build();G.build();for(const t of S.trails)if(t)t.length=0;G.askew={a:-.35,b:-.35,t0:S.t,dur:.1};wingCam(gx+18,430,0,gx+12,236);S.camCut.snap=true;
+    const back=(c,l,t,w)=>[{x:gx,z:gz,c,l,f:.34,b:-.26,th:.3},{h:[.12,.84],w:w||1.4,o:own,t}];
+    gives(G,[[.02,{x:gx-26,z:gz-36,c:.78,l:.24,f:.36,b:-.42,th:.3},{h:[.1,.8],w:1.4,o:own,t:.25}],[.62,...back(.78,-.02,.0),eIn],[.74,...back(.66,-.16,-.22),eOut],[1.25,...back(.58,.26,.46),sstep],[1.9,...back(.60,.22,.42),sstep],[2.5,...back(.58,.26,.48),sstep],[2.9,...back(.66,.10,-.12),sstep],[6,...back(.66,.10,-.12)]],8);askew(G,-BOOT.a,.6);
+    yield* all((function*(){yield* wait(.62);S.hooks.sound('thud',260);S.shake=Math.max(S.shake,3);})(),act(K,rollUpAction(K,S.t)),(function*(){yield* wait(.45);yield* goTo(K,kx,kz,124,{direct:true});})());stowBlade(K);standEasy(K);K.facing=1;askew(K,BOOT.a,.34);yield* wait(.36);
+    yield* says(BALLSAYS.boot[0],{timed:true,dur:1.0});
+    // the foot, and the door with it
+    standEasy(K,false);const go=S.t,hit=.40;gives(K,[[.20,{x:kx-4,z:kz,c:.82,l:-.04,f:.2,b:-.2,th:.3,kick:[.46,.30],kw:1},{h:[-.20,.52],w:1.4,o:[.34,.30],t:.06},eOut],[.30,{x:kx-6,z:kz,c:.86,l:-.10,f:.2,b:-.2,th:.3,kick:[.42,.16],kw:1},{h:[-.34,.44],w:1.4,o:[.44,.16],t:.04},sstep],[hit,{x:kx+8,z:kz+2,c:.90,l:-.34,f:.2,b:-.2,th:.3,kick:[.97,-.20],kw:1},{h:[-.56,.30],w:1.4,o:[.10,.60],t:.18},eIn],[.72,{x:kx+10,z:kz+2,c:.88,l:-.30,f:.2,b:-.2,th:.3,kick:[.97,-.16],kw:1},{h:[-.52,.34],w:1.4,o:[.14,.58],t:.16}]],1.2);
+    wingCam(gx+10,380,1.6,gx+6,212);yield* until(()=>S.t>=go+hit-.005,1);
+    const p=G.p[CHE];S.hooks.sound('thud',700);S.hooks.sound('crack',1);S.hooks.sound('boom',.5);S.shake=Math.max(S.shake,13);S.freeze=Math.max(S.freeze||0,.07);flash({x:p.x-8,y:p.y+24},20,'#fff1c9',G.dep);
+    gives(G,[[.05,{x:gx+2,z:gz+16,c:.66,l:.42,f:.55,b:.28,th:.2,up:8},{h:[.62,.20],w:.3,o:[.66,.34],t:.40},null],[.20,{x:gx+9,z:gz+84,c:.56,l:.72,f:.92,b:.70,th:.2,up:26},{h:[.90,.06],w:0,o:[.86,.22],t:.6},null]],.6);
+    const t1=S.t;yield* until(()=>{W0.door=clamp((S.t-t1)/.07,0,1);return S.t>=t1+.20;},.6);bootDone(sv);},
+  skip(sv){bootDone(sv);}});
+// he is gone from here; which of the five he was goes on with the night, for the man on the ballroom's floor is the same one
+function bootDone(sv){const K=hero(),G=sv.bootG||foes()[0];ufilm(null);wingCoverGone();if(G&&!G.dead){S.story.flags.booted=Math.max(1,'ABCDE'.indexOf((G.name||'').slice(-1))+1);G.askew=null;sceneKill(G,1);G.gone=true;G.hidden=true;}K.askew=null;K.action=null;stowBlade(K);standEasy(K);if(S.wing)S.wing.door=1;S.fade=1;}
 
 // ===== SCENE 10: TWO AGAINST TWO =====
 // ---------- the warriors ----------

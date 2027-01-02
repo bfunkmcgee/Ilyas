@@ -54,7 +54,7 @@ const BALLSAYS={
     [STAR,'And he is still breathing in there. I had expected more of you.'],[HERO_NAME,'I was on my way.']],
   kill:[STAR,'Gentlemen. Kill him.'],
   // 8: the empty guns
-  empty:[['Elite guard','Blades, then.'],[HERO_NAME,'Blades.']],
+  empty:[['Elite guard','Blades, then.'],[HERO_NAME,'Blades.']],boot:[[HERO_NAME,'After you.']],
   // 9: the empty ballroom
   challenge:[[LADY,'Where have your guests gone, Tuiolet? What is this?'],[LADY,'Someone knew I was coming, that night. I have wondered who.'],[STAR,'What a thing to say at a party.']],
   gift:[[STAR,'And you. Still alive. How disappointing.'],[STAR,'But two problems in one room is a gift, and I have new toys to test.']],
@@ -310,7 +310,7 @@ function deskDone(){const K=hero();S.wing.charge=false;S.story.flags.rune=true;K
 // ===== SCENES 7 AND 8: THE ORDER, AND THE GUNFIGHT =====
 // Five of them down the hallway between him and the ballroom, and her behind them. The fight's own parts (the pistols, the last guard who waits for his scene) are
 // sk_ballfight.js's; here is what is said, and the two scenes.
-BALL_STAGES.push({key:'order',num:'',title:'',sub:'',part:'ball',arena:'service',next:'duet',noXP:true,cardDur:0,flagsOut:{pistols:false,met:true},
+BALL_STAGES.push({key:'order',num:'',title:'',sub:'',part:'ball',arena:'service',next:'duet',noXP:true,cardDur:0,flagsOut:{pistols:false,met:true,booted:5},
   foes:[0,1,2,3,4].map(i=>({name:'Elite guard',human:true,ward:'lobby',arms:'lobby',seed:9211+i*37,weapon:'rifle',skill:i===2?3:2,temper:'plain',hp:[22,24,30,24,22][i]})),
   spawn:[WING.at.fight,[400,124,1],[432,40,1],[486,46,1],[596,132,1],[640,70,1]],
   setup(st){const K=hero(),W0=wingNew({mask:[WING.at.drop[0]-16,WING.at.drop[1],-1,S.t-9],case:1,guns:false,charge:false,inside:true});S.fade=0;K.zMax=WING.far-14;K.holsters=true;
@@ -328,12 +328,17 @@ BALL_STAGES.push({key:'order',num:'',title:'',sub:'',part:'ball',arena:'service'
     wingCam(430,900,1.6,330,430);S.hooks.sound('gate',1,{take:1});S.shake=Math.max(S.shake,6);const t0=S.t;wingCover();yield* until(()=>{W0.cover=clamp((S.t-t0)/.42,0,1);return W0.cover>=1;},.7);S.hooks.sound('thud',300);yield* wait(.45);},
   introSkip(st){},
   // (the picture goes with him, over the men he has left on the floor, to the ballroom's door)
-  *outro(st){const K=hero(),W0=S.wing,at=()=>clamp(K.p[PEL].x+44,WING.at.fight[0],WING.door.x-54);let on=true;letter(1);wingCam(at(),520,2.6,at(),330);K.guarding=K.counter=false;
+  // (the last of them has gone through it before him, and the picture with him: BOOT, sk_ballfight.js. This is for a fight that ended without that)
+  cutOn:()=>ballDone('boot'),
+  *outro(st){if(ballDone('boot')){S.fade=1;return;}const K=hero(),W0=S.wing,at=()=>clamp(K.p[PEL].x+44,WING.at.fight[0],WING.door.x-54);let on=true;letter(1);wingCam(at(),520,2.6,at(),330);K.guarding=K.counter=false;
     yield* all(until(()=>{if(S.camCut)S.camCut.x=S.camCut.xn=at();return!on;},40),(function*(){yield* act(K,rollUpAction(K,S.t));stowBlade(K);standEasy(K);
       yield* goTo(K,WING.door.x,WING.far-18,112);W0.door=1;S.hooks.sound('gate',.7,{take:0});yield* all(goTo(K,WING.door.x,WING.far+12,80,{direct:true}),(function*(){yield* wait(.25);yield* fadeTo(1,.5);})());on=false;})());},
   outroSkip(st){S.fade=1;}});
 // the cover out of the walls: four slabs of it, that nobody breaks (barrierNew, sk_story.js)
 function wingCover(){if(S.divs.some(w=>w.pop))return;for(const[x,d0,d1]of WING.cover){const w=barrierNew(x,d0,d1);w.pop=true;}}
+// and back into them again, when the guns are done with (wingCoverGone: at once)
+function* wingCoverIn(){const W0=S.wing;if(!S.divs.some(w=>w.pop))return;W0.clear=true;S.hooks.sound('gate',1,{take:1});S.shake=Math.max(S.shake,5);const t0=S.t;yield* until(()=>{W0.cover=1-sstep(clamp((S.t-t0)/.62,0,1));return S.t>=t0+.62;},.9);S.hooks.sound('thud',300);S.shake=Math.max(S.shake,4);wingCoverGone();}
+function wingCoverGone(){const W0=S.wing;for(let i=S.divs.length-1;i>=0;i--)if(S.divs[i].pop)S.divs.splice(i,1);if(W0){W0.cover=0;W0.clear=true;}}
 {const sf=storyFight;storyFight=function(list){const k=S.story&&S.story.key;if(k==='order')orderDone();else if(k==='duet')duetReady();return sf.apply(this,arguments);};}
 function orderDone(){const K=hero(),W0=S.wing;S.story.flags.met=true;if(W0.star){W0.star.gone=true;putAt(W0.star,WING.door.x,WING.far+12,1);}wingCover();W0.cover=1;W0.door=0;ufilm(null);putAt(K,WING.at.fight[0],WING.at.fight[1],1);K.stow=false;K.arc=null;armDuet(K);for(const f of S.F)if(f.team===1&&!f.npc){f.facing=-1;}}
 
@@ -342,9 +347,9 @@ BALL_STAGES.push({key:'duet',num:'',title:'',sub:'',part:'ball',arena:'ballroom'
   foes:[{name:'Dozo',seed:9311,weapon:'sword',skill:4,temper:'plain',hp:380,color:'#d9a441',human:true,ward:'lobby',arms:'lobby'},{name:'Domo',seed:9353,weapon:'axe',skill:4,temper:'rusher',hp:380,color:'#c9563f',human:true,ward:'lobby',arms:'lobby'}],
   spawn:[[408,84],[238,92,1],[662,76,1]],
   setup(st){const K=hero(),B=ballNew({look:'dim',people:'gone',lift:1,danced:true,taken:true});S.fade=1;K.zMax=BALL.far-8;standEasy(K);stowBlade(K);putAt(K,BALL.doors.service.x,BALL.end.d+10,1);K.build();statuesUp();
-    B.star=ballNpc(STAR_KEY,STAR_SEED,TUI_AT[0],TUI_AT[1],1);const L=B.lady=ladyJoins(BALL.at.her[0]-30,BALL.at.her[1]-6);L.facing=-1;S.F.forEach((f,i)=>{if(f.team===1&&!f.npc){f.name=TOYNAME[i-1];f.hidden=true;f.offstage=true;}});B.toys=[S.F[1],S.F[2]];},
-  *intro(st){const K=hero(),B=S.ball,L=B.lady,Tu=B.star,T=BALLSAYS,W1=S.F[1],W2=S.F[2];letter(1);ballCam(-440+XL,560,0,{xn:-470+XL,wn:320,band:[80,470]});S.camCut.snap=true;ufilm('e_in',2.4);
-    yield* all(fadeTo(0,.5),goTo(K,-420+XL,120,96,{direct:true}));
+    B.star=ballNpc(STAR_KEY,STAR_SEED,TUI_AT[0],TUI_AT[1],1);const L=B.lady=ladyJoins(BALL.at.her[0]-30,BALL.at.her[1]-6);L.facing=-1;S.F.forEach((f,i)=>{if(f.team===1&&!f.npc){f.name=TOYNAME[i-1];f.hidden=true;f.offstage=true;}});B.toys=[S.F[1],S.F[2]];if(S.story.flags.booted)B.boot={F:bootMan(S.story.flags.booted),t0:S.t-99};},
+  *intro(st){const K=hero(),B=S.ball,L=B.lady,Tu=B.star,T=BALLSAYS,W1=S.F[1],W2=S.F[2];letter(1);ballCam(-440+XL,560,0,{xn:-470+XL,wn:320,band:[80,470]});S.camCut.snap=true;
+    if(B.boot)yield* bootIn(K,B);else{ufilm('e_in',2.4);yield* all(fadeTo(0,.5),goTo(K,-420+XL,120,96,{direct:true}));}
     ballCam(300,900,.9,{xn:420,wn:430,band:[-230,480]});putAt(K,-330,104,1);yield* ballShot('e_wide',3.0,goTo(K,250,96,240,{direct:true}));
     ballCam(BALL.at.her[0]-58,460,1.4,{xn:BALL.at.her[0]-18,wn:290,band:[80,440]});ufilm('e_ask',5.6);yield* says(T.challenge[0]);ufilm('e_ask2',5);yield* says(T.challenge[1]);
     ballCam(530,420,1.4,{xn:534,wn:300,band:[-230,60]});ufilm('e_star',3);yield* says(T.challenge[2]);
@@ -368,13 +373,18 @@ BALL_STAGES.push({key:'duet',num:'',title:'',sub:'',part:'ball',arena:'ballroom'
     // and the two of them look at each other
     ballCam(450,420,1.8,{xn:450,wn:290,band:[90,470]});K.facing=1;L.facing=-1;ufilm('e_pact',2.2);yield* says(T.pact[0]);ufilm('e_pact2',2.0);yield* says(T.pact[1]);
     duetReady();yield* filmHome({x:450,w:880,xn:450,wn:600},{u:[.5,-.25],high:88,off:220});},
-  introSkip(st){S.fade=0;},
+  introSkip(st){S.fade=0;if(S.ball.boot)S.ball.boot.t0=S.t-99;},
   // (scene 11 is played in the fight, when the last of them is nearly done: sameSteps, below. What is left for the stage's end is to let him walk)
   *outro(st){},outroSkip(st){},
   walk(st){const K=hero(),B=S.ball,D=BALL.doors.lobby;duetOver();return{bounds:{x0:BALL.x0+46,x1:BALL.x1-64,z0:14,z1:176},view:780,viewN:430,cam:ballWalkCam,blocks:ballBlocksGone(),goal:{text:'Back to Hallowell\u2019s door: the door on the right',hint:WALK_HINT,done:()=>!!B.through},spots:[],
     exits:[{id:'lobby',x0:D.x-46,x1:D.x+46,z0:146,z1:400,label:'The lobby',auto:[D.x,170],*run(){B.through=true;}}]};},
   *leave(st){const K=hero(),D=BALL.doors.lobby;letter(1);ballCam(D.x-90,520,1.8,{xn:D.x-40,wn:320,band:[90,470]});K.zMax=BALL.end.d+40;S.hooks.sound('gate',.6,{take:0});B_door(2);yield* all(goTo(K,D.x,BALL.end.d+18,80,{direct:true}),(function*(){yield* wait(.3);yield* fadeTo(1,.55);})());},
   leaveSkip(st){S.fade=1;}});
+// the man Ilyas put through the service door (BOOT, sk_ballfight.js; n: which of the five he was): dead on the floor by it, and how he got there, from the room's side of it
+// (spike/three/boot.js: t0 is when the door went)
+function bootMan(n){const D=BALL.doors.service,G=storyExtra('Elite guard '+'ABCDE'[n-1],{seed:9211+(n-1)*37,ward:'lobby',arms:'lobby',x:D.x-24,dep:18,facing:-1});G.scab='sword';G.scabDes='crew:rapier';sceneKill(G,-1);return G;}
+function* bootIn(K,B){const D=BALL.doors.service;S.fade=0;B.boot.t0=S.t+.10;ufilm('e_boot',1.35);S.hooks.sound('boom',.9,{delay:.1});S.hooks.sound('crack',1,{delay:.1});S.hooks.sound('thud',520,{delay:.52});S.hooks.sound('debris',.5,{delay:.24});yield* wait(1.35);
+  putAt(K,D.x+4,BALL.end.d-8,1);K.build();ufilm('e_step',2.1);yield* wait(.25);yield* goTo(K,-420+XL,112,92,{direct:true});}
 function ballBlocksGone(){const L=[];for(const P of S.props)if(!P.broken&&P.type==='statue')L.push({x0:P.box.cx-34,x1:P.box.cx+34,z0:BALL.statue.d-32,z1:BALL.statue.d+30});L.push({x0:BALL.stair.x-BALL.stair.w/2-44,x1:BALL.stair.x+BALL.stair.w/2+44,z0:BALL.stair.foot-22,z1:400});return L;}
 // ready for the fight, watched or skipped: she beside him with the knife out, the two of them on their feet on the broken floor
 function duetReady(){const K=hero(),B=S.ball,L=B.lady,st=STAGES[stageIx('duet')];if(B.ready)return;B.ready=true;S.arena=Object.assign({},ARENAS.ballroom,{minX:BALL.fight.x0,maxX:BALL.fight.x1});ufilm(null);S.fade=0;if(B.star){starGone();putAt(B.star,BALL.stair.x,BALL.land.d1-4,-1);}if(B.grand==null)B.grand=S.t-9;B.look='dim';

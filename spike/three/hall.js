@@ -4,10 +4,11 @@
 // here: the stones, the brass between them, and the room upside down in them. The rails are cut out of their own picture. The four gods, the chandeliers and the banisters are solid.
 // Its states are the ones of S.ball (docs/briefs/ballroom-contract.md): the light of each is laid over the pictures (GLSL st below; envx/env_ballroom.js does the same for the page).
 import * as THREE from 'three';
+import { burst } from './boot.js';
 import { MAXW, MAXH } from './ink.js';
 import { HEAD, raw } from './set.js';
 import { Mesh3 } from './place.js';
-import { lerp, ease, TAU } from './shape.js';
+import { lerp, ease, cl, TAU } from './shape.js';
 import { Grand, SPILL } from './grand.js';
 /* global S, BALL, EnvLook, GB, hatchAt, courtFront, courtSoft */
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), MID = 450, FLIP = new THREE.Matrix4().makeScale(1, -1, 1);
@@ -24,7 +25,8 @@ const DAWN = `uniform float red;uniform vec4 dawn;float redAt(vec3 P){if(dawn.z<
 const ST = DAWN + `uniform float dim,down,green;vec3 stq(vec3 c,float red){float l=dot(c,vec3(.30,.58,.12)),h=smoothstep(.80,1.,max(c.r,c.g));vec3 d=mix(c*vec3(.57,.60,.73)+l*vec3(.010,.014,.030),c*vec3(.92,.86,.80),h*.8);c=mix(c,d,dim);l=mix(l,dot(d,vec3(.30,.58,.12)),dim);vec3 r=vec3(l*1.22+.030,l*l*.42+l*.05,l*l*.30+l*.10);r=mix(r,vec3(1.,.42,.36)*l,h*.6);vec3 g=vec3(l*l*.30+l*.09,l*1.02+.022,l*l*.34+l*.24);g=mix(g,vec3(.52,1.,.64)*l,h*.6);return mix(c,mix(r,g,green),red)*down;}
 #define st(c) stq(c,redAt(vP))
 `;
-const FOG = SPILL + `uniform vec3 fogC;uniform float fogK;uniform float low;`;
+// (svc: the service door kicked open, boot.js: the hallway's lamps come in along the floor, and what is seen of the hallway is as light as it is in there)
+const FOG = SPILL + `uniform vec3 fogC;uniform float fogK;uniform float low,svc;vec3 served(vec3 c,vec3 raw,vec3 P){float d=P.z+${BALL.doors.service.d}.,x=abs(P.x-(${BALL.doors.service.x}.));if(svc<.01||d<0.||d>620.)return c;float w=33.+d*.20,s=1.5+d*.05;return c+(raw*1.5+.03)*vec3(.94,1.04,.84)*svc*smoothstep(w+s,w-s,x)*exp(-d/260.)*1.9;}`;
 const VS = `precision highp float;in vec3 position;in vec2 uv;in vec4 tint;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;out vec3 vP,vC;out vec2 u;flat out float k;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;u=uv;vC=tint.rgb;k=tint.a;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const AT = `vec2 inb(vec2 p,vec4 b){return vec2((p.x-b.x)/(b.y-b.x),1.-(p.y-b.z)/(b.w-b.z));}`;
 const FS = HEAD + ST + FOG + AT + `in vec3 vP,vC;in vec2 u;flat in float k;out vec4 o;uniform vec3 eye;uniform sampler2D tA,tC,tB,tN,tE,tK,tD;uniform vec4 bA,bC,bB,bN,bE,bK,bD;
@@ -32,7 +34,7 @@ void main(){if(vP.y<low)discard;vec3 c;if(k>8.5)c=texture(tD,inb(u,bD)).rgb;else
  else if(k<1.5)c=texture(tB,inb(u,bB)).rgb;else if(k<2.5)c=texture(tN,inb(u,bN)).rgb;else if(k<3.5)c=texture(tE,inb(u,bE)).rgb;else if(k<4.5)c=texture(tK,inb(u,bK)).rgb;else if(k<5.5)c=vC*(.80+.5*smoothstep(0.,700.,vP.y)*.4);
  else if(k<6.5){float a=fb(u*.021+3.),b=fb(u.yx*.034+11.);float v=smoothstep(.030,.0,abs(a-.47))*.8+smoothstep(.018,.0,abs(b-.5))*.5;c=vC*(.80+.45*fb(u*.05))+vC*v*.9+v*.030;}
  else{float g=fb(vec2(u.x*.55,u.y*.018))*.65+vn(vec2(u.x*2.1,u.y*.05))*.35;c=vC*(.62+.80*g);}
- vec3 r0=c;c=st(c);if(gate.y>.002&&vP.z>-529.)c=gilded(c,r0,vP,normalize(cross(dFdx(vP),dFdy(vP)))*sign(dot(cross(dFdx(vP),dFdy(vP)),eye-vP)));o=vec4(mix(fogC,c,exp(-length(eye-vP)*fogK)),1.);}`;
+ vec3 r0=c;c=st(c);if(svc>.01&&k>8.5&&vP.x<-900.)c=vP.z<-${BALL.doors.service.d + 3}.?c*mix(vec3(1.),vec3(2.5,2.7,2.0),svc)+vec3(.05,.06,.045)*svc:c*(1.+.75*svc*exp(-max(0.,length(vec2(vP.x-(${BALL.doors.service.x}.),max(0.,vP.y-120.)))-34.)/42.));if(gate.y>.002&&vP.z>-529.)c=gilded(c,r0,vP,normalize(cross(dFdx(vP),dFdy(vP)))*sign(dot(cross(dFdx(vP),dFdy(vP)),eye-vP)));o=vec4(mix(fogC,c,exp(-length(eye-vP)*fogK)),1.);}`;
 // the floor: two metres of stone between bands of a darker one, brass let in along them, the sun of brass where they dance. home: the page's own picture of it, as the lens becomes the page's
 const FLOOR = HEAD + ST + FOG + AT + `in vec3 vP;out vec4 o;uniform vec3 eye;uniform sampler2D tS,tL,tA,mir;uniform vec4 bA;uniform vec2 mS;uniform float home,mK;
 float ln(float d,float w){float f=fwidth(d)*.75+.05;return smoothstep(w+f,w-f,d);}
@@ -46,7 +48,7 @@ void main(){if(vP.x>${BALL.lift.x0}.&&vP.x<${BALL.lift.x1}.&&vP.z<-${BALL.lift.d
  vec3 c=tn(al*E);vec3 R=vec3(0.);if(mK>.5){float B=mix(1.4,4.2,clamp(length(eye-vP)/900.,0.,1.));for(int i=0;i<5;i++){float t=float(i)*1.2566+h2(gl_FragCoord.xy)*1.2,e=i%2==0?1.:2.3;R+=texture(mir,clamp((gl_FragCoord.xy+vec2(cos(t),sin(t)*2.4)*B*e)*mS,vec2(0.),vec2(1.))).rgb;}R/=5.;}
  vec3 bc=vec3(.80,.52,.21)*(.30+.55*dot(R,vec3(.4))+.35*dot(E,vec3(.33)));bc=mix(bc,R*vec3(1.,.72,.40)*1.25,.45);
  vec3 dry=st(c);c=dry*(1.-F*.6)+R*F*1.05;c=mix(c,mix(st(bc),R*vec3(1.05,.78,.46)+.02,.5),br*.92);if(home>.01)c=mix(c,st(texture(tA,inb(vec2(vP.x+.2*d,.75*d),bA)).rgb),home);
- c=gilded(c,tn(al*.8)*.6,vP,vec3(0.,1.,0.));o=vec4(mix(fogC,c,exp(-length(eye-vP)*fogK)),1.);}`;
+ c=served(gilded(c,tn(al*.8)*.6,vP,vec3(0.,1.,0.)),tn(al*.8)*.6,vP);o=vec4(mix(fogC,c,exp(-length(eye-vP)*fogK)),1.);}`;
 // gold: what it gives back of a room that is bright above, with dark between (k: 1 a flame, 2 wax)
 const GVS = `precision highp float;in vec3 position,normal;in vec4 tint;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;out vec3 vP,vN;out vec4 vC;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=mat3(modelMatrix)*normal;vC=tint;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const GOLD = HEAD + ST + FOG + `in vec3 vP,vN;in vec4 vC;out vec4 o;uniform vec3 eye;uniform float T;void main(){if(vP.y<low)discard;vec3 N=normalize(vN),V=normalize(eye-vP);if(dot(N,V)<0.)N=-N;vec3 c;if(vC.a>.75){float f=.90+.10*sin(T*7.+vP.x*1.7+vP.z*2.3);c=mix(vC.rgb*f,mix(vec3(1.,.30,.20),vec3(.40,1.,.55),green)*f,redAt(vP)*.8);}else if(vC.a>.35){vec3 R=reflect(-V,N);float h=R.y,b=.5+.5*sin(R.x*5.+R.z*3.+vP.y*.05);float s=.10+.55*smoothstep(-.1,.85,h)*(.45+.55*b)+.22*smoothstep(.35,.0,abs(h+.25));s+=.9*pow(max(0.,dot(N,normalize(vec3(.25,.86,.42)+V))),36.);c=st(vC.rgb*s*1.5+vC.rgb*vC.rgb*.08);}
@@ -62,7 +64,7 @@ const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = Ma
 function join(P, names, b, k, w = b[1] - b[0], h = b[3] - b[2]) { const [c, g] = cvs(w * k, h * k); for (const n of names) { const im = P.im[n], q = P.D.at[n]; if (im && q) g.drawImage(im, (q[0] - b[0]) * k, (b[3] - (GB - q[1])) * k, q[2] * k, q[3] * k); } return c; }
 export class Hall {
   constructor(pl) { this.pl = pl; this.scene = new THREE.Scene(); this.step = 0; this.done = false; this.tx = []; const o = new THREE.DataTexture(new Uint8Array(4), 1, 1); o.needsUpdate = true; this.blank = o;
-    const f = v => ({ value: v }), u = this.u = { dawn: f(new THREE.Vector4()), red: f(0), green: f(0), dim: f(0), down: f(1), fogC: f(V3()), fogK: f(0), low: f(-1e6), eye: f(V3()), T: pl.u.T, home: f(0), mK: f(0), mS: f(new THREE.Vector2(1, 1)), mir: f(o), gate: f(new THREE.Vector4()) }; for (const k of ['A', 'C', 'B', 'N', 'E', 'K', 'S', 'L', 'R', 'X', 'D']) u['t' + k] = f(o); for (const k of Object.keys(BOX)) u['b' + k] = f(v4(BOX[k]));
+    const f = v => ({ value: v }), u = this.u = { dawn: f(new THREE.Vector4()), red: f(0), green: f(0), dim: f(0), down: f(1), fogC: f(V3()), fogK: f(0), low: f(-1e6), eye: f(V3()), T: pl.u.T, home: f(0), mK: f(0), mS: f(new THREE.Vector2(1, 1)), mir: f(o), svc: f(0), gate: f(new THREE.Vector4()) }; for (const k of ['A', 'C', 'B', 'N', 'E', 'K', 'S', 'L', 'R', 'X', 'D']) u['t' + k] = f(o); for (const k of Object.keys(BOX)) u['b' + k] = f(v4(BOX[k]));
     const D = { side: THREE.DoubleSide }; this.m = { room: raw(VS, FS, u, D), floor: raw(GVS.replace('in vec3 position,normal;in vec4 tint;', 'in vec3 position;const vec3 normal=vec3(0.,1.,0.);const vec4 tint=vec4(1.);'), FLOOR, u, D), gold: raw(GVS, GOLD, u, D), god: raw(GVS, GOD, u, D), rail: raw(VS, RAIL, u, D), crack: raw(VS, CRACK, u, { side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), zrail: raw(`precision highp float;in vec3 position;in vec2 uv;uniform mat4 modelViewMatrix,projectionMatrix;out vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, ZRAIL, u, D) }; this.outer = []; this.solid = []; }
   // a piece a call: the pictures on the card one after another, then what is built
   warm() { if (this.done) return true; const A = here(); if (!A) return false; const [P, Q] = A, u = this.u, put = (k, t) => { u['t' + k].value = t; this.tx.push(t); }, W = THREE.MirroredRepeatWrapping, big = this.pl.ink.r.capabilities.maxTextureSize >= 4096 ? 1 : .55, all = n => [0, 1, 2, 3].map(i => n + i);
@@ -107,7 +109,7 @@ export class Hall {
   // the light round what burns
   glow(H) { const p = this.pl, s = p.scene, h = p.halos; p.scene = this.scene; const q = p.halo(H); p.scene = s; p.halos = h; return q; }
   now(t) { const B = S.ball, u = this.u; if (!B) return; { const g = B.lookG || 0, k = Math.min(1, (B.lookK || 0) + g); u.red.value = k; u.green.value = k > 0 ? Math.min(1, g / ((B.lookK || 0) + g)) : 0; } { const F = B.court ? courtFront(t) : 0; u.dawn.value.set(F, B.court ? courtSoft(F) : 1, B.court ? 1 : 0, 0); } u.dim.value = B.look === 'dim' ? 1 - .85 * u.red.value : 0;   // (the dance battle: the lamps come up again, in colour)
-    const D = B.door, op = v => D && D.v === v ? ease((t - D.t) / .4) : 0, o = { lobby: Math.max(op(2), B.lobbyDoor || 0), service: op(1) }; if (this.great) this.great.now(t);
+    const D = B.door, op = v => D && D.v === v ? ease((t - D.t) / .4) : 0, o = { lobby: Math.max(op(2), B.lobbyDoor || 0), service: B.boot ? -burst(t - B.boot.t0) : op(1) }; u.svc.value = B.boot ? cl(-o.service, 0, 1) : 0; if (this.great) this.great.now(t);
     for (const { m, x, z, s, w } of this.leaf) { m.matrix.makeTranslation(x, 0, z).multiply(new THREE.Matrix4().makeRotationY(s * o[w] * 1.45)).multiply(new THREE.Matrix4().makeTranslation(-x, 0, -z)); m.matrixWorldNeedsUpdate = true; }
     { const L = BALL.lift, U = B.lift || 0, k = hatchAt(U), w = (L.x1 - L.x0) / 2; (this.leaves || []).forEach((m, i) => { m.visible = k < 1; m.matrix.makeTranslation((i ? 1 : -1) * w * k, 0, 0); m.matrixWorldNeedsUpdate = true; }); if (this.lift) { this.lift.visible = U > .01; this.lift.matrix.makeTranslation(0, lerp(-L.deep, L.up, U * U * (3 - 2 * U)), 0); this.lift.matrixWorldNeedsUpdate = true; } }
     (this.cracks || []).forEach((m, i) => { m.visible = (B.cracks || []).some(k => (k.x > MID ? 1 : 0) === i && t >= k.t); });

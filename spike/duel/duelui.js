@@ -13,7 +13,7 @@ const DU=window.DUEL;if(!DU)return;
 const TONE={guard:'#a9c8ff',open:'#ff9d7a',coming:'#ffd36b',wind:'#ff6f6f',set:'#f2cf86',down:'#b9ae94'};
 const css=document.createElement('style');css.textContent=`
 .wrap[data-duel] #commands>:not(#duDock),.wrap[data-duel] #feelNext{display:none!important}
-.wrap.hud[data-duel] .commands{display:block!important}
+.wrap.hud[data-duel][data-hud="play"] .commands{display:block!important}
 .wrap.hud[data-duel]:not([data-mode="port"]) .commands{left:50%!important;right:auto!important;width:min(1120px,calc(100% - 20px));transform:translateX(-50%);padding:5px;background:rgba(10,8,14,.9);border:1px solid var(--gl-line2)}
 .wrap:not([data-duel]) #duDock{display:none}
 #duDock{display:grid;gap:5px;font-family:var(--ui)}

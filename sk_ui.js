@@ -594,9 +594,12 @@ function drawTurned(f,trails,sp){
     const p0=f.p,fa0=f.facing;f.p=P;f.facing=faD;f._yaw=yaw;f._headYaw=hy;f._latArm=kA;f._latLeg=.45+.55*kA;f._spinU=sp?u:Math.asin(.45*Math.abs(Math.sin(ynew)))/Math.PI;f._phys={p:p0,fa:fa0,mir,cx};
     try{drawFighter(f);}finally{f.p=p0;f.facing=fa0;f._yaw=0;f._headYaw=undefined;f._latArm=undefined;f._latLeg=undefined;f._spinU=null;f._phys=undefined;}}
   if(sp)drawSwirl(f,u,cx,false);}
+// how far round out of his profile a scene has him, into the picture (a man facing right: more than 0) or out of it: f.askew, from a to b over dur of a second. Only drawing
+function askewAt(f){const q=f.askew;return q?lerp(q.a,q.b,sstep(clamp((S.t-q.t0)/q.dur,0,1))):0;}
 // one fighter as the draw list has him, in his depth's frame
 function drawFighterItem(f,trails){
   const sp=f.spin&&S.t>=f.spin.t0&&S.t<=f.spin.t1?f.spin:null;
+  if(f.askew&&!sp&&turnsRound(f)){f._yaw=f._headYaw=askewAt(f);try{if(trails)trails();drawFighter(f);}finally{f._yaw=0;f._headYaw=undefined;}return;}
   // a spin: Kael and the cast turn round in the round (their looks draw them turned: f._yaw, FigKit.spinYaw), shoulders, arms,
   // head and coat each as they are seen; the old figures are squeezed across and back as before
   // (Kael: his turns round and his spins, drawTurned)
