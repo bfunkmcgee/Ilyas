@@ -5,7 +5,7 @@
 // of a bud, his arms stand out from under the hood like a spider's legs.
 // Everything is in his own measures: x before him, y up, z out to his right. Nothing here writes to the game.
 import { TAU, cl, lerp, ease, add, sub, mul, nrm, cross, dot, len, mix, madd, reach } from './shape.js';
-import { I, FIRE, Sol, sheet, rows, block, rod, cable, wound, wheel, piston, cutout, plate, stepped, graft, flame, visage, mandible, lenses, PIN, slit, cylinder, ramrod, eyelet, frame, facing, along, slung, Many, Cords, lathe, crv, pipe } from './clockwork.js';
+import { I, FIRE, Sol, sheet, rows, block, rod, cable, wound, wheel, piston, cutout, plate, stepped, graft, flame, visage, mandible, PIN, slit, cylinder, ramrod, eyelet, frame, facing, along, slung, Many, Cords, lathe, crv, pipe } from './clockwork.js';
 import { candle } from './chaperone_a.js';
 const PI = Math.PI;
 export const P = { tyre: '#141519', gun: '#2e3138', gun2: '#1a1c21', gun3: '#4b505a', steel: '#929ba8', steel2: '#5d6470', gilt: '#c3954e', gilt2: '#80602f', black: '#15171b', bone: '#dccba8', pit: '#08080b', mask: '#3a3d45', mask2: '#949ba7', wax: '#cdbd95' };
@@ -75,7 +75,7 @@ const ROPE = 12;
 
 export const WARRIOR = { P, FACE, down: 6.0, tips: TIPS,
   build: { wide: 1.0, span: 1.13, stance: 1.16, chest: 1.0, waist: .62, hips: .86, belly: 1.0, back: 1.0, neck: 1.0, shoulder: 1.0, arms: .95, legs: .95, hands: 1.12, feet: .98 }, headK: .84, sink: .6, heel: 3.0,
-  head, hair: helm, eyes: () => lenses(FACE), jaw: () => mandible(P, FACE), pin: PIN(FACE), fist, open, foot, bones: { chest, pelvis, upper, fore, thigh, shin },
+  head, hair: helm, face: FACE, jaw: () => mandible(P, FACE), pin: PIN(FACE), fist, open, foot, bones: { chest, pelvis, upper, fore, thigh, shin },
   many(T, add3) { T.back = add3(new Many(once('bone', bone), 7)); T.leaf = add3(new Many(geoOf(SCALES[0]), SCALES.length, { own: SCALES.map(geoOf), to: once('scale', () => plate(SCALE)) })); T.horn = add3(new Many(once('horn', horn), 2)); T.cyl = add3(new Many(once('cyl', () => cylinder(10, 1.0, P)), 8)); T.ram = add3(new Many(once('ram', () => ramrod(.60, P)), 8)); T.pinned = add3(new Many(once('eyelet', () => eyelet(1.15, P)), 8)); T.rod1 = add3(new Many(once('rod1', () => rodOf(L1, 1.15)), N)); T.rod2 = add3(new Many(once('rod2', () => rodOf(L2, .95)), N)); T.wax = add3(new Many(once('socket', socket), N)); T.fire = add3(new Many(once('flame', flame), N + 2)); T.cord = add3(new Cords(4, ROPE, .72, { on: 'rope', per: 1.9, seg: 5 })); T.wheel = add3(new Many(once('shoulder', () => { const S = new Sol(); wheel(S, [0, 0, 0], [0, 0, 1], 6.2, 5.8, P, { lit: true, teeth: 14 }); return S.geo(); }), 2)); },
   on(T, B) { const { C, H, sz, g, fan, now, dead } = B, o = { leaf: [], arm: [], cord: [], back: [], wheel: [], horn: [], ram: [] }, at = (f, p) => madd(f.o, f.x, p[0] * f.k, f.y, p[1] * f.k, f.z, p[2] * f.k), far = (f, v) => madd([0, 0, 0], f.x, v[0], f.y, v[1], f.z, v[2]);
     { const a = at(C, [2.6, -17.4, 0]), b = at(H, [1.4, 5.4, 0]), m = madd(mix(a, b, .5), B.spine, sz * .5); for (let i = 0; i < 7; i++) { const u = i / 6, p = mix(mix(a, m, u), mix(m, b, u), u), d = nrm(sub(mix(m, b, u), mix(a, m, u))); o.back.push(facing(p, mul(d, -1), nrm(mix(C.z, H.z, u)), sz)); } } o.back.forEach(f => { const x = f.x, z = f.z; f.z = mul(x, -1); f.x = z; });

@@ -143,8 +143,8 @@ const SHOTS = {
   e_rise(t, d) { const T = BALL.toys[0], u = ease(t / d); return { p: [T.x + lerp(150, 164, u), lerp(34, 42, u), -T.d + lerp(74, 60, u)], t: [T.x, lerp(66, 112, ease(t / d * 1.2)), -T.d], fov: 60, who: 'W' }; },
   e_rise2(t, d) { const T = BALL.toys[1], u = ease(t / d); return { p: [T.x - lerp(168, 158, u), lerp(36, 40, u), -T.d + lerp(74, 64, u)], t: [T.x, lerp(80, 122, ease(t / d * 1.2)), -T.d], fov: 62, who: 'W' }; },
   // each of them says his piece, from low before him; and her, hearing it
-  e_please(t, d) { const T = BALL.toys[0], u = ease(t / d); return { p: [T.x + lerp(104, 92, u), lerp(136, 142, u), -T.d + lerp(34, 28, u)], t: [T.x + 4, 156, -T.d], fov: 44, who: 'W', shake: .1 }; },
-  e_thanks(t, d) { const T = BALL.toys[1], u = ease(t / d); return { p: [T.x - lerp(104, 92, u), lerp(140, 146, u), -T.d + lerp(34, 28, u)], t: [T.x - 4, 164, -T.d], fov: 44, who: 'W', shake: .1 }; },
+  e_please(t, d) { const T = BALL.toys[0], u = ease(t / d); return { p: [T.x + lerp(88, 66, u), lerp(132, 139, u), -T.d + lerp(30, 20, u)], t: [T.x + 4, lerp(153, 145, u), -T.d], fov: 44, who: 'W', shake: .1 }; },
+  e_thanks(t, d) { const T = BALL.toys[1], u = ease(t / d); return { p: [T.x - lerp(88, 66, u), lerp(138, 148, u), -T.d + lerp(30, 20, u)], t: [T.x - 4, lerp(164, 158, u), -T.d], fov: 44, who: 'W', shake: .1 }; },
   e_manners(t, d, R) { return face(R.l, lerp(70, 60, ease(t / d)), -3, 17, 40, { who: 'KL', ty: -6 }); },
   e_mock(t, d, R) { const h = R.t.head, u = ease(t / d); return { p: rel(h, lerp(-46, -36, u), -10, lerp(80, 70, u)), t: rel(h, 0, -8, 0), fov: 40, who: 'T' }; },
   // she turns her back on them, and goes up

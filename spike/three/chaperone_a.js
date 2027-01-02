@@ -7,10 +7,10 @@
 // is drawn down into his chest, and is not drawn at all till it comes up (T.out, chaperone.js).
 // Everything is in his own measures (a man's, at 1.8 metres): x before him, y up, z out to his right. Nothing here writes to the game.
 import { TAU, cl, lerp, ease, add, sub, mul, nrm, cross, dot, len, mix, madd } from './shape.js';
-import { I, FIRE, Sol, sheet, rows, facets, block, rod, cable, wheel, piston, cutout, slat, flame, visage, mandible, lenses, PIN, plate, stepped, slit, cylinder, ramrod, eyelet, frame, facing, along, inside, between, turned, slung, lineMix, Many, Cords, uvOf, lathe, crv, pipe } from './clockwork.js';
+import { I, FIRE, Sol, sheet, rows, facets, block, rod, cable, wheel, piston, cutout, slat, flame, visage, mandible, PIN, plate, stepped, slit, cylinder, ramrod, eyelet, frame, facing, along, inside, between, turned, slung, lineMix, Many, Cords, uvOf, lathe, crv, pipe } from './clockwork.js';
 const PI = Math.PI;
 export const P = { tyre: '#19181c', gun: '#302e34', gun2: '#1b1a1e', gun3: '#4a4750', steel: '#a8a5b2', steel2: '#6d6a76', gilt: '#cb9b52', gilt2: '#8b6838', black: '#151218', bone: '#d8ccb2', pit: '#080609', mask: '#3a3840', mask2: '#8d8a97', wax: '#d8c3a0' };
-const FACE = { w: 1, low: 1, lens: 1.0, fang: 2.2, vents: 3, tusk: [[[9.6, -7.6, 3.6], [10.4, -7.4, 5.6], [10.2, -5.6, 8.2], [10.0, -2.6, 9.9], [10.3, .8, 10.4]], 1.0] };
+const FACE = { w: 1, low: 1, drop: .68, lens: 1.0, fang: 2.2, vents: 3, tusk: [[[9.6, -7.6, 3.6], [10.4, -7.4, 5.6], [10.2, -5.6, 8.2], [10.0, -2.6, 9.9], [10.3, .8, 10.4]], 1.0] };
 
 // ---------- his body ----------
 function chest() { const S = new Sol(); S.egg([-1.2, -12.5, 0], [5.0, 0, 0], [0, 12.2, 0], [0, 0, 8.4], P.pit, I.inner);
@@ -102,7 +102,7 @@ const SLOT = Array.from({ length: N }, (_, n) => { const a = (n + .5) / N * TAU,
 
 export const WARRIOR = { P, FACE, down: 6.6, tips: TIPS,
   build: { wide: 1.14, span: 1.20, stance: 1.34, chest: 1.12, waist: .80, hips: .92, belly: 1.0, back: 1.05, neck: 1.1, shoulder: 1.0, arms: 1.0, legs: 1.0, hands: 1.22, feet: .98 }, headK: .93, sink: 3.0, heel: 3.6,
-  head, hair: helm, eyes: () => lenses(FACE), jaw: () => mandible(P, FACE), pin: PIN(FACE), fist, open, foot,
+  head, hair: helm, face: FACE, jaw: () => mandible(P, FACE), pin: PIN(FACE), fist, open, foot,
   bones: { chest, pelvis, upper, fore, thigh, shin },
   // ---------- what there are many of, made for one of him ----------
   many(T, add3) { const fr = [0, 120 / 1024];

@@ -224,7 +224,9 @@ HANDS.rapier.big={R:A=>A.arm*.80+LEN.rapier*.94,d1:()=>LEN.rapier*.98,two:()=>OU
 // should take for that: up over his head; out behind him, level, and low; the point by his ear
 const GD={blade:{hx:.16,hy:.10,w:-1.66,gw:.4,off:[.1,.3],crouch:.94,lean:.02,sf:.32,sb:-.34},glaive:{hx:.26,hy:.02,w:-1.34,gw:.5,off:[.1,.3],crouch:.92,lean:.02,sf:.30,sb:-.34},rapier:{hx:.50,hy:.16,w:-.16,gw:-.55,off:UP,crouch:.84,lean:-.03,sf:.36,sb:-.36}};
 const WD={blade:{hx:-.02,hy:-.98,w:-2.15,off:[.1,-.9],crouch:.94,lean:-.10,sf:.34,sb:-.40},glaive:{hx:-.42,hy:-.02,w:-3.10,off:[0,0],crouch:.72,lean:.06,sf:.44,sb:-.50},rapier:{hx:-.12,hy:-.58,w:.08,off:[.54,-.24],crouch:.70,lean:-.14,sf:.46,sb:-.50}};
-{const sg=styleGuard;styleGuard=function(f){const g=sg.apply(this,arguments),k=f&&!f.dead&&!f.downed&&!f.clinch&&!f.mount?CH.big.of(f):null;return k?{...g,gw:0,...(f._duW?WD[k]:GD[k])}:g;};}
-{const ga=Fighter.prototype.guardArm;Fighter.prototype.guardArm=function(){const g=ga.apply(this,arguments),k=this.dead||this.downed||this.clinch||this.posture==='off'?null:CH.big.of(this);return k==='blade'||k==='glaive'?{...g,off:{fn:along(this,k==='blade'?-9:-24)}}:g;};}
+// (in a scene the two machines hold what they have as the scene was made for: so that no blade is before a face that is talking)
+const stands=f=>{const k=CH.big.of(f);return k&&k!=='rapier'&&(S.cut||!window.DUEL.live())?null:k;};
+{const sg=styleGuard;styleGuard=function(f){const g=sg.apply(this,arguments),k=f&&!f.dead&&!f.downed&&!f.clinch&&!f.mount?stands(f):null;return k?{...g,gw:0,...(f._duW?WD[k]:GD[k])}:g;};}
+{const ga=Fighter.prototype.guardArm;Fighter.prototype.guardArm=function(){const g=ga.apply(this,arguments),k=this.dead||this.downed||this.clinch||this.posture==='off'?null:stands(this);return k==='blade'||k==='glaive'?{...g,off:{fn:along(this,k==='blade'?-9:-24)}}:g;};}
 })();
 // ===== THE HANDS OF THE BALL, END =====
