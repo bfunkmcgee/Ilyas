@@ -104,8 +104,7 @@ void main(){if(vP.y<low)discard;int k=int(vK+.5);vec3 P=vP-vec3(${wing ? WD.x : 
 #define POINT(AT,RAD,COL){vec3 d_=(AT)-P;float q_=length(d_);LAMP(d_/q_,(COL)/(1.+q_*q_/((RAD)*(RAD))))}
 ${wing ? `
  LAMP(normalize(vec3(.16,.84,.52)),vec3(.90,1.,.84)*1.55*sh)
- LAMP(normalize(vec3(.12,.10,1.)),vec3(.84,.90,.72)*.46)
- POINT(vec3(-98.,118.,34.),62.,vec3(1.,.55,.17)*2.1)` : `
+ LAMP(normalize(vec3(.12,.10,1.)),vec3(.84,.90,.72)*.46)` : `
  LAMP(normalize(vec3(.46,.66,.60)),vec3(1.,.77,.52)*1.25*sh)
  LAMP(normalize(vec3(-.25,.10,1.)),vec3(1.,.80,.58)*.34)
  POINT(vec3(-87.,160.,17.),42.,vec3(1.,.66,.34)*1.9)
@@ -114,7 +113,7 @@ ${wing ? `
  ${wing ? '' : `POINT(vec3(${HW + 38}.,118.,16.),11.,vec3(1.,.12,.08)*.55)`}
  if(svc>.01){vec3 d=vec3(-4.,136.,-58.)-P;float r=length(d);LAMP(d/r,${wing ? 'vec3(1.,.62,.27)' : 'vec3(.90,1.02,.84)'}*3.4*svc/(1.+r*r/5200.))}
  // and what shines gives back of the room: lamps high up, the dark between, the floor
- float hi=smoothstep(-.05,.75,R.y),b=.5+.5*sin(R.x*6.+P.y*.06+1.);vec3 env=${wing ? 'mix(vec3(.040,.048,.034),vec3(.56,.64,.52)*(.45+.75*b),hi)+vec3(.62,.34,.11)*exp(-abs(R.y-.10)*7.)*smoothstep(.1,-.8,R.x)*(1.-rough)' : 'mix(vec3(.050,.032,.022),vec3(.62,.43,.27)*(.45+.75*b),hi)+vec3(.55,.37,.22)*exp(-abs(R.y-.16)*9.)*(.35+.65*smoothstep(-.3,.6,R.x))*(1.-rough)'};env*=mix(1.,.55,rough);
+ float hi=smoothstep(-.05,.75,R.y),b=.5+.5*sin(R.x*6.+P.y*.06+1.);vec3 env=${wing ? 'mix(vec3(.040,.048,.034),vec3(.56,.64,.52)*(.45+.75*b),hi)' : 'mix(vec3(.050,.032,.022),vec3(.62,.43,.27)*(.45+.75*b),hi)+vec3(.55,.37,.22)*exp(-abs(R.y-.16)*9.)*(.35+.65*smoothstep(-.3,.6,R.x))*(1.-rough)'};env*=mix(1.,.55,rough);
  vec3 amb=${wing ? 'mix(vec3(.062,.070,.046),vec3(.19,.21,.16),N.y*.5+.5)*1.3' : 'mix(vec3(.075,.046,.030),vec3(.20,.145,.10),N.y*.5+.5)*1.25'};
  c=df*(ld*1.05+amb*ao)+(F0+(1.-F0)*fr*.35*(1.-rough))*(env*ao*(.55+.45*sh)+sp*.55);
  c=st(cap(tone(c*.92),.66));o=vec4(mix(fogC,c,exp(-length(eye-vP)*fogK)),1.);}`;

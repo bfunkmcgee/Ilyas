@@ -6,7 +6,7 @@ import kit, office; from kit import Bag, put, S, N, nodes, sett, TAU
 TEX = os.environ.get('TEX', '/tmp/hallway-tex')
 FAR, TOP, X1 = 206, 252, 1040
 COVER = [(168, 16, 96), (372, 84, 170), (452, 14, 84), (560, 78, 168)]; CW, CH = 30, 84   # (WING.cover; the slab's thickness and height, DIV_MAT.concrete)
-DOOR = (826, 70, 154); GLASS = (722, 34, 54, 214); LAMPS = [104, 240, 376, 512, 636, 840, 990]; PART = -14
+DOOR = (826, 70, 154); LAMPS = [104, 240, 376, 512, 636, 738, 840, 990]; PART = -14
 def mats():
     M = kit.materials()
     def photo(name, f, col, rough, metal, k=2.6, dark=.0, coat=0., bump=.0):
@@ -22,8 +22,8 @@ def mats():
     glow('seam', (1., .42, .08), .30); glow('seam2', (1., .44, .09), .95); glow('tube', (.88, 1., .90), 7.); glow('bulk', (1., .70, .34), 4.2); glow('led', (1., .10, .05), 5.); glow('ledg', (.25, 1., .45), 2.5); glow('scr', (.16, .42, .55), .55)
     def pic(name, f, x0, h0, w, h, st, tint=(1, 1, 1)):
         m, t, b = nodes(name); n = N(t); q = n.n('SeparateXYZ', {'Vector': n.P}).outputs; g = t.nodes.new('ShaderNodeTexImage'); g.image = bpy.data.images.load(os.path.join(TEX, f)); g.extension = 'EXTEND'
-        t.links.new(n.n('CombineXYZ', {'X': n.math('DIVIDE', n.math('SUBTRACT', q[0], x0 * S), w * S), 'Y': n.math('DIVIDE', n.math('SUBTRACT', q[2], h0 * S), h * S)}).outputs[0], g.inputs[0]); sett(b, n, col=(.02, .015, .01) if 'feed' not in name else (0, 0, 0), rough=.12, spec=.5 if 'feed' not in name else 0., emit=g.outputs[0], es=st); M[name] = m
-    pic('glass', 'glass.png', GLASS[0] - GLASS[1], GLASS[2], GLASS[1] * 2, GLASS[3] - GLASS[2], 2.0); pic('pane', 'pane.png', DOOR[0] - 20, 98, 40, 46, 1.5); pic('ball', 'ball.png', DOOR[0] - 62, -6, 124, 190, 1.25)
+        t.links.new(n.n('CombineXYZ', {'X': n.math('DIVIDE', n.math('SUBTRACT', q[0], x0 * S), w * S), 'Y': n.math('DIVIDE', n.math('SUBTRACT', q[2], h0 * S), h * S)}).outputs[0], g.inputs[0]); sett(b, n, col=(.02, .015, .01) if 'feed' not in name else (0, 0, 0), rough=.12, spec=0. if 'feed' in name or name == 'ball' else .5, emit=g.outputs[0], es=st); M[name] = m
+    pic('pane', 'pane.png', DOOR[0] - 20, 98, 40, 46, 1.5); pic('ball', 'ball.png', DOOR[0] - 62, -6, 124, 190, 1.68, (.87, 1.02, 1.6))   # (across.py's, as it was lit: developed here with the rest, its warmth taken back to the ballroom's own)
     def plain(name, c, rough, metal=0.): m, t, b = nodes(name); n = N(t); sett(b, n, col=c, rough=rough, metal=metal); M[name] = m
     plain('orange', (.55, .10, .02), .4); plain('redp', (.40, .02, .015), .4); plain('line', (.24, .25, .21), .55); plain('rib', (.022, .027, .023), .5); plain('cable', (.018, .018, .020), .45); plain('cableR', (.14, .022, .014), .45); plain('soot', (.016, .017, .019), .8); plain('duct', (.095, .100, .100), .42, .6); plain('rubber', (.02, .02, .02), .7)
     office.mats(M, photo, pic, plain, glow)
@@ -77,16 +77,15 @@ def door(b, x, w, h):
     b.box('gun', x - 4, r - 8, h - 9, h - 4.5, d - 6, d - 1.5); b.tube('steel', [(x - 2, h - 6.5, d - 7), (x + 20, h - 5.5, d - 8)], 1., 6); b.box('worn', l + 14, r - 14, 9, 19, d - 2.6, d - 1.6)
 def build(cover=0, open_=False):
     bpy.ops.wm.read_factory_settings(use_empty=True); kit.ROOT = None; M = mats(); W, U, F, D, L = Bag(), Bag(), Bag(), Bag(), []; d = FAR; rs = np.random.default_rng(11)
-    dx, dw, dh = DOOR; gx, gw, gh0, gh1 = GLASS; P0, P1 = dx - dw / 2 - 15, dx + dw / 2 + 15; G0, G1 = gx - gw - 9, gx + gw + 9
-    # ---- the wall's own body, with the slots for the cover, the glass and the door left out of it
-    holes = [(c[0] - CW / 2 - 2, c[0] + CW / 2 + 2, CH + 3) for c in COVER]; xs = [PART] + [q for a, c, _ in holes for q in (a, c)] + [G0 + 8, G1 - 8, P0 + 13, P1 - 13, X1]
+    dx, dw, dh = DOOR; P0, P1 = dx - dw / 2 - 15, dx + dw / 2 + 15
+    # ---- the wall's own body, with the slots for the cover, the door left out of it
+    holes = [(c[0] - CW / 2 - 2, c[0] + CW / 2 + 2, CH + 3) for c in COVER]; xs = [PART] + [q for a, c, _ in holes for q in (a, c)] + [P0 + 13, P1 - 13, X1]
     for i in range(0, len(xs), 2): W.box('gun', xs[i], xs[i + 1], 0, 92, d + 1, d + 9)
     for a, c, h in holes: W.box('gun', a - 1, c + 1, h, 92, d + 1, d + 9)
-    W.box('gun', G0 + 7, G1 - 7, 0, gh0 - 5, d + 1, d + 9)
-    for a, c in ((PART, G0 + 8), (G1 - 8, P0 + 13), (P1 - 13, X1)): W.box('gun', a, c, 91, TOP, d + 1, d + 9)
-    W.box('gun', P0 + 12, P1 - 12, dh + 1, TOP, d + 1, d + 9); W.box('gun', G0 + 7, G1 - 7, 214, TOP, d + 1, d + 9)
+    for a, c in ((PART, P0 + 13), (P1 - 13, X1)): W.box('gun', a, c, 91, TOP, d + 1, d + 9)
+    W.box('gun', P0 + 12, P1 - 12, dh + 1, TOP, d + 1, d + 9)
     # ---- the low part: his second picture's framed panels, as high as his first one's; the four that are cover stand among them
-    edges = [(PART + 6, 60), (60, 104), (104, 149), (187, 262), (262, 308), (308, 353), (391, 433), (471, 541), (579, 640), (640, G0 - 2)]
+    edges = [(PART + 6, 60), (60, 104), (104, 149), (187, 262), (262, 308), (308, 353), (391, 433), (471, 541), (579, 640), (640, 707), (707, P0 - 2)]
     for i, (a, c) in enumerate(edges):
         panel(W, 'worn' if i in (1, 5, 8) else 'plate', a, c, 9, 86, d - 1.6, bolts=False)
         if i in (1,):   # a louvre and a locker's catch
@@ -100,20 +99,20 @@ def build(cover=0, open_=False):
         [W.box('seam2', q - .5, q + .5, 5, h - 3, d + 6, d + 7) for q in (a + .7, c - .7)]
         if cover: L.append(('point', ((a + c) / 2, h - 14, d + 40), 5, (1., .46, .12), .34)); [W.box('steel', (a + c) / 2 + q - 1, (a + c) / 2 + q + 1, 0, 2, d + 6, d + 96) for q in (-10, 10)]; [W.box('gun', a + 1, c - 1, 0, h, d + q, d + q + 3) for q in (92,)]; [W.box('gun', a, a + 2.4, 0, h, d + q, d + q + 4) for q in (24, 48, 72)]
     # the foot of the wall, the rail
-    cut = sorted([(a - 3, c + 3) for a, c, _ in holes] + [(G0, G1), (P0, P1)]); a = PART
+    cut = sorted([(a - 3, c + 3) for a, c, _ in holes] + [(P0, P1)]); a = PART
     for c0, c1 in cut + [(X1, X1)]:
         if c0 > a: W.box('gun', a, c0, 0, 7, d - 5, d); W.box('rubber', a, c0, 7, 8.6, d - 4, d)
         a = c1
-    for a, c in ((PART + 8, G0 - 3), (G1 + 1, P0 - 2), (P1 + 2, X1)):
+    for a, c in ((PART + 8, P0 - 2), (P1 + 2, X1)):
         W.tube('gun', [(a, 95, d - 9), (c, 95, d - 9)], 2.9, 10); W.tube('brass', [(a, 101, d - 7), (c, 101, d - 7)], .95, 8); W.box('gun', a, c, 88.5, 91.4, d - 2.4, d + 1)
         for q in np.arange(a + 14, c - 6, 73): W.box('gun', q - 2, q + 2, 90, 103, d - 12.5, d); W.tube('bronze', [(q, 91.6, d - 9), (q, 98.4, d - 9)], 3.5, 10)
     # ---- the field over the rail: his brushed plates, a gilt light in the joints
-    S0 = [PART + 6, 38, 82, 146, 258, 366, 474, 588, 648, G0]; lit = {82, 146, 258, 366, 474, 588}
+    S0 = [PART + 6, 38, 82, 146, 258, 366, 474, 588, 648, 712, P0]; lit = {82, 146, 258, 366, 474, 588, 712}
     for a, c in zip(S0, S0[1:]):
         small = c - a < 70; mt = 'worn' if (a in (82, 588)) else 'plate'
         for h0, h1 in ((104, 190), (190, 222)) if not small else ((104, 150), (150, 190), (190, 222)): panel(W, mt, a, c, h0, h1, d - 1.5)
     for q in lit: W.box('seam', q - .45, q + .45, 104, 222, d - .9, d + .2)
-    W.box('seam', 82, G0, 221.6, 222.5, d - 1.4, d)
+    W.box('seam', 82, P0, 221.6, 222.5, d - 1.4, d)
     # what hangs on it: two lamps in cages, switches, a box with its pipe, a plate
     for x, h in ((21, 150), (627, 150)):
         W.box('gun', x - 14, x + 14, h - 10, h + 10, d - 4, d - 1); W.prism('steel', [(p[0], p[1]) for p in loop(x - 13, x + 13, h - 9, h + 9, 0, 4)], d - 6, d - 3); W.prism('bulk', [(p[0], p[1]) for p in loop(x - 10, x + 10, h - 6.4, h + 6.4, 0, 2.6)], d - 8, d - 5); [W.tube('steel', [(x + q, h - 7.6, d - 6), (x + q, h - 7.6, d - 9), (x + q, h + 7.6, d - 9), (x + q, h + 7.6, d - 6)], .45, 5) for q in (-6, 0, 6)]
@@ -129,18 +128,6 @@ def build(cover=0, open_=False):
     for x in LAMPS:
         W.box('gun', x - 25, x + 25, 216.6, 223.6, d - 17, d - 1); W.box('steel', x - 26, x + 26, 222.4, 224.4, d - 18, d - 1); W.box('tube', x - 22, x + 22, 215.2, 217.2, d - 15.4, d - 5)
         W.box('tube', x - 21.6, x + 21.6, 217.8, 221.4, d - 17.7, d - 17); L.append(('strip', (x, 214, d - 13), (42, 7), .42, (.88, 1., .88), 1.15))
-    # ---- the glass: the ball, seen through the house's own arch (his second and third pictures have it on the side wall, which the page looks past; here it stands in the wall beside the door)
-    A = ogive(gx, gw, gh0, 152, gh1); W.prism('glass', A, d + 3, d + 4)
-    for off, m, r, z in ((6.5, 'gun', 3.4, 2), (2.6, 'steel', 1.8, 4.4), (.4, 'brass', .9, 5.6)): B = ogive(gx, gw + off, gh0 - off, 152, gh1 + off * 1.25); W.tube(m, [(x, h, d - z + 2) for x, h in B], r, 8, close=True)
-    B = ogive(gx, gw + 4.4, gh0 - 4, 152, gh1 + 5.4); W.tube('seam2', [(x, h, d - 3) for x, h in B], .55, 5); W.box('armor', G0, G1, 0, gh0 - 7, d - 3, d + 2)
-    for a, c in ((G0 + 4, gx - 1), (gx + 1, G1 - 4)): W.prism('worn', [(p[0], p[1]) for p in loop(a, c, 10, gh0 - 12, 0, 6, 1, True)], d - 5, d - 2); W.tube('bronze', loop(a + 1, c - 1, 11, gh0 - 13, d - 5, 6, 1, True), .7, 5, close=True)
-    W.box('worn', G0 + 6, G1 - 6, gh0 - 6, 216, d + 5, d + 9); [W.leaf('bronze', (gx + s * 31, 206, d + 4), math.pi / 2 + s * .75, 13, 6, 2.) for s in (-1, 1)]
-    W.box('gun', gx - 1.7, gx + 1.7, gh0, gh1 - 5, d - 2, d + 3); W.box('gun', gx - gw, gx + gw, 150, 153.4, d - 2, d + 3); [W.box('brass', gx - gw, gx + gw, q, q + .8, d - 3, d) for q in (149, 153.4)]
-    for s in (-1, 1):   # and its tracery, two stems a pane that part and meet again
-        for k, (o, amp) in enumerate(((.5, 9), (.5, -9))):
-            P = [(gx + s * (gw * o + 1 + amp * math.sin(t * math.pi * 2.) * (1 - .25 * t)), gh0 + t * (149 - gh0), d + 1.4) for t in np.linspace(0, 1, 36)]; W.tube('gun', P, .72, 5)
-        P = [(gx + s * (2 + (gw - 8) * (1 - t) ** 1.4 * (.55 + .45 * math.cos(t * 2.2))), 154 + t * 50, d + 1.4) for t in np.linspace(0, 1, 24)]; W.tube('gun', P, .72, 5)
-    L.append(('point', (gx, 120, d - 30), 26, (1., .60, .24), .8)); L.append(('spot', (gx, 150, d - 4), (0, -.85, -.6), 1.25, (1., .60, .25), 1.5))
     # ---- the door in its frame, with a line of light round it
     l, r = dx - dw / 2, dx + dw / 2; T = 180
     for a, c in ((P0, l), (r, P1)): W.box('plate', a, c, 0, T, d - 4, d + 6)
@@ -150,13 +137,12 @@ def build(cover=0, open_=False):
     W.box('gun', dx - 17, dx + 17, 164, 172, d - 10, d - 3); W.box('tube', dx - 14, dx + 14, 163, 165, d - 9, d - 4); L.append(('strip', (dx, 161, d - 9), (26, 5), .5, (.90, 1., .90), .62))
     W.box('gun', P0 + 3.2, P0 + 12.6, 84, 102, d - 7, d - 3); W.box('led', P0 + 6, P0 + 10, 96.4, 98.4, d - 7.8, d - 6.8); W.box('steel', P0 + 5, P0 + 11, 87, 93, d - 7.7, d - 6.8); W.box('gun', l, r, 0, .8, d - 8, d + 12)
     if not open_: door(D, dx, dw, dh)
-    # behind it: a step of the passage, and the ball
-    b = W; b.box('gun', l - 2, l, 0, dh, d + 6, d + 62); b.box('gun', r, r + 2, 0, dh, d + 6, d + 62); b.box('gun', l, r, dh, dh + 2, d + 6, d + 62); b.box('ball', l - 26, r + 26, 0, dh + 8, d + 70, d + 71)
-    if open_: L.append(('beam', (dx, 88, d + 50), (60, 130), None, (1., .64, .28), 2.0)); L.append(('point', (dx, 60, d - 26), 18, (1., .62, .28), .8))
+    # behind it: the thickness of the wall, and the ball's floor from there
+    b = W; b.box('gun', l - 2, l, 0, dh, d + 6, d + 12); b.box('gun', r, r + 2, 0, dh, d + 6, d + 12); b.box('gun', l, r, dh, dh + 2, d + 6, d + 12); b.box('ball', l - 26, r + 26, 0, dh + 8, d + 13, d + 14)
+    if open_: L.append(('beam', (dx, 88, d + 12.6), (60, 130), None, (1., .68, .36), 1.5)); L.append(('point', (dx, 60, d - 26), 18, (1., .62, .28), .8))
     # ---- what stands past the door, the ribs in the corners
     e = P1; panel(W, 'plate', e, e + 32, 104, 190, d - 1.5); panel(W, 'plate', e, X1, 190, 222, d - 1.5); panel(W, 'plate', e + 32, X1, 104, 190, d - 1.5); panel(W, 'worn', e, X1, 9, 86, d - 1.6)
-    panel(W, 'plate', G1, P0, 104, 222, d - 1.5, bolts=False); panel(W, 'plate', P0, P1, T, 222, d - 1.5)
-    if G1 + 3 < P0: panel(W, 'worn', G1, P0, 9, 86, d - 1.6, bolts=False)
+    panel(W, 'plate', P0, P1, T, 222, d - 1.5)
     for cx, s in ((PART + 8, 1), (e + 24, -1)):   # his second picture's: three mouldings swung up out of the corner to carry the pipes
         for k, (o, rr, m) in enumerate(((0, 3.6, 'gun'), (5.2, 1.8, 'steel'), (8.6, 2.6, 'gun'))):
             W.tube(m, [(cx + s * o, 140, d - 9), (cx + s * o, 152, d - 9)] + [(cx + s * (o + (74 - o) * (1 - math.cos(t))), 152 + (74 - o) * math.sin(t), d - 9 - 3 * math.sin(t)) for t in np.linspace(.05, math.pi / 2, 16)], rr, 8)
@@ -188,7 +174,7 @@ def build(cover=0, open_=False):
     if not open_: put('door', D.mesh('door', M), layer='door')
     for i, (x, a, c) in enumerate(COVER): b = Bag(); slab(b, c - a); put('slab%d' % i, b.mesh('slab%d' % i, M), x=x, d=a if cover else FAR - 3.4, layer='slab%d' % i)
     # the light of the hallway itself, over our heads
-    for x in LAMPS[:6]: L.append(('down', (x, 262, 40), (60, 60), None, (.88, 1., .90), .62))
+    for x in LAMPS[:7]: L.append(('down', (x, 262, 40), (60, 60), None, (.88, 1., .90), .62))
     # (a little from our side, from the right: what stands out in the room shows us its end and its flank)
     L.append(('fill', (980, 250, -460), (700, 260), None, (.86, 1., .92), 7.))
     return M, L

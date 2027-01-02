@@ -17,14 +17,11 @@ function kase(c,S0,t){const Q=G.case,x0=Q.x-Q.w/2,x1=Q.x+Q.w/2,o=S0.case||0;box(
     if(S0.gilt!=null){const u=clamp((t-S0.gilt)/.9,0,1),p=q(Q.x+Q.w/2-8,GB-Q.y-10,G.far-4);c.fillStyle=`rgba(255,214,110,${(.8*Math.sin(Math.PI*Math.min(1,u*1.1))).toFixed(3)})`;c.beginPath();c.arc(p.x,p.y,5+9*u,0,Math.PI*2);c.fill();}
     c.save();c.globalAlpha=.34;box(c,x0,x1,Q.y+Q.h*o,Q.y+Q.h+Q.h*o,G.far-4,'#dfe8f0');c.restore();line(c,[q(x0,GB-Q.y-Q.h*o,G.far-4),q(x1,GB-Q.y-Q.h*o,G.far-4)],'#c8ccd4',2);}
 // ---------- the pictures ----------
-// The hallway shut (hall), and what is laid over it: the slots in the wall and the shade on the floor when the cover is out (cover), the door open and the ball's light through it (open). Each
+// The hallway shut (hall), and what is laid over it: the slots in the wall and the shade on the floor when the cover is out (cover), the door open, with what lies across the ballroom from it and the ball's light on the floor (open). Each
 // slab of cover is a picture of its own (slab0 to 3), since people go before it and behind it.
 const PIC=()=>E.pic&&E.pic('service'),lay=(c,A,n,dx=0,dy=0)=>{const Q=A.D.at[n];c.drawImage(A.im[n],Q[0]+dx,Q[1]+dy,Q[2],Q[3]);};
 // the door's one leaf, from the picture it is shut in, swung away on its hinges at the right
 function leaf(c,A,o){const D=G.door,Q=A.D.at.hall,im=A.im.hall,d=G.far-5,X=D.x-D.w/2+.2*d,Y=GB-D.h-.75*d,k=im.width/Q[2],m=im.height/Q[3],w=D.w*(1-.88*o);c.drawImage(im,(X-Q[0])*k,(Y-Q[1])*m,D.w*k,D.h*m,X+D.w-w,Y,w,D.h);c.fillStyle=`rgba(10,8,6,${(.45*o).toFixed(3)})`;c.fillRect(X+D.w-w,Y,w,D.h);}
-// Who goes by behind the glass, while there is a ball: pairs of them, out of true, one way and the other
-const PAIRS=[[0,12,1,.78],[5.4,17,-1,.55]];
-let ghost=null;function shape(){if(ghost)return ghost;ghost=document.createElement('canvas');ghost.width=96;ghost.height=160;const g=ghost.getContext('2d'),b=(x,y,rx,ry,a)=>{g.save();g.translate(x,y);g.scale(rx,ry);const r=g.createRadialGradient(0,0,0,0,0,1);r.addColorStop(0,`rgba(44,18,6,${a})`);r.addColorStop(.66,`rgba(44,18,6,${a*.86})`);r.addColorStop(1,'rgba(44,18,6,0)');g.fillStyle=r;g.fillRect(-1,-1,2,2);g.restore();};b(37,22,11,14,.85);b(56,29,10,13,.85);b(34,62,17,38,.8);b(60,68,15,36,.8);b(47,58,17,9,.6);b(62,122,30,50,.75);b(34,122,17,48,.7);return ghost;}
 // ---------- the office's own ----------
 // The three monitors: their pictures are in the wall's. A brighter band rolls down each, and now and then one of them jumps
 const FEED=G.far-9;
@@ -48,11 +45,6 @@ function duetCase(c,S0,t){const Q=G.case,o=clamp(S0.case||0,0,1),top=Q.y+Q.h-5,l
   if(u>=0&&u<1){const y=CH(Q.y+5.6),k=Math.sin(Math.PI*Math.min(1,u*1.05)),g1=c.createRadialGradient(CX,y,0,CX,y,10+8*u);c.globalCompositeOperation='lighter';g1.addColorStop(0,`rgba(255,226,140,${(.95*k).toFixed(3)})`);g1.addColorStop(.35,`rgba(255,190,80,${(.5*k).toFixed(3)})`);g1.addColorStop(1,'rgba(255,170,60,0)');c.fillStyle=g1;c.fillRect(CX-20,y-20,40,40);
     if(u>.25){const v=clamp((u-.25)/.6,0,1),W0=(x1-x0)/2,C0=[P(Q.x,H),P(x1,H),P(x1,0),P(Q.x,0)],C1=[P(Q.x,H),P(x0,H),P(x0,0),P(Q.x,0)];c.strokeStyle=`rgba(255,214,120,${(.9*k).toFixed(3)})`;c.lineWidth=1.5;for(const K of[C0,C1]){let left=v*(W0*2+H);c.beginPath();c.moveTo(...K[0]);for(let i=1;i<4&&left>0;i++){const l=i===2?H:W0,m=Math.min(1,left/l);c.lineTo(lerp(K[i-1][0],K[i][0],m),lerp(K[i-1][1],K[i][1],m));left-=l;}c.stroke();}}}
   c.restore();}
-const GL={x:722,w:34,h0:54,hs:152,h1:214};
-function glass(c,t){const x=GL.x+.2*G.far,y=GB-.75*G.far,busy=S.story&&S.story.key==='wing'||S.wing&&!S.wing.cover&&!S.wing.clear;c.save();c.beginPath();c.moveTo(x-GL.w,y-GL.h0);c.lineTo(x-GL.w,y-GL.hs);c.quadraticCurveTo(x-GL.w+4,y-GL.h1+18,x,y-GL.h1);c.quadraticCurveTo(x+GL.w-4,y-GL.h1+18,x+GL.w,y-GL.hs);c.lineTo(x+GL.w,y-GL.h0);c.closePath();c.clip();
-  if(busy){const T=reduceMotion?4:t;for(const[p,n,s,a]of PAIRS){const u=((T+p)%n)/n,X=x+s*(u-.5)*(GL.w*2+70);c.globalAlpha=a;c.drawImage(shape(),X-34,y-GL.h0-101+2.5*Math.sin(T*2.1+p),68,124);}}
-  // (its candles)
-  c.globalCompositeOperation='lighter';c.globalAlpha=1;const f=reduceMotion?.5:.5+.3*Math.sin(t*5.3)+.2*Math.sin(t*8.9+1);c.fillStyle=`rgba(255,150,50,${(.05*f).toFixed(3)})`;c.fillRect(x-GL.w,y-GL.h1,GL.w*2,GL.h1-GL.h0);c.restore();}
 function pictured(c,A){const S0=S.wing||{},t=S.t,T=c.getTransform(),x0=-T.e/T.a-20,x1=(c.canvas.width-T.e)/T.a+20,y0=-T.f/T.d-20,y1=(c.canvas.height-T.f)/T.d+20;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';
   c.fillStyle='#08080a';c.fillRect(x0,y0,x1-x0,y1-y0);const Q=A.D.at.hall,foot=Q[1]+Q[3];
   for(const n of['hall','office']){const q=A.D.at[n],im=A.im[n];if(q[0]>x1||q[0]+q[2]<x0)continue;lay(c,A,n);
@@ -61,8 +53,7 @@ function pictured(c,A){const S0=S.wing||{},t=S.t,T=c.getTransform(),x0=-T.e/T.a-
   const o=clamp(S0.cover||0,0,1),d=clamp(wingDoorAt(S0),0,1);
   // (the slots stand open as soon as the slabs are out of them; the shade under each comes with it, as it stops)
   if(o>0){const q=A.D.at.cover,im=A.im.cover,y=GB-.75*G.far-q[1],k=im.height/q[3],f=clamp((o-.8)/.2,0,1);c.globalAlpha=Math.min(1,o*6);c.drawImage(im,0,0,im.width,y*k,q[0],q[1],q[2],y);if(f>0){c.globalAlpha=f;c.drawImage(im,0,y*k,im.width,im.height-y*k,q[0],q[1]+y,q[2],q[3]-y);}c.globalAlpha=1;}
-  
-  glass(c,t);if(d>0){c.globalAlpha*=Math.min(1,d*3);lay(c,A,'open');c.globalAlpha=1;}
+  if(d>0){c.globalAlpha*=Math.min(1,d*3);lay(c,A,'open');c.globalAlpha=1;}
   // (the door is the ballroom's own, from behind: the same 3D one, spike/three/service.js. Without the 3D it is the one in the picture)
   if(!(typeof THREED!=='undefined'&&THREED.sdoor&&THREED.sdoor(c,d*(S0.swing||-1),'wing'))&&d>0)leaf(c,A,d);
   if(x0<30){lay(c,A,'case');feeds(c,t);duetCase(c,S0,t);}}
