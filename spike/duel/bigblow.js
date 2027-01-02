@@ -18,11 +18,13 @@
 const DU=window.DUEL,CH=window.CHOREO;if(!DU||!CH||!CH.big)return;
 const {sheet,read,act,clash,blade,aside}=CH.big,{mix,chest,core,track,through,after,push,spray,grip}=FEEL.kit;
 const BB=window.BIGBLOW={on:true,log:null,force:null,used:{}};
+// those with hands of their own, by what is in them (spike/duel/hands.js: the two machines of the ball, the last guard's rapier), and whose are whose
+CH.big.hands={};CH.big.of=()=>null;const handsOf=A=>CH.big.hands[CH.big.of(A)]||null;
 // from hip to hip as it lands, and how far along the weapon it lands: by what he has in his hands
 const reach=A=>Math.max(62,A.arm*.62+A.wp.len*.66),along=A=>A.wp.len*.72,both=A=>A.wp.len>40?grip(A):[.36,-.62],low2=A=>A.wp.len>40?grip(A):[.2,.66];
 const landed=r=>r.out==='hit'||r.out==='crit';
 // it meets the floor: k how hard
-function floorHit(A,k){const q=A.p[TIP],y=A.gr(q.x);sparks({x:q.x,y:y-2},Math.round(10+10*k),'#ffd9a8',A.dep);dust(q.x,y,1.2*k,A.dep);dust(q.x+14,y,.8*k,A.dep);dust(q.x-14,y,.8*k,A.dep);S.hooks.sound('thud',360+140*k);S.shake=Math.max(S.shake,5+4*k);S.freeze=Math.max(S.freeze,.03+.02*k);}
+function floorHit(A,k,at){const q=at||A.p[TIP],y=A.gr(q.x);sparks({x:q.x,y:y-2},Math.round(10+10*k),'#ffd9a8',A.dep);dust(q.x,y,1.2*k,A.dep);dust(q.x+14,y,.8*k,A.dep);dust(q.x-14,y,.8*k,A.dep);S.hooks.sound('thud',360+140*k);S.shake=Math.max(S.shake,5+4*k);S.freeze=Math.max(S.freeze,.03+.02*k);}
 const heavy=(p,D,col,n)=>{sparks(p,n||26,col||'#fff3cf',D.dep);flash(p,34,col||'#cfeaff',D.dep);S.shake=Math.max(S.shake,11);S.freeze=Math.max(S.freeze,.075);};
 const sh=D=>()=>{const q=mix(D.p[CHE],D.p[HEAD],.12);return{x:q.x+D.facing*3,y:q.y};};
 
@@ -125,7 +127,7 @@ const SENT={
 for(const k in S1)S1[k].k=k;BB.S=S1;
 // no answer in him (broken, or caught by surprise): what came of it says which it is most like
 const LIKE=res=>landed(res)?'late':res.out==='block'?'knee':'splits';
-function pick(D,res){if(BB.force)return S1[BB.force];const a=D.react==='turn'?'slip':D.react,ok=!landed(res);for(const k in S1)if(S1[k].ans===a&&S1[k].ok===ok)return S1[k];return S1[LIKE(res)];}
+function pick(D,res,S1){if(BB.force&&S1[BB.force])return S1[BB.force];const a=D.react==='turn'?'slip':D.react,ok=!landed(res);for(const k in S1)if(S1[k].ans===a&&S1[k].ok===ok)return S1[k];const q=S1[LIKE(res)];if(q)return q;const w=landed(res)?'slip':res.out==='block'?'parry':'slip';for(const k in S1)if(S1[k].ans===w&&S1[k].ok===ok)return S1[k];}
 
 // what a sequence of theirs hands the game (spike/duel/blows.js, their ordinary blows, uses it too). c: the sheet, filled in. o: Tend when it is
 // all over, out how long he takes back to his guard, log what was played
@@ -143,13 +145,13 @@ CH.big.kit={reach,along,both,low2,landed,floorHit,heavy,his,fall};
 const able=(A,D,res,opts)=>CH.on&&BB.on&&!S.warming&&DU.live()&&D===hero()&&A.team===1&&!!A._duB&&!A.clinch&&!D.clinch&&!D.downed&&!A.mount&&!D.mount&&!D.oneArm&&!(opts&&opts.res2)&&!res.weaponHit&&!A.wp.unarmed&&!A.wp.gun&&['hit','crit','block','dodge','fumble'].includes(res.out)&&
   !(landed(res)&&(D.hp-res.dmg<=0||!CH.big.canCrash(res)))&&!tableBetween(A,D)&&!(S.divs.length&&divBetween(A,D));
 {const pa=planAttack;planAttack=function(A,D,kind,res,opts){if(!able(A,D,res,opts))return pa.apply(this,arguments);
-  const fa=Math.sign(D.station-A.station)||A.facing;A.facing=fa;D.facing=-fa;const miss=!landed(res),q=pick(D,res),c=sheet(A,D,read(A,D,res),'overhead');
-  Object.assign(c,{pace:1,R:reach(A),d1:along(A),two:both(A),low:low2(A),z:D.lane-4,kd:!!res.kd&&!miss,wound:!miss,miss,out:res.out,ans:D.react||null,slip:null,fum:res.out==='fumble',K:0});c.ax=A.p[PEL].x;
-  c.slam=miss?null:CH.big.way(c,res,c.dx);comes(c);const t1=c.t;q.do(c);if(c.slam){const[t0,x0,pre]=SENT[q.k](c);c.slip=null;c.live=()=>{if(!D.dead)spray(D,c.C(),fa,12,.9);CH.big.crash(c,pre,t0,x0);};}BB.used[q.k]=(BB.used[q.k]||0)+1;
+  const H=handsOf(A),B=H&&H.big,fa=Math.sign(D.station-A.station)||A.facing;A.facing=fa;D.facing=-fa;const miss=!landed(res),q=pick(D,res,B&&B.set||S1),c=sheet(A,D,read(A,D,res),'overhead');
+  Object.assign(c,{pace:1,R:B?B.R(A):reach(A),d1:B?B.d1(A):along(A),two:B?B.two(A):both(A),low:B?B.two(A):low2(A),z:D.lane-4,kd:!!res.kd&&!miss,wound:!miss,miss,out:res.out,ans:D.react||null,slip:null,fum:res.out==='fumble',K:0});c.ax=A.p[PEL].x;
+  c.slam=miss?null:CH.big.way(c,res,c.dx);(B&&B.comes||comes)(c);const t1=c.t;q.do(c);if(c.slam){const[t0,x0,pre]=(q.sent||SENT[q.k])(c);c.slip=null;c.live=()=>{if(!D.dead)spray(D,c.C(),fa,12,.9);CH.big.crash(c,pre,t0,x0);};}BB.used[q.k]=(BB.used[q.k]||0)+1;
   // (what the blow would have done to where they stand is in the sequence)
   if(!miss&&!c.slam)res.knock=0;
   return CH.big.stage(A,D,res,c,{Tend:Math.max(c.t+.36,c.Tk+1.2+(c.slam?.35:0)),out:.36,log:{beats:['comes',q.k],log:[['He comes with all of it','',0],[q.n,'',+t1.toFixed(2)]]},say:Tend=>BB.log={k:q.k,n:q.n,ans:c.ans,out:c.out,kd:c.kd,t1,Tk:c.Tk,Tend}});};}
 // while the player makes up his mind (time all but stops, sk_react.js) he is on his way up with it, and not only drawing it back
-{const tp=tellPose;tellPose=function(A){const D=DU.live()&&A._duB?hero():null;if(!D||A.mount||A.clinch||A.wp.gun||A.wp.unarmed)return tp.apply(this,arguments);const fa=Math.sign(D.station-A.station)||A.facing,x=A.station+fa*clamp(Math.abs(D.station-A.station)-reach(A)-22,0,40),k=track(A,[[0,'now','now'],[.3,{x,c:.98,l:-.24,f:.34,b:-.36,th:.5,up:2},{h:[-.1,-1.03],w:-2.55,o:both(A),t:.14},eOut]]);
+{const tp=tellPose;tellPose=function(A){const D=DU.live()&&A._duB?hero():null;if(!D||A.mount||A.clinch||A.wp.gun||A.wp.unarmed)return tp.apply(this,arguments);const H=handsOf(A),B=H&&H.big,fa=Math.sign(D.station-A.station)||A.facing,x=A.station+fa*clamp(Math.abs(D.station-A.station)-(B?B.R(A):reach(A))-22,0,40),k=track(A,[[0,'now','now'],B&&B.tell?[.3,{x,...B.tell[0]},{...B.tell[1],o:B.tell[1].o||B.two(A)},eOut]:[.3,{x,c:.98,l:-.24,f:.34,b:-.36,th:.5,up:2},{h:[-.1,-1.03],w:-2.55,o:both(A),t:.14},eOut]]);
   A.action={t0:S.t,end:.3,body:k.body,arm:k.arm};};}
 })();
