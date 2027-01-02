@@ -58,11 +58,13 @@ function pictured(c,A){const S0=S.wing||{},t=S.t,T=c.getTransform(),x0=-T.e/T.a-
   for(const n of['hall','office']){const q=A.D.at[n],im=A.im[n];if(q[0]>x1||q[0]+q[2]<x0)continue;lay(c,A,n);
     // (under its foot the floor goes on toward us: turned over there, and leaned so that the lines on it run on straight)
     if(y1>foot-1){const h=Math.min(q[3]*.3,140),k=im.height/q[3];for(const v of[0,.4/.75]){c.save();c.translate(0,foot-.6);c.transform(1,0,v,-1,0,0);c.drawImage(im,0,im.height-h*k,im.width,h*k,q[0],-h,q[2],h);c.restore();}}}
-  const o=clamp(S0.cover||0,0,1),d=clamp(S0.door||0,0,1);
+  const o=clamp(S0.cover||0,0,1),d=clamp(wingDoorAt(S0),0,1);
   // (the slots stand open as soon as the slabs are out of them; the shade under each comes with it, as it stops)
   if(o>0){const q=A.D.at.cover,im=A.im.cover,y=GB-.75*G.far-q[1],k=im.height/q[3],f=clamp((o-.8)/.2,0,1);c.globalAlpha=Math.min(1,o*6);c.drawImage(im,0,0,im.width,y*k,q[0],q[1],q[2],y);if(f>0){c.globalAlpha=f;c.drawImage(im,0,y*k,im.width,im.height-y*k,q[0],q[1]+y,q[2],q[3]-y);}c.globalAlpha=1;}
   
-  glass(c,t);if(d>0){c.globalAlpha*=d;lay(c,A,'open');c.globalAlpha=1;leaf(c,A,d);}
+  glass(c,t);if(d>0){c.globalAlpha*=Math.min(1,d*3);lay(c,A,'open');c.globalAlpha=1;}
+  // (the door is the ballroom's own, from behind: the same 3D one, spike/three/service.js. Without the 3D it is the one in the picture)
+  if(!(typeof THREED!=='undefined'&&THREED.sdoor&&THREED.sdoor(c,d*(S0.swing||-1),'wing'))&&d>0)leaf(c,A,d);
   if(x0<30){lay(c,A,'case');feeds(c,t);duetCase(c,S0,t);}}
 function live(){const A=PIC();if(A){ctx.save();try{pictured(ctx,A);}finally{ctx.restore();}return;}const c=ctx,S0=S.wing||{},t=S.t;c.save();cut(c);
   flat(c,G.x0,G.x1+30,-140,G.far,0,g(.6));c.strokeStyle=g(.5);c.lineWidth=1.5;c.beginPath();for(let x=G.x0;x<=G.x1;x+=86){const a=q(x,GB,-140),b=q(x,GB,G.far);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}for(const d of[-86,0,86,172]){const a=q(G.x0,GB,d),b=q(G.x1,GB,d);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}c.stroke();

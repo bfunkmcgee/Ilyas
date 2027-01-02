@@ -264,6 +264,9 @@ function shovedAction(f){const b=()=>easyBody(f);return{t0:S.t,end:.8,body:[{t:0
 // ===== SCENE 6: THE SECURITY OFFICE =====
 // S.wing: the mask where he let it fall, how far open the case is, what is still on the desk, how far the cover is out of the walls, and whether the ballroom's door stands open
 S.wing=null;V11.duelStart.push(()=>{S.wing=null;});
+// the door between the hallway and the ballroom, as the hallway has it: v 1 open, 0 shut, over .42 s; it goes the way it is pushed (swing: -1 into the ballroom, 1 into the hallway)
+function wingDoor(v,swing){const W0=S.wing;W0.dr={t:S.t,a:wingDoorAt(W0),b:v};W0.door=v;if(swing)W0.swing=swing;}
+function wingDoorAt(W0){const q=W0.dr;return q?lerp(q.a,q.b,sstep(clamp((S.t-q.t)/.42,0,1))):W0.door||0;}
 function wingNew(o){return S.wing=Object.assign({mask:null,case:0,guns:true,charge:true,cover:0,door:0,inside:false},o);}
 BALL_STAGES.push({key:'wing',num:'',title:'',sub:'',part:'ball',arena:'service',next:'order',noFight:true,noXP:true,cardDur:0,foes:[],spawn:[[812,150]],flagsOut:{masked:false,pistols:true,rune:true},
   setup(st){const K=hero(),W0=wingNew();S.fade=1;standEasy(K);stowBlade(K);K.zMax=WING.far+30;putAt(K,WING.at.enter[0],WING.at.enter[1],-1);K.build();
@@ -323,7 +326,7 @@ BALL_STAGES.push({key:'order',num:'',title:'',sub:'',part:'ball',arena:'service'
     for(const L of T.order.slice(0,3))yield* says(L);wingCam(640,560,1.1,690,330);yield* says(T.order[3]);wingCam(130,380,2,120,260);yield* says(T.order[4]);
     wingCam(716,440,2,712,290);yield* says(T.kill);
     // and she does not stay for it
-    S.hooks.sound('gate',.5,{take:0});W0.door=1;Tu.facing=1;yield* goTo(Tu,WING.door.x,WING.far-12,86,{direct:true});yield* goTo(Tu,WING.door.x,WING.far+12,70,{direct:true});Tu.gone=true;W0.door=0;
+    S.hooks.sound('gate',.5,{take:0});wingDoor(1,-1);Tu.facing=1;yield* goTo(Tu,WING.door.x,WING.far-12,86,{direct:true});yield* goTo(Tu,WING.door.x,WING.far+12,70,{direct:true});Tu.gone=true;wingDoor(0);
     // the walls open: cover, his and theirs
     wingCam(430,900,1.6,330,430);S.hooks.sound('gate',1,{take:1});S.shake=Math.max(S.shake,6);const t0=S.t;wingCover();yield* until(()=>{W0.cover=clamp((S.t-t0)/.42,0,1);return W0.cover>=1;},.7);S.hooks.sound('thud',300);yield* wait(.45);},
   introSkip(st){},
@@ -332,7 +335,7 @@ BALL_STAGES.push({key:'order',num:'',title:'',sub:'',part:'ball',arena:'service'
   cutOn:()=>ballDone('boot'),
   *outro(st){if(ballDone('boot')){S.fade=1;return;}const K=hero(),W0=S.wing,at=()=>clamp(K.p[PEL].x+44,WING.at.fight[0],WING.door.x-54);let on=true;letter(1);wingCam(at(),520,2.6,at(),330);K.guarding=K.counter=false;
     yield* all(until(()=>{if(S.camCut)S.camCut.x=S.camCut.xn=at();return!on;},40),(function*(){yield* act(K,rollUpAction(K,S.t));stowBlade(K);standEasy(K);
-      yield* goTo(K,WING.door.x,WING.far-18,112);W0.door=1;S.hooks.sound('gate',.7,{take:0});yield* all(goTo(K,WING.door.x,WING.far+12,80,{direct:true}),(function*(){yield* wait(.25);yield* fadeTo(1,.5);})());on=false;})());},
+      yield* goTo(K,WING.door.x,WING.far-18,112);wingDoor(1,-1);S.hooks.sound('gate',.7,{take:0});yield* all(goTo(K,WING.door.x,WING.far+12,80,{direct:true}),(function*(){yield* wait(.25);yield* fadeTo(1,.5);})());on=false;})());},
   outroSkip(st){S.fade=1;}});
 // the cover out of the walls: four slabs of it, that nobody breaks (barrierNew, sk_story.js)
 function wingCover(){if(S.divs.some(w=>w.pop))return;for(const[x,d0,d1]of WING.cover){const w=barrierNew(x,d0,d1);w.pop=true;}}
@@ -340,7 +343,7 @@ function wingCover(){if(S.divs.some(w=>w.pop))return;for(const[x,d0,d1]of WING.c
 function* wingCoverIn(){const W0=S.wing;if(!S.divs.some(w=>w.pop))return;W0.clear=true;S.hooks.sound('gate',1,{take:1});S.shake=Math.max(S.shake,5);const t0=S.t;yield* until(()=>{W0.cover=1-sstep(clamp((S.t-t0)/.62,0,1));return S.t>=t0+.62;},.9);S.hooks.sound('thud',300);S.shake=Math.max(S.shake,4);wingCoverGone();}
 function wingCoverGone(){const W0=S.wing;for(let i=S.divs.length-1;i>=0;i--)if(S.divs[i].pop)S.divs.splice(i,1);if(W0){W0.cover=0;W0.clear=true;}}
 {const sf=storyFight;storyFight=function(list){const k=S.story&&S.story.key;if(k==='order')orderDone();else if(k==='duet')duetReady();return sf.apply(this,arguments);};}
-function orderDone(){const K=hero(),W0=S.wing;S.story.flags.met=true;if(W0.star){W0.star.gone=true;putAt(W0.star,WING.door.x,WING.far+12,1);}wingCover();W0.cover=1;W0.door=0;ufilm(null);putAt(K,WING.at.fight[0],WING.at.fight[1],1);K.stow=false;K.arc=null;armDuet(K);for(const f of S.F)if(f.team===1&&!f.npc){f.facing=-1;}}
+function orderDone(){const K=hero(),W0=S.wing;S.story.flags.met=true;if(W0.star){W0.star.gone=true;putAt(W0.star,WING.door.x,WING.far+12,1);}wingCover();W0.cover=1;W0.door=0;W0.dr=null;ufilm(null);putAt(K,WING.at.fight[0],WING.at.fight[1],1);K.stow=false;K.arc=null;armDuet(K);for(const f of S.F)if(f.team===1&&!f.npc){f.facing=-1;}}
 
 // ===== SCENES 9 TO 11: THE EMPTY BALLROOM =====
 BALL_STAGES.push({key:'duet',num:'',title:'',sub:'',part:'ball',arena:'ballroom',next:'lobbyback',noXP:true,cardDur:0,

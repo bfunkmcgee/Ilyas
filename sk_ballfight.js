@@ -88,10 +88,10 @@ setPiece({stage:'order',key:'boot',
     wingCam(gx+10,380,1.6,gx+6,212);yield* until(()=>S.t>=go+hit-.005,1);
     const p=G.p[CHE];S.hooks.sound('thud',700);S.hooks.sound('crack',1);S.hooks.sound('boom',.5);S.shake=Math.max(S.shake,13);S.freeze=Math.max(S.freeze||0,.07);flash({x:p.x-8,y:p.y+24},20,'#fff1c9',G.dep);
     gives(G,[[.05,{x:gx+2,z:gz+16,c:.66,l:.42,f:.55,b:.28,th:.2,up:8},{h:[.62,.20],w:.3,o:[.66,.34],t:.40},null],[.20,{x:gx+9,z:gz+84,c:.56,l:.72,f:.92,b:.70,th:.2,up:26},{h:[.90,.06],w:0,o:[.86,.22],t:.6},null]],.6);
-    const t1=S.t;yield* until(()=>{W0.door=clamp((S.t-t1)/.07,0,1);return S.t>=t1+.20;},.6);bootDone(sv);},
+    const t1=S.t;W0.dr=null;W0.swing=-1;yield* until(()=>{W0.door=clamp((S.t-t1)/.07,0,1);return S.t>=t1+.20;},.6);bootDone(sv);},
   skip(sv){bootDone(sv);}});
 // he is gone from here; which of the five he was goes on with the night, for the man on the ballroom's floor is the same one
-function bootDone(sv){const K=hero(),G=sv.bootG||foes()[0];ufilm(null);wingCoverGone();if(G&&!G.dead){S.story.flags.booted=Math.max(1,'ABCDE'.indexOf((G.name||'').slice(-1))+1);G.askew=null;sceneKill(G,1);G.gone=true;G.hidden=true;}K.askew=null;K.action=null;stowBlade(K);standEasy(K);if(S.wing)S.wing.door=1;S.fade=1;}
+function bootDone(sv){const K=hero(),G=sv.bootG||foes()[0];ufilm(null);wingCoverGone();if(G&&!G.dead){S.story.flags.booted=Math.max(1,'ABCDE'.indexOf((G.name||'').slice(-1))+1);G.askew=null;sceneKill(G,1);G.gone=true;G.hidden=true;}K.askew=null;K.action=null;stowBlade(K);standEasy(K);if(S.wing){S.wing.dr=null;S.wing.door=1;}S.fade=1;}
 
 // ===== SCENE 10: TWO AGAINST TWO =====
 // ---------- the warriors ----------
